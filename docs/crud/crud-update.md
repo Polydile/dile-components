@@ -50,6 +50,8 @@ Use the component.
 - **language**: String, the feedback messages language. Available 'en', 'es'. Fallback to 'en'.
 - **sendDataAsFormData**: Boolean, default false. If sendDataAsFormData property is set to true, the `dile-ajax-form` component will send a formData object to the server instead of a JSON object.
 - **showCancelButton**: Boolean, default false. If true, this component renders a cancel button.
+- **validationSchema**: Object, validation rules `{ field: rules }` for the form, passed to [dile-ajax-form](/crud/ajax-form/#frontend-validation). `dile-crud` sets it from `config.validation.update`.
+- **validationMessages**: Object, validation messages for the form, passed to `dile-ajax-form`. `dile-crud` sets it from `config.validation.messages`.
 - **setDataOnInit**: Boolean, default is `false`. If `true`, this component initializes the form element values using the `data` object property.
 - **data**: Object, used only when `setDataOnInit` is `true`, to populate the form element values with its data.
 

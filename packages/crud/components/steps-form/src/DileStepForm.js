@@ -42,6 +42,10 @@ export class DileStepForm extends LitElement {
       /** The form of this step receives the data returned when another step is saved */
       refreshOnSave: { type: Boolean },
       sendDataAsFormData: { type: Boolean },
+      /** Saves the step without calling the validate() method of its form */
+      skipValidation: { type: Boolean },
+      /** Also validates the form when the alternative exit is used (by default a draft is saved without validation) */
+      validateAlternativeExit: { type: Boolean },
       responseAdapter: { type: Object },
       language: { type: String },
       loading: { type: Boolean },
@@ -58,6 +62,8 @@ export class DileStepForm extends LitElement {
     this.defaultLabels = {};
     this.refreshOnSave = false;
     this.sendDataAsFormData = false;
+    this.skipValidation = false;
+    this.validateAlternativeExit = false;
     this.language = "en";
     this.loading = false;
     this.alternativeExitRequested = false;
@@ -127,12 +133,15 @@ export class DileStepForm extends LitElement {
     this.submit(true);
   }
 
-  submit(alternativeExit) {
+  async submit(alternativeExit) {
     const form = this.form;
     if (!form) {
       throw new Error(
         `[dile-step-form] No element with slot="form" was found in step ${this.step + 1}. The form element must have the slot="form" attribute.`,
       );
+    }
+    if (!(await this.validateForm(alternativeExit))) {
+      return;
     }
     const data = form.getData();
     if (alternativeExit && this.alternativeExitField) {
@@ -142,6 +151,33 @@ export class DileStepForm extends LitElement {
     this.setLoading(true);
     this.elajax.data = data;
     this.elajax.generateRequest();
+  }
+
+  /**
+   * Validates the form of the step with its validate() method, if it has one (DileForm).
+   * The alternative exit (e.g. "Save as draft") is not validated unless validateAlternativeExit is set.
+   * When the form is not valid, dispatches dile-step-form-invalid and the step is not saved.
+   * @returns {Promise<boolean>} true when the step can be saved
+   */
+  async validateForm(alternativeExit = false) {
+    const form = this.form;
+    if (this.skipValidation || (alternativeExit && !this.validateAlternativeExit) || typeof form?.validate !== 'function') {
+      return true;
+    }
+    if (form.language === undefined && this.language) {
+      form.language = this.language;
+    }
+    const { valid, errors } = await form.validate();
+    if (!valid) {
+      this.dispatchEvent(
+        new CustomEvent("dile-step-form-invalid", {
+          bubbles: true,
+          composed: true,
+          detail: { step: this.step, errors },
+        }),
+      );
+    }
+    return valid;
   }
 
   setLoading(loading) {

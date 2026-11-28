@@ -154,6 +154,7 @@ Here is a complete list of the configuration object properties that can be suppl
 | [`templates`](#templates) | Object | Define template functions for rendering different parts of the CRUD interface |
 | [`labels`](#labels) | Object | Customize labels for buttons, titles, and other UI text |
 | [`formIds`](#formIds) | Object | Define HTML id attributes for form elements |
+| [`validation`](#validation) | Object | Frontend validation rules for the insert, update and action forms |
 | [`requestAdapter`](#requestAdapter) | Object | Adapt requests sent to API endpoints |
 | [`responseAdapter`](#responseAdapter) | Object | Adapt API responses to the CRUD system |
 | [`computeItemId`](#computeItemId) | Function | Determine the identifier value for each resource element |
@@ -234,6 +235,12 @@ Here is a complete list of the configuration object properties that can be suppl
 ### Property `formIds` {#formIds}
 
 {% include "resource-config/formIds.md" %}
+
+---
+
+### Property `validation` {#validation}
+
+{% include "resource-config/validation.md" %}
 
 ---
 

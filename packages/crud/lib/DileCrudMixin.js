@@ -29,6 +29,8 @@ export const DileCrudMixin = (superclass) => class extends superclass {
                 .formActionsTemplate=${this.config.templates.formActions}
                 language="${this.language}"
                 .responseAdapter=${this.config.responseAdapter}
+                .validationSchemas=${this.config.validation?.actions}
+                .validationMessages=${this.config.validation?.messages}
             ></dile-crud-actions>
         `
     }
@@ -47,6 +49,8 @@ export const DileCrudMixin = (superclass) => class extends superclass {
                 .formActionsTemplate=${this.config.templates.formActions}
                 language="${this.language}"
                 .responseAdapter=${this.config.responseAdapter}
+                .validationSchemas=${this.config.validation?.actions}
+                .validationMessages=${this.config.validation?.messages}
             ></dile-crud-single-action-dispatcher>
         `
     }
@@ -66,6 +70,9 @@ export const DileCrudMixin = (superclass) => class extends superclass {
                     .formTemplate=${this.config.templates.updateForm}
                     actionLabel="${this.updateLabelComputed(this.config.labels.updateAction, this.translations)}"
                     formIdentifier="${this.config.formIds.updateForm}"
+                    .validationSchema=${this.config.validation?.update}
+                    .validationMessages=${this.config.validation?.messages}
+                    language="${this.language}"
                     @crud-update-success="${this.modalUpdateSuccess}"
                 ></dile-crud-update>
             </dile-modal>

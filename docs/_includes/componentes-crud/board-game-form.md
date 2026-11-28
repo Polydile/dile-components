@@ -7,8 +7,15 @@ import '@dile/ui/components/checkbox/checkbox.js';
 import '@dile/crud/components/ajax-select-crud/ajax-select-crud';
 
 import { DileForm } from '@dile/ui/mixins/form'
+import { DileFormValidation } from '@dile/validation';
 
-export class DemoBoardGamesForm extends DileForm(LitElement) {
+export class DemoBoardGamesForm extends DileFormValidation(DileForm(LitElement)) {
+  static validations = {
+    name: 'maxLength:80',
+    slug: 'pattern:[a-z0-9-]+',
+    year: ['integer', ['between', 1900, 2100]],
+  };
+
   static styles = [
     css`
       :host {
@@ -32,9 +39,9 @@ export class DemoBoardGamesForm extends DileForm(LitElement) {
 
   render() {
     return html`
-      <dile-input label="Nombre" name="name" id="name" hideErrorOnInput></dile-input>
-      <dile-input label="Slug" name="slug" id="slug" hideErrorOnInput></dile-input>
-      <dile-input-integer name="year" label="Year" hideErrorOnInput id="year"></dile-input-integer>
+      <dile-input label="Nombre" name="name" id="name" required></dile-input>
+      <dile-input label="Slug" name="slug" id="slug" required></dile-input>
+      <dile-input-integer name="year" label="Year" id="year"></dile-input-integer>
       <dile-ajax-select-crud
           id="countryselect"
           idProperty="id"

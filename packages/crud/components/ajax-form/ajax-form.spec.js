@@ -1,0 +1,137 @@
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { LitElement, html } from 'lit';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
+import { DileFormValidation } from '@dile/validation';
+import '@dile/ui/components/input/input.js';
+import './ajax-form.js';
+import './confirmed-ajax-form.js';
+
+class AjaxFormTestForm extends DileForm(LitElement) {
+  render() {
+    return html`<dile-input name="name" label="Name" required></dile-input>`;
+  }
+}
+if (!customElements.get('ajax-form-test-form')) {
+  customElements.define('ajax-form-test-form', AjaxFormTestForm);
+}
+
+class AjaxFormRulesForm extends DileFormValidation(DileForm(LitElement)) {
+  render() {
+    return html`<dile-input name="name" label="Name"></dile-input>`;
+  }
+}
+if (!customElements.get('ajax-form-rules-form')) {
+  customElements.define('ajax-form-rules-form', AjaxFormRulesForm);
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('dile-ajax-form validation', () => {
+  let post;
+
+  beforeEach(() => {
+    post = vi.fn(() => Promise.resolve({ status: 200, data: { message: 'Saved', data: {} } }));
+    window.axiosInstance = { post };
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    delete window.axiosInstance;
+    vi.restoreAllMocks();
+  });
+
+  async function render(formTag = 'ajax-form-test-form', attributes = '', tag = 'dile-ajax-form') {
+    document.body.innerHTML = `
+      <${tag} operation="insert" endpoint="/api/items" ${attributes}>
+        <${formTag} id="form"></${formTag}>
+      </${tag}>`;
+    const el = document.body.querySelector(tag);
+    await el.updateComplete;
+    await vi.waitFor(() => expect(el.translations.validation_error_feedback).toBeTruthy());
+    return el;
+  }
+
+  function nameField(el) {
+    return el.form.shadowRoot.querySelector('dile-input');
+  }
+
+  it('does not send an invalid form: shows the errors, a feedback message and dispatches dile-ajax-form-invalid', async () => {
+    const el = await render();
+    let detail;
+    el.addEventListener('dile-ajax-form-invalid', (e) => { detail = e.detail; });
+
+    await el.doAction();
+    await flush();
+
+    expect(post).not.toHaveBeenCalled();
+    expect(detail).toEqual({ errors: { name: 'This field is required.' } });
+    expect(nameField(el).message).toBe('This field is required.');
+    expect(el.feedback.msg).toBe('Please review the errors in the form');
+  });
+
+  it('sends a valid form', async () => {
+    const el = await render();
+    await el.form.setData({ name: 'Acme' });
+
+    await el.doAction();
+    await flush();
+
+    expect(post).toHaveBeenCalledWith('/api/items', { name: 'Acme' }, undefined);
+  });
+
+  it('sends without validating with skipValidation', async () => {
+    const el = await render('ajax-form-test-form', 'skipValidation');
+
+    await el.doAction();
+    await flush();
+
+    expect(post).toHaveBeenCalled();
+  });
+
+  it('passes its language to the form for the messages', async () => {
+    const el = await render('ajax-form-test-form', 'language="es"');
+    await vi.waitFor(() => expect(el.translations.validation_error_feedback).toBe('Revisa los errores del formulario'));
+
+    await el.doAction();
+
+    expect(nameField(el).message).toBe('Este campo es obligatorio.');
+  });
+
+  it('hands validationSchema and validationMessages to a form with the DileFormValidation mixin', async () => {
+    const el = await render('ajax-form-rules-form');
+    el.validationSchema = { name: 'required|minLength:5' };
+    el.validationMessages = { minLength: 'Too short' };
+    await el.updateComplete;
+    await el.form.setData({ name: 'Ana' });
+
+    await el.doAction();
+    await flush();
+
+    expect(post).not.toHaveBeenCalled();
+    expect(el.form.validationOperation).toBe('insert');
+    expect(nameField(el).message).toBe('Too short');
+  });
+
+  it('warns once when validationSchema is set but the form has no setValidationSchema()', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await render();
+    el.validationSchema = { name: 'minLength:5' };
+    await el.updateComplete;
+    await el.applyValidationSchema();
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('DileFormValidation');
+  });
+
+  it('dile-confirmed-ajax-form validates before asking for confirmation', async () => {
+    const el = await render('ajax-form-test-form', '', 'dile-confirmed-ajax-form');
+    const open = vi.spyOn(el.confirmDialog, 'open');
+
+    await el.doAction();
+    expect(open).not.toHaveBeenCalled();
+
+    await el.form.setData({ name: 'Acme' });
+    await el.doAction();
+    expect(open).toHaveBeenCalled();
+  });
+});

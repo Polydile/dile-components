@@ -199,6 +199,12 @@ Only fields that the user has focused are validated live, so `setData()` or the 
 
 > **Note:** in `eager` and `input` modes, a field is validated again instead of only clearing its error, so `hideErrorOnInput` is not needed for client errors. It is still useful to clear the errors sent by the server.
 
+## Validation in the CRUD
+
+The `@dile/crud` components validate their forms before sending them: [dile-ajax-form](/crud/ajax-form/#frontend-validation) (and so `dile-crud-insert`, `dile-crud-update` and their modal versions), the action forms of [dile-crud-actions](/crud/crud-actions/) and the steps of [dile-steps-form](/crud/steps-form/). They use `validate()` of the form, so a form with this mixin works there without extra code.
+
+The rules can also be declared in the [resource configuration](/crud/resource-config/#validation), with different rules for insert, update and each action. The CRUD hands them to the form with `setValidationSchema()`.
+
 ## Validating data without a form
 
 The `Validator` class validates plain objects, for example in tests or in components that are not forms:
@@ -226,7 +232,7 @@ The form also has the `DileForm` properties `validationMessages`, `language` and
 
 ## Methods
 
-- **setValidationSchema(schema, { operation })**: sets a schema `{ field: rules }` that takes precedence over the static validations and the attributes. `null` removes it.
+- **setValidationSchema(schema, { operation, messages })**: sets a schema `{ field: rules }` that takes precedence over the static validations and the attributes. `null` removes it. The optional `messages` take precedence over `validationMessages`, also for the `required` attribute.
 - **getValidationRules(name, node)**: returns the rules of a field.
 - **getValidateOn(node)**: returns the live validation mode of a field.
 

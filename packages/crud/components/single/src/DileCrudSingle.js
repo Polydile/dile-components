@@ -352,6 +352,8 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
         language="${this.language}"
         .element=${this.element}
         .responseAdapter=${this.config.responseAdapter}
+        .validationSchemas=${this.config.validation?.actions}
+        .validationMessages=${this.config.validation?.messages}
       ></dile-crud-single-actions>
     `
   }

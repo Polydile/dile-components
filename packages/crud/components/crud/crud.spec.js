@@ -936,3 +936,55 @@ describe('dile-crud delete confirm message template', () => {
     expect(window.axiosInstance.delete.mock.calls[0][0]).toBe('https://example.test/api/tags/1');
   });
 });
+
+describe('dile-crud config.validation', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('hands the insert, update and actions schemas and the messages to the inner components', async () => {
+    const validation = {
+      insert: { name: 'required|minLength:3' },
+      update: { name: 'minLength:3' },
+      actions: { ChangeName: { name: 'required' } },
+      messages: { minLength: 'Too short' },
+    };
+    const config = new CrudConfigBuilder('https://example.test/api/countries', {
+      customization: {
+        disableHelp: true,
+        disableKeywordSearch: true,
+        disableSort: true,
+        disableFilter: true,
+        disablePagination: true,
+        hideCheckboxSelection: false,
+      },
+      templates: {
+        insertForm: () => html``,
+        updateForm: () => html``,
+        formActions: () => html``,
+      },
+      validation,
+    }).getConfig();
+
+    const el = document.createElement('dile-crud');
+    el.config = config;
+    el.language = 'es';
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const insert = el.shadowRoot.querySelector('dile-crud-insert');
+    expect(insert.validationSchema).toEqual(validation.insert);
+    expect(insert.validationMessages).toEqual(validation.messages);
+    expect(insert.language).toBe('es');
+    await insert.updateComplete;
+    expect(insert.shadowRoot.querySelector('dile-ajax-form').validationSchema).toEqual(validation.insert);
+
+    const update = el.shadowRoot.querySelector('dile-crud-update');
+    expect(update.validationSchema).toEqual(validation.update);
+    expect(update.language).toBe('es');
+
+    const actions = el.shadowRoot.querySelector('dile-crud-actions');
+    expect(actions.validationSchemas).toEqual(validation.actions);
+    expect(actions.validationMessages).toEqual(validation.messages);
+  });
+});

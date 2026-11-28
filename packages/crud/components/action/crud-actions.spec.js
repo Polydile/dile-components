@@ -44,3 +44,80 @@ describe('dile-crud-actions limit', () => {
     expect(el.shadowRoot.querySelector('.limit')).toBeNull();
   });
 });
+
+// ---- Validation of the action forms ----
+
+import { LitElement } from 'lit';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
+import { DileFormValidation } from '@dile/validation';
+import '@dile/ui/components/input/input.js';
+
+class ActionTestForm extends DileFormValidation(DileForm(LitElement)) {
+  render() {
+    return html`<dile-input name="name" label="Name" required></dile-input>`;
+  }
+}
+if (!customElements.get('action-test-form')) {
+  customElements.define('action-test-form', ActionTestForm);
+}
+
+describe('dile-crud-actions validation', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  async function createValidatingActions() {
+    const el = document.createElement('dile-crud-actions');
+    el.language = 'en';
+    el.actions = [{ name: 'ChangeName', label: 'Change name' }];
+    el.selection = 'ChangeName';
+    el.formActionsTemplate = () => html`<action-test-form action="ChangeName"></action-test-form>`;
+    el.actionIds = [1];
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(el.translations.select_matching).toBeTruthy());
+    await el.updateComplete;
+    await el.selectedActionForm.updateComplete;
+    return el;
+  }
+
+  it('does not run the action when its form is invalid and keeps the confirm open', async () => {
+    const el = await createValidatingActions();
+    const request = vi.spyOn(el.ajaxAction, 'generateRequest').mockImplementation(() => {});
+    const resetProcessing = vi.spyOn(el.confirmElement, 'resetProcessing');
+    let detail;
+    el.addEventListener('crud-action-invalid', (e) => { detail = e.detail; });
+
+    await el.doAction();
+
+    expect(request).not.toHaveBeenCalled();
+    expect(resetProcessing).toHaveBeenCalled();
+    expect(el.loading).toBe(false);
+    expect(detail).toEqual({ action: 'ChangeName', errors: { name: 'This field is required.' } });
+  });
+
+  it('runs the action when its form is valid', async () => {
+    const el = await createValidatingActions();
+    const request = vi.spyOn(el.ajaxAction, 'generateRequest').mockImplementation(() => {});
+    await el.selectedActionForm.setData({ name: 'New name' });
+
+    await el.doAction();
+
+    expect(request).toHaveBeenCalled();
+    expect(el.ajaxAction.data).toEqual({ type: 'ChangeName', relatedIds: [1], data: { name: 'New name' } });
+  });
+
+  it('hands the validation schema of the action to its form', async () => {
+    const el = await createValidatingActions();
+    const request = vi.spyOn(el.ajaxAction, 'generateRequest').mockImplementation(() => {});
+    el.validationSchemas = { ChangeName: { name: 'minLength:5' } };
+    el.validationMessages = { minLength: 'Five or more' };
+    await el.selectedActionForm.setData({ name: 'Ana' });
+
+    await el.doAction();
+
+    expect(request).not.toHaveBeenCalled();
+    expect(el.selectedActionForm.validationOperation).toBe('ChangeName');
+    expect(el.selectedActionForm.shadowRoot.querySelector('dile-input').message).toBe('Five or more');
+  });
+});

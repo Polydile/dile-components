@@ -49,9 +49,12 @@ export class DileConfirmedAjaxForm extends DileAjaxForm {
     this.confirmDialog = this.shadowRoot.getElementById('confirmDialog');
   }
 
-  doAction() {
+  async doAction() {
     this.feedback.clear();
-    this.confirmDialog.open();
+    // Validate before asking for confirmation, so the user doesn't confirm an invalid form
+    if (await this.validateForm()) {
+      this.confirmDialog.open();
+    }
   }
 
   onConfirmAccepted() {

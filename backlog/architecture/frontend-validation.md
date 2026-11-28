@@ -271,7 +271,15 @@ registerRule('dni', {
    - All built-in rules are registered on import (a few KB). Importing rules one by one was not implemented: not needed for now.
    - Tests: `packages/validation/src/*.test.js` (node:test, added to `npm test`) and `mixins/DileFormValidation.spec.js` (Vitest browser). Docs: `docs/mixins/dile-form-validation-mixin.md`. Demo: `demos/ui/dile-form-validation.html`.
    - `npm install` was run to link the new workspace (`node_modules/@dile/validation`); `package-lock.json` changed accordingly.
-4. **CRUD integration**: ajax-form, actions, steps form, translations, docs, demos in `demos/crud/`.
+4. **CRUD integration** — **done** (2026-11-28). Notes:
+   - `dile-ajax-form`: `validateForm()` runs in `sendData()` **before** `prepareData()` (so an expensive `prepareData()`, like the image cropping, only runs with valid data). Invalid → no request, `negativeFeedbackWithDelay(translations.validation_error_feedback)`, event `dile-ajax-form-invalid` `{ errors }`. New properties `skipValidation`, `validationSchema`, `validationMessages`; `applyValidationSchema()` waits for the form definition and warns once when the form has no `setValidationSchema()`. It sets `form.language` from its own `language` when the form has none.
+   - `dile-confirmed-ajax-form` validates before opening the confirm dialog.
+   - `dile-crud-actions` (and `dile-crud-single-actions`, `dile-crud-single-action-dispatcher`): `doAction()` is async and validates the selected action form; invalid → `confirmElement.resetProcessing()`, the confirm stays open, event `crud-action-invalid` `{ action, errors }`. New `validationSchemas` (by action name) and `validationMessages`; the schema is applied when the action opens, so live validation works before the first submit.
+   - `dile-step-form`: validates before saving; the alternative exit ("Save as draft") is not validated unless `validateAlternativeExit`. New `skipValidation`; event `dile-step-form-invalid` `{ step, errors }`.
+   - `config.validation` (`insert`, `update`, `actions`, `messages`) in `defaultConfig` (default `null`), passed by `dile-crud` / `dile-crud-single` / `DileCrudMixin` to insert, update and actions. `setValidationSchema()` of the mixin now accepts `messages`, which also override the required message of `DileForm`.
+   - Fixed on the way: `dile-crud` did not pass `language` to its `dile-crud-insert` and `dile-crud-update`.
+   - New crud translation `validation_error_feedback` (en/es). Tests: new `ajax-form.spec.js`, plus validation tests in `crud-actions.spec.js`, `steps-form.spec.js` and `crud.spec.js`. Docs: ajax-form, confirmed-ajax-form, crud-insert, crud-update, crud-actions, steps-form, resource-config (+ `_includes/resource-config/validation.md`). The board game demo form (`demos/crud/...` and the docs include) now uses `DileFormValidation`.
+   - Not done: no CRUD demo uses `config.validation` yet (documented with examples).
 5. **Native forms (`ElementInternals` validity)**: scheduled as part of this task, after phase 4. Details in "Decisions", item 11.
 6. Later (separate items when needed): live/async validation polish, file rules (reuse `validateImageFile`), single-field ajax components, `crud-cli` emitting rules from the backend.
 

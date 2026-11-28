@@ -86,6 +86,9 @@ export const defaultConfig = {
   labels: {
 
   },
+  // Optional validation rules, used by forms with the DileFormValidation mixin of @dile/validation:
+  // { insert: { field: rules }, update: { field: rules }, actions: { ActionName: { field: rules } }, messages: { rule: 'message' } }
+  validation: null,
   formIds: {
     insertForm: 'insertform',
     updateForm: 'updateform',

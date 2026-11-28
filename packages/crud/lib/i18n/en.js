@@ -15,6 +15,7 @@ export const translations = {
   ajax_form_not_supported: "Operation not supported in dile-ajax-form use 'insert' or 'update'",
   success_operation: (operation) => operation == 'insert' ? 'The new item has been created' : 'Item updated successfully',
   error_operation: (operation) => `${operation == 'insert' ? 'Insertion' : 'Update'} error`,
+  validation_error_feedback: "Please review the errors in the form",
   send_label: "Send",
   insert_label: "Create",
   update_label: "Update",

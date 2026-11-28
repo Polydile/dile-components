@@ -18,6 +18,14 @@ Normally, you don't need to use this component on its own, as it is used interna
 
 - **maxItems**: Number. Maximum number of selected items an action accepts. When `actionIds` has more, the actions menu shows a warning and the run button is disabled. `dile-crud` sets it from the list's `batchLimit`. Default: `undefined` (no limit).
 
+- **validationSchemas**: Object, validation rules of the action forms by action name, `{ ActionName: { field: rules } }`. Each form receives its schema with `setValidationSchema()` (needs the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin). `dile-crud` and `dile-crud-single` set it from `config.validation.actions`.
+
+- **validationMessages**: Object, validation messages for the action forms. `dile-crud` sets it from `config.validation.messages`.
+
+### Validation of the action forms
+
+When the user accepts an action, its form is validated with its `validate()` method, if it has one (forms with the [DileForm mixin](/mixins/dile-form-mixin/#validation)). If it is not valid, the action is not sent, the confirm dialog stays open with the errors in the fields and `crud-action-invalid` is dispatched.
+
 ### Custom Events
 
 - **crud-action-requested**: This custom event is dispatched when the user requests to open an action form. It fires when clicking on the "Run action" button. The event detail includes the following data:
@@ -35,6 +43,15 @@ Normally, you don't need to use this component on its own, as it is used interna
     msg, // The message returned by the server.
     action, // The name of the action that was processed, useful as certain actions may require response behaviors like interface refreshes or redirections.
     data: // Additional data that may be returned by the server.
+}
+```
+
+- **crud-action-invalid**: Dispatched when the action is not sent because its form is not valid. The event detail includes the following data:
+
+```json
+{
+    action, // The name of the action.
+    errors, // The errors object, { fieldName: message }.
 }
 ```
 

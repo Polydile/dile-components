@@ -68,11 +68,22 @@ export const DileFormValidation = (superclass) => class extends superclass {
    * Sets a schema `{ field: rules }` that takes precedence over the static validations and the
    * validations attributes (used by the CRUD config). `null` removes it.
    * @param {Object|null} schema
-   * @param {{ operation?: string }} [options]
+   * @param {{ operation?: string, messages?: Object }} [options] - `messages` take precedence over validationMessages
    */
-  setValidationSchema(schema, { operation } = {}) {
+  setValidationSchema(schema, { operation, messages } = {}) {
     this._validationSchema = schema || null;
+    this._schemaMessages = messages || null;
     this.validationOperation = operation;
+  }
+
+  /** Messages used by the rules: validationMessages, overridden by the messages of setValidationSchema() */
+  get effectiveValidationMessages() {
+    return { ...(this.validationMessages || {}), ...(this._schemaMessages || {}) };
+  }
+
+  /** Message of the required check of DileForm, taking the messages of setValidationSchema() into account */
+  getValidationMessage(key, node) {
+    return this._schemaMessages?.[key] || super.getValidationMessage(key, node);
   }
 
   /**
@@ -106,7 +117,7 @@ export const DileFormValidation = (superclass) => class extends superclass {
     }
     const validator = new Validator({
       rules: this.rules || {},
-      messages: this.validationMessages || {},
+      messages: this.effectiveValidationMessages,
       language: this.language,
     });
     return validator.validateValue(value, rules, {

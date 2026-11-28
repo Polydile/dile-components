@@ -62,6 +62,25 @@ adaptDataOut(data) {
 }
 ```
 
+### Frontend validation
+
+Before sending, `dile-ajax-form` calls the `validate()` method of the form, if it has one (every form with the [DileForm mixin](/mixins/dile-form-mixin/#validation) has it). When the form is not valid, the request is not sent: the fields show their errors, the first invalid field gets the focus, the component shows a feedback message and dispatches `dile-ajax-form-invalid`.
+
+`DileForm` checks the `required` fields and the fields' own errors (an impossible date, an incomplete mask...). For rules like `email`, `minLength` or `pattern`, apply the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of `@dile/validation` to the form. Validation runs before the optional `prepareData()`.
+
+The server keeps validating the data: its errors are shown in the fields as usual (`save-error`).
+
+The rules can also come from the component with the `validationSchema` property, which is how [the CRUD configuration](/crud/resource-config/#validation) sets different rules for insert and update with the same form:
+
+```javascript
+const ajaxForm = document.querySelector('dile-ajax-form');
+ajaxForm.validationSchema = { password: 'required|minLength:8' };
+```
+
+The schema is handed to the form with `setValidationSchema(schema, { operation, messages })`. If the form doesn't have that method (it has no `DileFormValidation` mixin), the component logs a warning and the schema is ignored.
+
+> **Note:** forms with fields that validate themselves (`dile-datepicker`, `dile-time-picker`, `dile-input-mask`, `dile-input-phone`) now block the submission of invalid values. Use `skipValidation` to send the data without validating, as before.
+
 > A [Dile Components CLI](/cli/) command can generate the scaffolding for form components suitable for working with ajax-form. You can find the complete information on the [DileForm mixin](/mixins/dile-form-mixin/) documentation page.
 
 ### Properties
@@ -85,6 +104,9 @@ adaptDataOut(data) {
 - **cancelIcon**: Object with an icon template (used the same way as the `icon` property in the `dile-icon` component). If defined, the icon is shown instead of the cancel button.
 - **disableClearAfterInsert**: Boolean, if set to `true`, the form will retain its input values after a successful insert operation. See additional details in the "Form cleanup after insert operations" section below.
 - **hideActions**: Boolean, default false. If the hideActions property is set to true, the `dile-ajax-form` component will not display the action buttons. In that case, you need to create your own action buttons and call the `doAction()` method to perform the required action.
+- **skipValidation**: Boolean, default false. Sends the form without calling its `validate()` method.
+- **validationSchema**: Object, validation rules `{ field: rules }` handed to the form with `setValidationSchema()`. Needs the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin in the form. See [Frontend validation](#frontend-validation).
+- **validationMessages**: Object, validation messages handed to the form together with `validationSchema`, e.g. `{ required: 'Mandatory field' }`.
 
 ### Methods
 
@@ -94,6 +116,7 @@ adaptDataOut(data) {
 - **clearFeedback()**: Clears the feedback messages that the form is displaying. This does not include the feedback messages of the form elements.
 - **initData()**: Sends the values from the object stored in the component's `data` property to the corresponding form fields.
 - **clearForm()**: Clear the form data.
+- **validateForm()**: Validates the form as it is done before sending. Returns a promise with `true` when the form can be sent.
 
 ### Custom Events
 
@@ -101,6 +124,7 @@ adaptDataOut(data) {
 - **dile-ajax-form-loaded**: This event is dispatched when the form has successfully finished loading the data of the resource to be edited. The detail has two properties: `data`, containing the value evaluated as the loaded data, and `previousDetail`, providing the full server response detail, including all originally received fields.
 - **save-error**: This event is dispatched when errors are encountered while saving data in the form. The detail contains three pieces of data: `msg`, with the server's message; `validationErrors`, with the captured validation errors object; and `previousDetail`, with the complete Ajax response from the server.
 - **save-success**: This event is dispatched when the form has been successfully saved. The detail sends three properties: `data`, with the evaluated data from the response; `msg`, with the server's response message; and `previousDetail`, with the complete Ajax response from the server.
+- **dile-ajax-form-invalid**: Dispatched when the form is not sent because its `validate()` method found errors. The detail has the `errors` object, `{ fieldName: message }`.
 - **form-canceled**: This event is dispatched when the cancel button is pressed. The form data is located in the event `detail.data` and a boolean `detail.isDirty` form state property.
 
 > The component is based on `dile-ajax`, so you can also listen for the custom events documented in that component.

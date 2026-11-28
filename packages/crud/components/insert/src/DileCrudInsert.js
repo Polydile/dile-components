@@ -25,6 +25,10 @@ export class DileCrudInsert extends DileI18nMixin(LitElement) {
             buttonSmall: { type: Boolean },
             responseAdapter: { type: Object},
             formIdentifier: { type: String },
+            /** Validation rules `{ field: rules }` for the form (see dile-ajax-form validationSchema) */
+            validationSchema: { type: Object },
+            /** Validation messages for the form (see dile-ajax-form validationMessages) */
+            validationMessages: { type: Object },
             sendDataAsFormData: { type: Boolean },
             showCancelButton: { type: Boolean },
         };
@@ -67,6 +71,8 @@ export class DileCrudInsert extends DileI18nMixin(LitElement) {
                 ?buttonSmall="${this.buttonSmall}"
                 .responseAdapter="${this.responseAdapter}"
                 formIdentifier="${this.formIdentifier}"
+                .validationSchema=${this.validationSchema}
+                .validationMessages=${this.validationMessages}
                 language="${this.language}"
                 ?sendDataAsFormData=${this.sendDataAsFormData}
                 ?showCancelButton=${this.showCancelButton}

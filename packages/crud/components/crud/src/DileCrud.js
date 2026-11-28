@@ -246,6 +246,9 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                     .formTemplate=${this.config.templates.insertForm}
                     actionLabel=${this.insertLabelComputed(this.config.labels.insertAction, this.translations)}
                     formIdentifier="${this.config.formIds.insertForm}"
+                    .validationSchema=${this.config.validation?.insert}
+                    .validationMessages=${this.config.validation?.messages}
+                    language="${this.language}"
                     @crud-insert-success="${this.modalInsertSuccess}"
                     belongsTo=${this.belongsTo}
                     relationId=${this.relationId}

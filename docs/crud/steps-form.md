@@ -64,6 +64,8 @@ The form inside every step must implement `getData()`, `setData(data)` and `show
 
 Every form receives the whole resource in `setData()`, so each one picks the fields it needs.
 
+Before saving a step, its form is validated with its `validate()` method, if it has one (see [DileForm validation](/mixins/dile-form-mixin/#validation)). If it is not valid, the step is not saved and `dile-step-form-invalid` is dispatched. The alternative exit (e.g. "Save as draft") saves without validating, unless the step has `validateAlternativeExit`.
+
 ### Alternative exit
 
 A step can show a secondary action with the `alternativeExit` and `alternativeExitLabel` properties, for example "Save as draft". It saves the step and finishes the wizard, dispatching `dile-steps-form-complete` with `alternativeExit: true`, even if it is not the last step.
@@ -128,6 +130,8 @@ You can also call the `reload()` and `setData()` methods of the container.
 - **refreshOnSave**: Boolean, the form of this step receives the data returned when another step is saved.
 - **sendDataAsFormData**: Boolean, sends the data as `FormData` (for file uploads).
 - **responseAdapter**: Object, a [response adapter](/crud/response-adapter/) for the save request.
+- **skipValidation**: Boolean, saves the step without calling the `validate()` method of its form.
+- **validateAlternativeExit**: Boolean, also validates the form when the alternative exit is used. By default a draft is saved without validation.
 
 The container sets `active`, `step`, `steps` and `language` on every step, so you don't need to set them.
 
@@ -140,6 +144,7 @@ The container sets `active`, `step`, `steps` and `language` on every step, so yo
 
 - **dile-step-form-loading**: Dispatched when the save request starts and ends. The detail has a `loading` boolean.
 - **dile-step-form-success**: Dispatched when the step is saved. The detail has the `message` and the `data` returned by the server.
+- **dile-step-form-invalid**: Dispatched when the step is not saved because its form is not valid. The detail has the `step` index and the `errors` object.
 - **dile-step-form-error**: Dispatched when the step could not be saved. The detail has `message`, the validation `errors` and the HTTP `status`.
 
 All these events bubble and are composed, so you can listen to them on `dile-steps-form` or on any ancestor.

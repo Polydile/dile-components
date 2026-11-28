@@ -72,6 +72,10 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
       loading: { type: Boolean },
       fullWidth: { type: Boolean, reflect: true, attribute: 'full-width' },
       maxItems: { type: Number },
+      /** Validation rules of the action forms, by action name: `{ ActionName: { field: rules } }` (needs the DileFormValidation mixin of @dile/validation in the form) */
+      validationSchemas: { type: Object },
+      /** Validation messages handed to the action forms together with validationSchemas */
+      validationMessages: { type: Object },
     };
   }
 
@@ -196,6 +200,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
       }
     }));
     this.confirmElement.open();
+    this.updateComplete.then(() => this.applyActionValidationSchema());
     let listOptions = this.shadowRoot.querySelector('dile-crud-list-options');
     if (listOptions) {
       listOptions.close();
@@ -206,7 +211,11 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     return this.shadowRoot.querySelector(`[action="${this.selection}"]`);
   }
 
-  doAction() {
+  async doAction() {
+    if (!(await this.validateActionForm())) {
+      this.confirmElement?.resetProcessing();
+      return;
+    }
     this.loading = true;
     this.dispatchEvent(new CustomEvent('crud-action-start', {
       bubbles: true,
@@ -262,6 +271,51 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
   getActionForm() {
     let actionForm = this.shadowRoot.querySelector(`[action="${this.selection}"]`);
     return actionForm;
+  }
+
+  /**
+   * Validates the form of the selected action with its validate() method, if it has one (DileForm).
+   * When it is not valid, dispatches crud-action-invalid and the confirm stays open.
+   * @returns {Promise<boolean>} true when the action can be sent
+   */
+  async validateActionForm() {
+    const form = this.selectedActionForm;
+    if (!form || typeof form.validate !== 'function') {
+      return true;
+    }
+    await this.applyActionValidationSchema(form);
+    if (form.language === undefined && this.language) {
+      form.language = this.language;
+    }
+    const { valid, errors } = await form.validate();
+    if (!valid) {
+      this.dispatchEvent(new CustomEvent('crud-action-invalid', {
+        bubbles: true,
+        composed: true,
+        detail: {
+          action: this.selection,
+          errors,
+        }
+      }));
+    }
+    return valid;
+  }
+
+  /** Hands the schema of the selected action (validationSchemas) to its form with setValidationSchema() */
+  async applyActionValidationSchema(form = this.selectedActionForm) {
+    if (!form) {
+      return;
+    }
+    if (form.localName.includes('-')) {
+      await customElements.whenDefined(form.localName);
+    }
+    const schema = this.validationSchemas?.[this.selection] || null;
+    if (typeof form.setValidationSchema === 'function') {
+      form.setValidationSchema(schema, { operation: this.selection, messages: this.validationMessages });
+    } else if (schema && !this._validationSchemaWarned) {
+      this._validationSchemaWarned = true;
+      console.warn(`[dile-crud-actions] There are validation rules for the action "${this.selection}" but its form <${form.localName}> has no setValidationSchema() method. Apply the DileFormValidation mixin of @dile/validation to the form so the rules are used.`);
+    }
   }
 
   cancelAction() {

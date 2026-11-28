@@ -63,6 +63,7 @@ The only difference from `dile-ajax-form` is that this component requires user c
 
 When the user clicks the submit button:
 
+1. The form is validated first, as in [dile-ajax-form](/crud/ajax-form/#frontend-validation). If it is not valid, the dialog doesn't open.
 1. Instead of immediately sending the form data, a confirmation dialog opens.
 2. If the user clicks the accept button, the form proceeds with submission (same behavior as `dile-ajax-form`).
 3. If the user clicks the cancel button or closes the dialog, nothing happens (silent cancellation).

@@ -227,4 +227,51 @@ describe('dile-steps-form', () => {
     expect(nextPrev.shadowRoot.querySelector('.next dile-button').textContent.trim()).toBe('Create invoice');
     expect(nextPrev.shadowRoot.querySelector('.prev dile-button').textContent.trim()).toBe('Previous');
   });
+
+  describe('validation', () => {
+    function invalidate(form) {
+      form.validate = async () => ({ valid: false, errors: { name: 'Required' } });
+    }
+
+    it('does not save an invalid step and dispatches dile-step-form-invalid', async () => {
+      const el = await renderStepsForm();
+      invalidate(forms(el)[0]);
+      let detail;
+      el.addEventListener('dile-step-form-invalid', e => { detail = e.detail; });
+
+      await stepForms(el)[0].submit(false);
+      await flush();
+
+      expect(patch).not.toHaveBeenCalled();
+      expect(detail).toEqual({ step: 0, errors: { name: 'Required' } });
+      expect(el.current).toBe(0);
+    });
+
+    it('saves the alternative exit without validating, unless validateAlternativeExit is set', async () => {
+      const el = await renderStepsForm();
+      el.current = 1;
+      await el.updateComplete;
+      invalidate(forms(el)[1]);
+
+      await stepForms(el)[1].submit(true);
+      await flush();
+      expect(patch).toHaveBeenCalledTimes(1);
+
+      stepForms(el)[1].validateAlternativeExit = true;
+      await stepForms(el)[1].submit(true);
+      await flush();
+      expect(patch).toHaveBeenCalledTimes(1);
+    });
+
+    it('saves without validating with skipValidation', async () => {
+      const el = await renderStepsForm();
+      invalidate(forms(el)[0]);
+      stepForms(el)[0].skipValidation = true;
+
+      await stepForms(el)[0].submit(false);
+      await flush();
+
+      expect(patch).toHaveBeenCalled();
+    });
+  });
 });

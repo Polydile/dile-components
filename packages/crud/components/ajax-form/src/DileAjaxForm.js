@@ -73,6 +73,12 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         cancelIcon: { type: Object },
         disableClearAfterInsert: { type: Boolean },
         hideActions: { type: Boolean },
+        /** Sends the form without calling its validate() method */
+        skipValidation: { type: Boolean },
+        /** Validation rules `{ field: rules }` handed to the form with setValidationSchema() (needs the DileFormValidation mixin of @dile/validation) */
+        validationSchema: { type: Object },
+        /** Validation messages handed to the form together with validationSchema */
+        validationMessages: { type: Object },
         _loading: { state: true },
       };
     }
@@ -86,6 +92,9 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
     }
 
     updated(changedProperties) {
+        if (changedProperties.has('validationSchema') || changedProperties.has('validationMessages') || changedProperties.has('operation')) {
+            this.applyValidationSchema();
+        }
         if (changedProperties.has('relatedId') || changedProperties.has('endpoint')) {
             if(this.loadOnInit) {
                 this.loadData();
@@ -214,12 +223,58 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
     }
 
     async sendData() {
+        if (!(await this.validateForm())) {
+            return;
+        }
         // Forms can implement an optional async prepareData() to compute data before getData() is called
         if (typeof this.form.prepareData === 'function') {
             await this.form.prepareData();
         }
         this.ajaxsave.data = this.form.getData();
         this.ajaxsave.generateRequest();
+    }
+
+    /**
+     * Validates the form with its validate() method, if it has one (DileForm).
+     * When the form is not valid, shows a feedback message and dispatches dile-ajax-form-invalid.
+     * @returns {Promise<boolean>} true when the form can be sent
+     */
+    async validateForm() {
+        const form = this.form;
+        if (this.skipValidation || !form || typeof form.validate !== 'function') {
+            return true;
+        }
+        await this.applyValidationSchema();
+        if (form.language === undefined && this.language) {
+            form.language = this.language;
+        }
+        const { valid, errors } = await form.validate();
+        if (!valid) {
+            this.feedback.negativeFeedbackWithDelay(this.translations?.validation_error_feedback || 'Please review the errors in the form', 5000);
+            this.dispatchEvent(new CustomEvent('dile-ajax-form-invalid', {
+                bubbles: true,
+                composed: true,
+                detail: { errors }
+            }));
+        }
+        return valid;
+    }
+
+    /** Hands validationSchema to the form with setValidationSchema(schema, { operation }) */
+    async applyValidationSchema() {
+        const form = this.form;
+        if (!form) {
+            return;
+        }
+        if (form.localName.includes('-')) {
+            await customElements.whenDefined(form.localName);
+        }
+        if (typeof form.setValidationSchema === 'function') {
+            form.setValidationSchema(this.validationSchema || null, { operation: this.operation, messages: this.validationMessages });
+        } else if (this.validationSchema && !this._validationSchemaWarned) {
+            this._validationSchemaWarned = true;
+            console.warn(`[dile-ajax-form] validationSchema is set but the form <${form.localName}> has no setValidationSchema() method. Apply the DileFormValidation mixin of @dile/validation to the form so the rules are used.`);
+        }
     }
 
     doErrorGet(e) {

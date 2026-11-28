@@ -95,6 +95,14 @@ describe('DileFormValidation', () => {
     expect((await form.validate()).errors).toEqual({ email: 'Check your email', code: 'Wrong format' });
   });
 
+  it('uses the messages of setValidationSchema(), also for the required attribute', async () => {
+    const form = await renderForm();
+    await form.setData({ ...validData, email: 'bad', nick: '' });
+    form.validationMessages = { email: 'Form message' };
+    form.setValidationSchema(null, { messages: { email: 'Schema message', required: 'Schema required' } });
+    expect((await form.validate()).errors).toEqual({ email: 'Schema message', nick: 'Schema required' });
+  });
+
   it('uses local rules of the form', async () => {
     const form = await renderForm();
     form.rules = { pattern: { validate: () => 'Local pattern' } };
