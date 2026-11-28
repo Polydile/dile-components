@@ -353,7 +353,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
         this.message = this._stateBeforeDateError.message ?? '';
         this._dateErrorShown = false;
       }
-      this.internals?.setValidity({});
+      this.updateValidity();
       return true;
     }
     if (!this._dateErrorShown) {
@@ -362,7 +362,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     }
     this.errored = true;
     this.message = this.getValidationMessage(result.reason);
-    this.internals?.setValidity({ customError: true }, this.message, this.el);
+    this.updateValidity();
     return false;
   }
 

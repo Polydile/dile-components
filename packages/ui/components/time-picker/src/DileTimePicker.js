@@ -361,7 +361,7 @@ export class DileTimePicker extends DileInputIcon {
         this.message = this._stateBeforeTimeError.message ?? '';
         this._timeErrorShown = false;
       }
-      this.internals?.setValidity({});
+      this.updateValidity();
       return true;
     }
     if (!this._timeErrorShown) {
@@ -370,7 +370,7 @@ export class DileTimePicker extends DileInputIcon {
     }
     this.errored = true;
     this.message = this.getValidationMessage(result.reason);
-    this.internals?.setValidity({ customError: true }, this.message, this.el);
+    this.updateValidity();
     return false;
   }
 
@@ -397,7 +397,7 @@ export class DileTimePicker extends DileInputIcon {
     this._valueFromTyping = undefined;
     this.close();
     super.formResetCallback();
-    this.internals?.setValidity({});
+    this.updateValidity();
   }
 
   // ---- Overlay ----

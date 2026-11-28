@@ -1,9 +1,9 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 
-export class DileTextarea extends DileEmmitChange(LitElement) {
+export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)) {
 
   static get styles() {
     return [

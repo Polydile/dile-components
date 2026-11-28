@@ -1,8 +1,8 @@
 import { html, css, LitElement } from "lit";
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import '../select.js';
 
-export class DileSelectBoolean extends DileEmmitChange(LitElement) {
+export class DileSelectBoolean extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get formAssociated() {
     return true;
   }
@@ -95,6 +95,10 @@ export class DileSelectBoolean extends DileEmmitChange(LitElement) {
 
   _onInnerChange(e) {
     e.stopPropagation();
+    // The inner select is emptied by clear() or a null value: keep the empty state
+    if (e.detail.value !== 'true' && e.detail.value !== 'false') {
+      return;
+    }
     const boolValue = e.detail.value === 'true';
     if (boolValue !== this.value) {
       this.value = boolValue;

@@ -1,8 +1,8 @@
 import { html, css, LitElement } from "lit";
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 
-export class DileSelect extends DileEmmitChange(LitElement) {
+export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get styles() {
     return [
       labelStyles,

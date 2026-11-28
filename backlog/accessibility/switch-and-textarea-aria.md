@@ -1,6 +1,6 @@
 # ARIA gaps in dile-switch and dile-textarea
 
-Found while adding `required` to the form components (phase 1 of `backlog/architecture/frontend-validation.md`). Not fixed there to keep that change focused.
+Found while adding `required` to the form components (phase 1 of the frontend validation work, see `backlog/architecture/frontend-validation-follow-ups.md`). Not fixed there to keep that change focused.
 
 ## dile-switch
 

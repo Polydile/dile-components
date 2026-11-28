@@ -1,12 +1,12 @@
 import { html, css, LitElement } from "lit";
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import { checkboxBlankIcon, checkboxCheckedIcon } from '@dile/icons';
 import '../../icon/icon.js';
 import '../../input/input-message.js';
 
-export class DileCheckbox extends DileEmmitChange(LitElement) {
+export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get properties() {
     return {
       checked: { type: Boolean, reflect: true, },

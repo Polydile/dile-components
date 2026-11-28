@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange } from '@dile/ui/mixins/form/index.js'; 
+import { DileNativeValidity, DileEmmitChange } from '@dile/ui/mixins/form/index.js'; 
 import './dile-editor-markdown.js';
 import '@dile/ui/components/pages/pages.js';
 import '@dile/ui/components/tabs/tabs.js';
@@ -7,7 +7,7 @@ import { messageStyles, requiredIndicatorStyles } from '@dile/ui/components/inpu
 import { defaultToolbarConfig } from './defaultToolbarConfig.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
-export class DileEditor extends DileI18nMixin(DileEmmitChange(LitElement)) {
+export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange(LitElement))) {
   static styles = [
     messageStyles,
     requiredIndicatorStyles,

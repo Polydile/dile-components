@@ -1,13 +1,13 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import '../radio.js';
 import '../../input/input-message.js';
 import { labelStyles } from '../../input/index.js';
 
 const NAVIGATION_KEYS = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
 
-export class DileRadioGroup extends DileEmmitChange(LitElement) {
+export class DileRadioGroup extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static styles = [
     labelStyles,
     css`

@@ -283,6 +283,15 @@ describe('dile-datepicker', () => {
       expect(el.value).toBe('not a date');
     });
 
+    it('marks the native validity even without validateDate, without showing the error', async () => {
+      const el = await renderDatepicker('<dile-datepicker></dile-datepicker>');
+      await typeAndBlur(el, 'not a date');
+      await el.updateComplete;
+      expect(el.errored).toBeFalsy();
+      expect(el.validity.customError).toBe(true);
+      expect(el.validationMessage).toBe(el.getValidationError());
+    });
+
     it('shows an error for text that is not a date and marks the field invalid', async () => {
       const el = await renderDatepicker('<dile-datepicker validateDate locale="es-ES"></dile-datepicker>');
       await typeAndBlur(el, '31/02/2024');

@@ -6,7 +6,7 @@ import '../../icon/icon.js';
 import '../select-overlay.js';
 import '../../input/input-search.js';
 import { searchIcon, clearIcon } from '@dile/icons/index.js';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 
@@ -25,7 +25,7 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * - resolveSelectedText(): set `selectedText` for the current `value` (initial value or set()).
  * - selectedTextChangedEventName: name of the event fired when the selected text changes.
  */
-export class DileSelectSearchableBase extends DileEmmitChange(LitElement) {
+export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange(LitElement)) {
 
   static get styles() {
     return [

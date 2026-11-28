@@ -146,6 +146,8 @@ Any element can take part in the validation, not only Dile components:
 - **getValidationError()** (optional): returns the error message of the field, or `''` when it is valid. It must not change the field state; the form shows the error.
 - **focus()** (optional): used to focus the first invalid field. Without it, the form focuses the first focusable element inside the field.
 
+The same contract is used by the Dile fields in native forms, without `DileForm`. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+
 #### Template Methods for Data Transformation
 
 The following are template methods that can be overridden in your component to adapt data structure before sending or receiving data:

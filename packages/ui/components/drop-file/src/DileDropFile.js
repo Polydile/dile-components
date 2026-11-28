@@ -4,9 +4,9 @@ import '../file-preview.js';
 import '../../button/button.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
-import { DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 
-export class DileDropFile extends DileEmmitChange(LitElement) {
+export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static styles = [
     labelStyles,
     messageStyles,

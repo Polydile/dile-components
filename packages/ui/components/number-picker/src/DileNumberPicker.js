@@ -1,10 +1,10 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 import '../number-picker-element.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 
-export class DileNumberPicker extends DileEmmitChange(LitElement) {
+export class DileNumberPicker extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static styles = [
       labelStyles,
       messageStyles,

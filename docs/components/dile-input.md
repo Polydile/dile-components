@@ -87,7 +87,7 @@ Add the `required` attribute to mark a field as mandatory. The label shows an in
 <dile-input name="email" label="Email" required></dile-input>
 ```
 
-The `required` attribute marks the field; the component does not validate the value by itself. Forms built with [DileForm](/mixins/dile-form-mixin/#validation) check required fields with `validate()`.
+The component does not show an error by itself. Forms built with [DileForm](/mixins/dile-form-mixin/#validation) check required fields with `validate()` and show the errors. In a native `<form>`, an empty required field is invalid and the form is not sent (see [Form Integration](#form-integration)).
 
 The indicator is shared by every Dile form field with a `label`, such as `dile-textarea`, `dile-select` or `dile-checkbox`, and it is configured with the same custom properties:
 
@@ -117,6 +117,7 @@ This component is a form-associated element, meaning it integrates seamlessly wi
 
 - **Reset**: when the owner `<form>` is reset, the value goes back to the `value` attribute (or to an empty string when there is no attribute, as native inputs do) and the error is cleared.
 - **Disabled fieldset**: inside a disabled `<fieldset>` (or form), the native input and any button of the component are disabled, without changing the `disabled` property.
+- **Validation**: the field takes part in the validation of the form, like a native input: with `required` and no value it is invalid (`valueMissing`), and the components with their own validation, like `dile-input-mask` or `dile-datepicker`, are invalid with their error (`customError`). The form is not sent while a field is invalid, unless it has `novalidate`. The field exposes `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()` and `setCustomValidity()`. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
 
 These behaviors are inherited by all the components extending `dile-input`.
 

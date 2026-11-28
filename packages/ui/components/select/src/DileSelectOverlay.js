@@ -1,6 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import { DileOverlay } from '../../../mixins/overlay/index.js';
 import { DileCloseDocumentClick } from '../../../mixins/close-document-click/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
@@ -11,7 +11,7 @@ const TYPEAHEAD_RESET_DELAY = 500;
 const ICONLIB_FOLDERS = { material: 'material-icons', lucide: 'lucide-icons', fontawesome: 'fontawesome-icons' };
 const warnedIcons = new Set();
 
-export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileEmmitChange(LitElement))) {
+export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNativeValidity(DileEmmitChange(LitElement)))) {
   static get styles() {
     return [
       labelStyles,

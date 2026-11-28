@@ -16,4 +16,17 @@ describe('dile-select-boolean required', () => {
     expect(getComputedStyle(inner.shadowRoot.querySelector('label'), '::after').content).toBe('"*"');
     expect(inner.querySelector('select').getAttribute('aria-required')).toBe('true');
   });
+
+  it('keeps the empty state after clear(), so required can fail', async () => {
+    document.body.innerHTML = '<dile-select-boolean label="Active" required></dile-select-boolean>';
+    const el = document.body.querySelector('dile-select-boolean');
+    await el.updateComplete;
+    el.clear();
+    await el.updateComplete;
+    await el.shadowRoot.querySelector('dile-select').updateComplete;
+    await el.updateComplete;
+    expect(el.value).toBe(undefined);
+    expect(el.isEmpty?.() ?? true).toBe(true);
+    expect(el.validity.valueMissing).toBe(true);
+  });
 });

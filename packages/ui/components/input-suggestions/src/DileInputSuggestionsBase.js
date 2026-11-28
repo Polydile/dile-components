@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 import '../../select/select-overlay.js';
 import '../../spinner/spinner-icon.js';
@@ -59,7 +59,7 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * - `element-changed`: when the text changes (`detail: { name, value }`).
  * - `dile-input-suggestions-selected`: when a suggestion is chosen (`detail: { name, item }`).
  */
-export class DileInputSuggestionsBase extends DileEmmitChange(LitElement) {
+export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get styles() {
     return [
       labelStyles,

@@ -1,13 +1,13 @@
 import { LitElement, html, css } from 'lit';
 import '../../input/input-search.js';
 import '../../spinner/spinner-horizontal.js';
-import { DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 import '../select.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 
 
-export class DileSelectAjax  extends DileEmmitChange(LitElement) {
+export class DileSelectAjax  extends DileNativeValidity(DileEmmitChange(LitElement)) {
 
   static get styles() {
     return [

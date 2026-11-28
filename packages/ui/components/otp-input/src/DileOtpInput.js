@@ -1,10 +1,10 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 import { sanitizeOtpValue } from '../../../lib/otp/sanitizeOtpValue.js';
 
-export class DileOtpInput extends DileEmmitChange(LitElement) {
+export class DileOtpInput extends DileNativeValidity(DileEmmitChange(LitElement)) {
 
   /**
    * Fired when user press enter key.

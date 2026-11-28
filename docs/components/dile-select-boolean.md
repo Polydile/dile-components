@@ -75,6 +75,7 @@ When used inside a native HTML `<form>`, the component behaves like a checkbox:
 
 - `value === true`: the field is submitted with value `on`.
 - `value === false` or `undefined`: the field is not included in the form submission.
+- With `required`, only an empty value (`undefined` or `null`, for example after `clear()`) is invalid: `false` is a value.
 
 ## CSS custom properties
 
