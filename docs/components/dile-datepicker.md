@@ -79,7 +79,8 @@ Add the `validateDate` attribute to check the text written by hand when the inpu
 - The text must be a date in the format of the locale (or `YYYY-MM-DD`), and it must respect `minDate`, `maxDate` and `disableDates`.
 - An invalid value shows an error message (in English, Spanish, Catalan, French or German, depending on `locale` or the page language) and marks the field as invalid for native forms (`checkValidity()` returns `false`). Any previous `message` is restored when the value becomes valid.
 - A valid value is rewritten in the format of the locale, for example `5/3/2024` becomes `05/03/2024`. The `dile-datetimepicker` validates the date of its value but doesn't rewrite it.
-- An empty value is valid: make the field required with your form validation.
+- An empty value is valid: make the field required with the `required` attribute (checked by [DileForm validation](/mixins/dile-form-mixin/#validation)).
+- Inside a `DileForm`, `validate()` of the form checks the date with `getValidationError()` even without `validateDate`, so an invalid date blocks the form. `validateDate` only adds the check on blur.
 
 Customize the texts with `validationMessages`. `{date}` is replaced by the limit date and `{example}` by an example date:
 
@@ -131,6 +132,7 @@ The inner `dile-calendar` also has a **monthYearAcceptLabel** property (default 
 - **closeDatepicker()**: Closes the datepicker overlay programmatically.
 - **close()**: Closes the datepicker overlay. Also used internally when pressing the Esc key.
 - **validate()**: validates the current value, showing or removing the error message. Returns `true` when the value is valid.
+- **getValidationError()**: returns the error message of the current value, or `''` when it is valid (an empty value is valid). It doesn't change the component state and works without `validateDate`. Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
 - **getDateValidation(value)**: checks a value (the current one by default) without changing the component. Returns `{ valid, reason, date }`, where `reason` is `invalid`, `beforeMin`, `afterMax` or `disabled`.
 - **syncCalendarWithValue()**: Marks the date of the current value in the calendar and shows its month (today when the value is empty or invalid). It runs automatically every time the calendar opens.
 

@@ -69,6 +69,9 @@ These properties are available in all form elements found in the `@dile/ui` form
 ### Properties 
 
 - **setOnInit**: Object to set its properties in the form when the component initializes
+- **novalidate**: Boolean, disables the validation: `validate()` always returns a valid result.
+- **validationMessages**: Object overriding the default validation messages, e.g. `{ required: 'Mandatory field' }`.
+- **language**: String, language of the default validation messages (`en` or `es`). Defaults to the `lang` attribute of the document, then English.
 
 ### Methods
 
@@ -93,6 +96,54 @@ The requirements to display the error on the component are:
 
 - `errored` boolean property
 - `message` string property
+
+- **validate(options)** Validates the form. See [Validation](#validation).
+- **validateField(name)** Validates a single field, showing or clearing its error. Returns a promise with the message, or `''` when the field is valid.
+
+### Validation
+
+`validate()` checks every field of the form, shows the errors in the fields with the same mechanism as `showErrors()`, moves the focus to the first invalid field and returns a promise with the result:
+
+```javascript
+const { valid, errors } = await form.validate();
+if (valid) {
+  send(form.getData());
+}
+// errors: { name: 'This field is required.', 'items.0': '...' }
+```
+
+The `errors` object has the same shape as the one received by `showErrors()`, so client and server errors are displayed the same way. Elements of array fields (`name="items[]"`) use the `items.0` key.
+
+For each field, the first error found wins, in this order:
+
+1. **Required**: fields with the `required` property or attribute must have a value. A field is empty when its `isEmpty()` method returns `true` or, without that method, when its value is `undefined`, `null`, an empty or whitespace-only string or an empty array. `false` is a value: `dile-checkbox` and `dile-switch` implement `isEmpty()` so, as in HTML, a required checkbox must be checked. Native checkboxes and radios use their `checked` state.
+2. **Field's own validation**: fields with a `getValidationError()` method report their own errors, like an impossible date in `dile-datepicker` or `dile-time-picker`, an incomplete `dile-input-mask` or an invalid `dile-input-phone`. The method returns the message, or `''` when the value is valid.
+
+Disabled and readonly fields are not validated, as in native forms.
+
+`validate()` accepts an options object:
+
+- **showErrors**: Boolean, default `true`. With `false`, the form only returns the result, without changing the fields or the focus.
+- **focus**: Boolean, default `true`. Moves the focus to the first invalid field.
+
+After validating, the form dispatches the **dile-form-validated** event (bubbles, composed) with `{ valid, errors }` in its `detail`.
+
+```html
+<my-form>
+  <!-- in the template of my-form -->
+  <dile-input name="name" label="Name" required></dile-input>
+  <dile-checkbox name="terms" required>I accept the terms</dile-checkbox>
+</my-form>
+```
+
+#### Field validation contract
+
+Any element can take part in the validation, not only Dile components:
+
+- **required** property or attribute: marks the field as required.
+- **isEmpty()** (optional): returns `true` when the field has no value. Overrides the default emptiness criterion.
+- **getValidationError()** (optional): returns the error message of the field, or `''` when it is valid. It must not change the field state; the form shows the error.
+- **focus()** (optional): used to focus the first invalid field. Without it, the form focuses the first focusable element inside the field.
 
 #### Template Methods for Data Transformation
 

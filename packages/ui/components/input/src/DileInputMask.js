@@ -145,6 +145,22 @@ export class DileInputMask extends DileInput {
     }
   }
 
+  /**
+   * Error of the current value, without changing the component state (used by DileForm).
+   * A value that breaks the mask or is incomplete is not valid. An empty value is valid.
+   * @returns {string} the error message, or '' when the value is valid
+   */
+  getValidationError() {
+    if (!this.maskController || !this.content) {
+      return '';
+    }
+    const validation = this.maskController.validate(this.content);
+    if (!validation.valid) {
+      return validation.error || this.getInvalidFormatMessage();
+    }
+    return this.maskController.isComplete(this.content) ? '' : this.getInvalidFormatMessage();
+  }
+
   getInvalidFormatMessage() {
     const messages = {
       en: `Invalid format. Expected: ${this.maskController.getFormatDescription()}`,

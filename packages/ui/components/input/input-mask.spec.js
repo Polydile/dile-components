@@ -330,3 +330,27 @@ describe('dile-input-mask', () => {
     expect(el.maskedValue).toBe('');
   });
 });
+
+describe('dile-input-mask getValidationError', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(value) {
+    document.body.innerHTML = `<dile-input-mask name="code" mask="AA00"${value === undefined ? '' : ` value="${value}"`}></dile-input-mask>`;
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+    return el;
+  }
+
+  it('is valid when empty or complete', async () => {
+    expect((await render()).getValidationError()).toBe('');
+    expect((await render('AB12')).getValidationError()).toBe('');
+  });
+
+  it('returns an error for an incomplete value without changing the component state', async () => {
+    const el = await render('AB1');
+    expect(el.getValidationError()).toContain('Invalid format');
+    expect(el.errored).toBeFalsy();
+  });
+});

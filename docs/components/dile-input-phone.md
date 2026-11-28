@@ -70,7 +70,8 @@ Besides the [dile-input properties](/components/dile-input/#properties) (`label`
 | :--- | :--- | :--- | :--- |
 | `noPrefix` | `Boolean` | `false` | Hides the prefix selector. The value is then the plain number. |
 | `country` | `String` | `undefined` | ISO code of the country of the prefix, like `"ES"`. Set it to preselect a default prefix. It changes when the user picks another prefix. |
-| `language` | `String` | `"en"` | Language of the prefix selector: `"es"` or `"en"`. |
+| `language` | `String` | `"en"` | Language of the prefix selector and of the validation message: `"es"` or `"en"`. |
+| `invalidMessage` | `String` | `undefined` | Message returned by `getValidationError()` for an invalid number. Overrides the default one. |
 | `priorityCountries` | `String` | `""` | ISO codes of the countries listed first in the prefix selector, separated by `\|`. Exposed via `priority-countries`. |
 | `prefixPlaceholder` | `String` | `"Prefix"` / `"Prefijo"` | Placeholder of the prefix selector. |
 | `prefix` | `String` | `undefined` | Read only. Prefix of the selected country, like `"+34"`. |
@@ -78,6 +79,7 @@ Besides the [dile-input properties](/components/dile-input/#properties) (`label`
 
 ## Methods
 
+- **getValidationError()**: Returns `''` when `isValid()` is `true`, or the error message (`invalidMessage`, or a default one in English or Spanish depending on `language`). Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
 - **isValid()**: Basic check of the value. Returns `true` for an empty value (implement your own "required" rule). With prefix, the value must be an international number with at least 4 digits after the prefix and up to 15 digits in total. With `noPrefix`, it must have between 4 and 15 digits. It doesn't check the numbering rules of each country.
 - **clear()**: Empties the number and restores the initial `country`.
 - **focus()**: Moves the focus to the number field.

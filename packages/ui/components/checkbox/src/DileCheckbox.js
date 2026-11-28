@@ -86,6 +86,11 @@ export class DileCheckbox extends DileEmmitChange(LitElement) {
     this.checked = value;
   }
 
+  /** Used by the required check of DileForm: as in HTML, a required checkbox must be checked */
+  isEmpty() {
+    return !this.checked;
+  }
+
   updated(changedProperties) {
     if (changedProperties.has('checked')) {
       this.emmitChange();

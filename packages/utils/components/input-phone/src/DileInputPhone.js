@@ -12,6 +12,11 @@ const PREFIX_PLACEHOLDERS = {
   en: 'Prefix',
 };
 
+const VALIDATION_MESSAGES = {
+  en: 'Enter a valid phone number.',
+  es: 'Introduce un número de teléfono válido.',
+};
+
 // E.164: up to 15 digits in total, prefix included.
 const MAX_DIGITS = 15;
 const MIN_NUMBER_DIGITS = 4;
@@ -32,8 +37,10 @@ export class DileInputPhone extends DileInput {
       noPrefix: { type: Boolean },
       /** ISO code of the country of the prefix. Set it to preselect a default prefix. */
       country: { type: String },
-      /** Language of the prefix selector: 'es' or 'en' */
+      /** Language of the prefix selector and of the validation message: 'es' or 'en' */
       language: { type: String },
+      /** Message returned by getValidationError() for an invalid number. Overrides the default one */
+      invalidMessage: { type: String },
       /** ISO codes of the countries listed first in the prefix selector, separated by "|" */
       priorityCountries: { type: String, attribute: 'priority-countries' },
       /** Placeholder of the prefix selector */
@@ -267,6 +274,18 @@ export class DileInputPhone extends DileInput {
     }
     const split = splitPhoneNumber(value);
     return Boolean(split) && split.number.length >= MIN_NUMBER_DIGITS;
+  }
+
+  /**
+   * Error of the current value, without changing the component state (used by DileForm).
+   * Based on isValid(). An empty value is valid.
+   * @returns {string} the error message, or '' when the value is valid
+   */
+  getValidationError() {
+    if (this.isValid()) {
+      return '';
+    }
+    return this.invalidMessage || VALIDATION_MESSAGES[this.language] || VALIDATION_MESSAGES.en;
   }
 
   clear() {

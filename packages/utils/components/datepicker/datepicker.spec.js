@@ -354,3 +354,36 @@ describe('dile-datepicker', () => {
     expect(el.shadowRoot.querySelector('dile-menu-overlay')._overlayClass).toBe('');
   });
 });
+
+describe('dile-datepicker getValidationError', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(html) {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-datepicker');
+    await el.updateComplete;
+    return el;
+  }
+
+  it('returns the error without changing the component state, even without validateDate', async () => {
+    const el = await render('<dile-datepicker locale="es-ES" minDate="2024-01-10"></dile-datepicker>');
+    el.value = 'not a date';
+    await el.updateComplete;
+    expect(el.getValidationError()).not.toBe('');
+    el.value = '09/01/2024';
+    await el.updateComplete;
+    expect(el.getValidationError()).toBe('La fecha debe ser igual o posterior al 10/01/2024.');
+    expect(el.errored).toBeFalsy();
+    expect(el.message ?? '').toBe('');
+  });
+
+  it('returns an empty string for a valid or empty value', async () => {
+    const el = await render('<dile-datepicker locale="es-ES"></dile-datepicker>');
+    expect(el.getValidationError()).toBe('');
+    el.value = '15/01/2024';
+    await el.updateComplete;
+    expect(el.getValidationError()).toBe('');
+  });
+});

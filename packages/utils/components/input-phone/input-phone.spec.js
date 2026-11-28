@@ -388,3 +388,27 @@ describe('dile-input-phone', () => {
     });
   });
 });
+
+describe('dile-input-phone getValidationError', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(attributes) {
+    document.body.innerHTML = `<dile-input-phone ${attributes}></dile-input-phone>`;
+    const el = document.body.querySelector('dile-input-phone');
+    await el.updateComplete;
+    return el;
+  }
+
+  it('is valid when empty or with a valid number', async () => {
+    expect((await render('noPrefix')).getValidationError()).toBe('');
+    expect((await render('value="+34600123456"')).getValidationError()).toBe('');
+  });
+
+  it('returns a translated or custom message for an invalid number', async () => {
+    expect((await render('noPrefix value="12"')).getValidationError()).toBe('Enter a valid phone number.');
+    expect((await render('noPrefix language="es" value="12"')).getValidationError()).toBe('Introduce un número de teléfono válido.');
+    expect((await render('noPrefix invalidMessage="Bad phone" value="12"')).getValidationError()).toBe('Bad phone');
+  });
+});

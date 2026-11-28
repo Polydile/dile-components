@@ -332,6 +332,16 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
   }
 
   /**
+   * Error of the current value, without changing the component state (used by DileForm).
+   * Works regardless of validateDate. An empty value is valid.
+   * @returns {string} the error message, or '' when the value is valid
+   */
+  getValidationError() {
+    const result = this.getDateValidation();
+    return result.valid ? '' : this.getValidationMessage(result.reason);
+  }
+
+  /**
    * Validates the current value, showing or removing the error message.
    * @returns {boolean} true when the value is valid
    */

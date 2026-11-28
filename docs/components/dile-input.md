@@ -87,7 +87,7 @@ Add the `required` attribute to mark a field as mandatory. The label shows an in
 <dile-input name="email" label="Email" required></dile-input>
 ```
 
-The `required` attribute only marks the field: it does not validate the value by itself.
+The `required` attribute marks the field; the component does not validate the value by itself. Forms built with [DileForm](/mixins/dile-form-mixin/#validation) check required fields with `validate()`.
 
 The indicator is shared by every Dile form field with a `label`, such as `dile-textarea`, `dile-select` or `dile-checkbox`, and it is configured with the same custom properties:
 

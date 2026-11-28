@@ -384,6 +384,7 @@ dile-input-mask {
 
 - **focus()**: Programmatically focus the input
 - **clearError()**: Clear error state and message
+- **getValidationError()**: Returns the error message when the value breaks the mask or is incomplete, or `''` when it is valid (an empty value is valid). It doesn't change the component state. Used by [DileForm validation](/mixins/dile-form-mixin/#validation)
 
 ```javascript
 const input = document.querySelector('dile-input-mask');

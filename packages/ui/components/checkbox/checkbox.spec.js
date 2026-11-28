@@ -251,3 +251,18 @@ describe('dile-checkbox required', () => {
   });
 
 });
+
+describe('dile-checkbox isEmpty', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is empty while unchecked', async () => {
+    document.body.innerHTML = '<dile-checkbox></dile-checkbox>';
+    const el = document.body.querySelector('dile-checkbox');
+    await el.updateComplete;
+    expect(el.isEmpty()).toBe(true);
+    el.checked = true;
+    expect(el.isEmpty()).toBe(false);
+  });
+});

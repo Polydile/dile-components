@@ -38,6 +38,13 @@
       <button id="reset_only_array_item">Reset only array items.1</button>
     </p>
 
+    <h2>Validation</h2>
+    <validation-form-example></validation-form-example>
+    <p>
+      <button id="validate">Validate</button>
+      <span id="validation-result"></span>
+    </p>
+
     <footer><a href="../index.html">Back</a></footer>
 
 
@@ -116,6 +123,20 @@
     
     customElements.define('form-example', FormExample);
 
+    class ValidationFormExample extends DileForm(LitElement) {
+      render() {
+        return html`
+          <dile-input name="name" label="Name" required hideErrorOnInput></dile-input>
+          <dile-input name="nickname" label="Nickname"></dile-input>
+          <dile-textarea name="bio" label="Bio" required hideErrorOnInput></dile-textarea>
+          <dile-time-picker name="start_time" label="Start time (09:00 - 17:00)" min="09:00" max="17:00" hideErrorOnInput></dile-time-picker>
+          <dile-checkbox name="terms" required hideErrorOnInput>I accept the terms</dile-checkbox>
+        `;
+      }
+    }
+
+    customElements.define('validation-form-example', ValidationFormExample);
+
 
     document.addEventListener("DOMContentLoaded", function() {
       const form = document.querySelector('form-example');
@@ -173,6 +194,14 @@
           "items.0": 'error en el item cero',
           "company.0.data": 'este es un error complejo',
         })
+      });
+
+      document.getElementById('validate').addEventListener('click', async () => {
+        const validationForm = document.querySelector('validation-form-example');
+        const { valid, errors } = await validationForm.validate();
+        document.getElementById('validation-result').textContent = valid
+          ? 'The form is valid'
+          : `Errors: ${JSON.stringify(errors)}`;
       });
 
       document.getElementById('dirty').addEventListener('click', () => {

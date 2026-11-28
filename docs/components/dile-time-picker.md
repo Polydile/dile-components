@@ -97,6 +97,7 @@ The component extends [dile-input-icon](/components/dile-input-icon/), so the re
 - **open()**: Opens the picker.
 - **close()**: Closes the picker without changing the value.
 - **validate()**: Validates the current value, showing or removing the error message. Returns `true` when the value is valid.
+- **getValidationError()**: Returns the error message of the current value, or `''` when it is valid (an empty value is valid). It doesn't change the component state and works without `validateTime`. Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
 - **getTimeValidation()**: Checks the current value without changing the component state. Returns `{ valid, reason, time }`.
 - **focus()**: Focuses the text field.
 - **clearError()**: Clears the error state and removes the message.

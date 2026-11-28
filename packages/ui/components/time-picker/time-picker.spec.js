@@ -237,3 +237,23 @@ describe('dile-time-picker', () => {
     expect(new FormData(document.body.querySelector('form')).get('start')).toBe('08:15');
   });
 });
+
+describe('dile-time-picker getValidationError', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('returns the error without changing the component state, even without validateTime', async () => {
+    document.body.innerHTML = '<dile-time-picker min="09:30" max="17:00" value="08:00"></dile-time-picker>';
+    const el = document.body.querySelector('dile-time-picker');
+    await el.updateComplete;
+    expect(el.getValidationError()).not.toBe('');
+    expect(el.errored).toBeFalsy();
+    el.value = '12:00';
+    await el.updateComplete;
+    expect(el.getValidationError()).toBe('');
+    el.value = '';
+    await el.updateComplete;
+    expect(el.getValidationError()).toBe('');
+  });
+});
