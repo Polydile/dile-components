@@ -43,6 +43,27 @@ describe('dile-menu-overlay', () => {
     expect(el.shadowRoot.getElementById('overlay').classList.contains('opened')).toBe(true);
   });
 
+  it('repositions the overlay inside the page when its content grows after opening', async () => {
+    const el = await renderMenuOverlay(`
+      <div style="display: flex; justify-content: flex-end;">
+        <dile-menu-overlay horizontalAlign="under_right" style="--dile-menu-overlay-width: max-content; --dile-menu-overlay-max-width: none;">
+          <button slot="trigger">Open</button>
+          <div slot="content" id="late-content"></div>
+        </dile-menu-overlay>
+      </div>
+    `);
+
+    el.open();
+    // The content arrives after the overlay was positioned, like an asynchronous template.
+    document.getElementById('late-content').style.width = '300px';
+    await wait(100);
+
+    const rect = el.shadowRoot.getElementById('overlay').getBoundingClientRect();
+    expect(rect.width).toBeGreaterThanOrEqual(300);
+    expect(rect.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    expect(rect.left).toBeGreaterThanOrEqual(0);
+  });
+
   describe('keyboard', () => {
     const markup = `
       <dile-menu-overlay>

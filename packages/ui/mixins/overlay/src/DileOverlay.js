@@ -54,6 +54,19 @@ export const DileOverlay = function(superClass) {
           if (this._overlayClass === 'opened') this.updatePosition();
         });
       };
+      // Content rendered after open() (asynchronous templates, lazy content...) changes the size
+      // of the overlay once it was positioned, so it is positioned again when its size changes.
+      this._resizeObserver = typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (this._opening || this._overlayClass === 'opened') this.updatePosition();
+          })
+        : null;
+    }
+
+    disconnectedCallback() {
+      super.disconnectedCallback();
+      this._removePositionListeners();
+      this._resizeObserver?.disconnect();
     }
 
     firstUpdated() {
@@ -89,6 +102,7 @@ export const DileOverlay = function(superClass) {
         this.cancelDelay();
         this._opening = false;
         this._overlayClass = '';
+        this._resizeObserver?.disconnect();
         this.overlay.style.display = 'none';
         this._dispatchClosed();
       } else if(this._overlayClass=='opened') {
@@ -133,6 +147,7 @@ export const DileOverlay = function(superClass) {
       if(!this._opening) {
         this._opening = true;
         this.updatePosition();
+        this._resizeObserver?.observe(this.overlay);
         // Close the other overlays, even if they are still opening.
         if(this.closeOthers) {
           this.closeOthers();
@@ -156,6 +171,7 @@ export const DileOverlay = function(superClass) {
     _removePositionListeners() {
       window.removeEventListener('scroll', this._onScrollResize, { capture: true });
       window.removeEventListener('resize', this._onScrollResize);
+      this._resizeObserver?.disconnect();
       if (this._rafId) {
         cancelAnimationFrame(this._rafId);
         this._rafId = null;

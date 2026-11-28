@@ -8,36 +8,87 @@
   <link rel="stylesheet" href="../css/style.css">
   <script type="module">
     import "@dile/ui/components/time-picker/time-picker.js";
+
+    const changed = document.getElementById('changed');
+    const output = document.getElementById('changed-output');
+    changed.addEventListener('element-changed', (e) => {
+      output.textContent = JSON.stringify(e.detail);
+    });
+
+    document.getElementById('time-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      document.getElementById('form-output').textContent = JSON.stringify(data);
+    });
   </script>
   <style>
-   
-
+    .row {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .row dile-time-picker {
+      width: 240px;
+    }
+    .styled {
+      --dile-input-border-color: #36c;
+      --dile-input-label-color: #36c;
+      --dile-time-picker-trigger-color: #36c;
+      --dile-time-picker-wheel-band-background-color: rgba(51, 102, 204, 0.12);
+      --dile-time-picker-wheel-selected-text-color: #36c;
+      --dile-time-picker-accept-icon-background-color: #36c;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>dile-time-picker component</h1>
-    
-    <h2>Simple Time picker</h2>
-    <p>
-      <dile-time-picker label="Time"></dile-time-picker>
-    </p>
-  
-    <h2>Time picker with initial value</h2>
-    <p>
-      <form action="#">
 
-        <dile-time-picker 
-        label="Finish time"
-        value="03:30:00"
-        errored
-        message="Es un mensaje"
-        hideErrorOnInput
-        ></dile-time-picker>
-      </form>
-      </p>
+    <h2>Simple time picker</h2>
+    <p>Type the time (e.g. <code>930</code>, <code>9:30</code>, <code>21h</code>, <code>9pm</code>) or choose it with the clock icon.</p>
+    <dile-time-picker label="Time" placeholder="hh:mm"></dile-time-picker>
 
-    
+    <h2>Initial value, seconds and minute step</h2>
+    <div class="row">
+      <dile-time-picker label="Every 15 minutes" value="10:30" minuteStep="15"></dile-time-picker>
+      <dile-time-picker label="With seconds" value="00:01:30" showSeconds secondStep="5"></dile-time-picker>
+    </div>
+
+    <h2>12-hour notation and now button</h2>
+    <div class="row">
+      <dile-time-picker label="Pick-up time" value="18:45" hourCycle="12" showNow></dile-time-picker>
+      <dile-time-picker label="Hora de recogida" hourCycle="12" amLabel="a. m." pmLabel="p. m." nowLabel="Ahora" locale="es" showNow></dile-time-picker>
+    </div>
+
+    <h2>Range and validation</h2>
+    <div class="row">
+      <dile-time-picker label="Opening hours (09:00 - 18:00)" min="09:00" max="18:00" minuteStep="30" validateTime></dile-time-picker>
+      <dile-time-picker label="Night shift (22:00 - 06:00)" min="22:00" max="06:00" validateTime></dile-time-picker>
+      <dile-time-picker label="Validación en español" min="08:00" max="14:00" locale="es" validateTime></dile-time-picker>
+    </div>
+
+    <h2>Listening to changes</h2>
+    <dile-time-picker id="changed" name="alarm" label="Alarm"></dile-time-picker>
+    <p>element-changed: <code id="changed-output">-</code></p>
+
+    <h2>Inside a form</h2>
+    <form id="time-form">
+      <div class="row">
+        <dile-time-picker name="start" label="Start" value="09:00"></dile-time-picker>
+        <dile-time-picker name="end" label="End" value="17:30"></dile-time-picker>
+      </div>
+      <button type="submit">Submit</button>
+      <button type="reset">Reset</button>
+    </form>
+    <p>FormData: <code id="form-output">-</code></p>
+
+    <h2>Error message, disabled and styled</h2>
+    <div class="row">
+      <dile-time-picker label="Finish time" value="03:30" errored message="This is an error message" hideErrorOnInput></dile-time-picker>
+      <dile-time-picker label="Disabled" value="12:00" disabled></dile-time-picker>
+      <dile-time-picker class="styled" label="Styled" value="08:00"></dile-time-picker>
+    </div>
 
     <footer><a href="../index.html">Back</a></footer>
   </div>

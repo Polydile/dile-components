@@ -1,170 +1,714 @@
-import { LitElement, html, css } from 'lit';
-import { DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
-import '../../number-picker/number-picker-element.js';
-import { labelStyles } from '../../input/src/label-styles.js';
-import { messageStyles } from '../../input/src/message-styles.js';
+import { html, css, nothing } from 'lit';
+import { DileInputIcon } from '../../input/src/DileInputIcon.js';
+import '@dile/iconlib/lucide-icons/clock.js';
+import '../../menu-overlay/menu-overlay.js';
+import '../../wheel-picker/wheel-picker.js';
+import '../../icon/icon.js';
+import { doneIcon } from '@dile/icons';
+import {
+  parseTime,
+  formatTime,
+  formatTime12,
+  toSeconds,
+  fromSeconds,
+  checkTimeRange,
+  validStep,
+  stepValues,
+} from '../../../lib/time/time.js';
 
-export class DileTimePicker extends DileEmmitChange(LitElement) {
-  static styles = [
-    labelStyles,
-    messageStyles,
-    css`
-      :host {
-        display: block;
-        margin-bottom: 10px;
-      }
-      section {
-        display: flex;
-        gap: 0.5rem;
-      }
-    `
-  ];
+const VALIDATION_MESSAGES = {
+  en: {
+    invalid: 'Enter a valid time, for example {example}.',
+    beforeMin: 'The time must be {min} or later.',
+    afterMax: 'The time must be {max} or earlier.',
+    outOfRange: 'The time must be between {min} and {max}.',
+  },
+  es: {
+    invalid: 'Introduce una hora válida, por ejemplo {example}.',
+    beforeMin: 'La hora debe ser igual o posterior a las {min}.',
+    afterMax: 'La hora debe ser igual o anterior a las {max}.',
+    outOfRange: 'La hora debe estar entre las {min} y las {max}.',
+  },
+  ca: {
+    invalid: 'Introdueix una hora vàlida, per exemple {example}.',
+    beforeMin: 'L’hora ha de ser igual o posterior a les {min}.',
+    afterMax: 'L’hora ha de ser igual o anterior a les {max}.',
+    outOfRange: 'L’hora ha d’estar entre les {min} i les {max}.',
+  },
+  fr: {
+    invalid: 'Saisissez une heure valide, par exemple {example}.',
+    beforeMin: 'L’heure doit être {min} ou plus tard.',
+    afterMax: 'L’heure doit être {max} ou plus tôt.',
+    outOfRange: 'L’heure doit être comprise entre {min} et {max}.',
+  },
+  de: {
+    invalid: 'Geben Sie eine gültige Uhrzeit ein, z. B. {example}.',
+    beforeMin: 'Die Uhrzeit muss {min} oder später sein.',
+    afterMax: 'Die Uhrzeit muss {max} oder früher sein.',
+    outOfRange: 'Die Uhrzeit muss zwischen {min} und {max} liegen.',
+  },
+};
 
-  static get formAssociated() {
-    return true;
+const SECONDS_PER_DAY = 24 * 60 * 60;
+
+function deepActiveElement() {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active;
+}
+
+export class DileTimePicker extends DileInputIcon {
+  static get styles() {
+    return [
+      ...super.styles,
+      css`
+        dile-menu-overlay {
+          display: flex;
+          align-items: center;
+          --dile-menu-overlay-width: var(--dile-time-picker-width, max-content);
+          --dile-menu-overlay-max-width: var(--dile-time-picker-max-width, 360px);
+        }
+        .trigger-container {
+          display: flex;
+          align-items: center;
+        }
+        .input-icon-btn {
+          --dile-input-icon-color: var(--dile-time-picker-trigger-color, var(--dile-on-background-color, #303030));
+          --dile-input-icon-size: var(--dile-time-picker-trigger-size, 20px);
+          --dile-input-icon-background-color: var(--dile-time-picker-trigger-background-color, transparent);
+          --dile-input-icon-hover-background-color: var(--dile-time-picker-trigger-hover-background-color, var(--dile-input-icon-hover-bg, rgba(0, 0, 0, 0.05)));
+        }
+        .input-icon-btn:disabled {
+          --dile-input-icon-color: var(--dile-time-picker-trigger-disabled-color, #ccc);
+        }
+        .time-panel {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.5rem;
+          padding: var(--dile-time-picker-panel-padding, 0.75rem);
+          color: var(--dile-time-picker-text-color, var(--dile-on-background-color, #303030));
+          --dile-wheel-picker-width: var(--dile-time-picker-wheel-width, 4rem);
+          --dile-wheel-picker-item-height: var(--dile-time-picker-wheel-item-height, 36px);
+          --dile-wheel-picker-font-size: var(--dile-time-picker-wheel-font-size, 1.1rem);
+          --dile-wheel-picker-text-color: var(--dile-time-picker-wheel-text-color, color-mix(in srgb, var(--dile-time-picker-text-color, var(--dile-on-background-color, #303030)) 55%, transparent));
+          --dile-wheel-picker-selected-text-color: var(--dile-time-picker-wheel-selected-text-color, var(--dile-time-picker-text-color, var(--dile-on-background-color, #303030)));
+          --dile-wheel-picker-band-background-color: var(--dile-time-picker-wheel-band-background-color, rgba(90, 90, 90, 0.08));
+        }
+        .time-columns {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+        }
+        .time-separator {
+          font-size: var(--dile-time-picker-wheel-font-size, 1.1rem);
+        }
+        .meridiem-wheel {
+          --dile-wheel-picker-width: var(--dile-time-picker-meridiem-wheel-width, 4.5rem);
+        }
+        .time-actions {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 1rem;
+          width: 100%;
+        }
+        .now-button {
+          min-height: 30px;
+          padding: 0 0.75rem;
+          border: 1px solid var(--dile-time-picker-now-border-color, color-mix(in srgb, currentColor 35%, transparent));
+          border-radius: var(--dile-time-picker-now-border-radius, 15px);
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          font-size: 0.9rem;
+          cursor: pointer;
+        }
+        .now-button:hover:not(:disabled) {
+          background-color: rgba(90, 90, 90, 0.08);
+        }
+        .now-button:disabled {
+          opacity: 0.4;
+          cursor: default;
+        }
+        .accept-button {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: transparent;
+          border: none;
+          padding: 0;
+          margin: 0;
+          cursor: pointer;
+          border-radius: 50%;
+        }
+        .now-button:focus-visible,
+        .accept-button:focus-visible {
+          outline: 2px solid var(--dile-time-picker-focus-ring-color, var(--dile-primary-color, #2563eb));
+          outline-offset: 2px;
+        }
+        .accept-button dile-icon {
+          --dile-icon-size: var(--dile-time-picker-accept-icon-size, 24px);
+          --dile-icon-color: var(--dile-time-picker-accept-icon-color, var(--dile-on-primary-color, #fff));
+          --dile-icon-rounded-background-color: var(--dile-time-picker-accept-icon-background-color, var(--dile-primary-color, #2563eb));
+        }
+      `
+    ];
   }
 
   static get properties() {
     return {
-      value: { type: String },
-      _hours: { type: String, state: true },
-      _minutes: { type: String, state: true },
-      _seconds: { type: String, state: true },
-
-      label: { type: String },
-      disabled: { type: Boolean },
-      message: { type: String },
-      errored: { type: Boolean },
-      hideErrorOnInput: { type: Boolean },
-      focusOnStart: { type: Boolean },
-      name: { type: String, reflect: true },
+      ...super.properties,
+      /** Shows the seconds wheel and uses the "HH:mm:ss" format */
+      showSeconds: { type: Boolean },
+      /** Step between the values of the minutes wheel */
+      minuteStep: { type: Number },
+      /** Step between the values of the seconds wheel */
+      secondStep: { type: Number },
+      /** Earliest valid time ("HH:mm" or "HH:mm:ss") */
+      min: { type: String },
+      /** Latest valid time ("HH:mm" or "HH:mm:ss"). When it is earlier than min, the range goes through midnight */
+      max: { type: String },
+      /** "24" or "12". With "12" the field and the wheels use the AM/PM notation; the value is always in 24-hour notation */
+      hourCycle: { type: String },
+      amLabel: { type: String },
+      pmLabel: { type: String },
+      /** Shows a button to choose the current time */
+      showNow: { type: Boolean },
+      nowLabel: { type: String },
+      acceptLabel: { type: String },
+      /** Validates the value on blur and when a time is chosen, showing an error message */
+      validateTime: { type: Boolean },
+      validationMessages: { type: Object },
+      /** Locale used for the accessible names of the wheels and for the validation messages */
+      locale: { type: String },
+      horizontalAlign: { type: String },
+      verticalAlign: { type: String },
+      moveTop: { type: Number },
+      moveLeft: { type: Number },
+      opened: { type: Boolean },
+      _draft: { state: true },
+      _displayText: { state: true },
     };
   }
 
   constructor() {
     super();
-    this.value = "00:00:00";
-    this._setFromValue(this.value);
-    this.internals = this.attachInternals();
+    this.icon = 'lucide.clock';
+    this.iconLabel = 'Choose time';
+    this.showSeconds = false;
+    this.minuteStep = 1;
+    this.secondStep = 1;
+    this.min = '';
+    this.max = '';
+    this.hourCycle = '24';
+    this.amLabel = 'AM';
+    this.pmLabel = 'PM';
+    this.showNow = false;
+    this.nowLabel = 'Now';
+    this.acceptLabel = 'Accept time';
+    this.validateTime = false;
+    this.validationMessages = {};
+    this.horizontalAlign = 'under_right';
+    this.verticalAlign = 'center';
+    this.moveTop = 0;
+    this.moveLeft = 0;
+    this.opened = false;
+    this._draft = undefined;
+    this._displayText = '';
   }
 
-  render() {
-    return html`
-      <main>
-        ${this.label ? html`<label>${this.label}</label>` : ''}
-        <section class="for-input">
-          <dile-number-picker-element
-            min="0"
-            max="23"
-            step="1"
-            digits="2"
-            leadingZeros
-            .value=${this._hours}
-            ?disabled=${this.disabled}
-            ?errored=${this.errored}
-            .accessibleDescription=${this.message || undefined}
-            ?focusOnStart=${this.focusOnStart}
-            @dile-number-picker-value-changed=${this._changeHours}
-          ></dile-number-picker-element>
-          <dile-number-picker-element
-            min="0"
-            max="59"
-            step="5"
-            digits="2"
-            leadingZeros
-            .value=${this._minutes}
-            ?disabled=${this.disabled}
-            ?errored=${this.errored}
-            .accessibleDescription=${this.message || undefined}
-            @dile-number-picker-value-changed=${this._changeMinutes}
-          ></dile-number-picker-element>
-          <dile-number-picker-element
-            min="0"
-            max="59"
-            step="5"
-            digits="2"
-            leadingZeros
-            .value=${this._seconds}
-            ?disabled=${this.disabled}
-            ?errored=${this.errored}
-            .accessibleDescription=${this.message || undefined}
-            @dile-number-picker-value-changed=${this._changeSeconds}
-          ></dile-number-picker-element>
-        </section>
-        ${this.messageTemplate}
-      </main>
-    `;
+  get is12h() {
+    return String(this.hourCycle) === '12';
   }
 
-  get messageTemplate() {
-    return html`
-      ${this.message 
-        ? html`<div id="${FIELD_MESSAGE_ID}" class="message ${this.errored ? 'errored-msg' : ''}"><span>${this.message}</span></div>`
-        : ''
-      }
-    `
+  get meridiemLabels() {
+    return { amLabel: this.amLabel, pmLabel: this.pmLabel };
   }
 
-  get hoursEl() {
-    return this.shadowRoot.querySelectorAll('dile-number-picker-element')[0];
+  get menu() {
+    return this.shadowRoot.getElementById('menu');
+  }
+
+  /**
+   * Time of the current value, or undefined when the value is empty or not a valid time.
+   * @returns {{hours: number, minutes: number, seconds: number}|undefined}
+   */
+  get time() {
+    return parseTime(this.value, this.meridiemLabels);
+  }
+
+  /** Time selected in the wheels, as "HH:mm" or "HH:mm:ss". Undefined while the picker is closed */
+  get selectedTime() {
+    return this._draft ? this.timeToValue(this._draft) : undefined;
   }
 
   willUpdate(changedProperties) {
-    if (changedProperties.has('value')) {
-      this._setFromValue(this.value);
+    super.willUpdate?.(changedProperties);
+    if (changedProperties.has('min') || changedProperties.has('max')) {
+      this._min = parseTime(this.min);
+      this._max = parseTime(this.max);
+    }
+    const formatChanged = changedProperties.has('hourCycle') || changedProperties.has('showSeconds')
+      || changedProperties.has('amLabel') || changedProperties.has('pmLabel');
+    if ((changedProperties.has('value') && this.value !== this._valueFromTyping) || formatChanged) {
+      this._displayText = this.displayValue(this.value);
     }
   }
 
-  updated(changedProperties) {
-    if(changedProperties.has('value')) {
-      this.emmitChange();
-      this.internals.setFormValue(this.value);
+  // ---- Text field ----
+
+  computeValue() {
+    return this._displayText;
+  }
+
+  /**
+   * Text shown in the field for a value: the time in the format of the component,
+   * or the value itself when it is not a valid time.
+   */
+  displayValue(value) {
+    const time = parseTime(value, this.meridiemLabels);
+    if (!time) {
+      return value ?? '';
+    }
+    return this.is12h
+      ? formatTime12(time, this.showSeconds, this.meridiemLabels)
+      : formatTime(time, this.showSeconds);
+  }
+
+  /** Value for a time: "HH:mm" or "HH:mm:ss" */
+  timeToValue(time) {
+    return formatTime(time, this.showSeconds);
+  }
+
+  _input(e) {
+    const text = e.target.value;
+    const time = parseTime(text, this.meridiemLabels);
+    const value = text.trim() === '' ? '' : time ? this.timeToValue(time) : text;
+    this._displayText = text;
+    this._valueFromTyping = value;
+    this.value = value;
+    if (this.hideErrorOnInput && this.errored) {
+      this.clearError();
     }
   }
 
-  _changeHours(e) {
-    this._hours = this._normalize(e.detail);
-    this._updateValue();
-    if (this.hideErrorOnInput && this.errored) this.clearError();
-  }
-
-  _changeMinutes(e) {
-    this._minutes = this._normalize(e.detail);
-    this._updateValue();
-    if (this.hideErrorOnInput && this.errored) this.clearError();
-  }
-
-  _changeSeconds(e) {
-    this._seconds = this._normalize(e.detail);
-    this._updateValue();
-    if (this.hideErrorOnInput && this.errored) this.clearError();
-  }
-
-  _normalize(value) {
-    const num = parseInt(value, 10);
-    return isNaN(num) ? '00' : num.toString().padStart(2, '0');
-  }
-
-  _setFromValue(value) {
-    const parts = (value || '00:00:00').split(':');
-    this._hours = this._normalize(parts[0]);
-    this._minutes = this._normalize(parts[1]);
-    this._seconds = this._normalize(parts[2]);
-  }
-
-  _updateValue() {
-    const newValue = `${this._hours}:${this._minutes}:${this._seconds}`;
-    if (this.value !== newValue) {
-      this.value = newValue;
+  doKeydown(e) {
+    if (e.key === 'ArrowDown' && e.altKey) {
+      e.preventDefault();
+      this.open();
+    } else if (e.key === 'Enter') {
+      this.normalizeText();
     }
   }
 
-  focus() {
-    this.hoursEl.focus();
+  doBlur(e) {
+    super.doBlur?.(e);
+    this.normalizeText();
+  }
+
+  /** Rewrites the text of the field in the format of the component, when it is a valid time */
+  normalizeText() {
+    this._valueFromTyping = undefined;
+    if (this.time) {
+      this._displayText = this.displayValue(this.value);
+    }
+    if (this.validateTime) {
+      this.validate();
+    }
+  }
+
+  // ---- Validation ----
+
+  /**
+   * Checks the current value without changing the component state.
+   * An empty value is valid (use your form validation to make it required).
+   * @returns {{valid: boolean, reason?: 'invalid'|'beforeMin'|'afterMax'|'outOfRange', time?: object}}
+   */
+  getTimeValidation(value = this.value) {
+    if (value === undefined || value === null || String(value).trim() === '') {
+      return { valid: true };
+    }
+    const time = parseTime(value, this.meridiemLabels);
+    if (!time) {
+      return { valid: false, reason: 'invalid' };
+    }
+    const range = checkTimeRange(time, this._min, this._max);
+    return range === true ? { valid: true, time } : { valid: false, reason: range, time };
+  }
+
+  /**
+   * Validates the current value, showing or removing the error message.
+   * @returns {boolean} true when the value is valid
+   */
+  validate() {
+    const result = this.getTimeValidation();
+    if (result.valid) {
+      if (this._timeErrorShown) {
+        this.errored = Boolean(this._stateBeforeTimeError.errored);
+        this.message = this._stateBeforeTimeError.message ?? '';
+        this._timeErrorShown = false;
+      }
+      this.internals?.setValidity({});
+      return true;
+    }
+    if (!this._timeErrorShown) {
+      this._stateBeforeTimeError = { errored: this.errored, message: this.message };
+      this._timeErrorShown = true;
+    }
+    this.errored = true;
+    this.message = this.getValidationMessage(result.reason);
+    this.internals?.setValidity({ customError: true }, this.message, this.el);
+    return false;
+  }
+
+  /**
+   * @param {'invalid'|'beforeMin'|'afterMax'|'outOfRange'} reason
+   * @returns {string}
+   */
+  getValidationMessage(reason) {
+    const language = (this.locale || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+    const messages = { ...VALIDATION_MESSAGES.en, ...VALIDATION_MESSAGES[language], ...this.validationMessages };
+    const show = (time) => (time ? this.displayValue(formatTime(time, true)) : '');
+    return String(messages[reason] || '')
+      .replace('{min}', show(this._min))
+      .replace('{max}', show(this._max))
+      .replace('{example}', show({ hours: 14, minutes: 30, seconds: 0 }));
   }
 
   clearError() {
-    this.errored = false;
-    this.message = '';
+    super.clearError();
+    this._timeErrorShown = false;
+  }
+
+  formResetCallback() {
+    this._valueFromTyping = undefined;
+    this.close();
+    super.formResetCallback();
+    this.internals?.setValidity({});
+  }
+
+  // ---- Overlay ----
+
+  renderIconButton() {
+    if (this.isDisabled || this.readonly) {
+      return super.renderIconButton();
+    }
+    return html`
+      <dile-menu-overlay
+        moveTop="${this.moveTop}"
+        moveLeft="${this.moveLeft}"
+        verticalAlign="${this.verticalAlign}"
+        horizontalAlign="${this.horizontalAlign}"
+        id="menu"
+        @overlay-opened="${this.overlayOpenedHandler}"
+        @overlay-ready="${this.overlayReadyHandler}"
+        @overlay-closed="${this.overlayClosedHandler}"
+      >
+        <div slot="trigger" class="trigger-container">
+          ${super.renderIconButton()}
+        </div>
+        <div slot="content" class="content">
+          ${this.opened ? this.panelTemplate : nothing}
+        </div>
+      </dile-menu-overlay>
+    `;
+  }
+
+  get buttonTemplate() {
+    return html`<button
+      class="input-icon-btn"
+      type="button"
+      @click="${this._handleIconClick}"
+      ?disabled="${this.isDisabled || this.readonly}"
+      aria-label="${this.iconLabel || this.tooltip}"
+      aria-haspopup="dialog"
+      aria-expanded="${this.opened ? 'true' : 'false'}"
+    >
+      ${this.iconTemplate}
+    </button>`;
+  }
+
+  get panelTemplate() {
+    const draft = this._draft;
+    if (!draft) {
+      return nothing;
+    }
+    const nowTime = this.nowTime();
+    return html`
+      <div
+        class="time-panel"
+        role="group"
+        aria-label="${this.label || this.accessibleLabel || this.fieldLabel('time')}"
+        @keydown=${this.panelKeydown}
+        @dile-wheel-picker-changed=${this.stopInnerEvent}
+        @element-changed=${this.stopInnerEvent}
+      >
+        <div class="time-columns">
+          ${this.hoursWheelTemplate(draft)}
+          <span class="time-separator" aria-hidden="true">:</span>
+          <dile-wheel-picker
+            class="minutes-wheel"
+            label="${this.fieldLabel('minute')}"
+            .items="${this.minuteItems(draft)}"
+            .value="${draft.minutes}"
+            @dile-wheel-picker-changed=${(e) => this.setTimePart('minutes', e.detail.value)}
+          ></dile-wheel-picker>
+          ${this.showSeconds ? html`
+            <span class="time-separator" aria-hidden="true">:</span>
+            <dile-wheel-picker
+              class="seconds-wheel"
+              label="${this.fieldLabel('second')}"
+              .items="${this.secondItems(draft)}"
+              .value="${draft.seconds}"
+              @dile-wheel-picker-changed=${(e) => this.setTimePart('seconds', e.detail.value)}
+            ></dile-wheel-picker>
+          ` : nothing}
+          ${this.is12h ? html`
+            <dile-wheel-picker
+              class="meridiem-wheel"
+              label="${this.fieldLabel('dayPeriod')}"
+              .items="${this.meridiemItems()}"
+              .value="${draft.hours < 12 ? 'am' : 'pm'}"
+              @dile-wheel-picker-changed=${(e) => this.setTimePart('meridiem', e.detail.value)}
+            ></dile-wheel-picker>
+          ` : nothing}
+        </div>
+        <div class="time-actions">
+          ${this.showNow ? html`
+            <button
+              type="button"
+              class="now-button"
+              ?disabled="${!this.isAllowed(nowTime)}"
+              @click=${this.selectNow}
+            >${this.nowLabel}</button>
+          ` : nothing}
+          <button
+            type="button"
+            class="accept-button"
+            aria-label="${this.acceptLabel}"
+            title="${this.acceptLabel}"
+            @click=${this.accept}
+          >
+            <dile-icon rounded .icon=${doneIcon}></dile-icon>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  hoursWheelTemplate(draft) {
+    const items = this.is12h
+      ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((hour) => ({
+          value: hour,
+          label: String(hour).padStart(2, '0'),
+          disabled: !this.hourAllowed((hour % 12) + (draft.hours < 12 ? 0 : 12)),
+        }))
+      : stepValues(23, 1).map((hour) => ({
+          value: hour,
+          label: String(hour).padStart(2, '0'),
+          disabled: !this.hourAllowed(hour),
+        }));
+    const value = this.is12h ? (draft.hours % 12 || 12) : draft.hours;
+    return html`
+      <dile-wheel-picker
+        class="hours-wheel"
+        label="${this.fieldLabel('hour')}"
+        .items="${items}"
+        .value="${value}"
+        @dile-wheel-picker-changed=${(e) => this.setTimePart('hours', e.detail.value)}
+      ></dile-wheel-picker>
+    `;
+  }
+
+  get minuteValues() {
+    return stepValues(59, validStep(this.minuteStep));
+  }
+
+  get secondValues() {
+    return this.showSeconds ? stepValues(59, validStep(this.secondStep)) : [0];
+  }
+
+  /** Wheel items with the given values. A current value out of the step is also included */
+  _wheelItems(values, current, isDisabled) {
+    const all = values.includes(current) ? values : [...values, current].sort((a, b) => a - b);
+    return all.map((value) => ({
+      value,
+      label: String(value).padStart(2, '0'),
+      disabled: isDisabled(value),
+    }));
+  }
+
+  minuteItems(draft) {
+    return this._wheelItems(this.minuteValues, draft.minutes, (minute) => !this.minuteAllowed(draft.hours, minute));
+  }
+
+  secondItems(draft) {
+    return this._wheelItems(this.secondValues, draft.seconds,
+      (second) => !this.isAllowed({ hours: draft.hours, minutes: draft.minutes, seconds: second }));
+  }
+
+  meridiemItems() {
+    const halfAllowed = (offset) => stepValues(11, 1).some((hour) => this.hourAllowed(hour + offset));
+    return [
+      { value: 'am', label: this.amLabel, disabled: !halfAllowed(0) },
+      { value: 'pm', label: this.pmLabel, disabled: !halfAllowed(12) },
+    ];
+  }
+
+  // ---- Range checks of the wheels ----
+
+  get hasRange() {
+    return Boolean(this._min || this._max);
+  }
+
+  isAllowed(time) {
+    return !this.hasRange || checkTimeRange(time, this._min, this._max) === true;
+  }
+
+  minuteAllowed(hours, minutes) {
+    return !this.hasRange || this.secondValues.some((seconds) => this.isAllowed({ hours, minutes, seconds }));
+  }
+
+  hourAllowed(hours) {
+    return !this.hasRange || this.minuteValues.some((minutes) => this.minuteAllowed(hours, minutes));
+  }
+
+  /**
+   * Nearest time to the given one that can be chosen in the wheels and is inside the range.
+   * @returns {object} the same time when it is allowed
+   */
+  nearestAllowedTime(time) {
+    if (this.isAllowed(time)) {
+      return time;
+    }
+    const minutes = this.minuteValues;
+    const seconds = this.secondValues;
+    const base = toSeconds(time);
+    for (let offset = 1; offset < SECONDS_PER_DAY; offset++) {
+      for (const candidate of [base + offset, base - offset]) {
+        if (candidate < 0 || candidate >= SECONDS_PER_DAY) {
+          continue;
+        }
+        const t = fromSeconds(candidate);
+        if (minutes.includes(t.minutes) && seconds.includes(t.seconds) && this.isAllowed(t)) {
+          return t;
+        }
+      }
+    }
+    return time;
+  }
+
+  /** Current time, with the minutes rounded down to the minuteStep (and the seconds too, when shown) */
+  nowTime() {
+    const now = new Date();
+    const minuteStep = validStep(this.minuteStep);
+    const secondStep = validStep(this.secondStep);
+    return {
+      hours: now.getHours(),
+      minutes: Math.floor(now.getMinutes() / minuteStep) * minuteStep,
+      seconds: this.showSeconds ? Math.floor(now.getSeconds() / secondStep) * secondStep : 0,
+    };
+  }
+
+  setTimePart(part, value) {
+    const draft = { ...this._draft };
+    if (part === 'hours') {
+      draft.hours = this.is12h ? (Number(value) % 12) + (draft.hours < 12 ? 0 : 12) : Number(value);
+    } else if (part === 'meridiem') {
+      draft.hours = (draft.hours % 12) + (value === 'pm' ? 12 : 0);
+    } else {
+      draft[part] = Number(value);
+    }
+    this._draft = this.nearestAllowedTime(draft);
+  }
+
+  overlayOpenedHandler() {
+    this._focusBeforeOpen = deepActiveElement();
+    const time = this.time ?? this.nowTime();
+    this._draft = this.nearestAllowedTime({ ...time, seconds: this.showSeconds ? time.seconds : 0 });
+    this.opened = true;
+  }
+
+  async overlayReadyHandler() {
+    await this.updateComplete;
+    const wheel = this.shadowRoot.querySelector('.hours-wheel');
+    await wheel?.updateComplete;
+    wheel?.focus();
+  }
+
+  overlayClosedHandler() {
+    const focusInside = this.shadowRoot.activeElement?.closest('.content');
+    this.opened = false;
+    this._draft = undefined;
+    if (focusInside) {
+      const previous = this._focusBeforeOpen;
+      const target = previous?.isConnected && previous !== document.body
+        ? previous
+        : this.shadowRoot.querySelector('.input-icon-btn');
+      target?.focus();
+    }
+  }
+
+  panelKeydown(e) {
+    if (e.key === 'Enter' && !e.target.closest?.('button')) {
+      e.preventDefault();
+      this.accept();
+    }
+  }
+
+  // The inner wheels are not fields of the form: their changes must not leave the component.
+  stopInnerEvent(e) {
+    e.stopPropagation();
+  }
+
+  /** Writes the time selected in the wheels in the value and closes the picker */
+  accept() {
+    if (this._draft) {
+      this.setTime(this._draft);
+    }
+    this.close();
+  }
+
+  /** Writes the current time in the value and closes the picker */
+  selectNow() {
+    this.setTime(this.nowTime());
+    this.close();
+  }
+
+  setTime(time) {
+    this._valueFromTyping = undefined;
+    this.value = this.timeToValue(time);
+    if (this.hideErrorOnInput && this.errored) {
+      this.clearError();
+    }
+    if (this.validateTime) {
+      this.validate();
+    }
+  }
+
+  /** Opens the picker */
+  open() {
+    this.menu?.open();
+  }
+
+  /** Closes the picker without changing the value */
+  close() {
+    this.menu?.close();
+  }
+
+  fieldLabel(field) {
+    const fallback = { hour: 'Hour', minute: 'Minute', second: 'Second', dayPeriod: 'AM/PM', time: 'Time' }[field];
+    if (field === 'time') {
+      return fallback;
+    }
+    try {
+      const locale = this.locale || document.documentElement.lang || navigator.language || 'en';
+      return new Intl.DisplayNames([locale], { type: 'dateTimeField' }).of(field) || fallback;
+    } catch (e) {
+      return fallback;
+    }
   }
 }
