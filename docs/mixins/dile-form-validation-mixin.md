@@ -1,0 +1,277 @@
+---
+title: Form Validation
+tags: formData
+element: DileFormValidation
+package: '@dile/validation'
+summary: Validation rules for DileForm (email, url, numbers, lengths, patterns...), custom rules, English and Spanish messages and live validation.
+---
+
+# DileFormValidation
+
+Mixin that adds validation rules and live validation to a [DileForm](/mixins/dile-form-mixin/) element. It lives in its own package, `@dile/validation`, so applications only load it in the forms that use it.
+
+Without this package, `DileForm` already checks `required` fields and the fields' own errors (an impossible date, an incomplete mask...). See [DileForm validation](/mixins/dile-form-mixin/#validation). This mixin adds rules like `email`, `minLength` or `pattern`, custom rules and validation while the user fills the form.
+
+## Installation
+
+```bash
+npm i @dile/validation
+```
+
+## Usage
+
+Apply the mixin on top of `DileForm` and declare the rules of each field:
+
+```javascript
+import { LitElement, html } from 'lit';
+import { DileForm } from '@dile/ui/mixins/form';
+import { DileFormValidation } from '@dile/validation';
+import '@dile/ui/components/input/input.js';
+
+class SignupForm extends DileFormValidation(DileForm(LitElement)) {
+  static validations = {
+    email: 'required|email|maxLength:120',
+    age: ['integer', ['between', 18, 120]],
+    password_confirmation: 'same:password',
+  };
+
+  render() {
+    return html`
+      <dile-input name="email" label="Email"></dile-input>
+      <dile-input name="age" label="Age"></dile-input>
+      <dile-input name="password" label="Password" type="password" required validations="minLength:8"></dile-input>
+      <dile-input name="password_confirmation" label="Repeat password" type="password"></dile-input>
+    `;
+  }
+}
+customElements.define('signup-form', SignupForm);
+```
+
+Then validate the form before using its data:
+
+```javascript
+const { valid, errors } = await form.validate();
+```
+
+`validate()` is the method of `DileForm`: it checks, for each field, the `required` attribute, the field's own validation and then the rules of this mixin. The first error of each field is shown in the field.
+
+## Declaring rules
+
+The rules of a field come from the first of these sources that has them:
+
+1. A schema set with **setValidationSchema(schema)**, for example from the CRUD configuration.
+2. The static **validations** property of the form class.
+3. The **validations** attribute of the field.
+
+The attribute uses a string with the rules separated by `|`, and the parameters after `:`, separated by commas:
+
+```html
+<dile-input name="code" label="Code" validations="required|pattern:[A-Z]{3}[0-9]{2}"></dile-input>
+```
+
+The schema accepts the same strings, or arrays where each item is:
+
+- A string: `'email'`, `'maxLength:120'`.
+- An array with the rule and its parameters: `['between', 1, 10]`, `['pattern', /^[a-z-]+$/]`.
+- An object with a specific message: `{ rule: 'minLength', params: [8], message: 'Use a longer password' }`.
+- A function, for one-off rules (see [Inline rules](#inline-rules)).
+
+Use the array syntax for patterns that contain `|`, since in strings `|` separates rules.
+
+Array fields (`name="items[]"`) use the rules of `items` (or `items.*`) for every element.
+
+> **Note:** `required` can be used as an attribute or as a rule. The attribute is preferable, because it also shows the required indicator and sets `aria-required`.
+
+## Rules
+
+Rules other than `required`, `requiredIf` and `accepted` are skipped when the value is empty: use `required` to make a field mandatory. Numeric rules convert numeric strings, like the values of `dile-input-integer` or `dile-input-number`.
+
+| Rule | Example | Description |
+| :--- | :--- | :--- |
+| `required` | `required` | The field must have a value. Same criterion as the required attribute: whitespace-only text and empty arrays are empty, `false` is a value. |
+| `requiredIf` | `requiredIf:type,company` | Required when another field has one of the values. Without values, when the other field is not empty. |
+| `accepted` | `accepted` | The value must be `true`, `"true"`, `1`, `"1"`, `"yes"` or `"on"`. |
+| `email` | `email` | A valid email address. |
+| `url` | `url` | A valid `http` or `https` URL. |
+| `numeric` | `numeric` | A number (decimal point, not comma). |
+| `integer` | `integer` | A whole number. |
+| `min` | `min:18` | A number equal to or greater than the parameter. |
+| `max` | `max:99` | A number equal to or less than the parameter. |
+| `between` | `between:1,10` | A number between both parameters, included. |
+| `minLength` | `minLength:3` | At least this number of characters, or items in arrays. |
+| `maxLength` | `maxLength:120` | No more than this number of characters, or items in arrays. |
+| `pattern` | `pattern:[A-Z]{3}` | A regular expression. As in the HTML `pattern` attribute, a string must match the whole value. A `RegExp` (schema only) is used as it is. |
+| `in` | `in:draft,published` | One of the values. |
+| `notIn` | `notIn:admin,root` | None of the values. |
+| `same` | `same:password` | The same value as another field. |
+| `different` | `different:old_password` | A different value from another field. |
+
+## Messages
+
+The messages are available in English and Spanish. The language is the `language` property of the form, or the `lang` attribute of the document, or English.
+
+Customize them with the `validationMessages` property of the form, by rule or by field and rule. Placeholders like `{min}`, `{max}` or `{other}` are replaced with the rule parameters:
+
+```javascript
+form.validationMessages = {
+  required: 'Please fill in this field',
+  minLength: 'At least {min} characters, please',
+  'email.email': 'This email address does not look right',
+};
+```
+
+To translate or change the messages of the whole application, or to add another language, use `registerMessages()`:
+
+```javascript
+import { registerMessages } from '@dile/validation';
+
+registerMessages('fr', {
+  required: 'Ce champ est obligatoire.',
+  email: 'Saisissez une adresse e-mail valide.',
+});
+```
+
+The message keys are the rule names, plus `minLength.array` and `maxLength.array` for arrays and `invalid` for the generic message.
+
+## Custom rules
+
+Register a rule to use it in every form of the application:
+
+```javascript
+import { registerRule } from '@dile/validation';
+
+registerRule('nif', {
+  validate: (value) => /^[0-9]{8}[A-Z]$/.test(value),
+  message: {
+    en: 'Enter a valid NIF.',
+    es: 'Introduce un NIF válido.',
+  },
+});
+```
+
+```html
+<dile-input name="nif" label="NIF" validations="required|nif"></dile-input>
+```
+
+A rule is an object with:
+
+- **validate(value, params, context)**: returns `true` when the value is valid, `false` when it is not, or a string with a specific error message. It may return a promise, for example to check a value on the server.
+- **message**: optional, a string, an object by language or a function `(params, context) => string`.
+- **implicit**: optional, `true` for rules that also run on empty values.
+- **params**: optional, names of the parameters, used as placeholders in the message (`['min']` → `{min}`).
+
+The `context` has the field `name` and `label`, the `field` element, the `form`, `valueOf(name)` to read other fields and `isEmpty(value)`.
+
+To use a rule only in one form, put it in the `rules` property of that form. It takes precedence over a registered rule with the same name:
+
+```javascript
+form.rules = {
+  even: { validate: (value) => Number(value) % 2 === 0, message: 'Enter an even number.' },
+};
+```
+
+### Inline rules
+
+For a one-off check, use a function in the schema. It receives the value and the context, and returns `true`, `false` or a message. Like the other rules, it is skipped on empty values.
+
+```javascript
+static validations = {
+  end_date: [(value, context) => value >= context.valueOf('start_date') || 'The end date must be after the start date'],
+};
+```
+
+## Live validation
+
+The `validateOn` property decides when the fields are validated while the user fills the form. A field can override it with the `validate-on` attribute.
+
+| Mode | Behavior |
+| :--- | :--- |
+| `eager` (default) | Nothing is validated until the user leaves the field or the form is validated. From then on, a field with an error is validated again on every change, so the message disappears as soon as it is fixed. |
+| `blur` | Each field is validated when the user leaves it. |
+| `input` | Each field is validated on every change. |
+| `submit` | Only `validate()` validates. |
+
+```html
+<dile-input name="slug" label="Slug" validations="pattern:[a-z0-9-]+" validate-on="input"></dile-input>
+```
+
+Only fields that the user has focused are validated live, so `setData()` or the initial values never show errors. Results of older asynchronous validations are discarded.
+
+> **Note:** in `eager` and `input` modes, a field is validated again instead of only clearing its error, so `hideErrorOnInput` is not needed for client errors. It is still useful to clear the errors sent by the server.
+
+## Validating data without a form
+
+The `Validator` class validates plain objects, for example in tests or in components that are not forms:
+
+```javascript
+import { Validator } from '@dile/validation';
+
+const validator = new Validator({ language: 'es' });
+const { valid, errors } = await validator.validate(
+  { email: 'ana@example', age: '12' },
+  { email: 'required|email', age: 'integer|min:18' },
+);
+// errors: { email: 'Introduce un email válido.', age: 'El valor debe ser 18 o mayor.' }
+```
+
+`validator.validateValue(value, rules, context)` validates a single value and returns the message, or `''`.
+
+## Properties
+
+- **validateOn**: String, `eager` (default), `blur`, `input` or `submit`. See [Live validation](#live-validation).
+- **rules**: Object, local rules of the form, `{ ruleName: rule }`.
+- **validationOperation**: String, the `operation` passed to `setValidationSchema()`, if any.
+
+The form also has the `DileForm` properties `validationMessages`, `language` and `novalidate`.
+
+## Methods
+
+- **setValidationSchema(schema, { operation })**: sets a schema `{ field: rules }` that takes precedence over the static validations and the attributes. `null` removes it.
+- **getValidationRules(name, node)**: returns the rules of a field.
+- **getValidateOn(node)**: returns the live validation mode of a field.
+
+## DileFormValidation demos
+
+### Signup form
+
+```html:preview
+<script type="module">
+  import { LitElement, html } from 'lit';
+  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileFormValidation } from '@dile/validation';
+  import '@dile/ui/components/input/input.js';
+  import '@dile/ui/components/checkbox/checkbox.js';
+  import '@dile/ui/components/button/button.js';
+
+  class DemoSignupForm extends DileFormValidation(DileForm(LitElement)) {
+    static validations = {
+      email: 'email|maxLength:120',
+      age: ['integer', ['between', 18, 120]],
+      password: 'minLength:8',
+      password_confirmation: 'same:password',
+    };
+
+    static properties = { result: { type: String } };
+
+    render() {
+      return html`
+        <dile-input name="email" label="Email" required></dile-input>
+        <dile-input name="age" label="Age"></dile-input>
+        <dile-input name="password" label="Password" type="password" required></dile-input>
+        <dile-input name="password_confirmation" label="Repeat password" type="password" required></dile-input>
+        <dile-input name="code" label="Code (three uppercase letters)" validations="pattern:[A-Z]{3}" validate-on="input"></dile-input>
+        <p><dile-checkbox name="terms" required>I accept the terms</dile-checkbox></p>
+        <dile-button @click=${this.send}>Send</dile-button>
+        <p>${this.result}</p>
+      `;
+    }
+
+    async send() {
+      const { valid } = await this.validate();
+      this.result = valid ? `Valid data: ${JSON.stringify(this.getData())}` : 'Please review the form';
+    }
+  }
+  customElements.define('demo-signup-form', DemoSignupForm);
+</script>
+<demo-signup-form></demo-signup-form>
+```

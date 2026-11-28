@@ -1,0 +1,136 @@
+import { parseRules } from './parseRules.js';
+import { getRule, getRegisteredMessage } from './registry.js';
+import { isEmptyValue } from './isEmptyValue.js';
+
+/**
+ * Rule engine of @dile/validation. It does not depend on the DOM: it can validate
+ * plain data objects, and it is used by the DileFormValidation mixin for form fields.
+ */
+export class Validator {
+  /**
+   * @param {Object} [options]
+   * @param {Object<string, Object>} [options.rules] - local rules, only for this validator (checked before the registry)
+   * @param {Object<string, string>} [options.messages] - messages overriding the defaults, keyed by
+   *   `field.rule` or `rule`
+   * @param {string} [options.language] - language of the default messages. Defaults to the document language, then 'en'
+   */
+  constructor({ rules = {}, messages = {}, language } = {}) {
+    this.rules = rules;
+    this.messages = messages;
+    this.language = language;
+  }
+
+  /**
+   * Validates a data object against a schema `{ field: rules }`.
+   * @param {Object} data
+   * @param {Object<string, string|Array>} schema
+   * @returns {Promise<{ valid: boolean, errors: Object<string, string> }>}
+   */
+  async validate(data = {}, schema = {}) {
+    const errors = {};
+    for (const name of Object.keys(schema)) {
+      const error = await this.validateValue(data[name], schema[name], {
+        name,
+        valueOf: (other) => data[other],
+      });
+      if (error) {
+        errors[name] = error;
+      }
+    }
+    return { valid: Object.keys(errors).length === 0, errors };
+  }
+
+  /**
+   * Validates a value against a list of rules. The first error wins.
+   * @param {*} value
+   * @param {string|Array|Function|Object} rules
+   * @param {Object} [context] - `name`, `label`, `valueOf(name)`, `labelOf(name)`, `isEmpty(value)`,
+   *   `field`, `form` and any other data for custom rules
+   * @returns {Promise<string>} the error message, or '' when the value is valid
+   */
+  async validateValue(value, rules, context = {}) {
+    const fullContext = {
+      isEmpty: isEmptyValue,
+      valueOf: () => undefined,
+      labelOf: (name) => name,
+      ...context,
+      language: context.language || this.currentLanguage,
+    };
+    const empty = fullContext.isEmpty(value);
+    for (const item of parseRules(rules, this.rules)) {
+      const rule = item.validate ? item : this.getRule(item.name);
+      if (!rule) {
+        throw new Error(`[@dile/validation] Unknown rule "${item.name}".`);
+      }
+      if (empty && !rule.implicit) {
+        continue;
+      }
+      const result = item.validate
+        ? await item.validate(value, fullContext)
+        : await rule.validate(value, item.params, fullContext);
+      if (result === true || result === '' || result === undefined || result === null) {
+        continue;
+      }
+      if (typeof result === 'string') {
+        return result;
+      }
+      return this.getMessage(item, rule, value, fullContext);
+    }
+    return '';
+  }
+
+  /** Rule by name: local rules first, then the registry */
+  getRule(name) {
+    return this.rules[name] ?? getRule(name);
+  }
+
+  get currentLanguage() {
+    const documentLanguage = typeof document !== 'undefined' ? document.documentElement.lang : '';
+    return (this.language || documentLanguage || 'en').slice(0, 2).toLowerCase();
+  }
+
+  /**
+   * Message of a failed rule. Order: message of the schema item, validator messages
+   * (`field.rule`, then `rule`), registered messages of the language, message of the rule,
+   * English, and the generic "invalid" message.
+   */
+  getMessage(item, rule, value, context) {
+    const key = item.name
+      ? (rule.messageKey ? rule.messageKey(value, item.params) : item.name)
+      : 'invalid';
+    const language = context.language;
+    const template =
+      item.message ??
+      this.messages[`${context.name}.${key}`] ??
+      this.messages[key] ??
+      getRegisteredMessage(language, key) ??
+      ruleMessage(rule, language, item.params, context) ??
+      getRegisteredMessage('en', key) ??
+      ruleMessage(rule, 'en', item.params, context) ??
+      this.messages.invalid ??
+      getRegisteredMessage(language, 'invalid') ??
+      getRegisteredMessage('en', 'invalid');
+    return interpolate(template, item, rule, context);
+  }
+}
+
+function ruleMessage(rule, language, params, context) {
+  const { message } = rule;
+  if (typeof message === 'function') {
+    return message(params, context);
+  }
+  if (message && typeof message === 'object') {
+    return message[language];
+  }
+  return language === 'en' ? message : undefined;
+}
+
+function interpolate(template, item, rule, context) {
+  const vars = { label: context.label ?? context.name ?? '' };
+  (rule.params || []).forEach((paramName, index) => {
+    const param = item.params[index];
+    vars[paramName] = paramName === 'other' ? context.labelOf(param) : param;
+  });
+  vars.values = item.params.join(', ');
+  return String(template).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? vars[name] : match));
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-form-validation demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import { LitElement, html } from 'lit';
+    import { DileForm } from '@dile/ui/mixins/form/index.js';
+    import { DileFormValidation, registerRule } from '@dile/validation';
+    import '@dile/ui/components/input/input.js';
+    import '@dile/ui/components/input/input-integer.js';
+    import '@dile/ui/components/checkbox/checkbox.js';
+    import '@dile/ui/components/select/select.js';
+    import '@dile/ui/components/button/button.js';
+
+    registerRule('nif', {
+      validate: (value) => /^[0-9]{8}[A-Z]$/.test(value),
+      message: { en: 'Enter a valid NIF (8 digits and a letter).', es: 'Introduce un NIF válido (8 números y una letra).' },
+    });
+
+    class DemoValidationForm extends DileFormValidation(DileForm(LitElement)) {
+      static validations = {
+        email: 'email|maxLength:120',
+        age: ['integer', ['between', 18, 120]],
+        password: 'minLength:8',
+        password_confirmation: 'same:password',
+        company: 'requiredIf:type,company',
+      };
+
+      static properties = {
+        result: { type: String },
+      };
+
+      constructor() {
+        super();
+        this.result = '';
+      }
+
+      render() {
+        return html`
+          <dile-input name="email" label="Email" required></dile-input>
+          <dile-input-integer name="age" label="Age (18 - 120)"></dile-input-integer>
+          <dile-input name="password" label="Password" type="password" required></dile-input>
+          <dile-input name="password_confirmation" label="Repeat password" type="password" required></dile-input>
+          <dile-select name="type" label="Customer type">
+            <select slot="select">
+              <option value="person">Person</option>
+              <option value="company">Company</option>
+            </select>
+          </dile-select>
+          <dile-input name="company" label="Company name (required for companies)"></dile-input>
+          <dile-input name="nif" label="NIF (custom rule)" validations="nif"></dile-input>
+          <dile-input name="slug" label="Slug (validated on every change)" validations="pattern:[a-z0-9-]+" validate-on="input"></dile-input>
+          <p><dile-checkbox name="terms" required>I accept the terms</dile-checkbox></p>
+          <dile-button @click=${this.send}>Send</dile-button>
+          <p>${this.result}</p>
+        `;
+      }
+
+      async send() {
+        const { valid, errors } = await this.validate();
+        this.result = valid
+          ? `Valid data: ${JSON.stringify(this.getData())}`
+          : `Errors: ${JSON.stringify(errors)}`;
+      }
+    }
+    customElements.define('demo-validation-form', DemoValidationForm);
+  </script>
+</head>
+<body>
+  <div class="container">
+    <h1>dile-form-validation (@dile/validation)</h1>
+
+    <h2>Rules and live validation</h2>
+    <demo-validation-form></demo-validation-form>
+
+    <h2>Spanish messages</h2>
+    <demo-validation-form language="es"></demo-validation-form>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+</html>

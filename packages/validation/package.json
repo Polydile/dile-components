@@ -1,0 +1,30 @@
+{
+  "name": "@dile/validation",
+  "version": "0.1.0",
+  "description": "Optional frontend validation for Dile forms: rules (email, url, numbers, lengths, patterns...), messages in English and Spanish, custom rules and the DileFormValidation mixin with live validation.",
+  "keywords": [
+    "validation",
+    "form",
+    "rules",
+    "Lit",
+    "Web Component"
+  ],
+  "type": "module",
+  "author": "midesweb <miguel@desarrolloweb.com>",
+  "homepage": "https://dile-components.com/",
+  "license": "MIT",
+  "main": "index.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Polydile/dile-components.git"
+  },
+  "scripts": {
+    "test": "echo \"Error: run tests from root\" && exit 1"
+  },
+  "bugs": {
+    "url": "https://github.com/Polydile/dile-components/issues"
+  }
+}

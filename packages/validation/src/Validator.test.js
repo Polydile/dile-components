@@ -1,0 +1,150 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { Validator } from './Validator.js';
+import { registerRule, registerMessages } from './registry.js';
+
+const v = new Validator({ language: 'en' });
+const check = (value, rules, context) => v.validateValue(value, rules, context);
+
+describe('built-in rules', () => {
+  test('required, with the shared emptiness criterion', async () => {
+    assert.equal(await check('', 'required'), 'This field is required.');
+    assert.equal(await check('   ', 'required'), 'This field is required.');
+    assert.equal(await check([], 'required'), 'This field is required.');
+    assert.equal(await check(null, 'required'), 'This field is required.');
+    assert.equal(await check(false, 'required'), '');
+    assert.equal(await check(0, 'required'), '');
+    assert.equal(await check('a', 'required'), '');
+  });
+
+  test('non-implicit rules skip empty values', async () => {
+    assert.equal(await check('', 'email|minLength:5|numeric'), '');
+  });
+
+  test('requiredIf', async () => {
+    const context = { valueOf: (name) => ({ type: 'company', other: '' }[name]) };
+    assert.equal(await check('', 'requiredIf:type,company', context), 'This field is required.');
+    assert.equal(await check('', 'requiredIf:type,person', context), '');
+    assert.equal(await check('', 'requiredIf:other', context), '');
+    assert.equal(await check('', 'requiredIf:type', context), 'This field is required.');
+  });
+
+  test('accepted', async () => {
+    for (const value of [true, 'true', 1, '1', 'yes', 'on']) {
+      assert.equal(await check(value, 'accepted'), '', String(value));
+    }
+    assert.equal(await check(false, 'accepted'), 'This field must be accepted.');
+    assert.equal(await check('', 'accepted'), 'This field must be accepted.');
+  });
+
+  test('email and url', async () => {
+    assert.equal(await check('ana@example.com', 'email'), '');
+    assert.equal(await check('ana@example', 'email'), 'Enter a valid email address.');
+    assert.equal(await check('https://dile-components.com', 'url'), '');
+    assert.equal(await check('ftp://x.com', 'url'), 'Enter a valid URL.');
+    assert.equal(await check('not a url', 'url'), 'Enter a valid URL.');
+  });
+
+  test('numeric and integer accept numeric strings', async () => {
+    assert.equal(await check('10.5', 'numeric'), '');
+    assert.equal(await check(' 7 ', 'integer'), '');
+    assert.equal(await check('10,5', 'numeric'), 'Enter a number.');
+    assert.equal(await check('10.5', 'integer'), 'Enter a whole number.');
+  });
+
+  test('min, max and between compare numbers, not lengths', async () => {
+    assert.equal(await check('42', 'min:18'), '');
+    assert.equal(await check('9', 'min:18'), 'The value must be 18 or greater.');
+    assert.equal(await check('120', 'max:99'), 'The value must be 99 or less.');
+    assert.equal(await check('5', 'between:1,10'), '');
+    assert.equal(await check('11', 'between:1,10'), 'The value must be between 1 and 10.');
+    assert.equal(await check('abc', 'min:1'), 'The value must be 1 or greater.');
+  });
+
+  test('minLength and maxLength count characters or array items', async () => {
+    assert.equal(await check('abc', 'minLength:3'), '');
+    assert.equal(await check('ab', 'minLength:3'), 'Enter at least 3 characters.');
+    assert.equal(await check('abcd', 'maxLength:3'), 'Enter no more than 3 characters.');
+    assert.equal(await check(['a'], 'minLength:2'), 'Select at least 2 items.');
+    assert.equal(await check(['a', 'b', 'c'], 'maxLength:2'), 'Select no more than 2 items.');
+  });
+
+  test('pattern matches the whole value with strings, RegExp as it is', async () => {
+    assert.equal(await check('ABC', 'pattern:[A-Z]{3}'), '');
+    assert.equal(await check('ABCD', 'pattern:[A-Z]{3}'), 'The format is not valid.');
+    assert.equal(await check('xABCx', [['pattern', /[A-Z]{3}/]]), '');
+  });
+
+  test('in and notIn', async () => {
+    assert.equal(await check('b', 'in:a,b'), '');
+    assert.equal(await check('c', 'in:a,b'), 'The selected value is not valid.');
+    assert.equal(await check('a', 'notIn:a,b'), 'The selected value is not valid.');
+  });
+
+  test('same and different use the label of the other field', async () => {
+    const context = { valueOf: () => 'secret', labelOf: () => 'Password' };
+    assert.equal(await check('secret', 'same:password', context), '');
+    assert.equal(await check('other', 'same:password', context), 'This field must match Password.');
+    assert.equal(await check('secret', 'different:password', context), 'This field must be different from Password.');
+  });
+});
+
+describe('Validator', () => {
+  test('returns the first error', async () => {
+    assert.equal(await check('a', 'email|minLength:5'), 'Enter a valid email address.');
+  });
+
+  test('translates the messages', async () => {
+    const es = new Validator({ language: 'es' });
+    assert.equal(await es.validateValue('', 'required'), 'Este campo es obligatorio.');
+    assert.equal(await es.validateValue('ab', 'minLength:3'), 'Introduce al menos 3 caracteres.');
+  });
+
+  test('custom messages: schema item, field.rule, rule', async () => {
+    const custom = new Validator({ language: 'en', messages: { 'email.required': 'Email please', minLength: 'Min {min}!' } });
+    assert.equal(await custom.validateValue('', 'required', { name: 'email' }), 'Email please');
+    assert.equal(await custom.validateValue('', 'required', { name: 'name' }), 'This field is required.');
+    assert.equal(await custom.validateValue('a', 'minLength:2', { name: 'name' }), 'Min 2!');
+    assert.equal(await custom.validateValue('a', [{ rule: 'minLength', params: [2], message: 'Item message' }]), 'Item message');
+  });
+
+  test('inline functions: true is valid, a string is the error, false the generic message', async () => {
+    assert.equal(await check('a', [() => true]), '');
+    assert.equal(await check('a', [() => 'Custom error']), 'Custom error');
+    assert.equal(await check('a', [() => false]), 'This field is not valid.');
+    assert.equal(await check('', [() => 'Never on empty']), '');
+    assert.equal(await check('', [{ validate: () => 'Implicit', implicit: true }]), 'Implicit');
+  });
+
+  test('async rules', async () => {
+    assert.equal(await check('taken', [async (value) => (value === 'taken' ? 'Already used' : true)]), 'Already used');
+  });
+
+  test('registered rules and messages, local rules first', async () => {
+    registerRule('even', { validate: (value) => Number(value) % 2 === 0, message: { en: 'Must be even', es: 'Debe ser par' } });
+    assert.equal(await check('3', 'even'), 'Must be even');
+    assert.equal(await new Validator({ language: 'es' }).validateValue('3', 'even'), 'Debe ser par');
+    registerMessages('fr', { required: 'Ce champ est obligatoire.' });
+    assert.equal(await new Validator({ language: 'fr' }).validateValue('', 'required'), 'Ce champ est obligatoire.');
+    assert.equal(await new Validator({ language: 'fr' }).validateValue('', 'email|required'), 'Ce champ est obligatoire.');
+    const local = new Validator({ language: 'en', rules: { even: { validate: () => 'Local rule' } } });
+    assert.equal(await local.validateValue('3', 'even'), 'Local rule');
+  });
+
+  test('throws with unknown rules', async () => {
+    await assert.rejects(() => check('a', 'doesNotExist'), /Unknown rule "doesNotExist"/);
+  });
+
+  test('validates a data object against a schema', async () => {
+    const result = await v.validate(
+      { email: 'bad', password: 'abc', confirm: 'abd' },
+      { email: 'required|email', password: 'required|minLength:3', confirm: 'same:password', name: 'required' },
+    );
+    assert.equal(result.valid, false);
+    assert.deepEqual(result.errors, {
+      email: 'Enter a valid email address.',
+      confirm: 'This field must match password.',
+      name: 'This field is required.',
+    });
+  });
+});

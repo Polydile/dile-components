@@ -13,6 +13,7 @@ This repository is a monorepo for the Dile Components library. It contains multi
 - `packages/icons` — icon assets and helpers, published as `@dile/icons`
 - `packages/iconlib` — icon library web component implementations
 - `packages/lib` — shared library helpers and app-oriented abstractions
+- `packages/validation` — optional frontend validation rules and the `DileFormValidation` mixin, published as `@dile/validation`. Other packages must not import it: they detect `form.validate()` by duck typing
 
 ## Documentation site
 

@@ -118,6 +118,7 @@ For each field, the first error found wins, in this order:
 
 1. **Required**: fields with the `required` property or attribute must have a value. A field is empty when its `isEmpty()` method returns `true` or, without that method, when its value is `undefined`, `null`, an empty or whitespace-only string or an empty array. `false` is a value: `dile-checkbox` and `dile-switch` implement `isEmpty()` so, as in HTML, a required checkbox must be checked. Native checkboxes and radios use their `checked` state.
 2. **Field's own validation**: fields with a `getValidationError()` method report their own errors, like an impossible date in `dile-datepicker` or `dile-time-picker`, an incomplete `dile-input-mask` or an invalid `dile-input-phone`. The method returns the message, or `''` when the value is valid.
+3. **Rules**: with the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of the optional `@dile/validation` package, rules like `email`, `minLength` or `pattern`, and live validation. Technically, any object assigned to the `validator` property of the form with a `validateField(node, { name, value, form })` method returning a message (or `''`) is used in this step.
 
 Disabled and readonly fields are not validated, as in native forms.
 

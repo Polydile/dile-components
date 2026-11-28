@@ -1,0 +1,144 @@
+/**
+ * Built-in rules of @dile/validation.
+ *
+ * A rule is an object:
+ * - `validate(value, params, context)`: returns `true` when the value is valid, `false` when it is not,
+ *   or a string with a custom error message. It may return a Promise.
+ * - `implicit` (optional): `true` for rules that also run on empty values (required, accepted...).
+ *   The rest are skipped when the value is empty: emptiness is the job of `required`.
+ * - `params` (optional): names of the parameters, used as message placeholders (`{min}`).
+ * - `rawParams` (optional): in the string syntax, the text after ":" is one parameter (no comma split).
+ * - `messageKey(value, params)` (optional): alternative message key for a value (e.g. arrays).
+ * - `message` (optional): default message for custom rules, a string, an object by language
+ *   or a function `(params, context) => string`.
+ */
+
+/** Number of a value: numbers as they are, trimmed numeric strings converted. NaN otherwise. */
+export function toNumber(value) {
+  if (typeof value === 'number') {
+    return value;
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    return Number(value.trim());
+  }
+  return NaN;
+}
+
+function lengthOf(value) {
+  if (Array.isArray(value)) {
+    return value.length;
+  }
+  return [...String(value)].length;
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ACCEPTED = [true, 'true', 1, '1', 'yes', 'on'];
+
+function toRegExp(pattern) {
+  if (pattern instanceof RegExp) {
+    return pattern;
+  }
+  // Like the HTML pattern attribute: a string must match the whole value
+  return new RegExp(`^(?:${pattern})$`);
+}
+
+export const builtInRules = {
+  required: {
+    implicit: true,
+    validate: (value, params, context) => !context.isEmpty(value),
+  },
+
+  requiredIf: {
+    implicit: true,
+    params: ['other'],
+    validate(value, [other, ...expected], context) {
+      const otherValue = context.valueOf(other);
+      const matches = expected.length
+        ? expected.map(String).includes(String(otherValue))
+        : !context.isEmpty(otherValue);
+      return matches ? !context.isEmpty(value) : true;
+    },
+  },
+
+  accepted: {
+    implicit: true,
+    validate: (value) => ACCEPTED.includes(typeof value === 'string' ? value.toLowerCase() : value),
+  },
+
+  email: {
+    validate: (value) => EMAIL.test(String(value).trim()),
+  },
+
+  url: {
+    validate(value) {
+      try {
+        const url = new URL(String(value).trim());
+        return url.protocol === 'http:' || url.protocol === 'https:';
+      } catch (e) {
+        return false;
+      }
+    },
+  },
+
+  numeric: {
+    validate: (value) => Number.isFinite(toNumber(value)),
+  },
+
+  integer: {
+    validate: (value) => Number.isInteger(toNumber(value)),
+  },
+
+  min: {
+    params: ['min'],
+    validate: (value, [min]) => toNumber(value) >= toNumber(min),
+  },
+
+  max: {
+    params: ['max'],
+    validate: (value, [max]) => toNumber(value) <= toNumber(max),
+  },
+
+  between: {
+    params: ['min', 'max'],
+    validate(value, [min, max]) {
+      const number = toNumber(value);
+      return number >= toNumber(min) && number <= toNumber(max);
+    },
+  },
+
+  minLength: {
+    params: ['min'],
+    messageKey: (value) => (Array.isArray(value) ? 'minLength.array' : 'minLength'),
+    validate: (value, [min]) => lengthOf(value) >= toNumber(min),
+  },
+
+  maxLength: {
+    params: ['max'],
+    messageKey: (value) => (Array.isArray(value) ? 'maxLength.array' : 'maxLength'),
+    validate: (value, [max]) => lengthOf(value) <= toNumber(max),
+  },
+
+  pattern: {
+    // In the string syntax, everything after "pattern:" is the expression (commas included)
+    rawParams: true,
+    validate: (value, [pattern]) => toRegExp(pattern).test(String(value)),
+  },
+
+  in: {
+    validate: (value, values) => values.map(String).includes(String(value)),
+  },
+
+  notIn: {
+    validate: (value, values) => !values.map(String).includes(String(value)),
+  },
+
+  same: {
+    params: ['other'],
+    validate: (value, [other], context) => String(value) === String(context.valueOf(other) ?? ''),
+  },
+
+  different: {
+    params: ['other'],
+    validate: (value, [other], context) => String(value) !== String(context.valueOf(other) ?? ''),
+  },
+};
