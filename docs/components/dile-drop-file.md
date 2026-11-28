@@ -77,6 +77,14 @@ In this mode:
 - When the component is inside a `<form>`, every file is added to the form data with the component `name`.
 - Files with non-allowed extensions are discarded and the error message is shown, keeping the valid ones.
 
+### Validation in forms
+
+In a [DileForm](/mixins/dile-form-mixin/#validation), `required` makes the form invalid while no file is selected. The [DileFormValidation](/mixins/dile-form-validation-mixin/#file-rules) mixin adds rules for the size, type and dimensions of the files:
+
+```html
+<dile-drop-file name="photo" label="Photo" accept=".jpg,.png" validations="image|maxFileSize:2MB|minImageWidth:800"></dile-drop-file>
+```
+
 ### CSS Custom Properties
 
 You can customize it using CSS Custom Properties.

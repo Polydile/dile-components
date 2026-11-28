@@ -105,6 +105,32 @@ Rules other than `required`, `requiredIf` and `accepted` are skipped when the va
 | `notIn` | `notIn:admin,root` | None of the values. |
 | `same` | `same:password` | The same value as another field. |
 | `different` | `different:old_password` | A different value from another field. |
+| `file` | `file` | The value must be a file, or a list of files. |
+| `fileType` | `fileType:image/*,.pdf` | Allowed file types, with the syntax of the HTML `accept` attribute. |
+| `maxFileSize` | `maxFileSize:2MB` | Maximum size of each file. |
+| `minFileSize` | `minFileSize:10KB` | Minimum size of each file. |
+| `image` | `image` | Each file must be an image the browser can read. |
+| `minImageWidth` | `minImageWidth:800` | Minimum width of each image, in pixels. |
+| `maxImageWidth` | `maxImageWidth:4000` | Maximum width of each image, in pixels. |
+| `minImageHeight` | `minImageHeight:600` | Minimum height of each image, in pixels. |
+| `maxImageHeight` | `maxImageHeight:3000` | Maximum height of each image, in pixels. |
+
+### File rules
+
+The file rules validate fields whose value is a `File` or a list of files, like [dile-drop-file](/components/dile-drop-file/), also with `multiple`: every file must pass.
+
+```html
+<dile-drop-file name="photo" label="Photo" validations="image|maxFileSize:2MB|minImageWidth:800|maxImageWidth:4000"></dile-drop-file>
+<dile-drop-file name="attachments" label="Attachments" multiple validations="fileType:.pdf,image/*|maxFileSize:5MB|maxLength:3"></dile-drop-file>
+```
+
+- Sizes are bytes, or a number with a unit: `B`, `KB`, `MB` or `GB` (multiples of 1024). The messages show them in a readable way, like `2 MB`.
+- `fileType` checks the extension or the MIME type of each file. The `accept` attribute of `dile-drop-file` only filters the file dialog and the dropped files; the rule also gives a message in the form.
+- The image rules read each image once, asynchronously.
+- Values that are not files are ignored by every rule except `file`. So an update form can hold the name or URL of the file already saved without errors.
+- Use `maxLength` to limit the number of files.
+
+The helpers `parseFileSize(size)`, `formatFileSize(bytes)` and `readImageDimensions(file)` are exported by the package.
 
 ## Messages
 

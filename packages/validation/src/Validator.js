@@ -127,10 +127,11 @@ function ruleMessage(rule, language, params, context) {
 
 function interpolate(template, item, rule, context) {
   const vars = { label: context.label ?? context.name ?? '' };
+  const shownParams = rule.displayParams ? rule.displayParams(item.params) : item.params;
   (rule.params || []).forEach((paramName, index) => {
-    const param = item.params[index];
+    const param = shownParams[index];
     vars[paramName] = paramName === 'other' ? context.labelOf(param) : param;
   });
-  vars.values = item.params.join(', ');
+  vars.values = shownParams.join(', ');
   return String(template).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? vars[name] : match));
 }

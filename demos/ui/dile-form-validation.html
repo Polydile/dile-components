@@ -15,6 +15,7 @@
     import '@dile/ui/components/checkbox/checkbox.js';
     import '@dile/ui/components/select/select.js';
     import '@dile/ui/components/button/button.js';
+    import '@dile/ui/components/drop-file/drop-file.js';
 
     registerRule('nif', {
       validate: (value) => /^[0-9]{8}[A-Z]$/.test(value),
@@ -54,6 +55,7 @@
           <dile-input name="company" label="Company name (required for companies)"></dile-input>
           <dile-input name="nif" label="NIF (custom rule)" validations="nif"></dile-input>
           <dile-input name="slug" label="Slug (validated on every change)" validations="pattern:[a-z0-9-]+" validate-on="input"></dile-input>
+          <dile-drop-file name="avatar" label="Avatar (image, max 1 MB, between 100 and 1000 px wide)" validations="image|maxFileSize:1MB|minImageWidth:100|maxImageWidth:1000"></dile-drop-file>
           <p><dile-checkbox name="terms" required>I accept the terms</dile-checkbox></p>
           <dile-button @click=${this.send}>Send</dile-button>
           <p>${this.result}</p>
@@ -63,7 +65,7 @@
       async send() {
         const { valid, errors } = await this.validate();
         this.result = valid
-          ? `Valid data: ${JSON.stringify(this.getData())}`
+          ? `Valid data: ${JSON.stringify({ ...this.getData(), avatar: this.getData().avatar?.name })}`
           : `Errors: ${JSON.stringify(errors)}`;
       }
     }

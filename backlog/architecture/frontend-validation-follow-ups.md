@@ -26,7 +26,6 @@ Design decisions kept from the original analysis, to respect in any follow-up:
 
 ## Pending items
 
-- **File rules**: rules for `dile-drop-file` and the image uploader (type, size, dimensions), reusing `validateImageFile` from `packages/crud/lib/image/`.
 - **Single-field ajax components** (`dile-ajax-switch`, `dile-ajax-select-crud`, inline editors...): they send one value without a `DileForm`, so they do not validate on the client. Decide whether they should take a `validations` attribute.
 - **`crud-cli`**: it could emit `config.validation` from the backend validation rules (Laravel form requests).
 - **Fields that are not form-associated**: `dile-wheel-picker`, `dile-rating-scale-question`, `dile-order-switch`, `dile-select-ajax-simple` and `dile-country-select` (in `@dile/utils`). They do not take part in native forms, and therefore not in native validation either. `dile-input-message` is only a display element.

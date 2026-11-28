@@ -11,7 +11,10 @@
  * - `messageKey(value, params)` (optional): alternative message key for a value (e.g. arrays).
  * - `message` (optional): default message for custom rules, a string, an object by language
  *   or a function `(params, context) => string`.
+ * - `displayParams(params)` (optional): parameters as shown in the messages (e.g. `2 MB` for `2097152`).
  */
+
+import { fileRules } from './files.js';
 
 /** Number of a value: numbers as they are, trimmed numeric strings converted. NaN otherwise. */
 export function toNumber(value) {
@@ -141,4 +144,6 @@ export const builtInRules = {
     params: ['other'],
     validate: (value, [other], context) => String(value) !== String(context.valueOf(other) ?? ''),
   },
+
+  ...fileRules,
 };
