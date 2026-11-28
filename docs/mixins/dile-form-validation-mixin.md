@@ -195,6 +195,12 @@ The `validateOn` property decides when the fields are validated while the user f
 <dile-input name="slug" label="Slug" validations="pattern:[a-z0-9-]+" validate-on="input"></dile-input>
 ```
 
+For rules that are slow or check the server, set `validateDebounce` (milliseconds) on the form, or the `validate-debounce` attribute on a field. A change then waits that time without new changes before validating. Leaving the field validates at once.
+
+```html
+<dile-input name="username" label="Username" validations="availableUsername" validate-on="input" validate-debounce="400"></dile-input>
+```
+
 Only fields that the user has focused are validated live, so `setData()` or the initial values never show errors. Results of older asynchronous validations are discarded.
 
 > **Note:** in `eager` and `input` modes, a field is validated again instead of only clearing its error, so `hideErrorOnInput` is not needed for client errors. It is still useful to clear the errors sent by the server.
@@ -226,6 +232,7 @@ const { valid, errors } = await validator.validate(
 
 - **validateOn**: String, `eager` (default), `blur`, `input` or `submit`. See [Live validation](#live-validation).
 - **rules**: Object, local rules of the form, `{ ruleName: rule }`.
+- **validateDebounce**: Number, default `0`. Milliseconds to wait after the last change before a live validation. A field can override it with the `validate-debounce` attribute.
 - **validationOperation**: String, the `operation` passed to `setValidationSchema()`, if any.
 
 The form also has the `DileForm` properties `validationMessages`, `language` and `novalidate`.
@@ -235,6 +242,7 @@ The form also has the `DileForm` properties `validationMessages`, `language` and
 - **setValidationSchema(schema, { operation, messages })**: sets a schema `{ field: rules }` that takes precedence over the static validations and the attributes. `null` removes it. The optional `messages` take precedence over `validationMessages`, also for the `required` attribute.
 - **getValidationRules(name, node)**: returns the rules of a field.
 - **getValidateOn(node)**: returns the live validation mode of a field.
+- **getValidateDebounce(node)**: returns the live validation debounce of a field, in milliseconds.
 
 ## DileFormValidation demos
 

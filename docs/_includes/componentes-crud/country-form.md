@@ -16,9 +16,9 @@ export class DemoCountryForm extends DileForm(LitElement) {
 
   render() {
     return html`
-      <dile-input label="Country name" name="name" id="name" hideErrorOnInput></dile-input>
-      <dile-input label="Slug" name="slug" id="slug" hideErrorOnInput></dile-input>
-      <dile-select name="continent" id="continent" label="Continent" hideErrorOnInput>
+      <dile-input label="Country name" name="name" id="name" required hideErrorOnInput></dile-input>
+      <dile-input label="Slug" name="slug" id="slug" required hideErrorOnInput></dile-input>
+      <dile-select name="continent" id="continent" required label="Continent" hideErrorOnInput>
         <select slot="select">
           <option value="">Select...</option>
           <option value="Europe">Europa</option>

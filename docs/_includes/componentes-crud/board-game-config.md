@@ -61,6 +61,21 @@ window.boardGameConfig = new CrudConfigBuilder('https://timer.escuelait.com/api/
       },
     ],
   },
+  validation: {
+    // The insert and update forms are the same component, with different rules: the year is only required when the game is created
+    insert: {
+      year: ['required', 'integer', ['between', 1900, 2100]],
+    },
+    update: {
+      year: ['integer', ['between', 1900, 2100]],
+    },
+    actions: {
+      DemoChangeNameAction: { name: 'required|minLength:3|maxLength:80' },
+    },
+    messages: {
+      'year.required': 'Tell us the year of the game',
+    },
+  },
   templates: {
     item: (boardGame) => html`<demo-board-game-item .boardGame=${boardGame}></demo-board-game-item>`,
     insertForm: (belongsTo, relationId) => html`<demo-board-game-form id="insertform" belongsTo="${belongsTo}" relationId="${relationId}"></demo-board-game-form>`,

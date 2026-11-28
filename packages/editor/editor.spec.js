@@ -147,4 +147,21 @@ describe('dile-editor required', () => {
     expect(el.shadowRoot.getElementById('eltextarea').getAttribute('aria-required')).toBe('true');
   });
 
+  it('sets aria-required on the rich editor surface, and updates it', async () => {
+    document.body.innerHTML = '<dile-editor label="Content" required></dile-editor>';
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    const markdown = el.shadowRoot.querySelector('dile-editor-markdown');
+    await markdown.updateComplete;
+    const surface = markdown.querySelector('.ProseMirror');
+    expect(surface.getAttribute('role')).toBe('textbox');
+    expect(surface.getAttribute('aria-multiline')).toBe('true');
+    expect(surface.getAttribute('aria-required')).toBe('true');
+
+    el.required = false;
+    await el.updateComplete;
+    await markdown.updateComplete;
+    expect(surface.getAttribute('aria-required')).toBe('false');
+  });
+
 });

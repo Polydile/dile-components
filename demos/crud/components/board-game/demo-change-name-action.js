@@ -1,8 +1,9 @@
 import { LitElement, html, css } from 'lit';
 import { DileForm } from '@dile/ui/mixins/form';
+import { DileFormValidation } from '@dile/validation';
 import '@dile/ui/components/input/input.js';
 
-export class DemoChangeNameAction extends DileForm(LitElement) {
+export class DemoChangeNameAction extends DileFormValidation(DileForm(LitElement)) {
   static styles = [
     css`
       :host {
@@ -14,7 +15,7 @@ export class DemoChangeNameAction extends DileForm(LitElement) {
   render() {
     return html`
     <p>Please inform a new name for the element:</p>
-    <dile-input name="name"></dile-input>
+    <dile-input name="name" label="Name" required></dile-input>
     `;
   }
 }

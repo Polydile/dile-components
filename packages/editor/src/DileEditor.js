@@ -173,7 +173,7 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
       /** Label to the element */
       label: { type: String },
 
-      /** Marks the field as required: shows the required indicator in the label and sets aria-required on the Markdown textarea */
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required on the Markdown textarea and the rich editor */
       required: { type: Boolean, reflect: true },
 
       viewSelected: { type: String },
@@ -286,6 +286,7 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
         @dile-editor-markdown-initialized=${this.setInitialized}
         .additionalCommands=${this.additionalCommands}
         language="${this.language}"
+        ?required=${this.required}
       ></dile-editor-markdown>
     `
   }

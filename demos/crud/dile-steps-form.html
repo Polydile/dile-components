@@ -19,7 +19,8 @@
 
     <p>
       This demo uses an in-memory API (<code>components/steps-form/mock-api.js</code>).
-      Leave a field empty to get validation errors, or use "Save as draft" in the second step to finish with the alternative exit.
+      The forms are validated before saving each step: leave a required field empty or write an invalid email to see the errors (the customer form uses <code>DileFormValidation</code>).
+      "Save as draft" in the second step finishes with the alternative exit, which skips the client validation.
     </p>
 
     <dile-steps-form

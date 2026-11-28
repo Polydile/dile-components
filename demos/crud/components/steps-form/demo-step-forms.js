@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/input/input.js';
 import '@dile/ui/components/select/select.js';
 import { DileForm } from '@dile/ui/mixins/form';
+import { DileFormValidation } from '@dile/validation';
 
 const formStyles = css`
   :host {
@@ -9,13 +10,17 @@ const formStyles = css`
   }
 `;
 
-export class DemoStepCustomerForm extends DileForm(LitElement) {
+export class DemoStepCustomerForm extends DileFormValidation(DileForm(LitElement)) {
   static styles = [formStyles];
+
+  static validations = {
+    customer_email: 'email|maxLength:120',
+  };
 
   render() {
     return html`
-      <dile-input label="Customer name" name="customer_name" id="customer_name" hideErrorOnInput></dile-input>
-      <dile-input label="Email" name="customer_email" id="customer_email" hideErrorOnInput></dile-input>
+      <dile-input label="Customer name" name="customer_name" id="customer_name" required hideErrorOnInput></dile-input>
+      <dile-input label="Email" name="customer_email" id="customer_email" required hideErrorOnInput></dile-input>
     `;
   }
 }
@@ -28,8 +33,8 @@ export class DemoStepShippingForm extends DileForm(LitElement) {
 
   render() {
     return html`
-      <dile-input label="Address" name="address" id="address" hideErrorOnInput></dile-input>
-      <dile-select name="shipping_method" id="shipping_method" label="Shipping method" hideErrorOnInput>
+      <dile-input label="Address" name="address" id="address" required hideErrorOnInput></dile-input>
+      <dile-select name="shipping_method" id="shipping_method" required label="Shipping method" hideErrorOnInput>
         <select slot="select">
           <option value="">Select...</option>
           <option value="standard">Standard</option>

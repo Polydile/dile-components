@@ -30,6 +30,9 @@ export const DileFormValidation = (superclass) => class extends superclass {
 
       /** Local rules for this form, `{ ruleName: rule }`. They override registered rules with the same name */
       rules: { type: Object },
+
+      /** Milliseconds to wait after the last change before validating a field live. A field can override it with the validate-debounce attribute */
+      validateDebounce: { type: Number },
     };
   }
 
@@ -37,6 +40,8 @@ export const DileFormValidation = (superclass) => class extends superclass {
     super();
     this.validateOn = 'eager';
     this.rules = {};
+    this.validateDebounce = 0;
+    this._liveValidationTimers = new WeakMap();
     this._validationSchema = null;
     this._touchedFields = new WeakSet();
     this._liveValidationRuns = new WeakMap();
@@ -58,6 +63,7 @@ export const DileFormValidation = (superclass) => class extends superclass {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._pendingValidationFields?.forEach(field => this._cancelPendingValidation(field));
     const root = this.renderRoot;
     root.removeEventListener('focusin', this._onValidationFocusIn);
     root.removeEventListener('focusout', this._onValidationFocusOut);
@@ -139,6 +145,13 @@ export const DileFormValidation = (superclass) => class extends superclass {
     return VALIDATE_ON_MODES.includes(mode) ? mode : 'eager';
   }
 
+  /** Debounce of a field, in milliseconds: its validate-debounce attribute or the validateDebounce of the form */
+  getValidateDebounce(node) {
+    const attribute = node.getAttribute('validate-debounce');
+    const delay = Number(attribute !== null ? attribute : this.validateDebounce);
+    return Number.isFinite(delay) && delay > 0 ? delay : 0;
+  }
+
   /** Field of the form where an event happened, or null */
   _validationFieldFromEvent(e) {
     return e.composedPath().find(el =>
@@ -170,6 +183,7 @@ export const DileFormValidation = (superclass) => class extends superclass {
       return;
     }
     if (this.getValidateOn(field) !== 'submit') {
+      this._cancelPendingValidation(field);
       this._liveValidate(field);
     }
   }
@@ -181,8 +195,34 @@ export const DileFormValidation = (superclass) => class extends superclass {
     }
     const mode = this.getValidateOn(field);
     if (mode === 'input' || (mode === 'eager' && field.errored)) {
-      this._liveValidate(field);
+      this._scheduleLiveValidation(field);
     }
+  }
+
+  /** Validates a field after its debounce time, restarting the wait on every change */
+  _scheduleLiveValidation(field) {
+    const delay = this.getValidateDebounce(field);
+    if (!delay) {
+      this._liveValidate(field);
+      return;
+    }
+    this._cancelPendingValidation(field);
+    this._pendingValidationFields ??= new Set();
+    this._pendingValidationFields.add(field);
+    this._liveValidationTimers.set(field, setTimeout(() => {
+      this._liveValidationTimers.delete(field);
+      this._pendingValidationFields.delete(field);
+      this._liveValidate(field);
+    }, delay));
+  }
+
+  _cancelPendingValidation(field) {
+    const timer = this._liveValidationTimers.get(field);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      this._liveValidationTimers.delete(field);
+    }
+    this._pendingValidationFields?.delete(field);
   }
 
   /** Validates a field and shows the result, discarding results of older runs (async rules) */

@@ -216,5 +216,65 @@ describe('DileFormValidation', () => {
       await wait();
       expect(code.errored).toBeFalsy();
     });
+
+    describe('debounce', () => {
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      async function renderCountingForm(debounceAttribute = '') {
+        const form = await renderForm();
+        let calls = 0;
+        form.rules = { counted: { validate: (value) => { calls++; return value.length > 3; } } };
+        form.setValidationSchema({ slug: 'counted' });
+        const slug = field(form, 'slug');
+        if (debounceAttribute) {
+          slug.setAttribute('validate-debounce', debounceAttribute);
+        }
+        return { form, slug, calls: () => calls };
+      }
+
+      it('waits for the last change before validating', async () => {
+        const { form, slug, calls } = await renderCountingForm();
+        form.validateDebounce = 40;
+        focusIn(slug);
+        await type(slug, 'a');
+        await type(slug, 'ab');
+        await type(slug, 'abc');
+        expect(calls()).toBe(0);
+        await sleep(60);
+        expect(calls()).toBe(1);
+        expect(slug.errored).toBe(true);
+      });
+
+      it('the validate-debounce attribute overrides the form property', async () => {
+        const { slug, calls } = await renderCountingForm('40');
+        focusIn(slug);
+        await type(slug, 'a');
+        await type(slug, 'ab');
+        expect(calls()).toBe(0);
+        await sleep(60);
+        expect(calls()).toBe(1);
+      });
+
+      it('validates at once on blur, cancelling the pending validation', async () => {
+        const { form, slug, calls } = await renderCountingForm();
+        form.validateDebounce = 40;
+        focusIn(slug);
+        await type(slug, 'ab');
+        focusOut(slug);
+        await wait();
+        expect(calls()).toBe(1);
+        expect(slug.errored).toBe(true);
+        await sleep(60);
+        expect(calls()).toBe(1);
+      });
+
+      it('without debounce validates on every change', async () => {
+        const { slug, calls } = await renderCountingForm();
+        focusIn(slug);
+        await type(slug, 'a');
+        await type(slug, 'ab');
+        expect(calls()).toBe(2);
+      });
+    });
   });
 });

@@ -31,11 +31,14 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     return {
       _menuConfig: { type: Object },
       additionalCommands: { type: Object },
+      /** Sets aria-required on the editable surface */
+      required: { type: Boolean },
     };
   }
   constructor() {
     super();
     this._menuConfig = {}
+    this.required = false;
   }
 
   createRenderRoot() {
@@ -48,6 +51,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     const state = this.createState('');
     const view = new EditorView(editorElement, {
       state,
+      attributes: () => this.editableAttributes,
       dispatchTransaction(transaction) {
         let newState = view.state.apply(transaction)
         view.updateState(newState);
@@ -56,6 +60,22 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     })
     this.view = view;
     this.dispatchEvent(new CustomEvent('dile-editor-markdown-initialized'));
+  }
+
+  updated(changedProperties) {
+    if (changedProperties.has('required') && this.view) {
+      // ProseMirror applies editableAttributes on its next update; set it now as well
+      this.view.dom.setAttribute('aria-required', this.editableAttributes['aria-required']);
+    }
+  }
+
+  /** ARIA attributes of the contenteditable surface */
+  get editableAttributes() {
+    return {
+      role: 'textbox',
+      'aria-multiline': 'true',
+      'aria-required': this.required ? 'true' : 'false',
+    };
   }
 
   get editorMarkdown() {
