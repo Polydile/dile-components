@@ -53,6 +53,7 @@ Same set as [dile-select-ajax](/components/dile-select-ajax/#properties), except
 - **value**: String, the value selected by the user.
 - **name**: String, the name attribute for the field, used in form submissions.
 - **disabled**: Boolean, disables the field when set to `true`, preventing user interaction.
+- **required**: Boolean, the label shows the required indicator and the search input (or the trigger) gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: Boolean, indicates if the field has an error state, changing the appearance of the field to indicate an error.
 - **data**: Array, the array of data options that populate the results popup. You should not use this property as the component can fetch the data using the endpoint.
 - **placeholder**: String, the placeholder text shown when no option is selected and the user has not searched for anything.

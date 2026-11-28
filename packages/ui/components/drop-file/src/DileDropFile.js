@@ -53,6 +53,8 @@ export class DileDropFile extends DileEmmitChange(LitElement) {
   static get properties() {
     return {
       label: { type: String },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       message: { type: String },
       errored: { type: Boolean },
       dropLabel: { type: String },
@@ -98,7 +100,7 @@ export class DileDropFile extends DileEmmitChange(LitElement) {
     return html`
       <main>
         ${this.label
-          ? html`<label for="fileInput">${this.label}</label>`
+          ? html`<label for="fileInput" class="field-label">${this.label}</label>`
           : ""
         }
       </main>

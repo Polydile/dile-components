@@ -20,6 +20,8 @@ export class DileSelectBoolean extends DileEmmitChange(LitElement) {
       label: { type: String },
       value: {},
       name: { type: String, reflect: true },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       errored: { type: Boolean },
       message: { type: String },
@@ -46,6 +48,7 @@ export class DileSelectBoolean extends DileEmmitChange(LitElement) {
       <dile-select
         label="${this.label || ''}"
         ?errored="${this.errored}"
+        ?required="${this.required}"
         message="${this.message || ''}"
         ?disabled="${this.disabled}"
         quietOnStart

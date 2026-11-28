@@ -199,3 +199,48 @@ describe('dile-input', () => {
     });
   });
 });
+
+describe('dile-input required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('reflects required, shows the indicator and sets aria-required', async () => {
+    document.body.innerHTML = '<dile-input label="Name" required></dile-input>';
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    expect(el.hasAttribute('required')).toBe(true);
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(el.shadowRoot.querySelector('input').getAttribute('aria-required')).toBe('true');
+  });
+
+  it('has no indicator nor aria-required when not required', async () => {
+    document.body.innerHTML = '<dile-input label="Name"></dile-input>';
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('none');
+    expect(el.shadowRoot.querySelector('input').hasAttribute('aria-required')).toBe(false);
+  });
+
+  it('updates when required changes', async () => {
+    document.body.innerHTML = '<dile-input label="Name" required></dile-input>';
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    el.required = false;
+    await el.updateComplete;
+    expect(el.hasAttribute('required')).toBe(false);
+    expect(el.shadowRoot.querySelector('input').hasAttribute('aria-required')).toBe(false);
+  });
+
+  it('uses the indicator text and color from the CSS custom properties', async () => {
+    document.body.innerHTML = '<dile-input label="Name" required style="--dile-required-indicator: \'(required)\'; --dile-required-indicator-color: rgb(255, 0, 0);"></dile-input>';
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    const label = el.shadowRoot.querySelector('label');
+    expect(indicator(label)).toBe('"(required)"');
+    expect(getComputedStyle(label, '::after').color).toBe('rgb(255, 0, 0)');
+  });
+
+});

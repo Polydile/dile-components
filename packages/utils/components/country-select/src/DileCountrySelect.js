@@ -16,6 +16,8 @@ export class DileCountrySelect extends LitElement {
       value: { type: String },
       name: { type: String },
       label: { type: String },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       language: { type: String },
       errored: { type: Boolean },
       message: { type: String },
@@ -116,6 +118,7 @@ export class DileCountrySelect extends LitElement {
           name="${this.name}" 
           label="${label}" 
           ?errored=${this.errored} 
+          ?required=${this.required}
           ?hideErrorOnInput=${this.hideErrorOnInput}
           message="${this.message || ''}"
           @element-changed=${this.selectChanged}

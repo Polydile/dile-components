@@ -44,6 +44,7 @@ Use the component.
 - **value**: Boolean, the current value of the field. Accepts and returns `true` or `false`.
 - **name**: String, the name attribute used in form submissions and `element-changed` events.
 - **disabled**: Boolean, disables the select field when set to `true`.
+- **required**: Boolean, the label shows the required indicator and the select gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: Boolean, marks the field with an error state.
 - **message**: String, a message displayed below the select field.
 - **hideErrorOnInput**: Boolean, clears the error state and message when the user changes the value.

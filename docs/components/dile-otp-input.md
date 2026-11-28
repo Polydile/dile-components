@@ -46,6 +46,7 @@ Use the component
 - **length**: number of characters/boxes of the code. Defaults to `6`
 - **value**: the current code. This property syncs to every box
 - **disabled**: when true, the element is disabled
+- **required**: when true, the label shows the required indicator and every box gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **readonly**: when true, is not editable
 - **errored**: when true, the element is marked as error and every box gets `aria-invalid="true"`
 - **message**: optionally, the element can display a message. Every box is linked to it with `aria-describedby`, so screen readers read it on focus

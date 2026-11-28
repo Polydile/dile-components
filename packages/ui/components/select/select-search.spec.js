@@ -345,3 +345,20 @@ describe('dile-select-search', () => {
     });
   });
 });
+
+describe('dile-select-search required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the search input', async () => {
+    document.body.innerHTML = '<dile-select-search label="Country" required><select slot="select"><option value="ES">España</option></select></dile-select-search>';
+    const el = document.body.querySelector('dile-select-search');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(el.shadowRoot.getElementById('search').getAttribute('aria-required')).toBe('true');
+  });
+
+});

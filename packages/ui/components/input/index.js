@@ -8,7 +8,7 @@ export { DileInputNumber } from './src/DileInputNumber.js';
 export { DileInputNumberMask } from './src/DileInputNumberMask.js';
 export { DileInputPercentage } from './src/DileInputPercentage.js';
 export { DileInputSearch } from './src/DileInputSearch.js';
-export { labelStyles } from './src/label-styles.js';
+export { labelStyles, requiredIndicatorStyles } from './src/label-styles.js';
 export { messageStyles } from './src/message-styles.js';
 export { Mask } from './src/Mask.js';
 export { MaskPattern } from './src/MaskPattern.js';

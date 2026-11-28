@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 import { DileEmmitChange } from '../../../mixins/form/index.js';
 
@@ -71,6 +72,8 @@ export class DileTextarea extends DileEmmitChange(LitElement) {
       rows: { type: Number },
       maxRows: { type: Number },
       readonly: { type: Boolean },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { 
         type: Boolean,
         reflect: true,
@@ -113,7 +116,7 @@ export class DileTextarea extends DileEmmitChange(LitElement) {
     return html`
       <main>
         ${this.label
-          ? html`<label for="textArea">${this.label}</label>`
+          ? html`<label for="textArea" class="field-label">${this.label}</label>`
           : ""}
          <section class="for-input">
           <textarea
@@ -123,6 +126,7 @@ export class DileTextarea extends DileEmmitChange(LitElement) {
             placeholder="${this.placeholder}"
             ?disabled="${this.disabled}"
             ?readonly="${this.readonly}"
+            aria-required="${ifDefined(this.required ? 'true' : undefined)}"
             autocomplete="${this.disableAutocomplete ? "off" : "on"}"
             .value="${this.value}"
             class="${this.errored ? 'errored' : ''}"

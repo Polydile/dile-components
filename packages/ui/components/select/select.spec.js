@@ -710,3 +710,24 @@ describe('dile-select', () => {
     });
   });
 });
+
+describe('dile-select required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the slotted select', async () => {
+    document.body.innerHTML = '<dile-select label="Color" required><select slot="select"><option value="">-</option></select></dile-select>';
+    const el = document.body.querySelector('dile-select');
+    await el.updateComplete;
+    const select = el.querySelector('select');
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(select.getAttribute('aria-required')).toBe('true');
+    el.required = false;
+    await el.updateComplete;
+    expect(select.hasAttribute('aria-required')).toBe(false);
+  });
+
+});

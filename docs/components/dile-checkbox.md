@@ -35,6 +35,7 @@ Use the component:
 
 - **checked**: Boolean, defines the checkbox state (cheked / unchecked).
 - **disabled**: Boolean, defines the checkbox as disabled.
+- **required**: Boolean, the text of the checkbox shows the required indicator and the checkbox gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **name**: The name of the checkbox. It reflects to the ```name``` attribute, so it is sent correctly when submitting a native ```<form>```, even if you set it from JavaScript instead of markup.
 - **message**: Text message to display below the checkbox (typically for validation errors)
 - **errored**: Boolean property to indicate the checkbox is in error state

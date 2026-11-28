@@ -3,13 +3,14 @@ import { DileEmmitChange } from '@dile/ui/mixins/form/index.js';
 import './dile-editor-markdown.js';
 import '@dile/ui/components/pages/pages.js';
 import '@dile/ui/components/tabs/tabs.js';
-import { messageStyles } from '@dile/ui/components/input/index.js';
+import { messageStyles, requiredIndicatorStyles } from '@dile/ui/components/input/index.js';
 import { defaultToolbarConfig } from './defaultToolbarConfig.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
 export class DileEditor extends DileI18nMixin(DileEmmitChange(LitElement)) {
   static styles = [
     messageStyles,
+    requiredIndicatorStyles,
     css`
      * {
       box-sizing: border-box;
@@ -172,6 +173,9 @@ export class DileEditor extends DileI18nMixin(DileEmmitChange(LitElement)) {
       /** Label to the element */
       label: { type: String },
 
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required on the Markdown textarea */
+      required: { type: Boolean, reflect: true },
+
       viewSelected: { type: String },
 
       /** Has error on this input field */
@@ -245,7 +249,7 @@ export class DileEditor extends DileI18nMixin(DileEmmitChange(LitElement)) {
       }
       <main>
         ${this.label
-          ? html`<label for="textField" @click=${this.focus}>${this.label}</label>`
+          ? html`<label for="textField" class="field-label" @click=${this.focus}>${this.label}</label>`
           : ""
         }
         <section class="for-input ${this.errored ? 'errored' : ''}">
@@ -290,6 +294,7 @@ export class DileEditor extends DileI18nMixin(DileEmmitChange(LitElement)) {
     return html`
       <textarea 
         id="eltextarea" 
+        aria-required="${this.required ? 'true' : 'false'}"
         .value="${this.value}"
         @input=${this.doTextareaKeypress}
       ></textarea>

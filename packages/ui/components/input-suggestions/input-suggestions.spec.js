@@ -208,3 +208,20 @@ describe('dile-input-suggestions', () => {
     expect(el.select.shadowRoot.querySelector('[role="listbox"]').getAttribute('aria-label')).toBe('Concept');
   });
 });
+
+describe('dile-input-suggestions required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the input', async () => {
+    document.body.innerHTML = '<dile-input-suggestions label="City" required></dile-input-suggestions>';
+    const el = document.body.querySelector('dile-input-suggestions');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(el.shadowRoot.getElementById('input').getAttribute('aria-required')).toBe('true');
+  });
+
+});

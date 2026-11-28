@@ -59,3 +59,22 @@ describe('dile-select-ajax', () => {
     expect(select.getAttribute('aria-description')).toBe('');
   });
 });
+
+describe('dile-select-ajax required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and passes required to the search field', async () => {
+    document.body.innerHTML = '<dile-select-ajax label="Country" required></dile-select-ajax>';
+    const el = document.body.querySelector('dile-select-ajax');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    const search = el.shadowRoot.getElementById('search');
+    await search.updateComplete;
+    expect(search.shadowRoot.querySelector('input').getAttribute('aria-required')).toBe('true');
+  });
+
+});

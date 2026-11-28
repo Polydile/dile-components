@@ -221,3 +221,19 @@ describe('dile-drop-file', () => {
     expect(button.shadowRoot.querySelector('button').getAttribute('aria-description')).toBe('File too big');
   });
 });
+
+describe('dile-drop-file required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator in the label', async () => {
+    document.body.innerHTML = '<dile-drop-file label="Document" required></dile-drop-file>';
+    const el = document.body.querySelector('dile-drop-file');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+  });
+
+});

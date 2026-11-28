@@ -39,6 +39,8 @@ export class DileOtpInput extends DileEmmitChange(LitElement) {
       name: { type: String, reflect: true },
 
       /** Disable the input field */
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
 
       /** ReadOnly attribute */
@@ -156,7 +158,7 @@ export class DileOtpInput extends DileEmmitChange(LitElement) {
     return html`
       <main>
         ${this.label
-          ? html`<label>${this.label}</label>`
+          ? html`<label class="field-label">${this.label}</label>`
           : ''}
         <section class="for-input">
           ${this.boxesChars.map((char, index) => html`
@@ -171,6 +173,7 @@ export class DileOtpInput extends DileEmmitChange(LitElement) {
               .value="${char}"
               class="${this.errored ? 'errored' : ''}"
               aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
+              aria-required="${ifDefined(this.required ? 'true' : undefined)}"
               aria-describedby="${ifDefined(this.message ? FIELD_MESSAGE_ID : undefined)}"
               @input="${(e) => this._onInput(e, index)}"
               @keydown="${(e) => this._onKeydown(e, index)}"

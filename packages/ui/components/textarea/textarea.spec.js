@@ -37,3 +37,20 @@ describe('dile-textarea', () => {
     expect(label.textContent.trim()).toBe('Bio');
   });
 });
+
+describe('dile-textarea required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the textarea', async () => {
+    document.body.innerHTML = '<dile-textarea label="Notes" required></dile-textarea>';
+    const el = document.body.querySelector('dile-textarea');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(el.shadowRoot.querySelector('textarea').getAttribute('aria-required')).toBe('true');
+  });
+
+});

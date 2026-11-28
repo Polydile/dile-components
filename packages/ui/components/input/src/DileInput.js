@@ -35,6 +35,9 @@ export class DileInput extends DileFieldMessage(DileEmmitChange(LitElement)) {
           /** Disable the input field */
           disabled: { type: Boolean },
 
+          /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+          required: { type: Boolean, reflect: true },
+
           /** Set initial value to the input. This property syncs to the input field value property */
           value: { type: String },
 
@@ -78,6 +81,7 @@ export class DileInput extends DileFieldMessage(DileEmmitChange(LitElement)) {
         this.labelRight = '';
         this.value = '';
         this.disabled = false;
+        this.required = false;
         this.disableAutocomplete = false;
         this.name = '';
         this.type = 'text';
@@ -189,7 +193,7 @@ export class DileInput extends DileFieldMessage(DileEmmitChange(LitElement)) {
     /** Template of the visible label. Override to customize it. */
     get labelTemplate() {
       return this.label
-        ? html`<label for="textField">${this.label}</label>`
+        ? html`<label for="textField" class="field-label">${this.label}</label>`
         : '';
     }
 
@@ -207,6 +211,7 @@ export class DileInput extends DileFieldMessage(DileEmmitChange(LitElement)) {
           inputmode="${ifDefined(this.inputModeValue)}"
           aria-label="${ifDefined(this.inputAriaLabel)}"
           aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
+          aria-required="${ifDefined(this.required ? 'true' : undefined)}"
           aria-describedby="${ifDefined(this.messageDescribedBy)}"
           placeholder="${this.placeholder}"
           ?disabled="${this.isDisabled}"

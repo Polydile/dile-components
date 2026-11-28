@@ -56,6 +56,7 @@ The language property controls:
 - **name**: The name attribute of the select element
 - **label**: Custom label for the field. If not provided, uses default based on language
 - **language**: Language code ('es' or 'en'). Defaults to 'en'
+- **required**: Boolean, the label shows the required indicator and the select gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: Boolean to indicate error state
 - **message**: Error message to display
 - **quietOnStart**: Suppress validation on load. Defaults to false

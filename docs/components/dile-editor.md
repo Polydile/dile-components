@@ -40,6 +40,7 @@ This is a markdown editor.
 - **value**: The markdown code of the content editable.
 - **name**: Name for this editor form field 
 - **label**: Label for this editor
+- **required**: Boolean, the label shows the required indicator and the Markdown textarea gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **viewSelected**  Selected view (this property can be "markdown" to show markdown code in a regular textarea or "editor" to show a rich editor)
 - **errored**: boolean property to show error styles.
 - **message**: Message Displayed

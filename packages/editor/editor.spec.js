@@ -131,3 +131,20 @@ describe('dile-editor', () => {
     expect(el.textarea.value).toBe('final draft');
   });
 });
+
+describe('dile-editor required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the Markdown textarea', async () => {
+    document.body.innerHTML = '<dile-editor label="Content" required></dile-editor>';
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(el.shadowRoot.getElementById('eltextarea').getAttribute('aria-required')).toBe('true');
+  });
+
+});

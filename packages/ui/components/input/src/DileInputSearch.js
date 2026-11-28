@@ -94,6 +94,7 @@ export class DileInputSearch extends LitElement {
         delay: { type: Number },
         placeholder: { type: String },
         value: { type: String },
+        required: { type: Boolean, reflect: true },
         disabled: { type: Boolean },
         readOnly: { type: Boolean },
         errored: { type: Boolean },
@@ -149,6 +150,7 @@ export class DileInputSearch extends LitElement {
                 ?readonly="${this.readOnly}"
                 aria-label="${this.accessibleLabel || this.name || this.searchButtonLabel}"
                 aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
+                aria-required="${ifDefined(this.required ? 'true' : undefined)}"
                 aria-description="${ifDefined(this.accessibleDescription || undefined)}"
                 aria-describedby="${this.showErrorMessage ? 'error-msg' : null}"
             >

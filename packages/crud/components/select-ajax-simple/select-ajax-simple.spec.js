@@ -194,3 +194,23 @@ describe('dile-select-ajax-simple', () => {
     expect(changes).toHaveLength(0);
   });
 });
+
+describe('dile-select-ajax-simple required', () => {
+  beforeEach(() => {
+    mockAxiosSuccess();
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    delete window.axiosInstance;
+    vi.restoreAllMocks();
+  });
+
+  it('shows the indicator and passes required to the inner select', async () => {
+    const el = await renderEl('<dile-select-ajax-simple endpoint="/api/tags" name="tag" label="Tag" required></dile-select-ajax-simple>');
+    expect(getComputedStyle(el.shadowRoot.querySelector('label'), '::after').content).toBe('"*"');
+    const inner = el.shadowRoot.querySelector('dile-select');
+    await inner.updateComplete;
+    expect(inner.querySelector('select').getAttribute('aria-required')).toBe('true');
+  });
+});

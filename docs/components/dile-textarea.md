@@ -49,6 +49,7 @@ Use the component
 - **rows**: Visible rows
 - **maxRows**: maximum rows (use max-rows in the HTML code, as attribute)
 - **disabled**: on true, the element is disabled
+- **required**: when true, the label shows the required indicator and the textarea gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **readonly**: on true, the element is read only
 - **placeholder**: Defines the texts present in the input element when is empty
 - **message**: Place a message under the textarea element

@@ -1,5 +1,6 @@
 import { html, css, LitElement } from "lit";
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
 import { DileEmmitChange } from '../../../mixins/form/index.js';
 import { checkboxBlankIcon, checkboxCheckedIcon } from '@dile/icons';
 import '../../icon/icon.js';
@@ -10,6 +11,8 @@ export class DileCheckbox extends DileEmmitChange(LitElement) {
     return {
       checked: { type: Boolean, reflect: true, },
       disabled: { type: Boolean, reflect: true, },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       _hasInner: { type: Boolean },
       name: { type: String, reflect: true, },
       message: { type: String },
@@ -33,7 +36,7 @@ export class DileCheckbox extends DileEmmitChange(LitElement) {
   }
 
   static get styles() {
-    return css`
+    return [requiredIndicatorStyles, css`
       :host {
         display: inline-block;
         --dile-icon-size: var(--dile-checkbox-size, 20px);
@@ -68,7 +71,7 @@ export class DileCheckbox extends DileEmmitChange(LitElement) {
       .disabled .label {
         color: var(--dile-checkbox-label-disabled-color, #777);
       }
-    `;
+    `];
   }
 
   firstUpdated() {
@@ -97,6 +100,7 @@ export class DileCheckbox extends DileEmmitChange(LitElement) {
           role="checkbox"
           aria-checked="${this.checked}"
           aria-disabled="${this.disabled ? "true" : "false"}"
+          aria-required="${ifDefined(this.required ? "true" : undefined)}"
           aria-labelledby="${ifDefined(this._hasInner ? `${this._id}-label` : undefined)}"
           aria-describedby="${ifDefined(this.message ? `${this._id}-message` : undefined)}"
           tabindex="${this.disabled ? "-1" : "0"}"
@@ -117,7 +121,7 @@ export class DileCheckbox extends DileEmmitChange(LitElement) {
   get innerTemplate() {
     return html`
       ${this._hasInner
-        ? html` <label id="${this._id}-label" class="label">
+        ? html` <label id="${this._id}-label" class="label field-label">
             <slot></slot>
           </label>`
         : ""

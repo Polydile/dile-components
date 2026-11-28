@@ -101,6 +101,8 @@ export class DileSelect extends DileEmmitChange(LitElement) {
       accessibleLabel: { type: String },
       value: { type: String },
       name: { type: String, reflect: true },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       errored: { type: Boolean },
       message: { type: String },
@@ -116,7 +118,7 @@ export class DileSelect extends DileEmmitChange(LitElement) {
     return html`
       <div>
         ${this.label
-          ? html`<label for="${this.selectId}" @click="${this._focusSelect}">${this.label}</label>`
+          ? html`<label for="${this.selectId}" class="field-label" @click="${this._focusSelect}">${this.label}</label>`
           : ""
         }
         <div class="select-wrapper">
@@ -202,7 +204,7 @@ export class DileSelect extends DileEmmitChange(LitElement) {
       this.elselect.classList.toggle("disabled", this.disabled);
       this.elselect.setAttribute("aria-disabled", this.disabled);
     }
-    if(changedProperties.has("errored") || changedProperties.has("message")
+    if(changedProperties.has("errored") || changedProperties.has("message") || changedProperties.has("required")
       || changedProperties.has("label") || changedProperties.has("accessibleLabel")) {
       this.updateSelectA11y();
     }
@@ -213,6 +215,12 @@ export class DileSelect extends DileEmmitChange(LitElement) {
     
     // Set aria-invalid when errored
     this.elselect.setAttribute("aria-invalid", this.errored);
+
+    if (this.required) {
+      this.elselect.setAttribute("aria-required", "true");
+    } else {
+      this.elselect.removeAttribute("aria-required");
+    }
     
     // The message lives in the shadow DOM and the select in the light DOM, so an
     // aria-describedby id reference cannot cross the boundary: use aria-description.

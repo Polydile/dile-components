@@ -51,6 +51,7 @@ Use the component.
 ## Properties
 
 - **disabled**: To disable the select element
+- **required**: when true, the label shows the required indicator and the slotted `<select>` gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: to mark the select element with a error border color
 - **label**: A label
 - **accessibleLabel**: Accessible name of the slotted `<select>` when there is no visible `label` (with `label`, the label text is used). Use it in table-like forms whose labels live in a shared header. An `aria-label` set directly on the `<select>` by the author is kept.

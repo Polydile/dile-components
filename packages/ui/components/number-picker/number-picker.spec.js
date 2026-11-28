@@ -45,3 +45,22 @@ describe('dile-number-picker', () => {
     expect(input.hasAttribute('aria-description')).toBe(false);
   });
 });
+
+describe('dile-number-picker required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the inner input', async () => {
+    document.body.innerHTML = '<dile-number-picker label="Units" required></dile-number-picker>';
+    const el = document.body.querySelector('dile-number-picker');
+    await el.updateComplete;
+    const inner = el.shadowRoot.querySelector('dile-number-picker-element');
+    await inner.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(inner.shadowRoot.getElementById('elinput').getAttribute('aria-required')).toBe('true');
+  });
+
+});

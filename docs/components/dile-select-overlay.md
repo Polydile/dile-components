@@ -127,6 +127,7 @@ When `dile-select-overlay` is composed inside another component (like [dile-sele
 ## Properties
 
 - **disabled**: To disable the trigger.
+- **required**: when true, the label shows the required indicator and the trigger gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: To mark the trigger with an error border color.
 - **label**: A label, associated with the trigger button.
 - **accessibleLabel**: Accessible name applied as `aria-label` to the `role="combobox"` trigger and to the `role="listbox"` popup, only when there is no visible `label`. Without it, a label-less trigger is only announced by its selected text ("21 %"), not by the field it belongs to.

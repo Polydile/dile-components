@@ -46,6 +46,8 @@ export class DileSelectAjaxSimple extends DileAxios(DileEmmitChange(LitElement))
       label: { type: String },
       endpoint: { type: String },
       value: { type: String },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       errored: { type: Boolean },
       message: { type: String },
@@ -207,7 +209,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileEmmitChange(LitElement))
 
   render() {
     return html`
-      ${this.label ? html`<label>${this.label}</label>` : ''}
+      ${this.label ? html`<label class="field-label">${this.label}</label>` : ''}
       ${this.loading
         ? html`<div class="spinner-container"><dile-spinner-horizontal active></dile-spinner-horizontal></div>`
         : this.ajaxError
@@ -220,6 +222,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileEmmitChange(LitElement))
                   value="${this.value ?? ''}"
                   ?disabled=${this.disabled}
                   ?errored=${this.errored}
+                  ?required=${this.required}
                   message="${this.message || ''}"
                   @element-changed=${this.onSelected}
                 >

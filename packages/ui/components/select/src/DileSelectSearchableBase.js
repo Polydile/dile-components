@@ -146,6 +146,8 @@ export class DileSelectSearchableBase extends DileEmmitChange(LitElement) {
       label: { type: String },
       value: { type: String },
       name: { type: String, reflect: true },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       errored: { type: Boolean },
       data: { type: Array },
@@ -301,7 +303,7 @@ export class DileSelectSearchableBase extends DileEmmitChange(LitElement) {
     return html`
       <div>
         ${this.label
-          ? html`<label for="${this.isSelected ? 'result' : 'search'}">${this.label}</label>`
+          ? html`<label for="${this.isSelected ? 'result' : 'search'}" class="field-label">${this.label}</label>`
           : ""}
         ${this.isSelected
           ? this.selectedTemplate
@@ -317,6 +319,7 @@ export class DileSelectSearchableBase extends DileEmmitChange(LitElement) {
       <dile-input-search
         id="result"
         ?errored=${this.errored}
+        ?required=${this.required}
         ?disabled=${this.disabled}
         value="${this.selectedText}"
         readOnly
@@ -341,6 +344,7 @@ export class DileSelectSearchableBase extends DileEmmitChange(LitElement) {
           aria-haspopup="listbox"
           aria-expanded="${this.opened}"
           aria-invalid="${this.errored}"
+          aria-required="${ifDefined(this.required ? 'true' : undefined)}"
           aria-describedby="${ifDefined(this.message ? `${this.selectId}-message` : undefined)}"
           placeholder="${this.placeholder}"
           .value="${this.keyword}"
@@ -388,6 +392,7 @@ export class DileSelectSearchableBase extends DileEmmitChange(LitElement) {
         <dile-select-overlay
           id="elselect"
           ?hideTrigger=${this.hasSearchField}
+          ?required=${this.required}
           name="generated-select-field"
           placeholder="${this.placeholder}"
           ?disabled=${this.disabled}

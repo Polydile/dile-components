@@ -148,6 +148,8 @@ export class DileInputSuggestionsBase extends DileEmmitChange(LitElement) {
       /** Accessible name when there is no visible `label`. */
       accessibleLabel: { type: String },
       placeholder: { type: String },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       errored: { type: Boolean },
       message: { type: String },
@@ -257,7 +259,7 @@ export class DileInputSuggestionsBase extends DileEmmitChange(LitElement) {
     const messageId = this.message ? `${this.inputId}-message` : undefined;
     return html`
       <div>
-        ${this.label ? html`<label for="input">${this.label}</label>` : nothing} ${this.renderBeforeField()}
+        ${this.label ? html`<label for="input" class="field-label">${this.label}</label>` : nothing} ${this.renderBeforeField()}
         <div
           class="wrapper ${this.errored ? 'errored' : ''} ${this.disabled ? 'disabled' : ''}"
           @click=${(e) => e.stopPropagation()}
@@ -272,6 +274,7 @@ export class DileInputSuggestionsBase extends DileEmmitChange(LitElement) {
             aria-expanded="${this.opened}"
             aria-label="${ifDefined(this.label ? undefined : this.accessibleLabel || this.placeholder || undefined)}"
             aria-invalid="${this.errored}"
+            aria-required="${ifDefined(this.required ? 'true' : undefined)}"
             aria-describedby="${ifDefined(messageId)}"
             placeholder="${this.placeholder}"
             .value="${this.value ?? ''}"

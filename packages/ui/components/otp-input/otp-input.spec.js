@@ -56,3 +56,22 @@ describe('dile-otp-input', () => {
     });
   });
 });
+
+describe('dile-otp-input required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on every box', async () => {
+    document.body.innerHTML = '<dile-otp-input label="Code" required></dile-otp-input>';
+    const el = document.body.querySelector('dile-otp-input');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    const boxes = [...el.shadowRoot.querySelectorAll('input')];
+    expect(boxes.length).toBeGreaterThan(0);
+    expect(boxes.every((box) => box.getAttribute('aria-required') === 'true')).toBe(true);
+  });
+
+});

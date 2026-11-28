@@ -34,6 +34,8 @@ export class DileNumberPicker extends DileEmmitChange(LitElement) {
       label: { type: String },
 
       /** Disable the input field */
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
 
       /** Name for this input field */
@@ -70,7 +72,7 @@ export class DileNumberPicker extends DileEmmitChange(LitElement) {
 
       <main>
             ${this.label
-              ? html`<label for="textField">${this.label}</label>`
+              ? html`<label for="textField" class="field-label">${this.label}</label>`
               : ""}
              <section class="for-input">
               <dile-number-picker-element
@@ -81,6 +83,7 @@ export class DileNumberPicker extends DileEmmitChange(LitElement) {
                 @dile-number-picker-value-changed=${this.valueChanged}
                 ?focusOnStart=${this.focusOnStart}
                 ?errored=${this.errored}
+                ?required=${this.required}
                 .accessibleDescription=${this.message || undefined}
                 min=${this._numericMin(this.min)}
                 max=${this._numericMax(this.max)}

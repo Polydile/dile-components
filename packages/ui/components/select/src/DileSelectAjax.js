@@ -68,6 +68,8 @@ export class DileSelectAjax  extends DileEmmitChange(LitElement) {
       label: { type: String },
       value: { type: String },
       name: { type: String, reflect: true },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       errored: { type: Boolean },
       data: { type: Array },
@@ -184,7 +186,7 @@ export class DileSelectAjax  extends DileEmmitChange(LitElement) {
     return html`
       <div>
         ${this.label
-          ? html`<label for="textField">${this.label}</label>`
+          ? html`<label for="textField" class="field-label">${this.label}</label>`
           : ""}
         ${this.isSelected
           ? this.selectedTemplate
@@ -200,6 +202,7 @@ export class DileSelectAjax  extends DileEmmitChange(LitElement) {
       <dile-input-search
         id="result"
         ?errored=${this.errored}
+        ?required=${this.required}
         ?disabled=${this.disabled}
         .accessibleDescription=${this.message || undefined}
         value="${this.selectedText}"
@@ -217,6 +220,7 @@ export class DileSelectAjax  extends DileEmmitChange(LitElement) {
         placeholder="${this.placeholder}"
         label="${this.label}"
         ?errored=${this.errored}
+        ?required=${this.required}
         ?disabled=${this.disabled}
         .accessibleDescription=${this.message || undefined}
         @focus=${this.onFocus}
@@ -273,6 +277,7 @@ export class DileSelectAjax  extends DileEmmitChange(LitElement) {
           @element-changed=${this.doSelected}
           name="generated-select-field"
           ?errored=${this.errored}
+          ?required=${this.required}
         >
           <select slot="select" aria-description=${this.message || ''}>
             <option value="">${this.selectDefaultPlaceholder}</option>

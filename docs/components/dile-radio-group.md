@@ -51,6 +51,7 @@ Use the components.
 ### For dile-radio-group component
 
 - **disabled**: The radio buttons are disabled.
+- **required**: when true, the label shows the required indicator and the radio group gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **name**: element name
 - **label**: Text label for the group
 - **value**: The selected radio value

@@ -83,6 +83,13 @@
       <dile-input name="name" label="Date" message="Format: mm/dd/yyyy"></dile-input>
     </p>
 
+    <h2>Required fields</h2>
+    <p>
+      <dile-input name="fullname" label="Full name" required></dile-input>
+      <dile-input name="nickname" label="Nickname"></dile-input>
+      <dile-input name="email" label="Email" required style="--dile-required-indicator: '(required)'; --dile-required-indicator-color: #c00;"></dile-input>
+    </p>
+
     <h2>Input errored with message</h2>
     <p>
       <dile-input errored name="name" label="Date" message="Format: mm/dd/yyyy"></dile-input>

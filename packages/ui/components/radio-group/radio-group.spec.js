@@ -126,3 +126,20 @@ describe('dile-radio-group', () => {
     expect(article.getAttribute('aria-disabled')).toBe('true');
   });
 });
+
+describe('dile-radio-group required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the radiogroup', async () => {
+    document.body.innerHTML = '<dile-radio-group label="Size" required><dile-radio value="s">S</dile-radio></dile-radio-group>';
+    const el = document.body.querySelector('dile-radio-group');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('.label'))).toBe('"*"');
+    expect(el.shadowRoot.querySelector('[role="radiogroup"]').getAttribute('aria-required')).toBe('true');
+  });
+
+});

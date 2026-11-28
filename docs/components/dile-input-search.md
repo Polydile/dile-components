@@ -39,6 +39,7 @@ Use the component.
 - **placeholder**: Placeholder text
 - **keyword**: The text typed into the input search component
 - **disabled**: The component is disabled
+- **required**: The input gets `aria-required="true"`. This component has no label, so no indicator is shown
 - **name**: Name for this input search field
 - **errored**: Shows the field in the error state. The content of the `error` slot, if any, is displayed below it.
 - **accessibleLabel**: Accessible name of the input, read by screen readers (`aria-label`). When not set, `name` is used, or `searchButtonLabel` if there is no `name`.

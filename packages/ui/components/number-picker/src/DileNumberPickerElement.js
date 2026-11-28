@@ -81,6 +81,7 @@ export class DileNumberPickerElement extends LitElement {
           }
         }
       },
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       /** Accessible description of the input, applied as aria-description (e.g. the validation message of the parent field) */
       accessibleDescription: { type: String },
@@ -122,6 +123,7 @@ export class DileNumberPickerElement extends LitElement {
           @input=${this._onInput}
           ?disabled=${this.disabled}
           aria-invalid=${ifDefined(this.errored ? 'true' : undefined)}
+          aria-required=${ifDefined(this.required ? 'true' : undefined)}
           aria-description=${ifDefined(this.accessibleDescription || undefined)}
         >
         <div class="controls">

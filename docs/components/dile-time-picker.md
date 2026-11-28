@@ -83,6 +83,7 @@ When the text is not a valid time, the value keeps the typed text. Use `validate
 | `moveLeft` | `Number` | `0` | Horizontal offset of the overlay, in pixels. |
 | `opened` | `Boolean` | `false` | Read-only state: `true` while the picker is opened. |
 | `disabled` | `Boolean` | `false` | Disables the field and the picker. |
+| `required` | `Boolean` | `false` | The label shows the required indicator and the text field gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields). |
 | `readonly` | `Boolean` | `false` | The field can't be edited and the picker can't be opened. |
 | `message` | `String` | `""` | Help or error message displayed below the field. |
 | `errored` | `Boolean` | `false` | Displays the field in error state. |

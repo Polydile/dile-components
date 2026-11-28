@@ -102,3 +102,19 @@ describe('dile-input-search', () => {
     expect(input.getAttribute('aria-description')).toBe('Choose a country');
   });
 });
+
+describe('dile-input-search required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('sets aria-required on the input when required', async () => {
+    document.body.innerHTML = '<dile-input-search required></dile-input-search>';
+    const el = document.body.querySelector('dile-input-search');
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('input').getAttribute('aria-required')).toBe('true');
+  });
+
+});

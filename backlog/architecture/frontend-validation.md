@@ -97,16 +97,17 @@ For every field component in the table above:
 - Visual indicator in the label, implemented once in `labelStyles`:
 
   ```css
-  :host([required]) label::after,
-  :host([required]) .label::after {
-    content: var(--dile-required-indicator, " *");
+  :host([required]) .field-label::after {
+    content: var(--dile-required-indicator, "*");
+    margin-left: var(--dile-required-indicator-margin, 0.2em);
     color: var(--dile-required-indicator-color, inherit);
     font-weight: var(--dile-required-indicator-font-weight, inherit);
-    margin-left: var(--dile-required-indicator-margin, 0.15em);
   }
   ```
 
-  Custom properties can hold the string used by `content`, so a consumer can set `--dile-required-indicator: " (required)"` or `""` and style it differently. Optional extra: `--dile-required-label-color`. There is no "mark optional fields" mode (decided, see "Decisions", item 8).
+  Implemented as `requiredIndicatorStyles` in `packages/ui/components/input/src/label-styles.js` (included in `labelStyles`). It targets the explicit `field-label` class, not every `label`, so secondary labels never get the asterisk.
+
+  Custom properties can hold the string used by `content`, so a consumer can set `--dile-required-indicator: "(required)"` or `""` and style it differently. Optional extra: `--dile-required-label-color`. There is no "mark optional fields" mode (decided, see "Decisions", item 8).
 - The `::after` content is not read reliably by screen readers, which is fine because `aria-required` carries the semantics.
 - Components without a `<label>` (checkbox/switch with slotted text, select-boolean, rating, order-switch, wheel-picker) need a per-component decision: add the indicator after the slot or skip it.
 - Native `<form>` support through `ElementInternals` is part of this task, in its own phase (see "Suggested phases", phase 5, and "Decisions", item 11).
@@ -248,7 +249,12 @@ registerRule('dni', {
 
 ## Suggested phases
 
-1. **`required` in `@dile/ui`**: property, `aria-required`, indicator in `labelStyles` + CSS variables, docs and component tests. Useful on its own.
+1. **`required` in `@dile/ui`** — **done** (2026-11-28): property, `aria-required`, indicator in `labelStyles` + CSS variables, docs and component tests. Notes:
+   - Covered: `dile-input` and everything extending it (input-*, datepicker, datetimepicker, time-picker, input-phone), textarea, select, select-overlay (+ color-select), select-ajax (+ ajax-select-crud), select-search / select-ajax-overlay (+ ajax-select-crud-overlay), select-boolean, checkbox, switch, radio-group, number-picker, otp-input, input-suggestions (+ input-tags, ajax-input-suggestions, ajax-input-tags), input-search, drop-file, country-select, select-ajax-simple, editor.
+   - Visual indicator only, no `aria-required`: `dile-drop-file` (the focusable element is a button, where `aria-required` is not allowed) and `dile-switch` (it has no ARIA role at all; see below).
+   - `dile-editor`: `aria-required` only on the Markdown textarea; the rich design view (`dile-editor-markdown`) does not get it yet.
+   - Not covered, on purpose: `dile-range`, `dile-color-picker`, `dile-wheel-picker`, `dile-order-switch` (they always have a value, so `required` is meaningless), `dile-rating-scale-question` and `dile-many-relation` (to review in phase 2 if they need it).
+   - Pre-existing a11y gaps found, not fixed here: `dile-switch` has no `role="switch"` / `aria-checked`; `dile-textarea` does not render `aria-invalid` / `aria-describedby` for its message.
 2. **`DileForm.validate()`** with the `required` check, self-validating fields, same-shape errors, focus first invalid. Tests in `DileForm.spec.js`.
 3. **`@dile/validation`**: core `Validator`, registry, built-in rules, en/es messages, `DileFormValidation` mixin. `node:test` for rules/parser (as `crud/lib/image/*.test.js`), Vitest browser tests for the mixin. Demo in `demos/ui/`, docs page (new `docs/validation/` section or `docs/mixins/`).
 4. **CRUD integration**: ajax-form, actions, steps form, translations, docs, demos in `demos/crud/`.

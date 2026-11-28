@@ -1,8 +1,10 @@
 import { LitElement, html, css } from 'lit';
 import { DileCheckbox } from '../../checkbox/src/DileCheckbox.js';
+import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
 
 export class DileSwitch extends DileCheckbox {
     static styles = [
+        requiredIndicatorStyles,
         css`
             :host {
                 display: inline-block;
@@ -76,7 +78,7 @@ export class DileSwitch extends DileCheckbox {
 
     get reactiveLabelsTemplate() {
         return html`
-          <label class="label">
+          <label class="label field-label">
             ${this.checked
                 ? this.checkedLabel
                 : this.uncheckedLabel

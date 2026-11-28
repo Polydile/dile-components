@@ -57,6 +57,7 @@ The slotted `<select>` is never displayed: it's only read as the data source. Op
 | `showAllOnFocus` | `Boolean` | `false` | Shows every option as soon as the search field gets the focus, before typing anything. Useful for short lists. |
 | `delay` | `Number` | `0` | Debounce delay in milliseconds before filtering. Local filtering is fast, so it's usually not needed. |
 | `disabled` | `Boolean` | `false` | Disables the field. |
+| `required` | `Boolean` | `false` | The label shows the required indicator and the search input (or the trigger) gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields). |
 | `errored` | `Boolean` | `false` | Shows the field in the error state. |
 | `message` | `String` | `undefined` | Message displayed below the field. |
 | `hideErrorOnInput` | `Boolean` | `false` | Clears the error state and message when the user interacts with the field. |

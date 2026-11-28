@@ -31,3 +31,20 @@ describe('dile-switch', () => {
     expect(detail).toEqual({ checked: true, name: 'notify' });
   });
 });
+
+describe('dile-switch required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator after the label', async () => {
+    document.body.innerHTML = '<dile-switch required>Notifications</dile-switch>';
+    const el = document.body.querySelector('dile-switch');
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+  });
+
+});

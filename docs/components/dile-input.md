@@ -54,6 +54,7 @@ Use the component
 - **value**: defines the text inside the input element
 - **placeholder**: Defines the text displayed in the input element when empty
 - **disabled**: when true, the element is disabled
+- **required**: when true, the label shows the required indicator and the input gets `aria-required="true"`. See [Required fields](#required-fields)
 - **readonly**: when true, is not editable
 - **errored**: when true, the element is marked as error
 - **disableAutocomplete**: when true, the input autocomplete HTML featured is disabled
@@ -78,6 +79,38 @@ In compact forms where the labels are shown once in a shared header (e.g. invoic
 
 All components extending `dile-input` (`dile-input-money`, `dile-input-number`, `dile-input-integer`, `dile-input-percentage`, `dile-input-icon`, `dile-input-mask`, `dile-input-number-mask`, `dile-input-phone`...) inherit this property.
 
+## Required fields
+
+Add the `required` attribute to mark a field as mandatory. The label shows an indicator (an asterisk by default) and the inner input gets `aria-required="true"`, so screen readers announce it.
+
+```html
+<dile-input name="email" label="Email" required></dile-input>
+```
+
+The `required` attribute only marks the field: it does not validate the value by itself.
+
+The indicator is shared by every Dile form field with a `label`, such as `dile-textarea`, `dile-select` or `dile-checkbox`, and it is configured with the same custom properties:
+
+Custom property | Description | Default
+----------------|-------------|---------
+--dile-required-indicator | Text of the indicator (a CSS string, with quotes) | "*"
+--dile-required-indicator-color | Color of the indicator | inherit (the label color)
+--dile-required-indicator-margin | Space between the label and the indicator | 0.2em
+--dile-required-indicator-font-weight | Font weight of the indicator | inherit
+
+```css
+:root {
+  --dile-required-indicator: "(required)";
+  --dile-required-indicator-color: var(--dile-input-message-error-color, #c00);
+}
+```
+
+To add the same indicator to your own components, include `requiredIndicatorStyles` (or `labelStyles`, which already contains it), add the `field-label` class to the main label and reflect a `required` property:
+
+```javascript
+import { requiredIndicatorStyles } from '@dile/ui/components/input/index.js';
+```
+
 ## Form Integration
 
 This component is a form-associated element, meaning it integrates seamlessly with native HTML forms. The input value is automatically synchronized with the form state.
@@ -91,6 +124,7 @@ These behaviors are inherited by all the components extending `dile-input`.
 
 - With `label`, the `<label for>` names the input. Without it, use `accessibleLabel`.
 - When `errored` is true, the input gets `aria-invalid="true"`.
+- When `required` is true, the input gets `aria-required="true"`. The visual indicator is decorative.
 - When there is a `message`, the input is linked to it with `aria-describedby`, so screen readers read the message together with the field.
 
 ## Extending dile-input
@@ -246,6 +280,21 @@ customElements.define('my-component', MyComponent);
   errored
   message="Errored message"
 ></dile-input>
+```
+
+### Required input
+
+```html:preview
+<dile-input name="fullname" label="Full name" required></dile-input>
+<dile-input name="nickname" label="Nickname"></dile-input>
+<style>
+  .custom-required {
+    --dile-required-indicator: "(required)";
+    --dile-required-indicator-color: #c00;
+    --dile-required-indicator-margin: 0.4em;
+  }
+</style>
+<dile-input class="custom-required" name="email" label="Email" required></dile-input>
 ```
 
 ### Styled input

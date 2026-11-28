@@ -33,3 +33,22 @@ describe('dile-country-select', () => {
     expect(detail).toEqual({ value: 'ES' });
   });
 });
+
+describe('dile-country-select required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('passes required to the inner select', async () => {
+    document.body.innerHTML = '<dile-country-select required></dile-country-select>';
+    const el = document.body.querySelector('dile-country-select');
+    await el.updateComplete;
+    const inner = el.shadowRoot.querySelector('dile-select');
+    await inner.updateComplete;
+    expect(inner.hasAttribute('required')).toBe(true);
+    expect(indicator(inner.shadowRoot.querySelector('label'))).toBe('"*"');
+  });
+
+});

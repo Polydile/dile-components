@@ -181,6 +181,8 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileEm
       accessibleLabel: { type: String },
       value: { type: String },
       name: { type: String, reflect: true },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { type: Boolean },
       errored: { type: Boolean },
       message: { type: String },
@@ -340,7 +342,7 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileEm
     const messageId = this.message ? `${this.selectId}-message` : null;
     return html`
       <div>${this.label
-          ? html`<label for="trigger">${this.label}</label>`
+          ? html`<label for="trigger" class="field-label">${this.label}</label>`
           : ""
         }<div class="select-wrapper">
           ${this.triggerTemplate}
@@ -371,6 +373,7 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileEm
         aria-controls="overlay"
         aria-activedescendant="${ifDefined(this._activeIndex >= 0 ? this._optionId(this._activeIndex) : undefined)}"
         aria-invalid="${this.errored}"
+        aria-required="${ifDefined(this.required ? 'true' : undefined)}"
         aria-describedby="${ifDefined(this.message ? `${this.selectId}-message` : undefined)}"
         ?disabled="${this.disabled}"
         tabindex="${this.hideTrigger ? '-1' : '0'}"

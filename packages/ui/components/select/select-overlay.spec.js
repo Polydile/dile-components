@@ -942,3 +942,20 @@ describe('dile-select-overlay', () => {
     });
   });
 });
+
+describe('dile-select-overlay required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator and sets aria-required on the trigger', async () => {
+    document.body.innerHTML = '<dile-select-overlay label="Color" required><select slot="select"><option value="a">A</option></select></dile-select-overlay>';
+    const el = document.body.querySelector('dile-select-overlay');
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(el.shadowRoot.getElementById('trigger').getAttribute('aria-required')).toBe('true');
+  });
+
+});

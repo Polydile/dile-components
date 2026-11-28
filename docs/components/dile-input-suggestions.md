@@ -76,7 +76,7 @@ Only suggestions highlighted with the keyboard are chosen with Enter, never the 
 - **label**: String, visible label.
 - **accessibleLabel**: String, accessible name when there is no visible label.
 - **placeholder**: String, placeholder of the field.
-- **disabled**, **errored**, **message**, **hideErrorOnInput**: same as `dile-input`.
+- **disabled**, **required**, **errored**, **message**, **hideErrorOnInput**: same as `dile-input`.
 - **suggestions**: Array of objects, or function `(keyword) => array | Promise<array>`.
 - **displayProperty**: String (default `"name"`), property of the suggested object copied into the field.
 - **getOptionText**: Function `(item) => string`, optional text of each suggestion. It is also its accessible name.

@@ -33,6 +33,8 @@ export class DileRadioGroup extends DileEmmitChange(LitElement) {
       message: { type: String },
       errored: { type: Boolean },
       hideErrorOnInput: { type: Boolean },
+      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      required: { type: Boolean, reflect: true },
       disabled: { 
         type: Boolean,
         reflect: true
@@ -79,12 +81,13 @@ export class DileRadioGroup extends DileEmmitChange(LitElement) {
         aria-labelledby="${ifDefined(this.label ? `${this._id}-label` : undefined)}"
         aria-describedby="${ifDefined(this.message ? `${this._id}-message` : undefined)}"
         aria-invalid="${this.errored ? 'true' : 'false'}"
+        aria-required="${ifDefined(this.required ? 'true' : undefined)}"
         aria-disabled="${this.disabled ? 'true' : 'false'}"
         @dile-radio-selected=${this.changeValue}
         @keydown=${this.handleKeydown}
       >
         ${this.label
-            ? html`<span class="label" id="${this._id}-label">${this.label}</span>`
+            ? html`<span class="label field-label" id="${this._id}-label">${this.label}</span>`
             : ""
         }
         <slot></slot>

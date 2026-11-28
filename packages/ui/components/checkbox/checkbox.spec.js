@@ -233,3 +233,21 @@ describe('dile-checkbox', () => {
     });
   });
 });
+
+describe('dile-checkbox required', () => {
+  const indicator = (label) => getComputedStyle(label, '::after').content;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the indicator after the label and sets aria-required', async () => {
+    document.body.innerHTML = '<dile-checkbox required>I accept the terms</dile-checkbox>';
+    const el = document.body.querySelector('dile-checkbox');
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
+    expect(el.shadowRoot.querySelector('[role="checkbox"]').getAttribute('aria-required')).toBe('true');
+  });
+
+});

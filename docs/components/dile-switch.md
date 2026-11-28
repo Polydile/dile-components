@@ -35,6 +35,7 @@ Use the component.
 
 - **checked**: Boolean, defines the switch state (cheked / unchecked).
 - **disabled**: Boolean, defines the switch as disabled.
+- **required**: Boolean, the text of the switch shows the required indicator. See [Required fields](/components/dile-input/#required-fields)
 - **name**: The name of the switch, only for identification purposes
 - **useReactiveLabels**: Boolean, this property indicates that the component have to use the switch reactive labels (`checkedLabel` and `uncheckedLabels`).
 - **checkedLabel**: The label to the checked state (when `useReactiveLabels` is set to `true`)

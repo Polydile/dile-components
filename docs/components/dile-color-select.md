@@ -69,7 +69,7 @@ Give it the list of colors. Each color is an object with its `value` (any CSS co
 - **colors**: Array of `{ value, name }` objects, the available colors.
 - **emptyLabel**: String. When set, adds a first "no color" option with this name and value `''`.
 - **value**: String, the chosen color. It must match one of the `colors` values exactly.
-- **name**, **label**, **placeholder**, **disabled**, **errored**, **message**, **hideErrorOnInput**, **quietOnStart**, **accessibleLabel**: same as [dile-select-overlay](/components/dile-select-overlay/).
+- **name**, **label**, **placeholder**, **disabled**, **required**, **errored**, **message**, **hideErrorOnInput**, **quietOnStart**, **accessibleLabel**: same as [dile-select-overlay](/components/dile-select-overlay/).
 
 ## Events
 

@@ -52,6 +52,7 @@ Use the component.
 - **idProperty**: String (default: "id"), the property name used as the option value.
 - **value**: String, the currently selected value.
 - **disabled**: Boolean, disables the select element.
+- **required**: Boolean, the label shows the required indicator and the select gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: Boolean, applies error visual styling to indicate a validation error.
 - **message**: String, a help or error message displayed below the select.
 - **selectDefaultPlaceholder**: String (default: "Select an option..."), the text for the empty option.

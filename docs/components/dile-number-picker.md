@@ -54,6 +54,7 @@ Use the component.
 * **digits**: Number of digits to display (used with `leadingZeros`).
 * **leadingZeros**: If true, the value will be formatted with leading zeros up to the defined digits.
 * **disabled**: Disables the component and prevents user interaction.
+* **required**: When true, the label shows the required indicator and the inner input gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 * **focusOnStart**: When true, the input will get focus automatically after rendering.
 * **name**: Name for the input to use in the form submits.
 * **label**: Label displayed.
