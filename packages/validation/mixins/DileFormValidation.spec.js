@@ -3,6 +3,7 @@ import { LitElement, html } from 'lit';
 import { DileForm } from '@dile/ui/mixins/form/index.js';
 import '@dile/ui/components/input/input.js';
 import { DileFormValidation } from './DileFormValidation.js';
+import { registerMessages, getRegisteredMessage } from '../src/registry.js';
 
 class RulesTestForm extends DileFormValidation(DileForm(LitElement)) {
   static validations = {
@@ -28,6 +29,19 @@ class RulesTestForm extends DileFormValidation(DileForm(LitElement)) {
 }
 if (!customElements.get('rules-test-form')) {
   customElements.define('rules-test-form', RulesTestForm);
+}
+
+class HideErrorTestForm extends DileFormValidation(DileForm(LitElement)) {
+  render() {
+    return html`
+      <dile-input name="title" label="Title" required hideErrorOnInput validations="minLength:3"></dile-input>
+      <dile-input name="slug" label="Slug" hideErrorOnInput validations="pattern:[a-z-]+"></dile-input>
+      <dile-input name="sku" label="SKU" hideErrorOnInput></dile-input>
+    `;
+  }
+}
+if (!customElements.get('hide-error-test-form')) {
+  customElements.define('hide-error-test-form', HideErrorTestForm);
 }
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -101,6 +115,49 @@ describe('DileFormValidation', () => {
     form.validationMessages = { email: 'Form message' };
     form.setValidationSchema(null, { messages: { email: 'Schema message', required: 'Schema required' } });
     expect((await form.validate()).errors).toEqual({ email: 'Schema message', nick: 'Schema required' });
+  });
+
+  it('uses per-field validationMessages for the required attribute', async () => {
+    const form = await renderForm();
+    await form.setData({ ...validData, nick: '' });
+    form.validationMessages = { 'nick.required': 'Pick a nick', required: 'Mandatory' };
+    expect((await form.validate()).errors).toEqual({ nick: 'Pick a nick' });
+    expect(await form.validateField('nick')).toBe('Pick a nick');
+  });
+
+  it('uses per-field messages of setValidationSchema() for the required attribute, with {label}', async () => {
+    const form = await renderForm();
+    await form.setData({ ...validData, nick: '' });
+    form.validationMessages = { required: 'Form required' };
+    form.setValidationSchema(null, { messages: { 'nick.required': '{label} is mandatory' } });
+    expect((await form.validate()).errors).toEqual({ nick: 'Nick is mandatory' });
+  });
+
+  it('uses registerMessages() for the required attribute', async () => {
+    const original = getRegisteredMessage('en', 'required');
+    registerMessages('en', { required: 'Registered: {label} needed' });
+    try {
+      const form = await renderForm();
+      form.language = 'en';
+      await form.setData({ ...validData, nick: '' });
+      expect((await form.validate()).errors).toEqual({ nick: 'Registered: Nick needed' });
+    } finally {
+      registerMessages('en', { required: original });
+    }
+  });
+
+  it('uses items.required and items.*.required for array fields, by attribute or by rule', async () => {
+    const form = await renderForm();
+    await form.setData({ ...validData, items: [''] });
+    field(form, 'items[]').setAttribute('required', '');
+    form.setValidationSchema(null, { messages: { 'items.*.required': 'Fill the item' } });
+    expect((await form.validate()).errors).toEqual({ 'items.0': 'Fill the item' });
+    field(form, 'items[]').removeAttribute('required');
+    form.setValidationSchema({ items: 'required' }, { messages: { 'items.*.required': 'Fill the item' } });
+    await form.setData({ ...validData, items: [''] });
+    expect((await form.validate()).errors).toEqual({ 'items.0': 'Fill the item' });
+    form.setValidationSchema({ items: 'required' }, { messages: { 'items.required': 'Items needed' } });
+    expect((await form.validate()).errors).toEqual({ 'items.0': 'Items needed' });
   });
 
   it('uses local rules of the form', async () => {
@@ -215,6 +272,82 @@ describe('DileFormValidation', () => {
       resolveFirst('Old error');
       await wait();
       expect(code.errored).toBeFalsy();
+    });
+
+    describe('with hideErrorOnInput', () => {
+      async function renderHideForm() {
+        const form = document.createElement('hide-error-test-form');
+        document.body.appendChild(form);
+        await form.updateComplete;
+        return form;
+      }
+
+      it('eager: keeps revalidating while typing instead of hiding the error', async () => {
+        const form = await renderHideForm();
+        const title = field(form, 'title');
+        await form.validate({ focus: false });
+        expect(title.message).toBe('This field is required.');
+        focusIn(title);
+        await type(title, 'H');
+        expect(title.message).toBe('Enter at least 3 characters.');
+        await type(title, '');
+        expect(title.errored).toBe(true);
+        expect(title.message).toBe('This field is required.');
+        await type(title, 'Hello');
+        expect(title.errored).toBe(false);
+      });
+
+      it('eager: a server error goes away when the value passes the client rules', async () => {
+        const form = await renderHideForm();
+        const slug = field(form, 'slug');
+        form.showErrors({ slug: 'The slug is taken.' });
+        focusIn(slug);
+        await type(slug, 'Bad Slug');
+        expect(slug.message).toBe('The format is not valid.');
+        await type(slug, 'free-slug');
+        expect(slug.errored).toBe(false);
+      });
+
+      it('eager: a server error of a field without rules goes away when it changes', async () => {
+        const form = await renderHideForm();
+        const sku = field(form, 'sku');
+        form.showErrors({ sku: 'Duplicated SKU.' });
+        focusIn(sku);
+        await type(sku, 'X1');
+        expect(sku.errored).toBe(false);
+        await type(sku, 'X12');
+        expect(sku.errored).toBe(false);
+      });
+
+      it('eager with debounce: keeps the error shown until the revalidation', async () => {
+        const form = await renderHideForm();
+        form.validateDebounce = 40;
+        const title = field(form, 'title');
+        await form.validate({ focus: false });
+        focusIn(title);
+        await type(title, 'H');
+        expect(title.errored).toBe(true);
+        expect(title.shadowRoot.textContent).toContain('This field is required.');
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        expect(title.message).toBe('Enter at least 3 characters.');
+        await type(title, 'Hello');
+        expect(title.errored).toBe(true);
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        expect(title.errored).toBe(false);
+      });
+
+      it('blur: hideErrorOnInput clears the error and it comes back on blur', async () => {
+        const form = await renderHideForm();
+        form.validateOn = 'blur';
+        const title = field(form, 'title');
+        await form.validate({ focus: false });
+        focusIn(title);
+        await type(title, 'H');
+        expect(title.errored).toBe(false);
+        focusOut(title);
+        await wait();
+        expect(title.message).toBe('Enter at least 3 characters.');
+      });
     });
 
     describe('debounce', () => {

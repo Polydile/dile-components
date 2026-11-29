@@ -84,6 +84,8 @@ dile-checkbox:state(user-invalid) {
 
 Inside a `DileForm`, use the `errored` state of the fields instead: the form shows the errors when it validates.
 
+In a native form, fields inside closed containers (like a `dile-slide-menu`) are not revealed when the form is submitted: the `invalid` event is also dispatched by `checkValidity()`, which only queries the state, and the browser tries to focus the field synchronously, before a container could open. Inside a `DileForm`, `validate()` reveals and focuses them with the [dile-reveal](/mixins/dile-form-mixin/#fields-inside-collapsed-containers) event.
+
 ## Properties
 
 - **validity**: the `ValidityState` of the field.

@@ -34,6 +34,39 @@ export class DilePages extends LitElement {
     this.tabpanels = false;
     this._ariaPages = new Set();
     this._ariaTabs = new Set();
+    this.addEventListener('dile-reveal', (e) => this._onReveal(e));
+  }
+
+  /**
+   * `dile-reveal` from a field inside a hidden page: selects that page (and the linked dile-tabs).
+   * Only the first page of a batch of reveals (the ones dispatched in the same task, like
+   * showErrors()) is selected: the page of the first errored field.
+   */
+  _onReveal(e) {
+    const path = e.composedPath();
+    const index = this.pages.findIndex((page) => path.includes(page));
+    if (index === -1) {
+      return;
+    }
+    const page = this.pages[index];
+    const value = this.attrForSelected ? page.getAttribute(this.attrForSelected) : index;
+    if (value == this.selected) {
+      return;
+    }
+    if (this._revealClaimed) {
+      return;
+    }
+    this._revealClaimed = true;
+    setTimeout(() => {
+      this._revealClaimed = false;
+    });
+    this.selected = value;
+    const tabs = this._findTabs();
+    if (tabs) {
+      tabs.selected = value;
+      tabs.dispatchSelectedChanged?.();
+    }
+    e.detail?.waitFor?.push(this.updateComplete);
   }
 
   static get styles() {

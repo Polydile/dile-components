@@ -17,6 +17,7 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
     this.opened = false;
     this.label = "Menu";
     this.icon = arrowDropDownIcon;
+    this.addEventListener('dile-reveal', (e) => this._onReveal(e));
   }
 
   static get styles() {
@@ -122,6 +123,17 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
       </div>
     </div> 
     `;
+  }
+
+  /**
+   * `dile-reveal` from a field inside: opens the menu, so the field can be seen and focused.
+   * The promise in waitFor resolves when the content is no longer inert.
+   */
+  _onReveal(e) {
+    if (!this.opened) {
+      this.open();
+      e.detail?.waitFor?.push(this.updateComplete);
+    }
   }
 
   handleKeydown(event) {

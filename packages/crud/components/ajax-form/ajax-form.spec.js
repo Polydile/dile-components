@@ -3,6 +3,7 @@ import { LitElement, html } from 'lit';
 import { DileForm } from '@dile/ui/mixins/form/index.js';
 import { DileFormValidation } from '@dile/validation';
 import '@dile/ui/components/input/input.js';
+import '@dile/ui/components/slide-menu/slide-menu.js';
 import './ajax-form.js';
 import './confirmed-ajax-form.js';
 
@@ -22,6 +23,20 @@ class AjaxFormRulesForm extends DileFormValidation(DileForm(LitElement)) {
 }
 if (!customElements.get('ajax-form-rules-form')) {
   customElements.define('ajax-form-rules-form', AjaxFormRulesForm);
+}
+
+class AjaxFormMenuForm extends DileForm(LitElement) {
+  render() {
+    return html`
+      <dile-input name="name" label="Name"></dile-input>
+      <dile-slide-menu label="Advanced">
+        <dile-input name="reason" label="Reason"></dile-input>
+      </dile-slide-menu>
+    `;
+  }
+}
+if (!customElements.get('ajax-form-menu-form')) {
+  customElements.define('ajax-form-menu-form', AjaxFormMenuForm);
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -133,5 +148,19 @@ describe('dile-ajax-form validation', () => {
     await el.form.setData({ name: 'Acme' });
     await el.doAction();
     expect(open).toHaveBeenCalled();
+  });
+
+  it('reveals and focuses the first field with a server validation error', async () => {
+    const el = await render('ajax-form-menu-form');
+    const menu = el.form.shadowRoot.querySelector('dile-slide-menu');
+    const reason = el.form.shadowRoot.querySelector('dile-input[name="reason"]');
+    await menu.updateComplete;
+    expect(menu.opened).toBe(false);
+
+    el.doErrorSave({ detail: { message: 'Invalid data', errors: { reason: 'The reason is mandatory' } } });
+    await vi.waitFor(() => expect(reason.matches(':focus-within')).toBe(true));
+
+    expect(menu.opened).toBe(true);
+    expect(reason.message).toBe('The reason is mandatory');
   });
 });

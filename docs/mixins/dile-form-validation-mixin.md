@@ -95,6 +95,7 @@ Rules other than `required`, `requiredIf` and `accepted` are skipped when the va
 | `url` | `url` | A valid `http` or `https` URL. |
 | `numeric` | `numeric` | A number (decimal point, not comma). |
 | `integer` | `integer` | A whole number. |
+| `decimal` | `decimal:0,2` | A number with a decimal point and between `min` and `max` decimal places, like Laravel's `decimal`. With one parameter (`decimal:2`), exactly that many. `12`, `12.5`, `12.` and `.5` pass `decimal:0,2`; `12.345` and `12,5` do not. |
 | `min` | `min:18` | A number equal to or greater than the parameter. |
 | `max` | `max:99` | A number equal to or less than the parameter. |
 | `between` | `between:1,10` | A number between both parameters, included. |
@@ -157,7 +158,16 @@ registerMessages('fr', {
 });
 ```
 
-The message keys are the rule names, plus `minLength.array` and `maxLength.array` for arrays and `invalid` for the generic message.
+The message keys are the rule names, plus `minLength.array` and `maxLength.array` for arrays, `decimal.exact` for `decimal` when both parameters are equal (`decimal:2`) and `invalid` for the generic message.
+
+The message of an error is the first one found in this order, both for the rules and for the `required` attribute of the fields:
+
+1. The `message` of the rule item in the schema, if any.
+2. The messages of `setValidationSchema()` and `validationMessages` (the former win on the same key), by field and rule: `email.required`. For array fields (`items[]`, keys `items.0`, `items.1`...) also `items.0.required`, then `items.required` and `items.*.required`.
+3. The same messages, by rule: `required`.
+4. The messages of `registerMessages()` in the form language, then the default ones in English.
+
+`{label}` is replaced with the label of the field, or its name.
 
 ## Custom rules
 
@@ -229,7 +239,7 @@ For rules that are slow or check the server, set `validateDebounce` (millisecond
 
 Only fields that the user has focused are validated live, so `setData()` or the initial values never show errors. Results of older asynchronous validations are discarded.
 
-> **Note:** in `eager` and `input` modes, a field is validated again instead of only clearing its error, so `hideErrorOnInput` is not needed for client errors. It is still useful to clear the errors sent by the server.
+> **Note:** fields with `hideErrorOnInput` work with live validation. In `eager` and `input` modes the form validates the field again on every change instead of letting the field hide its error: the message stays until the new value is valid, also while a `validateDebounce` or an asynchronous rule is pending, so it does not flicker. This applies to the errors of the server too (`showErrors()`): they disappear when the new value passes the client rules. In `blur` and `submit` modes, `hideErrorOnInput` keeps hiding the error while typing, and it comes back when the field is validated again.
 
 ## Validation in the CRUD
 

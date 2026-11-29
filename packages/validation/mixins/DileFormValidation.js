@@ -45,6 +45,8 @@ export const DileFormValidation = (superclass) => class extends superclass {
     this._validationSchema = null;
     this._touchedFields = new WeakSet();
     this._liveValidationRuns = new WeakMap();
+    // Fields with an error shown by the form (client or server), with its message
+    this._erroredFields = new WeakMap();
     this.validator = {
       validateField: (node, context) => this.validateFieldRules(node, context),
     };
@@ -87,9 +89,35 @@ export const DileFormValidation = (superclass) => class extends superclass {
     return { ...(this.validationMessages || {}), ...(this._schemaMessages || {}) };
   }
 
-  /** Message of the required check of DileForm, taking the messages of setValidationSchema() into account */
-  getValidationMessage(key, node) {
-    return this._schemaMessages?.[key] || super.getValidationMessage(key, node);
+  /**
+   * Message of the required check of DileForm. Resolved like the messages of the rules
+   * (Validator.getMessage()): effectiveValidationMessages by field and rule (`email.required`,
+   * `items.required`...), then by rule, then registerMessages() of the language and English.
+   * `{label}` is replaced with the field label. Falls back to DileForm for keys that are not rules.
+   * @param {string} key - rule name, e.g. 'required'
+   * @param {Element} [node]
+   * @param {string} [name] - field name or key in the errors object (`items.0`)
+   */
+  getValidationMessage(key, node, name = node?.getAttribute?.('name')) {
+    const validator = this._createValidator();
+    const rule = validator.getRule(key);
+    if (!rule) {
+      return super.getValidationMessage(key, node, name);
+    }
+    return validator.getMessage({ name: key, params: [] }, rule, node?.value, {
+      name,
+      label: node?.label || name,
+      language: validator.currentLanguage,
+      labelOf: (otherName) => this.getNodeElement(otherName)?.label || otherName,
+    });
+  }
+
+  _createValidator() {
+    return new Validator({
+      rules: this.rules || {},
+      messages: this.effectiveValidationMessages,
+      language: this.language,
+    });
   }
 
   /**
@@ -121,11 +149,7 @@ export const DileFormValidation = (superclass) => class extends superclass {
     if (!rules) {
       return '';
     }
-    const validator = new Validator({
-      rules: this.rules || {},
-      messages: this.effectiveValidationMessages,
-      language: this.language,
-    });
+    const validator = this._createValidator();
     return validator.validateValue(value, rules, {
       name,
       label: node.label || name,
@@ -135,6 +159,27 @@ export const DileFormValidation = (superclass) => class extends superclass {
       valueOf: (otherName) => this.getNodeElement(otherName)?.value,
       labelOf: (otherName) => this.getNodeElement(otherName)?.label || otherName,
     });
+  }
+
+  // ---- Errors shown by the form ----
+
+  /** Remembers the fields with an error shown by the form, also the errors of showErrors() (server) */
+  showError(name, error) {
+    const node = super.showError(name, error);
+    if (node) {
+      this._erroredFields.set(node, node.message);
+    }
+    return node;
+  }
+
+  clearErrors() {
+    super.clearErrors();
+    this._erroredFields = new WeakMap();
+  }
+
+  _clearNodeError(node) {
+    super._clearNodeError(node);
+    this._erroredFields.delete(node);
   }
 
   // ---- Live validation ----
@@ -194,7 +239,15 @@ export const DileFormValidation = (superclass) => class extends superclass {
       return;
     }
     const mode = this.getValidateOn(field);
-    if (mode === 'input' || (mode === 'eager' && field.errored)) {
+    const hasFormError = this._erroredFields.has(field);
+    if (mode === 'input' || (mode === 'eager' && (field.errored || hasFormError))) {
+      // The field cleared its own error while typing (hideErrorOnInput): show it again until the
+      // revalidation decides, like a field without hideErrorOnInput. element-changed is dispatched
+      // in the update that removed the error, so it comes back before the browser paints (no flicker)
+      if (hasFormError && !field.errored) {
+        field.errored = true;
+        field.message = this._erroredFields.get(field);
+      }
       this._scheduleLiveValidation(field);
     }
   }

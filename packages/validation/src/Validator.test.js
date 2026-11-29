@@ -52,6 +52,28 @@ describe('built-in rules', () => {
     assert.equal(await check('10.5', 'integer'), 'Enter a whole number.');
   });
 
+  test('decimal, like Laravel: between min and max decimal places', async () => {
+    for (const value of ['12', '12.5', '12.50', ' 0.00 ', '-3.1', '+4', '12.', '.5', 7, 7.25]) {
+      assert.equal(await check(value, 'decimal:0,2'), '', String(value));
+    }
+    for (const value of ['12.345', '12,5', 'abc', '.', '1.2.3', '1e5', '-', 1.234]) {
+      assert.equal(await check(value, 'decimal:0,2'), 'The value must have between 0 and 2 decimal places.', String(value));
+    }
+    assert.equal(await check('', 'decimal:0,2'), '');
+    assert.equal(await check(null, 'decimal:0,2'), '');
+  });
+
+  test('decimal with one parameter requires exactly that many places', async () => {
+    assert.equal(await check('12.50', 'decimal:2'), '');
+    assert.equal(await check('12.5', 'decimal:2'), 'The value must have exactly 2 decimal places.');
+    assert.equal(await check('12', 'decimal:2'), 'The value must have exactly 2 decimal places.');
+    assert.equal(await check('12.5', 'decimal:1,1'), '');
+    assert.equal(await check('1.5', [['decimal', 2, 4]]), 'The value must have between 2 and 4 decimal places.');
+    const es = new Validator({ language: 'es' });
+    assert.equal(await es.validateValue('1.5', 'decimal:2'), 'El valor debe tener exactamente 2 decimales.');
+    assert.equal(await es.validateValue('1.555', 'decimal:0,2'), 'El valor debe tener entre 0 y 2 decimales.');
+  });
+
   test('min, max and between compare numbers, not lengths', async () => {
     assert.equal(await check('42', 'min:18'), '');
     assert.equal(await check('9', 'min:18'), 'The value must be 18 or greater.');
@@ -106,6 +128,14 @@ describe('Validator', () => {
     assert.equal(await custom.validateValue('', 'required', { name: 'name' }), 'This field is required.');
     assert.equal(await custom.validateValue('a', 'minLength:2', { name: 'name' }), 'Min 2!');
     assert.equal(await custom.validateValue('a', [{ rule: 'minLength', params: [2], message: 'Item message' }]), 'Item message');
+  });
+
+  test('custom messages for array keys: items.N.rule, items.rule, items.*.rule', async () => {
+    const custom = new Validator({ language: 'en', messages: { 'items.*.required': 'Any item', 'items.1.required': 'Second item' } });
+    assert.equal(await custom.validateValue('', 'required', { name: 'items.0' }), 'Any item');
+    assert.equal(await custom.validateValue('', 'required', { name: 'items.1' }), 'Second item');
+    const byBase = new Validator({ language: 'en', messages: { 'items.required': 'Items needed' } });
+    assert.equal(await byBase.validateValue('', 'required', { name: 'items.3' }), 'Items needed');
   });
 
   test('inline functions: true is valid, a string is the error, false the generic message', async () => {

@@ -101,6 +101,10 @@ Note in the previous code that you can use any tag as page.
 - **linkTabs()**: Applies again the tabs mode semantics (or removes them if `tabpanels` is `false`). It runs automatically on start up and when `tabpanels`, `attrForSelected` or `selectorId` change, so call it only if you add or remove tabs or pages later.
 - **initializeExternalPages(htmlElements)**: Replaces the pages with the given HTML string.
 
+## Form validation
+
+When a form with the [DileForm mixin](/mixins/dile-form-mixin/#fields-inside-collapsed-containers) shows an error in a field inside a hidden page, or moves the focus to it, `dile-pages` selects that page (it listens to the `dile-reveal` event). When the pages are linked to a `dile-tabs` with `selectorId`, the tab is selected too and `dile-selected-changed` is dispatched. With errors in several pages, only the page of the first errored field is selected.
+
 ## Accessibility
 
 When the pages are the panels of a `dile-tabs`, set the `tabpanels` attribute to follow the [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/):

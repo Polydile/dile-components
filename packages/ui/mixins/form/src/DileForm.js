@@ -55,6 +55,22 @@ export function isEmptyValue(value) {
   return false;
 }
 
+/**
+ * Keys of the per-field messages of a rule, most specific first: `name.rule` and, for array
+ * fields (`items.0` or `items[]`), `items.rule` and `items.*.rule`.
+ */
+function fieldMessageKeys(name, key) {
+  if (!name) {
+    return [];
+  }
+  const baseName = name.replace(/\[\]$/, '').replace(/\.\d+$/, '');
+  const keys = [`${name}.${key}`];
+  if (baseName !== name) {
+    keys.push(`${baseName}.${key}`, `${baseName}.*.${key}`);
+  }
+  return keys;
+}
+
 export const DileForm = (superclass) => class extends superclass {
 
 
@@ -220,6 +236,7 @@ export const DileForm = (superclass) => class extends superclass {
       if (node) {
         node.errored = true;
         node.message = nestedPath + ':' + error;
+        return node;
       } else {
         console.warn(`Error to ${name} not shown because this element is not found`);
       }
@@ -229,16 +246,62 @@ export const DileForm = (superclass) => class extends superclass {
       if(node) {
         node.errored = true;
         node.message = error;
+        return node;
       } else {
         console.warn(`Error to ${name} not shown because this element is not found`);
       }
     }
+    return null;
   }
 
+  /**
+   * Shows the errors in the fields and dispatches `dile-reveal` from every errored field
+   * (in DOM order), so the closed containers that hold them open. It does not move the focus.
+   * @param {Object<string, string>} errors - `{ fieldName: message }`
+   */
   showErrors(errors) {
+    const errored = new Set();
     for(let name in errors) {
-      this.showError(name, errors[name]);
-    } 
+      const node = this.showError(name, errors[name]);
+      if (node) {
+        errored.add(node);
+      }
+    }
+    this.allNodeElements.forEach(node => {
+      if (errored.has(node)) {
+        this.revealField(node);
+      }
+    });
+  }
+
+  /**
+   * Moves the focus to the first errored field (in DOM order), revealing it first.
+   * Useful after showErrors() with errors from the server.
+   * @returns {Promise<Element|null>} the focused field
+   */
+  async focusFirstError() {
+    const node = Array.from(this.allNodeElements).find(node => node.errored);
+    if (node) {
+      await this.focusField(node);
+    }
+    return node ?? null;
+  }
+
+  /**
+   * Dispatches `dile-reveal` from a field, so the closed containers that hold it (slide menus,
+   * accordion items, pages...) open themselves. Containers push promises to `detail.waitFor`
+   * that resolve when the field can take the focus.
+   * @param {Element} node
+   * @returns {Promise<void>} resolves when every container is ready
+   */
+  revealField(node) {
+    const detail = { field: node, waitFor: [] };
+    node.dispatchEvent(new CustomEvent('dile-reveal', {
+      bubbles: true,
+      composed: true,
+      detail,
+    }));
+    return Promise.all(detail.waitFor.map(promise => Promise.resolve(promise).catch(() => {}))).then(() => {});
   }
 
   clearErrors() {
@@ -307,7 +370,7 @@ export const DileForm = (superclass) => class extends superclass {
       this.clearErrors();
       this.showErrors(errors);
       if (focus && firstInvalid) {
-        this.focusField(firstInvalid);
+        await this.focusField(firstInvalid);
       }
     }
     this.dispatchEvent(new CustomEvent('dile-form-validated', {
@@ -349,7 +412,7 @@ export const DileForm = (superclass) => class extends superclass {
    */
   async getFieldError(node, key = node.getAttribute('name')) {
     if (this.isFieldRequired(node) && this.isFieldEmpty(node)) {
-      return this.getValidationMessage('required', node);
+      return this.getValidationMessage('required', node, key);
     }
     if (typeof node.getValidationError === 'function') {
       const ownError = await node.getValidationError();
@@ -390,23 +453,37 @@ export const DileForm = (superclass) => class extends superclass {
   }
 
   /**
-   * Message of a validation error. Uses validationMessages, then the default messages
-   * in the form language (or the document language), then English.
+   * Message of a validation error. Uses validationMessages (`field.rule`, then `rule`), then the
+   * default messages in the form language (or the document language), then English.
+   * Array fields (`items.0`) also look for `items.rule` and `items.*.rule`.
+   * `{label}` is replaced with the label of the field (or its name).
+   * @param {string} key - rule name, e.g. 'required'
+   * @param {Element} [node]
+   * @param {string} [name] - field name or key in the errors object (`items.0`)
    */
-  getValidationMessage(key, node) {
-    if (this.validationMessages && this.validationMessages[key]) {
-      return this.validationMessages[key];
-    }
+  getValidationMessage(key, node, name = node?.getAttribute?.('name')) {
+    const custom = this.validationMessages || {};
+    const template = fieldMessageKeys(name, key).map(k => custom[k]).find(Boolean)
+      || custom[key]
+      || this._defaultValidationMessage(key);
+    const label = node?.label || name || '';
+    return String(template).replace(/\{label\}/g, label);
+  }
+
+  _defaultValidationMessage(key) {
     const language = (this.language || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
     const messages = FORM_VALIDATION_MESSAGES[language] || FORM_VALIDATION_MESSAGES.en;
     return messages[key] || FORM_VALIDATION_MESSAGES.en[key] || '';
   }
 
   /**
-   * Moves the focus to a field. Uses its focus() method and, if the field does not take
-   * the focus that way, the first focusable element inside it (shadow DOM included).
+   * Moves the focus to a field. First reveals it (`dile-reveal`) and waits for the containers
+   * to open. Then uses its focus() method and, if the field does not take the focus that way,
+   * the first focusable element inside it (shadow DOM included).
+   * @returns {Promise<void>}
    */
-  focusField(node) {
+  async focusField(node) {
+    await this.revealField(node);
     node.focus?.();
     if (node.matches(':focus-within')) {
       return;

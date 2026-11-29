@@ -244,6 +244,30 @@ describe('DileForm validation', () => {
     expect((await form.validate()).errors.name).toBe('Mandatory');
   });
 
+  it('uses per-field messages for the required attribute, before the per-rule one', async () => {
+    const form = await renderForm();
+    form.language = 'en';
+    form.validationMessages = { 'name.required': 'Name is mandatory', required: 'Mandatory' };
+    const { errors } = await form.validate();
+    expect(errors.name).toBe('Name is mandatory');
+    expect(errors.terms).toBe('Mandatory');
+    expect(await form.validateField('name')).toBe('Name is mandatory');
+  });
+
+  it('uses items.required and items.*.required for array fields, and replaces {label}', async () => {
+    const form = await renderForm();
+    form.language = 'en';
+    form.validationMessages = { 'items.*.required': 'Fill every item', 'name.required': '{label} is mandatory' };
+    let { errors } = await form.validate();
+    expect(errors['items.0']).toBe('Fill every item');
+    expect(errors['items.1']).toBe('Fill every item');
+    expect(errors.name).toBe('Name is mandatory');
+    form.validationMessages = { 'items.required': 'Items needed', 'items.1.required': 'Second item needed' };
+    ({ errors } = await form.validate());
+    expect(errors['items.0']).toBe('Items needed');
+    expect(errors['items.1']).toBe('Second item needed');
+  });
+
   it('validates a single field with validateField(), showing and clearing its error', async () => {
     const form = await renderForm();
     expect(await form.validateField('name')).toBe('This field is required.');

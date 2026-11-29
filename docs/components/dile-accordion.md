@@ -92,6 +92,10 @@ Events for `<dile-accordion-item>`:
 
 - **accordion-item-opened**: Dispatched when an item is opened. Detail includes the item reference.
 
+## Form validation
+
+When a form with the [DileForm mixin](/mixins/dile-form-mixin/#fields-inside-collapsed-containers) shows an error in a field inside a closed `dile-accordion-item`, or moves the focus to it, the item opens itself (it listens to the `dile-reveal` event). Inside a `dile-accordion` only one item can be open, so when several items have errors only the item of the first errored field opens.
+
 ## Accessibility Features
 
 This component is fully accessible and meets **WCAG 2.1 Level AA** and **WCAG 2.2 Level AA** standards, including support for:

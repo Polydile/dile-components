@@ -313,6 +313,8 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         this.feedback.negativeFeedbackWithDelay(msg, 5000);
         let validationErrors = this.responseAdapter.getValidationErrors();
         this.form.showErrors(validationErrors);
+        // Reveal and focus the first errored field, as with the frontend validation
+        this.form.focusFirstError?.();
         this.dispatchEvent(new CustomEvent('save-error', { 
             bubbles: true,
             composed: true,

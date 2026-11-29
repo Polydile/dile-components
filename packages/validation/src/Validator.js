@@ -91,7 +91,8 @@ export class Validator {
 
   /**
    * Message of a failed rule. Order: message of the schema item, validator messages
-   * (`field.rule`, then `rule`), registered messages of the language, message of the rule,
+   * (`field.rule` — plus `items.rule` and `items.*.rule` for array keys like `items.0` —,
+   * then `rule`), registered messages of the language, message of the rule,
    * English, and the generic "invalid" message.
    */
   getMessage(item, rule, value, context) {
@@ -101,7 +102,7 @@ export class Validator {
     const language = context.language;
     const template =
       item.message ??
-      this.messages[`${context.name}.${key}`] ??
+      fieldMessageKeys(context.name, key).map(k => this.messages[k]).find(m => m !== undefined) ??
       this.messages[key] ??
       getRegisteredMessage(language, key) ??
       ruleMessage(rule, language, item.params, context) ??
@@ -112,6 +113,19 @@ export class Validator {
       getRegisteredMessage('en', 'invalid');
     return interpolate(template, item, rule, context);
   }
+}
+
+/** Per-field message keys of a rule, most specific first: `name.rule`, then `items.rule` and `items.*.rule` for array keys */
+function fieldMessageKeys(name, key) {
+  if (!name) {
+    return [];
+  }
+  const baseName = String(name).replace(/\[\]$/, '').replace(/\.\d+$/, '');
+  const keys = [`${name}.${key}`];
+  if (baseName !== name) {
+    keys.push(`${baseName}.${key}`, `${baseName}.*.${key}`);
+  }
+  return keys;
 }
 
 function ruleMessage(rule, language, params, context) {

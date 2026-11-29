@@ -70,7 +70,7 @@ These properties are available in all form elements found in the `@dile/ui` form
 
 - **setOnInit**: Object to set its properties in the form when the component initializes
 - **novalidate**: Boolean, disables the validation: `validate()` always returns a valid result.
-- **validationMessages**: Object overriding the default validation messages, e.g. `{ required: 'Mandatory field' }`.
+- **validationMessages**: Object overriding the default validation messages, by rule or by field and rule, e.g. `{ required: 'Mandatory field', 'email.required': 'Enter your email' }`. The field message wins. Array fields (`items[]`) also use `items.required` and `items.*.required`. `{label}` is replaced with the label of the field.
 - **language**: String, language of the default validation messages (`en` or `es`). Defaults to the `lang` attribute of the document, then English.
 
 ### Methods
@@ -81,7 +81,7 @@ These properties are available in all form elements found in the `@dile/ui` form
 - **resetData()** Set the form elements to it's initial state.
 - **showError(name, error)** Show an error message in the element with the name provided in the argument.
 - **clearErrors()** Clear all error messages in the form.
-- **showErrors(errors)** Show errors in various elements of the form, using the errors object provided in the argument
+- **showErrors(errors)** Show errors in various elements of the form, using the errors object provided in the argument. It also dispatches [dile-reveal](#fields-inside-collapsed-containers) from every errored field, so the closed containers that hold them open. It does not move the focus.
 
 ```javascript
 showErrors({
@@ -98,7 +98,10 @@ The requirements to display the error on the component are:
 - `message` string property
 
 - **validate(options)** Validates the form. See [Validation](#validation).
-- **validateField(name)** Validates a single field, showing or clearing its error. Returns a promise with the message, or `''` when the field is valid.
+- **validateField(name)** Validates a single field, showing or clearing its error. Returns a promise with the message, or `''` when the field is valid. It does not reveal the field: live validation never opens containers.
+- **focusField(node)** Reveals a field (`dile-reveal`), waits for its containers to open and moves the focus to it. Returns a promise.
+- **focusFirstError()** Focuses the first errored field, in DOM order. Useful after `showErrors()` with errors from the server. Returns a promise with the field, or `null`.
+- **revealField(node)** Dispatches `dile-reveal` from a field. Returns a promise that resolves when its containers are ready.
 
 ### Validation
 
@@ -147,6 +150,36 @@ Any element can take part in the validation, not only Dile components:
 - **focus()** (optional): used to focus the first invalid field. Without it, the form focuses the first focusable element inside the field.
 
 The same contract is used by the Dile fields in native forms, without `DileForm`. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+
+#### Fields inside collapsed containers
+
+A field with an error may be inside a closed container, like a `dile-slide-menu`, where it can't be seen nor focused. To show it, the form dispatches the **dile-reveal** event from the field (bubbles, composed), inspired by `hidden="until-found"` and `beforematch` in HTML:
+
+- `showErrors()` (and so `validate()`) dispatches it from every errored field, without moving the focus.
+- `focusField()` (used by `validate()` for the first invalid field and by `focusFirstError()`) dispatches it, waits for the containers and then moves the focus.
+
+Its `detail` is `{ field, waitFor }`. Every container between the field and the document receives it; the closed ones open themselves and push to `waitFor` a promise that resolves when the field can take the focus. Nested containers open each one its own.
+
+These components take part: [dile-slide-menu](/components/dile-slide-menu/), [dile-card-slide](/components/dile-card-slide/), [dile-accordion-item](/components/dile-accordion/) (in a `dile-accordion` only the item of the first error opens) and [dile-pages](/components/dile-pages/) (selects the page of the first error, with its linked `dile-tabs`).
+
+Any element can be a container too. Listen to the event in the container itself, open it and push a promise to `waitFor`:
+
+```javascript
+class MyCollapsible extends LitElement {
+  constructor() {
+    super();
+    this.addEventListener('dile-reveal', (e) => {
+      if (!this.opened) {
+        this.opened = true;
+        // resolves when the content is rendered and no longer inert
+        e.detail.waitFor.push(this.updateComplete);
+      }
+    });
+  }
+}
+```
+
+Don't stop the propagation of the event: other containers above may also need to open.
 
 #### Template Methods for Data Transformation
 

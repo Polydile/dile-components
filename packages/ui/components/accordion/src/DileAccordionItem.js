@@ -134,7 +134,24 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
     this.itemId = `accordion-item-${Math.random().toString(36).substr(2, 9)}`;
 
     if(this.hasAttribute('dile-cloak')) this.removeAttribute('dile-cloak');
+    this.addEventListener('dile-reveal', (e) => this._onReveal(e));
   };
+
+  /**
+   * `dile-reveal` from a field inside: opens the item. Inside a dile-accordion only one item is
+   * opened by a batch of reveals (the one of the first errored field).
+   */
+  _onReveal(e) {
+    if (this.opened) {
+      return;
+    }
+    const accordion = this.parentElement?.closest('dile-accordion');
+    if (accordion && typeof accordion.claimReveal === 'function' && !accordion.claimReveal(this)) {
+      return;
+    }
+    this.toggle();
+    e.detail?.waitFor?.push(this.updateComplete);
+  }
 
   firstUpdated(){
     const contentId = `${this.itemId}-content`;

@@ -75,6 +75,15 @@ export class DileCardSlide extends DileSlideDown(DileCard) {
     this.icon = arrowDropDownIcon;
     // unique id for aria-controls
     this._contentId = `dile-card-content-${Math.random().toString(36).slice(2,9)}`;
+    this.addEventListener('dile-reveal', (e) => this._onReveal(e));
+  }
+
+  /** `dile-reveal` from a field inside: opens the card, so the field can be seen and focused */
+  _onReveal(e) {
+    if (!this.opened) {
+      this.open();
+      e.detail?.waitFor?.push(this.updateComplete);
+    }
   }
 
   firstUpdated() {

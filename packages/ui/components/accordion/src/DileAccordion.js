@@ -20,6 +20,23 @@ export class DileAccordion extends LitElement {
     })
   }
 
+  /**
+   * Called by an item that wants to open because of `dile-reveal`. Only the first item of a
+   * batch of reveals (the ones dispatched in the same task, like showErrors()) gets it, so the
+   * accordion opens the item of the first errored field.
+   * @returns {boolean}
+   */
+  claimReveal(item) {
+    if (this._revealClaimed) {
+      return this._revealClaimed === item;
+    }
+    this._revealClaimed = item;
+    setTimeout(() => {
+      this._revealClaimed = null;
+    });
+    return true;
+  }
+
   closeOtherItems(openedItem) {
     const items = this.getElementsByTagName('dile-accordion-item');
 

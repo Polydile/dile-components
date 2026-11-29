@@ -68,7 +68,7 @@ Before sending, `dile-ajax-form` calls the `validate()` method of the form, if i
 
 `DileForm` checks the `required` fields and the fields' own errors (an impossible date, an incomplete mask...). For rules like `email`, `minLength` or `pattern`, apply the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of `@dile/validation` to the form. Validation runs before the optional `prepareData()`.
 
-The server keeps validating the data: its errors are shown in the fields as usual (`save-error`).
+The server keeps validating the data: its errors are shown in the fields as usual (`save-error`). As with the frontend validation, the fields with errors are revealed when they are inside closed containers (`dile-slide-menu`, `dile-accordion-item`...) and the first one gets the focus, with the `focusFirstError()` method of the form, if it has one. See [fields inside collapsed containers](/mixins/dile-form-mixin/#fields-inside-collapsed-containers).
 
 The rules can also come from the component with the `validationSchema` property, which is how [the CRUD configuration](/crud/resource-config/#validation) sets different rules for insert and update with the same form:
 

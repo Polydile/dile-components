@@ -65,6 +65,10 @@ Custom property | Description | Default
 --dile-slide-menu-icon-margin | Icon Margin | 0 0.25rem 0 0
 --dile-slide-menu-icon-color | Icon color | --dile-primary-color or #303030
 
+## Form validation
+
+When a form with the [DileForm mixin](/mixins/dile-form-mixin/#fields-inside-collapsed-containers) shows an error in a field inside a closed menu, or moves the focus to it, the menu opens itself (it listens to the `dile-reveal` event). Its content is `inert` while it is closed, so without opening it the field can't be focused.
+
 ## Accessibility
 
 This component is built with accessibility (WCAG 2.1 AA) as a core requirement:

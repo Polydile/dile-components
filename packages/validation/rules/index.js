@@ -35,7 +35,8 @@ function lengthOf(value) {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ACCEPTED = [true, 'true', 1, '1', 'yes', 'on'];
+const DECIMAL = /^[+-]?\d*\.?(\d*)$/;
+const ACCEPTED =[true, 'true', 1, '1', 'yes', 'on'];
 
 function toRegExp(pattern) {
   if (pattern instanceof RegExp) {
@@ -89,6 +90,23 @@ export const builtInRules = {
 
   integer: {
     validate: (value) => Number.isInteger(toNumber(value)),
+  },
+
+  // Like Laravel's `decimal`: a number with a decimal point and between `min` and `max`
+  // decimal places (`decimal:2` requires exactly 2). Laravel also accepts `12.` and `.5`.
+  decimal: {
+    params: ['min', 'max'],
+    messageKey: (value, [min, max = min]) => (Number(min) === Number(max) ? 'decimal.exact' : 'decimal'),
+    displayParams: ([min, max = min]) => [min, max],
+    validate(value, [min, max = min]) {
+      const text = String(value).trim();
+      const match = text.match(DECIMAL);
+      if (!match || !Number.isFinite(toNumber(text))) {
+        return false;
+      }
+      const decimals = match[1].length;
+      return decimals >= toNumber(min) && decimals <= toNumber(max);
+    },
   },
 
   min: {
