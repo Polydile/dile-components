@@ -63,6 +63,10 @@ The language property controls:
 - **hideErrorOnInput**: Hide error message when user starts typing. Defaults to false
 - **priorityCountries**: ISO codes of countries to show first, separated by `|`. Example: 'ES|US|FR'
 
+## Form integration
+
+The component is a form-associated element: inside a native `<form>` the ISO code is sent with its `name`, an empty required field blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+
 ## Events
 
 - **country-changed**: Fired when the country selection changes

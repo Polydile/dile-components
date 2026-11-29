@@ -40,6 +40,10 @@ This component does not to order anything bi itself. Yo can use to create a swit
 - **label**: the label
 - **selected**: Boolean, default `false`. Marks this switch as the one currently in effect, e.g. inside a group where only one order option applies at a time (like `dile-crud-sort-form`). When `false`, clicking the label just re-announces the current `value` (useful to switch which option is active without changing its direction). When `true`, clicking the label toggles the order, same as clicking the icon — otherwise a click on an already-active label would look like it does nothing.
 
+## Form integration
+
+The component is a form-associated element: inside a native `<form>` its value (`asc` or `desc`) is sent with its `name`, and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+
 ## Methods
 
 - **toggle()**: change the order value

@@ -66,6 +66,10 @@ Use the component.
 - **selectedItem**: Object (read-only getter), the loaded item whose `idProperty` matches the current `value`, or `null` if there is no value or the options are not loaded yet / do not contain it.
 - **selectedLabel**: String (read-only getter), the `displayProperty` of `selectedItem`, or `''` when it is unknown.
 
+## Form integration
+
+The component is a form-associated element: inside a native `<form>` its value is sent with its `name`, an empty required field blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+
 ## Methods
 
 The component provides the following useful methods for form integration and field management:

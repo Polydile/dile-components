@@ -1,12 +1,16 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange } from '@dile/ui/mixins/form/index.js';
+import { DileEmmitChange, DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 import { DileAxios } from '../../../lib/DileAxios.js';
 import '@dile/ui/components/select/select.js';
 import '@dile/ui/components/spinner/spinner-horizontal.js';
 import { labelStyles } from '@dile/ui/components/input/src/label-styles.js';
 import { messageStyles } from '@dile/ui/components/input/src/message-styles.js';
 
-export class DileSelectAjaxSimple extends DileAxios(DileEmmitChange(LitElement)) {
+export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmitChange(LitElement))) {
+  static get formAssociated() {
+    return true;
+  }
+
 
   static get styles() {
     return [
@@ -78,6 +82,17 @@ export class DileSelectAjaxSimple extends DileAxios(DileEmmitChange(LitElement))
     this.loading = false;
     this.ajaxError = false;
     this.data = [];
+    this.internals = this.attachInternals();
+  }
+
+  firstUpdated() {
+    this._defaultValue = this.value;
+  }
+
+  /** Called by the browser when the owner form is reset: restores the initial value */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this.value = this._defaultValue;
   }
 
   connectedCallback() {
@@ -87,6 +102,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileEmmitChange(LitElement))
 
   updated(changedProperties) {
     if (changedProperties.has('value')) {
+      this.internals.setFormValue(this.value ?? '');
       this.selectCurrentValue();
       this.emmitChange();
     }

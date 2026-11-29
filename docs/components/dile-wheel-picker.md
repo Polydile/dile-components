@@ -61,7 +61,7 @@ Values are compared as strings, so `value="3"` set as an attribute matches an it
 | `value` | `any` | `undefined` | Value of the selected item. Setting it scrolls the list to that item without dispatching events. |
 | `visibleItems` | `Number` | `5` | Number of visible rows. Even numbers are rounded up to the next odd number so one row is always centered. Exposed via `visibleitems`. |
 | `label` | `String` | `""` | Accessible label of the list. |
-| `name` | `String` | `undefined` | Name sent in the event details, useful inside forms. |
+| `name` | `String` | `undefined` | Name of the field. Sent in the event details and in native form submissions. |
 | `disabled` | `Boolean` | `false` | Disables the interaction with the picker. |
 
 The read-only getter `selectedItem` returns the normalized item of the current value. Calling `focus()` on the element moves the focus to the list.
@@ -78,6 +78,10 @@ picker.addEventListener('dile-wheel-picker-changed', (e) => {
   console.log(e.detail.value, e.detail.item.label);
 });
 ```
+
+## Form integration
+
+The component is a form-associated element: inside a native `<form>` its value is sent with its `name` (as a string), and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
 
 ## CSS Custom Properties
 

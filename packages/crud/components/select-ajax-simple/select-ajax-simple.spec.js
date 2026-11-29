@@ -214,3 +214,33 @@ describe('dile-select-ajax-simple required', () => {
     expect(inner.querySelector('select').getAttribute('aria-required')).toBe('true');
   });
 });
+
+describe('dile-select-ajax-simple in native forms', () => {
+  beforeEach(() => {
+    mockAxiosSuccess();
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    delete window.axiosInstance;
+  });
+
+  it('sends its value, validates required and restores the value on reset', async () => {
+    const form = document.createElement('form');
+    form.innerHTML = '<dile-select-ajax-simple name="category" endpoint="/api/categories" required></dile-select-ajax-simple>';
+    document.body.appendChild(form);
+    const el = form.querySelector('dile-select-ajax-simple');
+    await el.updateComplete;
+    await new Promise(resolve => setTimeout(resolve, 10));
+    await el.updateComplete;
+    expect(el.validity.valueMissing).toBe(true);
+    el.value = '2';
+    await el.updateComplete;
+    expect(new FormData(form).get('category')).toBe('2');
+    expect(form.checkValidity()).toBe(true);
+    form.reset();
+    await el.updateComplete;
+    expect(el.value).toBe(undefined);
+    expect(el.validity.valueMissing).toBe(true);
+  });
+});

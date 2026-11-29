@@ -130,3 +130,33 @@ describe('dile-wheel-picker', () => {
     expect(el.shadowRoot.querySelector('[role="listbox"]').getAttribute('tabindex')).toBe('-1');
   });
 });
+
+async function renderInForm(markup, tag) {
+  const form = document.createElement('form');
+  form.innerHTML = markup;
+  document.body.appendChild(form);
+  const el = form.querySelector(tag);
+  await el.updateComplete;
+  return { form, el };
+}
+
+describe('dile-wheel-picker in native forms', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('sends its value and restores it on reset', async () => {
+    const { form, el } = await renderInForm('<dile-wheel-picker name="size"></dile-wheel-picker>', 'dile-wheel-picker');
+    el.items = ['S', 'M', 'L'];
+    el.value = 'M';
+    await el.updateComplete;
+    expect(new FormData(form).get('size')).toBe('M');
+    el.value = 'L';
+    await el.updateComplete;
+    form.reset();
+    await el.updateComplete;
+    expect(el.value).toBe(undefined);
+    expect(new FormData(form).has('size')).toBe(false);
+    expect(el.checkValidity()).toBe(true);
+  });
+});

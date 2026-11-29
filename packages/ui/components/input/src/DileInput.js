@@ -92,6 +92,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
 
     /** Called by the browser when the owner form is reset: restores the value of the value attribute */
     formResetCallback() {
+      super.formResetCallback?.();
       this.value = this.getAttribute('value') ?? '';
       this.clearError();
     }

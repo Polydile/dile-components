@@ -1,9 +1,13 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileEmmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
 
 const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window;
 
-export class DileWheelPicker extends DileEmmitChange(LitElement) {
+export class DileWheelPicker extends DileNativeValidity(DileEmmitChange(LitElement)) {
+  static get formAssociated() {
+    return true;
+  }
+
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
   static styles = css`
@@ -105,6 +109,7 @@ export class DileWheelPicker extends DileEmmitChange(LitElement) {
     this._normalizedItems = [];
     this._scrollTimer = null;
     this._lastItemHeight = 0;
+    this.internals = this.attachInternals();
   }
 
   get scroller() {
@@ -140,9 +145,19 @@ export class DileWheelPicker extends DileEmmitChange(LitElement) {
 
   firstUpdated() {
     this._resizeObserver.observe(this.scroller);
+    this._defaultValue = this.value;
+  }
+
+  /** Called by the browser when the owner form is reset: restores the initial value */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this.value = this._defaultValue;
   }
 
   updated(changed) {
+    if (changed.has('value')) {
+      this.internals.setFormValue(this.value === undefined || this.value === null ? null : String(this.value));
+    }
     if (changed.has('items') || changed.has('visibleItems')) {
       this._scrollToIndex(this._indexOfValue(), 'instant');
     } else if (changed.has('value')) {

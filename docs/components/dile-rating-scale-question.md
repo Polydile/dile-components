@@ -49,6 +49,16 @@ Use the components.
 - **scale_right_label**: right label of the scale, e.i: easy. Disagree by default
 - **scale_neutral_label**: neutral label of the scale. Neutral by default
 - **scale_point**: point scale (options number). It could be 7, 5 or 3. 7 by default
+- **value**: the selected option: a number from `-scale_point` to `scale_point` in odd steps, `0` for neutral. `undefined` when there is no answer.
+- **required**: Boolean, the label shows the required indicator and the question must be answered in forms. See [Required fields](/components/dile-input/#required-fields)
+- **errored**: Boolean, error state of the question.
+- **message**: String, a help or error message displayed below the question.
+- **hideErrorOnInput**: Boolean, clears the error when the user selects an option.
+
+## Form integration
+
+- In a [DileForm](/mixins/dile-form-mixin/#validation), `validate()` checks `required` and shows the error below the question.
+- The component is a form-associated element: inside a native `<form>` its value is sent with its `name`, an unanswered required question blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
 
 ## Custom events
 

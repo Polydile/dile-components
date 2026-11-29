@@ -170,3 +170,56 @@ describe('DileNativeValidity', () => {
     expect(submitted).toBe(true);
   });
 });
+
+describe('DileNativeValidity user-invalid state', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderInputForm(markup = '<dile-input name="name" required></dile-input>') {
+    const form = document.createElement('form');
+    form.innerHTML = markup;
+    document.body.appendChild(form);
+    const input = form.querySelector('dile-input');
+    await input.updateComplete;
+    return { form, input };
+  }
+
+  const leave = (input) => input.shadowRoot.querySelector('input')
+    .dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true, relatedTarget: document.body }));
+
+  it('is not set until the user leaves the field', async () => {
+    const { input } = await renderInputForm();
+    expect(input.hasAttribute('user-invalid')).toBe(false);
+    leave(input);
+    expect(input.userInvalid).toBe(true);
+    expect(input.hasAttribute('user-invalid')).toBe(true);
+    expect(input.matches(':state(user-invalid)')).toBe(true);
+  });
+
+  it('is set after a submit attempt', async () => {
+    const { form, input } = await renderInputForm();
+    form.requestSubmit();
+    expect(input.hasAttribute('user-invalid')).toBe(true);
+  });
+
+  it('is removed when the value becomes valid, and on form reset', async () => {
+    const { form, input } = await renderInputForm();
+    leave(input);
+    input.value = 'Ana';
+    await input.updateComplete;
+    expect(input.hasAttribute('user-invalid')).toBe(false);
+    input.value = '';
+    await input.updateComplete;
+    expect(input.hasAttribute('user-invalid')).toBe(true);
+    form.reset();
+    await input.updateComplete;
+    expect(input.hasAttribute('user-invalid')).toBe(false);
+  });
+
+  it('is not set for valid fields', async () => {
+    const { input } = await renderInputForm('<dile-input name="name"></dile-input>');
+    leave(input);
+    expect(input.hasAttribute('user-invalid')).toBe(false);
+  });
+});

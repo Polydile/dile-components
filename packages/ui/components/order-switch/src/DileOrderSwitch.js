@@ -1,10 +1,14 @@
 import { html, css, LitElement } from "lit";
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileEmmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
 import { switchLeftIcon } from '@dile/icons/index.js';
 import '../../button/button-icon.js'
 
 
-export class DileOrderSwitch extends DileEmmitChange(LitElement) {
+export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitElement)) {
+  static get formAssociated() {
+    return true;
+  }
+
   static get properties() {
     return {
       value: { type: String },
@@ -22,6 +26,17 @@ export class DileOrderSwitch extends DileEmmitChange(LitElement) {
     super();
     this.value = "asc";
     this.selected = false;
+    this.internals = this.attachInternals();
+  }
+
+  firstUpdated() {
+    this._defaultValue = this.value;
+  }
+
+  /** Called by the browser when the owner form is reset: restores the initial value */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this.value = this._defaultValue;
   }
 
   static get styles() {
@@ -77,6 +92,7 @@ export class DileOrderSwitch extends DileEmmitChange(LitElement) {
 
   updated(changedProperties) {
     if(changedProperties.has('value')) {
+      this.internals.setFormValue(this.value ?? null);
       if(this.value != "asc" && this.value != "desc") {
         this.value = "asc";
       } else if(changedProperties.get('value')) {

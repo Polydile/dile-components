@@ -23,16 +23,12 @@ Design decisions kept from the original analysis, to respect in any follow-up:
 - **Order per field**: `required`, then the field's `getValidationError()`, then the rules. The first error wins.
 - **Error display**: fields report errors with `getValidationError()`, which never touches `errored` / `message`. The form shows the errors.
 - **Emptiness**: the default criterion is `isEmptyValue()`: `null`, `undefined`, `[]` and whitespace-only strings are empty, `false` is a value. A field can override it with `isEmpty()`.
+- **Single-field ajax components** (`dile-ajax-switch`, `dile-ajax-select-crud`, inline editors...): decided to leave them without client validation. They send one value without a `DileForm`, and the server validates it.
 
 ## Pending items
 
-- **Single-field ajax components** (`dile-ajax-switch`, `dile-ajax-select-crud`, inline editors...): they send one value without a `DileForm`, so they do not validate on the client. Decide whether they should take a `validations` attribute.
-- **`crud-cli`**: it could emit `config.validation` from the backend validation rules (Laravel form requests).
-- **Fields that are not form-associated**: `dile-wheel-picker`, `dile-rating-scale-question`, `dile-order-switch`, `dile-select-ajax-simple` and `dile-country-select` (in `@dile/utils`). They do not take part in native forms, and therefore not in native validation either. `dile-input-message` is only a display element.
-  - Make them form-associated with `DileNativeValidity` if native form support is needed.
-  - `dile-rating-scale-question` also needs `errored` / `message` to show errors in a `DileForm`.
-- **`:user-invalid`**: Chrome does not apply it to form-associated custom elements, so there is no native "touched and invalid" styling for Dile fields in plain forms. A component-level attribute (for example `user-invalid`, set after blur or a submit attempt) could fill the gap.
 - **Release notes for the next version**:
   - `@dile/crud` forms with a datepicker, time-picker, input-mask or input-phone now block the submit of invalid values on the client. The escape hatches are `novalidate` on the form and `skipValidation` on `dile-ajax-form`.
   - In plain `<form>` elements, Dile fields with `required` or invalid own values now block the native submit.
-  - `@dile/crud` needs the new `@dile/ui` version.
+  - `@dile/crud` and `@dile/utils` need the new `@dile/ui` version (`DileNativeValidity`).
+  - `dile-wheel-picker`, `dile-order-switch`, `dile-rating-scale-question`, `dile-country-select` and `dile-select-ajax-simple` are now form-associated: inside a native `<form>` they send their value.

@@ -6,6 +6,12 @@
   <title>dile-native-validity demo</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
+  <style>
+    form [user-invalid] {
+      outline: 2px dashed #c00;
+      outline-offset: 4px;
+    }
+  </style>
   <script type="module">
     import '@dile/ui/components/input/input.js';
     import '@dile/ui/components/input/input-mask.js';
@@ -16,6 +22,8 @@
     import '@dile/ui/components/radio-group/radio-group.js';
     import '@dile/ui/components/time-picker/time-picker.js';
     import '@dile/utils/components/datepicker/datepicker.js';
+    import '@dile/utils/components/country-select/country-select.js';
+    import '@dile/ui/components/rating-scale-question/rating-scale-question.js';
     import '@dile/ui/components/button/button.js';
 
     for (const form of document.querySelectorAll('form')) {
@@ -33,7 +41,7 @@
 <body>
   <div class="container">
     <h1>Native form validation (DileNativeValidity)</h1>
-    <p>Plain <code>&lt;form&gt;</code> elements, without DileForm. Required fields and the fields' own errors block the native submit, and the browser shows its message.</p>
+    <p>Plain <code>&lt;form&gt;</code> elements, without DileForm. Required fields and the fields' own errors block the native submit, and the browser shows its message. Invalid fields get a dashed outline through the <code>user-invalid</code> attribute after the user leaves them or tries to send the form.</p>
 
     <h2>Required and own validation</h2>
     <form>
@@ -54,6 +62,8 @@
         <dile-radio value="l" label="Large"></dile-radio>
       </dile-radio-group>
       <dile-select-boolean name="newsletter" label="Newsletter" required></dile-select-boolean>
+      <dile-country-select name="country_iso" required></dile-country-select>
+      <dile-rating-scale-question name="satisfaction" label="How satisfied are you?" scale_point="5" required></dile-rating-scale-question>
       <p><dile-checkbox name="terms" required>I accept the terms</dile-checkbox></p>
       <p>
         <dile-button type="submit">Send</dile-button>

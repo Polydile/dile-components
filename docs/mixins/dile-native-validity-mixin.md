@@ -8,7 +8,7 @@ summary: Keeps the native validity of form-associated fields up to date (require
 
 # DileNativeValidity
 
-This mixin makes form-associated fields take part in the constraint validation of native HTML forms. It is applied to the Dile form fields (`dile-input` and all its variants, `dile-textarea`, `dile-select`, `dile-checkbox`, `dile-radio-group`, `dile-select-boolean`, `dile-select-overlay`, `dile-select-ajax`, `dile-select-search`, `dile-number-picker`, `dile-otp-input`, `dile-input-suggestions`, `dile-drop-file`, `dile-editor`, `dile-datepicker`, `dile-time-picker`...), so you only need it for your own fields.
+This mixin makes form-associated fields take part in the constraint validation of native HTML forms. It is applied to the Dile form fields (`dile-input` and all its variants, `dile-textarea`, `dile-select`, `dile-checkbox`, `dile-radio-group`, `dile-select-boolean`, `dile-select-overlay`, `dile-select-ajax`, `dile-select-search`, `dile-number-picker`, `dile-otp-input`, `dile-input-suggestions`, `dile-drop-file`, `dile-editor`, `dile-datepicker`, `dile-time-picker`, `dile-rating-scale-question`, `dile-wheel-picker`, `dile-order-switch`, `dile-country-select`, `dile-select-ajax-simple`...), so you only need it for your own fields.
 
 Inside a plain `<form>`, without [DileForm](/mixins/dile-form-mixin/):
 
@@ -70,21 +70,35 @@ The validity is updated after every render of the field. It uses:
 - **disabled**, **isDisabled** or **readonly**: these fields are not validated. Fields inside a disabled `<fieldset>` are not validated either.
 - **el** (optional): the inner control, used by the browser to point to the error. Without it, the first focusable element of the shadow root is used.
 
+## Styling invalid fields
+
+Browsers do not apply the `:user-invalid` pseudo-class to custom elements. Instead, an invalid field gets the `user-invalid` attribute, and the `user-invalid` custom state, after the user leaves it or tries to submit its form. A form reset removes it. `:invalid` matches from the start, like with native inputs.
+
+```css
+dile-input[user-invalid],
+dile-checkbox:state(user-invalid) {
+  outline: 2px dashed #c00;
+  outline-offset: 4px;
+}
+```
+
+Inside a `DileForm`, use the `errored` state of the fields instead: the form shows the errors when it validates.
+
 ## Properties
 
 - **validity**: the `ValidityState` of the field.
 - **validationMessage**: the message of the current error, or `''`.
 - **willValidate**: `true` when the field takes part in the validation of its form.
 - **validityAnchor**: the element the browser points to when it shows the error.
+- **userInvalid**: `true` when the field is invalid after the user left it or tried to submit the form. Reflected in the `user-invalid` attribute.
 
 ## Methods
 
 - **checkValidity()**: returns `true` when the field is valid. Otherwise it dispatches an `invalid` event and returns `false`.
 - **reportValidity()**: like `checkValidity()`, and the browser shows the error message.
 - **setCustomValidity(message)**: sets a custom error, as in native controls. An empty string removes it.
+- **formResetCallback()**: called by the browser when the form is reset. It clears the `user-invalid` state: fields that override it to restore their value must call `super.formResetCallback()`.
 - **updateValidity()**: recomputes the validity. Call it when something that is not a reactive property changes the result of `getValidationError()`.
-
-These fields are not form-associated, so they do not take part in native forms or in this validation: `dile-wheel-picker`, `dile-rating-scale-question`, `dile-order-switch`, `dile-select-ajax-simple` and `dile-country-select`. Inside a `DileForm` they are still validated by `validate()`.
 
 The message of `valueMissing` is "This field is required." in English or Spanish, depending on the closest `lang` attribute or the document language.
 

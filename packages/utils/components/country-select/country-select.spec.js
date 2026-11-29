@@ -52,3 +52,32 @@ describe('dile-country-select required', () => {
   });
 
 });
+
+async function renderInForm(markup, tag) {
+  const form = document.createElement('form');
+  form.innerHTML = markup;
+  document.body.appendChild(form);
+  const el = form.querySelector(tag);
+  await el.updateComplete;
+  return { form, el };
+}
+
+describe('dile-country-select in native forms', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('sends its value, validates required and restores the value on reset', async () => {
+    const { form, el } = await renderInForm('<dile-country-select name="country" required></dile-country-select>', 'dile-country-select');
+    expect(el.validity.valueMissing).toBe(true);
+    expect(form.checkValidity()).toBe(false);
+    el.value = 'ES';
+    await el.updateComplete;
+    expect(new FormData(form).get('country')).toBe('ES');
+    expect(form.checkValidity()).toBe(true);
+    form.reset();
+    await el.updateComplete;
+    expect(el.value).toBe('');
+    expect(el.validity.valueMissing).toBe(true);
+  });
+});

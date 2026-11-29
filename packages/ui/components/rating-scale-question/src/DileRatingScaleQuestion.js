@@ -1,8 +1,16 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileEmmitChange, DileFieldMessage, DileNativeValidity } from '../../../mixins/form/index.js';
+import { messageStyles } from '../../input/src/message-styles.js';
+import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
 
-export class DileRatingScaleQuestion extends DileEmmitChange(LitElement)  {
+export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity(DileEmmitChange(LitElement)))  {
+  static get formAssociated() {
+    return true;
+  }
+
   static styles = [
+    messageStyles,
+    requiredIndicatorStyles,
     css`
       :host {
         display: block;
@@ -130,6 +138,10 @@ export class DileRatingScaleQuestion extends DileEmmitChange(LitElement)  {
         type: Boolean,
         reflect: true
       },
+      /** Marks the field as required: shows the required indicator in the label. In a form, an answer is needed */
+      required: { type: Boolean, reflect: true },
+      /** Clears the error message when the user selects an option */
+      hideErrorOnInput: { type: Boolean },
     };
   }
 
@@ -141,9 +153,13 @@ export class DileRatingScaleQuestion extends DileEmmitChange(LitElement)  {
     this.scale_neutral_label = "Neutral";
     this.scale_right_label="Disagree";
     this.scale_point=7; //7, 5, 3
+    this.internals = this.attachInternals();
   }
 
   updated(changedProperties) {
+    if (changedProperties.has('value')) {
+      this.internals.setFormValue(this.value === undefined || this.value === null ? null : String(this.value));
+    }
     if(changedProperties.has('value') && this.init) {
       this.doSelection(this.value);
       this.emmitChange();
@@ -152,6 +168,7 @@ export class DileRatingScaleQuestion extends DileEmmitChange(LitElement)  {
   }
 
   firstUpdated() {
+    this._defaultValue = this.value;
     this.init = true;
     if(this.value !== undefined) {
       setTimeout(() => {
@@ -163,7 +180,7 @@ export class DileRatingScaleQuestion extends DileEmmitChange(LitElement)  {
   render() {
     this.getOptions();
     return html`<fieldset @dile-rating-scale-option-selected=${this.changeValue}>
-                    <legend><span>${this.label}</span></legend>
+                    <legend><span class="field-label">${this.label}</span></legend>
                     <div class="group_options">
                     <div class="caption-desktop text-leftColor">${this.scale_left_label}</div>
                     <div class="radios">
@@ -178,6 +195,7 @@ export class DileRatingScaleQuestion extends DileEmmitChange(LitElement)  {
                     </div>
                   </div>
                 </fieldset>
+                ${this.messageTemplate}
     `;
   }
 
@@ -226,7 +244,21 @@ export class DileRatingScaleQuestion extends DileEmmitChange(LitElement)  {
   changeValue(e) {
     if(!this.disabled) {
       this.value = e.detail.value;
+      if (this.hideErrorOnInput && this.errored) {
+        this.clearError();
+      }
     }
+  }
+
+  /** Inner control the browser points to when it reports a validation error */
+  get el() {
+    return this.shadowRoot?.querySelector('dile-rating-scale-option')?.shadowRoot?.querySelector('input') ?? null;
+  }
+
+  /** Called by the browser when the owner form is reset: restores the initial value */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this.value = this._defaultValue;
   }
 
   doSelection(newValue) {

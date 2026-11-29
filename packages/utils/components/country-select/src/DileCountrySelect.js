@@ -1,8 +1,13 @@
 import { html, css, LitElement } from 'lit';
 import { getCountries } from './countriesData.js';
 import '@dile/ui/components/select/select.js';
+import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 
-export class DileCountrySelect extends LitElement {
+export class DileCountrySelect extends DileNativeValidity(LitElement) {
+  static get formAssociated() {
+    return true;
+  }
+
   static styles = [
     css`
       :host {
@@ -39,9 +44,23 @@ export class DileCountrySelect extends LitElement {
     this.hideErrorOnInput = false;
     this.priorityCountries = '';
     this.selectChanged = this.selectChanged.bind(this);
+    this.internals = this.attachInternals();
+  }
+
+  firstUpdated() {
+    this._defaultValue = this.value;
+  }
+
+  /** Called by the browser when the owner form is reset: restores the initial value */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this.value = this._defaultValue;
   }
 
   updated(changedProperties) {
+    if (changedProperties.has('value')) {
+      this.internals.setFormValue(this.value ?? '');
+    }
     if (changedProperties.has('language') || changedProperties.has('priorityCountries')) {
       this.requestUpdate();
     }

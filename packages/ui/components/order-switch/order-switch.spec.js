@@ -55,3 +55,31 @@ describe('dile-order-switch', () => {
     expect(receivedDetail).toEqual({ name: 'name', value: 'desc' });
   });
 });
+
+async function renderInForm(markup, tag) {
+  const form = document.createElement('form');
+  form.innerHTML = markup;
+  document.body.appendChild(form);
+  const el = form.querySelector(tag);
+  await el.updateComplete;
+  return { form, el };
+}
+
+describe('dile-order-switch in native forms', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('sends its value and restores it on reset', async () => {
+    const { form, el } = await renderInForm('<dile-order-switch name="order" value="desc"></dile-order-switch>', 'dile-order-switch');
+    expect(new FormData(form).get('order')).toBe('desc');
+    el.toggle();
+    await el.updateComplete;
+    expect(new FormData(form).get('order')).toBe('asc');
+    form.reset();
+    await el.updateComplete;
+    expect(el.value).toBe('desc');
+    expect(el.willValidate).toBe(true);
+    expect(el.checkValidity()).toBe(true);
+  });
+});

@@ -19,6 +19,10 @@ const FOCUSABLE_SELECTOR = 'input:not([type="hidden"]), select, textarea, button
  * The validity is updated after every render of the field. The rules of `@dile/validation`
  * are not used here: they need a DileForm with the DileFormValidation mixin.
  *
+ * Browsers do not apply `:user-invalid` to custom elements, so the field gets the `user-invalid`
+ * attribute (and the `user-invalid` custom state) when it is invalid after the user left it or
+ * tried to submit its form. A form reset removes it.
+ *
  */
 export const DileNativeValidity = (superclass) => class extends superclass {
 
@@ -26,6 +30,14 @@ export const DileNativeValidity = (superclass) => class extends superclass {
     super();
     this._customValidityMessage = '';
     this._validityRun = 0;
+    this._userInteracted = false;
+    this.addEventListener('focusout', (e) => {
+      // Focus moving inside the field (its shadow DOM is retargeted to the host) is not leaving it
+      if (e.relatedTarget !== this && !this.contains(e.relatedTarget)) {
+        this._markUserInteracted();
+      }
+    });
+    this.addEventListener('invalid', () => this._markUserInteracted());
     // A controller runs after every update, even when a subclass does not call super.updated()
     this.addController({
       hostUpdated: () => this.updateValidity(),
@@ -63,6 +75,41 @@ export const DileNativeValidity = (superclass) => class extends superclass {
   setCustomValidity(message) {
     this._customValidityMessage = message ? String(message) : '';
     this.updateValidity();
+  }
+
+  /** True when the field is invalid after the user left it or tried to submit the form */
+  get userInvalid() {
+    return this._userInteracted && this.internals?.validity?.valid === false;
+  }
+
+  /** Called by the browser when the owner form is reset. Subclasses overriding it must call super */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this._userInteracted = false;
+    this._updateUserInvalid();
+  }
+
+  _markUserInteracted() {
+    if (!this._userInteracted) {
+      this._userInteracted = true;
+      this._updateUserInvalid();
+    }
+  }
+
+  /** Reflects userInvalid in the user-invalid attribute and custom state */
+  _updateUserInvalid() {
+    const userInvalid = this.userInvalid;
+    if (this.hasAttribute('user-invalid') !== userInvalid) {
+      this.toggleAttribute('user-invalid', userInvalid);
+    }
+    const states = this.internals?.states;
+    if (states) {
+      try {
+        userInvalid ? states.add('user-invalid') : states.delete('user-invalid');
+      } catch (error) {
+        // Old browsers only accept the legacy --state syntax: the attribute is enough there
+      }
+    }
   }
 
   /** Element the browser points to when it reports the error: the inner control of the field */
@@ -134,14 +181,15 @@ export const DileNativeValidity = (superclass) => class extends superclass {
     const hasError = Object.values(flags).some(Boolean);
     if (!hasError) {
       this.internals.setValidity({});
-      return;
+    } else {
+      const text = message || 'Invalid value.';
+      try {
+        this.internals.setValidity(flags, text, this.validityAnchor);
+      } catch (error) {
+        // The anchor must be inside the field: fall back to the field itself
+        this.internals.setValidity(flags, text);
+      }
     }
-    const text = message || 'Invalid value.';
-    try {
-      this.internals.setValidity(flags, text, this.validityAnchor);
-    } catch (error) {
-      // The anchor must be inside the field: fall back to the field itself
-      this.internals.setValidity(flags, text);
-    }
+    this._updateUserInvalid();
   }
 }
