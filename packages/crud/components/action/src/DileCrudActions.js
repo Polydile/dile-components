@@ -284,9 +284,6 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
       return true;
     }
     await this.applyActionValidationSchema(form);
-    if (form.language === undefined && this.language) {
-      form.language = this.language;
-    }
     const { valid, errors } = await form.validate();
     if (!valid) {
       this.dispatchEvent(new CustomEvent('crud-action-invalid', {
@@ -301,6 +298,23 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     return valid;
   }
 
+  /**
+   * Hands the language of this component to the form, so its validation messages (also the
+   * live ones, before sending) use it. A language set on the form itself is kept.
+   * English is the default language of the CRUD components, so it is not handed: the form
+   * keeps resolving its own language (lang attributes, setDefaultLanguage(), the document).
+   */
+  shareLanguageWithForm(form = this.selectedActionForm) {
+    if (!form) {
+      return;
+    }
+    const language = this.language && this.language !== 'en' ? this.language : undefined;
+    if (form.language === undefined || form.language === this._sharedLanguage) {
+      form.language = language;
+      this._sharedLanguage = language;
+    }
+  }
+
   /** Hands the schema of the selected action (validationSchemas) to its form with setValidationSchema() */
   async applyActionValidationSchema(form = this.selectedActionForm) {
     if (!form) {
@@ -309,6 +323,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     if (form.localName.includes('-')) {
       await customElements.whenDefined(form.localName);
     }
+    this.shareLanguageWithForm(form);
     const schema = this.validationSchemas?.[this.selection] || null;
     if (typeof form.setValidationSchema === 'function') {
       form.setValidationSchema(schema, { operation: this.selection, messages: this.validationMessages });

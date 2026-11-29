@@ -78,11 +78,31 @@ export class DileStepForm extends LitElement {
     return this.querySelector('[slot="form"]');
   }
 
+  /**
+   * Hands the language of this component to the form, so its validation messages (also the
+   * live ones, before sending) use it. A language set on the form itself is kept.
+   * English is the default language of the CRUD components, so it is not handed: the form
+   * keeps resolving its own language (lang attributes, setDefaultLanguage(), the document).
+   */
+  shareLanguageWithForm(form = this.form) {
+    if (!form) {
+      return;
+    }
+    const language = this.language && this.language !== 'en' ? this.language : undefined;
+    if (form.language === undefined || form.language === this._sharedLanguage) {
+      form.language = language;
+      this._sharedLanguage = language;
+    }
+  }
+
   get adapter() {
     return this.responseAdapter ?? this.defaultResponseAdapter;
   }
 
   updated(changedProperties) {
+    if (changedProperties.has("language")) {
+      this.shareLanguageWithForm();
+    }
     if (
       changedProperties.has("label") &&
       changedProperties.get("label") !== undefined
@@ -164,9 +184,7 @@ export class DileStepForm extends LitElement {
     if (this.skipValidation || (alternativeExit && !this.validateAlternativeExit) || typeof form?.validate !== 'function') {
       return true;
     }
-    if (form.language === undefined && this.language) {
-      form.language = this.language;
-    }
+    this.shareLanguageWithForm(form);
     const { valid, errors } = await form.validate();
     if (!valid) {
       this.dispatchEvent(

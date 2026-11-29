@@ -112,6 +112,29 @@ describe('dile-ajax-form validation', () => {
     expect(nameField(el).message).toBe('Este campo es obligatorio.');
   });
 
+  it('hands its language to the form before sending, so live validation uses it too', async () => {
+    const el = await render('ajax-form-test-form', 'language="es"');
+    await vi.waitFor(() => expect(el.form.language).toBe('es'));
+
+    const error = await el.form.validateField('name');
+
+    expect(error).toBe('Este campo es obligatorio.');
+  });
+
+  it('does not hand its default English language to the form', async () => {
+    const documentLang = document.documentElement.lang;
+    document.documentElement.lang = 'es';
+    try {
+      const el = await render();
+      await el.doAction();
+
+      expect(el.form.language).toBeUndefined();
+      expect(nameField(el).message).toBe('Este campo es obligatorio.');
+    } finally {
+      document.documentElement.lang = documentLang;
+    }
+  });
+
   it('hands validationSchema and validationMessages to a form with the DileFormValidation mixin', async () => {
     const el = await render('ajax-form-rules-form');
     el.validationSchema = { name: 'required|minLength:5' };

@@ -254,6 +254,8 @@ setDefaultLanguage('es');
 
 The same module exports `resolveLanguage(element, explicit)` and `resolveLanguageCode(element, explicit)` (`'es-ES'` → `'es'`), to use the same criterion in your own fields.
 
+The CRUD components (`dile-ajax-form`, `dile-crud-actions`, `dile-step-form`) hand their `language` to the form when they get it, so the live validation and the validation before sending use the same language. English, the default language of those components, is not handed: the form keeps the language of the page.
+
 #### Template Methods for Data Transformation
 
 The following are template methods that can be overridden in your component to adapt data structure before sending or receiving data:

@@ -100,7 +100,7 @@ You can also call the `reload()` and `setData()` methods of the container.
 - **prevLabel**, **nextLabel**, **endLabel**: String, default labels for the navigation buttons of every step.
 - **responseAdapter**: Object, a [response adapter](/crud/response-adapter/) for the load request. If set, it is also used by every step.
 - **hideFeedback**: Boolean, hides the inline feedback messages.
-- **language**: String, language of the default texts (`en` or `es`). It is passed to every step.
+- **language**: String, language of the default texts (`en` or `es`). It is passed to every step, and each step hands it to its form for the validation messages (except the default English, so the form keeps the language of the page).
 
 ### Methods
 

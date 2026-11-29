@@ -92,7 +92,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
     }
 
     updated(changedProperties) {
-        if (changedProperties.has('validationSchema') || changedProperties.has('validationMessages') || changedProperties.has('operation')) {
+        if (changedProperties.has('validationSchema') || changedProperties.has('validationMessages') || changedProperties.has('operation') || changedProperties.has('language')) {
             this.applyValidationSchema();
         }
         if (changedProperties.has('relatedId') || changedProperties.has('endpoint')) {
@@ -245,9 +245,6 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
             return true;
         }
         await this.applyValidationSchema();
-        if (form.language === undefined && this.language) {
-            form.language = this.language;
-        }
         const { valid, errors } = await form.validate();
         if (!valid) {
             this.feedback.negativeFeedbackWithDelay(this.translations?.validation_error_feedback || 'Please review the errors in the form', 5000);
@@ -269,11 +266,29 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         if (form.localName.includes('-')) {
             await customElements.whenDefined(form.localName);
         }
+        this.shareLanguageWithForm(form);
         if (typeof form.setValidationSchema === 'function') {
             form.setValidationSchema(this.validationSchema || null, { operation: this.operation, messages: this.validationMessages });
         } else if (this.validationSchema && !this._validationSchemaWarned) {
             this._validationSchemaWarned = true;
             console.warn(`[dile-ajax-form] validationSchema is set but the form <${form.localName}> has no setValidationSchema() method. Apply the DileFormValidation mixin of @dile/validation to the form so the rules are used.`);
+        }
+    }
+
+    /**
+     * Hands the language of this component to the form, so its validation messages (also the
+     * live ones, before sending) use it. A language set on the form itself is kept.
+     * English is the default language of the CRUD components, so it is not handed: the form
+     * keeps resolving its own language (lang attributes, setDefaultLanguage(), the document).
+     */
+    shareLanguageWithForm(form = this.form) {
+        if (!form) {
+            return;
+        }
+        const language = this.language && this.language !== 'en' ? this.language : undefined;
+        if (form.language === undefined || form.language === this._sharedLanguage) {
+            form.language = language;
+            this._sharedLanguage = language;
         }
     }
 
