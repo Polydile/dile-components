@@ -44,6 +44,41 @@ if (!customElements.get('hide-error-test-form')) {
   customElements.define('hide-error-test-form', HideErrorTestForm);
 }
 
+class DependentTestForm extends DileFormValidation(DileForm(LitElement)) {
+  static validations = {
+    password_confirmation: 'same:password',
+    exemption_reason: [(value, ctx) => Number(ctx.valueOf('vat')) === 0 || 'No exemption reason with VAT.'],
+    end: { rules: [(value, ctx) => ctx.form.minEnd === undefined || Number(value) >= ctx.form.minEnd || 'Too early.'], dependsOn: ['start'] },
+    a: [(value, ctx) => ctx.valueOf('b') !== value || 'A equals B.'],
+    b: [(value, ctx) => ctx.valueOf('a') !== value || 'B equals A.'],
+  };
+
+  constructor() {
+    super();
+    this.rules = {
+      zipLength: { validate: (value, params, ctx) => ctx.form.zipLength === undefined || value.length === ctx.form.zipLength, message: 'Wrong ZIP.' },
+    };
+  }
+
+  render() {
+    return html`
+      <dile-input name="password" label="Password"></dile-input>
+      <dile-input name="password_confirmation" label="Repeat password"></dile-input>
+      <dile-input name="vat" label="VAT"></dile-input>
+      <dile-input name="exemption_reason" label="Exemption reason"></dile-input>
+      <dile-input name="start" label="Start"></dile-input>
+      <dile-input name="end" label="End"></dile-input>
+      <dile-input name="country" label="Country"></dile-input>
+      <dile-input name="zip" label="ZIP" validate-depends-on="country" validations="zipLength"></dile-input>
+      <dile-input name="a" label="A"></dile-input>
+      <dile-input name="b" label="B"></dile-input>
+    `;
+  }
+}
+if (!customElements.get('dependent-test-form')) {
+  customElements.define('dependent-test-form', DependentTestForm);
+}
+
 const wait = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('DileFormValidation', () => {
@@ -347,6 +382,109 @@ describe('DileFormValidation', () => {
         focusOut(title);
         await wait();
         expect(title.message).toBe('Enter at least 3 characters.');
+      });
+    });
+
+    describe('fields that depend on other fields', () => {
+      async function renderDependentForm() {
+        const form = document.createElement('dependent-test-form');
+        document.body.appendChild(form);
+        await form.updateComplete;
+        return form;
+      }
+
+      async function fill(node, text) {
+        focusIn(node);
+        await type(node, text);
+        focusOut(node);
+        await wait();
+      }
+
+      it('same: changing the password revalidates the touched confirmation', async () => {
+        const form = await renderDependentForm();
+        const password = field(form, 'password');
+        const confirmation = field(form, 'password_confirmation');
+        await fill(password, 'secret');
+        await fill(confirmation, 'secret');
+        expect(confirmation.errored).toBeFalsy();
+        await fill(password, 'secret2');
+        expect(confirmation.message).toBe('This field must match Password.');
+        await fill(password, 'secret');
+        expect(confirmation.errored).toBe(false);
+      });
+
+      it('inline rule with valueOf(): setting the VAT to 0 clears the exemption error', async () => {
+        const form = await renderDependentForm();
+        const vat = field(form, 'vat');
+        const reason = field(form, 'exemption_reason');
+        await fill(vat, '21');
+        await fill(reason, 'E1');
+        expect(reason.message).toBe('No exemption reason with VAT.');
+        await fill(vat, '0');
+        expect(reason.errored).toBe(false);
+      });
+
+      it('revalidates a dependent with an error shown by validate()', async () => {
+        const form = await renderDependentForm();
+        await form.setData({ vat: '21', exemption_reason: 'E1' });
+        await form.validate({ focus: false });
+        const reason = field(form, 'exemption_reason');
+        expect(reason.errored).toBe(true);
+        const vat = field(form, 'vat');
+        focusIn(vat);
+        await type(vat, '0');
+        expect(reason.errored).toBe(false);
+      });
+
+      it('does not show errors in untouched dependents', async () => {
+        const form = await renderDependentForm();
+        await form.setData({ password_confirmation: 'other' });
+        await form.validateField('password_confirmation');
+        form.clearErrors();
+        await fill(field(form, 'password'), 'secret');
+        expect(field(form, 'password_confirmation').errored).toBeFalsy();
+      });
+
+      it('dependsOn in the schema entry', async () => {
+        const form = await renderDependentForm();
+        const end = field(form, 'end');
+        form.minEnd = 5;
+        await fill(end, '3');
+        expect(end.message).toBe('Too early.');
+        form.minEnd = 1;
+        await fill(field(form, 'start'), '1');
+        expect(end.errored).toBe(false);
+      });
+
+      it('validate-depends-on attribute', async () => {
+        const form = await renderDependentForm();
+        form.zipLength = 5;
+        const zip = field(form, 'zip');
+        await fill(zip, '123');
+        expect(zip.message).toBe('Wrong ZIP.');
+        form.zipLength = 3;
+        await fill(field(form, 'country'), 'PT');
+        expect(zip.errored).toBe(false);
+      });
+
+      it('mutual dependencies do not loop', async () => {
+        const form = await renderDependentForm();
+        let calls = 0;
+        const original = form.validateFieldRules.bind(form);
+        form.validateFieldRules = (...args) => { calls++; return original(...args); };
+        const a = field(form, 'a');
+        const b = field(form, 'b');
+        await fill(a, 'x');
+        await fill(b, 'x');
+        expect(b.message).toBe('B equals A.');
+        expect(a.message).toBe('A equals B.');
+        calls = 0;
+        focusIn(b);
+        await type(b, 'y');
+        await wait();
+        expect(calls).toBe(2);
+        expect(a.errored).toBe(false);
+        expect(b.errored).toBe(false);
       });
     });
 

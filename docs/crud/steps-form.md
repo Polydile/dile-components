@@ -145,7 +145,7 @@ The container sets `active`, `step`, `steps` and `language` on every step, so yo
 - **dile-step-form-loading**: Dispatched when the save request starts and ends. The detail has a `loading` boolean.
 - **dile-step-form-success**: Dispatched when the step is saved. The detail has the `message` and the `data` returned by the server.
 - **dile-step-form-invalid**: Dispatched when the step is not saved because its form is not valid. The detail has the `step` index and the `errors` object.
-- **dile-step-form-error**: Dispatched when the step could not be saved. The detail has `message`, the validation `errors` and the HTTP `status`.
+- **dile-step-form-error**: Dispatched when the step could not be saved. The detail has `message`, the validation `errors` (`{ fieldName: message }`, with the first message of each field) and the HTTP `status`.
 
 All these events bubble and are composed, so you can listen to them on `dile-steps-form` or on any ancestor.
 

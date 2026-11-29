@@ -1,7 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { css } from 'lit';
 import { DileInput } from './DileInput.js';
+import { DileInputNumericText } from './DileInputNumericText.js';
+import { parseNumericText } from './numeric-text.js';
 
-export class DileInputInteger extends DileInput {
+export class DileInputInteger extends DileInputNumericText {
     static styles = [
         DileInput.styles,
         css`
@@ -14,19 +16,24 @@ export class DileInputInteger extends DileInput {
         `
     ];
 
-    /** Normalizes the typed text on blur. The element-changed event is dispatched by DileInput when the value changes */
-    doBlur(e) {
-        const typed = e.target.value;
-        const num = typed.length > 0 ? this.formatInteger(typed) : typed;
-        if (num !== typed) {
-            this.el.value = num;
-        }
-        this.value = num;
+    get invalidMessageKey() {
+        return 'integer';
     }
 
-    /** Returns the integer as a string, or '0' when the text is not a number */
+    parseText(text) {
+        return parseNumericText(text, { integer: true });
+    }
+
+    computeValue(value) {
+        // Integers have no decimal separator: show the value as it is
+        if (this._typedText !== null && value === this._typedValue) {
+            return this._typedText;
+        }
+        return value === null || value === undefined ? '' : String(value);
+    }
+
+    /** Returns the integer as a string. A text that is not an integer is returned as it is */
     formatInteger(num) {
-        num = parseInt(num, 10);
-        return isNaN(num) ? '0' : String(num);
+        return this.formatValue(num);
     }
 }

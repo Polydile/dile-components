@@ -60,5 +60,6 @@ When the user accepts an action, its form is validated with its `validate()` met
 ```json
 {
     msg, // The message returned by the server.
+    errors, // The validation errors, { fieldName: message } (first message of each field)
 }
 ```

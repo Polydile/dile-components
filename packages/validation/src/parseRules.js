@@ -12,6 +12,8 @@ import { getRule } from './registry.js';
  *   - a function `(value, context) => true | false | string` (inline rule)
  *   - an object `{ rule, params, message }`, or `{ validate, message, implicit }` for an inline rule.
  *   Inline rules are skipped on empty values unless `implicit` is true.
+ * - Object `{ rules, dependsOn }`, used in schemas to declare the fields a field depends on.
+ *   `rules` is any of the formats above; `dependsOn` is ignored here (used by DileFormValidation).
  * @param {string|Array|Function|Object|null|undefined} rules
  * @param {Object<string, Object>} [localRules] - rules known only by the caller (checked before the registry)
  * @returns {Array<{ name: string|null, params: Array, message?: string, validate?: Function }>}
@@ -22,6 +24,9 @@ export function parseRules(rules, localRules = {}) {
   }
   if (typeof rules === 'string') {
     return rules.split('|').map(part => part.trim()).filter(Boolean).map(text => parseRuleString(text, localRules));
+  }
+  if (isRulesEntry(rules)) {
+    return parseRules(rules.rules, localRules);
   }
   if (!Array.isArray(rules)) {
     return [normalizeItem(rules, localRules)];
@@ -60,4 +65,9 @@ function parseRuleString(text, localRules) {
     ? [rawParams]
     : rawParams.split(',').map(param => param.trim());
   return { name, params };
+}
+
+/** Schema entry `{ rules, dependsOn }` (not a rule object `{ rule }` or `{ validate }`) */
+function isRulesEntry(item) {
+  return !!item && typeof item === 'object' && 'rules' in item && !('rule' in item) && typeof item.validate !== 'function';
 }

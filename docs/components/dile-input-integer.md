@@ -11,7 +11,7 @@ tags: input
 
 This component extends from [dile-input](/components/dile-input).
 
-The main diference is that the ```dile-input-integer``` only allow to introduce integer values. So, when the user put the focus out the input, there is performed a validation and eventually the input changes it's contents to ensure has an integer value.
+The main difference is that `dile-input-integer` is meant for integer values. When the user leaves the field, an integer is normalized (`+007` becomes `7`); any other text, including a number with decimals, is left as it is and reported as a validation error.
 
 ## Install
 
@@ -40,9 +40,22 @@ Use the component
 
 ## Value and events
 
-The value is normalized to an integer when the input loses focus (`"12.7"` becomes `"12"`, non numeric text becomes `"0"`). The `value` property is always a string.
+The `value` property is always a normalized string. While typing, it is the integer (`+05` gives `"5"`) when the text is an integer, or the raw text otherwise; the typed text is not rewritten, so the cursor does not move. On blur, the integer is shown normalized. A text that is not an integer (`abc`, `12.7`) is left as it is, and an empty field stays empty.
 
 `element-changed` is dispatched once for each value change: while typing and, only if the normalization changes the value, once more on blur.
+
+## Validation
+
+The component validates itself with `getValidationError()`, following the [field validation contract](/mixins/dile-form-mixin/#field-validation-contract) of `DileForm`. A text that is not an integer gives "Enter a whole number." / "Introduce un número entero.". An empty field has no error: use `required` for that.
+
+The message is in Spanish when the closest `lang` attribute (or the document language) is `es`, and in English otherwise. The error blocks `DileForm.validate()`, `dile-ajax-form` and native `<form>` submissions (see [DileNativeValidity](/mixins/dile-native-validity-mixin/)).
+
+> **Behavior change:** before, `12.7` became `12` and a text that was not a number became `0` on blur, silently. Now the text is kept, and the form is not submitted until the user fixes it.
+
+## Methods
+
+- **doFormat()**: normalizes the current value. Text that is not an integer and empty values are not changed.
+- **getValidationError()**: returns the error message of the current value, or `''`. It does not change the field state.
 
 ## Custom style
 

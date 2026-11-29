@@ -44,11 +44,27 @@ The same as [dile-input](/components/dile-input) (including `accessibleLabel`) a
 
 - **decimalSeparator**: introduces the decimal separator character to display and keep in the input value. Default ".".
 - **allowNegative**: when true allows the minus sign at the beginning of the value. Default true.
-- **min**: optional minimum value accepted by the component.
-- **max**: optional maximum value accepted by the component.
+- **min**: optional minimum value. A lower number is replaced by `min` on blur, silently.
+- **max**: optional maximum value. A higher number is replaced by `max` on blur, silently.
 - **step**: optional jump size to round values on blur. Default "any".
-- **decimals**: optional number of decimal positions to keep on blur.
+- **decimals**: optional number of decimal positions to keep on blur. Extra decimals are rounded silently.
 - **normalizeOn**: accepted values are "input" and "blur". "input" normalizes decimal separators while typing, and "blur" normalizes only when the input loses focus. Default "input". Any other value automatically falls back to "input".
+
+## Value and validation
+
+The field only accepts digits, one decimal separator and, with `allowNegative`, a leading `-`: other characters are removed while typing. `value` is always the number with `.` as decimal separator.
+
+`min`, `max`, `step` and `decimals` change the number on blur without any error. Use the rules of [DileFormValidation](/mixins/dile-form-validation-mixin/) (`min`, `max`, `decimal`) if the user must be told instead.
+
+The component validates itself with `getValidationError()`, following the [field validation contract](/mixins/dile-form-mixin/#field-validation-contract) of `DileForm`: a value that is not a number (an incomplete `-` or `.`, or a text set from code) gives "Enter a number." / "Introduce un número.". An empty field has no error: use `required` for that.
+
+The message is in Spanish when the closest `lang` attribute (or the document language) is `es`, and in English otherwise. The error blocks `DileForm.validate()`, `dile-ajax-form` and native `<form>` submissions (see [DileNativeValidity](/mixins/dile-native-validity-mixin/)).
+
+> **Behavior change:** before, a text that was not a number became an empty value on blur, silently. Now it is kept, and the form is not submitted until the user fixes it.
+
+## Methods
+
+- **getValidationError()**: returns the error message of the current value, or `''`. It does not change the field state.
 
 ## Custom style
 

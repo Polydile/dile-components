@@ -31,3 +31,12 @@ test('returns an empty list for empty rules', () => {
   assert.deepEqual(parseRules(null), []);
   assert.deepEqual(parseRules(undefined), []);
 });
+
+test('accepts the schema object form { rules, dependsOn }', () => {
+  assert.deepEqual(parseRules({ rules: 'required|email', dependsOn: ['other'] }), [
+    { name: 'required', params: [] },
+    { name: 'email', params: [] },
+  ]);
+  assert.deepEqual(parseRules({ rules: [['maxLength', 3]] }), [{ name: 'maxLength', params: [3] }]);
+  assert.deepEqual(parseRules({ rule: 'email', message: 'X' }), [{ name: 'email', params: [], message: 'X' }]);
+});

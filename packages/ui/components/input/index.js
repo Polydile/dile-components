@@ -5,6 +5,7 @@ export { DileInputMask } from './src/DileInputMask.js';
 export { DileInputMessage } from './src/DileInputMessage.js';
 export { DileInputMoney } from './src/DileInputMoney.js';
 export { DileInputNumber } from './src/DileInputNumber.js';
+export { DileInputNumericText } from './src/DileInputNumericText.js';
 export { DileInputNumberMask } from './src/DileInputNumberMask.js';
 export { DileInputPercentage } from './src/DileInputPercentage.js';
 export { DileInputSearch } from './src/DileInputSearch.js';

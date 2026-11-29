@@ -78,13 +78,15 @@ The schema accepts the same strings, or arrays where each item is:
 
 Use the array syntax for patterns that contain `|`, since in strings `|` separates rules.
 
+A schema entry can also be an object `{ rules, dependsOn }`, where `rules` is any of the formats above and `dependsOn` lists the fields it depends on (see [Fields that depend on other fields](#fields-that-depend-on-other-fields)).
+
 Array fields (`name="items[]"`) use the rules of `items` (or `items.*`) for every element.
 
 > **Note:** `required` can be used as an attribute or as a rule. The attribute is preferable, because it also shows the required indicator and sets `aria-required`.
 
 ## Rules
 
-Rules other than `required`, `requiredIf` and `accepted` are skipped when the value is empty: use `required` to make a field mandatory. Numeric rules convert numeric strings, like the values of `dile-input-integer` or `dile-input-number`.
+Rules other than `required`, `requiredIf` and `accepted` are skipped when the value is empty: use `required` to make a field mandatory. Numeric rules convert numeric strings, like the values of `dile-input-integer`, `dile-input-number`, `dile-input-money` or `dile-input-percentage`, which keep `value` normalized with `.` as decimal separator while typing, so the rules work before the blur.
 
 | Rule | Example | Description |
 | :--- | :--- | :--- |
@@ -241,6 +243,31 @@ Only fields that the user has focused are validated live, so `setData()` or the 
 
 > **Note:** fields with `hideErrorOnInput` work with live validation. In `eager` and `input` modes the form validates the field again on every change instead of letting the field hide its error: the message stays until the new value is valid, also while a `validateDebounce` or an asynchronous rule is pending, so it does not flicker. This applies to the errors of the server too (`showErrors()`): they disappear when the new value passes the client rules. In `blur` and `submit` modes, `hideErrorOnInput` keeps hiding the error while typing, and it comes back when the field is validated again.
 
+### Fields that depend on other fields
+
+Rules that read another field, such as `same`, `different`, `requiredIf` or an inline rule that calls `context.valueOf()`, are validated again when that other field changes. The form records the fields that each rule reads with `valueOf()`, so these dependencies need no configuration:
+
+```javascript
+static validations = {
+  password_confirmation: 'same:password',
+  exemption_reason: [(value, context) => Number(context.valueOf('vat')) === 0 || 'An exemption reason needs a 0% VAT'],
+};
+```
+
+Changing the password validates the confirmation again, and setting the VAT to 0 clears the error of the exemption reason. A dependent field is only validated again when it shows an error or the user has already focused it, so untouched fields never show errors. Its own `validate-on` (except `submit`, which is never validated live) and `validate-debounce` apply.
+
+When a rule depends on a field without reading it with `valueOf()` (for example, it reads a property of the form), declare the dependency with `dependsOn` in the schema or with the `validate-depends-on` attribute, a comma separated list of names:
+
+```javascript
+static validations = {
+  end_date: { rules: ['required', 'availableDate'], dependsOn: ['start_date', 'room'] },
+};
+```
+
+```html
+<dile-input name="zip" label="ZIP" validations="zipCode" validate-depends-on="country"></dile-input>
+```
+
 ## Validation in the CRUD
 
 The `@dile/crud` components validate their forms before sending them: [dile-ajax-form](/crud/ajax-form/#frontend-validation) (and so `dile-crud-insert`, `dile-crud-update` and their modal versions), the action forms of [dile-crud-actions](/crud/crud-actions/) and the steps of [dile-steps-form](/crud/steps-form/). They use `validate()` of the form, so a form with this mixin works there without extra code.
@@ -277,6 +304,7 @@ The form also has the `DileForm` properties `validationMessages`, `language` and
 
 - **setValidationSchema(schema, { operation, messages })**: sets a schema `{ field: rules }` that takes precedence over the static validations and the attributes. `null` removes it. The optional `messages` take precedence over `validationMessages`, also for the `required` attribute.
 - **getValidationRules(name, node)**: returns the rules of a field.
+- **getValidationDependencies(name, node)**: returns the fields declared as dependencies of a field, with `dependsOn` or `validate-depends-on`. The fields read with `valueOf()` are detected on their own and are not included.
 - **getValidateOn(node)**: returns the live validation mode of a field.
 - **getValidateDebounce(node)**: returns the live validation debounce of a field, in milliseconds.
 

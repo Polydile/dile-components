@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import './input-number.js';
+import { typeText, blur, typeAndBlur as typeAndLeave, nativeInput, renderInDileForm, renderInNativeForm } from './numeric-input-test-helpers.js';
 
 describe('dile-input-number', () => {
   afterEach(() => {
@@ -127,5 +128,69 @@ describe('dile-input-number', () => {
   it('dispatches element-changed on blur when constraints change the value', async () => {
     const el = await renderInputNumber('<dile-input-number name="n" max="10"></dile-input-number>');
     expect(await typeAndBlur(el, '12')).toEqual(['12', '10']);
+  });
+
+  describe('text that is not a number', () => {
+    it('keeps an incomplete number on blur instead of emptying it, with a validation error', async () => {
+      const el = await renderInputNumber('<dile-input-number name="n"></dile-input-number>');
+      await typeAndLeave(el, '-');
+      expect(el.value).toBe('-');
+      expect(nativeInput(el).value).toBe('-');
+      expect(el.getValidationError()).toBe('Enter a number.');
+      expect(el.validity.customError).toBe(true);
+    });
+
+    it('shows and reports a value set from outside that is not a number', async () => {
+      const el = await renderInputNumber('<div lang="es"><dile-input-number name="n" min="0"></dile-input-number></div>');
+      el.value = 'abc';
+      await el.updateComplete;
+      expect(el.value).toBe('abc');
+      expect(nativeInput(el).value).toBe('abc');
+      expect(el.getValidationError()).toBe('Introduce un número.');
+    });
+
+    it('has no error when it is empty', async () => {
+      const el = await renderInputNumber('<dile-input-number></dile-input-number>');
+      await typeAndLeave(el, '');
+      expect(el.value).toBe('');
+      expect(el.getValidationError()).toBe('');
+      expect(el.validity.valid).toBe(true);
+    });
+  });
+
+  it('normalizes 12,5 with the "," separator and keeps value normalized while typing', async () => {
+    const el = await renderInputNumber('<dile-input-number decimalSeparator="," normalizeOn="blur"></dile-input-number>');
+    await typeText(el, '12,5');
+    expect(el.value).toBe('12.5');
+    expect(nativeInput(el).value).toBe('12,5');
+    await blur(el);
+    expect(el.value).toBe('12.5');
+    expect(el.getValidationError()).toBe('');
+  });
+
+  it('constrains min, max and decimals silently, without a validation error', async () => {
+    const el = await renderInputNumber('<dile-input-number max="10" decimals="1"></dile-input-number>');
+    await typeAndLeave(el, '12.34');
+    expect(el.value).toBe('10.0');
+    expect(el.getValidationError()).toBe('');
+  });
+
+  describe('forms', () => {
+    it('DileForm.validate() collects the error', async () => {
+      const { form, field } = await renderInDileForm('<dile-input-number name="n"></dile-input-number>', 'dile-input-number');
+      await typeAndLeave(field, '.');
+      const result = await form.validate({ focus: false });
+      expect(result.errors.n).toBe('Enter a number.');
+    });
+
+    it('a native form is not submitted', async () => {
+      const ctx = await renderInNativeForm('<dile-input-number name="n"></dile-input-number>', 'dile-input-number');
+      await typeAndLeave(ctx.field, '-');
+      ctx.form.requestSubmit();
+      expect(ctx.submits).toBe(0);
+      await typeAndLeave(ctx.field, '-3');
+      ctx.form.requestSubmit();
+      expect(ctx.submits).toBe(1);
+    });
   });
 });

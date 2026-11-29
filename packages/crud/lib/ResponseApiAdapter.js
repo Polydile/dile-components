@@ -18,8 +18,22 @@ export class ResponseApiAdapter {
     return this.response.message;
   }
   
+  /**
+   * Validation errors of the response, `{ fieldName: message }`, the same shape as the errors of
+   * the frontend validation. Fields with an array of messages (Laravel) keep the first one; the
+   * full response is still available in the event detail (`previousDetail`).
+   * @returns {Object<string, string>} `{}` when there are no errors
+   */
   getValidationErrors() {
-    return this.response.errors || [];
+    const errors = this.response?.errors;
+    if (!errors || typeof errors !== 'object' || Array.isArray(errors)) {
+      return {};
+    }
+    const flattened = {};
+    for (const [name, error] of Object.entries(errors)) {
+      flattened[name] = Array.isArray(error) ? (error[0] ?? '') : error;
+    }
+    return flattened;
   }
 
   getElementList() {

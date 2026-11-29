@@ -1,7 +1,8 @@
-import { LitElement, html, css } from 'lit';
+import { css } from 'lit';
 import { DileInput } from './DileInput.js';
+import { DileInputNumericText } from './DileInputNumericText.js';
 
-export class DileInputPercentage extends DileInput {
+export class DileInputPercentage extends DileInputNumericText {
     static styles = [
         DileInput.styles,
         css`
@@ -11,36 +12,17 @@ export class DileInputPercentage extends DileInput {
         `
     ];
 
-    static get properties() {
-        return {
-            decimalSeparator: { type: String }
-        };
-    }
-
     constructor() {
         super();
         this.labelRight = '%';
-        this.decimalSeparator = '.';
-    }
-    
-    /** Normalizes the typed text on blur. The element-changed event is dispatched by DileInput when the value changes */
-    doBlur(e) {
-        const typed = e.target.value;
-        this.value = typed.length > 0 ? this.formatFloat(typed) : typed;
     }
 
-    doFormat() {
-        this.value = this.formatFloat(this.value);
-    }
-
-    /** Returns the number as a string with "." as decimal separator, or '0' when the text is not a number */
+    /** Returns the number as a string with "." as decimal separator. A text that is not a number is returned as it is */
     formatFloat(num) {
-        const text = String(num ?? '').replace(this.decimalSeparator, '.');
-        const parsed = parseFloat(text);
-        return isNaN(parsed) ? '0' : String(parsed);
+        return this.formatValue(num);
     }
 
-    computeValue(value) {
-        return String(value ?? '').replace('.', this.decimalSeparator);
+    formatParsed(parsed) {
+        return String(parseFloat(parsed.canonical));
     }
 }

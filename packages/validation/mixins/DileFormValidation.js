@@ -47,6 +47,9 @@ export const DileFormValidation = (superclass) => class extends superclass {
     this._liveValidationRuns = new WeakMap();
     // Fields with an error shown by the form (client or server), with its message
     this._erroredFields = new WeakMap();
+    // Fields read with valueOf() by the rules of each field, and the reverse map: name -> dependent fields
+    this._fieldDependencies = new WeakMap();
+    this._dependentFields = new Map();
     this.validator = {
       validateField: (node, context) => this.validateFieldRules(node, context),
     };
@@ -128,6 +131,15 @@ export const DileFormValidation = (superclass) => class extends superclass {
    * @param {Element} [node]
    */
   getValidationRules(name, node) {
+    const entry = this._schemaEntry(name);
+    if (entry !== undefined) {
+      return entry;
+    }
+    return node?.getAttribute?.('validations') || null;
+  }
+
+  /** Entry of a field in the schema of setValidationSchema() or in the static validations, or undefined */
+  _schemaEntry(name) {
     const baseName = name.replace(/\[\]$/, '').replace(/\.\d+$/, '');
     for (const schema of [this._validationSchema, this.constructor.validations]) {
       if (!schema) continue;
@@ -137,7 +149,22 @@ export const DileFormValidation = (superclass) => class extends superclass {
         }
       }
     }
-    return node?.getAttribute?.('validations') || null;
+    return undefined;
+  }
+
+  /**
+   * Fields declared as dependencies of a field, revalidated live with it: the `dependsOn` of its
+   * schema entry (`{ rules, dependsOn: ['vat'] }`) and its validate-depends-on attribute (`"vat,other"`).
+   * Fields read with `valueOf()` by the rules are detected without declaring them.
+   * @param {string} name - field name or key (`items.0`)
+   * @param {Element} [node]
+   * @returns {string[]}
+   */
+  getValidationDependencies(name, node) {
+    const entry = this._schemaEntry(name);
+    const fromSchema = isRulesEntry(entry) ? toNameList(entry.dependsOn) : [];
+    const fromAttribute = toNameList(node?.getAttribute?.('validate-depends-on'));
+    return [...new Set([...fromSchema, ...fromAttribute])];
   }
 
   /**
@@ -147,17 +174,81 @@ export const DileFormValidation = (superclass) => class extends superclass {
   async validateFieldRules(node, { name, value }) {
     const rules = this.getValidationRules(name, node);
     if (!rules) {
+      this._setFieldDependencies(node, new Set());
       return '';
     }
     const validator = this._createValidator();
-    return validator.validateValue(value, rules, {
-      name,
-      label: node.label || name,
-      field: node,
-      form: this,
-      isEmpty: (fieldValue) => (fieldValue === value ? this.isFieldEmpty(node) : isEmptyValue(fieldValue)),
-      valueOf: (otherName) => this.getNodeElement(otherName)?.value,
-      labelOf: (otherName) => this.getNodeElement(otherName)?.label || otherName,
+    const readFields = new Set();
+    try {
+      return await validator.validateValue(value, rules, {
+        name,
+        label: node.label || name,
+        field: node,
+        form: this,
+        isEmpty: (fieldValue) => (fieldValue === value ? this.isFieldEmpty(node) : isEmptyValue(fieldValue)),
+        valueOf: (otherName) => {
+          readFields.add(String(otherName));
+          return this.getNodeElement(otherName)?.value;
+        },
+        labelOf: (otherName) => this.getNodeElement(otherName)?.label || otherName,
+      });
+    } finally {
+      this._setFieldDependencies(node, readFields);
+    }
+  }
+
+  // ---- Dependencies between fields ----
+
+  /** Replaces the fields a field read in its last validation (they can change, e.g. with requiredIf) */
+  _setFieldDependencies(node, names) {
+    (this._fieldDependencies.get(node) || []).forEach(name => {
+      const dependents = this._dependentFields.get(name);
+      dependents?.delete(node);
+      if (dependents?.size === 0) {
+        this._dependentFields.delete(name);
+      }
+    });
+    names.delete(node.getAttribute('name'));
+    names.delete(this._validationFieldKey(node));
+    this._fieldDependencies.set(node, names);
+    names.forEach(name => {
+      if (!this._dependentFields.has(name)) {
+        this._dependentFields.set(name, new Set());
+      }
+      this._dependentFields.get(name).add(node);
+    });
+  }
+
+  /** Fields whose rules depend on a field: detected with valueOf() or declared with dependsOn */
+  _getDependentFields(field) {
+    const name = field.getAttribute('name');
+    const key = this._validationFieldKey(field);
+    const names = new Set([name, key, name.replace(/\[\]$/, '')]);
+    const dependents = new Set();
+    names.forEach(n => this._dependentFields.get(n)?.forEach(node => dependents.add(node)));
+    this.allNodeElements.forEach(node => {
+      if (node !== field && this.getValidationDependencies(this._validationFieldKey(node), node).some(n => names.has(n))) {
+        dependents.add(node);
+      }
+    });
+    dependents.delete(field);
+    return [...dependents].filter(node => node.isConnected && node.getRootNode() === this.renderRoot);
+  }
+
+  /**
+   * Revalidates the fields that depend on a changed field, only when they show an error or the
+   * user already visited them, respecting their validate-on and debounce. Revalidating a field does
+   * not change its value, so this never cascades (no loops with mutual dependencies).
+   */
+  _revalidateDependentFields(field) {
+    this._getDependentFields(field).forEach(dependent => {
+      if (this.getValidateOn(dependent) === 'submit') {
+        return;
+      }
+      const shown = dependent.errored || this._erroredFields.has(dependent);
+      if (shown || this._touchedFields.has(dependent)) {
+        this._scheduleLiveValidation(dependent);
+      }
     });
   }
 
@@ -238,6 +329,9 @@ export const DileFormValidation = (superclass) => class extends superclass {
     if (!field || !this._touchedFields.has(field)) {
       return;
     }
+    if (!this.novalidate) {
+      this._revalidateDependentFields(field);
+    }
     const mode = this.getValidateOn(field);
     const hasFormError = this._erroredFields.has(field);
     if (mode === 'input' || (mode === 'eager' && (field.errored || hasFormError))) {
@@ -296,4 +390,18 @@ export const DileFormValidation = (superclass) => class extends superclass {
       this._clearNodeError(field);
     }
   }
+}
+
+/** True for a schema entry with the object form `{ rules, dependsOn }` */
+function isRulesEntry(entry) {
+  return !!entry && typeof entry === 'object' && !Array.isArray(entry) && 'rules' in entry;
+}
+
+/** List of field names from an array or a comma separated string */
+function toNameList(value) {
+  if (!value) {
+    return [];
+  }
+  const list = Array.isArray(value) ? value : String(value).split(',');
+  return list.map(name => String(name).trim()).filter(Boolean);
 }

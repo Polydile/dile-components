@@ -13,7 +13,7 @@ This mixin makes form-associated fields take part in the constraint validation o
 Inside a plain `<form>`, without [DileForm](/mixins/dile-form-mixin/):
 
 - A field with `required` and no value is invalid (`valueMissing`), and the form is not sent.
-- A field whose `getValidationError()` returns a message is invalid (`customError`), like an impossible date in `dile-datepicker` or an incomplete `dile-input-mask`.
+- A field whose `getValidationError()` returns a message is invalid (`customError`), like an impossible date in `dile-datepicker`, an incomplete `dile-input-mask` or a text that is not a number in `dile-input-money`.
 - `form.checkValidity()`, `form.reportValidity()`, the `invalid` event, the `:invalid` pseudo-class and the `novalidate` attribute work as with native inputs.
 
 ```html

@@ -3,3 +3,4 @@ export { DileFormChangeDetect } from "./src/DileFormChangeDetect.js";
 export { DileEmmitChange } from "./src/DileEmmitChange.js";
 export { DileFieldMessage, FIELD_MESSAGE_ID } from "./src/DileFieldMessage.js";
 export { DileNativeValidity } from "./src/DileNativeValidity.js";
+export { DileFieldWrapper, fieldProps, FIELD_WRAPPER_PROPS } from "./src/DileFieldWrapper.js";

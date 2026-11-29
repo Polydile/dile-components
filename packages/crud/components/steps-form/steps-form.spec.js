@@ -159,7 +159,7 @@ describe('dile-steps-form', () => {
     patch.mockImplementationOnce(() => validationError({ name: ['Required'] }));
     stepForms(el)[1].alternativeNext();
     await flush();
-    expect(forms(el)[1].errors).toEqual({ name: ['Required'] });
+    expect(forms(el)[1].errors).toEqual({ name: 'Required' });
 
     stepForms(el)[1].next();
     await flush();
@@ -177,7 +177,7 @@ describe('dile-steps-form', () => {
     stepForms(el)[0].next();
     await flush();
 
-    expect(errorDetail).toEqual({ message: 'Invalid data', errors: { name: ['Required'] }, status: 422 });
+    expect(errorDetail).toEqual({ message: 'Invalid data', errors: { name: 'Required' }, status: 422 });
     expect(el.current).toBe(0);
   });
 

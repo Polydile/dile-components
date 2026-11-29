@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { DileInput } from './DileInput.js';
+import { numericFieldMessage, isBlankNumericValue } from './numeric-text.js';
 
 export class DileInputNumber extends DileInput {
     static styles = [
@@ -177,12 +178,19 @@ export class DileInputNumber extends DileInput {
         return number.toString();
     }
 
+    /**
+     * Normalizes a number and applies min, max, step and decimals (silently).
+     * A text that can't be read as a number is returned as it is, so getValidationError() reports it.
+     */
     normalizeAndConstrain(value) {
+        if (isBlankNumericValue(value)) {
+            return '';
+        }
         const sanitized = this.normalizeToCanonical(value);
         const parsed = this.toNumber(sanitized);
 
-        if (isNaN(parsed)) {
-            return '';
+        if (isNaN(parsed) || !this.isReadableNumber(value)) {
+            return String(value);
         }
 
         let constrained = this.clamp(parsed);
@@ -291,7 +299,32 @@ export class DileInputNumber extends DileInput {
         if (this.normalizeOnBlur && this.isInputFocused && this.viewValueOnFocus !== null) {
             return this.viewValueOnFocus;
         }
+        if (!isBlankNumericValue(value) && !this.isReadableNumber(value)) {
+            // Text that is not a number is shown as it is, so the user can see and fix it
+            return String(value);
+        }
         const canonical = this.normalizeToCanonical(value);
         return canonical.replace('.', this.safeDecimalSeparator);
+    }
+
+    /** True when the value is a number: digits, one decimal separator ("." or ",") and an optional leading "-" */
+    isReadableNumber(value) {
+        if (value === null || value === undefined) {
+            return false;
+        }
+        return /^-?(\d+([.,]\d*)?|[.,]\d+)$/.test(String(value).trim());
+    }
+
+    /**
+     * Error of the current value, without changing the component state (used by DileForm and
+     * DileNativeValidity). An empty value is valid: use `required` for that.
+     * min, max, step and decimals are applied silently on blur, so they never give an error.
+     * @returns {string} the error message, or '' when the value is valid
+     */
+    getValidationError() {
+        if (isBlankNumericValue(this.value) || this.isReadableNumber(this.value)) {
+            return '';
+        }
+        return numericFieldMessage(this, 'number');
     }
 }

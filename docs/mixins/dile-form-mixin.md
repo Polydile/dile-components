@@ -79,7 +79,7 @@ These properties are available in all form elements found in the `@dile/ui` form
 - **setData(data)** Set the values in the form elements using the data object provided in the argument. Keys not present in the data object (`undefined`) are ignored, so partial updates are supported. Keys with a `null` value clear the corresponding element (calling its `clear()` method if it exists, or setting its value to `""`).
 - **clearData()** Clear the form. Try to call a clear() method on all form elements. If this method does not exists only set the value of the element to "". 
 - **resetData()** Set the form elements to it's initial state.
-- **showError(name, error)** Show an error message in the element with the name provided in the argument.
+- **showError(name, error)** Show an error message in the element with the name provided in the argument. `error` can also be an array of messages, like the validation errors of Laravel: the first one is shown, as in the frontend validation.
 - **clearErrors()** Clear all error messages in the form.
 - **showErrors(errors)** Show errors in various elements of the form, using the errors object provided in the argument. It also dispatches [dile-reveal](#fields-inside-collapsed-containers) from every errored field, so the closed containers that hold them open. It does not move the focus.
 
@@ -115,12 +115,12 @@ if (valid) {
 // errors: { name: 'This field is required.', 'items.0': '...' }
 ```
 
-The `errors` object has the same shape as the one received by `showErrors()`, so client and server errors are displayed the same way. Elements of array fields (`name="items[]"`) use the `items.0` key.
+The `errors` object has the same shape as the one received by `showErrors()`, `{ fieldName: message }`, so client and server errors are displayed the same way. Elements of array fields (`name="items[]"`) use the `items.0` key. Server errors with an array of messages per field (`{ name: ['msg1', 'msg2'] }`) are also accepted by `showErrors()`, which shows the first message; `dile-ajax-form` already flattens them to this shape (see [save-error](/crud/ajax-form/)).
 
 For each field, the first error found wins, in this order:
 
 1. **Required**: fields with the `required` property or attribute must have a value. A field is empty when its `isEmpty()` method returns `true` or, without that method, when its value is `undefined`, `null`, an empty or whitespace-only string or an empty array. `false` is a value: `dile-checkbox` and `dile-switch` implement `isEmpty()` so, as in HTML, a required checkbox must be checked. Native checkboxes and radios use their `checked` state.
-2. **Field's own validation**: fields with a `getValidationError()` method report their own errors, like an impossible date in `dile-datepicker` or `dile-time-picker`, an incomplete `dile-input-mask` or an invalid `dile-input-phone`. The method returns the message, or `''` when the value is valid.
+2. **Field's own validation**: fields with a `getValidationError()` method report their own errors, like an impossible date in `dile-datepicker` or `dile-time-picker`, an incomplete `dile-input-mask`, an invalid `dile-input-phone` or a text that is not a number in `dile-input-money`, `dile-input-integer`, `dile-input-percentage` and `dile-input-number`. The method returns the message, or `''` when the value is valid.
 3. **Rules**: with the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of the optional `@dile/validation` package, rules like `email`, `minLength` or `pattern`, and live validation. Technically, any object assigned to the `validator` property of the form with a `validateField(node, { name, value, form })` method returning a message (or `''`) is used in this step.
 
 Disabled and readonly fields are not validated, as in native forms.
@@ -180,6 +180,59 @@ class MyCollapsible extends LitElement {
 ```
 
 Don't stop the propagation of the event: other containers above may also need to open.
+
+#### Wrapping a field
+
+An app often has its own field components that render a Dile field inside, like a `my-vat-select` that wraps a `dile-select` with the VAT options. The wrapper is the element with the `name`, so it is the field that `DileForm` validates. The `DileFieldWrapper` mixin and the `fieldProps()` directive connect it with the inner field, so you don't need to forward every property by hand:
+
+```javascript
+import { LitElement, html } from 'lit';
+import { DileFieldWrapper, fieldProps, DileEmmitChange } from '@dile/ui/mixins/form';
+import '@dile/ui/components/select/select.js';
+
+class MyVatSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
+  static get properties() {
+    return {
+      label: { type: String },
+      value: { type: String },
+    };
+  }
+
+  render() {
+    return html`
+      <dile-select ${fieldProps(this)} label=${this.label} .value=${this.value ?? ''}
+        @element-changed=${(e) => this.value = e.detail.value}>
+        <select slot="select">
+          <option value="">Choose a rate</option>
+          <option value="21">21%</option>
+          <option value="10">10%</option>
+        </select>
+      </dile-select>
+    `;
+  }
+
+  updated(changed) {
+    if (changed.has('value')) {
+      this.emmitChange();
+    }
+  }
+}
+customElements.define('my-vat-select', MyVatSelect);
+```
+
+```html
+<my-vat-select name="vat" label="VAT" required></my-vat-select>
+```
+
+- **The mixin declares the properties of the field contract**: `required` (reflected), `errored`, `message`, `disabled`, `readonly` and `hideErrorOnInput`.
+- **`fieldProps(host)`** is an element directive. On every render it copies those properties to the element, so the inner field shows the required indicator and the error message, and registers it as the inner field of the host (`innerField`, or `innerFields` when there are several).
+- **The mixin delegates on the inner field**: `focus()`, `isEmpty()` (or `isEmptyValue(this.value)` when the inner field has no `isEmpty()`), `getValidationError()` (so the own error of a wrapped `dile-datepicker` is reported) and `clearError()`. With several inner fields, `getValidationError()` returns the first error and `clearError()` clears all of them. Override these methods to combine the inner fields in other ways.
+- When the inner field removes its own error while the user types (`hideErrorOnInput`), the wrapper takes that state, so the [live validation](/mixins/dile-form-validation-mixin/) of `DileFormValidation` works as with any other field.
+- `dile-reveal` is dispatched from the wrapper, so it reaches the containers that hold it as usual.
+
+The wrapper still owns its `value` and dispatches `element-changed` (with `DileEmmitChange`) for the form.
+
+Wrappers are not form-associated, so they work with `DileForm` but not with the native validation of a plain `<form>`. Support for [DileNativeValidity](/mixins/dile-native-validity-mixin/) in wrappers (`static formAssociated = true`) is a planned improvement.
 
 #### Template Methods for Data Transformation
 

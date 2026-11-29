@@ -277,4 +277,13 @@ describe('DileForm validation', () => {
     expect(field(form, 'name').errored).toBe(false);
     expect(await form.validateField('items.1')).toBe('This field is required.');
   });
+
+  it('shows the first message when an error is an array (server errors)', async () => {
+    const form = await renderForm();
+    form.showErrors({ name: ['Too short.', 'Not allowed.'], nickname: 'Taken.', 'items.1': ['Wrong item.'] });
+    expect(field(form, 'name').message).toBe('Too short.');
+    expect(field(form, 'name').errored).toBe(true);
+    expect(field(form, 'nickname').message).toBe('Taken.');
+    expect(form.shadowRoot.querySelectorAll('[name="items[]"]')[1].message).toBe('Wrong item.');
+  });
 });

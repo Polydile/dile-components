@@ -19,7 +19,7 @@ export const FORM_VALIDATION_MESSAGES = {
 const FOCUSABLE_SELECTOR = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
 /** First focusable element inside a node, looking into its shadow root, its light DOM and nested shadow roots */
-function findFocusable(node) {
+export function findFocusable(node) {
   const roots = [node.shadowRoot, node].filter(Boolean);
   for (const root of roots) {
     for (const el of root.querySelectorAll('*')) {
@@ -225,7 +225,15 @@ export const DileForm = (superclass) => class extends superclass {
     }
   }
 
+  /**
+   * Shows an error in a field. `error` can be a message or an array of messages (e.g. Laravel
+   * validation errors): only the first one is shown, as in the frontend validation.
+   * @returns {Element|null} the errored field
+   */
   showError(name, error) {
+    if (Array.isArray(error)) {
+      error = error[0] ?? '';
+    }
     const parts = name.split('.');
     
     // Check if it's a nested field reference like "product_lines.0.name"
@@ -257,7 +265,8 @@ export const DileForm = (superclass) => class extends superclass {
   /**
    * Shows the errors in the fields and dispatches `dile-reveal` from every errored field
    * (in DOM order), so the closed containers that hold them open. It does not move the focus.
-   * @param {Object<string, string>} errors - `{ fieldName: message }`
+   * @param {Object<string, string|string[]>} errors - `{ fieldName: message }`. A field with an
+   *   array of messages shows the first one
    */
   showErrors(errors) {
     const errored = new Set();

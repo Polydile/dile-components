@@ -79,7 +79,7 @@ ajaxForm.validationSchema = { password: 'required|minLength:8' };
 
 The schema is handed to the form with `setValidationSchema(schema, { operation, messages })`. If the form doesn't have that method (it has no `DileFormValidation` mixin), the component logs a warning and the schema is ignored.
 
-> **Note:** forms with fields that validate themselves (`dile-datepicker`, `dile-time-picker`, `dile-input-mask`, `dile-input-phone`) now block the submission of invalid values. Use `skipValidation` to send the data without validating, as before.
+> **Note:** forms with fields that validate themselves (`dile-datepicker`, `dile-time-picker`, `dile-input-mask`, `dile-input-phone`, `dile-input-money`, `dile-input-integer`, `dile-input-percentage`, `dile-input-number`) now block the submission of invalid values. Use `skipValidation` to send the data without validating, as before.
 
 > A [Dile Components CLI](/cli/) command can generate the scaffolding for form components suitable for working with ajax-form. You can find the complete information on the [DileForm mixin](/mixins/dile-form-mixin/) documentation page.
 
@@ -122,7 +122,7 @@ The schema is handed to the form with `setValidationSchema(schema, { operation, 
 
 - **dile-ajax-form-get-error**: This event is dispatched when the form encounters an error while receiving data from the server that it needs to display in its fields, based on the item being edited. The detail will be the full server response received via Ajax.
 - **dile-ajax-form-loaded**: This event is dispatched when the form has successfully finished loading the data of the resource to be edited. The detail has two properties: `data`, containing the value evaluated as the loaded data, and `previousDetail`, providing the full server response detail, including all originally received fields.
-- **save-error**: This event is dispatched when errors are encountered while saving data in the form. The detail contains three pieces of data: `msg`, with the server's message; `validationErrors`, with the captured validation errors object; and `previousDetail`, with the complete Ajax response from the server.
+- **save-error**: This event is dispatched when errors are encountered while saving data in the form. The detail contains three pieces of data: `msg`, with the server's message; `validationErrors`, with the validation errors of the response as `{ fieldName: message }`, the same shape as the errors of the frontend validation (the server arrays of messages are flattened to their first message, and it is `{}` when there are no errors); and `previousDetail`, with the complete Ajax response from the server.
 - **save-success**: This event is dispatched when the form has been successfully saved. The detail sends three properties: `data`, with the evaluated data from the response; `msg`, with the server's response message; and `previousDetail`, with the complete Ajax response from the server.
 - **dile-ajax-form-invalid**: Dispatched when the form is not sent because its `validate()` method found errors. The detail has the `errors` object, `{ fieldName: message }`.
 - **form-canceled**: This event is dispatched when the cancel button is pressed. The form data is located in the event `detail.data` and a boolean `detail.isDirty` form state property.

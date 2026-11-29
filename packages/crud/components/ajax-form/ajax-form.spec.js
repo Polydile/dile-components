@@ -163,4 +163,24 @@ describe('dile-ajax-form validation', () => {
     expect(menu.opened).toBe(true);
     expect(reason.message).toBe('The reason is mandatory');
   });
+
+  it('shows the first server message of each field and dispatches save-error with the same shape as the frontend errors', async () => {
+    const el = await render();
+    const handler = vi.fn();
+    el.addEventListener('save-error', handler);
+    const response = { message: 'Invalid data', errors: { name: ['The name is too short.', 'The name is taken.'] } };
+    el.doErrorSave({ detail: response });
+    expect(nameField(el).message).toBe('The name is too short.');
+    const { detail } = handler.mock.calls[0][0];
+    expect(detail.validationErrors).toEqual({ name: 'The name is too short.' });
+    expect(detail.previousDetail).toBe(response);
+  });
+
+  it('dispatches save-error with empty validationErrors when the server sends no errors', async () => {
+    const el = await render();
+    const handler = vi.fn();
+    el.addEventListener('save-error', handler);
+    el.doErrorSave({ detail: { message: 'Server error' } });
+    expect(handler.mock.calls[0][0].detail.validationErrors).toEqual({});
+  });
 });

@@ -1,7 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { css } from 'lit';
 import { DileInput } from './DileInput.js';
+import { DileInputNumericText } from './DileInputNumericText.js';
+import { numericFieldMessage } from './numeric-text.js';
 
-export class DileInputMoney extends DileInput {
+export class DileInputMoney extends DileInputNumericText {
     static styles = [
         DileInput.styles,
         css`
@@ -16,19 +18,37 @@ export class DileInputMoney extends DileInput {
 
     static get properties() {
       return {
-        decimalSeparator: { type: String }
+        /** Decimal separator shown in the field. "." is always accepted too */
+        decimalSeparator: { type: String },
+        /** Number of decimals of the amount */
+        decimals: { type: Number },
+        /**
+         * Round the amount to `decimals` on blur. When false, an amount with more decimals is an error.
+         * Default true, so the attribute is false only with the "false" value: roundDecimals="false"
+         */
+        roundDecimals: {
+          type: Boolean,
+          converter: {
+            fromAttribute: (value) => value !== 'false',
+            toAttribute: (value) => (value ? '' : 'false'),
+          },
+        },
       };
     }
 
     constructor() {
         super();
-        this.decimalSeparator = '.';
+        this.decimals = 2;
+        this.roundDecimals = true;
     }
 
-    /** Normalizes the typed text on blur. The element-changed event is dispatched by DileInput when the value changes */
-    doBlur(e) {
-        const typed = e.target.value;
-        this.value = typed.length > 0 ? this.formatMoney(typed) : typed;
+    get safeDecimals() {
+        const decimals = Number(this.decimals);
+        return Number.isInteger(decimals) && decimals >= 0 ? decimals : 2;
+    }
+
+    get invalidMessageKey() {
+        return 'money';
     }
 
     set(value) {
@@ -36,21 +56,24 @@ export class DileInputMoney extends DileInput {
         this.doFormat();
     }
 
-    doFormat() {
-        this.value = this.formatMoney(this.value);
-    }
-
+    /** Formats a number as an amount. A text that is not a number is returned as it is */
     formatMoney(num) {
-        num = String(num ?? '').replace(this.decimalSeparator, '.');
-        num = parseFloat(num);
-        if(isNaN(num)) {
-            return '0.00';
-        } else {
-            return num.toFixed(2);
-        }
+        return this.formatValue(num);
     }
 
-    computeValue(value) {
-        return String(value ?? '').replace('.', this.decimalSeparator);
+    formatParsed(parsed) {
+        const decimals = this.safeDecimals;
+        if (parsed.fractionDigits > decimals && !this.roundDecimals) {
+            return parsed.canonical;
+        }
+        return parseFloat(parsed.canonical).toFixed(decimals);
+    }
+
+    getParsedError(parsed) {
+        const decimals = this.safeDecimals;
+        if (!this.roundDecimals && parsed.fractionDigits > decimals) {
+            return numericFieldMessage(this, 'moneyDecimals', { decimals });
+        }
+        return '';
     }
 }
