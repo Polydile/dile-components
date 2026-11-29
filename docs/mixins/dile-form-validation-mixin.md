@@ -137,7 +137,7 @@ The helpers `parseFileSize(size)`, `formatFileSize(bytes)` and `readImageDimensi
 
 ## Messages
 
-The messages are available in English and Spanish. The language is the `language` property of the form, or the `lang` attribute of the document, or English.
+The messages are available in English and Spanish. The language is the one of the form: its `language` property, the closest `lang` attribute, the default language set with `setDefaultLanguage()`, the `lang` attribute of the document or English. See [Language of the messages](/mixins/dile-form-mixin/#language-of-the-messages).
 
 Customize them with the `validationMessages` property of the form, by rule or by field and rule. Placeholders like `{min}`, `{max}` or `{other}` are replaced with the rule parameters:
 

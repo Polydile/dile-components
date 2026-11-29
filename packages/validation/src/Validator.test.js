@@ -122,6 +122,17 @@ describe('Validator', () => {
     assert.equal(await es.validateValue('ab', 'minLength:3'), 'Introduce al menos 3 caracteres.');
   });
 
+  test('uses the default language of @dile/ui (setDefaultLanguage) without its own language', async () => {
+    const key = Symbol.for('dile.defaultLanguage');
+    globalThis[key] = 'es';
+    try {
+      assert.equal(await new Validator().validateValue('', 'required'), 'Este campo es obligatorio.');
+      assert.equal(await new Validator({ language: 'en' }).validateValue('', 'required'), 'This field is required.');
+    } finally {
+      delete globalThis[key];
+    }
+  });
+
   test('custom messages: schema item, field.rule, rule', async () => {
     const custom = new Validator({ language: 'en', messages: { 'email.required': 'Email please', minLength: 'Min {min}!' } });
     assert.equal(await custom.validateValue('', 'required', { name: 'email' }), 'Email please');

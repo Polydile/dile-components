@@ -119,7 +119,8 @@ export const DileFormValidation = (superclass) => class extends superclass {
     return new Validator({
       rules: this.rules || {},
       messages: this.effectiveValidationMessages,
-      language: this.language,
+      // resolvedLanguage (DileForm) also looks at the closest lang attribute and the default language
+      language: this.resolvedLanguage ?? this.language,
     });
   }
 

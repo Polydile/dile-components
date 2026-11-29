@@ -5,6 +5,7 @@ import '../../menu-overlay/menu-overlay.js';
 import '../../wheel-picker/wheel-picker.js';
 import '../../icon/icon.js';
 import { doneIcon } from '@dile/icons';
+import { resolveLanguageCode } from '../../../lib/language/language.js';
 import {
   parseTime,
   formatTime,
@@ -379,7 +380,7 @@ export class DileTimePicker extends DileInputIcon {
    * @returns {string}
    */
   getValidationMessage(reason) {
-    const language = (this.locale || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+    const language = resolveLanguageCode(this, this.locale);
     const messages = { ...VALIDATION_MESSAGES.en, ...VALIDATION_MESSAGES[language], ...this.validationMessages };
     const show = (time) => (time ? this.displayValue(formatTime(time, true)) : '');
     return String(messages[reason] || '')

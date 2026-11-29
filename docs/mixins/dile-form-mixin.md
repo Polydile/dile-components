@@ -71,7 +71,7 @@ These properties are available in all form elements found in the `@dile/ui` form
 - **setOnInit**: Object to set its properties in the form when the component initializes
 - **novalidate**: Boolean, disables the validation: `validate()` always returns a valid result.
 - **validationMessages**: Object overriding the default validation messages, by rule or by field and rule, e.g. `{ required: 'Mandatory field', 'email.required': 'Enter your email' }`. The field message wins. Array fields (`items[]`) also use `items.required` and `items.*.required`. `{label}` is replaced with the label of the field.
-- **language**: String, language of the default validation messages (`en` or `es`). Defaults to the `lang` attribute of the document, then English.
+- **language**: String, language of the default validation messages (`en` or `es`). The fields of the form use it too, for their own errors. See [Language of the messages](#language-of-the-messages).
 
 ### Methods
 
@@ -233,6 +233,26 @@ customElements.define('my-vat-select', MyVatSelect);
 The wrapper still owns its `value` and dispatches `element-changed` (with `DileEmmitChange`) for the form.
 
 Wrappers are not form-associated, so they work with `DileForm` but not with the native validation of a plain `<form>`. Support for [DileNativeValidity](/mixins/dile-native-validity-mixin/) in wrappers (`static formAssociated = true`) is a planned improvement.
+
+#### Language of the messages
+
+Every validation message of the Dile Components (the `required` message, the rules of `@dile/validation` and the fields' own errors, like an invalid amount in `dile-input-money` or an impossible date in `dile-datepicker`) chooses its language the same way. The first one found wins:
+
+1. The `language` property of the element (`locale` in `dile-datepicker` and `dile-time-picker`).
+2. The closest ancestor that is a `DileForm` with a `language`, or that has a `lang` attribute. Shadow roots are crossed, so the fields of a form use the language of the form.
+3. The default language of the application, set with `setDefaultLanguage()`.
+4. The `lang` attribute of the document (`<html lang="es">`).
+5. English.
+
+`setDefaultLanguage()` is useful when the application doesn't set `<html lang>`, or in tests:
+
+```javascript
+import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
+
+setDefaultLanguage('es');
+```
+
+The same module exports `resolveLanguage(element, explicit)` and `resolveLanguageCode(element, explicit)` (`'es-ES'` → `'es'`), to use the same criterion in your own fields.
 
 #### Template Methods for Data Transformation
 

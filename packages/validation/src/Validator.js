@@ -84,9 +84,15 @@ export class Validator {
     return this.rules[name] ?? getRule(name);
   }
 
+  /**
+   * Language of the messages: the `language` of the validator, the default language set with
+   * setDefaultLanguage() of @dile/ui (shared through Symbol.for('dile.defaultLanguage')),
+   * the `lang` attribute of the document or English.
+   */
   get currentLanguage() {
     const documentLanguage = typeof document !== 'undefined' ? document.documentElement.lang : '';
-    return (this.language || documentLanguage || 'en').slice(0, 2).toLowerCase();
+    const defaultLanguage = globalThis[Symbol.for('dile.defaultLanguage')];
+    return String(this.language || defaultLanguage || documentLanguage || 'en').slice(0, 2).toLowerCase();
   }
 
   /**

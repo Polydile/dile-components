@@ -6,6 +6,8 @@
  *
  */
 
+import { resolveLanguage, resolveLanguageCode } from '../../../lib/language/language.js';
+
 /** Default validation messages of DileForm, by language */
 export const FORM_VALIDATION_MESSAGES = {
   en: {
@@ -479,8 +481,22 @@ export const DileForm = (superclass) => class extends superclass {
     return String(template).replace(/\{label\}/g, label);
   }
 
+  /** Marks the element as a DileForm: its fields use its `language` (see resolveLanguage()) */
+  get isDileForm() {
+    return true;
+  }
+
+  /**
+   * Language of the validation messages: the `language` property, the closest `lang`
+   * attribute or DileForm ancestor, the default language (setDefaultLanguage()), the
+   * `lang` attribute of the document or English.
+   */
+  get resolvedLanguage() {
+    return resolveLanguage(this, this.language);
+  }
+
   _defaultValidationMessage(key) {
-    const language = (this.language || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+    const language = resolveLanguageCode(this, this.language);
     const messages = FORM_VALIDATION_MESSAGES[language] || FORM_VALIDATION_MESSAGES.en;
     return messages[key] || FORM_VALIDATION_MESSAGES.en[key] || '';
   }

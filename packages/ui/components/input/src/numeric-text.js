@@ -1,3 +1,4 @@
+import { resolveLanguageCode } from '../../../lib/language/language.js';
 /**
  * Helpers shared by the numeric inputs (dile-input-money, dile-input-integer,
  * dile-input-percentage and dile-input-number) to read the typed text as a number
@@ -58,12 +59,10 @@ export const NUMERIC_FIELD_MESSAGES = {
 };
 
 /**
- * Message of a numeric field in the language of the field (closest [lang]) or the document.
- * Same criterion as the required message of DileNativeValidity.
+ * Message of a numeric field in the language of the field (see resolveLanguage()).
  */
 export function numericFieldMessage(element, key, params = {}) {
-  const lang = element.closest?.('[lang]')?.getAttribute('lang') || document.documentElement.lang || 'en';
-  const messages = NUMERIC_FIELD_MESSAGES[lang.slice(0, 2).toLowerCase()] || NUMERIC_FIELD_MESSAGES.en;
+  const messages = NUMERIC_FIELD_MESSAGES[resolveLanguageCode(element)] || NUMERIC_FIELD_MESSAGES.en;
   const message = messages[key] ?? NUMERIC_FIELD_MESSAGES.en[key];
   return message.replace(/\{(\w+)\}/g, (all, name) => (name in params ? String(params[name]) : all));
 }

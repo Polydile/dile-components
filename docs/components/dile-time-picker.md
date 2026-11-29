@@ -76,7 +76,7 @@ When the text is not a valid time, the value keeps the typed text. Use `validate
 | `icon` | `String` | `"lucide.clock"` | Icon of the trigger button, in `"family.name"` format (see [dile-iconlib](/icons/dile-iconlib/)). |
 | `validateTime` | `Boolean` | `false` | Validates the value on blur and when a time is accepted: invalid times and times out of the `min`/`max` range show an error message. In native forms the field is invalid with those values even without `validateTime`. An empty value is valid. |
 | `validationMessages` | `Object` | `{}` | Custom validation messages, by reason: `invalid`, `beforeMin`, `afterMax`, `outOfRange` (range through midnight). They can use the `{min}`, `{max}` and `{example}` placeholders. |
-| `locale` | `String` | page language | Language of the default validation messages (en, es, ca, fr, de) and of the accessible names of the wheels. |
+| `locale` | `String` | page language | Language of the default validation messages (en, es, ca, fr, de) and of the accessible names of the wheels. Without it, the validation messages use the [language of the form](/mixins/dile-form-mixin/#language-of-the-messages) or the page. |
 | `horizontalAlign` | `String` | `"under_right"` | Horizontal position of the overlay (see [dile-menu-overlay](/components/dile-menu-overlay/)). |
 | `verticalAlign` | `String` | `"center"` | Vertical position of the overlay. |
 | `moveTop` | `Number` | `0` | Vertical offset of the overlay, in pixels. |

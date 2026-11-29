@@ -58,7 +58,7 @@ The field only accepts digits, one decimal separator and, with `allowNegative`, 
 
 The component validates itself with `getValidationError()`, following the [field validation contract](/mixins/dile-form-mixin/#field-validation-contract) of `DileForm`: a value that is not a number (an incomplete `-` or `.`, or a text set from code) gives "Enter a number." / "Introduce un número.". An empty field has no error: use `required` for that.
 
-The message is in Spanish when the closest `lang` attribute (or the document language) is `es`, and in English otherwise. The error blocks `DileForm.validate()`, `dile-ajax-form` and native `<form>` submissions (see [DileNativeValidity](/mixins/dile-native-validity-mixin/)).
+The message is in Spanish when the language of the field is `es`, and in English otherwise. The language is the one of the form that contains the field, the closest `lang` attribute, the default language or the document language (see [Language of the messages](/mixins/dile-form-mixin/#language-of-the-messages)). The error blocks `DileForm.validate()`, `dile-ajax-form` and native `<form>` submissions (see [DileNativeValidity](/mixins/dile-native-validity-mixin/)).
 
 > **Behavior change:** before, a text that was not a number became an empty value on blur, silently. Now it is kept, and the form is not submitted until the user fixes it.
 

@@ -1,4 +1,5 @@
 import { FORM_VALIDATION_MESSAGES, isEmptyValue } from './DileForm.js';
+import { resolveLanguageCode } from '../../../lib/language/language.js';
 
 const FOCUSABLE_SELECTOR = 'input:not([type="hidden"]), select, textarea, button, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
@@ -131,10 +132,9 @@ export const DileNativeValidity = (superclass) => class extends superclass {
     return typeof this.isEmpty === 'function' ? this.isEmpty() : isEmptyValue(this.value);
   }
 
-  /** Message of the native valueMissing error, in the language of the field or the document */
+  /** Message of the native valueMissing error, in the language of the field (see resolveLanguage()) */
   get requiredValidationMessage() {
-    const lang = this.closest?.('[lang]')?.getAttribute('lang') || document.documentElement.lang || 'en';
-    const messages = FORM_VALIDATION_MESSAGES[lang.slice(0, 2).toLowerCase()] || FORM_VALIDATION_MESSAGES.en;
+    const messages = FORM_VALIDATION_MESSAGES[resolveLanguageCode(this)] || FORM_VALIDATION_MESSAGES.en;
     return messages.required;
   }
 

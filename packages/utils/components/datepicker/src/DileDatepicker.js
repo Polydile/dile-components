@@ -1,6 +1,7 @@
 import { html, css } from "lit";
 import { DileInputIcon } from '@dile/ui/components/input/index.js';
 import { DileCloseOnEscPressed } from '@dile/ui/mixins/close-on-esc-pressed';
+import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/iconlib/lucide-icons/calendar.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 
@@ -371,7 +372,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
    * @returns {string}
    */
   getValidationMessage(reason) {
-    const language = (this.locale || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+    const language = resolveLanguageCode(this, this.locale);
     const messages = { ...VALIDATION_MESSAGES.en, ...VALIDATION_MESSAGES[language], ...this.validationMessages };
     const limit = reason === 'beforeMin' ? toCalendarDate(this.minDate) : toCalendarDate(this.maxDate);
     const example = new Date(new Date().getFullYear(), 11, 31);
