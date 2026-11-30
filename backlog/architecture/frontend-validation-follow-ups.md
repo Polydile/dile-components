@@ -23,6 +23,7 @@ Design decisions kept from the original analysis, to respect in any follow-up:
 - **Order per field**: `required`, then the field's `getValidationError()`, then the rules. The first error wins.
 - **Error display**: fields report errors with `getValidationError()`, which never touches `errored` / `message`. The form shows the errors.
 - **Emptiness**: the default criterion is `isEmptyValue()`: `null`, `undefined`, `[]` and whitespace-only strings are empty, `false` is a value. A field can override it with `isEmpty()`.
+- **CRUD `handler` operations**: the CRUD does not hand `config.validation` to them. A handler is the developer's own code, so whether and how it validates on the client (static `validations` of its form, `setValidationSchema()` or nothing) is up to the developer.
 - **Single-field ajax components** (`dile-ajax-switch`, `dile-ajax-select-crud`, inline editors...): decided to leave them without client validation. They send one value without a `DileForm`, and the server validates it.
 
 ## Pending items
@@ -34,5 +35,3 @@ Design decisions kept from the original analysis, to respect in any follow-up:
   - `dile-wheel-picker`, `dile-order-switch`, `dile-rating-scale-question`, `dile-country-select` and `dile-select-ajax-simple` are now form-associated: inside a native `<form>` they send their value.
   - `DileForm` restores the help text a field had in `message` when its error is cleared, and has a new `skip-hidden` attribute. Without it, an invalid hidden field writes a console warning.
   - `@dile/validation`: schema entries accept `when` (conditional rules), and live validation revalidates errored fields whose `required` / disabled state changes in a render. A value changed from code (`setData()`...) revalidates the dependent fields that show an error. It needs the new `@dile/ui` version.
-
-- **CRUD handler operations force `static validations`**: with `handler` operations, `config.validation` is not handed to the form, so apps declare rules in the form class. Look at whether the CRUD can call `setValidationSchema()` for handler operations too (`packages/crud`, where `config.validation` is applied).
