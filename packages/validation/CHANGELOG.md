@@ -1,0 +1,34 @@
+# Changelog of @dile/validation
+
+Notable changes of the package.
+
+## Unreleased
+
+Needs the next version of `@dile/ui`.
+
+### Added
+
+- Conditional rules: a schema entry `{ rules, when }` checks its rules only when `when(context)` returns `true`, like `exclude_unless` or `Rule::when()` in Laravel. The fields read with `valueOf()` in the condition are dependencies of the field. `Validator.validate()` honors `when` too.
+
+### Changed
+
+- Live validation waits for the pending render of the form, so it uses the attributes the form sets after a change (for example, `?required=${this.isCompany}`).
+- After a render, the form validates again the fields with an error whose `required`, disabled or hidden (`skip-hidden`) state changed. The error of a field that is no longer required disappears.
+- A value changed from code (`setData()`, a handler...) validates again the dependent fields that show an error.
+
+## 0.1.2 - 2026-11-29
+
+### Added
+
+- New built-in `decimal:min,max` rule, with the semantics of Laravel.
+- Live validation of dependent fields. The fields read with `valueOf()` are detected automatically. Other dependencies can be declared with `dependsOn` in the schema or with the `validate-depends-on` attribute.
+- `registerMessages()` messages apply to the `required` attribute.
+
+### Changed
+
+- The messages use the language resolution of `@dile/ui` (`setDefaultLanguage()`), read through `Symbol.for('dile.defaultLanguage')`, so the package stays dependency-free.
+- Live validation in `eager` and `input` modes keeps validating fields with `hideErrorOnInput`. The error stays until the new value is valid, without flickering.
+
+## 0.1.1 - 2026-11-29
+
+First public version: the `Validator` class, the built-in rules (including the file rules `file`, `fileType`, `maxFileSize`, `minFileSize`, `image` and the image dimension rules), English and Spanish messages, `registerRule()` / `registerMessages()`, and the `DileFormValidation` mixin with live validation (`validateOn`, `validateDebounce`).

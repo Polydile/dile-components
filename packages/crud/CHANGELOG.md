@@ -1,0 +1,25 @@
+# Changelog of @dile/crud
+
+Notable changes of the package. Older versions are only recorded in the git history.
+
+## 2.18.0 - 2026-11-29
+
+### Changed
+
+- `dile-ajax-form`, `dile-crud-actions` and `dile-steps-form` hand their language to the form as soon as they get it, so live and submit validation use the same language. The default English of the CRUD components is not handed any more, so the forms keep the language of the page.
+- Server validation errors are normalized to `{ field: 'message' }` (`ResponseApiAdapter`), like client errors.
+- `dile-ajax-form` reveals the fields with server errors inside collapsed containers (`dile-reveal`).
+
+## 2.17.0 - 2026-11-29
+
+Frontend validation. Needs `@dile/ui` 3.24.0.
+
+### Added
+
+- The CRUD forms (`dile-ajax-form`, so `dile-crud-insert` and `dile-crud-update`, the action forms of `dile-crud-actions` and the steps of `dile-steps-form`) call `validate()` on their form before sending it. `dile-ajax-form` has a new `skipValidation` property.
+- `config.validation` in the resource configuration: rules for `insert`, `update` and each action, plus `messages`. The CRUD hands them to the form with `setValidationSchema()`.
+- `dile-select-ajax-simple` is now form-associated and sends its value in a native `<form>`.
+
+### Changed
+
+- Forms with a datepicker, time-picker, input-mask or input-phone now block the submit of invalid values on the client. Use `novalidate` on the form or `skipValidation` on `dile-ajax-form` to keep the old behavior.
