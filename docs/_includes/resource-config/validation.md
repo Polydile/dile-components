@@ -45,6 +45,6 @@ Messages that override the default validation messages, by rule (`required`) or 
 
 Before sending, the form is validated: if it is not valid, the request is not sent and the errors are shown in the fields. See [dile-ajax-form frontend validation](/crud/ajax-form/#frontend-validation) and [dile-crud-actions](/crud/crud-actions/).
 
-`insertOperation` and `updateOperation` of type `handler` are fully custom, so these rules are not applied there.
+`insertOperation` and `updateOperation` of type `handler` are fully custom, so these rules are not applied there. A handler is your own code: whether it validates on the client, and how (the static `validations` of its form, `setValidationSchema()` or nothing), is up to you.
 
 > Declare the rules in one place for each project: in this configuration when you use the full `dile-crud`, or in the form (static `validations` or attributes) when you use standalone forms.
