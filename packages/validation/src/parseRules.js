@@ -12,8 +12,8 @@ import { getRule } from './registry.js';
  *   - a function `(value, context) => true | false | string` (inline rule)
  *   - an object `{ rule, params, message }`, or `{ validate, message, implicit }` for an inline rule.
  *   Inline rules are skipped on empty values unless `implicit` is true.
- * - Object `{ rules, dependsOn }`, used in schemas to declare the fields a field depends on.
- *   `rules` is any of the formats above; `dependsOn` is ignored here (used by DileFormValidation).
+ * - Object `{ rules, dependsOn, when }`, used in schemas. `rules` is any of the formats above;
+ *   `dependsOn` (used by DileFormValidation) and `when` (used by Validator) are ignored here.
  * @param {string|Array|Function|Object|null|undefined} rules
  * @param {Object<string, Object>} [localRules] - rules known only by the caller (checked before the registry)
  * @returns {Array<{ name: string|null, params: Array, message?: string, validate?: Function }>}

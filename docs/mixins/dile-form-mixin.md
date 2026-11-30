@@ -72,6 +72,7 @@ These properties are available in all form elements found in the `@dile/ui` form
 - **novalidate**: Boolean, disables the validation: `validate()` always returns a valid result.
 - **validationMessages**: Object overriding the default validation messages, by rule or by field and rule, e.g. `{ required: 'Mandatory field', 'email.required': 'Enter your email' }`. The field message wins. Array fields (`items[]`) also use `items.required` and `items.*.required`. `{label}` is replaced with the label of the field.
 - **language**: String, language of the default validation messages (`en` or `es`). The fields of the form use it too, for their own errors. See [Language of the messages](#language-of-the-messages).
+- **skipHidden**: Boolean, attribute `skip-hidden`. Does not validate the fields the user cannot see. See [Hidden fields](#hidden-fields).
 
 ### Methods
 
@@ -80,7 +81,7 @@ These properties are available in all form elements found in the `@dile/ui` form
 - **clearData()** Clear the form. Try to call a clear() method on all form elements. If this method does not exists only set the value of the element to "". 
 - **resetData()** Set the form elements to it's initial state.
 - **showError(name, error)** Show an error message in the element with the name provided in the argument. `error` can also be an array of messages, like the validation errors of Laravel: the first one is shown, as in the frontend validation.
-- **clearErrors()** Clear all error messages in the form.
+- **clearErrors()** Clear all error messages in the form. A field that showed a help text in `message` before the error shows it again (see [Help texts](#help-texts)).
 - **showErrors(errors)** Show errors in various elements of the form, using the errors object provided in the argument. It also dispatches [dile-reveal](#fields-inside-collapsed-containers) from every errored field, so the closed containers that hold them open. It does not move the focus.
 
 ```javascript
@@ -124,6 +125,26 @@ For each field, the first error found wins, in this order:
 3. **Rules**: with the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of the optional `@dile/validation` package, rules like `email`, `minLength` or `pattern`, and live validation. Technically, any object assigned to the `validator` property of the form with a `validateField(node, { name, value, form })` method returning a message (or `''`) is used in this step.
 
 Disabled and readonly fields are not validated, as in native forms.
+
+#### Help texts
+
+Many fields show a help text with their `message` property, the same property used for the errors. When the form shows an error in a field, it remembers the message the field had without error, and shows it again when the error is cleared: with `clearErrors()`, with `validateField()` or when the live validation of [DileFormValidation](/mixins/dile-form-validation-mixin/) finds the new value valid.
+
+```html
+<dile-input name="dir3" label="DIR3 code" message="Nine letters or digits."></dile-input>
+```
+
+#### Hidden fields
+
+Hidden fields are validated, as in Laravel and native forms. A field hidden with `display: none` (for example, a section shown only for some types of customer) can then block the form with an error the user cannot see. When this happens with the first invalid field, `validate()` writes a warning in the console.
+
+Add the `skip-hidden` attribute (property `skipHidden`) to the form to skip the fields whose `checkVisibility()` is `false`, in `validate()`, `validateField()` and live validation:
+
+```html
+<my-customer-form skip-hidden></my-customer-form>
+```
+
+Keep in mind that the server still validates the values of these fields: clear them when you hide them, or skip their rules with a condition (see [conditional rules](/mixins/dile-form-validation-mixin/#conditional-rules)). Do not use `skip-hidden` when the fields can be inside collapsed containers that hide them with `display: none`: they would be skipped instead of [revealed](#fields-inside-collapsed-containers).
 
 `validate()` accepts an options object:
 

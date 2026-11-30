@@ -56,6 +56,12 @@ export const DileFormValidation = (superclass) => class extends superclass {
     this._onValidationFocusIn = this._onValidationFocusIn.bind(this);
     this._onValidationFocusOut = this._onValidationFocusOut.bind(this);
     this._onValidationChange = this._onValidationChange.bind(this);
+    // required / disabled / hidden state of every field after the last render
+    this._fieldConstraints = new WeakMap();
+    // A controller runs after every update, even when a subclass does not call super.updated()
+    this.addController({
+      hostUpdated: () => this._revalidateChangedConstraints(),
+    });
   }
 
   connectedCallback() {
@@ -253,6 +259,32 @@ export const DileFormValidation = (superclass) => class extends superclass {
     });
   }
 
+  // ---- Fields whose constraints change ----
+
+  /** Summary of what decides whether a field is validated and whether it is required */
+  _fieldConstraintKey(node) {
+    return `${this.isFieldRequired(node)}|${this._isValidatable(node)}`;
+  }
+
+  /**
+   * After a render of the form, revalidates the fields that show an error and stopped (or started)
+   * being required, disabled or hidden (skipHidden): e.g. `?required=${this.isCompany}`. An error
+   * that does not apply any more is cleared, without waiting for the user to touch the field again.
+   */
+  _revalidateChangedConstraints() {
+    this.allNodeElements.forEach(node => {
+      if (!node.hasAttribute('name')) return;
+      const key = this._fieldConstraintKey(node);
+      const previous = this._fieldConstraints.get(node);
+      this._fieldConstraints.set(node, key);
+      if (previous === undefined || previous === key || this.novalidate) return;
+      if (node.errored || this._erroredFields.has(node)) {
+        this._cancelPendingValidation(node);
+        this._liveValidate(node);
+      }
+    });
+  }
+
   // ---- Errors shown by the form ----
 
   /** Remembers the fields with an error shown by the form, also the errors of showErrors() (server) */
@@ -380,6 +412,11 @@ export const DileFormValidation = (superclass) => class extends superclass {
     }
     const run = (this._liveValidationRuns.get(field) || 0) + 1;
     this._liveValidationRuns.set(field, run);
+    // A change can update the form (e.g. a field stops being required): validate with the new render
+    await this.updateComplete;
+    if (this._liveValidationRuns.get(field) !== run || !field.isConnected) {
+      return;
+    }
     const key = this._validationFieldKey(field);
     const error = this._isValidatable(field) ? await this.getFieldError(field, key) : '';
     if (this._liveValidationRuns.get(field) !== run) {

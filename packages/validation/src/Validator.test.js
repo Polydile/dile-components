@@ -112,6 +112,18 @@ describe('built-in rules', () => {
 });
 
 describe('Validator', () => {
+  test('an entry { rules, when } checks its rules only when the condition is true', async () => {
+    const entry = { rules: 'required|maxLength:3', when: ({ valueOf }) => valueOf('public') === true };
+    assert.equal(await check('', entry, { valueOf: () => false }), '');
+    assert.equal(await check('abcd', entry, { valueOf: () => false }), '');
+    assert.equal(await check('', entry, { valueOf: () => true }), 'This field is required.');
+    const asyncEntry = { rules: 'email', when: async ({ value }) => value !== 'skip' };
+    assert.equal(await check('skip', asyncEntry), '');
+    assert.notEqual(await check('nope', asyncEntry), '');
+    const { errors } = await v.validate({ dir3: 'x', public: false }, { dir3: entry });
+    assert.deepEqual(errors, {});
+  });
+
   test('returns the first error', async () => {
     assert.equal(await check('a', 'email|minLength:5'), 'Enter a valid email address.');
   });

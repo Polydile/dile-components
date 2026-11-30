@@ -78,11 +78,26 @@ The schema accepts the same strings, or arrays where each item is:
 
 Use the array syntax for patterns that contain `|`, since in strings `|` separates rules.
 
-A schema entry can also be an object `{ rules, dependsOn }`, where `rules` is any of the formats above and `dependsOn` lists the fields it depends on (see [Fields that depend on other fields](#fields-that-depend-on-other-fields)).
+A schema entry can also be an object `{ rules, dependsOn, when }`, where `rules` is any of the formats above, `dependsOn` lists the fields it depends on (see [Fields that depend on other fields](#fields-that-depend-on-other-fields)) and `when` is a condition to check the rules (see [Conditional rules](#conditional-rules)).
 
 Array fields (`name="items[]"`) use the rules of `items` (or `items.*`) for every element.
 
 > **Note:** `required` can be used as an attribute or as a rule. The attribute is preferable, because it also shows the required indicator and sets `aria-required`.
+
+### Conditional rules
+
+Use `when` for rules that only apply in some cases, like `exclude_unless` or `Rule::when()` in Laravel. It is a function that receives the validation context (`value`, `valueOf()`, `form`, `field`...) and returns `true` (or a promise of `true`) when the rules must be checked. Otherwise the field is valid:
+
+```javascript
+static validations = {
+  dir3_code: {
+    rules: ['required', 'pattern:[A-Z0-9]{9}'],
+    when: ({ valueOf }) => valueOf('is_public_administration') === true,
+  },
+};
+```
+
+The fields read with `valueOf()` in `when` are dependencies of the field, so changing them validates it again (see [Fields that depend on other fields](#fields-that-depend-on-other-fields)). `when` only applies to the rules: a `required` attribute of the field is always checked, so use the `required` rule inside the entry, or bind the attribute to the same condition. `Validator.validate()` honors `when` too.
 
 ## Rules
 
@@ -241,6 +256,8 @@ For rules that are slow or check the server, set `validateDebounce` (millisecond
 
 Only fields that the user has focused are validated live, so `setData()` or the initial values never show errors. Results of older asynchronous validations are discarded.
 
+A live validation waits for the pending render of the form, so it uses the attributes the form sets after a change, like `?required=${this.isCompany}`. When a render changes whether a field with an error is required, disabled or (with `skip-hidden`) hidden, the form validates it again: the error of a field that is no longer required disappears. When the error is cleared, the help text the field had in `message` comes back (see [Help texts](/mixins/dile-form-mixin/#help-texts)).
+
 > **Note:** fields with `hideErrorOnInput` work with live validation. In `eager` and `input` modes the form validates the field again on every change instead of letting the field hide its error: the message stays until the new value is valid, also while a `validateDebounce` or an asynchronous rule is pending, so it does not flicker. This applies to the errors of the server too (`showErrors()`): they disappear when the new value passes the client rules. In `blur` and `submit` modes, `hideErrorOnInput` keeps hiding the error while typing, and it comes back when the field is validated again.
 
 ### Fields that depend on other fields
@@ -298,7 +315,7 @@ const { valid, errors } = await validator.validate(
 - **validateDebounce**: Number, default `0`. Milliseconds to wait after the last change before a live validation. A field can override it with the `validate-debounce` attribute.
 - **validationOperation**: String, the `operation` passed to `setValidationSchema()`, if any.
 
-The form also has the `DileForm` properties `validationMessages`, `language` and `novalidate`.
+The form also has the `DileForm` properties `validationMessages`, `language`, `novalidate` and `skipHidden`.
 
 ## Methods
 

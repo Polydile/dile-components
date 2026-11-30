@@ -81,6 +81,24 @@ if (!customElements.get('dependent-test-form')) {
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+class ConditionalTestForm extends DileFormValidation(DileForm(LitElement)) {
+  static properties = { isCompany: { type: Boolean } };
+  static validations = {
+    dir3: { rules: ['required', 'pattern:[A-Z0-9]{9}'], when: ({ valueOf }) => valueOf('public') === 'yes' },
+  };
+
+  render() {
+    return html`
+      <dile-input name="vat" label="VAT" ?required=${this.isCompany}></dile-input>
+      <dile-input name="public" label="Public"></dile-input>
+      <dile-input name="dir3" label="DIR3" message="Nine letters or digits."></dile-input>
+    `;
+  }
+}
+if (!customElements.get('conditional-test-form')) {
+  customElements.define('conditional-test-form', ConditionalTestForm);
+}
+
 describe('DileFormValidation', () => {
   afterEach(() => {
     document.body.innerHTML = '';
@@ -302,6 +320,9 @@ describe('DileFormValidation', () => {
       focusIn(code);
       await type(code, 'x');
       focusOut(code);
+      // The first validation is waiting for its async rule when the second one starts
+      await wait();
+      expect(calls).toBe(1);
       focusOut(code);
       await wait();
       resolveFirst('Old error');
@@ -545,6 +566,62 @@ describe('DileFormValidation', () => {
         await type(slug, 'a');
         await type(slug, 'ab');
         expect(calls()).toBe(2);
+      });
+    });
+    describe('conditional fields', () => {
+      async function renderConditionalForm() {
+        const form = document.createElement('conditional-test-form');
+        form.isCompany = true;
+        document.body.appendChild(form);
+        await form.updateComplete;
+        return form;
+      }
+
+      async function fill(node, text) {
+        focusIn(node);
+        await type(node, text);
+        focusOut(node);
+        await wait();
+      }
+
+      it('clears a required error when the field stops being required', async () => {
+        const form = await renderConditionalForm();
+        const vat = field(form, 'vat');
+        await form.validate({ focus: false });
+        expect(vat.message).toBe('This field is required.');
+        form.isCompany = false;
+        await form.updateComplete;
+        await wait();
+        expect(vat.errored).toBe(false);
+        expect(vat.message).toBe('');
+      });
+
+      it('shows the help text of a field again when its error is cleared', async () => {
+        const form = await renderConditionalForm();
+        const dir3 = field(form, 'dir3');
+        await fill(field(form, 'public'), 'yes');
+        await fill(dir3, 'abc');
+        expect(dir3.message).toBe('The format is not valid.');
+        await type(dir3, 'ABCDE1234');
+        expect(dir3.errored).toBe(false);
+        expect(dir3.message).toBe('Nine letters or digits.');
+        await type(dir3, 'abc');
+        await form.validate({ focus: false });
+        expect(dir3.errored).toBe(true);
+        form.clearErrors();
+        expect(dir3.message).toBe('Nine letters or digits.');
+      });
+
+      it('checks the rules of an entry with when only when its condition is true', async () => {
+        const form = await renderConditionalForm();
+        const dir3 = field(form, 'dir3');
+        await form.setData({ vat: 'B1', public: 'no', dir3: 'bad' });
+        expect((await form.validate({ focus: false })).valid).toBe(true);
+        await fill(dir3, 'bad');
+        await fill(field(form, 'public'), 'yes');
+        expect(dir3.message).toBe('The format is not valid.');
+        await fill(field(form, 'public'), 'no');
+        expect(dir3.errored).toBe(false);
       });
     });
   });

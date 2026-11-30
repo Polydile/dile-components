@@ -43,7 +43,8 @@ export class Validator {
   /**
    * Validates a value against a list of rules. The first error wins.
    * @param {*} value
-   * @param {string|Array|Function|Object} rules
+   * @param {string|Array|Function|Object} rules - also an entry `{ rules, when }`: when `when(context)`
+   *   returns false, the rules are not checked and the value is valid
    * @param {Object} [context] - `name`, `label`, `valueOf(name)`, `labelOf(name)`, `isEmpty(value)`,
    *   `field`, `form` and any other data for custom rules
    * @returns {Promise<string>} the error message, or '' when the value is valid
@@ -56,6 +57,9 @@ export class Validator {
       ...context,
       language: context.language || this.currentLanguage,
     };
+    if (isConditionalEntry(rules) && !(await rules.when({ ...fullContext, value }))) {
+      return '';
+    }
     const empty = fullContext.isEmpty(value);
     for (const item of parseRules(rules, this.rules)) {
       const rule = item.validate ? item : this.getRule(item.name);
@@ -154,4 +158,9 @@ function interpolate(template, item, rule, context) {
   });
   vars.values = shownParams.join(', ');
   return String(template).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? vars[name] : match));
+}
+
+/** True for a schema entry `{ rules, when }` with a condition */
+function isConditionalEntry(rules) {
+  return !!rules && typeof rules === 'object' && !Array.isArray(rules) && 'rules' in rules && typeof rules.when === 'function';
 }

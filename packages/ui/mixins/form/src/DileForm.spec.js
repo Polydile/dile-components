@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { LitElement, html } from 'lit';
 import { DileForm } from './DileForm.js';
 
@@ -285,5 +285,70 @@ describe('DileForm validation', () => {
     expect(field(form, 'name').errored).toBe(true);
     expect(field(form, 'nickname').message).toBe('Taken.');
     expect(form.shadowRoot.querySelectorAll('[name="items[]"]')[1].message).toBe('Wrong item.');
+  });
+});
+
+class HiddenFieldsTestForm extends DileForm(LitElement) {
+  render() {
+    return html`
+      <dile-input name="visible" required></dile-input>
+      <div style="display: none">
+        <dile-input name="hidden" required></dile-input>
+      </div>
+    `;
+  }
+}
+
+if (!customElements.get('hidden-fields-test-form')) {
+  customElements.define('hidden-fields-test-form', HiddenFieldsTestForm);
+}
+
+describe('DileForm hidden fields', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  async function renderForm(skipHidden) {
+    const form = document.createElement('hidden-fields-test-form');
+    form.toggleAttribute('skip-hidden', skipHidden);
+    document.body.appendChild(form);
+    await form.updateComplete;
+    return form;
+  }
+
+  it('validates hidden fields by default and warns when the first invalid one is hidden', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const form = await renderForm(false);
+    await form.setData({ visible: 'x' });
+    const { errors } = await form.validate();
+    expect(errors).toEqual({ hidden: 'This field is required.' });
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('"hidden"');
+  });
+
+  it('skips the fields the user cannot see with skip-hidden', async () => {
+    const form = await renderForm(true);
+    expect(form.skipHidden).toBe(true);
+    const { errors } = await form.validate();
+    expect(errors).toEqual({ visible: 'This field is required.' });
+  });
+
+  it('shows the help text in message again when the error is cleared', async () => {
+    const form = await renderForm(false);
+    const visible = form.shadowRoot.querySelector('[name="visible"]');
+    visible.message = 'Your public name.';
+    form.showError('visible', 'Too short.');
+    expect(visible.message).toBe('Too short.');
+    form.showError('visible', 'Still too short.');
+    form.clearErrors();
+    expect(visible.message).toBe('Your public name.');
+    form.showError('visible', 'Too short.');
+    await form.validateField('visible');
+    expect(visible.errored).toBe(true);
+    await form.setData({ visible: 'Ana' });
+    await form.validateField('visible');
+    expect(visible.errored).toBe(false);
+    expect(visible.message).toBe('Your public name.');
   });
 });

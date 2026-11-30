@@ -79,6 +79,9 @@ export const DileForm = (superclass) => class extends superclass {
   constructor() {
     super();
     this.firstValue = null;
+    this.skipHidden = false;
+    // Message a field showed before the form put an error on it (its help text), restored when the error is cleared
+    this._fieldHelpMessages = new WeakMap();
   }
 
   static get properties() {
@@ -93,6 +96,9 @@ export const DileForm = (superclass) => class extends superclass {
 
       /** Language of the default validation messages. Falls back to the lang attribute of the document */
       language: { type: String },
+
+      /** Does not validate the fields the user cannot see (checkVisibility() false), e.g. sections hidden with display: none */
+      skipHidden: { type: Boolean, attribute: 'skip-hidden' },
     };
   }
 
@@ -244,6 +250,7 @@ export const DileForm = (superclass) => class extends superclass {
       const nestedPath = parts.slice(1).join('.');
       const node = this.shadowRoot.querySelector('[name="' + fieldName + '"]');
       if (node) {
+        this._rememberHelpMessage(node);
         node.errored = true;
         node.message = nestedPath + ':' + error;
         return node;
@@ -254,6 +261,7 @@ export const DileForm = (superclass) => class extends superclass {
       // Regular field or array element reference (handled by getNodeElement)
       let node = this.getNodeElement(name);
       if(node) {
+        this._rememberHelpMessage(node);
         node.errored = true;
         node.message = error;
         return node;
@@ -315,11 +323,19 @@ export const DileForm = (superclass) => class extends superclass {
     return Promise.all(detail.waitFor.map(promise => Promise.resolve(promise).catch(() => {}))).then(() => {});
   }
 
+  /** Clears the errors of every field. Fields that had a help text in `message` before the error show it again */
   clearErrors() {
     this.allNodeElements.forEach(node => {
       node.errored = false;
-      node.message = '';
+      node.message = this._fieldHelpMessages.get(node) || '';
     });
+  }
+
+  /** Keeps the message of a field without error (its help text), to restore it when the error is cleared */
+  _rememberHelpMessage(node) {
+    if (!node.errored) {
+      this._fieldHelpMessages.set(node, node.message || '');
+    }
   }
 
   isDirty() {
@@ -382,6 +398,7 @@ export const DileForm = (superclass) => class extends superclass {
       this.showErrors(errors);
       if (focus && firstInvalid) {
         await this.focusField(firstInvalid);
+        this._warnIfHidden(firstInvalid);
       }
     }
     this.dispatchEvent(new CustomEvent('dile-form-validated', {
@@ -516,9 +533,24 @@ export const DileForm = (superclass) => class extends superclass {
     findFocusable(node)?.focus();
   }
 
-  /** Disabled and readonly fields are not validated, as in native forms */
+  /** True when the field cannot be seen (display: none, here or in an ancestor...) */
+  _isFieldHidden(node) {
+    return typeof node.checkVisibility === 'function' && !node.checkVisibility();
+  }
+
+  /** An invalid field the user cannot see blocks the form without explanation: warn the developer */
+  _warnIfHidden(node) {
+    if (this._isFieldHidden(node)) {
+      console.warn(`[DileForm] The field "${node.getAttribute('name')}" is invalid but it is not visible, so the user cannot see its error. Use the skip-hidden attribute of the form to skip hidden fields, or handle dile-reveal in its container.`);
+    }
+  }
+
+  /** Disabled and readonly fields are not validated, as in native forms. Hidden fields neither, with skipHidden */
   _isValidatable(node) {
     if (node.disabled || node.isDisabled || node.readonly || node.readOnly) {
+      return false;
+    }
+    if (this.skipHidden && this._isFieldHidden(node)) {
       return false;
     }
     try {
@@ -557,6 +589,10 @@ export const DileForm = (superclass) => class extends superclass {
     } else {
       node.errored = false;
       node.message = '';
+    }
+    const help = this._fieldHelpMessages.get(node);
+    if (help && !node.errored) {
+      node.message = help;
     }
   }
 
