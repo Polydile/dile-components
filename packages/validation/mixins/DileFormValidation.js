@@ -246,14 +246,15 @@ export const DileFormValidation = (superclass) => class extends superclass {
    * Revalidates the fields that depend on a changed field, only when they show an error or the
    * user already visited them, respecting their validate-on and debounce. Revalidating a field does
    * not change its value, so this never cascades (no loops with mutual dependencies).
+   * With `onlyErrored` (changes made by code), only the dependents that show an error.
    */
-  _revalidateDependentFields(field) {
+  _revalidateDependentFields(field, { onlyErrored = false } = {}) {
     this._getDependentFields(field).forEach(dependent => {
       if (this.getValidateOn(dependent) === 'submit') {
         return;
       }
       const shown = dependent.errored || this._erroredFields.has(dependent);
-      if (shown || this._touchedFields.has(dependent)) {
+      if (shown || (!onlyErrored && this._touchedFields.has(dependent))) {
         this._scheduleLiveValidation(dependent);
       }
     });
@@ -359,7 +360,14 @@ export const DileFormValidation = (superclass) => class extends superclass {
 
   _onValidationChange(e) {
     const field = this._validationFieldFromEvent(e);
-    if (!field || !this._touchedFields.has(field)) {
+    if (!field) {
+      return;
+    }
+    if (!this._touchedFields.has(field)) {
+      // A change made by code (setData(), a handler...): fix the stale errors of its dependents
+      if (!this.novalidate) {
+        this._revalidateDependentFields(field, { onlyErrored: true });
+      }
       return;
     }
     if (!this.novalidate) {

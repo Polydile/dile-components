@@ -434,6 +434,29 @@ describe('DileFormValidation', () => {
         expect(confirmation.errored).toBe(false);
       });
 
+      it('a change made by code revalidates only the dependents that show an error', async () => {
+        const form = await renderDependentForm();
+        const confirmation = field(form, 'password_confirmation');
+        const reason = field(form, 'exemption_reason');
+        await form.setData({ password: 'secret', vat: '0' });
+        await fill(confirmation, 'secret');
+        await fill(reason, 'Export');
+        expect(confirmation.errored).toBeFalsy();
+        expect(reason.errored).toBeFalsy();
+        // Touched dependents without an error are not validated by a change made by code
+        await form.setData({ password: 'other', vat: '21' });
+        await wait();
+        expect(confirmation.errored).toBeFalsy();
+        expect(reason.errored).toBeFalsy();
+        await form.validate({ focus: false });
+        expect(confirmation.errored).toBe(true);
+        expect(reason.errored).toBe(true);
+        await form.setData({ password: 'secret', vat: '0' });
+        await wait();
+        expect(confirmation.errored).toBe(false);
+        expect(reason.errored).toBe(false);
+      });
+
       it('inline rule with valueOf(): setting the VAT to 0 clears the exemption error', async () => {
         const form = await renderDependentForm();
         const vat = field(form, 'vat');

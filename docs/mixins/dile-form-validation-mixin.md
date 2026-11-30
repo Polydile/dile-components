@@ -271,7 +271,7 @@ static validations = {
 };
 ```
 
-Changing the password validates the confirmation again, and setting the VAT to 0 clears the error of the exemption reason. A dependent field is only validated again when it shows an error or the user has already focused it, so untouched fields never show errors. Its own `validate-on` (except `submit`, which is never validated live) and `validate-debounce` apply.
+Changing the password validates the confirmation again, and setting the VAT to 0 clears the error of the exemption reason. A dependent field is only validated again when it shows an error or the user has already focused it, so untouched fields never show errors. When the value changes from code (`setData()`, or a handler that fills a field), only the dependent fields that show an error are validated again, so a stale error disappears without showing new ones. Its own `validate-on` (except `submit`, which is never validated live) and `validate-debounce` apply.
 
 When a rule depends on a field without reading it with `valueOf()` (for example, it reads a property of the form), declare the dependency with `dependsOn` in the schema or with the `validate-depends-on` attribute, a comma separated list of names:
 
