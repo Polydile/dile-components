@@ -22,6 +22,7 @@ This adds the skill to your project so your agent can use it automatically whene
 - Maps each `@dile/*` package (`ui`, `crud`, `editor`, `utils`, `lib`, `iconlib`, `icons`) to what it's for, so the agent installs only what it actually needs.
 - Shows the install → import → use flow for a Dile Components web component.
 - Points the agent to [llms.txt](/llms.txt) and the matching markdown doc page before writing any component-specific code, so props, events and slots come from the real docs instead of being guessed.
+- Explains how forms work with `DileForm` and the optional frontend validation of `@dile/validation`, and points to the form, validation, CRUD and wizard docs.
 - Links out to [theming](/theming/) and the demo sources for deeper customization questions.
 
 ## Source

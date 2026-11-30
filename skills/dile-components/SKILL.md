@@ -20,6 +20,7 @@ Pick only the package(s) that contain what you need — don't install all of the
 | `@dile/lib` | Mixins/helpers for building apps (state, routing, feedback) |
 | `@dile/iconlib` | Icon catalogs (Lucide, Font Awesome, Material...) as custom elements |
 | `@dile/icons` | Subset of Material Icons as Lit templates |
+| `@dile/validation` | Optional frontend validation rules for Dile forms (`DileFormValidation` mixin) |
 
 ## Quick start
 
@@ -46,12 +47,29 @@ Component names, props, events, and import paths differ per component and change
   - `https://dile-components.com/md/components/<component>.md`
   - `https://dile-components.com/md/crud/<page>.md`
   - `https://dile-components.com/md/lib/<page>.md`
+  - `https://dile-components.com/md/mixins/<page>.md`
   - `https://dile-components.com/md/icons/<page>.md`
 - **Human docs site**: https://dile-components.com/
 - **Theming / CSS custom properties**: https://dile-components.com/theming/
 - **Live demo sources**: https://github.com/Polydile/dile-components/tree/master/demos
 
 Workflow: fetch `llms.txt` first to find the right doc link for the component/feature you need, then fetch that specific `.md` page for exact props, events, slots, and usage examples.
+
+## Forms and validation
+
+Forms are custom elements with the `DileForm` mixin (`@dile/ui/mixins/form`): `getData()`, `setData()`, `showErrors()` and `validate()`. The `@dile/crud` components (`dile-ajax-form`, `dile-crud-insert`, `dile-crud-update`, `dile-crud-actions`, `dile-steps-form`) use those methods, so any `DileForm` works with them.
+
+- **Without extra packages**, `validate()` checks the `required` attribute and the field's own validation (an impossible date, an incomplete mask...). Inside a plain `<form>`, the fields also take part in native constraint validation.
+- **With `@dile/validation`**, add `DileFormValidation(DileForm(LitElement))` and a `static validations` schema (`email|maxLength:250`, conditional rules with `when`, rules that depend on other fields, custom rules with `registerRule`). Fields are validated when they lose focus, and the CRUD components validate before sending.
+- **The server stays the authority**: client errors and server errors have the same shape (`{ field: message }`) and are shown the same way.
+
+Read before writing a form with validation:
+
+- https://dile-components.com/md/mixins/dile-form-mixin.md (Validation, help texts, hidden fields)
+- https://dile-components.com/md/mixins/dile-form-validation-mixin.md (rules, `when`, dependencies, messages, live validation)
+- https://dile-components.com/md/mixins/dile-native-validity-mixin.md (plain HTML forms)
+- https://dile-components.com/md/crud/resource-config.md (`validation` of the CRUD resources)
+- https://dile-components.com/md/crud/steps-form.md (validation of each step in a wizard)
 
 ## Notes
 
