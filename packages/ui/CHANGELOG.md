@@ -4,6 +4,12 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+### Fixed
+
+- `DileForm`: `validate()` and `clearErrors()` erased the help text of the fields without error, and `validateField()` erased it when the field was valid. Now they only touch the fields with an error, so the help text of the valid fields stays, and an error shown by `validate()` gives the help text back when it is fixed.
+
+## 3.26.0 - 2026-11-30
+
 ### Added
 
 - `DileForm`: `skip-hidden` attribute (`skipHidden` property). It skips the fields the user cannot see (`checkVisibility()` is `false`) in `validate()`, `validateField()` and live validation.

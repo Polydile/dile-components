@@ -128,7 +128,7 @@ Disabled and readonly fields are not validated, as in native forms.
 
 #### Help texts
 
-Many fields show a help text with their `message` property, the same property used for the errors. When the form shows an error in a field, it remembers the message the field had without error, and shows it again when the error is cleared: with `clearErrors()`, with `validateField()` or when the live validation of [DileFormValidation](/mixins/dile-form-validation-mixin/) finds the new value valid.
+Many fields show a help text with their `message` property, the same property used for the errors. When the form shows an error in a field, it remembers the message the field had without error, and shows it again when the error is cleared: with `clearErrors()`, with `validateField()` or when the live validation of [DileFormValidation](/mixins/dile-form-validation-mixin/) finds the new value valid. The fields without error are not touched, so their help text stays when the form validates.
 
 ```html
 <dile-input name="dir3" label="DIR3 code" message="Nine letters or digits."></dile-input>

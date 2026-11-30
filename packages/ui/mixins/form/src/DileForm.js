@@ -325,10 +325,7 @@ export const DileForm = (superclass) => class extends superclass {
 
   /** Clears the errors of every field. Fields that had a help text in `message` before the error show it again */
   clearErrors() {
-    this.allNodeElements.forEach(node => {
-      node.errored = false;
-      node.message = this._fieldHelpMessages.get(node) || '';
-    });
+    this.allNodeElements.forEach(node => this._clearNodeError(node));
   }
 
   /** Keeps the message of a field without error (its help text), to restore it when the error is cleared */
@@ -583,7 +580,11 @@ export const DileForm = (superclass) => class extends superclass {
     return fields;
   }
 
+  /** Clears the error of a field and restores its help text. Fields without error are not touched, so their help text is kept */
   _clearNodeError(node) {
+    if (!node.errored) {
+      return;
+    }
     if (typeof node.clearError === 'function') {
       node.clearError();
     } else {

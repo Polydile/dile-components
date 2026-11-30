@@ -2,9 +2,9 @@
 
 Notable changes of the package.
 
-## Unreleased
+## 0.1.3 - 2026-11-30
 
-Needs the next version of `@dile/ui`.
+Needs `@dile/ui` 3.26.0.
 
 ### Added
 

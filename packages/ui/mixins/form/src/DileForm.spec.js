@@ -351,4 +351,43 @@ describe('DileForm hidden fields', () => {
     expect(visible.errored).toBe(false);
     expect(visible.message).toBe('Your public name.');
   });
+
+  it('keeps the help text of the valid fields when validate() runs', async () => {
+    const form = await renderForm(false);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const visible = form.shadowRoot.querySelector('[name="visible"]');
+    visible.message = 'Your public name.';
+    await form.setData({ visible: 'Ana' });
+    await form.validate();
+    await form.validate();
+    expect(visible.errored).toBeFalsy();
+    expect(visible.message).toBe('Your public name.');
+  });
+
+  it('restores the help text when an error shown by validate() is fixed', async () => {
+    const form = await renderForm(true);
+    const visible = form.shadowRoot.querySelector('[name="visible"]');
+    visible.message = 'Your public name.';
+    await form.validate();
+    expect(visible.errored).toBe(true);
+    await form.setData({ visible: 'Ana' });
+    await form.validateField('visible');
+    expect(visible.errored).toBe(false);
+    expect(visible.message).toBe('Your public name.');
+    visible.message = 'Your public name.';
+    await form.setData({ visible: '' });
+    await form.validate();
+    await form.setData({ visible: 'Ana' });
+    await form.validate();
+    expect(visible.message).toBe('Your public name.');
+  });
+
+  it('does not touch the message of a valid field when validateField() runs', async () => {
+    const form = await renderForm(false);
+    const visible = form.shadowRoot.querySelector('[name="visible"]');
+    visible.message = 'Your public name.';
+    await form.setData({ visible: 'Ana' });
+    await form.validateField('visible');
+    expect(visible.message).toBe('Your public name.');
+  });
 });
