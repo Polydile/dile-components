@@ -1,7 +1,18 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { formatDate } from '@lion/ui/localize.js';
+import { LitElement, html } from 'lit';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import './datepicker.js';
+
+class DatepickerTestForm extends DileForm(LitElement) {
+  render() {
+    return html`<dile-datepicker name="date" locale="es-ES" minDate="2024-01-10" maxDate="2024-01-20"></dile-datepicker>`;
+  }
+}
+if (!customElements.get('datepicker-test-form')) {
+  customElements.define('datepicker-test-form', DatepickerTestForm);
+}
 
 describe('dile-datepicker', () => {
   afterEach(() => {
@@ -394,5 +405,44 @@ describe('dile-datepicker getValidationError', () => {
     el.value = '15/01/2024';
     await el.updateComplete;
     expect(el.getValidationError()).toBe('');
+  });
+});
+
+describe('dile-datepicker in a DileForm', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderForm() {
+    const form = document.createElement('datepicker-test-form');
+    document.body.appendChild(form);
+    await form.updateComplete;
+    return form;
+  }
+
+  it('uses the messages of the form for its own validation (field.reason)', async () => {
+    const form = await renderForm();
+    form.validationMessages = {
+      'date.beforeMin': 'No antes del {date}.',
+      'date.afterMax': 'No después del {date}.',
+    };
+    await form.setData({ date: '09/01/2024' });
+    expect((await form.validate()).errors).toEqual({ date: 'No antes del 10/01/2024.' });
+    await form.setData({ date: '21/01/2024' });
+    expect((await form.validate()).errors).toEqual({ date: 'No después del 20/01/2024.' });
+  });
+
+  it('keeps its validationMessages over the messages of the form', async () => {
+    const form = await renderForm();
+    form.validationMessages = { 'date.beforeMin': 'From the form.' };
+    form.shadowRoot.querySelector('dile-datepicker').validationMessages = { beforeMin: 'From the field.' };
+    await form.setData({ date: '09/01/2024' });
+    expect((await form.validate()).errors).toEqual({ date: 'From the field.' });
+  });
+
+  it('uses its default messages when the form has none', async () => {
+    const form = await renderForm();
+    await form.setData({ date: '09/01/2024' });
+    expect((await form.validate()).errors).toEqual({ date: 'La fecha debe ser igual o posterior al 10/01/2024.' });
   });
 });

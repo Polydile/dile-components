@@ -343,11 +343,13 @@ export class DileTimePicker extends DileInputIcon {
   /**
    * Error of the current value, without changing the component state (used by DileForm).
    * Works regardless of validateTime. An empty value is valid.
+   * @param {{ messages?: Object<string, string> }} [options] - messages of the form by reason
+   *   (`invalid`, `beforeMin`...), used before the defaults. `validationMessages` still wins.
    * @returns {string} the error message, or '' when the value is valid
    */
-  getValidationError() {
+  getValidationError({ messages } = {}) {
     const result = this.getTimeValidation();
-    return result.valid ? '' : this.getValidationMessage(result.reason);
+    return result.valid ? '' : this.getValidationMessage(result.reason, messages);
   }
 
   /**
@@ -377,11 +379,12 @@ export class DileTimePicker extends DileInputIcon {
 
   /**
    * @param {'invalid'|'beforeMin'|'afterMax'|'outOfRange'} reason
+   * @param {Object<string, string>} [formMessages] - messages of the form, by reason
    * @returns {string}
    */
-  getValidationMessage(reason) {
+  getValidationMessage(reason, formMessages) {
     const language = resolveLanguageCode(this, this.locale);
-    const messages = { ...VALIDATION_MESSAGES.en, ...VALIDATION_MESSAGES[language], ...this.validationMessages };
+    const messages = { ...VALIDATION_MESSAGES.en, ...VALIDATION_MESSAGES[language], ...formMessages, ...this.validationMessages };
     const show = (time) => (time ? this.displayValue(formatTime(time, true)) : '');
     return String(messages[reason] || '')
       .replace('{min}', show(this._min))

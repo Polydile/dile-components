@@ -89,4 +89,5 @@ export const translations = {
   step_end_label: "Finalizar",
   step_success: "Datos guardados",
   step_error: "No se han podido guardar los datos",
+  step_invalid: "Revisa los campos marcados",
 };

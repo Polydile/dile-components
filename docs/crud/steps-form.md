@@ -64,7 +64,7 @@ The form inside every step must implement `getData()`, `setData(data)` and `show
 
 Every form receives the whole resource in `setData()`, so each one picks the fields it needs.
 
-Before saving a step, its form is validated with its `validate()` method, if it has one (see [DileForm validation](/mixins/dile-form-mixin/#validation)). If it is not valid, the step is not saved and `dile-step-form-invalid` is dispatched. The alternative exit (e.g. "Save as draft") saves without validating, unless the step has `validateAlternativeExit`.
+Before saving a step, its form is validated with its `validate()` method, if it has one (see [DileForm validation](/mixins/dile-form-mixin/#validation)). If it is not valid, the step is not saved, `dile-step-form-invalid` is dispatched and the container shows a feedback message ("Check the highlighted fields", translated; hidden with `hideFeedback`) while the form shows the errors and focuses the first one. The alternative exit (e.g. "Save as draft") saves without validating, unless the step has `validateAlternativeExit`.
 
 ### Alternative exit
 

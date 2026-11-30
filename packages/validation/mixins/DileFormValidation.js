@@ -47,6 +47,8 @@ export const DileFormValidation = (superclass) => class extends superclass {
     this._liveValidationRuns = new WeakMap();
     // Fields with an error shown by the form (client or server), with its message
     this._erroredFields = new WeakMap();
+    // Value of each field when its error was shown: leaving the field without changing it keeps the error
+    this._erroredValues = new WeakMap();
     // Fields read with valueOf() by the rules of each field, and the reverse map: name -> dependent fields
     this._fieldDependencies = new WeakMap();
     this._dependentFields = new Map();
@@ -293,6 +295,7 @@ export const DileFormValidation = (superclass) => class extends superclass {
     const node = super.showError(name, error);
     if (node) {
       this._erroredFields.set(node, node.message);
+      this._erroredValues.set(node, snapshotValue(node.value));
     }
     return node;
   }
@@ -300,11 +303,22 @@ export const DileFormValidation = (superclass) => class extends superclass {
   clearErrors() {
     super.clearErrors();
     this._erroredFields = new WeakMap();
+    this._erroredValues = new WeakMap();
   }
 
   _clearNodeError(node) {
     super._clearNodeError(node);
     this._erroredFields.delete(node);
+    this._erroredValues.delete(node);
+  }
+
+  /**
+   * True when the field shows an error of the form and still has the value it had when the error
+   * was shown. Leaving such a field does not validate it again: the client rules may not know the
+   * error (a server error like `unique`, or one shown with showError()), and nothing changed.
+   */
+  _keepsShownError(field) {
+    return this._erroredFields.has(field) && sameValue(this._erroredValues.get(field), field.value);
   }
 
   // ---- Live validation ----
@@ -352,10 +366,19 @@ export const DileFormValidation = (superclass) => class extends superclass {
     if (!field || e.relatedTarget === field || !this._touchedFields.has(field)) {
       return;
     }
-    if (this.getValidateOn(field) !== 'submit') {
-      this._cancelPendingValidation(field);
-      this._liveValidate(field);
+    if (this.getValidateOn(field) === 'submit') {
+      return;
     }
+    if (this._keepsShownError(field)) {
+      // hideErrorOnInput may have hidden it while the user typed and went back to the same value
+      if (!field.errored) {
+        field.errored = true;
+        field.message = this._erroredFields.get(field);
+      }
+      return;
+    }
+    this._cancelPendingValidation(field);
+    this._liveValidate(field);
   }
 
   _onValidationChange(e) {
@@ -436,6 +459,36 @@ export const DileFormValidation = (superclass) => class extends superclass {
       this._clearNodeError(field);
     }
   }
+}
+
+/** Copy of a value to compare it later: arrays and plain objects are copied, the rest kept as they are */
+function snapshotValue(value) {
+  if (Array.isArray(value)) {
+    return value.map(snapshotValue);
+  }
+  if (isPlainObject(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, snapshotValue(item)]));
+  }
+  return value;
+}
+
+/** Deep equality for arrays and plain objects, Object.is for the rest (Files, Dates...) */
+function sameValue(a, b) {
+  if (Object.is(a, b)) {
+    return true;
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => sameValue(item, b[index]));
+  }
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(key => sameValue(a[key], b[key]));
+  }
+  return false;
+}
+
+function isPlainObject(value) {
+  return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 }
 
 /** True for a schema entry with the object form `{ rules, dependsOn }` */

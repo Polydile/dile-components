@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- `dile-steps-form` shows a feedback message ("Check the highlighted fields", translated with the new `step_invalid` key) when a step is not saved because its form is not valid.
+
 ## 2.18.0 - 2026-11-29
 
 ### Changed

@@ -2,6 +2,17 @@
 
 Notable changes of the package.
 
+## Unreleased
+
+### Added
+
+- `gt`, `gte`, `lt` and `lte` rules. Like in Laravel, the parameter is a number (`gt:0`) or the name of another field (`gt:start`), whose label is shown in the message. They compare numbers, like `min` and `max`.
+- Rules can define `messageVars(params, context)` to add or replace placeholders of their message.
+
+### Fixed
+
+- Leaving a field without changing its value removed the error it showed when the client rules did not reproduce it: errors of the server (`unique`, `exists`...) or shown with `showError()`. Now the error stays until the value changes.
+
 ## 0.1.3 - 2026-11-30
 
 Needs `@dile/ui` 3.26.0.

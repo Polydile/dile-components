@@ -83,6 +83,32 @@ describe('built-in rules', () => {
     assert.equal(await check('abc', 'min:1'), 'The value must be 1 or greater.');
   });
 
+  test('gt, gte, lt and lte compare with a number', async () => {
+    assert.equal(await check('1', 'gt:0'), '');
+    assert.equal(await check('0', 'gt:0'), 'The value must be greater than 0.');
+    assert.equal(await check('0.5', 'gt:0'), '');
+    assert.equal(await check('-1', 'gt:-2'), '');
+    assert.equal(await check('0', 'gte:0'), '');
+    assert.equal(await check('-0.01', 'gte:0'), 'The value must be greater than or equal to 0.');
+    assert.equal(await check('100', 'lt:100'), 'The value must be less than 100.');
+    assert.equal(await check('99.9', 'lt:100'), '');
+    assert.equal(await check('100', 'lte:100'), '');
+    assert.equal(await check('101', 'lte:100'), 'The value must be less than or equal to 100.');
+    assert.equal(await check('abc', 'gt:0'), 'The value must be greater than 0.');
+    assert.equal(await check(5, [['gt', 0]]), '');
+    const es = new Validator({ language: 'es' });
+    assert.equal(await es.validateValue('0', 'gt:0'), 'El valor debe ser mayor que 0.');
+  });
+
+  test('gt, gte, lt and lte compare with another field, using its label', async () => {
+    const context = { valueOf: (name) => ({ start: '10', empty: '' })[name], labelOf: (name) => (name === 'start' ? 'Start' : name) };
+    assert.equal(await check('11', 'gt:start', context), '');
+    assert.equal(await check('10', 'gt:start', context), 'The value must be greater than Start.');
+    assert.equal(await check('10', 'gte:start', context), '');
+    assert.equal(await check('12', 'lt:start', context), 'The value must be less than Start.');
+    assert.equal(await check('3', 'gt:empty', context), '', 'passes when the other field has no number');
+  });
+
   test('minLength and maxLength count characters or array items', async () => {
     assert.equal(await check('abc', 'minLength:3'), '');
     assert.equal(await check('ab', 'minLength:3'), 'Enter at least 3 characters.');

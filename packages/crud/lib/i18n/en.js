@@ -89,4 +89,5 @@ export const translations = {
   step_end_label: "Finish",
   step_success: "Data saved",
   step_error: "Data could not be saved",
+  step_invalid: "Check the highlighted fields",
 };

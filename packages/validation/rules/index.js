@@ -12,6 +12,8 @@
  * - `message` (optional): default message for custom rules, a string, an object by language
  *   or a function `(params, context) => string`.
  * - `displayParams(params)` (optional): parameters as shown in the messages (e.g. `2 MB` for `2097152`).
+ * - `messageVars(params, context)` (optional): extra placeholders for the message, or overrides
+ *   (e.g. the label of another field).
  */
 
 import { fileRules } from './files.js';
@@ -32,6 +34,27 @@ function lengthOf(value) {
     return value.length;
   }
   return [...String(value)].length;
+}
+
+/**
+ * Rule that compares the value with a number or, like Laravel, with another field (`gt:0`, `gt:start`).
+ * A parameter that is a number is the limit; any other text is the name of a field. When that
+ * field has no number, the rule passes (its own rules say whether it is valid).
+ */
+function comparisonRule(compare) {
+  const isNumberParam = (param) => Number.isFinite(toNumber(param));
+  return {
+    params: ['value'],
+    messageVars: ([param], context) => (isNumberParam(param) ? {} : { value: context.labelOf(param) }),
+    validate(value, [param], context) {
+      const limit = isNumberParam(param) ? toNumber(param) : toNumber(context.valueOf(param));
+      if (!Number.isFinite(limit)) {
+        return true;
+      }
+      const number = toNumber(value);
+      return Number.isFinite(number) && compare(number, limit);
+    },
+  };
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -126,6 +149,11 @@ export const builtInRules = {
       return number >= toNumber(min) && number <= toNumber(max);
     },
   },
+
+  gt: comparisonRule((value, limit) => value > limit),
+  gte: comparisonRule((value, limit) => value >= limit),
+  lt: comparisonRule((value, limit) => value < limit),
+  lte: comparisonRule((value, limit) => value <= limit),
 
   minLength: {
     params: ['min'],

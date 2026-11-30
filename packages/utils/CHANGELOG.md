@@ -2,6 +2,14 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+Needs the next version of `@dile/ui` to receive the messages of the form.
+
+### Added
+
+- `dile-datepicker` (and `dile-datetimepicker`) use the messages of the form for their own validation (`'date.beforeMin'` in the `validationMessages` of a `DileForm`) before their default texts. The `validationMessages` property of the datepicker still wins.
+
 ## 3.5.1 - 2026-11-29
 
 ### Changed

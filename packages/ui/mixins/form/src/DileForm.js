@@ -440,7 +440,7 @@ export const DileForm = (superclass) => class extends superclass {
       return this.getValidationMessage('required', node, key);
     }
     if (typeof node.getValidationError === 'function') {
-      const ownError = await node.getValidationError();
+      const ownError = await node.getValidationError({ messages: this.getFieldOwnMessages(key) });
       if (ownError) {
         return ownError;
       }
@@ -456,6 +456,34 @@ export const DileForm = (superclass) => class extends superclass {
       }
     }
     return '';
+  }
+
+  /**
+   * Messages of the form for the field's own validation (`getValidationError()`), by reason:
+   * `{ 'date.beforeMin': '...' }` in the messages of the form gives `{ beforeMin: '...' }` to the
+   * `date` field. Array keys (`items.0`) also take `items.reason` and `items.*.reason`. Fields with
+   * named reasons (datepicker, time picker...) use them before their default messages.
+   * @param {string} name - field name or key in the errors object (`items.0`)
+   * @returns {Object<string, string>}
+   */
+  getFieldOwnMessages(name) {
+    const custom = this.effectiveValidationMessages || this.validationMessages || {};
+    const messages = {};
+    if (!name) {
+      return messages;
+    }
+    const baseName = name.replace(/\[\]$/, '').replace(/\.\d+$/, '');
+    const prefixes = [...new Set([name, baseName, `${baseName}.*`])];
+    for (const prefix of prefixes) {
+      Object.entries(custom).forEach(([key, message]) => {
+        if (!key.startsWith(`${prefix}.`)) return;
+        const reason = key.slice(prefix.length + 1);
+        if (!reason.includes('.') && messages[reason] === undefined) {
+          messages[reason] = message;
+        }
+      });
+    }
+    return messages;
   }
 
   /** True when the field has the required property or attribute */

@@ -157,6 +157,7 @@ function interpolate(template, item, rule, context) {
     vars[paramName] = paramName === 'other' ? context.labelOf(param) : param;
   });
   vars.values = shownParams.join(', ');
+  Object.assign(vars, rule.messageVars?.(item.params, context));
   return String(template).replace(/\{(\w+)\}/g, (match, name) => (vars[name] !== undefined ? vars[name] : match));
 }
 

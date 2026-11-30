@@ -375,6 +375,47 @@ describe('DileFormValidation', () => {
         expect(sku.errored).toBe(false);
       });
 
+      it('keeps a server error when the user leaves the field without changing it', async () => {
+        const form = await renderHideForm();
+        const sku = field(form, 'sku');
+        await form.setData({ sku: 'X1' });
+        form.showErrors({ sku: 'Duplicated SKU.' });
+        focusIn(sku);
+        focusOut(sku);
+        await wait();
+        expect(sku.errored).toBe(true);
+        expect(sku.message).toBe('Duplicated SKU.');
+      });
+
+      it('keeps a server error when the value goes back to the one it had', async () => {
+        const form = await renderHideForm();
+        form.validateOn = 'blur';
+        const sku = field(form, 'sku');
+        await form.setData({ sku: 'X1' });
+        form.showErrors({ sku: 'Duplicated SKU.' });
+        focusIn(sku);
+        await type(sku, 'X12');
+        expect(sku.errored).toBe(false);
+        await type(sku, 'X1');
+        focusOut(sku);
+        await wait();
+        expect(sku.errored).toBe(true);
+        expect(sku.message).toBe('Duplicated SKU.');
+      });
+
+      it('validates a server error again on blur once the value changed', async () => {
+        const form = await renderHideForm();
+        form.validateOn = 'blur';
+        const sku = field(form, 'sku');
+        await form.setData({ sku: 'X1' });
+        form.showErrors({ sku: 'Duplicated SKU.' });
+        focusIn(sku);
+        await type(sku, 'X2');
+        focusOut(sku);
+        await wait();
+        expect(sku.errored).toBe(false);
+      });
+
       it('eager with debounce: keeps the error shown until the revalidation', async () => {
         const form = await renderHideForm();
         form.validateDebounce = 40;

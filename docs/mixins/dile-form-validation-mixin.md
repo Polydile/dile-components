@@ -116,6 +116,10 @@ Rules other than `required`, `requiredIf` and `accepted` are skipped when the va
 | `min` | `min:18` | A number equal to or greater than the parameter. |
 | `max` | `max:99` | A number equal to or less than the parameter. |
 | `between` | `between:1,10` | A number between both parameters, included. |
+| `gt` | `gt:0`, `gt:start` | A number greater than the parameter. Like in Laravel, a parameter that is not a number is the name of another field, and the message shows its label. When that field has no number, the rule passes. |
+| `gte` | `gte:0`, `gte:start` | A number greater than or equal to the parameter, or to another field. |
+| `lt` | `lt:100`, `lt:end` | A number less than the parameter, or than another field. |
+| `lte` | `lte:100`, `lte:end` | A number less than or equal to the parameter, or to another field. |
 | `minLength` | `minLength:3` | At least this number of characters, or items in arrays. |
 | `maxLength` | `maxLength:120` | No more than this number of characters, or items in arrays. |
 | `pattern` | `pattern:[A-Z]{3}` | A regular expression. As in the HTML `pattern` attribute, a string must match the whole value. A `RegExp` (schema only) is used as it is. |
@@ -212,6 +216,7 @@ A rule is an object with:
 - **message**: optional, a string, an object by language or a function `(params, context) => string`.
 - **implicit**: optional, `true` for rules that also run on empty values.
 - **params**: optional, names of the parameters, used as placeholders in the message (`['min']` → `{min}`).
+- **messageVars(params, context)**: optional, extra placeholders for the message, or new values for them, e.g. `{ value: context.labelOf(params[0]) }` to show the label of another field.
 
 The `context` has the field `name` and `label`, the `field` element, the `form`, `valueOf(name)` to read other fields and `isEmpty(value)`.
 
@@ -258,7 +263,7 @@ Only fields that the user has focused are validated live, so `setData()` or the 
 
 A live validation waits for the pending render of the form, so it uses the attributes the form sets after a change, like `?required=${this.isCompany}`. When a render changes whether a field with an error is required, disabled or (with `skip-hidden`) hidden, the form validates it again: the error of a field that is no longer required disappears. When the error is cleared, the help text the field had in `message` comes back (see [Help texts](/mixins/dile-form-mixin/#help-texts)).
 
-> **Note:** fields with `hideErrorOnInput` work with live validation. In `eager` and `input` modes the form validates the field again on every change instead of letting the field hide its error: the message stays until the new value is valid, also while a `validateDebounce` or an asynchronous rule is pending, so it does not flicker. This applies to the errors of the server too (`showErrors()`): they disappear when the new value passes the client rules. In `blur` and `submit` modes, `hideErrorOnInput` keeps hiding the error while typing, and it comes back when the field is validated again.
+> **Note:** fields with `hideErrorOnInput` work with live validation. In `eager` and `input` modes the form validates the field again on every change instead of letting the field hide its error: the message stays until the new value is valid, also while a `validateDebounce` or an asynchronous rule is pending, so it does not flicker. This applies to the errors of the server too (`showErrors()`): they disappear when the new value passes the client rules. Leaving a field without changing its value keeps the error it shows: the client rules may not know an error of the server (`unique`, `exists`...) or one shown with `showError()`, and nothing changed. If the value changes and goes back to the one that had the error, the error stays too. In `blur` and `submit` modes, `hideErrorOnInput` keeps hiding the error while typing, and it comes back when the field is validated again.
 
 ### Fields that depend on other fields
 

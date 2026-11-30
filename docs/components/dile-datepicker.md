@@ -93,6 +93,17 @@ datepicker.validationMessages = {
 };
 ```
 
+Inside a `DileForm`, the texts can also go in the `validationMessages` of the form, by field and reason, with the rest of the messages of the form. The property of the datepicker wins over them:
+
+```javascript
+form.validationMessages = {
+  'date.beforeMin': 'The date cannot be older than 15 days.',
+  'date.afterMax': 'The date cannot be later than today.',
+};
+```
+
+These form messages are used in the validation of the form (`validate()` and live validation). The check on blur of `validateDate` uses only the texts of the datepicker.
+
 ## Choosing month and year
 
 Select the month or the year shown in the calendar header to replace the days with two scrolling columns, one for the month and one for the year, built with [dile-wheel-picker](/components/dile-wheel-picker/). The value that stays in the central band is applied to the calendar as you scroll, so it is easy to jump to dates far in the past, like dates of birth, also on touch devices.
@@ -132,7 +143,7 @@ The inner `dile-calendar` also has a **monthYearAcceptLabel** property (default 
 - **closeDatepicker()**: Closes the datepicker overlay programmatically.
 - **close()**: Closes the datepicker overlay. Also used internally when pressing the Esc key.
 - **validate()**: validates the current value, showing or removing the error message. Returns `true` when the value is valid.
-- **getValidationError()**: returns the error message of the current value, or `''` when it is valid (an empty value is valid). It doesn't change the component state and works without `validateDate`. Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
+- **getValidationError({ messages })**: returns the error message of the current value, or `''` when it is valid (an empty value is valid). It doesn't change the component state and works without `validateDate`. `messages` (by reason) are the texts of the form, used before the default ones. Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
 - **getDateValidation(value)**: checks a value (the current one by default) without changing the component. Returns `{ valid, reason, date }`, where `reason` is `invalid`, `beforeMin`, `afterMax` or `disabled`.
 - **syncCalendarWithValue()**: Marks the date of the current value in the calendar and shows its month (today when the value is empty or invalid). It runs automatically every time the calendar opens.
 

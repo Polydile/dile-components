@@ -4,6 +4,11 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+### Added
+
+- `DileForm` passes `{ messages }` to the `getValidationError()` of the fields: the messages of `validationMessages` for that field, by reason (`'date.beforeMin'` → `{ beforeMin }`), also through `DileFieldWrapper`. New method `getFieldOwnMessages(name)`.
+- `dile-time-picker` uses those messages before its default texts. Its `validationMessages` property still wins.
+
 ### Fixed
 
 - `DileForm`: `validate()` and `clearErrors()` erased the help text of the fields without error, and `validateField()` erased it when the field was valid. Now they only touch the fields with an error, so the help text of the valid fields stays, and an error shown by `validate()` gives the help text back when it is fixed.

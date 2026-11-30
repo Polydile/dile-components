@@ -247,6 +247,18 @@ describe('dile-steps-form', () => {
       expect(el.current).toBe(0);
     });
 
+    it('tells the user that the step has errors in its feedback', async () => {
+      const el = await renderStepsForm('language="es"');
+      invalidate(forms(el)[0]);
+      const feedback = el.shadowRoot.getElementById('feedback');
+      const spy = vi.spyOn(feedback, 'negativeFeedbackWithDelay');
+
+      await stepForms(el)[0].submit(false);
+      await flush();
+
+      expect(spy).toHaveBeenCalledWith('Revisa los campos marcados', 5000);
+    });
+
     it('saves the alternative exit without validating, unless validateAlternativeExit is set', async () => {
       const el = await renderStepsForm();
       el.current = 1;

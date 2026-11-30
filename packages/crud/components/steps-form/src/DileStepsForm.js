@@ -88,6 +88,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     this.addEventListener("dile-step-form-loading", this.onStepLoading);
     this.addEventListener("dile-step-form-success", this.onStepSuccess);
     this.addEventListener("dile-step-form-error", this.onStepError);
+    this.addEventListener("dile-step-form-invalid", this.onStepInvalid);
     this.addEventListener("dile-step-form-label-change", this.syncStepForms);
   }
 
@@ -98,6 +99,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     this.removeEventListener("dile-step-form-loading", this.onStepLoading);
     this.removeEventListener("dile-step-form-success", this.onStepSuccess);
     this.removeEventListener("dile-step-form-error", this.onStepError);
+    this.removeEventListener("dile-step-form-invalid", this.onStepInvalid);
     this.removeEventListener("dile-step-form-label-change", this.syncStepForms);
   }
 
@@ -292,6 +294,14 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
   onStepError(e) {
     this.feedback?.negativeFeedbackWithDelay(
       e.detail.message || this.translations?.step_error || "Data could not be saved",
+      5000,
+    );
+  }
+
+  /** A step was not saved because its form is not valid: the form shows the errors, this tells the user */
+  onStepInvalid() {
+    this.feedback?.negativeFeedbackWithDelay(
+      this.translations?.step_invalid || "Check the highlighted fields",
       5000,
     );
   }

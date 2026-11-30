@@ -9,9 +9,9 @@ export const FIELD_WRAPPER_PROPS = ['required', 'errored', 'message', 'disabled'
 const SYNCED_BACK_PROPS = ['errored', 'message'];
 
 /** Result of every inner field's `getValidationError()`: the first error, sync or async */
-function firstError(fields) {
+function firstError(fields, options) {
   const results = fields.map(field =>
-    typeof field.getValidationError === 'function' ? field.getValidationError() : ''
+    typeof field.getValidationError === 'function' ? field.getValidationError(options) : ''
   );
   if (!results.some(result => result && typeof result.then === 'function')) {
     return results.find(Boolean) || '';
@@ -154,8 +154,8 @@ export const DileFieldWrapper = (superclass) => class extends superclass {
    * The own error of the inner fields (e.g. an invalid date in a dile-datepicker), the first found.
    * @returns {string|Promise<string>}
    */
-  getValidationError() {
-    return firstError(this.innerFields);
+  getValidationError(options) {
+    return firstError(this.innerFields, options);
   }
 
   /** Removes the error of the wrapper and its inner fields */

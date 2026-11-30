@@ -70,7 +70,7 @@ These properties are available in all form elements found in the `@dile/ui` form
 
 - **setOnInit**: Object to set its properties in the form when the component initializes
 - **novalidate**: Boolean, disables the validation: `validate()` always returns a valid result.
-- **validationMessages**: Object overriding the default validation messages, by rule or by field and rule, e.g. `{ required: 'Mandatory field', 'email.required': 'Enter your email' }`. The field message wins. Array fields (`items[]`) also use `items.required` and `items.*.required`. `{label}` is replaced with the label of the field.
+- **validationMessages**: Object overriding the default validation messages, by rule or by field and rule, e.g. `{ required: 'Mandatory field', 'email.required': 'Enter your email' }`. The field message wins. Array fields (`items[]`) also use `items.required` and `items.*.required`. `{label}` is replaced with the label of the field. Messages of the field's own validation go here too, by field and reason, e.g. `'date.beforeMin'` (see [Validation](#validation)).
 - **language**: String, language of the default validation messages (`en` or `es`). The fields of the form use it too, for their own errors. See [Language of the messages](#language-of-the-messages).
 - **skipHidden**: Boolean, attribute `skip-hidden`. Does not validate the fields the user cannot see. See [Hidden fields](#hidden-fields).
 
@@ -121,7 +121,7 @@ The `errors` object has the same shape as the one received by `showErrors()`, `{
 For each field, the first error found wins, in this order:
 
 1. **Required**: fields with the `required` property or attribute must have a value. A field is empty when its `isEmpty()` method returns `true` or, without that method, when its value is `undefined`, `null`, an empty or whitespace-only string or an empty array. `false` is a value: `dile-checkbox` and `dile-switch` implement `isEmpty()` so, as in HTML, a required checkbox must be checked. Native checkboxes and radios use their `checked` state.
-2. **Field's own validation**: fields with a `getValidationError()` method report their own errors, like an impossible date in `dile-datepicker` or `dile-time-picker`, an incomplete `dile-input-mask`, an invalid `dile-input-phone` or a text that is not a number in `dile-input-money`, `dile-input-integer`, `dile-input-percentage` and `dile-input-number`. The method returns the message, or `''` when the value is valid.
+2. **Field's own validation**: fields with a `getValidationError()` method report their own errors, like an impossible date in `dile-datepicker` or `dile-time-picker`, an incomplete `dile-input-mask`, an invalid `dile-input-phone` or a text that is not a number in `dile-input-money`, `dile-input-integer`, `dile-input-percentage` and `dile-input-number`. The method returns the message, or `''` when the value is valid. The form passes it `{ messages }`, the messages of `validationMessages` for that field by reason: `{ 'date.beforeMin': 'Too old.' }` gives `{ beforeMin: 'Too old.' }` to the `date` field. `dile-datepicker` and `dile-time-picker` use them before their default texts (their own `validationMessages` property still wins), so all the messages of a form can live in one place.
 3. **Rules**: with the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of the optional `@dile/validation` package, rules like `email`, `minLength` or `pattern`, and live validation. Technically, any object assigned to the `validator` property of the form with a `validateField(node, { name, value, form })` method returning a message (or `''`) is used in this step.
 
 Disabled and readonly fields are not validated, as in native forms.
@@ -167,7 +167,8 @@ Any element can take part in the validation, not only Dile components:
 
 - **required** property or attribute: marks the field as required.
 - **isEmpty()** (optional): returns `true` when the field has no value. Overrides the default emptiness criterion.
-- **getValidationError()** (optional): returns the error message of the field, or `''` when it is valid. It must not change the field state; the form shows the error.
+- **getValidationError({ messages })** (optional): returns the error message of the field, or `''` when it is valid. It must not change the field state; the form shows the error. `messages` has the messages of the form for this field, by reason (see above): use them before your default texts.
+- **getFieldOwnMessages(name)** (method of the form): the object passed as `messages`.
 - **focus()** (optional): used to focus the first invalid field. Without it, the form focuses the first focusable element inside the field.
 
 The same contract is used by the Dile fields in native forms, without `DileForm`. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).

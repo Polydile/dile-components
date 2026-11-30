@@ -84,7 +84,8 @@ class SelfValidatingField extends HTMLElement {
     this.value = '';
     this.ownError = '';
   }
-  getValidationError() {
+  getValidationError({ messages } = {}) {
+    this.receivedMessages = messages;
     return this.ownError;
   }
 }
@@ -201,6 +202,34 @@ describe('DileForm validation', () => {
     await fillValid(form);
     field(form, 'own').ownError = 'Own error';
     expect((await form.validate()).errors).toEqual({ own: 'Own error' });
+  });
+
+  it("gives the field's own validation the messages of the form for that field, by reason", async () => {
+    const form = await renderForm();
+    await fillValid(form);
+    form.validationMessages = {
+      'own.tooLate': 'Too late for the form.',
+      'own.required': 'Own is required.',
+      'own.deep.key': 'Not a reason.',
+      'other.tooLate': 'Not for this field.',
+      tooLate: 'Generic, not for the field.',
+    };
+    await form.validate();
+    expect(field(form, 'own').receivedMessages).toEqual({
+      tooLate: 'Too late for the form.',
+      required: 'Own is required.',
+    });
+  });
+
+  it('getFieldOwnMessages() resolves array keys, most specific first', async () => {
+    const form = await renderForm();
+    form.validationMessages = {
+      'items.*.tooLate': 'Any item.',
+      'items.0.tooLate': 'First item.',
+      'items.early': 'Items early.',
+    };
+    expect(form.getFieldOwnMessages('items.0')).toEqual({ tooLate: 'First item.', early: 'Items early.' });
+    expect(form.getFieldOwnMessages('items.1')).toEqual({ tooLate: 'Any item.', early: 'Items early.' });
   });
 
   it('asks the installed validator only when the field has no previous error', async () => {
