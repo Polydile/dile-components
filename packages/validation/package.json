@@ -1,6 +1,6 @@
 {
   "name": "@dile/validation",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Optional frontend validation for Dile forms: rules (email, url, numbers, lengths, patterns...), messages in English and Spanish, custom rules and the DileFormValidation mixin with live validation.",
   "keywords": [
     "validation",
