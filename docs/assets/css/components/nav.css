@@ -22,6 +22,7 @@ dile-nav img {
   font-size: 0.875rem;
   min-width: 250px;
   --dile-selector-padding-x: 0;
+  --dile-slide-menu-icon-color: #303030;
 }
 
 .app-menu .general_link {
