@@ -66,3 +66,10 @@ The versioned folder makes sure an update never mixes cached files of different 
 ## Maintenance note
 
 `scanic` is pinned to an exact version because `src/corner-editor-styles.js` copies the styles of its corner editor (scanic injects them into `document.head`, which does not reach the shadow root). When updating scanic, review that copy against `node_modules/scanic/dist/scanic.js` (search `.scanic-corner-editor`) and update `scanic-ml` (also pinned) to the version that scanic expects (see the jsDelivr URL in `node_modules/scanic/dist/scanic-mlDetector.js`).
+
+## Docs for AI agents
+
+- [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
+- [dile-scanner](https://dile-components.com/md/components/dile-scanner.md): this package's docs as Markdown.
+- Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
+- Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)).

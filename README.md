@@ -16,6 +16,9 @@ Find the full documentation and details of the Dile Components catalog at [dile-
 - `@dile/crud`: Customizable and generic CRUD components.
 - `@dile/lib`: A library featuring components and classes designed to simplify frontend application development.
 - `@dile/iconlib`: Icon libraries web components implementations.
+- `@dile/validation`: Optional frontend validation rules for Dile forms.
+- `@dile/scanner`: Document scanner with edge detection and PDF output.
+- `@dile/image-cropper`: Web component to crop images in the browser.
 
 To use components from this library, follow the steps below.
 
@@ -46,6 +49,12 @@ Then, you can use the component in your application like this:
 You can find a complete list of custom elements—along with their properties, methods, events, and usage examples—on the [Dile Components website](https://dile-components.com):
 
 <https://dile-components.com>
+
+## Docs for AI agents
+
+- [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
+- Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
+- Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)). Its source is [`skills/dile-components/SKILL.md`](skills/dile-components/SKILL.md).
 
 ## Contributing
 

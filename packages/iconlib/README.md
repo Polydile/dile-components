@@ -41,3 +41,10 @@ Icons support attributes:
 ## Demo
 
 Live examples and API details on the [documentation page](https://dile-components.com/icons/).
+
+## Docs for AI agents
+
+- [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
+- [dile-iconlib](https://dile-components.com/md/icons/dile-iconlib.md): this package's docs as Markdown (the universal icon element; the Icon libraries section of `llms.txt` links to every family).
+- Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
+- Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)).

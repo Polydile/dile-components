@@ -45,3 +45,10 @@ const { valid, errors } = await form.validate();
 ```
 
 Full documentation at [dile-components.com/validation](https://dile-components.com/validation/).
+
+## Docs for AI agents
+
+- [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
+- [Validation getting started](https://dile-components.com/md/validation/getting-started.md): this package's docs as Markdown (the Form validation section of `llms.txt` links to the rest of the guides).
+- Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
+- Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)).
