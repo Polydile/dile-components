@@ -63,7 +63,7 @@ When implementing a new component, follow these conventions:
 
 ## Frontend validation design
 
-The user docs explain how validation works: `docs/mixins/dile-form-mixin.md` (Validation), `docs/mixins/dile-form-validation-mixin.md`, `docs/mixins/dile-native-validity-mixin.md` and `docs/_includes/resource-config/validation.md`. Respect these design decisions when changing it:
+The user docs explain how validation works: `docs/mixins/dile-form-mixin.md` (Validation), the `docs/validation/` section (guides plus `dile-form-validation-mixin.md` and `dile-native-validity-mixin.md`) and `docs/_includes/resource-config/validation.md`. Respect these design decisions when changing it:
 
 - **No imports of `@dile/validation`**: `@dile/ui`, `@dile/crud` and the rest of the packages never import it. They detect `form.validate()`, `form.validator.validateField()` and `form.setValidationSchema()` by duck typing. `@dile/validation` has no dependencies either: it reads the default language of `@dile/ui` through `Symbol.for('dile.defaultLanguage')`.
 - **Errors shape**: `{ field: message }`, with `items.0` for array fields, the same shape `showErrors()` uses for server errors, so client and server errors are shown the same way.

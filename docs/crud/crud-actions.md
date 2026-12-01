@@ -18,7 +18,7 @@ Normally, you don't need to use this component on its own, as it is used interna
 
 - **maxItems**: Number. Maximum number of selected items an action accepts. When `actionIds` has more, the actions menu shows a warning and the run button is disabled. `dile-crud` sets it from the list's `batchLimit`. Default: `undefined` (no limit).
 
-- **validationSchemas**: Object, validation rules of the action forms by action name, `{ ActionName: { field: rules } }`. Each form receives its schema with `setValidationSchema()` (needs the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin). `dile-crud` and `dile-crud-single` set it from `config.validation.actions`.
+- **validationSchemas**: Object, validation rules of the action forms by action name, `{ ActionName: { field: rules } }`. Each form receives its schema with `setValidationSchema()` (needs the [DileFormValidation](/validation/dile-form-validation-mixin/) mixin). `dile-crud` and `dile-crud-single` set it from `config.validation.actions`.
 
 - **validationMessages**: Object, validation messages for the action forms. `dile-crud` sets it from `config.validation.messages`.
 

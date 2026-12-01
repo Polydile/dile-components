@@ -1,6 +1,7 @@
 ---
 title: Native Validity
-tags: formData
+tags: integrations
+order: 2
 element: DileNativeValidity
 package: '@dile/ui'
 summary: Keeps the native validity of form-associated fields up to date (required and the field's own errors), so Dile fields work in plain HTML forms like native controls.
@@ -24,7 +25,7 @@ Inside a plain `<form>`, without [DileForm](/mixins/dile-form-mixin/):
 </form>
 ```
 
-The rules of [@dile/validation](/mixins/dile-form-validation-mixin/) (`email`, `minLength`...) are not checked here: they need a `DileForm` with the `DileFormValidation` mixin. In a `DileForm`, use its `validate()` method, which also shows the errors in the fields.
+The rules of [@dile/validation](/validation/dile-form-validation-mixin/) (`email`, `minLength`...) are not checked here: they need a `DileForm` with the `DileFormValidation` mixin. In a `DileForm`, use its `validate()` method, which also shows the errors in the fields.
 
 ## Usage
 
@@ -102,7 +103,7 @@ In a native form, fields inside closed containers (like a `dile-slide-menu`) are
 - **formResetCallback()**: called by the browser when the form is reset. It clears the `user-invalid` state: fields that override it to restore their value must call `super.formResetCallback()`.
 - **updateValidity()**: recomputes the validity. Call it when something that is not a reactive property changes the result of `getValidationError()`.
 
-The message of `valueMissing` is "This field is required." in English or Spanish, depending on the language of the field: the closest `lang` attribute or `DileForm` with a `language`, the default language (`setDefaultLanguage()`) or the document language. See [Language of the messages](/mixins/dile-form-mixin/#language-of-the-messages).
+The message of `valueMissing` is "This field is required." in English or Spanish, depending on the language of the field: the closest `lang` attribute or `DileForm` with a `language`, the default language (`setDefaultLanguage()`) or the document language. See [Language of the messages](/validation/messages/#language-of-the-messages).
 
 ## DileNativeValidity demos
 

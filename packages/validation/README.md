@@ -44,4 +44,4 @@ class SignupForm extends DileFormValidation(DileForm(LitElement)) {
 const { valid, errors } = await form.validate();
 ```
 
-Full documentation at [dile-components.com](https://dile-components.com/mixins/dile-form-validation-mixin/).
+Full documentation at [dile-components.com/validation](https://dile-components.com/validation/).

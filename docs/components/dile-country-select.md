@@ -65,7 +65,7 @@ The language property controls:
 
 ## Form integration
 
-The component is a form-associated element: inside a native `<form>` the ISO code is sent with its `name`, an empty required field blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+The component is a form-associated element: inside a native `<form>` the ISO code is sent with its `name`, an empty required field blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 
 ## Events
 

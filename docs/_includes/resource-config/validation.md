@@ -23,7 +23,7 @@ validation: {
 }
 ```
 
-The rules use the syntax of the [DileFormValidation mixin](/mixins/dile-form-validation-mixin/#declaring-rules). **The forms must apply that mixin** (package `@dile/validation`), otherwise the rules are ignored and a warning is logged in the console.
+The rules use the syntax of the [DileFormValidation mixin](/validation/declaring-rules/). **The forms must apply that mixin** (package `@dile/validation`), otherwise the rules are ignored and a warning is logged in the console.
 
 ## Properties
 
@@ -37,7 +37,7 @@ Rules `{ field: rules }` for the form of the update operation (`templates.update
 Rules of the action forms, by action name: `{ ActionName: { field: rules } }`.
 
 ### `messages`
-Messages that override the default validation messages, by rule (`required`) or by field and rule (`email.required`, or `items.required` / `items.*.required` for array fields). The field message wins, also for fields with the `required` attribute. See the [message order](/mixins/dile-form-validation-mixin/#messages).
+Messages that override the default validation messages, by rule (`required`) or by field and rule (`email.required`, or `items.required` / `items.*.required` for array fields). The field message wins, also for fields with the `required` attribute. See the [message order](/validation/messages/).
 
 ## How it works
 

@@ -17,6 +17,7 @@ Before writing, read the component source (`packages/<pkg>/components/<name>/`) 
 | `@dile/crud` components and guides | `docs/crud/` | `<name>.md` (no `dile-` prefix) | `crud-list.md`, `ajax.md` |
 | Mixins | `docs/mixins/` | `dile-<name>-mixin.md` | `dile-form-mixin.md` |
 | App lib (`@dile/lib`) | `docs/lib/` | `<name>.md` | `router-mixin.md` |
+| Form validation guides and mixins | `docs/validation/` | `<name>.md` | `live-validation.md` |
 | Icons | `docs/icons/` | `<family>-icon.md`, `<family>-badge.md`... | `lucide-icon.md` |
 
 The page URL is `/<folder>/<file-name>/` (e.g. `/components/dile-button/`); use that form for internal links.
@@ -47,6 +48,7 @@ tags: utils
   - crud: `introduction`, `configuration`, `ajax`, `operations`, `main`, `'Crud extras'` (quote tags with spaces).
   - mixins: `formData`, `effects`, `scroll`.
   - lib: `'state management'`, `routing`, `'app components'`.
+  - validation: `'getting started'`, `rules`, `behavior`, `integrations`, `customization`.
   - icons: `lucide`, `fontawesome`, `material`, `phosphor`, `tabler`, `remixicon`, `'universal icons'`.
 - Optional: `order: <n>` (crud/lib pages sorted manually), `hideLink: true` (keep the page out of nav listings).
 

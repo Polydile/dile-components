@@ -58,7 +58,7 @@ Use the components.
 ## Form integration
 
 - In a [DileForm](/mixins/dile-form-mixin/#validation), `validate()` checks `required` and shows the error below the question.
-- The component is a form-associated element: inside a native `<form>` its value is sent with its `name`, an unanswered required question blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+- The component is a form-associated element: inside a native `<form>` its value is sent with its `name`, an unanswered required question blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 
 ## Custom events
 

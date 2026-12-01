@@ -67,8 +67,14 @@ Forms are custom elements with the `DileForm` mixin (`@dile/ui/mixins/form`): `g
 Read before writing a form with validation:
 
 - https://dile-components.com/md/mixins/dile-form-mixin.md (Validation, help texts, hidden fields)
-- https://dile-components.com/md/mixins/dile-form-validation-mixin.md (rules, `when`, dependencies, messages, live validation)
-- https://dile-components.com/md/mixins/dile-native-validity-mixin.md (plain HTML forms)
+- https://dile-components.com/md/validation/getting-started.md (validation layers, `validate()`, errors shape)
+- https://dile-components.com/md/validation/declaring-rules.md (rule syntax, schemas, conditional rules with `when`)
+- https://dile-components.com/md/validation/rules-reference.md (built-in, file, Spanish and banking rules)
+- https://dile-components.com/md/validation/live-validation.md (validation modes, debounce, dependencies)
+- https://dile-components.com/md/validation/messages.md (messages and languages)
+- https://dile-components.com/md/validation/custom-rules.md (`registerRule`, local, inline and async rules)
+- https://dile-components.com/md/validation/custom-fields.md (validation contract for your own fields)
+- https://dile-components.com/md/validation/dile-native-validity-mixin.md (plain HTML forms)
 - https://dile-components.com/md/crud/resource-config.md (`validation` of the CRUD resources)
 - https://dile-components.com/md/crud/steps-form.md (validation of each step in a wizard)
 

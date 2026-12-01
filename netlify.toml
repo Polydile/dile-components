@@ -2,3 +2,22 @@
   from = "/utils/icons"
   to = "/icons"
   status = 301
+[[redirects]]
+  from = "/mixins/dile-form-validation-mixin/*"
+  to = "/validation/dile-form-validation-mixin/"
+  status = 301
+
+[[redirects]]
+  from = "/mixins/dile-native-validity-mixin/*"
+  to = "/validation/dile-native-validity-mixin/"
+  status = 301
+
+[[redirects]]
+  from = "/md/mixins/dile-form-validation-mixin.md"
+  to = "/md/validation/dile-form-validation-mixin.md"
+  status = 301
+
+[[redirects]]
+  from = "/md/mixins/dile-native-validity-mixin.md"
+  to = "/md/validation/dile-native-validity-mixin.md"
+  status = 301

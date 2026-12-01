@@ -106,6 +106,8 @@ The requirements to display the error on the component are:
 
 ### Validation
 
+> The [Validation](/validation/) section groups everything about frontend validation: rules, live validation, messages, the CRUD and native forms. This section explains the `validate()` method of `DileForm`.
+
 `validate()` checks every field of the form, shows the errors in the fields with the same mechanism as `showErrors()`, moves the focus to the first invalid field and returns a promise with the result:
 
 ```javascript
@@ -122,13 +124,13 @@ For each field, the first error found wins, in this order:
 
 1. **Required**: fields with the `required` property or attribute must have a value. A field is empty when its `isEmpty()` method returns `true` or, without that method, when its value is `undefined`, `null`, an empty or whitespace-only string or an empty array. `false` is a value: `dile-checkbox` and `dile-switch` implement `isEmpty()` so, as in HTML, a required checkbox must be checked. Native checkboxes and radios use their `checked` state.
 2. **Field's own validation**: fields with a `getValidationError()` method report their own errors, like an impossible date in `dile-datepicker` or `dile-time-picker`, an incomplete `dile-input-mask`, an invalid `dile-input-phone` or a text that is not a number in `dile-input-money`, `dile-input-integer`, `dile-input-percentage` and `dile-input-number`. The method returns the message, or `''` when the value is valid. The form passes it `{ messages }`, the messages of `validationMessages` for that field by reason: `{ 'date.beforeMin': 'Too old.' }` gives `{ beforeMin: 'Too old.' }` to the `date` field. `dile-datepicker`, `dile-time-picker` and `dile-input-mask` (reasons `invalid` and `incomplete`) use them before their default texts (their own `validationMessages` property still wins), so all the messages of a form can live in one place.
-3. **Rules**: with the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of the optional `@dile/validation` package, rules like `email`, `minLength` or `pattern`, and live validation. Technically, any object assigned to the `validator` property of the form with a `validateField(node, { name, value, form })` method returning a message (or `''`) is used in this step.
+3. **Rules**: with the [DileFormValidation](/validation/dile-form-validation-mixin/) mixin of the optional `@dile/validation` package, rules like `email`, `minLength` or `pattern`, and live validation. Technically, any object assigned to the `validator` property of the form with a `validateField(node, { name, value, form })` method returning a message (or `''`) is used in this step.
 
 Disabled and readonly fields are not validated, as in native forms.
 
 #### Help texts
 
-Many fields show a help text with their `message` property, the same property used for the errors. When the form shows an error in a field, it remembers the message the field had without error, and shows it again when the error is cleared: with `clearErrors()`, with `validateField()` or when the live validation of [DileFormValidation](/mixins/dile-form-validation-mixin/) finds the new value valid. The fields without error are not touched, so their help text stays when the form validates.
+Many fields show a help text with their `message` property, the same property used for the errors. When the form shows an error in a field, it remembers the message the field had without error, and shows it again when the error is cleared: with `clearErrors()`, with `validateField()` or when the live validation of [DileFormValidation](/validation/dile-form-validation-mixin/) finds the new value valid. The fields without error are not touched, so their help text stays when the form validates.
 
 ```html
 <dile-input name="dir3" label="DIR3 code" message="Nine letters or digits."></dile-input>
@@ -144,7 +146,7 @@ Add the `skip-hidden` attribute (property `skipHidden`) to the form to skip the 
 <my-customer-form skip-hidden></my-customer-form>
 ```
 
-Keep in mind that the server still validates the values of these fields: clear them when you hide them, or skip their rules with a condition (see [conditional rules](/mixins/dile-form-validation-mixin/#conditional-rules)). Do not use `skip-hidden` when the fields can be inside collapsed containers that hide them with `display: none`: they would be skipped instead of [revealed](#fields-inside-collapsed-containers).
+Keep in mind that the server still validates the values of these fields: clear them when you hide them, or skip their rules with a condition (see [conditional rules](/validation/declaring-rules/#conditional-rules)). Do not use `skip-hidden` when the fields can be inside collapsed containers that hide them with `display: none`: they would be skipped instead of [revealed](#fields-inside-collapsed-containers).
 
 `validate()` accepts an options object:
 
@@ -171,7 +173,7 @@ Any element can take part in the validation, not only Dile components:
 - **getFieldOwnMessages(name)** (method of the form): the object passed as `messages`.
 - **focus()** (optional): used to focus the first invalid field. Without it, the form focuses the first focusable element inside the field.
 
-The same contract is used by the Dile fields in native forms, without `DileForm`. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+The same contract is used by the Dile fields in native forms, without `DileForm`. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 
 #### Fields inside collapsed containers
 
@@ -249,34 +251,16 @@ customElements.define('my-vat-select', MyVatSelect);
 - **The mixin declares the properties of the field contract**: `required` (reflected), `errored`, `message`, `disabled`, `readonly` and `hideErrorOnInput`.
 - **`fieldProps(host)`** is an element directive. On every render it copies those properties to the element, so the inner field shows the required indicator and the error message, and registers it as the inner field of the host (`innerField`, or `innerFields` when there are several).
 - **The mixin delegates on the inner field**: `focus()`, `isEmpty()` (or `isEmptyValue(this.value)` when the inner field has no `isEmpty()`), `getValidationError()` (so the own error of a wrapped `dile-datepicker` is reported) and `clearError()`. With several inner fields, `getValidationError()` returns the first error and `clearError()` clears all of them. Override these methods to combine the inner fields in other ways.
-- When the inner field removes its own error while the user types (`hideErrorOnInput`), the wrapper takes that state, so the [live validation](/mixins/dile-form-validation-mixin/) of `DileFormValidation` works as with any other field.
+- When the inner field removes its own error while the user types (`hideErrorOnInput`), the wrapper takes that state, so the [live validation](/validation/live-validation/) of `DileFormValidation` works as with any other field.
 - `dile-reveal` is dispatched from the wrapper, so it reaches the containers that hold it as usual.
 
 The wrapper still owns its `value` and dispatches `element-changed` (with `DileEmmitChange`) for the form.
 
-Wrappers are not form-associated, so they work with `DileForm` but not with the native validation of a plain `<form>`. Support for [DileNativeValidity](/mixins/dile-native-validity-mixin/) in wrappers (`static formAssociated = true`) is a planned improvement.
+Wrappers are not form-associated, so they work with `DileForm` but not with the native validation of a plain `<form>`. Support for [DileNativeValidity](/validation/dile-native-validity-mixin/) in wrappers (`static formAssociated = true`) is a planned improvement.
 
 #### Language of the messages
 
-Every validation message of the Dile Components (the `required` message, the rules of `@dile/validation` and the fields' own errors, like an invalid amount in `dile-input-money` or an impossible date in `dile-datepicker`) chooses its language the same way. The first one found wins:
-
-1. The `language` property of the element (`locale` in `dile-datepicker` and `dile-time-picker`).
-2. The closest ancestor that is a `DileForm` with a `language`, or that has a `lang` attribute. Shadow roots are crossed, so the fields of a form use the language of the form.
-3. The default language of the application, set with `setDefaultLanguage()`.
-4. The `lang` attribute of the document (`<html lang="es">`).
-5. English.
-
-`setDefaultLanguage()` is useful when the application doesn't set `<html lang>`, or in tests:
-
-```javascript
-import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
-
-setDefaultLanguage('es');
-```
-
-The same module exports `resolveLanguage(element, explicit)` and `resolveLanguageCode(element, explicit)` (`'es-ES'` → `'es'`), to use the same criterion in your own fields.
-
-The CRUD components (`dile-ajax-form`, `dile-crud-actions`, `dile-step-form`) hand their `language` to the form when they get it, so the live validation and the validation before sending use the same language. English, the default language of those components, is not handed: the form keeps the language of the page.
+The validation messages are available in English and Spanish. They follow the `language` property of the form, the closest `lang` attribute, the default language set with `setDefaultLanguage()` or the `lang` attribute of the document. See [Messages and languages](/validation/messages/).
 
 #### Template Methods for Data Transformation
 

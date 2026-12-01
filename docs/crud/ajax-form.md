@@ -66,7 +66,7 @@ adaptDataOut(data) {
 
 Before sending, `dile-ajax-form` calls the `validate()` method of the form, if it has one (every form with the [DileForm mixin](/mixins/dile-form-mixin/#validation) has it). When the form is not valid, the request is not sent: the fields show their errors, the first invalid field gets the focus, the component shows a feedback message and dispatches `dile-ajax-form-invalid`.
 
-`DileForm` checks the `required` fields and the fields' own errors (an impossible date, an incomplete mask...). For rules like `email`, `minLength` or `pattern`, apply the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin of `@dile/validation` to the form. Validation runs before the optional `prepareData()`.
+`DileForm` checks the `required` fields and the fields' own errors (an impossible date, an incomplete mask...). For rules like `email`, `minLength` or `pattern`, apply the [DileFormValidation](/validation/dile-form-validation-mixin/) mixin of `@dile/validation` to the form. Validation runs before the optional `prepareData()`.
 
 The server keeps validating the data: its errors are shown in the fields as usual (`save-error`). As with the frontend validation, the fields with errors are revealed when they are inside closed containers (`dile-slide-menu`, `dile-accordion-item`...) and the first one gets the focus, with the `focusFirstError()` method of the form, if it has one. See [fields inside collapsed containers](/mixins/dile-form-mixin/#fields-inside-collapsed-containers).
 
@@ -105,7 +105,7 @@ The schema is handed to the form with `setValidationSchema(schema, { operation, 
 - **disableClearAfterInsert**: Boolean, if set to `true`, the form will retain its input values after a successful insert operation. See additional details in the "Form cleanup after insert operations" section below.
 - **hideActions**: Boolean, default false. If the hideActions property is set to true, the `dile-ajax-form` component will not display the action buttons. In that case, you need to create your own action buttons and call the `doAction()` method to perform the required action.
 - **skipValidation**: Boolean, default false. Sends the form without calling its `validate()` method.
-- **validationSchema**: Object, validation rules `{ field: rules }` handed to the form with `setValidationSchema()`. Needs the [DileFormValidation](/mixins/dile-form-validation-mixin/) mixin in the form. See [Frontend validation](#frontend-validation).
+- **validationSchema**: Object, validation rules `{ field: rules }` handed to the form with `setValidationSchema()`. Needs the [DileFormValidation](/validation/dile-form-validation-mixin/) mixin in the form. See [Frontend validation](#frontend-validation).
 - **validationMessages**: Object, validation messages handed to the form together with `validationSchema`, e.g. `{ required: 'Mandatory field' }`.
 
 ### Methods

@@ -141,6 +141,16 @@ libTagList.forEach(tag => {
   });
 });
 
+const validationTagList = ["getting started", "rules", "behavior", "integrations", "customization"];
+eleventyConfig.addGlobalData("validationTagList", validationTagList);
+
+// Crear colecciones filtradas para cada tag de validation
+validationTagList.forEach(tag => {
+  eleventyConfig.addCollection(tag, function(collectionApi) {
+    return collectionApi.getFilteredByTag(tag)
+        .filter(item => item.data.status !== 'deprecated');
+  });
+});
 
   eleventyConfig.on('eleventy.after', () => {
     setTimeout(() => {

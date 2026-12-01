@@ -79,7 +79,7 @@ In this mode:
 
 ### Validation in forms
 
-In a [DileForm](/mixins/dile-form-mixin/#validation), `required` makes the form invalid while no file is selected. The [DileFormValidation](/mixins/dile-form-validation-mixin/#file-rules) mixin adds rules for the size, type and dimensions of the files:
+In a [DileForm](/mixins/dile-form-mixin/#validation), `required` makes the form invalid while no file is selected. The [DileFormValidation](/validation/rules-reference/#file-rules) mixin adds rules for the size, type and dimensions of the files:
 
 ```html
 <dile-drop-file name="photo" label="Photo" accept=".jpg,.png" validations="image|maxFileSize:2MB|minImageWidth:800"></dile-drop-file>

@@ -77,7 +77,7 @@ Add the `validateDate` attribute to check the text written by hand when the inpu
 ```
 
 - The text must be a date in the format of the locale (or `YYYY-MM-DD`), and it must respect `minDate`, `maxDate` and `disableDates`.
-- An invalid value shows an error message (in English, Spanish, Catalan, French or German, depending on `locale` or, without it, the [language of the form](/mixins/dile-form-mixin/#language-of-the-messages) or the page) and marks the field as invalid for native forms (`checkValidity()` returns `false`). The native validity is set even without `validateDate`: `validateDate` only shows the error. Any previous `message` is restored when the value becomes valid.
+- An invalid value shows an error message (in English, Spanish, Catalan, French or German, depending on `locale` or, without it, the [language of the form](/validation/messages/#language-of-the-messages) or the page) and marks the field as invalid for native forms (`checkValidity()` returns `false`). The native validity is set even without `validateDate`: `validateDate` only shows the error. Any previous `message` is restored when the value becomes valid.
 - A valid value is rewritten in the format of the locale, for example `5/3/2024` becomes `05/03/2024`. The `dile-datetimepicker` validates the date of its value but doesn't rewrite it.
 - An empty value is valid: make the field required with the `required` attribute (checked by [DileForm validation](/mixins/dile-form-mixin/#validation)).
 - Inside a `DileForm`, `validate()` of the form checks the date with `getValidationError()` even without `validateDate`, so an invalid date blocks the form. `validateDate` only adds the check on blur.

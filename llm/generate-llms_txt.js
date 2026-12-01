@@ -49,6 +49,33 @@ const BLOCK_SECTIONS = [
     ]
   },
   {
+    key: 'validation',
+    title: 'Form Validation',
+    sourceDir: path.join(__dirname, '../docs/validation'),
+    blocks: [
+      {
+        title: 'Getting started',
+        suffix: '',
+        documents: ['docs/validation/getting-started.md', 'docs/validation/dile-form-validation-mixin.md']
+      },
+      {
+        title: 'Guides',
+        suffix: 'documentation',
+        documents: [
+          'docs/validation/declaring-rules.md',
+          'docs/validation/rules-reference.md',
+          'docs/validation/live-validation.md',
+          'docs/validation/messages.md',
+          'docs/validation/crud.md',
+          'docs/validation/dile-native-validity-mixin.md',
+          'docs/validation/validator.md',
+          'docs/validation/custom-rules.md',
+          'docs/validation/custom-fields.md',
+        ]
+      }
+    ]
+  },
+  {
     key: 'lib',
     title: 'App utilities',
     sourceDir: path.join(__dirname, '../docs/lib'),

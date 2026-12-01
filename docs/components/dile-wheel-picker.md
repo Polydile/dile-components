@@ -81,7 +81,7 @@ picker.addEventListener('dile-wheel-picker-changed', (e) => {
 
 ## Form integration
 
-The component is a form-associated element: inside a native `<form>` its value is sent with its `name` (as a string), and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+The component is a form-associated element: inside a native `<form>` its value is sent with its `name` (as a string), and a form reset restores the initial value. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 
 ## CSS Custom Properties
 

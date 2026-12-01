@@ -118,7 +118,7 @@ This prevents confusing separators when the user is done entering data, since th
 
 - **language** (String): Sets the language for error messages
   - Supported languages: `"en"` (English), `"es"` (Spanish), `"fr"` (French), `"de"` (German), `"ca"` (Catalan, `"cat"` also works)
-  - Without it, the messages follow the language of the form, the default language set with `setDefaultLanguage()` or the `lang` attribute of the document, like the rest of the fields. See [Language of the messages](/mixins/dile-form-mixin/#language-of-the-messages)
+  - Without it, the messages follow the language of the form, the default language set with `setDefaultLanguage()` or the `lang` attribute of the document, like the rest of the fields. See [Language of the messages](/validation/messages/#language-of-the-messages)
 
 - **minChars** (Number): Minimum number of characters (letters and digits, without separators) of a complete value. By default, all the positions of the mask
   - For values of variable length: an IBAN takes from 15 to 31 characters in the SEPA area, so `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`
@@ -234,7 +234,7 @@ import '@dile/ui/components/input/input-mask.js';
 ></dile-input-mask>
 ```
 
-The mask only checks the format of each position. To check the check digits or the country, add the `iban` rule of [@dile/validation](/mixins/dile-form-validation-mixin/#spanish-and-banking-rules).
+The mask only checks the format of each position. To check the check digits or the country, add the `iban` rule of [@dile/validation](/validation/rules-reference/#spanish-and-banking-rules).
 
 ### IBAN with Spanish Error Messages
 

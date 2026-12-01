@@ -1,0 +1,234 @@
+---
+layout: layout.html
+title: Form Validation
+hasMarkdown: false
+---
+<h1>Form Validation</h1>
+
+<section class="catalog-hero">
+  <div class="catalog-hero-explain">
+    <p>
+      Dile Components validate your forms in the browser before the data reaches the server: required
+      fields, impossible values and a complete set of rules (<code>email</code>, <code>minLength</code>,
+      <code>between</code>, <code>same</code>, files, IBAN...), with live validation, messages in English
+      and Spanish, and client and server errors shown in the same way.
+    </p>
+    <div class="components-categories-list">
+      {% for tag in validationTagList %}
+        {% assign tagIcon = "lucide.shield-check" %}
+        {% if tag == "getting started" %}
+          {% assign tagIcon = "lucide.rocket" %}
+        {% elsif tag == "rules" %}
+          {% assign tagIcon = "lucide.list-checks" %}
+        {% elsif tag == "behavior" %}
+          {% assign tagIcon = "lucide.zap" %}
+        {% elsif tag == "integrations" %}
+          {% assign tagIcon = "lucide.plug" %}
+        {% elsif tag == "customization" %}
+          {% assign tagIcon = "lucide.wrench" %}
+        {% endif %}
+        <a href="#{{ tag | slugify }}" class="category-link">
+          <dile-iconlib icon="{{ tagIcon }}"></dile-iconlib>
+          <span>{{ tag | capitalize }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="catalog-hero-aside">
+    <h3>Where to start</h3>
+    <p>
+      Read how the validation layers fit together, then add the rules package to your forms.
+    </p>
+    <p class="pill-links">
+      <a href="/validation/getting-started/">Getting started</a>
+      <a href="/validation/rules-reference/">Rules reference</a>
+    </p>
+  </aside>
+</section>
+
+<h2>Three layers, load only what you need</h2>
+<p>
+  The first two layers come with <code>@dile/ui</code>. Add <code>@dile/validation</code> to the forms
+  that need rules.
+</p>
+
+<div class="components-grid">
+  <dile-card shadow-md title="1. Required fields" class="component-card">
+    <p class="component-card-element"><dile-iconlib icon="lucide.text-cursor-input"></dile-iconlib></p>
+    <p class="component-summary">
+      Fields with the <code>required</code> attribute must have a value, in any
+      <a href="/mixins/dile-form-mixin/#validation">DileForm</a> and in plain HTML forms.
+    </p>
+    <div slot="footer" class="component-card-footer">
+      <code><dile-phosphor-icon-package></dile-phosphor-icon-package> @dile/ui</code>
+    </div>
+  </dile-card>
+  <dile-card shadow-md title="2. Fields' own errors" class="component-card">
+    <p class="component-card-element"><dile-iconlib icon="lucide.message-square-warning"></dile-iconlib></p>
+    <p class="component-summary">
+      Each field reports what only it can detect: an impossible date, an incomplete mask, an invalid
+      phone number, a text that is not an amount...
+    </p>
+    <div slot="footer" class="component-card-footer">
+      <code><dile-phosphor-icon-package></dile-phosphor-icon-package> @dile/ui</code>
+    </div>
+  </dile-card>
+  <dile-card shadow-md title="3. Rules" class="component-card">
+    <p class="component-card-element"><dile-iconlib icon="lucide.shield-check"></dile-iconlib></p>
+    <p class="component-summary">
+      More than 30 rules inspired by Laravel, custom and asynchronous rules, and live validation while
+      the user types.
+    </p>
+    <div slot="footer" class="component-card-footer">
+      <code><dile-phosphor-icon-package></dile-phosphor-icon-package> @dile/validation</code>
+    </div>
+  </dile-card>
+</div>
+
+<h2>Try it</h2>
+<p>
+  A form with <code>DileFormValidation</code>. Errors are checked as soon as you leave a field and
+  disappear as soon as you fix them.
+</p>
+
+<div class="validation-demo">
+  <validation-home-demo></validation-home-demo>
+</div>
+
+<div class="validation-demo-code">
+<pre><code class="language-javascript">class SignupForm extends DileFormValidation(DileForm(LitElement)) {
+  static validations = {
+    email: 'email|maxLength:120',
+    age: 'integer|between:18,120',
+    password: 'minLength:8',
+    password_confirmation: 'same:password',
+  };
+  // render() the fields with name="email", name="age"...
+}
+
+const { valid, errors } = await form.validate();</code></pre>
+</div>
+
+<script type="module">
+  import { LitElement, html } from 'lit';
+  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileFormValidation } from '@dile/validation';
+  import '@dile/ui/components/input/input.js';
+  import '@dile/ui/components/checkbox/checkbox.js';
+  import '@dile/ui/components/button/button.js';
+
+  class ValidationHomeDemo extends DileFormValidation(DileForm(LitElement)) {
+    static validations = {
+      email: 'email|maxLength:120',
+      age: 'integer|between:18,120',
+      password: 'minLength:8',
+      password_confirmation: 'same:password',
+    };
+
+    static properties = { result: { type: String } };
+
+    render() {
+      return html`
+        <dile-input name="email" label="Email" required></dile-input>
+        <dile-input name="age" label="Age"></dile-input>
+        <dile-input name="password" label="Password" type="password" required></dile-input>
+        <dile-input name="password_confirmation" label="Repeat password" type="password" required></dile-input>
+        <p><dile-checkbox name="terms" required>I accept the terms</dile-checkbox></p>
+        <dile-button @click=${this.send}>Send</dile-button>
+        <p>${this.result}</p>
+      `;
+    }
+
+    async send() {
+      const { valid } = await this.validate();
+      this.result = valid ? 'All good! The data is ready to be sent.' : 'Please review the highlighted fields.';
+    }
+  }
+  if (!customElements.get('validation-home-demo')) {
+    customElements.define('validation-home-demo', ValidationHomeDemo);
+  }
+</script>
+
+<h2>What you get</h2>
+
+<ul class="validation-features">
+  <li><dile-iconlib icon="lucide.list-checks"></dile-iconlib><span><strong>Laravel-style rules</strong> written as strings (<code>required|email|maxLength:120</code>), arrays or objects, in the field, the form class or a schema.</span></li>
+  <li><dile-iconlib icon="lucide.zap"></dile-iconlib><span><strong>Live validation</strong> in <code>eager</code>, <code>blur</code>, <code>input</code> or <code>submit</code> mode, with debounce and automatic dependencies between fields.</span></li>
+  <li><dile-iconlib icon="lucide.languages"></dile-iconlib><span><strong>English and Spanish messages</strong> out of the box, customizable per form, per field or for the whole application.</span></li>
+  <li><dile-iconlib icon="lucide.file-check"></dile-iconlib><span><strong>File and image rules</strong>: type, size and image dimensions, for <code>dile-drop-file</code>.</span></li>
+  <li><dile-iconlib icon="lucide.server"></dile-iconlib><span><strong>Same errors as the server</strong>: <code>{ field: message }</code>, so client and server errors look the same.</span></li>
+  <li><dile-iconlib icon="lucide.layout-dashboard"></dile-iconlib><span><strong>Integrated in the CRUD</strong>: insert, update, actions and multi-step forms validate before sending.</span></li>
+  <li><dile-iconlib icon="lucide.circle-check"></dile-iconlib><span><strong>Accessible</strong>: the first invalid field gets the focus, even inside collapsed containers, tabs or accordions.</span></li>
+</ul>
+
+<h2>Guides and reference</h2>
+
+<div class="Clasification">
+  {% for tag in validationTagList %}
+    {% assign tagIcon = "lucide.shield-check" %}
+    {% if tag == "getting started" %}
+      {% assign tagIcon = "lucide.rocket" %}
+    {% elsif tag == "rules" %}
+      {% assign tagIcon = "lucide.list-checks" %}
+    {% elsif tag == "behavior" %}
+      {% assign tagIcon = "lucide.zap" %}
+    {% elsif tag == "integrations" %}
+      {% assign tagIcon = "lucide.plug" %}
+    {% elsif tag == "customization" %}
+      {% assign tagIcon = "lucide.wrench" %}
+    {% endif %}
+    {% assign sortedComponents = collections[tag] | sort: "data.order" %}
+    {% assign componentCount = 0 %}
+    {% assign guideCount = 0 %}
+    {% for component in sortedComponents %}
+      {% if component.data.element %}
+        {% assign componentCount = componentCount | plus: 1 %}
+      {% else %}
+        {% assign guideCount = guideCount | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+    <div class="components-group" id="{{ tag | slugify }}">
+      <h3><dile-iconlib icon="{{ tagIcon }}"></dile-iconlib> {{ tag | capitalize }}</h3>
+      {% if guideCount > 0 %}
+        <ul class="guide-list">
+          {% for component in sortedComponents %}
+            {% if component.data.element == nil %}
+              <li>
+                <a href="{{ component.url }}">
+                  <dile-lucide-icon-chevron-right class="guide-list-icon"></dile-lucide-icon-chevron-right>
+                  <span>
+                    <strong>{{ component.data.title }}</strong>
+                    <span class="guide-list-summary">{{ component.data.summary }}</span>
+                  </span>
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if componentCount > 0 %}
+        <div class="components-grid">
+          {% for component in sortedComponents %}
+            {% if component.data.element %}
+              <a href="{{ component.url }}" class="component-card-link">
+                <dile-card
+                  shadow-md
+                  title="{{ component.data.title }}"
+                  class="component-card"
+                >
+                  <p class="component-card-element"><code>{{ component.data.element }}</code></p>
+                  <p class="component-summary">{{ component.data.summary }}</p>
+                  <div slot="footer" class="component-card-footer">
+                    {% if component.data.package %}
+                      <code><dile-phosphor-icon-package></dile-phosphor-icon-package> {{ component.data.package }}</code>
+                    {% endif %}
+                  </div>
+                </dile-card>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

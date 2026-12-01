@@ -42,7 +42,7 @@ This component does not to order anything bi itself. Yo can use to create a swit
 
 ## Form integration
 
-The component is a form-associated element: inside a native `<form>` its value (`asc` or `desc`) is sent with its `name`, and a form reset restores the initial value. See [DileNativeValidity](/mixins/dile-native-validity-mixin/).
+The component is a form-associated element: inside a native `<form>` its value (`asc` or `desc`) is sent with its `name`, and a form reset restores the initial value. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 
 ## Methods
 
