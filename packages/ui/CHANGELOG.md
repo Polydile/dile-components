@@ -6,6 +6,22 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ### Added
 
+- `dile-input-mask`: `minChars` property, the minimum number of characters (letters and digits, without separators) of a complete value. For values of variable length, like IBANs: `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`.
+- `dile-input-mask`: messages of its own validation by reason (`invalid`, `incomplete`), from the `validationMessages` of the form (`'iban.incomplete'`) or its own `validationMessages` property, like the datepicker.
+
+### Changed
+
+- `dile-input-mask`: without a `language`, the messages follow the language of the form, the default language set with `setDefaultLanguage()` or the document, like the rest of the fields. Before, they were always in English. `ca` is the code of Catalan (`cat` still works).
+- `dile-input-mask`: the description of the expected format is translated and follows the order of the mask ("2 letters, 2 digits and 27 letters or digits"). Before, it was always in English and grouped by type.
+
+### Fixed
+
+- `dile-input-mask`: `getValidationError()` rejected every value shorter than the mask, so `DileForm.validate()` failed for valid IBANs of most countries (24 characters in Spain, with a 31-character mask). Use `minChars` for masks of variable length.
+
+## 3.26.2 - 2026-11-30
+
+### Added
+
 - `DileForm` passes `{ messages }` to the `getValidationError()` of the fields: the messages of `validationMessages` for that field, by reason (`'date.beforeMin'` → `{ beforeMin }`), also through `DileFieldWrapper`. New method `getFieldOwnMessages(name)`.
 - `dile-time-picker` uses those messages before its default texts. Its `validationMessages` property still wins.
 

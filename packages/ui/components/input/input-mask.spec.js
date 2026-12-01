@@ -354,3 +354,86 @@ describe('dile-input-mask getValidationError', () => {
     expect(el.errored).toBeFalsy();
   });
 });
+
+describe('dile-input-mask minChars', () => {
+  const IBAN_MASK = 'AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX';
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderIban(attributes, value) {
+    document.body.innerHTML = `<dile-input-mask name="iban" mask="${IBAN_MASK}" ${attributes}></dile-input-mask>`;
+    const el = document.body.querySelector('dile-input-mask');
+    el.value = value;
+    await el.updateComplete;
+    return el;
+  }
+
+  it('without minChars, a value shorter than the mask is incomplete', async () => {
+    const el = await renderIban('language="en"', 'ES9121000418450200051332');
+    expect(el.getValidationError()).toBe(
+      'Invalid format. Expected: 2 letters, 2 digits and 27 letters or digits.',
+    );
+  });
+
+  it('accepts values between minChars and the length of the mask', async () => {
+    for (const iban of ['ES9121000418450200051332', 'DE89370400440532013000', 'MT84MALT011000012345MTLCAST001S']) {
+      const el = await renderIban('minChars="15"', iban);
+      expect(el.getValidationError()).toBe('');
+    }
+  });
+
+  it('describes the range of characters when the value is too short', async () => {
+    const el = await renderIban('minChars="15" language="es"', 'ES9121');
+    expect(el.getValidationError()).toBe(
+      'Formato no válido. Se espera: 2 letras, 2 dígitos y 27 letras o dígitos (de 15 a 31 caracteres).',
+    );
+  });
+
+  it('clears the error on blur when the value reaches minChars', async () => {
+    const el = await renderIban('minChars="15"', 'ES9121000418450200051332');
+    el.errored = true;
+    el.message = 'Some error';
+    el.shadowRoot.querySelector('input').dispatchEvent(new Event('blur', { bubbles: true }));
+    await el.updateComplete;
+    expect(el.errored).toBeFalsy();
+  });
+});
+
+describe('dile-input-mask messages', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('uses the messages of the form and validationMessages by reason', async () => {
+    document.body.innerHTML = '<dile-input-mask name="code" mask="AA00" value="AB1"></dile-input-mask>';
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+
+    expect(el.getValidationError({ messages: { incomplete: 'Too short' } })).toBe('Too short');
+
+    el.validationMessages = { incomplete: 'Own message' };
+    expect(el.getValidationError({ messages: { incomplete: 'Too short' } })).toBe('Own message');
+
+    el.value = '9B12';
+    await el.updateComplete;
+    expect(el.getValidationError({ messages: { invalid: 'Bad character' } })).toBe('Bad character');
+  });
+
+  it('follows the language of the closest lang attribute when it has no language', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-input-mask name="code" mask="AA00" value="AB1"></dile-input-mask></div>';
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+
+    expect(el.getValidationError()).toBe('Formato no válido. Se espera: 2 letras y 2 dígitos.');
+  });
+
+  it('accepts cat as the code of Catalan', async () => {
+    document.body.innerHTML = '<dile-input-mask name="code" mask="AA00" value="9B12" language="cat"></dile-input-mask>';
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+
+    expect(el.getValidationError()).toContain("s'esperava una lletra");
+  });
+});

@@ -136,25 +136,55 @@ export class MaskPattern {
     return { valid: true, error: null };
   }
 
-  isComplete(value) {
-    return value.length === this.getTotalCharactersExpected();
+  /**
+   * True when the value has enough characters: all the positions of the mask or, with `minChars`,
+   * at least that many (values of variable length, like IBANs).
+   * @param {string} value - value without literals
+   * @param {number} [minChars]
+   */
+  isComplete(value, minChars) {
+    const total = this.getTotalCharactersExpected();
+    const min = this.normalizeMinChars(minChars);
+    return value.length >= min && value.length <= total;
   }
 
-  getFormatDescription() {
-    const lettersUpper = this.patternMap.filter(p => p.type === 'letterUpper').length;
-    const lettersLower = this.patternMap.filter(p => p.type === 'letterLower').length;
-    const alphanumUpper = this.patternMap.filter(p => p.type === 'alphanumUpper').length;
-    const alphanumLower = this.patternMap.filter(p => p.type === 'alphanumLower').length;
-    const digits = this.patternMap.filter(p => p.type === 'digit').length;
-    
-    const parts = [];
-    if (lettersUpper > 0) parts.push(`${lettersUpper} uppercase letter${lettersUpper !== 1 ? 's' : ''}`);
-    if (lettersLower > 0) parts.push(`${lettersLower} lowercase letter${lettersLower !== 1 ? 's' : ''}`);
-    if (alphanumUpper > 0) parts.push(`${alphanumUpper} alphanumeric (uppercase if letter)${alphanumUpper !== 1 ? 's' : ''}`);
-    if (alphanumLower > 0) parts.push(`${alphanumLower} alphanumeric (lowercase if letter)${alphanumLower !== 1 ? 's' : ''}`);
-    if (digits > 0) parts.push(`${digits} digit${digits !== 1 ? 's' : ''}`);
-    
-    return parts.join(' + ');
+  /** Minimum number of characters: `minChars` when it is a number between 1 and the total, else the total */
+  normalizeMinChars(minChars) {
+    const total = this.getTotalCharactersExpected();
+    const min = Number(minChars);
+    return Number.isInteger(min) && min > 0 && min < total ? min : total;
+  }
+
+  /**
+   * Description of the expected format in the language of the mask, by groups of positions in
+   * order: "2 letters, 2 digits and 27 letters or digits". With `minChars`, it adds the range of
+   * characters. Case is not mentioned: the component transforms it while typing.
+   * @param {number} [minChars]
+   * @returns {string}
+   */
+  getFormatDescription(minChars) {
+    const texts = FORMAT_TEXTS[normalizeLanguage(this.language)];
+    const groups = [];
+    for (const { type } of this.patternMap) {
+      const kind = SLOT_KINDS[type];
+      if (!kind) continue;
+      const last = groups[groups.length - 1];
+      if (last && last.kind === kind) {
+        last.count++;
+      } else {
+        groups.push({ kind, count: 1 });
+      }
+    }
+    const parts = groups.map(({ kind, count }) => texts.group(count, kind));
+    let description = parts.length > 1
+      ? `${parts.slice(0, -1).join(', ')} ${texts.and} ${parts[parts.length - 1]}`
+      : (parts[0] || '');
+    const total = this.getTotalCharactersExpected();
+    const min = this.normalizeMinChars(minChars);
+    if (min < total) {
+      description += texts.range(min, total);
+    }
+    return description;
   }
 
   getCleanValue(maskedValue) {
@@ -233,15 +263,79 @@ export class MaskPattern {
         invalidDigit: `Position ${position}: Ziffer erwartet, aber "${char}" erhalten`,
         invalidAlphanumeric: `Position ${position}: Buchstabe oder Ziffer erwartet, aber "${char}" erhalten`,
       },
-      cat: {
+      ca: {
         invalidLetter: `Posició ${position}: s'esperava una lletra però va rebre "${char}"`,
         invalidDigit: `Posició ${position}: s'esperava un dígit però va rebre "${char}"`,
         invalidAlphanumeric: `Posició ${position}: s'esperava una lletra o dígit però va rebre "${char}"`,
       },
     };
 
-    const lang = messages[this.language] || messages['en'];
+    const lang = messages[normalizeLanguage(this.language)] || messages['en'];
     return lang[type] || '';
   }
 }
 
+/** Kind of character of each slot type, used in the format description */
+const SLOT_KINDS = {
+  letterUpper: 'letter',
+  letterLower: 'letter',
+  alphanumUpper: 'alphanumeric',
+  alphanumLower: 'alphanumeric',
+  digit: 'digit',
+};
+
+/** Two-letter language code of the mask messages ('cat' and 'ca-ES' are 'ca'), 'en' when unknown */
+export function normalizeLanguage(language) {
+  const code = String(language || 'en').slice(0, 2).toLowerCase();
+  return FORMAT_TEXTS[code] ? code : 'en';
+}
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+const FORMAT_TEXTS = {
+  en: {
+    and: 'and',
+    group: (count, kind) => ({
+      letter: plural(count, 'letter', 'letters'),
+      digit: plural(count, 'digit', 'digits'),
+      alphanumeric: plural(count, 'letter or digit', 'letters or digits'),
+    })[kind],
+    range: (min, max) => ` (from ${min} to ${max} characters)`,
+  },
+  es: {
+    and: 'y',
+    group: (count, kind) => ({
+      letter: plural(count, 'letra', 'letras'),
+      digit: plural(count, 'dígito', 'dígitos'),
+      alphanumeric: plural(count, 'letra o dígito', 'letras o dígitos'),
+    })[kind],
+    range: (min, max) => ` (de ${min} a ${max} caracteres)`,
+  },
+  fr: {
+    and: 'et',
+    group: (count, kind) => ({
+      letter: plural(count, 'lettre', 'lettres'),
+      digit: plural(count, 'chiffre', 'chiffres'),
+      alphanumeric: plural(count, 'lettre ou chiffre', 'lettres ou chiffres'),
+    })[kind],
+    range: (min, max) => ` (de ${min} à ${max} caractères)`,
+  },
+  de: {
+    and: 'und',
+    group: (count, kind) => ({
+      letter: plural(count, 'Buchstabe', 'Buchstaben'),
+      digit: plural(count, 'Ziffer', 'Ziffern'),
+      alphanumeric: plural(count, 'Buchstabe oder Ziffer', 'Buchstaben oder Ziffern'),
+    })[kind],
+    range: (min, max) => ` (${min} bis ${max} Zeichen)`,
+  },
+  ca: {
+    and: 'i',
+    group: (count, kind) => ({
+      letter: plural(count, 'lletra', 'lletres'),
+      digit: plural(count, 'dígit', 'dígits'),
+      alphanumeric: plural(count, 'lletra o dígit', 'lletres o dígits'),
+    })[kind],
+    range: (min, max) => ` (de ${min} a ${max} caràcters)`,
+  },
+};

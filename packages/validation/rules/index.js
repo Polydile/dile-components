@@ -8,7 +8,8 @@
  *   The rest are skipped when the value is empty: emptiness is the job of `required`.
  * - `params` (optional): names of the parameters, used as message placeholders (`{min}`).
  * - `rawParams` (optional): in the string syntax, the text after ":" is one parameter (no comma split).
- * - `messageKey(value, params)` (optional): alternative message key for a value (e.g. arrays).
+ * - `messageKey(value, params, context)` (optional): alternative message key for a value (e.g. arrays,
+ *   or one key per reason of the error).
  * - `message` (optional): default message for custom rules, a string, an object by language
  *   or a function `(params, context) => string`.
  * - `displayParams(params)` (optional): parameters as shown in the messages (e.g. `2 MB` for `2097152`).
@@ -189,6 +190,14 @@ export const builtInRules = {
   different: {
     params: ['other'],
     validate: (value, [other], context) => String(value) !== String(context.valueOf(other) ?? ''),
+  },
+
+  prohibitedUnless: {
+    // Like Laravel's prohibited_unless: the field must be empty unless another field has one of the values
+    params: ['other'],
+    messageVars: ([, ...values]) => ({ values: values.join(', ') }),
+    validate: (value, [other, ...values], context) =>
+      values.map(String).includes(String(context.valueOf(other) ?? '')),
   },
 
   ...fileRules,

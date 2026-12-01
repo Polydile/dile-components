@@ -127,6 +127,7 @@ Rules other than `required`, `requiredIf` and `accepted` are skipped when the va
 | `notIn` | `notIn:admin,root` | None of the values. |
 | `same` | `same:password` | The same value as another field. |
 | `different` | `different:old_password` | A different value from another field. |
+| `prohibitedUnless` | `prohibitedUnless:vat,0` | The field must be empty unless another field has one of the values, like Laravel's `prohibited_unless`. |
 | `file` | `file` | The value must be a file, or a list of files. |
 | `fileType` | `fileType:image/*,.pdf` | Allowed file types, with the syntax of the HTML `accept` attribute. |
 | `maxFileSize` | `maxFileSize:2MB` | Maximum size of each file. |
@@ -153,6 +154,40 @@ The file rules validate fields whose value is a `File` or a list of files, like 
 - Use `maxLength` to limit the number of files.
 
 The helpers `parseFileSize(size)`, `formatFileSize(bytes)` and `readImageDimensions(file)` are exported by the package.
+
+### Spanish and banking rules
+
+These rules are not built in. Import their module once, for example in the entry point of the application, to register them with their messages in English and Spanish:
+
+```javascript
+import '@dile/validation/rules/spain.js';
+import '@dile/validation/rules/banking.js';
+```
+
+| Rule | Module | Example | Description |
+| :--- | :--- | :--- | :--- |
+| `spanishFiscalId` | `spain.js` | `spanishFiscalId`, `spanishFiscalId:country_code` | A Spanish tax ID: NIF, NIE or CIF, with its control letter or digit. Lowercase letters are accepted. |
+| `spanishPostalCode` | `spain.js` | `spanishPostalCode:country_code,province` | Five digits starting with a province code (01–52). With a second field, the code must belong to the province in that field (its two-digit code). |
+| `iban` | `banking.js` | `iban`, `iban:sepa` | An IBAN: format and check digits (MOD 97-10). With `sepa`, only countries of the SEPA scheme. Spaces and lowercase letters are accepted. |
+| `bic` | `banking.js` | `bic` | A BIC/SWIFT code (ISO 9362): 8 or 11 uppercase characters, the first 6 letters. |
+| `sepaMandateReference` | `banking.js` | `sepaMandateReference` | A SEPA mandate reference (UMR): up to 35 characters of the SEPA set, without `/` at the start or the end, nor `//`. |
+
+- The first parameter of the Spanish rules is the name of an optional country field: with it, the rule only applies when that field is `ES`, so the same form can hold foreign customers.
+- These rules have a message per reason of the error. Their keys are the name of the rule, for the format, and `spanishFiscalId.control`, `spanishPostalCode.province`, `iban.checkDigits`, `iban.sepa`, `sepaMandateReference.length` and `sepaMandateReference.slash`. Customize them like the others: `'iban.iban.checkDigits'` for the field `iban`.
+- The modules export the checks as functions, to use them outside a form: `spanishFiscalIdError(value)`, `spanishPostalCodeError(value, provinceCode)` and `SPANISH_PROVINCES` from `spain.js`; `ibanError(value, sepaOnly)`, `isValidBic(value)`, `sepaMandateReferenceError(value)` and `SEPA_COUNTRY_CODES` from `banking.js`. They return the reason of the error, or `''` when the value is valid.
+
+For an IBAN field with [dile-input-mask](/components/dile-input-mask/), give the mask the length of the longest IBAN you accept and `minChars` the shortest one, so the mask helps to type and the rule checks the IBAN:
+
+```html
+<dile-input-mask
+  name="iban"
+  label="IBAN"
+  mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX"
+  minChars="15"
+  lazySeparators
+  validations="iban:sepa"
+></dile-input-mask>
+```
 
 ## Messages
 
@@ -188,7 +223,7 @@ The message of an error is the first one found in this order, both for the rules
 3. The same messages, by rule: `required`.
 4. The messages of `registerMessages()` in the form language, then the default ones in English.
 
-`{label}` is replaced with the label of the field, or its name.
+`{label}` is replaced with the label of the field, or its name, and `{input}` with its value, like `:input` in Laravel.
 
 ## Custom rules
 
@@ -217,6 +252,7 @@ A rule is an object with:
 - **implicit**: optional, `true` for rules that also run on empty values.
 - **params**: optional, names of the parameters, used as placeholders in the message (`['min']` → `{min}`).
 - **messageVars(params, context)**: optional, extra placeholders for the message, or new values for them, e.g. `{ value: context.labelOf(params[0]) }` to show the label of another field.
+- **messageKey(value, params, context)**: optional, the key of the message for this value, to give a different message per reason of the error (`'iban.checkDigits'`). The key is used like a rule name in the messages, also by field (`'account.iban.checkDigits'`).
 
 The `context` has the field `name` and `label`, the `field` element, the `form`, `valueOf(name)` to read other fields and `isEmpty(value)`.
 

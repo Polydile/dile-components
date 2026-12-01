@@ -61,6 +61,7 @@ Forms are custom elements with the `DileForm` mixin (`@dile/ui/mixins/form`): `g
 
 - **Without extra packages**, `validate()` checks the `required` attribute and the field's own validation (an impossible date, an incomplete mask...). Inside a plain `<form>`, the fields also take part in native constraint validation.
 - **With `@dile/validation`**, add `DileFormValidation(DileForm(LitElement))` and a `static validations` schema (`email|maxLength:250`, conditional rules with `when`, rules that depend on other fields, custom rules with `registerRule`). Fields are validated when they lose focus, and the CRUD components validate before sending.
+- **Spanish and banking rules** are opt-in: `import '@dile/validation/rules/spain.js'` (`spanishFiscalId`, `spanishPostalCode`) and `import '@dile/validation/rules/banking.js'` (`iban`, `iban:sepa`, `bic`, `sepaMandateReference`). Check whether a rule exists there before writing a custom one. For an IBAN with `dile-input-mask`, set `minChars` (IBANs have variable length).
 - **The server stays the authority**: client errors and server errors have the same shape (`{ field: message }`) and are shown the same way.
 
 Read before writing a form with validation:

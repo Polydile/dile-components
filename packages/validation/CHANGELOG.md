@@ -6,6 +6,16 @@ Notable changes of the package.
 
 ### Added
 
+- `prohibitedUnless` rule, like Laravel's `prohibited_unless`: the field must be empty unless another field has one of the values (`prohibitedUnless:vat,0`).
+- Spanish rules, registered when importing `@dile/validation/rules/spain.js`: `spanishFiscalId` (NIF, NIE and CIF with their control) and `spanishPostalCode` (province codes and, optionally, the province of another field). Both can be limited to Spain with a country field. Exports `spanishFiscalIdError()`, `spanishPostalCodeError()` and `SPANISH_PROVINCES`.
+- Banking rules, registered when importing `@dile/validation/rules/banking.js`: `iban` (`iban:sepa` for countries of the SEPA scheme), `bic` and `sepaMandateReference`. Exports `ibanError()`, `isValidBic()`, `sepaMandateReferenceError()` and `SEPA_COUNTRY_CODES`.
+- `{input}` placeholder in the messages: the value of the field, like `:input` in Laravel.
+- `messageKey()` of the rules receives the validation context as third argument, so a rule can choose its message from other fields.
+
+## 0.1.5 - 2026-11-30
+
+### Added
+
 - `gt`, `gte`, `lt` and `lte` rules. Like in Laravel, the parameter is a number (`gt:0`) or the name of another field (`gt:start`), whose label is shown in the message. They compare numbers, like `min` and `max`.
 - Rules can define `messageVars(params, context)` to add or replace placeholders of their message.
 

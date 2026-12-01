@@ -107,7 +107,7 @@ export class Validator {
    */
   getMessage(item, rule, value, context) {
     const key = item.name
-      ? (rule.messageKey ? rule.messageKey(value, item.params) : item.name)
+      ? (rule.messageKey ? rule.messageKey(value, item.params, context) : item.name)
       : 'invalid';
     const language = context.language;
     const template =
@@ -121,7 +121,7 @@ export class Validator {
       this.messages.invalid ??
       getRegisteredMessage(language, 'invalid') ??
       getRegisteredMessage('en', 'invalid');
-    return interpolate(template, item, rule, context);
+    return interpolate(template, item, rule, context, value);
   }
 }
 
@@ -149,8 +149,11 @@ function ruleMessage(rule, language, params, context) {
   return language === 'en' ? message : undefined;
 }
 
-function interpolate(template, item, rule, context) {
-  const vars = { label: context.label ?? context.name ?? '' };
+function interpolate(template, item, rule, context, value) {
+  const vars = {
+    label: context.label ?? context.name ?? '',
+    input: value === undefined || value === null || typeof value === 'object' ? '' : String(value),
+  };
   const shownParams = rule.displayParams ? rule.displayParams(item.params) : item.params;
   (rule.params || []).forEach((paramName, index) => {
     const param = shownParams[index];

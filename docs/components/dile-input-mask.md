@@ -93,7 +93,8 @@ This prevents confusing separators when the user is done entering data, since th
 
 | Mask | Format | Use Case | Max Input |
 |------|--------|----------|-----------|
-| `AA00 0000 0000 0000 0000` | ES91 0000 0000 0000 0000 | IBAN (Spain) | 26 chars |
+| `AA00 0000 0000 0000 0000 0000` | ES91 2100 0418 4502 0005 1332 | IBAN (Spain) | 24 chars |
+| `AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX` with `minChars="15"` | DE89 3704 0044 0532 0130 00 | IBAN (any SEPA country) | 15 to 31 chars |
 | `AA-XXXX-0000-0000` | ES-AB12-0000-0000 | IBAN (Variable) with lazy separators | 14 chars |
 | `AA0 0AA` | SW1 1AA | UK Postcode | 6 chars |
 | `(000) 000-0000` | (555) 123-4567 | US Phone | 10 chars |
@@ -115,9 +116,15 @@ This prevents confusing separators when the user is done entering data, since th
 - **maskedValue** (String, read-only): The formatted value **with mask characters applied**. This is the visual display.
   - Example: User types `ES9121` → `maskedValue = "ES91 21..."`
 
-- **language** (String, default `"en"`): Sets the language for error messages
-  - Supported languages: `"en"` (English), `"es"` (Spanish), `"fr"` (French), `"de"` (German), `"cat"` (Catalan)
-  - Error messages adapt automatically based on this setting
+- **language** (String): Sets the language for error messages
+  - Supported languages: `"en"` (English), `"es"` (Spanish), `"fr"` (French), `"de"` (German), `"ca"` (Catalan, `"cat"` also works)
+  - Without it, the messages follow the language of the form, the default language set with `setDefaultLanguage()` or the `lang` attribute of the document, like the rest of the fields. See [Language of the messages](/mixins/dile-form-mixin/#language-of-the-messages)
+
+- **minChars** (Number): Minimum number of characters (letters and digits, without separators) of a complete value. By default, all the positions of the mask
+  - For values of variable length: an IBAN takes from 15 to 31 characters in the SEPA area, so `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`
+  - A value with fewer characters is incomplete for the form validation (see `getValidationError()`)
+
+- **validationMessages** (Object): Messages of the field's own validation, by reason: `invalid` (a character breaks the mask) and `incomplete` (fewer characters than the mask or `minChars`). They win over the messages of the form
 
 - **lazySeparators** (Boolean, default `false`): Controls when separators are displayed
   - When `false` (default): Separators appear immediately as the mask structure fills
@@ -178,6 +185,10 @@ The component uses intelligent validation that only alerts when something is def
 - User types `ES91` - no error (incomplete but valid so far)
 - No premature error messages while the user is still typing
 
+### Complete values and form validation
+
+On blur, the component only shows an error when a character breaks the mask. When a [DileForm](/mixins/dile-form-mixin/#validation) validates, an incomplete value is an error too: it must fill every position of the mask, or at least `minChars` characters. The message describes the expected format in the language of the field, e.g. "Invalid format. Expected: 2 letters, 2 digits and 27 letters or digits (from 15 to 31 characters)."
+
 ### ❌ Error Shown When Invalid
 - User types `9ES...` - error immediately (starts with digit instead of letter for IBAN)
 - User types `ES9X...` - error on blur (X is not a valid digit)
@@ -206,6 +217,8 @@ input.addEventListener('blur', () => {
 
 ### IBAN Input
 
+IBANs have a different length in each country (24 characters in Spain, 22 in Germany, up to 31 in the SEPA area). Use a mask with the longest length and `minChars` with the shortest one:
+
 ```html:preview
 <script type="module">
 import '@dile/ui/components/input/input-mask.js';
@@ -213,11 +226,15 @@ import '@dile/ui/components/input/input-mask.js';
 <dile-input-mask 
   name="iban"
   label="International Bank Account Number (IBAN)"
-  placeholder="e.g., ES9121 2345 6789 0123 4567"
-  mask="AA00 0000 0000 0000 0000"
-  message="Country code (2 letters) + Check digits (2) + IBAN (22 digits)"
+  placeholder="e.g., ES91 2100 0418 4502 0005 1332"
+  mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX"
+  minChars="15"
+  lazySeparators
+  message="Country code (2 letters) + check digits (2) + account (11 to 27 letters or digits)"
 ></dile-input-mask>
 ```
+
+The mask only checks the format of each position. To check the check digits or the country, add the `iban` rule of [@dile/validation](/mixins/dile-form-validation-mixin/#spanish-and-banking-rules).
 
 ### IBAN with Spanish Error Messages
 
@@ -334,7 +351,7 @@ The component supports multiple languages for validation error messages:
 | Spanish | `es` | Posición 1: se esperaba una letra pero recibió "9" |
 | French | `fr` | Position 1 : lettre attendue mais reçu "9" |
 | German | `de` | Position 1: Buchstabe erwartet, aber "9" erhalten |
-| Catalan | `cat` | Posició 1: s'esperava una lletra però va rebre "9" |
+| Catalan | `ca` (or `cat`) | Posició 1: s'esperava una lletra però va rebre "9" |
 
 ### Language Switching Example
 
@@ -351,18 +368,7 @@ The language property affects:
 - Position-specific error descriptions (e.g., "expected a letter" vs. "se esperaba una letra")
 - Generic format descriptions displayed when validation fails
 
-All other text (label, placeholder, message) should be managed by your application, as they're HTML attributes.he formatted version
-  console.log('User sees:', ibanInput.maskedValue);
-  // Output: "ES91 2123 4567 8901 2345 6" (with spaces)
-  
-  // Submit the clean value
-  fetch('/api/account', {
-    method: 'POST',
-    body: JSON.stringify({ iban: cleanIBAN })
-  });
-});
-</script>
-```
+All other text (label, placeholder, message) should be managed by your application, as they're HTML attributes.
 
 ## CSS Customization
 
@@ -384,7 +390,7 @@ dile-input-mask {
 
 - **focus()**: Programmatically focus the input
 - **clearError()**: Clear error state and message
-- **getValidationError()**: Returns the error message when the value breaks the mask or is incomplete, or `''` when it is valid (an empty value is valid). It doesn't change the component state. Used by [DileForm validation](/mixins/dile-form-mixin/#validation)
+- **getValidationError({ messages })**: Returns the error message when the value breaks the mask (reason `invalid`) or has fewer characters than the mask or `minChars` (reason `incomplete`), or `''` when it is valid (an empty value is valid). It doesn't change the component state. Used by [DileForm validation](/mixins/dile-form-mixin/#validation), which passes the messages of the form for the field by reason (`'iban.incomplete'` in `validationMessages`). The `validationMessages` property of the field still wins
 
 ```javascript
 const input = document.querySelector('dile-input-mask');

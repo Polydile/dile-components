@@ -2,7 +2,8 @@
 
 Optional frontend validation for Dile forms.
 
-- Rules: `required`, `requiredIf`, `accepted`, `email`, `url`, `numeric`, `integer`, `min`, `max`, `between`, `minLength`, `maxLength`, `pattern`, `in`, `notIn`, `same` and `different`.
+- Rules: `required`, `requiredIf`, `accepted`, `email`, `url`, `numeric`, `integer`, `decimal`, `min`, `max`, `between`, `gt`, `gte`, `lt`, `lte`, `minLength`, `maxLength`, `pattern`, `in`, `notIn`, `same`, `different`, `prohibitedUnless` and file rules.
+- Opt-in rules: Spanish tax IDs and postal codes (`@dile/validation/rules/spain.js`) and IBAN, BIC and SEPA mandate references (`@dile/validation/rules/banking.js`).
 - Messages in English and Spanish, customizable per form, per field and per language.
 - Custom rules with `registerRule()`, or inline functions in a schema.
 - `DileFormValidation` mixin for `DileForm` elements, with live validation (`submit`, `blur`, `input` or `eager`).

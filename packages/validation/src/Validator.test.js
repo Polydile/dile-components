@@ -137,6 +137,37 @@ describe('built-in rules', () => {
   });
 });
 
+describe('prohibitedUnless', () => {
+  const vat = (value) => ({ valueOf: (name) => (name === 'vat' ? value : undefined), labelOf: () => 'VAT' });
+
+  test('the field must be empty unless the other field has one of the values', async () => {
+    assert.equal(await check('E1', 'prohibitedUnless:vat,0', vat('0')), '');
+    assert.equal(await check('E1', 'prohibitedUnless:vat,0', vat(0)), '');
+    assert.equal(await check('E1', 'prohibitedUnless:vat,0,4', vat(4)), '');
+    assert.equal(await check('', 'prohibitedUnless:vat,0', vat('21')), '');
+    assert.equal(
+      await check('E1', 'prohibitedUnless:vat,0,4', vat('21')),
+      'This field must be empty unless VAT is 0, 4.',
+    );
+  });
+});
+
+describe('messages', () => {
+  test('{input} is replaced with the value', async () => {
+    const validator = new Validator({ language: 'en', messages: { maxLength: '"{input}" is too long' } });
+    assert.equal(await validator.validateValue('abcd', 'maxLength:3'), '"abcd" is too long');
+  });
+
+  test('messageKey receives the context', async () => {
+    registerRule('testContextKey', {
+      validate: () => false,
+      messageKey: (value, params, context) => `testContextKey.${context.valueOf('kind')}`,
+    });
+    registerMessages('en', { 'testContextKey.company': 'Company message' });
+    assert.equal(await check('x', 'testContextKey', { valueOf: () => 'company' }), 'Company message');
+  });
+});
+
 describe('Validator', () => {
   test('an entry { rules, when } checks its rules only when the condition is true', async () => {
     const entry = { rules: 'required|maxLength:3', when: ({ valueOf }) => valueOf('public') === true };

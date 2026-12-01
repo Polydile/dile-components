@@ -1,5 +1,6 @@
 import { DileInput } from '../../input/index.js';
 import { MaskPattern } from './MaskPattern.js';
+import { resolveLanguageCode } from '../../../lib/language/language.js';
 
 export class DileInputMask extends DileInput {
 
@@ -10,6 +11,10 @@ export class DileInputMask extends DileInput {
       maskedValue: { type: String },
       language: { type: String },
       lazySeparators: { type: Boolean },
+      /** Minimum number of characters (letters and digits, without separators) for a complete value. All the positions of the mask by default */
+      minChars: { type: Number },
+      /** Messages of the field's own validation, by reason (`invalid`, `incomplete`) */
+      validationMessages: { type: Object },
     };
   }
 
@@ -18,8 +23,15 @@ export class DileInputMask extends DileInput {
     this.mask = '';
     this.maskedValue = '';
     this.content = '';
-    this.language = 'en';
+    this.language = '';
     this.lazySeparators = false;
+    this.minChars = undefined;
+    this.validationMessages = {};
+  }
+
+  /** Language of the messages: `language`, the language of the form, the default language of Dile, the document or English */
+  get messagesLanguage() {
+    return resolveLanguageCode(this, this.language);
   }
 
   firstUpdated() {
@@ -36,7 +48,7 @@ export class DileInputMask extends DileInput {
   }
 
   createMaskController(mask) {
-    this.maskController = new MaskPattern(mask, this.language, this.lazySeparators);
+    this.maskController = new MaskPattern(mask, this.messagesLanguage, this.lazySeparators);
     this.maxChars = this.maskController.getTotalCharactersExpected();
   }
 
@@ -48,7 +60,7 @@ export class DileInputMask extends DileInput {
       this.updateMaskedValue();
     }
     if (changedProperties.has('language')) {
-      this.maskController.setLanguage(this.language);
+      this.maskController.setLanguage(this.messagesLanguage);
     }
     if (changedProperties.has('lazySeparators')) {
       this.maskController.setLazySeparators(this.lazySeparators);
@@ -135,42 +147,74 @@ export class DileInputMask extends DileInput {
   handleBlur(e) {
     if (!this.maskController) return;
 
-    const validation = this.maskController.validate(this.content);
+    const result = this.getMaskValidation();
 
-    if (!validation.valid) {
+    if (result.reason === 'invalid') {
       this.errored = true;
-      this.message = validation.error || this.getInvalidFormatMessage();
-    } else if (this.maskController.isComplete(this.content)) {
+      this.message = this.getValidationMessage(result);
+    } else if (result.valid && this.content) {
       this.clearError();
     }
   }
 
   /**
-   * Error of the current value, without changing the component state (used by DileForm).
-   * A value that breaks the mask or is incomplete is not valid. An empty value is valid.
-   * @returns {string} the error message, or '' when the value is valid
+   * Checks the current value against the mask, without changing the component state.
+   * @returns {{ valid: boolean, reason?: 'invalid'|'incomplete', error?: string }}
    */
-  getValidationError() {
+  getMaskValidation() {
     if (!this.maskController || !this.content) {
-      return '';
+      return { valid: true };
     }
+    this.maskController.setLanguage(this.messagesLanguage);
     const validation = this.maskController.validate(this.content);
     if (!validation.valid) {
-      return validation.error || this.getInvalidFormatMessage();
+      return { valid: false, reason: 'invalid', error: validation.error };
     }
-    return this.maskController.isComplete(this.content) ? '' : this.getInvalidFormatMessage();
+    if (!this.maskController.isComplete(this.content, this.minChars)) {
+      return { valid: false, reason: 'incomplete' };
+    }
+    return { valid: true };
+  }
+
+  /**
+   * Error of the current value, without changing the component state (used by DileForm).
+   * A value that breaks the mask, or with fewer characters than the mask (or `minChars`), is not
+   * valid. An empty value is valid.
+   * @param {{ messages?: Object<string, string> }} [options] - messages of the form by reason
+   *   (`invalid`, `incomplete`), used before the defaults. `validationMessages` still wins.
+   * @returns {string} the error message, or '' when the value is valid
+   */
+  getValidationError({ messages } = {}) {
+    const result = this.getMaskValidation();
+    return result.valid ? '' : this.getValidationMessage(result, messages);
+  }
+
+  /**
+   * Message of a failed validation. `invalid` defaults to the message of the position that breaks
+   * the mask; `incomplete`, to the description of the expected format.
+   * @param {{ reason: 'invalid'|'incomplete', error?: string }} result
+   * @param {Object<string, string>} [formMessages]
+   * @returns {string}
+   */
+  getValidationMessage(result, formMessages) {
+    const custom = { ...formMessages, ...this.validationMessages };
+    if (custom[result.reason]) {
+      return custom[result.reason];
+    }
+    return (result.reason === 'invalid' && result.error) || this.getInvalidFormatMessage();
   }
 
   getInvalidFormatMessage() {
+    const description = this.maskController.getFormatDescription(this.minChars);
     const messages = {
-      en: `Invalid format. Expected: ${this.maskController.getFormatDescription()}`,
-      es: `Formato inválido. Se espera: ${this.maskController.getFormatDescription()}`,
-      fr: `Format invalide. Attendu: ${this.maskController.getFormatDescription()}`,
-      de: `Ungültiges Format. Erwartet: ${this.maskController.getFormatDescription()}`,
-      cat: `Format invàlid. S'espera: ${this.maskController.getFormatDescription()}`,
+      en: `Invalid format. Expected: ${description}.`,
+      es: `Formato no válido. Se espera: ${description}.`,
+      fr: `Format invalide. Attendu : ${description}.`,
+      de: `Ungültiges Format. Erwartet: ${description}.`,
+      ca: `Format no vàlid. S'espera: ${description}.`,
     };
-    
-    return messages[this.language] || messages['en'];
+
+    return messages[this.messagesLanguage] || messages.en;
   }
 
   isAllowedCharacter(char, inputElement) {
