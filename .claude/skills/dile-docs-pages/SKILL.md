@@ -41,9 +41,9 @@ tags: utils
   - `docs/components/`: tag with escaped brackets, quoted: `'&lt;dile-name&gt;'` (it is printed inside HTML cards).
   - `docs/crud/`: bare tag name: `dile-crud-list`.
   - Mixins / lib: the class or mixin name: `DileForm`, `DileAppRouter`.
-- `status`: `stable` (default for finished components), `experimental` (new/unsettled API) or `deprecated`. Deprecated pages are excluded from catalog and nav collections.
-- `summary`: one sentence (~15–25 words) saying what it does and its key features. It is shown on the catalog card **and** in `llms.txt`, so make it self-explanatory.
-- `tags`: decides the catalog group and side-nav menu. Must match the lists in `eleventy.config.cjs`:
+- `status`: `stable` (default for finished components), `experimental` (new/unsettled API) or `deprecated`. Deprecated pages are excluded from catalog and nav collections; `llms.txt` marks experimental pages and lists deprecated ones apart.
+- `summary`: one sentence (~15–25 words) saying what it does and its key features. It is shown on the catalog card **and** in `llms.txt` (next to the element and package), where LLMs use it to choose a component, so make it self-explanatory.
+- `tags`: decides the catalog group, the side-nav menu and the group in `llms.txt`. Must match the lists in `docs/_utilities/doc-groups.cjs` (shared by `eleventy.config.cjs` and the `llms.txt` generator):
   - components: `forms`, `feedback`, `icons`, `utils`, `menu`, `spinner`, `layout`, or `input` (input family, shown through `_includes/input-family-grid.html`). Any other tag lands in "Other components".
   - crud: `introduction`, `configuration`, `ajax`, `operations`, `main`, `'Crud extras'` (quote tags with spaces).
   - mixins: `formData`, `effects`, `scroll`.
@@ -52,7 +52,7 @@ tags: utils
   - icons: `lucide`, `fontawesome`, `material`, `phosphor`, `tabler`, `remixicon`, `'universal icons'`.
 - Optional: `order: <n>` (crud/lib pages sorted manually), `hideLink: true` (keep the page out of nav listings).
 
-If you introduce a brand new tag group, it must also be added to the corresponding list in `eleventy.config.cjs` (and an icon imported in `docs/assets/js/index.js` for component tags) — prefer reusing an existing tag.
+If you introduce a brand new tag group, it must also be added to the corresponding list in `docs/_utilities/doc-groups.cjs` (and an icon imported in `docs/assets/js/index.js` for component tags) — prefer reusing an existing tag.
 
 ## Page structure (component pages)
 
@@ -235,3 +235,4 @@ The dile-countdown-time web component is no longer maintained in this version of
 4. Properties table with Property | Type | Default | Description; attribute names mentioned when they differ.
 5. Component imported once in the first `html:preview`; every demo renders.
 6. Preview the site with `npm start` (Eleventy dev server) and check the page, its catalog card (`/components/`) and the nav entry.
+7. Run `npm run build`: after Eleventy, `llm/generate-llms_txt.js` creates `_site/llms.txt` and the Markdown copies in `_site/md/`, and fails on broken internal links or Liquid tags it can't resolve. Use site paths for internal links (`/components/dile-chip/`, `/crud/resource-config/#validation`), never relative paths or absolute `https://dile-components.com/...` URLs.

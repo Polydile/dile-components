@@ -2,6 +2,14 @@ const { JSDOM } = require('jsdom');
 const codePreviews = require('./docs/_utilities/code-previews.cjs');
 const colorBox = require('./docs/_utilities/color-box-transform.cjs');
 const propertiesTableTransform = require('./docs/_utilities/properties-table-transform.cjs');
+const {
+  componentTagsList,
+  mixinTagsList,
+  crudTagsList,
+  iconsTagsList,
+  libTagList,
+  validationTagList,
+} = require('./docs/_utilities/doc-groups.cjs');
 const path = require('path');
 const fs = require('fs-extra');
 const markdownIt = require('markdown-it');
@@ -35,17 +43,6 @@ module.exports = async function(eleventyConfig) {
     return content;
   });
 
-  const componentTagsList = [
-    { key: "forms", label: "Forms", icon: "lucide.form" },
-    { key: "feedback", label: "Feedback", icon: "material.feedback" },
-    { key: "icons", label: "Icons", icon: "tabler.icons" },
-    { key: "media", label: "Media", icon: "fontawesome.regular-camera" },
-    { key: "utils", label: "Utils", icon: "phosphor.app-window" },
-    { key: "menu", label: "Menu", icon: "remixicon.menu-fill" },
-    { key: "spinner", label: "Spinner", icon: "phosphor.spinner" },
-    { key: "layout", label: "Layout", icon: "phosphor.layout" },
-  ];
-
   eleventyConfig.addCollection("uncategorizedComponents", function(collectionApi) {
     return collectionApi.getFilteredByTag("components")
         .filter(item => 
@@ -73,8 +70,6 @@ module.exports = async function(eleventyConfig) {
         .filter(item => item.data.status !== 'deprecated');
   });
 
-  const mixinTagsList = ["formData", "effects", "scroll"];
-
   eleventyConfig.addCollection("uncategorizedMixins", function(collectionApi) {
     return collectionApi.getFilteredByTag("mixins")
         .filter(item => 
@@ -94,8 +89,6 @@ module.exports = async function(eleventyConfig) {
           .filter(item => item.data.status !== 'deprecated');
     });
   });
-
-  const crudTagsList = ["introduction", "configuration", "ajax", "operations", "main", "Crud extras"];
 
   eleventyConfig.addCollection("uncategorizedCrud", function (collectionApi) {
     return collectionApi.getFilteredByTag("crud")
@@ -118,8 +111,6 @@ module.exports = async function(eleventyConfig) {
     });
   });
 
-  const iconsTagsList = ["lucide", "fontawesome", "material", "phosphor", "tabler", "remixicon", "universal icons"];
-
   eleventyConfig.addGlobalData("iconsTagsList", iconsTagsList);
 
   // Crear colecciones filtradas para cada tag de icons
@@ -130,7 +121,6 @@ module.exports = async function(eleventyConfig) {
     });
   });
 
-const libTagList = ["state management", "routing", "app components"];
 eleventyConfig.addGlobalData("libTagList", libTagList);
 
 // Crear colecciones filtradas para cada tag de lib
@@ -141,7 +131,6 @@ libTagList.forEach(tag => {
   });
 });
 
-const validationTagList = ["getting started", "rules", "behavior", "integrations", "customization"];
 eleventyConfig.addGlobalData("validationTagList", validationTagList);
 
 // Crear colecciones filtradas para cada tag de validation

@@ -132,7 +132,7 @@ Custom property | Description | Default
 --dile-crud-list-options-padding-y | Vertical padding of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-padding-y` or `0.5rem`
 --dile-crud-list-options-padding-x | Horizontal padding of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-padding-x` or `0.8rem`
 
-To customize the appearance of the listings, check other CRUD system components such as [dile-list-item](/crud/crud-list-item/) or [dile-chip](/dile-chip/).
+To customize the appearance of the listings, check other CRUD system components such as [dile-list-item](/crud/crud-list-item/) or [dile-chip](/components/dile-chip/).
 
 ## Configuration
 

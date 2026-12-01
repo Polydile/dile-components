@@ -118,6 +118,6 @@ For example, you can use the the ```toogle()``` method as a click handler on the
 
 There are some components that implements DileOverlayMixin.
 
-- [dile-persistent-toast](/components/dile-persistent-toast)
+- [dile-toast-persistent](/components/dile-toast-persistent/)
 - [dile-menu-overlay](/components/dile-menu-overlay)
 

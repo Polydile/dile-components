@@ -63,7 +63,7 @@ This component inherits the properties from `dile-crud-item-delete`. Additionall
 This component is natively integrated with `dile-crud`, allowing restore operations on items in listings. For the restore component to appear, the following conditions must be met:
 
 - The item's data object must have a property `is_deleted` set to `true`.
-- The [resource's configuration object](http://localhost:8080/crud/resource-config/) must have the property `customization.disableRestore` set to `false` (which is the default value).
+- The [resource's configuration object](/crud/resource-config/) must have the property `customization.disableRestore` set to `false` (which is the default value).
 
 
 ## More information and demos

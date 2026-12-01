@@ -51,7 +51,7 @@ The event detail is an object containing a ```onLine``` bolean property. True me
 
 ## Style customization
 
-To customize the component style (the offline message box) it is possible to use some of the [dile-persistent-toast](/components/dile-persistent-toast) custom properties. In addition there are some specific dile-network custom properties.
+To customize the component style (the offline message box) it is possible to use some of the [dile-toast-persistent](/components/dile-toast-persistent/) custom properties. In addition there are some specific dile-network custom properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------

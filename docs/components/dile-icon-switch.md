@@ -31,7 +31,7 @@ You need to provide the icon in a ```icon``` property.
 <dile-icon-switch .icon="${appsIcon}"></dile-icon-switch>
 ```
 
-Usualy the provided icon will be a lit-html template. How to include the icon is explained at the [dile-icon](./dile-icon) documentation.
+Usualy the provided icon will be a lit-html template. How to include the icon is explained at the [dile-icon](/components/dile-icon/) documentation.
 
 ### Properties
 

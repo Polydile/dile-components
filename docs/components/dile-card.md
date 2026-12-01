@@ -49,7 +49,7 @@ This component has two slots.
 
 - **title**: Card title, string (optional).
 - **titleLevel**: Heading level for the title (default: 2), number (optional).
-- **icon**: Icon to display above the title. Icon naming and import follows [dile-iconlib](../icons/dile-iconlib.md) conventions with format "family.icon" (e.g., "tabler.activity-heartbeat", "phosphor.balloon"). The icon component must be imported by the consumer, string (optional).
+- **icon**: Icon to display above the title. Icon naming and import follows [dile-iconlib](/icons/dile-iconlib/) conventions with format "family.icon" (e.g., "tabler.activity-heartbeat", "phosphor.balloon"). The icon component must be imported by the consumer, string (optional).
 
 ## Styling Attributes
 

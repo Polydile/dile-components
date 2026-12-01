@@ -59,7 +59,7 @@ availableFilters: [
 - Optional properties: `optionLabelField` (default: 'name'), `optionValueField` (default: 'id'), `resultDataProperty`, `getSelectResultList`, `additionalQueryString`
 - The active filter chip shows the label of the selected option (its `optionLabelField`). While the options are not loaded yet (for example, a filter that starts active with a `value`), or if the value is not among the options, the chip shows the filter `label`, and it is updated as soon as the options arrive
 - The CRUD stores the resolved option label in the filter's `valueLabel` property and clears it when the filter is removed. You don't need to set it in the configuration
-- Learn more in the [`dile-select-ajax-simple` documentation](/crud/select-ajax-simple.html)
+- Learn more in the [`dile-select-ajax-simple` documentation](/crud/select-ajax-simple/)
 
 #### Active filter chips
 
