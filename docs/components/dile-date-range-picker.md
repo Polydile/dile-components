@@ -54,6 +54,20 @@ Set it from JavaScript with `value` or with `setRange(start, end)`, which accept
 picker.setRange(new Date(2026, 2, 2), '2026-03-15');
 ```
 
+## Two months
+
+Set `visibleMonths="2"` to show two months side by side, handy for ranges that cross the end of a month. The calendar opens with the month of the start of the range first, and the selection, the preview and the keyboard work across both months (see [dile-calendar](/components/dile-calendar/#several-months-and-outside-days)).
+
+```html
+<dile-date-range-picker label="Stay" visibleMonths="2"></dile-date-range-picker>
+```
+
+Two months don't fit on narrow screens, so the picker shows one month while the viewport is narrower than `multipleMonthsMinWidth` (640 pixels by default). It follows the viewport with a media query, so it changes when the window is resized or the device is rotated, even with the calendar open. `effectiveVisibleMonths` says how many months are being shown. With two months the popup is wider: `--dile-date-range-picker-multiple-months-width`, `min(680px, 100vw - 25px)` by default.
+
+```html
+<dile-date-range-picker label="Stay" visibleMonths="2" multipleMonthsMinWidth="800"></dile-date-range-picker>
+```
+
 ## Quick ranges
 
 Add quick ranges with the `quick-ranges` attribute, a comma-separated list of built-in names. They are shown as buttons above the calendar:
@@ -147,6 +161,8 @@ The field is form-associated and keeps its native validity up to date (`checkVal
 | `message` | `String` | `""` | Help or error message shown below the field. |
 | `errored` | `Boolean` | `false` | Shows the field and its message as errored. |
 | `hideErrorOnInput` | `Boolean` | `false` | Removes the error when the user selects a range. |
+| `visibleMonths` | `Number` | `1` | Months shown side by side in the calendar. On narrow screens the picker shows one. |
+| `multipleMonthsMinWidth` | `Number` | `640` | Minimum width of the viewport, in pixels, to show more than one month. |
 | `quickRanges` | `Array` | `[]` | Quick ranges: built-in names and / or custom objects. Exposed via `quick-ranges` (comma-separated names). |
 | `locale` | `String` | `""` | Language of the calendar, the dates and the texts. Default: the lang of the page or `en-GB`. |
 | `firstDayOfWeek` | `Number` | `0` | First day of the week, 0 (Sunday) to 6 (Saturday). Also used by `thisWeek` / `lastWeek`. |
@@ -165,7 +181,7 @@ The field is form-associated and keeps its native validity up to date (`checkVal
 | `moveLeft` | `Number` | `0` | Horizontal offset of the popup. |
 | `opened` | `Boolean` | `false` | `true` while the calendar is shown (read only, reflected as an attribute). |
 
-Read-only getters: `start` and `end` (`"YYYY-MM-DD"` or `""`), `range` (`{ start, end }` with `Date` objects, or `null`) and `displayValue` (the text shown in the field).
+Read-only getters: `effectiveVisibleMonths` (months shown now: `visibleMonths`, or 1 on narrow screens), `start` and `end` (`"YYYY-MM-DD"` or `""`), `range` (`{ start, end }` with `Date` objects, or `null`) and `displayValue` (the text shown in the field).
 
 ## Methods
 
@@ -200,6 +216,7 @@ The field uses the `--dile-input-*` custom properties of [dile-input](/component
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-date-range-picker-width | Width of the popup | min(350px, 100vw - 25px)
+--dile-date-range-picker-multiple-months-width | Width of the popup with several months | min(680px, 100vw - 25px)
 --dile-date-range-picker-font-size | Font size of the calendar | 0.9rem
 --dile-date-range-picker-panel-padding | Padding of the popup | 0.5rem 0.25rem
 --dile-date-range-picker-trigger-color | Color of the calendar icon | --dile-on-background-color or #303030
@@ -244,6 +261,14 @@ Custom property | Description | Default
 
 ```html:preview
 <dile-date-range-picker label="Report period" quick-ranges="today,yesterday,last7Days,last30Days,thisWeek,thisMonth,lastMonth,thisYear"></dile-date-range-picker>
+```
+
+### Two months
+
+On screens narrower than 640 pixels it shows one month.
+
+```html:preview
+<dile-date-range-picker label="Stay" visibleMonths="2" firstDayOfWeek="1" quick-ranges="thisWeek,thisMonth,lastMonth"></dile-date-range-picker>
 ```
 
 ### Bookings from today, Monday first

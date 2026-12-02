@@ -34,6 +34,9 @@
       max-width: 340px;
       margin-bottom: 1rem;
     }
+    dile-calendar.two-months {
+      max-width: 640px;
+    }
     .styled {
       --dile-calendar-range-edge-background-color: #6d3d6c;
       --dile-calendar-range-background-color: #ead7e9;
@@ -52,6 +55,12 @@
   <h2>Range of dates (from today, Sundays disabled)</h2>
   <dile-calendar id="range" class="styled" selection="range" firstDayOfWeek="1" locale="es-ES"></dile-calendar>
   <p>Range: <span id="rangeResult">none</span></p>
+
+  <h2>Two months, range selection</h2>
+  <dile-calendar class="two-months" selection="range" visibleMonths="2" firstDayOfWeek="1"></dile-calendar>
+
+  <h2>Without outside days</h2>
+  <dile-calendar hideOutsideDays firstDayOfWeek="1"></dile-calendar>
 
   <h2>Year 50</h2>
   <dile-calendar id="old" weekdayHeaderNotation="narrow"></dile-calendar>

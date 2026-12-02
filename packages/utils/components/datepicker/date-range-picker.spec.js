@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { userEvent, page } from 'vitest/browser';
 import { LitElement, html } from 'lit';
 import { DileForm } from '@dile/ui/mixins/form/index.js';
 import { toIsoDate, addDays, normalizeDate } from './src/date-utils.js';
@@ -334,6 +334,68 @@ describe('dile-date-range-picker', () => {
       await field.updateComplete;
       expect(field.errored).toBe(false);
       expect(field.value).toBe('2026-02-01/2026-02-03');
+    });
+  });
+
+  describe('visibleMonths', () => {
+    afterEach(async () => {
+      await page.viewport(414, 896);
+    });
+
+    it('shows two months on wide screens and one on narrow screens', async () => {
+      await page.viewport(1000, 800);
+      const el = await render('<dile-date-range-picker visibleMonths="2" value="2026-03-28/2026-04-04"></dile-date-range-picker>');
+      const calendar = await openAndWait(el);
+      expect(el.effectiveVisibleMonths).toBe(2);
+      expect(calendar.visibleMonths).toBe(2);
+      expect(el.shadowRoot.querySelector('dile-menu-overlay').classList.contains('multiple-months')).toBe(true);
+      expect(calendar.visibleMonthDates.map(date => date.getMonth())).toEqual([2, 3]);
+      expect(calendar.shadowRoot.querySelectorAll('[role="grid"]')).toHaveLength(2);
+      expect(calendar.shadowRoot.querySelectorAll('[range-start], [range-end]')).toHaveLength(2);
+
+      await page.viewport(500, 800);
+      await wait(50);
+      await el.updateComplete;
+      await calendar.updateComplete;
+      expect(el.effectiveVisibleMonths).toBe(1);
+      expect(calendar.visibleMonths).toBe(1);
+      expect(el.shadowRoot.querySelector('dile-menu-overlay').classList.contains('multiple-months')).toBe(false);
+      expect(calendar.shadowRoot.querySelectorAll('[role="grid"]')).toHaveLength(1);
+
+      await page.viewport(1000, 800);
+      await wait(50);
+      await el.updateComplete;
+      expect(el.effectiveVisibleMonths).toBe(2);
+    });
+
+    it('uses multipleMonthsMinWidth as the breakpoint', async () => {
+      await page.viewport(1000, 800);
+      const el = await render('<dile-date-range-picker visibleMonths="2" multipleMonthsMinWidth="1200"></dile-date-range-picker>');
+      expect(el.effectiveVisibleMonths).toBe(1);
+      el.multipleMonthsMinWidth = 900;
+      await el.updateComplete;
+      await el.updateComplete;
+      expect(el.effectiveVisibleMonths).toBe(2);
+      expect(el.shadowRoot.querySelector('dile-calendar').visibleMonths).toBe(2);
+    });
+
+    it('shows one month by default, whatever the width', async () => {
+      await page.viewport(1000, 800);
+      const el = await render('<dile-date-range-picker></dile-date-range-picker>');
+      expect(el.effectiveVisibleMonths).toBe(1);
+      expect(el.shadowRoot.querySelector('dile-calendar').visibleMonths).toBe(1);
+    });
+
+    it('selects a range across both months', async () => {
+      await page.viewport(1000, 800);
+      const el = await render('<dile-date-range-picker visibleMonths="2" value="2026-03-02/2026-03-02"></dile-date-range-picker>');
+      const calendar = await openAndWait(el);
+      const day = (month, date) => [...calendar.shadowRoot.querySelectorAll('.calendar__day-button')]
+        .find(button => button.date.getMonth() === month && button.date.getDate() === date);
+      day(2, 28).click();
+      day(3, 4).click();
+      await el.updateComplete;
+      expect(el.value).toBe('2026-03-28/2026-04-04');
     });
   });
 });

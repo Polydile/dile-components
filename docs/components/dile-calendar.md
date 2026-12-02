@@ -61,6 +61,26 @@ calendar.addEventListener('user-selected-range-changed', (e) => {
 });
 ```
 
+## Several months and outside days
+
+By default the calendar shows one month, including the last days of the previous month and the first ones of the next month (the outside days) to fill the weeks. Two options change that:
+
+- `hideOutsideDays` leaves those cells empty, so the grid only shows the days of its month. The empty cells are hidden from assistive technologies, and the focus never lands on them: moving with the keyboard to a day of another month shows that month.
+- `visibleMonths` shows several consecutive months side by side, each one with its title. The outside days are always hidden with more than one month, so no day is shown twice.
+
+```html
+<dile-calendar visibleMonths="2" selection="range"></dile-calendar>
+<dile-calendar hideOutsideDays></dile-calendar>
+```
+
+With several months:
+
+- Only one day of all the grids is in the tab order. The arrow keys, **Page Up** / **Page Down** and **Home** / **End** move from one month to the next one, and the visible months only change when the focused day leaves them.
+- The previous / next month buttons move the months one by one (the year buttons, twelve months), and they are disabled when the next month would be completely out of `minDate` / `maxDate`. The header shows the first visible month, and the month and year columns change it.
+- `goToDate(date)` shows the month of the date as the first one. The calendar doesn't show months completely after `maxDate` or before `minDate` when it can avoid it: with `maxDate` in March and two months, it shows February and March.
+- The range selection, its preview and its announcements work across the months.
+- The calendar doesn't decide the number of months by the screen width: give it room, or let [dile-date-range-picker](/components/dile-date-range-picker/#two-months) do it.
+
 ## Localization
 
 The calendar uses its `locale` property, or the `lang` attribute of the `<html>` element, or `en-GB` when there is none. The built-in texts (navigation buttons, unavailable days, range announcements) are available in English, Spanish, Catalan, French, German, Italian, Dutch, Polish, Romanian, Bulgarian, Czech, Hungarian, Russian, Slovak, Turkish, Ukrainian and Chinese. Change any of them with the `messages` property:
@@ -93,11 +113,13 @@ The keys are `nextMonth`, `previousMonth`, `nextFullYear`, `previousFullYear`, `
 | `maxYear` | `Number` | current year + 100 | Last year of the year column. |
 | `monthYearAcceptLabel` | `String` | `"OK"` | Accessible label of the check button that closes the month and year columns. |
 | `messages` | `Object` | `{}` | Texts that replace the built-in ones (see Localization). |
+| `visibleMonths` | `Number` | `1` | Number of consecutive months shown side by side (1 to 12). With more than one, the outside days are hidden. |
+| `hideOutsideDays` | `Boolean` | `false` | Leaves empty the cells of the days of the previous and next months. |
 
 ## Methods
 
 - **goToNextMonth()**, **goToPreviousMonth()**, **goToNextYear()**, **goToPreviousYear()**: show another month, keeping the day when possible and never going out of `minDate` / `maxDate`.
-- **goToDate(date)**: shows the month of the date (today by default), or of the nearest enabled date.
+- **goToDate(date)**: shows the month of the date (today by default), or of the nearest enabled date. With several visible months, that month is the first one.
 - **focusDate(date)**: shows the date and moves the focus to it.
 - **focusCentralDate()**: moves the focus to the `centralDate`.
 - **focusSelectedDate()**: moves the focus to the selected date (the start of the range in range mode).
@@ -107,11 +129,11 @@ The keys are `nextMonth`, `previousMonth`, `nextFullYear`, `previousFullYear`, `
 - **openMonthYearPicker(column)**: shows the month and year columns and focuses `'month'` or `'year'` (default).
 - **closeMonthYearPicker()**: goes back to the days.
 
-The getters `monthYearPickerOpened` and `focusedDate` (the focused day, or `null`) are read-only.
+The getters `monthYearPickerOpened`, `focusedDate` (the focused day, or `null`) and `visibleMonthDates` (the first day of each visible month) are read-only.
 
 ### Customizing the days
 
-Subclasses can override **renderDayContent(day)** to add marks to the days (holidays, events...), or **renderDay(day)** to change the whole cell. `day` has the `date`, `dayNumber` and the flags `today`, `selected`, `disabled`, `currentMonth`, `previousMonth`, `nextMonth`, `rangeStart`, `rangeEnd`, `inRange` and `rangePreview`.
+Subclasses can override **renderDayContent(day)** to add marks to the days (holidays, events...), or **renderDay(day)** to change the whole cell. `day` has the `date`, `dayNumber` and the flags `today`, `selected`, `disabled`, `currentMonth`, `previousMonth`, `nextMonth` (relative to the month of its grid), `hidden` (an outside day that is not shown), `rangeStart`, `rangeEnd`, `inRange` and `rangePreview`. `createDay(date, monthDate)` receives the month of the grid, and **renderMonthGrid(monthDate, index, withTitle)** renders the grid of each month.
 
 ```javascript
 import { html } from 'lit';
@@ -140,6 +162,8 @@ Custom property | Description | Default
 --dile-calendar-range-edge-text-color | Text color of the start and end days | --dile-on-primary-color or #fff
 --dile-calendar-range-edge-border-radius | Radius of the outer side of the start and end days | 50%
 --dile-calendar-range-preview-background-color | Background of the days of the preview | --dile-primary-color at 10% or #2563eb at 10%
+--dile-calendar-months-gap | Space between the months when several are visible | 1rem
+--dile-calendar-month-title-font-size | Font size of the title of each month when several are visible | 0.95em
 
 ## Accessibility
 
@@ -182,6 +206,18 @@ From today, with Sundays disabled.
 </script>
 <dile-calendar id="rangeCalendar" selection="range" firstDayOfWeek="1" style="max-width: 340px;"></dile-calendar>
 <p>Range: <span id="rangeCalendarResult">none</span></p>
+```
+
+### Two months
+
+```html:preview
+<dile-calendar selection="range" visibleMonths="2" firstDayOfWeek="1" style="max-width: 640px;"></dile-calendar>
+```
+
+### Without outside days
+
+```html:preview
+<dile-calendar hideOutsideDays firstDayOfWeek="1" style="max-width: 340px;"></dile-calendar>
 ```
 
 ### Styled range in another language

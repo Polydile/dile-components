@@ -153,6 +153,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
       maxDate: {},
       /** Function (date) => boolean that returns true for the days that can't be the start or the end */
       disableDates: { attribute: false },
+      /** Months shown side by side in the calendar (1 or 2 usually). Falls back to 1 on narrow screens */
+      visibleMonths: { type: Number },
+      /** Minimum width of the viewport, in pixels, to show several months. Below it, one month is shown */
+      multipleMonthsMinWidth: { type: Number },
       /** Quick ranges: names of the built-in ones and / or objects { label, start, end } or { label, range(today) } */
       quickRanges: { converter: quickRangesConverter, attribute: 'quick-ranges' },
       /** Overrides the texts of the picker (placeholder, quick range labels, clear...) */
@@ -172,6 +176,8 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
       _formDisabled: { state: true },
       /** Start picked in the calendar while the user chooses the end */
       _pendingStart: { state: true },
+      /** True when the viewport is at least multipleMonthsMinWidth wide */
+      _wideViewport: { state: true },
     };
   }
 
@@ -198,6 +204,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
           display: block;
           --dile-menu-overlay-width: var(--dile-date-range-picker-width, min(350px, calc(100vw - 25px)));
           --dile-menu-overlay-max-width: var(--dile-date-range-picker-width, min(350px, calc(100vw - 25px)));
+        }
+        dile-menu-overlay.multiple-months {
+          --dile-menu-overlay-width: var(--dile-date-range-picker-multiple-months-width, min(680px, calc(100vw - 25px)));
+          --dile-menu-overlay-max-width: var(--dile-date-range-picker-multiple-months-width, min(680px, calc(100vw - 25px)));
         }
         .trigger-container {
           display: block;
@@ -349,7 +359,49 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     this.opened = false;
     this._formDisabled = false;
     this._pendingStart = null;
+    this.visibleMonths = 1;
+    this.multipleMonthsMinWidth = 640;
+    this._wideViewport = false;
+    this._onViewportChange = (e) => {
+      this._wideViewport = e.matches;
+    };
     this.internals = this.attachInternals();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._watchViewport();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._viewportQuery?.removeEventListener('change', this._onViewportChange);
+    this._viewportQuery = null;
+  }
+
+  /** Follows the width of the viewport with a media query of multipleMonthsMinWidth */
+  _watchViewport() {
+    this._viewportQuery?.removeEventListener('change', this._onViewportChange);
+    this._viewportQuery = null;
+    if (!this.isConnected || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const minWidth = Number(this.multipleMonthsMinWidth);
+    this._viewportQuery = window.matchMedia(`(min-width: ${Number.isFinite(minWidth) ? minWidth : 640}px)`);
+    this._viewportQuery.addEventListener('change', this._onViewportChange);
+    this._wideViewport = this._viewportQuery.matches;
+  }
+
+  /**
+   * Months the calendar actually shows: visibleMonths when the viewport is at least
+   * multipleMonthsMinWidth wide, and 1 on narrower screens.
+   */
+  get effectiveVisibleMonths() {
+    const count = Math.trunc(Number(this.visibleMonths));
+    if (!Number.isFinite(count) || count <= 1) {
+      return 1;
+    }
+    return this._wideViewport ? count : 1;
   }
 
   // ---------- Form association ----------
@@ -382,6 +434,9 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
           this.value = normalized;
         }
       }
+    }
+    if (changedProperties.has('multipleMonthsMinWidth') && this.hasUpdated) {
+      this._watchViewport();
     }
     if (changedProperties.has('minDate')) {
       this._calendarMinDate = toCalendarDate(this.minDate);
@@ -762,6 +817,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     return html`
       <dile-menu-overlay
         id="menu"
+        class="${this.effectiveVisibleMonths > 1 ? 'multiple-months' : ''}"
         moveTop="${this.moveTop}"
         moveLeft="${this.moveLeft}"
         verticalAlign="${this.verticalAlign}"
@@ -806,6 +862,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     return html`
       <dile-calendar
         selection="range"
+        .visibleMonths="${this.effectiveVisibleMonths}"
         .firstDayOfWeek="${this.firstDayOfWeek}"
         .weekdayHeaderNotation="${this.weekdayHeaderNotation}"
         .locale="${this.locale}"

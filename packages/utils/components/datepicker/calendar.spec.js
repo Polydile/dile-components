@@ -613,4 +613,146 @@ describe('dile-calendar', () => {
     await el.updateComplete;
     expect(el.centralDate.getFullYear()).toBe(2026);
   });
+
+  describe('hideOutsideDays and visibleMonths', () => {
+    const buttons = el => [...el.shadowRoot.querySelectorAll('.calendar__day-button')];
+    const findDay = (el, year, month, day) => buttons(el).find(button => button.date.getFullYear() === year
+      && button.date.getMonth() === month && button.date.getDate() === day);
+
+    async function render(attributes, central = new Date(2024, 2, 15)) {
+      const el = await renderCalendar(`<dile-calendar locale="en-GB" ${attributes}></dile-calendar>`);
+      el.centralDate = central;
+      await el.updateComplete;
+      return el;
+    }
+
+    it('shows the days of the previous and next months by default', async () => {
+      const el = await render('');
+      expect(buttons(el)).toHaveLength(42);
+      expect(el.shadowRoot.querySelectorAll('.calendar__day-cell--empty')).toHaveLength(0);
+    });
+
+    it('hides the outside days with empty cells ignored by assistive technologies', async () => {
+      const el = await render('hideOutsideDays');
+      // March 2024 has 31 days
+      expect(buttons(el)).toHaveLength(31);
+      expect(buttons(el).every(button => button.date.getMonth() === 2)).toBe(true);
+      const empty = el.shadowRoot.querySelectorAll('.calendar__day-cell--empty');
+      expect(empty).toHaveLength(11);
+      empty.forEach(cell => {
+        expect(cell.getAttribute('aria-hidden')).toBe('true');
+        expect(cell.textContent.trim()).toBe('');
+      });
+      const hiddenRows = () => [...el.shadowRoot.querySelectorAll('tbody tr')].filter(row => row.getAttribute('aria-hidden') === 'true');
+      expect(hiddenRows()).toHaveLength(0);
+      // February 2026 starts on Sunday and has 28 days: the last two weeks are empty
+      el.centralDate = new Date(2026, 1, 10);
+      await el.updateComplete;
+      expect(hiddenRows()).toHaveLength(2);
+    });
+
+    it('keeps the keyboard on visible days when the outside days are hidden', async () => {
+      const el = await render('hideOutsideDays', new Date(2024, 2, 1));
+      await el.focusDate(new Date(2024, 2, 1));
+      await pressOnDay(el, 'ArrowLeft');
+      expect(ymd(el.centralDate)).toEqual([2024, 2, 29]);
+      const focused = focusedDay(el);
+      expect(ymd(focused.date)).toEqual([2024, 2, 29]);
+      expect(el.shadowRoot.activeElement).toBe(focused);
+      expect(buttons(el).every(button => button.date.getMonth() === 1)).toBe(true);
+    });
+
+    it('renders several months with their titles, one focusable day and no outside days', async () => {
+      const el = await render('visibleMonths="2"');
+      const grids = el.shadowRoot.querySelectorAll('[role="grid"]');
+      expect(grids).toHaveLength(2);
+      const titles = [...el.shadowRoot.querySelectorAll('.calendar__month-title')].map(title => title.textContent);
+      expect(titles).toEqual(['March 2024', 'April 2024']);
+      expect(grids[0].getAttribute('aria-labelledby')).toBe('month-title-0');
+      expect(grids[1].getAttribute('aria-labelledby')).toBe('month-title-1');
+      expect(buttons(el)).toHaveLength(31 + 30);
+      expect(el.shadowRoot.querySelectorAll('.calendar__day-button[tabindex="0"]')).toHaveLength(1);
+      expect(el.shadowRoot.querySelectorAll('[aria-live]')).toHaveLength(1);
+      expect(el.shadowRoot.querySelector('.calendar__navigation-toggle--month').textContent).toBe('March');
+    });
+
+    it('moves the focus across the months and the window only when the focus leaves it', async () => {
+      const el = await render('visibleMonths="2"');
+      await el.focusDate(new Date(2024, 2, 31));
+      await pressOnDay(el, 'ArrowRight');
+      expect(ymd(el.centralDate)).toEqual([2024, 4, 1]);
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([2, 3]);
+      expect(el.shadowRoot.activeElement.date.getMonth()).toBe(3);
+
+      await el.focusDate(new Date(2024, 3, 30));
+      await pressOnDay(el, 'ArrowRight');
+      expect(ymd(el.centralDate)).toEqual([2024, 5, 1]);
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([3, 4]);
+
+      await pressOnDay(el, 'PageUp');
+      await pressOnDay(el, 'PageUp');
+      expect(ymd(el.centralDate)).toEqual([2024, 3, 1]);
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([2, 3]);
+    });
+
+    it('moves the window one month with the navigation buttons and stops at the limits', async () => {
+      const el = await render('visibleMonths="2"');
+      el.minDate = new Date(2024, 1, 10);
+      el.maxDate = new Date(2024, 4, 20);
+      await el.updateComplete;
+      const next = () => el.shadowRoot.querySelectorAll('.calendar__next-button')[0];
+      const previous = () => el.shadowRoot.querySelectorAll('.calendar__previous-button')[0];
+
+      next().click();
+      await el.updateComplete;
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([3, 4]);
+      expect(next().disabled).toBe(true);
+
+      previous().click();
+      await el.updateComplete;
+      previous().click();
+      await el.updateComplete;
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([1, 2]);
+      expect(previous().disabled).toBe(true);
+    });
+
+    it('does not show months after maxDate when it can avoid it', async () => {
+      const el = await render('visibleMonths="2"');
+      el.maxDate = new Date(2024, 2, 20);
+      el.goToDate(new Date(2024, 2, 18));
+      await el.updateComplete;
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([1, 2]);
+      expect(el.shadowRoot.activeElement).toBeNull();
+    });
+
+    it('shows the month of goToDate first and the month chosen in the month column first', async () => {
+      const el = await render('visibleMonths="2"');
+      el.goToDate(new Date(2024, 3, 20));
+      await el.updateComplete;
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([3, 4]);
+
+      const { monthWheel } = await openMonthYear(el, 'month');
+      monthWheel.dispatchEvent(new CustomEvent('dile-wheel-picker-changed', { detail: { value: 8 }, bubbles: true, composed: true }));
+      await el.updateComplete;
+      expect(el.visibleMonthDates.map(date => date.getMonth())).toEqual([8, 9]);
+    });
+
+    it('previews and selects a range across two months', async () => {
+      const el = await render('visibleMonths="2" selection="range"');
+      findDay(el, 2024, 2, 28).click();
+      await el.updateComplete;
+      findDay(el, 2024, 3, 3).dispatchEvent(new MouseEvent('mouseover', { bubbles: true, composed: true }));
+      await el.updateComplete;
+      expect(findDay(el, 2024, 2, 30).hasAttribute('range-preview')).toBe(true);
+      expect(findDay(el, 2024, 3, 2).hasAttribute('range-preview')).toBe(true);
+
+      findDay(el, 2024, 3, 3).click();
+      await el.updateComplete;
+      expect(ymd(el.rangeEnd)).toEqual([2024, 4, 3]);
+      expect(findDay(el, 2024, 2, 31).hasAttribute('in-range')).toBe(true);
+      expect(findDay(el, 2024, 3, 1).hasAttribute('in-range')).toBe(true);
+      expect(el.shadowRoot.querySelectorAll('[range-start]')).toHaveLength(1);
+      expect(el.shadowRoot.querySelectorAll('[range-end]')).toHaveLength(1);
+    });
+  });
 });

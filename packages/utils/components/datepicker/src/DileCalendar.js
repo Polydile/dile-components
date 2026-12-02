@@ -34,6 +34,13 @@ const FULL_DATE = { weekday: 'long', day: 'numeric', month: 'long', year: 'numer
 const checkIcon = svg`<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>`;
 const noDisabledDates = () => false;
 
+const MAX_VISIBLE_MONTHS = 12;
+
+/** Number of the month of a date, counted from year 0: year * 12 + month */
+const monthIndexOf = (date) => date.getFullYear() * 12 + date.getMonth();
+/** First day of the month with the given month number (see monthIndexOf()) */
+const monthFromIndex = (index) => createDate(Math.floor(index / 12), ((index % 12) + 12) % 12, 1);
+
 const dayButtonOf = (e) => e.composedPath().find(node => node.classList?.contains('calendar__day-button'));
 
 /**
@@ -57,6 +64,8 @@ export class DileCalendar extends LitElement {
             maxYear: { type: Number },
             monthYearAcceptLabel: { type: String },
             selection: { type: String, reflect: true },
+            visibleMonths: { type: Number },
+            hideOutsideDays: { type: Boolean },
             rangeStart: { attribute: false },
             rangeEnd: { attribute: false },
             messages: { type: Object },
@@ -122,6 +131,21 @@ export class DileCalendar extends LitElement {
             .calendar__next-button:focus-visible {
                 outline: 2px solid var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
                 outline-offset: 2px;
+            }
+            .calendar__months {
+                display: flex;
+                gap: var(--dile-calendar-months-gap, 1rem);
+            }
+            .calendar__month {
+                flex: 1;
+                min-width: 0;
+            }
+            .calendar__month-title {
+                margin: 0.5rem 8px 0;
+                text-align: center;
+                font-weight: bold;
+                font-size: var(--dile-calendar-month-title-font-size, 0.95em);
+                color: var(--dile-calendar-day-text-color, #303030);
             }
             .calendar__grid {
                 width: 100%;
@@ -332,6 +356,9 @@ export class DileCalendar extends LitElement {
         this.locale = '';
         this.monthYearAcceptLabel = 'OK';
         this.selection = 'single';
+        this.visibleMonths = 1;
+        this.hideOutsideDays = false;
+        this.__firstMonthIndex = null;
         this.rangeStart = null;
         this.rangeEnd = null;
         this.messages = {};
@@ -379,12 +406,67 @@ export class DileCalendar extends LitElement {
                 this.centralDate = this.findNearestEnabledDate(this.centralDate);
             }
             this.__initialCentralDate = this.centralDate;
+            this.__syncVisibleMonths();
             return;
         }
         const limitsChanged = ['minDate', 'maxDate', 'disableDates'].some(name => changedProperties.has(name));
         if (limitsChanged && !this.isEnabledDate(this.centralDate)) {
             this.centralDate = this.findNearestEnabledDate(this.centralDate);
         }
+        this.__syncVisibleMonths();
+    }
+
+    /** Number of months shown: visibleMonths as an integer from 1 to 12 */
+    get monthCount() {
+        const count = Math.trunc(Number(this.visibleMonths));
+        return Number.isFinite(count) ? Math.min(Math.max(count, 1), MAX_VISIBLE_MONTHS) : 1;
+    }
+
+    /** True when the days of the previous and next months are not shown in the grids */
+    get outsideDaysHidden() {
+        return this.hideOutsideDays || this.monthCount > 1;
+    }
+
+    /** First day of each visible month, in order */
+    get visibleMonthDates() {
+        const first = this.__firstMonthIndex ?? monthIndexOf(this.centralDate);
+        const months = [];
+        for (let i = 0; i < this.monthCount; i++) {
+            months.push(monthFromIndex(first + i));
+        }
+        return months;
+    }
+
+    /**
+     * Moves the window of visible months so that it contains the centralDate (the focused day)
+     * and, when possible, doesn't show months completely out of minDate / maxDate.
+     * The window only moves when the centralDate leaves it.
+     */
+    __syncVisibleMonths() {
+        const count = this.monthCount;
+        const central = monthIndexOf(this.centralDate);
+        let first = this.__firstMonthIndex ?? central;
+        if (count === 1 || central < first) {
+            first = central;
+        } else if (central > first + count - 1) {
+            first = central - count + 1;
+        }
+        const maxMonth = monthIndexOf(this.maxDate);
+        const minMonth = monthIndexOf(this.minDate);
+        if (first + count - 1 > maxMonth) {
+            first = maxMonth - count + 1;
+        }
+        if (first < minMonth) {
+            first = minMonth;
+        }
+        this.__firstMonthIndex = first;
+    }
+
+    /** Moves the window of visible months, then the centralDate the same number of months */
+    __shiftMonths(months) {
+        this.__firstMonthIndex = (this.__firstMonthIndex ?? monthIndexOf(this.centralDate)) + months;
+        this.centralDate = clampDate(addMonths(this.centralDate, months), this.minDate, this.maxDate);
+        this.requestUpdate();
     }
 
     render() {
@@ -426,28 +508,32 @@ export class DileCalendar extends LitElement {
     }
 
     goToNextMonth() {
-        this.centralDate = clampDate(addMonths(this.centralDate, 1), this.minDate, this.maxDate);
+        this.__shiftMonths(1);
     }
 
     goToPreviousMonth() {
-        this.centralDate = clampDate(addMonths(this.centralDate, -1), this.minDate, this.maxDate);
+        this.__shiftMonths(-1);
     }
 
     goToNextYear() {
-        this.centralDate = clampDate(addYears(this.centralDate, 1), this.minDate, this.maxDate);
+        this.__shiftMonths(12);
     }
 
     goToPreviousYear() {
-        this.centralDate = clampDate(addYears(this.centralDate, -1), this.minDate, this.maxDate);
+        this.__shiftMonths(-12);
     }
 
     /**
-     * Shows the month of the given date, or of the nearest enabled date.
+     * Shows the month of the given date, or of the nearest enabled date. With several visible months,
+     * that month is the first one, unless maxDate doesn't allow it.
      * @param {Date} [date] defaults to today
      */
     goToDate(date = new Date()) {
         const target = isValidDate(date) ? normalizeDate(date) : normalizeDate(new Date());
         this.centralDate = this.isEnabledDate(target) ? target : this.findNearestEnabledDate(target);
+        // With several visible months, the month of the date is the first one (when the limits allow it)
+        this.__firstMonthIndex = monthIndexOf(this.centralDate);
+        this.requestUpdate();
     }
 
     /**
@@ -558,8 +644,9 @@ export class DileCalendar extends LitElement {
 
     renderNavigation() {
         const monthNames = getMonthNames(this.effectiveLocale);
-        const month = monthNames[this.centralDate.getMonth()];
-        const year = this.centralDate.getFullYear();
+        const firstMonth = this.visibleMonthDates[0];
+        const month = monthNames[firstMonth.getMonth()];
+        const year = firstMonth.getFullYear();
         return html`
             <div class="calendar__navigation">
                 <div class="calendar__navigation__month">
@@ -591,12 +678,14 @@ export class DileCalendar extends LitElement {
     }
 
     __navigationDisabled(direction, type) {
+        const months = this.visibleMonthDates;
+        const first = months[0];
+        const last = months[months.length - 1];
         const year = this.centralDate.getFullYear();
-        const month = this.centralDate.getMonth();
         if (type === 'Month') {
             return direction === 'previous'
-                ? dayKey(createDate(year, month, 0)) < dayKey(this.minDate)
-                : dayKey(createDate(year, month + 1, 1)) > dayKey(this.maxDate);
+                ? dayKey(createDate(first.getFullYear(), first.getMonth(), 0)) < dayKey(this.minDate)
+                : dayKey(createDate(last.getFullYear(), last.getMonth() + 1, 1)) > dayKey(this.maxDate);
         }
         return direction === 'previous'
             ? year - 1 < this.minDate.getFullYear()
@@ -648,25 +737,45 @@ export class DileCalendar extends LitElement {
     // ---------- Days grid ----------
 
     renderGrid() {
-        const locale = this.effectiveLocale;
-        const notation = WEEKDAY_NOTATIONS.includes(this.weekdayHeaderNotation) ? this.weekdayHeaderNotation : 'short';
-        const headers = getWeekdayNames(locale, notation, this.firstDayOfWeek);
-        const longNames = getWeekdayNames(locale, 'long', this.firstDayOfWeek);
-        const weeks = createMonthGrid(this.centralDate, this.firstDayOfWeek);
+        const months = this.visibleMonthDates;
         return html`
             <div
                 id="js-content-wrapper"
+                class="calendar__months"
                 @click="${this.__onGridClick}"
                 @keydown="${this.__onGridKeydown}"
                 @mouseover="${this.__onGridPointer}"
                 @mouseleave="${this.__onGridLeave}"
             >
+                ${months.map((monthDate, index) => this.renderMonthGrid(monthDate, index, months.length > 1))}
+            </div>
+        `;
+    }
+
+    /**
+     * Grid of the days of a month.
+     * @param {Date} monthDate - first day of the month
+     * @param {number} index - position of the month among the visible ones
+     * @param {boolean} withTitle - true to show the name of the month above the grid (several visible months)
+     */
+    renderMonthGrid(monthDate, index, withTitle) {
+        const locale = this.effectiveLocale;
+        const notation = WEEKDAY_NOTATIONS.includes(this.weekdayHeaderNotation) ? this.weekdayHeaderNotation : 'short';
+        const headers = getWeekdayNames(locale, notation, this.firstDayOfWeek);
+        const longNames = getWeekdayNames(locale, 'long', this.firstDayOfWeek);
+        const weeks = createMonthGrid(monthDate, this.firstDayOfWeek);
+        const titleId = `month-title-${index}`;
+        return html`
+            <div class="calendar__month">
+                ${withTitle
+                    ? html`<div class="calendar__month-title" id="${titleId}">${formatWithIntl(monthDate, locale, { month: 'long', year: 'numeric' })}</div>`
+                    : nothing}
                 <table
                     role="grid"
                     aria-readonly="true"
                     aria-multiselectable="${this.isRangeMode ? 'true' : nothing}"
                     class="calendar__grid"
-                    aria-labelledby="month year"
+                    aria-labelledby="${withTitle ? titleId : 'month year'}"
                 >
                     <thead>
                         <tr role="row">
@@ -676,9 +785,13 @@ export class DileCalendar extends LitElement {
                         </tr>
                     </thead>
                     <tbody>
-                        ${weeks.map(week => html`
-                            <tr role="row">${week.map(date => this.renderDay(this.createDay(date)))}</tr>
-                        `)}
+                        ${weeks.map(week => {
+                            const days = week.map(date => this.createDay(date, monthDate));
+                            const empty = days.every(day => day.hidden);
+                            return html`
+                                <tr role="row" aria-hidden="${empty ? 'true' : nothing}">${days.map(day => this.renderDay(day))}</tr>
+                            `;
+                        })}
                     </tbody>
                 </table>
             </div>
@@ -688,12 +801,13 @@ export class DileCalendar extends LitElement {
     /**
      * Data of a day of the grid, used by renderDay().
      * @param {Date} date
+     * @param {Date} [monthDate] - a day of the month of the grid (the centralDate by default)
      * @returns {Object} day data
      */
-    createDay(date) {
+    createDay(date, monthDate = this.centralDate) {
         const today = normalizeDate(new Date());
         const key = dayKey(date);
-        const centralMonth = this.centralDate.getFullYear() * 100 + this.centralDate.getMonth();
+        const centralMonth = monthDate.getFullYear() * 100 + monthDate.getMonth();
         const month = date.getFullYear() * 100 + date.getMonth();
         const range = this.__rangeBounds();
         const inBounds = Boolean(range && range.end && isDayInRange(date, range.start, range.end));
@@ -710,6 +824,7 @@ export class DileCalendar extends LitElement {
             previousMonth: month < centralMonth,
             currentMonth: month === centralMonth,
             nextMonth: month > centralMonth,
+            hidden: month !== centralMonth && this.outsideDaysHidden,
             today: key === dayKey(today),
             past: key < dayKey(today),
             future: key > dayKey(today),
@@ -732,6 +847,10 @@ export class DileCalendar extends LitElement {
      * @param {Object} day - data returned by createDay()
      */
     renderDay(day) {
+        if (day.hidden) {
+            // Days of other months, when they are hidden: an empty cell, ignored by assistive technologies
+            return html`<td class="calendar__day-cell calendar__day-cell--empty" aria-hidden="true"></td>`;
+        }
         const pressed = day.selected || day.selectedRangeStart || day.selectedRangeEnd || day.inSelectedRange;
         return html`
             <td role="gridcell" class="calendar__day-cell" ?current-month="${day.currentMonth}">
@@ -974,14 +1093,14 @@ export class DileCalendar extends LitElement {
                     class="month-wheel"
                     label="${this.__fieldLabel('month')}"
                     .items="${this.__monthItems()}"
-                    .value="${this.centralDate.getMonth()}"
+                    .value="${this.visibleMonthDates[0].getMonth()}"
                     @dile-wheel-picker-changed="${this.__onMonthChanged}"
                 ></dile-wheel-picker>
                 <dile-wheel-picker
                     class="year-wheel"
                     label="${this.__fieldLabel('year')}"
                     .items="${this.__yearItems()}"
-                    .value="${this.centralDate.getFullYear()}"
+                    .value="${this.visibleMonthDates[0].getFullYear()}"
                     @dile-wheel-picker-changed="${this.__onYearChanged}"
                 ></dile-wheel-picker>
                 </div>
@@ -1006,7 +1125,7 @@ export class DileCalendar extends LitElement {
     }
 
     __monthItems() {
-        const year = this.centralDate.getFullYear();
+        const year = this.visibleMonthDates[0].getFullYear();
         const names = getMonthNames(this.effectiveLocale);
         const minKey = dayKey(this.minDate);
         const maxKey = dayKey(this.maxDate);
@@ -1028,7 +1147,7 @@ export class DileCalendar extends LitElement {
         let to = Number.isFinite(this.maxYear) ? this.maxYear : currentYear + DEFAULT_YEAR_RANGE;
         from = Math.max(from, this.minDate.getFullYear());
         to = Math.min(to, this.maxDate.getFullYear());
-        const centralYear = this.centralDate.getFullYear();
+        const centralYear = this.visibleMonthDates[0].getFullYear();
         return { from: Math.min(from, centralYear), to: Math.max(to, centralYear) };
     }
 
@@ -1065,18 +1184,21 @@ export class DileCalendar extends LitElement {
     }
 
     __onMonthChanged(e) {
-        this.__setCentralMonthYear(this.centralDate.getFullYear(), Number(e.detail.value));
+        this.__setCentralMonthYear(this.visibleMonthDates[0].getFullYear(), Number(e.detail.value));
     }
 
     __onYearChanged(e) {
-        this.__setCentralMonthYear(Number(e.detail.value), this.centralDate.getMonth());
+        this.__setCentralMonthYear(Number(e.detail.value), this.visibleMonthDates[0].getMonth());
     }
 
     __setCentralMonthYear(year, month) {
         if (!Number.isFinite(year) || !Number.isFinite(month)) {
             return;
         }
+        // The chosen month becomes the first visible month
         this.centralDate = clampDate(setMonthYear(this.centralDate, year, month), this.minDate, this.maxDate);
+        this.__firstMonthIndex = monthIndexOf(this.centralDate);
+        this.requestUpdate();
     }
 
     __onCalendarKeydown(e) {
