@@ -1,4 +1,5 @@
-import { LitElement, html, css } from 'lit';
+import { html, css } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { DileCheckbox } from '../../checkbox/src/DileCheckbox.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
 
@@ -66,19 +67,38 @@ export class DileSwitch extends DileCheckbox {
         return html`
             <div @click=${this.toggle}>
               <section>
-                  <button></button> 
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked="${this.checked ? 'true' : 'false'}"
+                    aria-disabled="${this.disabled ? 'true' : 'false'}"
+                    aria-required="${ifDefined(this.required ? 'true' : undefined)}"
+                    aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
+                    aria-labelledby="${ifDefined(this._hasLabel ? `${this._id}-label` : undefined)}"
+                    aria-describedby="${ifDefined(this.message ? `${this._id}-message` : undefined)}"
+                    tabindex="${this.disabled ? '-1' : '0'}"
+                  ></button>
               </section>
               ${this.useReactiveLabels
                 ? this.reactiveLabelsTemplate
                 : this.innerTemplate
               }
             </div>
+            ${this.message
+              ? html`<dile-input-message id="${this._id}-message" message="${this.message}" ?errored=${this.errored}></dile-input-message>`
+              : ''
+            }
         `;
+    }
+
+    /** True when there is a visible text to use as the accessible name of the switch */
+    get _hasLabel() {
+        return this.useReactiveLabels ? true : this._hasInner;
     }
 
     get reactiveLabelsTemplate() {
         return html`
-          <label class="label field-label">
+          <label id="${this._id}-label" class="label field-label">
             ${this.checked
                 ? this.checkedLabel
                 : this.uncheckedLabel
@@ -90,6 +110,10 @@ export class DileSwitch extends DileCheckbox {
     toggle() {
         if (this.disabled) {
           return;
+        }
+        if (this.hideErrorOnInput && this.errored) {
+          this.message = '';
+          this.errored = false;
         }
         this.checked = !this.checked;
         this.dispatchEvent(new CustomEvent('dile-switch-changed', { 

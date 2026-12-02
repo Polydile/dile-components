@@ -56,6 +56,13 @@ Use the component
 - **errored**: to mark the textarea element with a error style
 - **hideErrorOnInput**: Hide the error message when the user changes the value of the textarea element
 
+## Accessibility
+
+- With `label`, the `<label for>` names the textarea.
+- When `errored` is true, the textarea gets `aria-invalid="true"`.
+- When `required` is true, the textarea gets `aria-required="true"`. The visual indicator is decorative.
+- When there is a `message`, the textarea is linked to it with `aria-describedby`, so screen readers read the message together with the field.
+
 ## Styling
 
 Custom property | Description | Default

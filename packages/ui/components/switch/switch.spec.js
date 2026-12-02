@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './switch.js';
 
 describe('dile-switch', () => {
@@ -47,4 +48,100 @@ describe('dile-switch required', () => {
     expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
   });
 
+});
+
+describe('dile-switch accessibility', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderSwitch(html) {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-switch');
+    await el.updateComplete;
+    await el.updateComplete;
+    return el;
+  }
+
+  const control = (el) => el.shadowRoot.querySelector('[role="switch"]');
+
+  it('exposes role="switch" and aria-checked on the focusable control', async () => {
+    const el = await renderSwitch('<dile-switch>Notifications</dile-switch>');
+    const sw = control(el);
+    expect(sw).toBeTruthy();
+    expect(sw.getAttribute('tabindex')).toBe('0');
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+
+    el.checked = true;
+    await el.updateComplete;
+    expect(sw.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('is labelled by the slotted text', async () => {
+    const el = await renderSwitch('<dile-switch>Notifications</dile-switch>');
+    const labelId = control(el).getAttribute('aria-labelledby');
+    const slot = el.shadowRoot.getElementById(labelId).querySelector('slot');
+    const text = slot.assignedNodes().map((n) => n.textContent).join('').trim();
+    expect(text).toBe('Notifications');
+  });
+
+  it('is labelled by the reactive labels', async () => {
+    const el = await renderSwitch('<dile-switch useReactiveLabels checkedLabel="On" uncheckedLabel="Off"></dile-switch>');
+    const labelId = control(el).getAttribute('aria-labelledby');
+    const label = el.shadowRoot.getElementById(labelId);
+    expect(label.textContent.trim()).toBe('Off');
+    el.checked = true;
+    await el.updateComplete;
+    expect(label.textContent.trim()).toBe('On');
+  });
+
+  it('has no aria-labelledby without a label', async () => {
+    const el = await renderSwitch('<dile-switch></dile-switch>');
+    expect(control(el).hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('marks disabled and required states', async () => {
+    const el = await renderSwitch('<dile-switch disabled required>Terms</dile-switch>');
+    const sw = control(el);
+    expect(sw.getAttribute('aria-disabled')).toBe('true');
+    expect(sw.getAttribute('tabindex')).toBe('-1');
+    expect(sw.getAttribute('aria-required')).toBe('true');
+  });
+
+  it('sets aria-invalid and links the message with aria-describedby', async () => {
+    const el = await renderSwitch('<dile-switch>Terms</dile-switch>');
+    const sw = control(el);
+    expect(sw.hasAttribute('aria-invalid')).toBe(false);
+    expect(sw.hasAttribute('aria-describedby')).toBe(false);
+
+    el.errored = true;
+    el.message = 'You must accept the terms';
+    await el.updateComplete;
+
+    expect(sw.getAttribute('aria-invalid')).toBe('true');
+    const message = el.shadowRoot.getElementById(sw.getAttribute('aria-describedby'));
+    expect(message).toBeTruthy();
+    expect(message.getAttribute('message')).toBe('You must accept the terms');
+  });
+
+  it('toggles with Space and Enter from the keyboard', async () => {
+    const el = await renderSwitch('<dile-switch>Notifications</dile-switch>');
+    control(el).focus();
+
+    await userEvent.keyboard(' ');
+    await el.updateComplete;
+    expect(el.checked).toBe(true);
+
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    expect(el.checked).toBe(false);
+  });
+
+  it('does not toggle from the keyboard when disabled', async () => {
+    const el = await renderSwitch('<dile-switch disabled>Notifications</dile-switch>');
+    control(el).focus();
+    await userEvent.keyboard(' ');
+    await el.updateComplete;
+    expect(el.checked).toBe(false);
+  });
 });

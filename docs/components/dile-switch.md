@@ -35,11 +35,14 @@ Use the component.
 
 - **checked**: Boolean, defines the switch state (cheked / unchecked).
 - **disabled**: Boolean, defines the switch as disabled.
-- **required**: Boolean, the text of the switch shows the required indicator. As with `dile-checkbox`, a required switch must be on. See [Required fields](/components/dile-input/#required-fields)
+- **required**: Boolean, the text of the switch shows the required indicator and the control gets `aria-required="true"`. As with `dile-checkbox`, a required switch must be on. See [Required fields](/components/dile-input/#required-fields)
 - **name**: The name of the switch, only for identification purposes
 - **useReactiveLabels**: Boolean, this property indicates that the component have to use the switch reactive labels (`checkedLabel` and `uncheckedLabels`).
 - **checkedLabel**: The label to the checked state (when `useReactiveLabels` is set to `true`)
 - **uncheckedLabel**: The label to the unchecked state (when `useReactiveLabels` is set to `true`)
+- **message**: A message shown under the switch (used by forms to show validation errors).
+- **errored**: Boolean, marks the switch as errored: the message gets the error style and the control gets `aria-invalid="true"`.
+- **hideErrorOnInput**: Boolean, hides the error message when the user toggles the switch.
 
 There is a special ```value``` property. This is not a actual component property but it mirrors the ```checked``` property, because sometimes forms colud use this property instead of checked to query or change it's state.
 
@@ -50,6 +53,14 @@ There is a special ```value``` property. This is not a actual component property
 - **element-changed**: this event is dispatched when the checked property changes. This event sends a detail object containing this properties: ```name```, ```checked``` and ```value```.
 
 > You may note these are similar events (dile-switch-changed and element-changed). The reason is because dile-switch extends [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin) to be compatible with [DileFormMixin](/mixins/dile-form-mixin).
+
+### Accessibility
+
+- The focusable control is a `<button>` with `role="switch"` and `aria-checked`, so screen readers announce it as a switch and its on/off state.
+- It is named with `aria-labelledby` by its text: the slotted content or, with `useReactiveLabels`, the current `checkedLabel` / `uncheckedLabel`. Without text it has no accessible name, so provide one.
+- `aria-disabled`, `aria-required` and `aria-invalid` (when `errored`) reflect the field state. A disabled switch is removed from the tab order.
+- When there is a `message`, the control is linked to it with `aria-describedby`.
+- Keyboard: Space and Enter toggle the switch.
 
 ### CSS Custom Properties
 

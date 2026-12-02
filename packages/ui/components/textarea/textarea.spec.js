@@ -54,3 +54,39 @@ describe('dile-textarea required', () => {
   });
 
 });
+
+describe('dile-textarea error announcement', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('has no aria-invalid nor aria-describedby by default', async () => {
+    document.body.innerHTML = '<dile-textarea label="Notes"></dile-textarea>';
+    const el = document.body.querySelector('dile-textarea');
+    await el.updateComplete;
+    const textarea = el.shadowRoot.querySelector('textarea');
+    expect(textarea.hasAttribute('aria-invalid')).toBe(false);
+    expect(textarea.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('sets aria-invalid when errored and links the message with aria-describedby', async () => {
+    document.body.innerHTML = '<dile-textarea label="Notes"></dile-textarea>';
+    const el = document.body.querySelector('dile-textarea');
+    el.errored = true;
+    el.message = 'Notes are too short';
+    await el.updateComplete;
+    const textarea = el.shadowRoot.querySelector('textarea');
+    expect(textarea.getAttribute('aria-invalid')).toBe('true');
+    const message = el.shadowRoot.getElementById(textarea.getAttribute('aria-describedby'));
+    expect(message.textContent.trim()).toBe('Notes are too short');
+  });
+
+  it('links a non error message too, without aria-invalid', async () => {
+    document.body.innerHTML = '<dile-textarea label="Notes" message="Max 500 characters"></dile-textarea>';
+    const el = document.body.querySelector('dile-textarea');
+    await el.updateComplete;
+    const textarea = el.shadowRoot.querySelector('textarea');
+    expect(textarea.hasAttribute('aria-invalid')).toBe(false);
+    expect(textarea.getAttribute('aria-describedby')).toBeTruthy();
+  });
+});

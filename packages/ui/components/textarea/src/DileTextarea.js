@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 
 export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)) {
 
@@ -127,6 +127,8 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
             ?disabled="${this.disabled}"
             ?readonly="${this.readonly}"
             aria-required="${ifDefined(this.required ? 'true' : undefined)}"
+            aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
+            aria-describedby="${ifDefined(this.message ? FIELD_MESSAGE_ID : undefined)}"
             autocomplete="${this.disableAutocomplete ? "off" : "on"}"
             .value="${this.value}"
             class="${this.errored ? 'errored' : ''}"
@@ -141,7 +143,7 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
           }
         </section>
         ${this.message 
-          ? html`<div class="message ${this.errored ? 'errored-msg' : ''}"><span>${this.message}</span></div>`
+          ? html`<div id="${FIELD_MESSAGE_ID}" class="message ${this.errored ? 'errored-msg' : ''}"><span>${this.message}</span></div>`
           : ''
         }
       </main>
