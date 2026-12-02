@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-date-range-picker component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/utils/components/datepicker/date-range-picker.js";
+    import { LitElement, html } from 'lit';
+    import { DileForm } from '@dile/ui/mixins/form/index.js';
+    import '@dile/ui/components/button/button.js';
+
+    const basic = document.getElementById('basic');
+    const output = document.getElementById('basicOutput');
+    basic.addEventListener('dile-date-range-changed', (e) => {
+      output.textContent = JSON.stringify(e.detail);
+    });
+
+    const booking = document.getElementById('booking');
+    const today = new Date();
+    booking.minDate = today;
+    booking.disableDates = (date) => date.getDay() === 2;
+
+    const custom = document.getElementById('custom');
+    custom.quickRanges = [
+      'thisMonth',
+      { label: 'Q1 2026', start: '2026-01-01', end: '2026-03-31' },
+      { label: 'Next 14 days', range: (today) => ({ start: today, end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 13) }) },
+    ];
+
+    class RangeDemoForm extends DileForm(LitElement) {
+      static properties = { result: { state: true } };
+      render() {
+        return html`
+          <dile-date-range-picker name="period" label="Report period" required
+            minDate="2026-01-01" maxDate="2026-12-31"
+            quick-ranges="thisMonth,lastMonth"></dile-date-range-picker>
+          <dile-button @click=${this.send}>Validate</dile-button>
+          <pre>${this.result}</pre>
+        `;
+      }
+      async send() {
+        const { valid, errors } = await this.validate();
+        this.result = JSON.stringify(valid ? this.getData() : errors);
+      }
+    }
+    customElements.define('range-demo-form', RangeDemoForm);
+  </script>
+  <style>
+    .styled {
+      --dile-input-label-color: #6d3d6c;
+      --dile-input-label-font-weight: bold;
+      --dile-input-border-color: #6d3d6c;
+      --dile-input-border-width: 2px;
+      --dile-input-background-color: #ffc;
+      --dile-date-range-picker-trigger-color: #6d3d6c;
+      --dile-calendar-range-edge-background-color: #6d3d6c;
+      --dile-calendar-range-background-color: #ecd9ec;
+      --dile-date-range-picker-quick-range-border-color: #6d3d6c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>dile-date-range-picker component</h1>
+
+    <h2>Basic range picker</h2>
+    <dile-date-range-picker id="basic" name="period" label="Period"></dile-date-range-picker>
+    <p>dile-date-range-changed detail: <code id="basicOutput"></code></p>
+
+    <h2>With quick ranges</h2>
+    <dile-date-range-picker label="Report period" quick-ranges="today,yesterday,last7Days,last30Days,thisWeek,thisMonth,lastMonth,thisYear"></dile-date-range-picker>
+
+    <h2>Booking: from today, no Tuesdays as start or end, Monday first</h2>
+    <dile-date-range-picker id="booking" label="Stay" firstDayOfWeek="1"></dile-date-range-picker>
+
+    <h2>Custom quick ranges</h2>
+    <dile-date-range-picker id="custom" label="Custom ranges"></dile-date-range-picker>
+
+    <h2>Spanish</h2>
+    <dile-date-range-picker label="Periodo" locale="es-ES" firstDayOfWeek="1" quick-ranges="today,last7Days,thisMonth" value="2026-03-02/2026-03-15"></dile-date-range-picker>
+
+    <h2>Styled</h2>
+    <dile-date-range-picker class="styled" label="Styled range" quick-ranges="thisWeek,lastWeek"></dile-date-range-picker>
+
+    <h2>Inside a DileForm (required)</h2>
+    <range-demo-form></range-demo-form>
+
+    <h2>Disabled</h2>
+    <dile-date-range-picker label="Disabled" disabled value="2026-03-02/2026-03-15"></dile-date-range-picker>
+  </div>
+</body>
+</html>

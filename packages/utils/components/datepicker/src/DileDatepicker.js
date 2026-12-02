@@ -5,7 +5,9 @@ import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/iconlib/lucide-icons/calendar.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 
-import { formatDate, parseDate, parseIsoDate, dayKey, resolveDateLocale } from './date-utils.js';
+import { formatDate, parseDate, parseIsoDate, dayKey, resolveDateLocale, toCalendarDate } from './date-utils.js';
+
+export { toCalendarDate };
 
 function deepActiveElement() {
   let active = document.activeElement;
@@ -13,27 +15,6 @@ function deepActiveElement() {
     active = active.shadowRoot.activeElement;
   }
   return active;
-}
-
-/**
- * Converts the minDate / maxDate values of the datepicker to a Date.
- * Accepts Date objects and strings: "YYYY-MM-DD" is read as a local date.
- * @param {Date|string} value
- * @returns {Date|undefined}
- */
-export function toCalendarDate(value) {
-  if (value === undefined || value === null || value === '') {
-    return undefined;
-  }
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? undefined : value;
-  }
-  const isoDate = parseIsoDate(value);
-  if (isoDate !== null) {
-    return isoDate;
-  }
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
 /**

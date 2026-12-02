@@ -9,7 +9,7 @@ tags: forms
 
 # dile-datepicker
 
-Web Component to create an input date form element with a datepicker, based on the [dile-calendar](/components/dile-calendar/) component and the [dile-input-icon](/components/dile-input-icon) element.
+Web Component to create an input date form element with a datepicker, based on the [dile-calendar](/components/dile-calendar/) component and the [dile-input-icon](/components/dile-input-icon) element. To select a start and an end date, use [dile-date-range-picker](/components/dile-date-range-picker/).
 
 ## Installation
 

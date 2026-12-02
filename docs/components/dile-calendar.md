@@ -9,7 +9,7 @@ tags: forms
 
 # dile-calendar
 
-Web Component that shows a month calendar to select a date or a range of dates. It is the calendar used inside [dile-datepicker](/components/dile-datepicker/) and [dile-datetimepicker](/components/dile-datetimepicker/), and it can also be used on its own, for example inline in a page or in a custom picker.
+Web Component that shows a month calendar to select a date or a range of dates. It is the calendar used inside [dile-datepicker](/components/dile-datepicker/), [dile-datetimepicker](/components/dile-datetimepicker/) and [dile-date-range-picker](/components/dile-date-range-picker/), and it can also be used on its own, for example inline in a page or in a custom picker.
 
 The names of the months and days and the texts for assistive technologies come from the `Intl` API of the browser, so the calendar has no external dependencies.
 
@@ -43,7 +43,7 @@ calendar.addEventListener('user-selected-date-changed', (e) => {
 
 ## Range selection
 
-With `selection="range"` the calendar selects a range of dates:
+With `selection="range"` the calendar selects a range of dates (for a form field with a popup calendar and quick ranges, use [dile-date-range-picker](/components/dile-date-range-picker/)):
 
 - The first click (or **Enter** / **Space**) sets the start of the range and the second one sets the end. If the second day is before the first one, the dates are swapped. A third click starts a new range.
 - While the end is being chosen, the days between the start and the day under the pointer (or the focused day) are shown as a preview.

@@ -428,3 +428,24 @@ export function getWeekdayNames(locale, style = 'long', firstDayOfWeek = 0) {
 export function resolveDateLocale(locale) {
   return locale || globalThis.document?.documentElement?.lang || 'en-GB';
 }
+
+/**
+ * Converts the minDate / maxDate values of the datepickers to a Date.
+ * Accepts Date objects and strings: "YYYY-MM-DD" is read as a local date.
+ * @param {Date|string} value
+ * @returns {Date|undefined}
+ */
+export function toCalendarDate(value) {
+  if (value === undefined || value === null || value === '') {
+    return undefined;
+  }
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? undefined : value;
+  }
+  const isoDate = parseIsoDate(value);
+  if (isoDate !== null) {
+    return isoDate;
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
