@@ -1,39 +1,43 @@
-# Selector de rango de fechas
+# Date range picker
 
-> **Requisito previo:** antes de implementar este componente hay que sustituir `LionCalendar` por un calendario propio con modo rango. Ver `backlog/architecture/own-calendar.md`, que explica por qué Lion no permite pintar ni anunciar bien un rango y recoge todo el análisis previo.
+> **Prerequisite (done):** `dile-calendar` (`packages/utils/components/datepicker/src/DileCalendar.js`) is now our own Lit + `Intl` calendar, no longer based on `LionCalendar`, and it already supports range selection: `selection="range"`, the `rangeStart` / `rangeEnd` properties, the `user-selected-range-changed` event (`detail: { start, end }`), the `range-start`, `range-end`, `in-range` and `range-preview` day attributes with their `--dile-calendar-range-*` custom properties, a hover / keyboard preview and a live region that announces the range. See `docs/components/dile-calendar.md`. Build this component on top of it.
 
 ## Idea
 
-Un componente de formulario para seleccionar una fecha inicial y una fecha final en un calendario, con soporte para rangos predefinidos y validaciones.
+A form component to select a start date and an end date in a calendar, with optional predefined ranges and validation.
 
-## Problema que resuelve
+## Problem it solves
 
-El catálogo ya incluye un selector de fecha individual (`dile-datepicker` en `@dile/utils`), pero no un control especializado para intervalos. Dos campos de fecha separados pueden dejar al usuario sin una vista conjunta del rango y obligan a cada aplicación a implementar las reglas de selección y validación.
+The catalog already has a single date picker (`dile-datepicker` in `@dile/utils`), but no specialized control for intervals. Two separate date fields don't give the user a joint view of the range, and every application has to implement the selection and validation rules itself.
 
-## Comportamiento propuesto
+## Proposed behavior
 
-- Permitir seleccionar el inicio y el fin del rango desde un calendario.
-- Mostrar claramente el rango seleccionado, incluido el intervalo entre ambas fechas.
-- Ofrecer rangos rápidos opcionales, como «Hoy», «Últimos 7 días» o «Este mes».
-- Admitir límites como fecha mínima y máxima, y estados deshabilitados.
-- Permitir configurar el primer día de la semana y localizar los textos de la interfaz.
-- Exponer el rango como un valor coherente (inicio y fin), y notificar los cambios mediante un evento.
-- Definir qué sucede si el usuario selecciona primero una fecha posterior a la segunda: reiniciar el rango o normalizar el orden de forma consistente.
+- Select the start and the end of the range in a calendar (the range mode of `dile-calendar`).
+- Show the selected range clearly, including the interval between both dates.
+- Optional quick ranges, like "Today", "Last 7 days" or "This month".
+- Limits such as minimum and maximum date, and disabled dates (already in the calendar: `minDate`, `maxDate`, `disableDates`). Decide whether a range may contain days disabled by `disableDates` (the calendar allows it today; only the start and the end must be enabled).
+- First day of the week and localized texts (the calendar already has `firstDayOfWeek`, `locale` and `messages`).
+- Expose the range as a coherent value (start and end) and notify changes with an event. Decide the text format of the value (for example two dates in the format of the locale joined by a separator, or two hidden ISO values) and how it integrates with `DileForm` (`getValidationError()`, `isEmpty()`), following the frontend validation design in `AGENTS.md`.
+- Selecting the end before the start: the calendar already swaps the dates.
 
-## Casos de uso
+## Pending in the calendar
 
-- Filtros de informes y paneles por periodo.
-- Reservas y planificación de estancias.
-- Búsqueda de movimientos o actividad entre fechas.
+- **Several visible months** (`visibleMonths`): a range picker usually shows two months side by side. The grid is rendered by `renderGrid()` for the month of `centralDate`; supporting several months needs a header per month (or a shared one) and keyboard navigation that crosses months coherently. Not implemented yet.
 
-## Límites de alcance
+## Use cases
 
-Debe centrarse en la selección de intervalos y complementar el selector de fecha individual existente, no reemplazarlo. La selección de fechas múltiples no contiguas y la edición de reglas complejas de recurrencia podrían quedar fuera de una primera versión.
+- Report and dashboard filters by period.
+- Bookings and stay planning.
+- Searching transactions or activity between dates.
 
-## Accesibilidad
+## Scope limits
 
-El calendario debe poder recorrerse con teclado, anunciar el inicio, el fin y el intervalo seleccionado, y no depender solo del color para comunicar el rango. Los campos o controles deben tener etiquetas accesibles y los límites deshabilitados deben comunicarse correctamente.
+It should focus on selecting intervals and complement the single date picker, not replace it. Selecting multiple non-contiguous dates and editing complex recurrence rules could stay out of a first version.
 
-## Alcance inicial sugerido
+## Accessibility
 
-Un calendario emergente con navegación por meses, selección de inicio y fin, límites mínimo y máximo, localización y un evento con ambas fechas. Los rangos rápidos pueden ser opcionales.
+The calendar must be navigable with the keyboard, announce the start, the end and the selected interval, and not rely only on color to show the range (the calendar already does this). The fields or controls must have accessible labels and the disabled limits must be communicated properly.
+
+## Suggested initial scope
+
+A popup calendar with month navigation, start and end selection, minimum and maximum limits, localization and an event with both dates. Quick ranges can be optional.

@@ -11,7 +11,7 @@ tags: forms
 
 Extension of [`dile-datepicker`](/components/dile-datepicker/) that adds time selection to the date picker. Allows selecting both date and time in a single component.
 
-The calendar also lets you choose the month and year with scrolling columns, and supports the `minYear`, `maxYear`, `minDate`, `maxDate`, `disableDates`, `weekdayHeaderNotation`, `locale`, `validateDate` and `validationMessages` properties, as described in the [`dile-datepicker` month and year section](/components/dile-datepicker/#choosing-month-and-year).
+The calendar also lets you choose the month and year with scrolling columns, and supports the `minYear`, `maxYear`, `minDate`, `maxDate`, `disableDates`, `weekdayHeaderNotation`, `locale`, `validateDate`, `validationMessages` and `calendarMessages` properties, as described in the [`dile-datepicker` month and year section](/components/dile-datepicker/#choosing-month-and-year).
 
 ## How it works
 

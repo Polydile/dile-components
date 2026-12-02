@@ -4,12 +4,13 @@ import '@dile/iconlib/lucide-icons/calendar-clock.js';
 import '@dile/ui/components/wheel-picker/wheel-picker.js';
 import '@dile/ui/components/icon/icon.js';
 import { doneIcon } from '@dile/icons';
+import { toIsoDate } from './date-utils.js';
 
 const checkIcon = svg`<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>`;
 const pad = n => String(n).padStart(2, '0');
 
 function formatToIsoOnlyDate(date) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return toIsoDate(date);
 }
 
 /**
@@ -238,6 +239,7 @@ export class DileDatetimepicker extends DileDatepicker {
             .minDate="${this._calendarMinDate}"
             .maxDate="${this._calendarMaxDate}"
             .disableDates="${this.disableDates}"
+            .messages="${this.calendarMessages}"
           ></dile-calendar>
           ${this._timeOpen ? this.timeLayerTemplate : nothing}
         </div>

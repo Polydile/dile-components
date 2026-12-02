@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-calendar component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/utils/components/datepicker/calendar.js";
+
+    const single = document.getElementById('single');
+    single.addEventListener('user-selected-date-changed', (e) => {
+      document.getElementById('singleResult').textContent = e.detail.selectedDate.toDateString();
+    });
+
+    const range = document.getElementById('range');
+    range.minDate = new Date();
+    range.disableDates = (date) => date.getDay() === 0;
+    range.addEventListener('user-selected-range-changed', (e) => {
+      const { start, end } = e.detail;
+      document.getElementById('rangeResult').textContent = end
+        ? `${start.toDateString()} - ${end.toDateString()}`
+        : `${start.toDateString()} - choose the end date`;
+    });
+
+    const old = document.getElementById('old');
+    const date = new Date(2000, 0, 1);
+    date.setFullYear(50, 2, 15);
+    old.centralDate = date;
+  </script>
+  <style>
+    dile-calendar {
+      max-width: 340px;
+      margin-bottom: 1rem;
+    }
+    .styled {
+      --dile-calendar-range-edge-background-color: #6d3d6c;
+      --dile-calendar-range-background-color: #ead7e9;
+      --dile-calendar-range-edge-border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+  <h1>dile-calendar component</h1>
+
+  <h2>Single date</h2>
+  <dile-calendar id="single" firstDayOfWeek="1"></dile-calendar>
+  <p>Selected: <span id="singleResult">none</span></p>
+
+  <h2>Range of dates (from today, Sundays disabled)</h2>
+  <dile-calendar id="range" class="styled" selection="range" firstDayOfWeek="1" locale="es-ES"></dile-calendar>
+  <p>Range: <span id="rangeResult">none</span></p>
+
+  <h2>Year 50</h2>
+  <dile-calendar id="old" weekdayHeaderNotation="narrow"></dile-calendar>
+  </div>
+</body>
+</html>

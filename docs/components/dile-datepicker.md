@@ -9,7 +9,7 @@ tags: forms
 
 # dile-datepicker
 
-Web Component to create an input date form element with a datepicker, based on the [lion-calendar](https://lion-web.netlify.app/components/calendar/overview/) component and [dile-input-icon](/components/dile-input-icon) element.
+Web Component to create an input date form element with a datepicker, based on the [dile-calendar](/components/dile-calendar/) component and the [dile-input-icon](/components/dile-input-icon) element.
 
 ## Installation
 
@@ -33,13 +33,7 @@ Use the component.
 
 ## Localization
 
-The component is localized automaticaly to the lang declared on the HTML tag:
-
-```html
-<html lang="en">
-```
-
-Supports many languages, for example:
+The component is localized automatically to the lang declared on the HTML tag, or to `en-GB` when the page has none:
 
 ```html
 <html lang="es">
@@ -50,6 +44,15 @@ To use another language in a single datepicker, set its `locale` property. It ch
 ```html
 <dile-datepicker label="Fecha" locale="es-ES"></dile-datepicker>
 ```
+
+The text value is a numeric date in the order of the locale, with 2-digit days and months and 4-digit years (years before 1000 are padded with zeros, like `05/03/0850`). When reading typed dates:
+
+- Any separator but letters and digits is accepted (`5/3/2024`, `5-3-2024`, `5.3.2024`).
+- Years with 1 or 2 digits are read as 2000-2049 (under 50) or 1950-1999 (50 and over): `5/3/24` is 2024 and `5/3/75` is 1975.
+- Years with 3 or 4 digits are read as they are: `05/03/0850` is year 850.
+- `YYYY-MM-DD` values are always accepted.
+
+The texts of the calendar for assistive technologies (navigation buttons, unavailable days) can be changed with `calendarMessages`, as described in [dile-calendar](/components/dile-calendar/#localization).
 
 ## Limiting the selectable dates
 
@@ -128,14 +131,15 @@ In addition, the datepicker has this extra properties:
 - **minYear**: first year of the year column in the month and year selection. It doesn't limit the selectable dates (use `minDate`). Default: current year - 100.
 - **maxYear**: last year of the year column in the month and year selection. It doesn't limit the selectable dates (use `maxDate`). Default: current year + 100.
 - **weekdayHeaderNotation**: notation of the weekday names in the calendar header: `"long"` (Thursday), `"short"` (Thu) or `"narrow"` (T). `"narrow"` is useful on narrow screens. Default: `"short"`.
-- **locale**: language of this datepicker (for example `"es-ES"`), used by the calendar and to write and read the text value. Default: the language of the page (`<html lang>`).
-- **minDate**: first selectable date. Accepts a `Date` object or a `"YYYY-MM-DD"` string (read as a local date). Default: no limit (internally January 1 of year 100).
+- **locale**: language of this datepicker (for example `"es-ES"`), used by the calendar and to write and read the text value. Default: the language of the page (`<html lang>`), or `en-GB` when the page has none.
+- **minDate**: first selectable date. Accepts a `Date` object or a `"YYYY-MM-DD"` string (read as a local date). Default: no limit (internally January 1 of year 1).
 - **maxDate**: last selectable date. Same formats as `minDate`. Default: no limit.
 - **validateDate**: when present, validates the typed date on blur, shows an error message and rewrites valid dates in the format of the locale. Default: `false`.
 - **validationMessages**: object to override the validation texts (`invalid`, `beforeMin`, `afterMax`, `disabled`). Default: `{}`.
+- **calendarMessages**: object to override the texts of the calendar (see [dile-calendar](/components/dile-calendar/#localization)). Default: `{}`.
 - **disableDates**: function `(date) => boolean` that returns `true` for the days that can't be selected. Only settable from JavaScript.
 
-The inner `dile-calendar` also has a **monthYearAcceptLabel** property (default `"OK"`) with the accessible label of the check button that closes the month and year columns.
+The inner [`dile-calendar`](/components/dile-calendar/) also has a **monthYearAcceptLabel** property (default `"OK"`) with the accessible label of the check button that closes the month and year columns.
 
 ## Methods
 
@@ -155,7 +159,7 @@ When the calendar opens, it shows the month of the current value and marks that 
 
 ## Keyboard Support
 
-When the calendar opens, the focus moves to the selected day (or today), so the days can be navigated right away: the arrow keys move by day and week, Page Up / Page Down change the month (with **Alt**, the year), and **Enter** or **Space** selects the day. When the calendar closes with the focus inside it, the focus returns to the element that had it before opening, or to the calendar button.
+When the calendar opens, the focus moves to the selected day (or today), so the days can be navigated right away: the arrow keys move by day and week, Page Up / Page Down change the month (with **Alt** or **Shift**, the year), Home / End go to the first and last day of the week, and **Enter** or **Space** selects the day. Only the focused day is in the tab order. When the calendar closes with the focus inside it, the focus returns to the element that had it before opening, or to the calendar button.
 
 The datepicker automatically closes when the user presses the **Esc** key while the calendar overlay is open. When the month and year columns are shown, the first **Esc** only goes back to the days.
 

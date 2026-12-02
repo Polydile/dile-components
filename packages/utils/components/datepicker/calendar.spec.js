@@ -247,35 +247,282 @@ describe('dile-calendar', () => {
     expect(yearWheel.items.at(-1)).toBe(currentYear + 100);
   });
 
-  it('navigates days with keyboard arrow keys', async () => {
+  function focusedDay(el) {
+    return el.shadowRoot.querySelector('.calendar__day-button[tabindex="0"]');
+  }
+
+  async function pressOnDay(el, key, options = {}) {
+    focusedDay(el).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true, ...options }));
+    await el.updateComplete;
+  }
+
+  const ymd = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()];
+
+  it('navigates days with keyboard arrow keys and keeps a single focusable day', async () => {
     const el = await renderCalendar('<dile-calendar></dile-calendar>');
+    el.centralDate = new Date(2026, 0, 15);
     await el.updateComplete;
+    focusedDay(el).focus();
 
-    const initialDate = new Date(2026, 0, 15);
-    el.centralDate = initialDate;
-    await el.updateComplete;
-
-    const contentWrapper = el.shadowRoot.getElementById('js-content-wrapper');
-
-    // ArrowRight: next day
-    contentWrapper.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight', bubbles: true, composed: true }));
-    await el.updateComplete;
+    await pressOnDay(el, 'ArrowRight');
     expect(el.centralDate.getDate()).toBe(16);
-
-    // ArrowLeft: previous day
-    contentWrapper.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowLeft', bubbles: true, composed: true }));
-    await el.updateComplete;
+    await pressOnDay(el, 'ArrowLeft');
     expect(el.centralDate.getDate()).toBe(15);
-
-    // ArrowDown: next week (+7 days)
-    contentWrapper.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowDown', bubbles: true, composed: true }));
-    await el.updateComplete;
+    await pressOnDay(el, 'ArrowDown');
     expect(el.centralDate.getDate()).toBe(22);
-
-    // ArrowUp: previous week (-7 days)
-    contentWrapper.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp', bubbles: true, composed: true }));
-    await el.updateComplete;
+    await pressOnDay(el, 'ArrowUp');
     expect(el.centralDate.getDate()).toBe(15);
+
+    expect(el.shadowRoot.querySelectorAll('.calendar__day-button[tabindex="0"]')).toHaveLength(1);
+    expect(el.shadowRoot.activeElement).toBe(focusedDay(el));
+    expect(el.shadowRoot.activeElement.date.getDate()).toBe(15);
+  });
+
+  it('changes month and year with PageUp / PageDown and goes to the week limits with Home / End', async () => {
+    const el = await renderCalendar('<dile-calendar firstDayOfWeek="1"></dile-calendar>');
+    el.centralDate = new Date(2024, 0, 31);
+    await el.updateComplete;
+
+    await pressOnDay(el, 'PageDown');
+    expect(ymd(el.centralDate)).toEqual([2024, 2, 29]);
+    await pressOnDay(el, 'PageUp');
+    expect(ymd(el.centralDate)).toEqual([2024, 1, 29]);
+    await pressOnDay(el, 'PageDown', { altKey: true });
+    expect(ymd(el.centralDate)).toEqual([2025, 1, 29]);
+    await pressOnDay(el, 'PageUp', { altKey: true });
+    expect(ymd(el.centralDate)).toEqual([2024, 1, 29]);
+
+    // Monday 29 January 2024: the week goes from Monday 29 to Sunday 4 February
+    await pressOnDay(el, 'End');
+    expect(ymd(el.centralDate)).toEqual([2024, 2, 4]);
+    await pressOnDay(el, 'Home');
+    expect(ymd(el.centralDate)).toEqual([2024, 1, 29]);
+  });
+
+  it('does not move the focus out of minDate and maxDate', async () => {
+    const el = await renderCalendar('<dile-calendar></dile-calendar>');
+    el.minDate = new Date(2024, 0, 10);
+    el.maxDate = new Date(2024, 0, 20);
+    el.centralDate = new Date(2024, 0, 12);
+    await el.updateComplete;
+
+    await pressOnDay(el, 'ArrowUp');
+    expect(ymd(el.centralDate)).toEqual([2024, 1, 10]);
+    await pressOnDay(el, 'PageDown');
+    expect(ymd(el.centralDate)).toEqual([2024, 1, 20]);
+  });
+
+  it('selects the focused day with Enter and Space', async () => {
+    const el = await renderCalendar('<dile-calendar></dile-calendar>');
+    el.centralDate = new Date(2024, 0, 15);
+    await el.updateComplete;
+    const selected = [];
+    el.addEventListener('user-selected-date-changed', e => selected.push(ymd(e.detail.selectedDate)));
+
+    await pressOnDay(el, 'Enter');
+    await pressOnDay(el, 'ArrowRight');
+    await pressOnDay(el, ' ');
+
+    expect(selected).toEqual([[2024, 1, 15], [2024, 1, 16]]);
+    expect(ymd(el.selectedDate)).toEqual([2024, 1, 16]);
+  });
+
+  it('works with the years 0-99', async () => {
+    const el = await renderCalendar('<dile-calendar></dile-calendar>');
+    const date = new Date(2000, 0, 1);
+    date.setFullYear(50, 2, 15);
+    el.centralDate = date;
+    await el.updateComplete;
+
+    const days = [...el.shadowRoot.querySelectorAll('.calendar__day-button[current-month]')];
+    expect(days).toHaveLength(31);
+    expect(days.every(day => day.date.getFullYear() === 50 && day.getAttribute('aria-disabled') === 'false')).toBe(true);
+    await pressOnDay(el, 'PageDown');
+    expect(ymd(el.centralDate)).toEqual([50, 4, 15]);
+    expect(el.minDate.getFullYear()).toBe(1);
+  });
+
+  it('describes unavailable days with the limits and accepts custom messages', async () => {
+    const el = await renderCalendar('<dile-calendar locale="es-ES"></dile-calendar>');
+    el.centralDate = new Date(2024, 0, 15);
+    el.minDate = new Date(2024, 0, 10);
+    el.disableDates = date => date.getDate() === 16;
+    await el.updateComplete;
+    const day = n => [...el.shadowRoot.querySelectorAll('.calendar__day-button[current-month]')][n - 1];
+
+    expect(day(9).querySelector('.u-sr-only').textContent).toContain('10 de enero de 2024');
+    expect(day(16).querySelector('.u-sr-only').textContent).toContain('Esta fecha no está disponible');
+    expect(el.shadowRoot.querySelector('.calendar__next-button').getAttribute('aria-label')).toBe('Mes siguiente, febrero 2024');
+
+    el.messages = { defaultDisabledDate: 'Cerrado' };
+    await el.updateComplete;
+    expect(day(16).querySelector('.u-sr-only').textContent).toContain('Cerrado');
+  });
+
+  it('moves the centralDate to an enabled date when the limits change and accepts empty limits', async () => {
+    const el = await renderCalendar('<dile-calendar></dile-calendar>');
+    el.centralDate = new Date(2024, 0, 15);
+    await el.updateComplete;
+
+    el.minDate = new Date(2024, 1, 1);
+    await el.updateComplete;
+    expect(ymd(el.centralDate)).toEqual([2024, 2, 1]);
+
+    el.minDate = undefined;
+    el.maxDate = null;
+    el.disableDates = undefined;
+    await el.updateComplete;
+    expect(el.minDate.getFullYear()).toBe(1);
+    expect(el.maxDate instanceof Date).toBe(true);
+    expect(typeof el.disableDates).toBe('function');
+    expect(el.shadowRoot.querySelectorAll('.calendar__day-button[aria-disabled="true"]')).toHaveLength(0);
+  });
+
+  it('renders the weekdays starting on firstDayOfWeek with the long name as label', async () => {
+    const el = await renderCalendar('<dile-calendar firstDayOfWeek="1" locale="en-GB"></dile-calendar>');
+    const headers = [...el.shadowRoot.querySelectorAll('.calendar__weekday-header')];
+    expect(headers.map(header => header.textContent.trim())).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    expect(headers[0].getAttribute('aria-label')).toBe('Monday');
+  });
+
+  it('lets subclasses add content to the days with renderDayContent()', async () => {
+    const { DileCalendar } = await import('./src/DileCalendar.js');
+    const { html } = await import('lit');
+    class HolidayCalendar extends DileCalendar {
+      renderDayContent(day) {
+        return html`${super.renderDayContent(day)}${day.date.getDate() === 25 ? html`<span class="holiday">*</span>` : ''}`;
+      }
+    }
+    if (!customElements.get('holiday-calendar')) {
+      customElements.define('holiday-calendar', HolidayCalendar);
+    }
+    document.body.innerHTML = '<holiday-calendar></holiday-calendar>';
+    const el = document.body.querySelector('holiday-calendar');
+    el.centralDate = new Date(2024, 11, 10);
+    await el.updateComplete;
+    const marked = el.shadowRoot.querySelectorAll('.calendar__day-button[current-month] .holiday');
+    expect(marked).toHaveLength(1);
+  });
+
+  describe('range selection', () => {
+    function dayButton(el, year, month, day) {
+      return [...el.shadowRoot.querySelectorAll('.calendar__day-button')]
+        .find(button => button.date.getFullYear() === year
+          && button.date.getMonth() === month
+          && button.date.getDate() === day);
+    }
+
+    async function renderRange() {
+      const el = await renderCalendar('<dile-calendar selection="range" locale="en-GB"></dile-calendar>');
+      el.centralDate = new Date(2024, 2, 15);
+      await el.updateComplete;
+      return el;
+    }
+
+    it('selects the start with the first click and the end with the second one', async () => {
+      const el = await renderRange();
+      const events = [];
+      let singleEvents = 0;
+      el.addEventListener('user-selected-range-changed', e => events.push(e.detail));
+      el.addEventListener('user-selected-date-changed', () => singleEvents++);
+
+      dayButton(el, 2024, 2, 3).click();
+      await el.updateComplete;
+      expect(ymd(el.rangeStart)).toEqual([2024, 3, 3]);
+      expect(el.rangeEnd).toBeNull();
+      expect(dayButton(el, 2024, 2, 3).hasAttribute('range-start')).toBe(true);
+
+      dayButton(el, 2024, 2, 10).click();
+      await el.updateComplete;
+      expect(ymd(el.rangeEnd)).toEqual([2024, 3, 10]);
+
+      expect(events).toHaveLength(2);
+      expect(events[0].end).toBeNull();
+      expect(ymd(events[1].start)).toEqual([2024, 3, 3]);
+      expect(ymd(events[1].end)).toEqual([2024, 3, 10]);
+      expect(singleEvents).toBe(0);
+      expect(el.selectedDate).toBeUndefined();
+
+      const start = dayButton(el, 2024, 2, 3);
+      const middle = dayButton(el, 2024, 2, 6);
+      const end = dayButton(el, 2024, 2, 10);
+      expect(start.hasAttribute('range-start')).toBe(true);
+      expect(end.hasAttribute('range-end')).toBe(true);
+      expect(middle.hasAttribute('in-range')).toBe(true);
+      expect(dayButton(el, 2024, 2, 11).hasAttribute('in-range')).toBe(false);
+      [start, middle, end].forEach(day => expect(day.getAttribute('aria-pressed')).toBe('true'));
+      expect(start.querySelector('.u-sr-only').textContent).toContain('Start of the range');
+      expect(end.querySelector('.u-sr-only').textContent).toContain('End of the range');
+      expect(middle.querySelector('.u-sr-only').textContent).toContain('In the range');
+      expect(el.shadowRoot.querySelector('[role="grid"]').getAttribute('aria-multiselectable')).toBe('true');
+    });
+
+    it('swaps the dates when the end is before the start and starts a new range with a third click', async () => {
+      const el = await renderRange();
+      dayButton(el, 2024, 2, 20).click();
+      dayButton(el, 2024, 2, 5).click();
+      await el.updateComplete;
+      expect(ymd(el.rangeStart)).toEqual([2024, 3, 5]);
+      expect(ymd(el.rangeEnd)).toEqual([2024, 3, 20]);
+
+      dayButton(el, 2024, 2, 25).click();
+      await el.updateComplete;
+      expect(ymd(el.rangeStart)).toEqual([2024, 3, 25]);
+      expect(el.rangeEnd).toBeNull();
+      expect(el.shadowRoot.querySelectorAll('[in-range]')).toHaveLength(0);
+    });
+
+    it('announces the start and the selected range in a live region', async () => {
+      const el = await renderRange();
+      const live = el.shadowRoot.querySelector('[aria-live="polite"]');
+      dayButton(el, 2024, 2, 3).click();
+      await el.updateComplete;
+      expect(live.textContent).toContain('Range start: 3 March 2024');
+      dayButton(el, 2024, 2, 10).click();
+      await el.updateComplete;
+      expect(live.textContent.replace(/\s+/g, ' ')).toContain('Selected range: 3');
+      expect(live.textContent).toContain('10 March 2024');
+    });
+
+    it('previews the range while the pointer or the keyboard moves to the end', async () => {
+      const el = await renderRange();
+      dayButton(el, 2024, 2, 3).click();
+      await el.updateComplete;
+
+      dayButton(el, 2024, 2, 6).dispatchEvent(new MouseEvent('mouseover', { bubbles: true, composed: true }));
+      await el.updateComplete;
+      expect(dayButton(el, 2024, 2, 5).hasAttribute('range-preview')).toBe(true);
+      expect(dayButton(el, 2024, 2, 6).hasAttribute('range-end')).toBe(true);
+      expect(dayButton(el, 2024, 2, 5).getAttribute('aria-pressed')).toBe('false');
+      expect(el.rangeEnd).toBeNull();
+
+      el.shadowRoot.getElementById('js-content-wrapper').dispatchEvent(new MouseEvent('mouseleave'));
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelectorAll('[range-preview]')).toHaveLength(0);
+
+      await pressOnDay(el, 'ArrowDown');
+      expect(dayButton(el, 2024, 2, 9).hasAttribute('range-preview')).toBe(true);
+      expect(dayButton(el, 2024, 2, 10).hasAttribute('range-end')).toBe(true);
+      await pressOnDay(el, 'Enter');
+      expect(ymd(el.rangeEnd)).toEqual([2024, 3, 10]);
+      expect(el.shadowRoot.querySelectorAll('[range-preview]')).toHaveLength(0);
+    });
+
+    it('accepts a range set by code and ignores unavailable days', async () => {
+      const el = await renderRange();
+      el.maxDate = new Date(2024, 2, 20);
+      el.rangeStart = new Date(2024, 2, 12);
+      el.rangeEnd = new Date(2024, 2, 8);
+      await el.updateComplete;
+      expect(dayButton(el, 2024, 2, 8).hasAttribute('range-start')).toBe(true);
+      expect(dayButton(el, 2024, 2, 12).hasAttribute('range-end')).toBe(true);
+
+      let events = 0;
+      el.addEventListener('user-selected-range-changed', () => events++);
+      dayButton(el, 2024, 2, 25).click();
+      await el.updateComplete;
+      expect(events).toBe(0);
+    });
   });
 
   it('selects date when clicking a day button', async () => {

@@ -5,10 +5,7 @@ import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/iconlib/lucide-icons/calendar.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 
-import {
-  formatDate,
-  parseDate,
-} from '@lion/ui/localize.js';
+import { formatDate, parseDate, parseIsoDate, dayKey, resolveDateLocale } from './date-utils.js';
 
 function deepActiveElement() {
   let active = document.activeElement;
@@ -40,25 +37,8 @@ export function toCalendarDate(value) {
 }
 
 /**
- * Reads the date part of "YYYY-MM-DD" strings (an optional time after a space or a "T" is ignored)
- * as a local date. Returns null when the string has another format and undefined when the date doesn't exist.
- * @param {string} value
- * @returns {Date|undefined|null}
- */
-function parseIsoDate(value) {
-  const match = /^(\d{1,6})-(\d{1,2})-(\d{1,2})(?:[ T].*)?$/.exec(String(value).trim());
-  if (!match) {
-    return null;
-  }
-  const [year, month, day] = match.slice(1).map(Number);
-  const date = new Date(2000, 0, 1);
-  date.setFullYear(year, month - 1, day);
-  return date.getMonth() === month - 1 && date.getDate() === day ? date : undefined;
-}
-
-/**
  * Converts the text value of the datepicker to a Date: "YYYY-MM-DD" values
- * or dates written in the format of the locale (the page locale by default).
+ * or dates written with numbers in the format of the locale (the `lang` of the document by default, or en-GB).
  * @param {string} value
  * @param {string} [locale]
  * @returns {Date|undefined}
@@ -68,7 +48,7 @@ export function valueToDate(value, locale) {
     return undefined;
   }
   const isoDate = parseIsoDate(value);
-  return isoDate !== null ? isoDate : parseDate(String(value).trim(), locale ? { locale } : undefined);
+  return isoDate !== null ? isoDate : parseDate(String(value).trim(), resolveDateLocale(locale));
 }
 
 const VALIDATION_MESSAGES = {
@@ -103,8 +83,6 @@ const VALIDATION_MESSAGES = {
     disabled: 'Dieses Datum ist nicht verfügbar.',
   },
 };
-
-const dayKey = (date) => date.getFullYear() * 10000 + date.getMonth() * 100 + date.getDate();
 
 export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
   static get styles() {
@@ -173,6 +151,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
       disableDates: { attribute: false },
       validateDate: { type: Boolean },
       validationMessages: { type: Object },
+      calendarMessages: { type: Object },
     };
   }
 
@@ -183,6 +162,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     this.weekdayHeaderNotation = 'short';
     this.validateDate = false;
     this.validationMessages = {};
+    this.calendarMessages = {};
     this.horizontalAlign = 'under_right';
     this.verticalAlign = 'center';
     this.moveTop = 0;
@@ -287,7 +267,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
    * @returns {string}
    */
   dateToValue(date) {
-    return formatDate(date, this.locale ? { locale: this.locale } : undefined);
+    return formatDate(date, resolveDateLocale(this.locale));
   }
 
   doBlur(e) {
@@ -414,6 +394,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
         .minDate="${this._calendarMinDate}"
         .maxDate="${this._calendarMaxDate}"
         .disableDates="${this.disableDates}"
+        .messages="${this.calendarMessages}"
         @user-selected-date-changed=${this.showDate} 
       ></dile-calendar>
     `;

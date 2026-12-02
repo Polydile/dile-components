@@ -1,6 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { formatDate } from '@lion/ui/localize.js';
+import { formatDate as formatWithLocale, resolveDateLocale } from './src/date-utils.js';
+
+const formatDate = (date) => formatWithLocale(date, resolveDateLocale());
 import { LitElement, html } from 'lit';
 import { DileForm } from '@dile/ui/mixins/form/index.js';
 import './datepicker.js';
@@ -128,7 +130,7 @@ describe('dile-datepicker', () => {
     el.disableDates = undefined;
     await el.updateComplete;
     await calendar.updateComplete;
-    expect(calendar.minDate.getFullYear()).toBe(100);
+    expect(calendar.minDate.getFullYear()).toBe(1);
     expect(typeof calendar.disableDates).toBe('function');
     const central = calendar.centralDate;
     const saturday = dayButtons(calendar, central.getFullYear(), central.getMonth())
@@ -140,7 +142,7 @@ describe('dile-datepicker', () => {
     const el = await renderDatepicker('<dile-datepicker minDate="not a date"></dile-datepicker>');
     const calendar = el.shadowRoot.querySelector('dile-calendar');
     await calendar.updateComplete;
-    expect(calendar.minDate.getFullYear()).toBe(100);
+    expect(calendar.minDate.getFullYear()).toBe(1);
   });
 
   it('passes minYear and maxYear to the dile-calendar child', async () => {
@@ -271,6 +273,42 @@ describe('dile-datepicker', () => {
     const opened = await openAndWait(el);
     expect(opened.selectedDate.getMonth()).toBe(10);
     expect(opened.selectedDate.getDate()).toBe(5);
+  });
+
+  it('writes dates in en-GB when there is no locale nor lang, padding years under 1000', async () => {
+    const lang = document.documentElement.lang;
+    document.documentElement.lang = '';
+    try {
+      const el = await renderDatepicker('<dile-datepicker></dile-datepicker>');
+      const old = new Date(2000, 0, 1);
+      old.setFullYear(850, 2, 5);
+      expect(el.dateToValue(new Date(2024, 0, 15))).toBe('15/01/2024');
+      expect(el.dateToValue(old)).toBe('05/03/0850');
+      el.value = '05/03/0850';
+      await el.updateComplete;
+      expect(el.getDateValidation().date.getFullYear()).toBe(850);
+    } finally {
+      document.documentElement.lang = lang;
+    }
+  });
+
+  it('reads 2-digit years as 2000-2049 and 1950-1999', async () => {
+    const el = await renderDatepicker('<dile-datepicker locale="es-ES"></dile-datepicker>');
+    el.value = '15/01/24';
+    await el.updateComplete;
+    expect(el.getDateValidation().date.getFullYear()).toBe(2024);
+    el.value = '15/01/75';
+    await el.updateComplete;
+    expect(el.getDateValidation().date.getFullYear()).toBe(1975);
+  });
+
+  it('passes calendarMessages to the calendar', async () => {
+    const el = await renderDatepicker('<dile-datepicker></dile-datepicker>');
+    el.calendarMessages = { nextMonth: 'Forward' };
+    await el.updateComplete;
+    const calendar = el.shadowRoot.querySelector('dile-calendar');
+    await calendar.updateComplete;
+    expect(calendar.shadowRoot.querySelector('.calendar__next-button').getAttribute('aria-label')).toMatch(/^Forward, /);
   });
 
   describe('validateDate', () => {

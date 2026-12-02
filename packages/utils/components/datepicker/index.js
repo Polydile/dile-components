@@ -1,2 +1,5 @@
-export { DileDatepicker } from './src/DileDatepicker.js';
+export { DileDatepicker, toCalendarDate, valueToDate } from './src/DileDatepicker.js';
+export { DileDatetimepicker, valueToTime } from './src/DileDatetimepicker.js';
 export { DileCalendar } from './src/DileCalendar.js';
+export { CALENDAR_MESSAGES } from './src/calendar-messages.js';
+export { formatDate, parseDate, parseIsoDate, toIsoDate } from './src/date-utils.js';
