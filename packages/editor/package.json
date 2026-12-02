@@ -1,6 +1,6 @@
 {
   "name": "@dile/editor",
-  "version": "3.1.5",
+  "version": "3.1.6",
   "description": "Flexible Web Component for rich text editing with WYSIWYG and Markdown support. Easy to integrate, customizable UI, powered by ProseMirror.",
   "keywords": [
     "markdown",
@@ -30,8 +30,8 @@
     "url": "https://github.com/Polydile/dile-components/issues"
   },
   "dependencies": {
-    "@dile/icons": "^2.5.2",
-    "@dile/ui": "^3.26.3",
+    "@dile/icons": "^2.5.3",
+    "@dile/ui": "^3.26.4",
     "lit": "^2.7.0 || ^3.0.0",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-example-setup": "^1.2.4",
