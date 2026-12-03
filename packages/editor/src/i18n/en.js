@@ -5,4 +5,7 @@ export const translations = {
   accept: 'Accept',
   cancel: 'Cancel',
   title: 'Title',
+  draft_found: 'Unsent draft',
+  draft_recover: 'Recover',
+  draft_discard: 'Discard',
 }

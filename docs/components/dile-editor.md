@@ -48,14 +48,26 @@ This is a markdown editor.
 - **disableToolbarItems**: String, to disable some editor options. The format of the string consists of specifying the names of the options to disable, separated by the pipe character "`|`" (something like `h3|h4|italic`). Further down on this documentation page, you'll find a list of the names of each toolbar option that can be disabled.
 - **additionalCommands**: Object, to include additional options on the editor toolbar. See configuration instructions bellow.
 - **language**: String, the interface language. Currently, "es" and "en" are supported, with "en" as the default.
+- **draftKey**: String, enables [draft autosave](#draft-autosave). Identifier of the draft in `localStorage`. Exposed via the `draft-key` attribute.
+- **draft**: Boolean, enables draft autosave with a key generated from the page path and the editor `name` (or `id`). `draftKey` wins when both are set.
+- **draftMaxAge**: Number, minutes a draft is kept. Older drafts are discarded. Default `1440` (one day). `0` means no expiry. Exposed via the `draft-max-age` attribute.
+- **hideDraftPrompt**: Boolean, does not render the built-in recovery prompt, to build your own UI with the `dile-editor-draft-found` event. Exposed via the `hide-draft-prompt` attribute.
 
 ### Methods
 
 - **clearError()**: Remove errored state.
+- **clear()**: Empties the editor. It also deletes the stored draft, except while a recovery offer is pending. [DileForm](/mixins/dile-form-mixin/) calls it from `clearData()` and from `setData()` for `null` values.
+- **clearDraft()**: Deletes the stored draft and the pending recovery offer. Call it after the content is sent.
+- **hasDraft()**: Returns `true` while there is a draft waiting for the user decision.
+- **restoreDraft()**: Loads the offered draft into the editor. Returns `true` if a draft was restored.
+- **discardDraft()**: Rejects the offered draft and deletes it. Returns `true` if there was an offer.
 
 ### Events
 
 - **element-changed**: The element-changed event is dispatched when editor value propery changes. This event emits a detail object with its ```name``` and ```value``` properties.
+- **dile-editor-draft-found**: Dispatched when the editor finds a stored draft on initialization. `detail` contains `{ name, draftKey, value, savedAt }` (`savedAt` is a timestamp in milliseconds).
+- **dile-editor-draft-restored**: Dispatched when the offered draft is loaded into the editor. Same `detail` as `dile-editor-draft-found`.
+- **dile-editor-draft-discarded**: Dispatched when the user discards the offered draft. `detail` contains `{ name, draftKey }`.
 
 ## CSS Custom Properties
 
@@ -88,8 +100,58 @@ Custom property | Description | Default
 --dile-editor-code-font-family | The font family used for the code block | Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace
 --dile-editor-code-font-size | The font size of the code text | 0.9em
 --dile-editor-code-color | The text color of the code block | #657b83
+--dile-editor-draft-prompt-color | Text color of the draft recovery prompt | #a14f00
+--dile-editor-draft-prompt-button-color | Border of the Recover / Discard buttons, Discard text and Recover background | --dile-editor-draft-prompt-color or #a14f00
+--dile-editor-draft-prompt-button-background-color | Background of the Discard button | #ffffff
+--dile-editor-draft-prompt-recover-text-color | Text color of the Recover button | #ffffff
+--dile-editor-draft-prompt-font-size | Font size of the draft recovery prompt | 0.8em
  
 As this component is based on many other Dile Components, like [dile-select](/components/dile-select/) or [dile-button](/components/dile-button/), you can use their custom properties to change the diferent UI styles.
+
+## Draft autosave
+
+When you are writing, it is easy to leave the page by accident: a keyboard shortcut, the mouse "back" button, a trackpad swipe... The draft autosave keeps what the user types in `localStorage` and, when they come back, offers to recover it. It is opt-in: enable it with `draft-key` or `draft`.
+
+```html
+<dile-editor name="body" draft-key="new-post"></dile-editor>
+```
+
+How it works:
+
+- Only what the user types is saved (with a short delay, and right away when the page is hidden). Values set from your code, like `DileForm.setData()`, never overwrite the draft.
+- The draft is **never restored automatically**. When the editor finds one, it shows a prompt in its top bar, next to the Editor / Markdown tabs: "Unsent draft · 5 minutes ago", with the **Recover** and **Discard** buttons.
+- If the value loaded in the editor is the same as the draft, there is nothing to recover and the prompt is not shown.
+
+### Choosing the key
+
+The key identifies the draft, so the same editor on different pages does not mix its drafts. Use a key per form and, in edit forms, include the record id:
+
+```html
+<dile-editor name="body" draft-key="post-${post.id}-body"></dile-editor>
+```
+
+The `draft` attribute is a shortcut for simple cases: it generates the key from the page path and the editor `name` (or `id`). If the editor has neither, a warning is shown in the console and the draft autosave stays disabled.
+
+### Deleting the draft after sending
+
+Once the content has been saved, delete the draft, so it is not offered the next time the user writes a new message:
+
+```javascript
+const response = await sendPost(form.getData());
+if (response.ok) {
+  editor.clearDraft();
+}
+```
+
+`clear()`, called by `DileForm.clearData()`, also deletes the draft. While a recovery offer is pending it keeps the draft: `DileForm.setData()` calls `clear()` for `null` values, and loading a record with an empty editor field must not delete the draft before the user can recover it.
+
+> **Note:** if the user clicks **Recover** before your form receives its data from the server, `setData()` overwrites the recovered text. The prompt is shown as soon as the editor starts, so load the form data before the user can interact, as usual.
+
+### Custom recovery UI
+
+Set `hide-draft-prompt` and listen to `dile-editor-draft-found` to show your own message (a toast, a dialog...), then call `restoreDraft()` or `discardDraft()`.
+
+> **Privacy:** the draft is stored in plain text in the browser and survives closing it. On shared computers the next user could read it. Do not enable the draft autosave for sensitive content.
 
 ## Toolbar option names for disabling
 
@@ -211,6 +273,18 @@ Placing any markdown content inside the host tag as a slot. This is a much more 
 <dile-editor label="Markdown editor" disableToolbarItems="h4|italic"># Dile editor
 In this editor, some options are disabled due to the property: `disableToolbarItems="h4|italic"`.
 </dile-editor> 
+```
+
+### Draft autosave
+
+Write something, reload the page and come back to this demo: the editor offers to recover your text.
+
+```html:preview
+<script type="module">
+  import '@dile/ui/components/button/button.js';
+</script>
+<dile-editor name="draft_demo" draft-key="docs-draft-demo" label="Write something and reload the page"></dile-editor>
+<dile-button onclick="this.previousElementSibling.clearDraft(); this.previousElementSibling.clear()">Send (clears the draft)</dile-button>
 ```
 
 ### Styled editor

@@ -6,11 +6,13 @@ import '@dile/ui/components/tabs/tabs.js';
 import { messageStyles, requiredIndicatorStyles } from '@dile/ui/components/input/index.js';
 import { defaultToolbarConfig } from './defaultToolbarConfig.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
+import { DileEditorDraftMixin, draftPromptStyles } from './DileEditorDraftMixin.js';
 
-export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange(LitElement))) {
+export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeValidity(DileEmmitChange(LitElement)))) {
   static styles = [
     messageStyles,
     requiredIndicatorStyles,
+    draftPromptStyles,
     css`
      * {
       box-sizing: border-box;
@@ -56,6 +58,8 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
       
      nav {
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
         justify-content: flex-end;
         background-color: var(--dile-editor-views-nav-background-color, #f5f5f5);
         padding-right: 0.6rem;
@@ -216,6 +220,12 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
   }
 
   updated(changedProperties) {
+    super.updated?.(changedProperties);
+    if ((changedProperties.has('draftKey') || changedProperties.has('draft')) && this.initialized) {
+      // The draft key changed after initialization: look for the draft of the new key
+      this.flushDraftSave();
+      this.findDraft();
+    }
     if(changedProperties.has('value')) {
       if (this.isValueExternalyUpdated) {
         this.updateEditorContent(this.value);
@@ -254,6 +264,7 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
         }
         <section class="for-input ${this.errored ? 'errored' : ''}">
           <nav>
+            ${this.draftPromptTemplate}
             <dile-tabs
               selected="design"
               attrForSelected="name"
@@ -303,7 +314,12 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
   }
 
   updateValue(e) {
+    // ProseMirror also dispatches transactions for selection changes: only real edits are drafts
+    const changed = e.detail.content !== this.value;
     this.value = e.detail.content;
+    if (changed) {
+      this.scheduleDraftSave();
+    }
     this.textarea.value = e.detail.content;
     this.clearError();
   }
@@ -349,6 +365,7 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
 
   doTextareaKeypress(e) {
     this.value = e.target.value;
+    this.scheduleDraftSave();
     this.clearError();
   }
 
@@ -362,6 +379,7 @@ export class DileEditor extends DileI18nMixin(DileNativeValidity(DileEmmitChange
   setInitialized() {
     this.initialized = true;
     this.flushPendingEditorValue();
+    this.findDraft();
   }
 
   focus() {

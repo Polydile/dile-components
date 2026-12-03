@@ -9,7 +9,7 @@
   "description": "Dile Components new repo",
   "scripts": {
     "dev": "vite",
-    "test": "node --test packages/crud/lib/image/*.test.js packages/validation/src/*.test.js packages/validation/rules/*.test.js packages/utils/components/datepicker/src/*.test.js",
+    "test": "node --test packages/crud/lib/image/*.test.js packages/validation/src/*.test.js packages/validation/rules/*.test.js packages/utils/components/datepicker/src/*.test.js packages/editor/src/*.test.js",
     "test:components": "vitest run",
     "test:components:watch": "vitest",
     "lerna": "lerna",

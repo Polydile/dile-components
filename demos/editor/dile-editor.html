@@ -68,6 +68,20 @@ This is a rich editor. This editor has a value property with the markdown code o
       </dile-editor> 
     </p>
     
+    <h2>Draft autosave</h2>
+    <p>Write something in these editors and reload the page: each one offers to recover its own draft.</p>
+    <dile-editor id="draftEditor" name="body" draft-key="demo-new-post" label="Draft with draft-key"></dile-editor>
+    <dile-editor name="comment" draft language="es" label="Draft with the generated key (draft attribute)"></dile-editor>
+    <button id="sendDraft">Send first editor (clears its draft)</button>
+    <script>
+      document.getElementById('sendDraft').addEventListener('click', () => {
+        const editor = document.getElementById('draftEditor');
+        console.log('Sent:', editor.value);
+        editor.clearDraft();
+        editor.clear();
+      });
+    </script>
+
     <h2>Styled editor</h2>
     <p>
       <dile-editor class="styled">### I have some styles

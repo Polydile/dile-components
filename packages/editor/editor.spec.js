@@ -165,3 +165,256 @@ describe('dile-editor required', () => {
   });
 
 });
+
+describe('dile-editor drafts', () => {
+  const storageKey = (key) => `dile-editor-draft:${key}`;
+  const storeDraft = (key, value, savedAt = Date.now()) =>
+    localStorage.setItem(storageKey(key), JSON.stringify({ v: 1, value, savedAt }));
+  const storedValue = (key) => {
+    const raw = localStorage.getItem(storageKey(key));
+    return raw === null ? null : JSON.parse(raw).value;
+  };
+
+  function waitFor(fn, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+      const start = Date.now();
+      const check = () => {
+        const result = fn();
+        if (result) return resolve(result);
+        if (Date.now() - start > timeout) return reject(new Error('waitFor timed out'));
+        setTimeout(check, 20);
+      };
+      check();
+    });
+  }
+
+  async function renderEditor(html) {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    await waitFor(() => el.initialized);
+    await el.updateComplete;
+    return el;
+  }
+
+  const prompt = (el) => el.shadowRoot.querySelector('.draft-prompt');
+  const promptButtons = (el) => [...el.shadowRoot.querySelectorAll('.draft-prompt button')];
+  const waitForPrompt = (el) => waitFor(() => prompt(el)?.querySelector('[role="status"]').textContent.includes('Unsent draft'));
+  const typeInEditor = (el, text) => {
+    const view = el.shadowRoot.querySelector('dile-editor-markdown').view;
+    view.dispatch(view.state.tr.insertText(text));
+  };
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    localStorage.clear();
+  });
+
+  it('does nothing when drafts are not enabled', async () => {
+    const el = await renderEditor('<dile-editor name="body"></dile-editor>');
+    typeInEditor(el, 'Hello');
+    el.flushDraftSave();
+    expect(localStorage.length).toBe(0);
+    expect(prompt(el)).toBeNull();
+  });
+
+  it('saves what the user types after a short delay', async () => {
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    typeInEditor(el, 'Hello');
+    expect(storedValue('post')).toBeNull();
+    await waitFor(() => storedValue('post') === 'Hello', 2000);
+  });
+
+  it('saves what the user types in the Markdown textarea', async () => {
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    const textarea = el.shadowRoot.getElementById('eltextarea');
+    textarea.value = '**bold**';
+    textarea.dispatchEvent(new Event('input'));
+    el.flushDraftSave();
+    expect(storedValue('post')).toBe('**bold**');
+  });
+
+  it('flushes the pending save when the page is hidden', async () => {
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    typeInEditor(el, 'Leaving');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(storedValue('post')).toBe('Leaving');
+  });
+
+  it('does not save values set from outside', async () => {
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    el.value = 'From the server';
+    await el.updateComplete;
+    el.flushDraftSave();
+    expect(storedValue('post')).toBeNull();
+  });
+
+  it('removes the draft when the user empties the editor', async () => {
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    typeInEditor(el, 'Hello');
+    el.flushDraftSave();
+    const textarea = el.shadowRoot.getElementById('eltextarea');
+    textarea.value = '  ';
+    textarea.dispatchEvent(new Event('input'));
+    el.flushDraftSave();
+    expect(storedValue('post')).toBeNull();
+  });
+
+  it('offers a stored draft without restoring it', async () => {
+    storeDraft('post', 'Lost text');
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    await waitForPrompt(el);
+
+    expect(el.value).toBe('');
+    expect(el.hasDraft()).toBe(true);
+    expect(promptButtons(el).map(b => b.textContent)).toEqual(['Recover', 'Discard']);
+  });
+
+  it('recovers the draft when the user clicks Recover', async () => {
+    storeDraft('post', 'Lost text');
+    const el = await renderEditor('<dile-editor name="body" draft-key="post"></dile-editor>');
+    await waitForPrompt(el);
+    const restored = vi.fn();
+    el.addEventListener('dile-editor-draft-restored', restored);
+
+    await userEvent.click(promptButtons(el)[0]);
+    await el.updateComplete;
+
+    expect(el.value).toBe('Lost text');
+    expect(el.shadowRoot.querySelector('dile-editor-markdown').editorMarkdown).toBe('Lost text');
+    expect(el.hasDraft()).toBe(false);
+    expect(promptButtons(el)).toHaveLength(0);
+    expect(restored.mock.calls[0][0].detail).toMatchObject({ name: 'body', draftKey: 'post', value: 'Lost text' });
+    expect(storedValue('post')).toBe('Lost text');
+  });
+
+  it('deletes the draft when the user clicks Discard', async () => {
+    storeDraft('post', 'Lost text');
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    await waitForPrompt(el);
+    const discarded = vi.fn();
+    el.addEventListener('dile-editor-draft-discarded', discarded);
+
+    await userEvent.click(promptButtons(el)[1]);
+    await el.updateComplete;
+
+    expect(el.value).toBe('');
+    expect(el.hasDraft()).toBe(false);
+    expect(storedValue('post')).toBeNull();
+    expect(discarded).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the offer when the form clears the field, so the draft can still be recovered', async () => {
+    storeDraft('post-42', 'Lost text');
+    const el = await renderEditor('<dile-editor draft-key="post-42"></dile-editor>');
+    await waitForPrompt(el);
+
+    // DileForm.setData() calls clear() on fields whose data is null
+    el.clear();
+    await el.updateComplete;
+    expect(el.hasDraft()).toBe(true);
+    expect(storedValue('post-42')).toBe('Lost text');
+
+    expect(el.restoreDraft()).toBe(true);
+    await el.updateComplete;
+    expect(el.value).toBe('Lost text');
+  });
+
+  it('clear() deletes the draft when no offer is pending', async () => {
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    typeInEditor(el, 'Sent text');
+    el.flushDraftSave();
+
+    el.clear();
+    await el.updateComplete;
+
+    expect(el.value).toBe('');
+    expect(storedValue('post')).toBeNull();
+  });
+
+  it('drops the offer when the value loaded from outside equals the draft', async () => {
+    storeDraft('post', 'Same text');
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    await waitForPrompt(el);
+
+    el.value = 'Same text\n';
+    await el.updateComplete;
+
+    expect(el.hasDraft()).toBe(false);
+    expect(promptButtons(el)).toHaveLength(0);
+  });
+
+  it('keeps the offer while the user types, and Discard keeps the new content', async () => {
+    storeDraft('post', 'Old draft');
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    await waitForPrompt(el);
+
+    typeInEditor(el, 'New text');
+    el.flushDraftSave();
+    expect(storedValue('post')).toBe('New text');
+    expect(el.hasDraft()).toBe(true);
+
+    el.discardDraft();
+    expect(storedValue('post')).toBe('New text');
+  });
+
+  it('clearDraft() deletes the stored draft and the offer', async () => {
+    storeDraft('post', 'Lost text');
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    await waitForPrompt(el);
+
+    el.clearDraft();
+    await el.updateComplete;
+
+    expect(el.hasDraft()).toBe(false);
+    expect(storedValue('post')).toBeNull();
+  });
+
+  it('ignores drafts older than draft-max-age', async () => {
+    storeDraft('post', 'Old text', Date.now() - 2 * 60 * 1000);
+    const el = await renderEditor('<dile-editor draft-key="post" draft-max-age="1"></dile-editor>');
+    expect(el.hasDraft()).toBe(false);
+    expect(storedValue('post')).toBeNull();
+  });
+
+  it('generates the key from the page path and the name with the draft attribute', async () => {
+    const el = await renderEditor('<dile-editor draft name="body"></dile-editor>');
+    typeInEditor(el, 'Hello');
+    el.flushDraftSave();
+    expect(storedValue(`${location.pathname}#body`)).toBe('Hello');
+  });
+
+  it('draft-key wins over the generated key', async () => {
+    const el = await renderEditor('<dile-editor draft draft-key="custom" name="body"></dile-editor>');
+    expect(el.resolvedDraftKey).toBe('custom');
+  });
+
+  it('warns and stays disabled with the draft attribute and no name or id', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = await renderEditor('<dile-editor draft></dile-editor>');
+    expect(el.resolvedDraftKey).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('hides the prompt with hide-draft-prompt and dispatches dile-editor-draft-found', async () => {
+    storeDraft('post', 'Lost text');
+    const found = vi.fn();
+    document.addEventListener('dile-editor-draft-found', found);
+    const el = await renderEditor('<dile-editor draft-key="post" hide-draft-prompt></dile-editor>');
+    document.removeEventListener('dile-editor-draft-found', found);
+
+    expect(prompt(el)).toBeNull();
+    expect(el.hasDraft()).toBe(true);
+    expect(found.mock.calls[0][0].detail).toMatchObject({ draftKey: 'post', value: 'Lost text' });
+  });
+
+  it('keeps working when localStorage throws', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    typeInEditor(el, 'Hello');
+    expect(() => el.flushDraftSave()).not.toThrow();
+    expect(el.value).toBe('Hello');
+    setItem.mockRestore();
+  });
+});
