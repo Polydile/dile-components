@@ -25,9 +25,9 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
                 justify-content: var(--dile-form-actions-justify-content, flex-start);
             }
             .cancel_button {
-                --dile-primary-color: var(--dile-ajax-form-cancel-button-background-color, transparent);
-                --dile-on-primary-color: var(--dile-ajax-form-cancel-button-text-color, #303030);
-                --dile-primary-dark-color: var(--dile-ajax-form-cancel-button-border-color, transparent);
+                --dile-button-background-color: var(--dile-ajax-form-cancel-button-background-color, transparent);
+                --dile-button-text-color: var(--dile-ajax-form-cancel-button-text-color, #303030);
+                --dile-button-border-color: var(--dile-ajax-form-cancel-button-border-color, transparent);
                 --dile-button-hover-background-color: var(--dile-ajax-form-cancel-button-hover-background-color, transparent);
                 --dile-button-hover-text-color: var(--dile-ajax-form-cancel-button-hover-text-color, #303030);
                 --dile-button-hover-border-color: var(--dile-ajax-form-cancel-button-hover-border-color, #303030);

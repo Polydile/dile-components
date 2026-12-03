@@ -207,3 +207,43 @@ describe('dile-ajax-form validation', () => {
     expect(handler.mock.calls[0][0].detail.validationErrors).toEqual({});
   });
 });
+
+describe('dile-ajax-form cancel button', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    document.body.style.removeProperty('--dile-button-background-color');
+    document.body.style.removeProperty('--dile-button-text-color');
+  });
+
+  async function cancelButton() {
+    document.body.innerHTML = `
+      <dile-ajax-form operation="insert" endpoint="/api/items" showCancelButton>
+        <ajax-form-test-form id="form"></ajax-form-test-form>
+      </dile-ajax-form>`;
+    const el = document.body.querySelector('dile-ajax-form');
+    await el.updateComplete;
+    const dileButton = el.shadowRoot.querySelector('.cancel_button');
+    await dileButton.updateComplete;
+    return dileButton.shadowRoot.querySelector('button');
+  }
+
+  it('keeps its own colors when the page sets global dile-button colors', async () => {
+    document.body.style.setProperty('--dile-button-background-color', 'rgb(231, 76, 60)');
+    document.body.style.setProperty('--dile-button-text-color', 'rgb(255, 255, 255)');
+    const button = await cancelButton();
+    const styles = getComputedStyle(button);
+    expect(styles.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(styles.color).toBe('rgb(48, 48, 48)');
+  });
+
+  it('uses the --dile-ajax-form-cancel-button-* custom properties', async () => {
+    document.body.style.setProperty('--dile-ajax-form-cancel-button-background-color', 'rgb(0, 0, 255)');
+    document.body.style.setProperty('--dile-ajax-form-cancel-button-text-color', 'rgb(255, 255, 0)');
+    const button = await cancelButton();
+    const styles = getComputedStyle(button);
+    expect(styles.backgroundColor).toBe('rgb(0, 0, 255)');
+    expect(styles.color).toBe('rgb(255, 255, 0)');
+    document.body.style.removeProperty('--dile-ajax-form-cancel-button-background-color');
+    document.body.style.removeProperty('--dile-ajax-form-cancel-button-text-color');
+  });
+});
