@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-tree-view component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/tree-view/tree-view.js";
+    import "@dile/iconlib/lucide-icons/folder.js";
+    import "@dile/iconlib/lucide-icons/folder-open.js";
+    import "@dile/iconlib/lucide-icons/file.js";
+    import "@dile/iconlib/lucide-icons/file-text.js";
+  </script>
+  <style>
+    body {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+    .demo-block {
+      margin-bottom: 2.5rem;
+    }
+    .demo-block p {
+      color: #64748b;
+      margin-top: 0;
+    }
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    button.btn {
+      padding: 0.45rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .log-panel {
+      margin-top: 0.75rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      background: #f1f5f9;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      color: #334155;
+    }
+    .framed {
+      --dile-tree-view-border: 1px solid #e2e8f0;
+      --dile-tree-view-border-radius: 8px;
+      --dile-tree-view-padding: 0.25rem;
+    }
+    .styled {
+      --dile-tree-view-background-color: #1e1b4b;
+      --dile-tree-view-text-color: #e0e7ff;
+      --dile-tree-view-icon-color: #a5b4fc;
+      --dile-tree-view-hover-background-color: #312e81;
+      --dile-tree-view-selected-background-color: #4338ca;
+      --dile-tree-view-selected-text-color: #ffffff;
+      --dile-tree-view-badge-background-color: #fbbf24;
+      --dile-tree-view-badge-text-color: #1e1b4b;
+      --dile-tree-view-border-radius: 12px;
+      --dile-tree-view-padding: 0.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-tree-view</h1>
+    <p>Tree for hierarchical data with expandable branches, selection, lazy branches and APG keyboard navigation
+      (arrows, Home/End, Enter/Space, <kbd>*</kbd> and type-ahead).</p>
+
+    <div class="demo-block">
+      <h2>1. Composed with dile-tree-node</h2>
+      <p>Folders with an icon for the expanded state, a disabled node, an empty branch and a badge.</p>
+      <dile-tree-view id="markup-tree" class="framed" label="Files" value="cv">
+        <dile-tree-node value="docs" label="Documents" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
+          <dile-tree-node value="cv" label="CV.pdf" icon="lucide.file-text"></dile-tree-node>
+          <dile-tree-node value="letter" label="Letter.docx (disabled)" icon="lucide.file" disabled></dile-tree-node>
+          <dile-tree-node value="archive" label="Archive" icon="lucide.folder" expanded-icon="lucide.folder-open">
+            <dile-tree-node value="old" label="Old notes.txt" icon="lucide.file"></dile-tree-node>
+          </dile-tree-node>
+        </dile-tree-node>
+        <dile-tree-node value="empty" label="Empty folder" icon="lucide.folder" expanded-icon="lucide.folder-open" branch></dile-tree-node>
+        <dile-tree-node value="notes" label="Notes.txt" icon="lucide.file" badge="new"></dile-tree-node>
+      </dile-tree-view>
+      <div id="markup-log" class="log-panel">Selected: cv</div>
+    </div>
+
+    <div class="demo-block">
+      <h2>2. Data property and multiple selection</h2>
+      <div class="controls">
+        <button class="btn" id="btn-expand-all">Expand all</button>
+        <button class="btn" id="btn-collapse-all">Collapse all</button>
+        <button class="btn" id="btn-add">Add category</button>
+      </div>
+      <dile-tree-view id="data-tree" class="framed" label="Categories" selection="multiple"></dile-tree-view>
+      <div id="data-log" class="log-panel">Selected: []</div>
+      <div id="expanded-log" class="log-panel">Expanded: []</div>
+    </div>
+
+    <div class="demo-block">
+      <h2>3. Lazy branches</h2>
+      <p>Children load after one second. "Failing folder" rejects, so the branch closes again.</p>
+      <dile-tree-view id="lazy-tree" class="framed" label="Remote files"></dile-tree-view>
+      <div id="lazy-log" class="log-panel">Load events will appear here</div>
+    </div>
+
+    <div class="demo-block">
+      <h2>4. Without selection, expand on click</h2>
+      <dile-tree-view class="framed" label="Menu" selection="none">
+        <dile-tree-node label="Settings" expanded>
+          <dile-tree-node label="Profile"></dile-tree-node>
+          <dile-tree-node label="Security"></dile-tree-node>
+        </dile-tree-node>
+        <dile-tree-node label="Help">
+          <dile-tree-node label="FAQ"></dile-tree-node>
+        </dile-tree-node>
+      </dile-tree-view>
+    </div>
+
+    <div class="demo-block">
+      <h2>5. Styled</h2>
+      <dile-tree-view class="styled" label="Projects" value="api">
+        <dile-tree-node value="apps" label="Apps" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
+          <dile-tree-node value="api" label="API" icon="lucide.file" badge="3"></dile-tree-node>
+          <dile-tree-node value="web" label="Web" icon="lucide.file"></dile-tree-node>
+        </dile-tree-node>
+      </dile-tree-view>
+    </div>
+  </div>
+
+  <script type="module">
+    document.getElementById('markup-tree').addEventListener('dile-tree-view-selection-changed', (e) => {
+      document.getElementById('markup-log').textContent = `Selected: ${e.detail.value}`;
+    });
+
+    const dataTree = document.getElementById('data-tree');
+    dataTree.items = [
+      { value: 'web', label: 'Web development', expanded: true, children: [
+        { value: 'frontend', label: 'Frontend', badge: '12', children: [
+          { value: 'lit', label: 'Lit' },
+          { value: 'css', label: 'CSS' },
+        ] },
+        { value: 'backend', label: 'Backend', badge: '8' },
+      ] },
+      { value: 'design', label: 'Design', children: [
+        { value: 'ux', label: 'UX' },
+        { value: 'ui', label: 'UI (disabled)', disabled: true },
+      ] },
+    ];
+    dataTree.addEventListener('dile-tree-view-selection-changed', (e) => {
+      document.getElementById('data-log').textContent = `Selected: ${JSON.stringify(e.detail.value)}`;
+    });
+    dataTree.addEventListener('dile-tree-view-expanded-changed', (e) => {
+      document.getElementById('expanded-log').textContent = `Expanded: ${JSON.stringify(e.detail.expandedValues)}`;
+    });
+    document.getElementById('btn-expand-all').addEventListener('click', () => dataTree.expandAll());
+    document.getElementById('btn-collapse-all').addEventListener('click', () => dataTree.collapseAll());
+    let added = 0;
+    document.getElementById('btn-add').addEventListener('click', () => {
+      added++;
+      dataTree.items = [...dataTree.items, { value: `new-${added}`, label: `New category ${added}`, children: [] }];
+    });
+
+    const lazyTree = document.getElementById('lazy-tree');
+    const lazyLog = document.getElementById('lazy-log');
+    let counter = 0;
+    lazyTree.items = [
+      { value: 'server', label: 'Remote server', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
+      { value: 'void', label: 'Empty remote folder', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
+      { value: 'fail', label: 'Failing folder', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
+    ];
+    lazyTree.loadChildren = (node) => new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (node.value === 'fail') return reject(new Error('Server error'));
+        if (node.value === 'void') return resolve([]);
+        counter++;
+        resolve([
+          { value: `file-${counter}`, label: `File ${counter}.txt`, icon: 'lucide.file' },
+          { value: `dir-${counter}`, label: `Subfolder ${counter}`, icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
+        ]);
+      }, 1000);
+    });
+    lazyTree.addEventListener('dile-tree-view-load', (e) => {
+      lazyLog.textContent = `Loading ${e.detail.value}...`;
+    });
+    lazyTree.addEventListener('dile-tree-view-load-error', (e) => {
+      lazyLog.textContent = `Error loading ${e.detail.value}: ${e.detail.error.message}`;
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,811 @@
+import { LitElement, html, css, nothing } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
+import { classMap } from 'lit/directives/class-map.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import '@dile/iconlib/dile-iconlib.js';
+import '@dile/iconlib/lucide-icons/chevron-right.js';
+import '../../spinner/spinner-icon.js';
+
+const NODE_TAG = 'dile-tree-node';
+const TYPEAHEAD_TIMEOUT = 500;
+
+/** Converts a comma separated attribute into an array of strings. */
+const listConverter = {
+  fromAttribute(value) {
+    if (value === null || value === undefined) return [];
+    return value.split(',').map((item) => item.trim()).filter((item) => item !== '');
+  },
+  toAttribute(value) {
+    return Array.isArray(value) ? value.join(',') : value;
+  },
+};
+
+const isEmptyValue = (value) => value === undefined || value === null || value === '';
+
+/**
+ * Tree view for hierarchical data, following the WAI-ARIA APG tree view pattern.
+ *
+ * Nodes come from the `items` property (an array of node objects) or, when
+ * `items` is not set, from nested `<dile-tree-node>` child elements. Both sources
+ * are turned into the same internal model, so there is a single source of truth
+ * at any time: `items` when it is set, the markup otherwise.
+ *
+ * Node object: { value, label, icon, expandedIcon, badge, disabled, expanded,
+ * lazy, children }.
+ */
+export class DileTreeView extends LitElement {
+  static get properties() {
+    return {
+      /** Array of node objects. When set, child `dile-tree-node` elements are ignored. */
+      items: { type: Array },
+      /** Selection mode: `"single"` (default), `"multiple"` or `"none"`. */
+      selection: { type: String, reflect: true },
+      /** Selected value (single) or array of values (multiple). As an attribute, a comma separated list in multiple mode. */
+      value: {
+        converter: {
+          fromAttribute: (value) => value,
+          toAttribute: (value) => (Array.isArray(value) ? value.join(',') : value),
+        },
+      },
+      /** Values of the expanded branches. As an attribute, a comma separated list. */
+      expanded: { converter: listConverter },
+      /** Accessible name of the tree. */
+      label: { type: String },
+      /** Disables the whole tree. */
+      disabled: { type: Boolean, reflect: true },
+      /** Clicking a branch row also expands or collapses it (always on when selection is "none"). */
+      expandOnClick: { type: Boolean, attribute: 'expand-on-click' },
+      /** Text shown inside an expanded branch without children. Empty string to show nothing. */
+      emptyBranchText: { type: String, attribute: 'empty-branch-text' },
+      /** Text shown when the tree has no nodes. */
+      emptyText: { type: String, attribute: 'empty-text' },
+      /** Optional async function `(node) => children[]` used to load lazy branches. */
+      loadChildren: { attribute: false },
+      /** Optional function `(node) => TemplateResult` to render complementary content after the label. */
+      contentRenderer: { attribute: false },
+      _focusedKey: { state: true },
+      _loading: { state: true },
+      _markupVersion: { state: true },
+    };
+  }
+
+  static get styles() {
+    return css`
+      :host {
+        display: block;
+        font-size: var(--dile-tree-view-font-size, 1rem);
+        color: var(--dile-tree-view-text-color, #1e293b);
+        background-color: var(--dile-tree-view-background-color, transparent);
+        border: var(--dile-tree-view-border, none);
+        border-radius: var(--dile-tree-view-border-radius, 0);
+        padding: var(--dile-tree-view-padding, 0);
+      }
+      :host([disabled]) {
+        opacity: var(--dile-tree-view-disabled-opacity, 0.6);
+        pointer-events: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        outline: none;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: var(--dile-tree-view-row-gap, 0.4rem);
+        min-height: var(--dile-tree-view-row-min-height, 2rem);
+        padding-block: var(--dile-tree-view-row-padding-y, 0.25rem);
+        padding-inline-end: var(--dile-tree-view-row-padding-x, 0.5rem);
+        padding-inline-start: calc(var(--dile-tree-view-row-padding-x, 0.5rem) + var(--dile-tree-view-indent, 1.25rem) * var(--level, 0));
+        border-radius: var(--dile-tree-view-row-border-radius, 6px);
+        cursor: pointer;
+        user-select: none;
+        --dile-icon-size: var(--dile-tree-view-icon-size, 1.15rem);
+        --dile-icon-color: var(--dile-tree-view-icon-color, var(--dile-tree-view-text-color, #475569));
+      }
+      .row:hover {
+        background-color: var(--dile-tree-view-hover-background-color, #f1f5f9);
+      }
+      li:focus-visible > .row {
+        outline: 2px solid var(--dile-tree-view-focus-ring-color, #12c9e9);
+        outline-offset: -2px;
+      }
+      /* Selection is not shown by color alone: the label is bolder. A start indicator bar is opt-in through --dile-tree-view-selected-indicator-width. */
+      .selected > .row {
+        background-color: var(--dile-tree-view-selected-background-color, #e0f2fe);
+        color: var(--dile-tree-view-selected-text-color, #075985);
+        box-shadow: inset var(--dile-tree-view-selected-indicator-width, 0px) 0 0 var(--dile-tree-view-selected-indicator-color, #0284c7);
+        font-weight: var(--dile-tree-view-selected-font-weight, 600);
+        border-radius: var(--dile-tree-view-selected-border-radius, var(--dile-tree-view-row-border-radius, 6px));
+        --dile-icon-color: var(--dile-tree-view-selected-icon-color, var(--dile-tree-view-selected-text-color, #075985));
+      }
+      .disabled > .row {
+        cursor: default;
+        opacity: var(--dile-tree-view-disabled-node-opacity, 0.5);
+      }
+      .disabled > .row:hover {
+        background-color: transparent;
+      }
+      .toggle {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--dile-tree-view-toggle-size, 1.25rem);
+        height: var(--dile-tree-view-toggle-size, 1.25rem);
+        --dile-icon-size: var(--dile-tree-view-toggle-icon-size, 1rem);
+        --dile-icon-color: var(--dile-tree-view-toggle-color, currentColor);
+      }
+      .toggle dile-iconlib {
+        display: inline-flex;
+        transition: transform 0.2s ease;
+      }
+      .expanded > .row .toggle dile-iconlib {
+        transform: rotate(90deg);
+      }
+      .node-icon {
+        flex: none;
+        display: inline-flex;
+      }
+      .label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .badge {
+        flex: none;
+        font-size: var(--dile-tree-view-badge-font-size, 0.75rem);
+        font-weight: 600;
+        line-height: 1;
+        padding: var(--dile-tree-view-badge-padding, 0.2rem 0.45rem);
+        border-radius: var(--dile-tree-view-badge-border-radius, 999px);
+        background-color: var(--dile-tree-view-badge-background-color, #e2e8f0);
+        color: var(--dile-tree-view-badge-text-color, #334155);
+      }
+      dile-spinner-icon {
+        flex: none;
+        --dile-icon-size: var(--dile-tree-view-spinner-size, 1rem);
+        --dile-icon-color: var(--dile-tree-view-spinner-color, currentColor);
+      }
+      .empty-branch,
+      .empty {
+        color: var(--dile-tree-view-empty-color, #64748b);
+        font-size: var(--dile-tree-view-empty-font-size, 0.875em);
+        font-style: italic;
+      }
+      .empty-branch {
+        padding-block: var(--dile-tree-view-row-padding-y, 0.25rem);
+        padding-inline-start: calc(var(--dile-tree-view-row-padding-x, 0.5rem) + var(--dile-tree-view-indent, 1.25rem) * var(--level, 0) + var(--dile-tree-view-toggle-size, 1.25rem) + var(--dile-tree-view-row-gap, 0.4rem));
+      }
+      .empty {
+        padding: var(--dile-tree-view-row-padding-y, 0.25rem) var(--dile-tree-view-row-padding-x, 0.5rem);
+      }
+    `;
+  }
+
+  constructor() {
+    super();
+    this.items = undefined;
+    this.selection = 'single';
+    this.value = undefined;
+    this.expanded = [];
+    this.label = '';
+    this.disabled = false;
+    this.expandOnClick = false;
+    this.emptyBranchText = 'Empty';
+    this.emptyText = '';
+    this.loadChildren = undefined;
+    this.contentRenderer = undefined;
+    this._focusedKey = null;
+    this._loading = new Set();
+    this._inFlight = new Set();
+    this._markupVersion = 0;
+    this._roots = [];
+    this._index = new Map();
+    this._seen = new Set();
+    this._uidCounter = 0;
+    this._uids = new Map();
+    this._typeahead = '';
+    this._typeaheadTimer = null;
+    this._observer = new MutationObserver((records) => {
+      // Only changes in the dile-tree-node markup matter (not the host's own attributes).
+      const relevant = records.some((record) => record.type === 'childList' || record.target !== this);
+      if (relevant && !this._usesItems) this._markupVersion++;
+    });
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._observer.observe(this, { childList: true, subtree: true, attributes: true });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._observer.disconnect();
+    clearTimeout(this._typeaheadTimer);
+  }
+
+  get _usesItems() {
+    return Array.isArray(this.items);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Model
+  // ---------------------------------------------------------------------------
+
+  willUpdate(changedProperties) {
+    if (changedProperties.has('items') || changedProperties.has('_markupVersion') || !this.hasUpdated) {
+      this._buildModel();
+    }
+  }
+
+  _buildModel() {
+    const sources = this._usesItems ? this.items : this._readMarkup(this);
+    this._index = new Map();
+    this._roots = this._normalize(sources, null, 0, '');
+
+    // Initial expanded state declared on the nodes, applied once per node.
+    const initiallyExpanded = [];
+    for (const entry of this._index.values()) {
+      if (!this._seen.has(entry.key)) {
+        this._seen.add(entry.key);
+        if (entry.initiallyExpanded) initiallyExpanded.push(entry.key);
+      }
+    }
+    if (initiallyExpanded.length) {
+      this.expanded = [...new Set([...this._expandedKeys(), ...initiallyExpanded])];
+    }
+
+    // Keep focus predictable when the focused node disappears.
+    if (this._focusedKey !== null && !this._index.has(this._focusedKey)) {
+      this._focusedKey = null;
+    }
+    // Loading state only applies to branches that still wait for children.
+    for (const key of this._loading) {
+      const entry = this._index.get(key);
+      if (!entry || !this._needsLoad(entry)) this._loading.delete(key);
+    }
+  }
+
+  _normalize(sources, parent, level, path) {
+    if (!Array.isArray(sources)) return [];
+    return sources.filter((node) => node && typeof node === 'object').map((node, i) => {
+      const fallbackKey = path ? `${path}.${i}` : `${i}`;
+      const key = isEmptyValue(node.value) ? fallbackKey : String(node.value);
+      if (!this._uids.has(key)) this._uids.set(key, ++this._uidCounter);
+      const entry = {
+        key,
+        uid: this._uids.get(key),
+        node,
+        label: node.label ?? key,
+        icon: node.icon || '',
+        expandedIcon: node.expandedIcon || '',
+        badge: isEmptyValue(node.badge) ? '' : String(node.badge),
+        disabled: !!node.disabled,
+        lazy: !!node.lazy,
+        initiallyExpanded: !!node.expanded,
+        parent,
+        level,
+        children: null,
+      };
+      this._index.set(key, entry);
+      if (Array.isArray(node.children)) {
+        entry.children = this._normalize(node.children, entry, level + 1, fallbackKey);
+      }
+      return entry;
+    });
+  }
+
+  /** Converts nested dile-tree-node elements into node objects. */
+  _readMarkup(container) {
+    return [...container.children]
+      .filter((el) => el.localName === NODE_TAG)
+      .map((el) => {
+        const childElements = [...el.children].filter((child) => child.localName === NODE_TAG);
+        const node = {
+          value: el.getAttribute('value') ?? undefined,
+          label: el.getAttribute('label') ?? el.getAttribute('value') ?? '',
+          icon: el.getAttribute('icon') || undefined,
+          expandedIcon: el.getAttribute('expanded-icon') || undefined,
+          badge: el.getAttribute('badge') ?? undefined,
+          disabled: el.hasAttribute('disabled'),
+          expanded: el.hasAttribute('expanded'),
+          lazy: el.hasAttribute('lazy'),
+        };
+        if (childElements.length || el.hasAttribute('branch') || (node.lazy && el.hasAttribute('loaded'))) {
+          node.children = this._readMarkup(el);
+        }
+        Object.defineProperty(node, 'element', { value: el, enumerable: false });
+        return node;
+      });
+  }
+
+  _isBranch(entry) {
+    return entry.children !== null || entry.lazy;
+  }
+
+  _needsLoad(entry) {
+    return entry.lazy && entry.children === null;
+  }
+
+  _expandedKeys() {
+    const list = Array.isArray(this.expanded) ? this.expanded : listConverter.fromAttribute(this.expanded);
+    return list.map(String);
+  }
+
+  _selectedKeys() {
+    if (this.selection === 'none' || isEmptyValue(this.value)) return [];
+    if (Array.isArray(this.value)) return this.value.map(String);
+    if (this.selection === 'multiple') return listConverter.fromAttribute(String(this.value));
+    return [String(this.value)];
+  }
+
+  _isExpanded(entry) {
+    return this._isBranch(entry) && this._expandedKeys().includes(entry.key);
+  }
+
+  _isSelected(entry) {
+    return this._selectedKeys().includes(entry.key);
+  }
+
+  /** Visible nodes in display order (the branches of collapsed nodes are skipped). */
+  _visibleEntries() {
+    const result = [];
+    const expanded = new Set(this._expandedKeys());
+    const walk = (entries) => {
+      for (const entry of entries) {
+        result.push(entry);
+        if (entry.children && expanded.has(entry.key)) walk(entry.children);
+      }
+    };
+    walk(this._roots);
+    return result;
+  }
+
+  _siblings(entry) {
+    return entry.parent ? entry.parent.children : this._roots;
+  }
+
+  _isDescendant(entry, ancestorKey) {
+    let current = entry?.parent;
+    while (current) {
+      if (current.key === ancestorKey) return true;
+      current = current.parent;
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Public API
+  // ---------------------------------------------------------------------------
+
+  /** Returns the node object with the given value, or undefined. */
+  getNode(value) {
+    return this._index.get(String(value))?.node;
+  }
+
+  /** Node objects of the selected nodes. */
+  get selectedNodes() {
+    return this._selectedKeys().map((key) => this._index.get(key)?.node).filter(Boolean);
+  }
+
+  /** Expands a branch, loading its children when it is lazy. Returns false when it cannot be expanded. */
+  expand(value) {
+    const entry = this._index.get(String(value));
+    if (!entry || !this._isBranch(entry) || entry.disabled || this._isExpanded(entry)) return false;
+    this.expanded = [...this._expandedKeys(), entry.key];
+    this._dispatchExpanded(entry, true);
+    if (this._needsLoad(entry)) this._load(entry);
+    return true;
+  }
+
+  /** Collapses a branch. Returns false when it was not expanded. */
+  collapse(value) {
+    const entry = this._index.get(String(value));
+    if (!entry || !this._isExpanded(entry)) return false;
+    this.expanded = this._expandedKeys().filter((key) => key !== entry.key);
+    // A loadChildren request in flight keeps its loading state, so expanding the
+    // branch again does not start a second request. Without it, the next expansion
+    // dispatches dile-tree-view-load again.
+    if (this._loading.has(entry.key) && !this._inFlight.has(entry.key)) {
+      this._loading.delete(entry.key);
+      this.requestUpdate();
+    }
+    // A focused node hidden by the collapse hands the focus to the collapsed branch.
+    const focused = this._index.get(this._focusedKey);
+    if (this._isDescendant(focused, entry.key)) {
+      this._focusEntry(entry, this._hasFocus());
+    }
+    this._dispatchExpanded(entry, false);
+    return true;
+  }
+
+  /** Toggles a branch. */
+  toggle(value) {
+    const entry = this._index.get(String(value));
+    if (!entry) return false;
+    return this._isExpanded(entry) ? this.collapse(value) : this.expand(value);
+  }
+
+  /** Expands every loaded branch (lazy branches that are not loaded yet are left closed). */
+  expandAll() {
+    const keys = [...this._index.values()]
+      .filter((entry) => entry.children !== null && !entry.disabled)
+      .map((entry) => entry.key);
+    this.expanded = [...new Set([...this._expandedKeys(), ...keys])];
+  }
+
+  /** Collapses every branch. */
+  collapseAll() {
+    this.expanded = [];
+    this._loading = new Set([...this._loading].filter((key) => this._inFlight.has(key)));
+    const focused = this._index.get(this._focusedKey);
+    if (focused?.parent) {
+      let root = focused;
+      while (root.parent) root = root.parent;
+      this._focusEntry(root, this._hasFocus());
+    }
+  }
+
+  /**
+   * Selects a node (single) or toggles its selection (multiple).
+   * Returns false when the node cannot be selected.
+   */
+  select(value) {
+    const entry = this._index.get(String(value));
+    if (!entry || entry.disabled || this.selection === 'none') return false;
+    let selected = true;
+    if (this.selection === 'multiple') {
+      const keys = this._selectedKeys();
+      selected = !keys.includes(entry.key);
+      this.value = selected ? [...keys, entry.key] : keys.filter((key) => key !== entry.key);
+    } else {
+      if (this._isSelected(entry)) return true;
+      this.value = entry.key;
+    }
+    this.dispatchEvent(new CustomEvent('dile-tree-view-selection-changed', {
+      bubbles: true,
+      composed: true,
+      detail: {
+        value: this.value,
+        node: entry.node,
+        selected,
+        selectedNodes: this.selectedNodes,
+      },
+    }));
+    return true;
+  }
+
+  /** Moves the keyboard focus to a node. Its ancestors must be expanded. */
+  focusNode(value) {
+    const entry = this._index.get(String(value));
+    if (entry) this._focusEntry(entry, true);
+  }
+
+  /**
+   * Sets the children of a branch (typically a lazy one that was waiting for
+   * them) and clears its loading state. With `items`, a new array is assigned
+   * to `items` (the original objects are not mutated); with markup, new
+   * `dile-tree-node` elements are appended.
+   */
+  setChildren(value, children = []) {
+    const key = String(value);
+    const entry = this._index.get(key);
+    if (!entry) return false;
+    this._loading.delete(key);
+    this.requestUpdate();
+    if (this._usesItems) {
+      const target = entry.node;
+      const replace = (nodes) => nodes.map((node) => {
+        if (node === target) return { ...node, children };
+        if (node && Array.isArray(node.children)) {
+          const replaced = replace(node.children);
+          if (replaced.some((child, i) => child !== node.children[i])) {
+            return { ...node, children: replaced };
+          }
+        }
+        return node;
+      });
+      this.items = replace(this.items);
+    } else if (entry.node.element) {
+      const el = entry.node.element;
+      el.querySelectorAll(`:scope > ${NODE_TAG}`).forEach((child) => child.remove());
+      for (const child of children) el.appendChild(this._createNodeElement(child));
+      el.setAttribute(el.hasAttribute('lazy') ? 'loaded' : 'branch', '');
+    }
+    return true;
+  }
+
+  _createNodeElement(node) {
+    const el = document.createElement(NODE_TAG);
+    const attrs = { value: node.value, label: node.label, icon: node.icon, 'expanded-icon': node.expandedIcon, badge: node.badge };
+    for (const [name, attrValue] of Object.entries(attrs)) {
+      if (!isEmptyValue(attrValue)) el.setAttribute(name, attrValue);
+    }
+    for (const flag of ['disabled', 'expanded', 'lazy']) {
+      if (node[flag]) el.setAttribute(flag, '');
+    }
+    if (Array.isArray(node.children)) {
+      if (node.lazy) el.setAttribute('loaded', '');
+      else if (!node.children.length) el.setAttribute('branch', '');
+      for (const child of node.children) el.appendChild(this._createNodeElement(child));
+    }
+    return el;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lazy loading
+  // ---------------------------------------------------------------------------
+
+  updated(changedProperties) {
+    super.updated?.(changedProperties);
+    // Visible expanded branches that wait for their children start loading, whatever
+    // expanded them: expand(), the expanded property or attribute, a node's own
+    // `expanded` flag, or a data change. Deferred to a microtask so the load (which
+    // changes state and dispatches events) does not run inside this update.
+    const pending = this._visibleEntries()
+      .filter((entry) => this._isExpanded(entry) && this._needsLoad(entry) && !this._loading.has(entry.key))
+      .map((entry) => entry.key);
+    if (pending.length) {
+      Promise.resolve().then(() => {
+        for (const key of pending) {
+          const entry = this._index.get(key);
+          if (entry && this._isExpanded(entry) && this._needsLoad(entry)) this._load(entry);
+        }
+      });
+    }
+  }
+
+  async _load(entry) {
+    // One request per branch: nothing new starts while the branch is loading.
+    if (this._loading.has(entry.key)) return;
+    this._loading = new Set([...this._loading, entry.key]);
+    this.dispatchEvent(new CustomEvent('dile-tree-view-load', {
+      bubbles: true,
+      composed: true,
+      detail: { value: entry.key, node: entry.node },
+    }));
+    if (typeof this.loadChildren !== 'function') return;
+    this._inFlight.add(entry.key);
+    try {
+      const children = await this.loadChildren(entry.node);
+      this._inFlight.delete(entry.key);
+      if (this._index.has(entry.key)) this.setChildren(entry.key, Array.isArray(children) ? children : []);
+    } catch (error) {
+      this._inFlight.delete(entry.key);
+      this._loading.delete(entry.key);
+      this.collapse(entry.key);
+      this.requestUpdate();
+      this.dispatchEvent(new CustomEvent('dile-tree-view-load-error', {
+        bubbles: true,
+        composed: true,
+        detail: { value: entry.key, node: entry.node, error },
+      }));
+    }
+  }
+
+  _dispatchExpanded(entry, expanded) {
+    this.dispatchEvent(new CustomEvent('dile-tree-view-expanded-changed', {
+      bubbles: true,
+      composed: true,
+      detail: { value: entry.key, node: entry.node, expanded, expandedValues: this._expandedKeys() },
+    }));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Focus and keyboard
+  // ---------------------------------------------------------------------------
+
+  _hasFocus() {
+    return !!this.shadowRoot?.activeElement;
+  }
+
+  /** The node that takes part in the tab sequence (roving tabindex). */
+  _tabbableKey(visible) {
+    const keys = new Set(visible.map((entry) => entry.key));
+    if (this._focusedKey !== null && keys.has(this._focusedKey)) return this._focusedKey;
+    const selected = this._selectedKeys().find((key) => keys.has(key));
+    if (selected !== undefined) return selected;
+    return visible[0]?.key ?? null;
+  }
+
+  async _focusEntry(entry, moveFocus) {
+    this._focusedKey = entry.key;
+    if (!moveFocus) return;
+    await this.updateComplete;
+    this.shadowRoot.querySelector(`li[data-uid="${entry.uid}"]`)?.focus();
+  }
+
+  _entryFromEvent(e) {
+    const li = e.target.closest?.('li[role="treeitem"]');
+    if (!li) return null;
+    return [...this._index.values()].find((entry) => entry.uid === Number(li.dataset.uid)) || null;
+  }
+
+  _onFocusIn(e) {
+    const entry = this._entryFromEvent(e);
+    if (entry) this._focusedKey = entry.key;
+  }
+
+  _onKeyDown(e) {
+    if (this.disabled) return;
+    const entry = this._entryFromEvent(e);
+    if (!entry) return;
+    const visible = this._visibleEntries();
+    const index = visible.indexOf(entry);
+    let handled = true;
+
+    switch (e.key) {
+      case 'ArrowDown':
+        if (index < visible.length - 1) this._focusEntry(visible[index + 1], true);
+        break;
+      case 'ArrowUp':
+        if (index > 0) this._focusEntry(visible[index - 1], true);
+        break;
+      case 'ArrowRight':
+        if (this._isBranch(entry)) {
+          if (!this._isExpanded(entry)) this.expand(entry.key);
+          else if (entry.children?.length) this._focusEntry(entry.children[0], true);
+        }
+        break;
+      case 'ArrowLeft':
+        if (this._isExpanded(entry)) this.collapse(entry.key);
+        else if (entry.parent) this._focusEntry(entry.parent, true);
+        break;
+      case 'Home':
+        if (visible.length) this._focusEntry(visible[0], true);
+        break;
+      case 'End':
+        if (visible.length) this._focusEntry(visible[visible.length - 1], true);
+        break;
+      case 'Enter':
+      case ' ':
+        this._activate(entry, false);
+        break;
+      case '*':
+        for (const sibling of this._siblings(entry)) {
+          if (this._isBranch(sibling)) this.expand(sibling.key);
+        }
+        break;
+      default:
+        handled = this._typeaheadKey(e, visible, index);
+    }
+    if (handled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+
+  _typeaheadKey(e, visible, index) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || !e.key.trim()) return false;
+    clearTimeout(this._typeaheadTimer);
+    this._typeahead += e.key.toLowerCase();
+    this._typeaheadTimer = setTimeout(() => { this._typeahead = ''; }, TYPEAHEAD_TIMEOUT);
+    // A repeated single character cycles through the matches; otherwise the search
+    // starts at the focused node so the current match is kept while typing.
+    const cycling = this._typeahead.length > 1 && [...this._typeahead].every((char) => char === this._typeahead[0]);
+    const search = cycling ? this._typeahead[0] : this._typeahead;
+    const start = this._typeahead.length === 1 || cycling ? index + 1 : index;
+    for (let i = 0; i < visible.length; i++) {
+      const candidate = visible[(start + i) % visible.length];
+      if (String(candidate.label).toLowerCase().startsWith(search)) {
+        this._focusEntry(candidate, true);
+        break;
+      }
+    }
+    return true;
+  }
+
+  /** Default action of a node: select it, or toggle the branch when there is no selection. */
+  _activate(entry, fromClick) {
+    if (entry.disabled) return;
+    const isBranch = this._isBranch(entry);
+    if (this.selection === 'none') {
+      if (isBranch) this.toggle(entry.key);
+      return;
+    }
+    this.select(entry.key);
+    if (fromClick && isBranch && this.expandOnClick) this.toggle(entry.key);
+  }
+
+  _onRowClick(e, entry) {
+    if (this.disabled) return;
+    this._focusEntry(entry, true);
+    this._activate(entry, true);
+  }
+
+  _onToggleClick(e, entry) {
+    e.stopPropagation();
+    if (this.disabled) return;
+    this._focusEntry(entry, true);
+    if (!entry.disabled) this.toggle(entry.key);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------------------
+
+  render() {
+    const visible = this._visibleEntries();
+    this._tabbable = this._tabbableKey(visible);
+    if (!this._roots.length) {
+      return this.emptyText ? html`<div class="empty" part="empty">${this.emptyText}</div>` : nothing;
+    }
+    return html`
+      <ul
+        role="tree"
+        part="tree"
+        aria-label=${ifDefined(this.label || undefined)}
+        aria-multiselectable=${ifDefined(this.selection === 'multiple' ? 'true' : undefined)}
+        aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
+        @keydown=${this._onKeyDown}
+        @focusin=${this._onFocusIn}
+      >
+        ${this._renderEntries(this._roots)}
+      </ul>
+    `;
+  }
+
+  _renderEntries(entries) {
+    return repeat(entries, (entry) => entry.key, (entry, i) => this._renderEntry(entry, i + 1, entries.length));
+  }
+
+  _renderEntry(entry, position, size) {
+    const isBranch = this._isBranch(entry);
+    const expanded = this._isExpanded(entry);
+    const selected = this._isSelected(entry);
+    const loading = this._loading.has(entry.key);
+    const icon = expanded && entry.expandedIcon ? entry.expandedIcon : entry.icon;
+    return html`
+      <li
+        role="treeitem"
+        data-uid=${entry.uid}
+        class=${classMap({ selected, expanded, disabled: entry.disabled, branch: isBranch })}
+        tabindex=${entry.key === this._tabbable ? '0' : '-1'}
+        aria-labelledby="row-${entry.uid}"
+        aria-level=${entry.level + 1}
+        aria-setsize=${size}
+        aria-posinset=${position}
+        aria-expanded=${ifDefined(isBranch ? String(expanded) : undefined)}
+        aria-selected=${ifDefined(this.selection !== 'none' ? String(selected) : undefined)}
+        aria-disabled=${ifDefined(entry.disabled ? 'true' : undefined)}
+        aria-busy=${ifDefined(loading ? 'true' : undefined)}
+      >
+        <div
+          class="row"
+          part="row${selected ? ' row-selected' : ''}"
+          id="row-${entry.uid}"
+          style="--level: ${entry.level}"
+          @click=${(e) => this._onRowClick(e, entry)}
+        >
+          <span class="toggle" aria-hidden="true" @click=${isBranch ? (e) => this._onToggleClick(e, entry) : null}>
+            ${isBranch ? html`<dile-iconlib icon="lucide.chevron-right"></dile-iconlib>` : nothing}
+          </span>
+          ${icon ? html`<dile-iconlib class="node-icon" part="icon" icon=${icon} aria-hidden="true"></dile-iconlib>` : nothing}
+          <span class="label" part="label">${entry.label}</span>
+          ${entry.badge ? html`<span class="badge" part="badge">${entry.badge}</span>` : nothing}
+          ${typeof this.contentRenderer === 'function' ? this.contentRenderer(entry.node) : nothing}
+          ${loading ? html`<dile-spinner-icon active aria-hidden="true"></dile-spinner-icon>` : nothing}
+        </div>
+        ${expanded && entry.children ? this._renderGroup(entry) : nothing}
+      </li>
+    `;
+  }
+
+  _renderGroup(entry) {
+    if (!entry.children.length) {
+      return this.emptyBranchText
+        ? html`<div class="empty-branch" part="empty-branch" aria-hidden="true" style="--level: ${entry.level + 1}">${this.emptyBranchText}</div>`
+        : nothing;
+    }
+    return html`<ul role="group">${this._renderEntries(entry.children)}</ul>`;
+  }
+}

@@ -1,0 +1,489 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import { html } from 'lit';
+import './tree-view.js';
+
+const ITEMS = [
+  {
+    value: 'docs',
+    label: 'Documents',
+    icon: 'lucide.folder',
+    children: [
+      { value: 'cv', label: 'CV.pdf' },
+      { value: 'letter', label: 'Letter.docx', disabled: true },
+      { value: 'archive', label: 'Archive', children: [{ value: 'old', label: 'Old.txt' }] },
+    ],
+  },
+  { value: 'empty', label: 'Empty folder', children: [] },
+  { value: 'notes', label: 'Notes.txt', badge: 'new' },
+];
+
+describe('dile-tree-view', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(attrs = '', items = ITEMS) {
+    document.body.innerHTML = `<dile-tree-view ${attrs}></dile-tree-view>`;
+    const el = document.body.querySelector('dile-tree-view');
+    if (items) el.items = items;
+    await el.updateComplete;
+    return el;
+  }
+
+  const treeItems = (el) => [...el.shadowRoot.querySelectorAll('[role="treeitem"]')];
+  const itemByLabel = (el, label) => treeItems(el).find((li) => li.querySelector(':scope > .row .label').textContent === label);
+  const row = (li) => li.querySelector(':scope > .row');
+
+  function key(el, keyName) {
+    const target = el.shadowRoot.activeElement || treeItems(el).find((li) => li.tabIndex === 0);
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: keyName, bubbles: true, composed: true, cancelable: true }));
+    return el.updateComplete;
+  }
+
+  function focused(el) {
+    return el.shadowRoot.activeElement?.querySelector(':scope > .row .label').textContent;
+  }
+
+  it('renders the tree semantics with levels, set sizes and positions', async () => {
+    const el = await render('label="Files" expanded="docs"');
+    const tree = el.shadowRoot.querySelector('[role="tree"]');
+    expect(tree.getAttribute('aria-label')).toBe('Files');
+    const docs = itemByLabel(el, 'Documents');
+    expect(docs.getAttribute('aria-level')).toBe('1');
+    expect(docs.getAttribute('aria-setsize')).toBe('3');
+    expect(docs.getAttribute('aria-posinset')).toBe('1');
+    expect(docs.getAttribute('aria-expanded')).toBe('true');
+    expect(docs.querySelector(':scope > [role="group"]')).not.toBeNull();
+    const cv = itemByLabel(el, 'CV.pdf');
+    expect(cv.getAttribute('aria-level')).toBe('2');
+    expect(cv.hasAttribute('aria-expanded')).toBe(false);
+    expect(itemByLabel(el, 'Letter.docx').getAttribute('aria-disabled')).toBe('true');
+    expect(itemByLabel(el, 'Notes.txt').querySelector('.badge').textContent).toBe('new');
+  });
+
+  it('distinguishes leaves from branches and shows collapsed branches closed', async () => {
+    const el = await render();
+    expect(treeItems(el).length).toBe(3);
+    expect(itemByLabel(el, 'Documents').getAttribute('aria-expanded')).toBe('false');
+    expect(itemByLabel(el, 'Empty folder').getAttribute('aria-expanded')).toBe('false');
+    expect(itemByLabel(el, 'Notes.txt').hasAttribute('aria-expanded')).toBe(false);
+    expect(row(itemByLabel(el, 'Notes.txt')).querySelector('.toggle dile-iconlib')).toBeNull();
+  });
+
+  it('applies the initial expanded state declared on the nodes', async () => {
+    const el = await render('', [{ value: 'a', label: 'A', expanded: true, children: [{ value: 'b', label: 'B' }] }]);
+    expect(el.expanded).toEqual(['a']);
+    expect(itemByLabel(el, 'B')).toBeDefined();
+  });
+
+  it('keeps a single tab stop (roving tabindex)', async () => {
+    const el = await render('value="notes"');
+    const tabbable = treeItems(el).filter((li) => li.tabIndex === 0);
+    expect(tabbable.length).toBe(1);
+    expect(tabbable[0]).toBe(itemByLabel(el, 'Notes.txt'));
+  });
+
+  it('expands and collapses with the toggle and dispatches dile-tree-view-expanded-changed', async () => {
+    const el = await render();
+    const events = [];
+    el.addEventListener('dile-tree-view-expanded-changed', (e) => events.push(e.detail));
+    row(itemByLabel(el, 'Documents')).querySelector('.toggle').click();
+    await el.updateComplete;
+    expect(itemByLabel(el, 'CV.pdf')).toBeDefined();
+    expect(events[0]).toMatchObject({ value: 'docs', expanded: true, expandedValues: ['docs'] });
+    row(itemByLabel(el, 'Documents')).querySelector('.toggle').click();
+    await el.updateComplete;
+    expect(itemByLabel(el, 'CV.pdf')).toBeUndefined();
+    expect(events[1]).toMatchObject({ value: 'docs', expanded: false });
+    // The toggle does not select.
+    expect(el.value).toBeUndefined();
+  });
+
+  it('selects a node on click and dispatches dile-tree-view-selection-changed', async () => {
+    const el = await render();
+    let detail;
+    el.addEventListener('dile-tree-view-selection-changed', (e) => { detail = e.detail; });
+    row(itemByLabel(el, 'Notes.txt')).click();
+    await el.updateComplete;
+    expect(el.value).toBe('notes');
+    expect(detail.value).toBe('notes');
+    expect(detail.node).toBe(ITEMS[2]);
+    expect(detail.selectedNodes).toEqual([ITEMS[2]]);
+    expect(itemByLabel(el, 'Notes.txt').getAttribute('aria-selected')).toBe('true');
+    expect(itemByLabel(el, 'Documents').getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('does not select disabled nodes', async () => {
+    const el = await render('expanded="docs"');
+    row(itemByLabel(el, 'Letter.docx')).click();
+    await el.updateComplete;
+    expect(el.value).toBeUndefined();
+    expect(el.select('letter')).toBe(false);
+  });
+
+  it('supports multiple selection with aria-multiselectable', async () => {
+    const el = await render('selection="multiple" value="cv" expanded="docs"');
+    expect(el.shadowRoot.querySelector('[role="tree"]').getAttribute('aria-multiselectable')).toBe('true');
+    expect(itemByLabel(el, 'CV.pdf').getAttribute('aria-selected')).toBe('true');
+    row(itemByLabel(el, 'Notes.txt')).click();
+    await el.updateComplete;
+    expect(el.value).toEqual(['cv', 'notes']);
+    row(itemByLabel(el, 'CV.pdf')).click();
+    await el.updateComplete;
+    expect(el.value).toEqual(['notes']);
+    expect(el.selectedNodes).toEqual([ITEMS[2]]);
+  });
+
+  it('has no aria-selected and toggles branches on click when selection is "none"', async () => {
+    const el = await render('selection="none"');
+    expect(itemByLabel(el, 'Documents').hasAttribute('aria-selected')).toBe(false);
+    row(itemByLabel(el, 'Documents')).click();
+    await el.updateComplete;
+    expect(el.expanded).toEqual(['docs']);
+    expect(el.value).toBeUndefined();
+  });
+
+  it('selects and toggles a branch on click with expand-on-click', async () => {
+    const el = await render('expand-on-click');
+    row(itemByLabel(el, 'Documents')).click();
+    await el.updateComplete;
+    expect(el.value).toBe('docs');
+    expect(el.expanded).toEqual(['docs']);
+  });
+
+  it('navigates with the keyboard following the APG tree pattern', async () => {
+    const el = await render();
+    itemByLabel(el, 'Documents').focus();
+    await key(el, 'ArrowRight'); // expand
+    expect(el.expanded).toEqual(['docs']);
+    expect(focused(el)).toBe('Documents');
+    await key(el, 'ArrowRight'); // first child
+    expect(focused(el)).toBe('CV.pdf');
+    await key(el, 'ArrowDown');
+    expect(focused(el)).toBe('Letter.docx');
+    await key(el, 'ArrowDown');
+    await key(el, 'ArrowDown');
+    expect(focused(el)).toBe('Empty folder');
+    await key(el, 'ArrowUp');
+    expect(focused(el)).toBe('Archive');
+    await key(el, 'ArrowLeft'); // to parent
+    expect(focused(el)).toBe('Documents');
+    await key(el, 'ArrowLeft'); // collapse
+    expect(el.expanded).toEqual([]);
+    await key(el, 'End');
+    expect(focused(el)).toBe('Notes.txt');
+    await key(el, 'Home');
+    expect(focused(el)).toBe('Documents');
+  });
+
+  it('selects with Enter and Space', async () => {
+    const el = await render('selection="multiple"');
+    itemByLabel(el, 'Notes.txt').focus();
+    await key(el, 'Enter');
+    expect(el.value).toEqual(['notes']);
+    await key(el, ' ');
+    expect(el.value).toEqual([]);
+  });
+
+  it('expands all sibling branches with "*"', async () => {
+    const el = await render();
+    itemByLabel(el, 'Notes.txt').focus();
+    await key(el, '*');
+    expect(el.expanded).toEqual(['docs', 'empty']);
+  });
+
+  it('moves the focus with type-ahead', async () => {
+    const el = await render('expanded="docs"');
+    itemByLabel(el, 'Documents').focus();
+    await key(el, 'n');
+    expect(focused(el)).toBe('Notes.txt');
+    await new Promise((r) => setTimeout(r, 600));
+    await key(el, 'a');
+    expect(focused(el)).toBe('Archive');
+  });
+
+  it('moves the focus to the branch when a collapse hides the focused node', async () => {
+    const el = await render('expanded="docs"');
+    itemByLabel(el, 'CV.pdf').focus();
+    el.collapse('docs');
+    await el.updateComplete;
+    await el.updateComplete;
+    expect(focused(el)).toBe('Documents');
+  });
+
+  it('shows the empty branch text in an expanded branch without children', async () => {
+    const el = await render('expanded="empty" empty-branch-text="Nothing here"');
+    const empty = itemByLabel(el, 'Empty folder');
+    expect(empty.getAttribute('aria-expanded')).toBe('true');
+    expect(empty.querySelector('[role="group"]')).toBeNull();
+    expect(empty.querySelector('.empty-branch').textContent).toBe('Nothing here');
+  });
+
+  it('shows the empty text when there are no nodes', async () => {
+    const el = await render('empty-text="No files"', []);
+    expect(el.shadowRoot.querySelector('[role="tree"]')).toBeNull();
+    expect(el.shadowRoot.querySelector('.empty').textContent).toBe('No files');
+  });
+
+  it('loads lazy branches with loadChildren, showing a loading state', async () => {
+    const el = await render('', [{ value: 'remote', label: 'Remote', lazy: true }]);
+    let resolve;
+    el.loadChildren = () => new Promise((r) => { resolve = r; });
+    const loadEvents = [];
+    el.addEventListener('dile-tree-view-load', (e) => loadEvents.push(e.detail.value));
+    const remote = itemByLabel(el, 'Remote');
+    expect(remote.getAttribute('aria-expanded')).toBe('false');
+    el.expand('remote');
+    await el.updateComplete;
+    expect(loadEvents).toEqual(['remote']);
+    expect(itemByLabel(el, 'Remote').getAttribute('aria-busy')).toBe('true');
+    expect(row(itemByLabel(el, 'Remote')).querySelector('dile-spinner-icon')).not.toBeNull();
+    resolve([{ value: 'r1', label: 'Child 1' }]);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(itemByLabel(el, 'Remote').hasAttribute('aria-busy')).toBe(false);
+    expect(itemByLabel(el, 'Child 1')).toBeDefined();
+    // Loaded once: collapsing and expanding again does not load again.
+    el.collapse('remote');
+    el.expand('remote');
+    expect(loadEvents.length).toBe(1);
+  });
+
+  it('loads lazy branches through the dile-tree-view-load event and setChildren', async () => {
+    const items = [{ value: 'remote', label: 'Remote', lazy: true }];
+    const el = await render('', items);
+    el.addEventListener('dile-tree-view-load', (e) => {
+      setTimeout(() => el.setChildren(e.detail.value, [{ value: 'r1', label: 'Child 1' }]));
+    });
+    el.expand('remote');
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(itemByLabel(el, 'Child 1')).toBeDefined();
+    // The original data is not mutated.
+    expect(items[0].children).toBeUndefined();
+  });
+
+  it('collapses the branch and dispatches dile-tree-view-load-error when loading fails', async () => {
+    const el = await render('', [{ value: 'remote', label: 'Remote', lazy: true }]);
+    el.loadChildren = () => Promise.reject(new Error('boom'));
+    let error;
+    el.addEventListener('dile-tree-view-load-error', (e) => { error = e.detail.error; });
+    el.expand('remote');
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(error.message).toBe('boom');
+    expect(el.expanded).toEqual([]);
+    expect(itemByLabel(el, 'Remote').hasAttribute('aria-busy')).toBe(false);
+  });
+
+  describe('lazy branches expanded without expand()', () => {
+    const tick = () => new Promise((r) => setTimeout(r));
+
+    function deferredLoader() {
+      const calls = [];
+      const loader = (node) => new Promise((resolve, reject) => calls.push({ node, resolve, reject }));
+      return { calls, loader };
+    }
+
+    async function renderLazy(attrs, items, loader) {
+      document.body.innerHTML = `<dile-tree-view ${attrs}></dile-tree-view>`;
+      const el = document.body.querySelector('dile-tree-view');
+      const loads = [];
+      el.addEventListener('dile-tree-view-load', (e) => loads.push(e.detail.value));
+      if (loader) el.loadChildren = loader;
+      el.items = items;
+      await el.updateComplete;
+      await tick();
+      await el.updateComplete;
+      return { el, loads };
+    }
+
+    it('loads a lazy branch listed in the initial expanded attribute', async () => {
+      const { calls, loader } = deferredLoader();
+      const { el, loads } = await renderLazy('expanded="remote"', [{ value: 'remote', label: 'Remote', lazy: true }], loader);
+      expect(loads).toEqual(['remote']);
+      expect(calls.length).toBe(1);
+      expect(itemByLabel(el, 'Remote').getAttribute('aria-busy')).toBe('true');
+      calls[0].resolve([{ value: 'r1', label: 'Child 1' }]);
+      await tick();
+      await el.updateComplete;
+      expect(itemByLabel(el, 'Child 1')).toBeDefined();
+      expect(itemByLabel(el, 'Remote').hasAttribute('aria-busy')).toBe(false);
+      expect(calls.length).toBe(1);
+    });
+
+    it("loads a lazy branch with its own expanded flag", async () => {
+      const { calls, loader } = deferredLoader();
+      const { loads } = await renderLazy('', [{ value: 'remote', label: 'Remote', lazy: true, expanded: true }], loader);
+      expect(loads).toEqual(['remote']);
+      expect(calls.length).toBe(1);
+    });
+
+    it('loads a lazy markup node with the expanded attribute', async () => {
+      document.body.innerHTML = `
+        <dile-tree-view><dile-tree-node value="lazy" label="Lazy" lazy expanded></dile-tree-node></dile-tree-view>
+      `;
+      const el = document.body.querySelector('dile-tree-view');
+      el.loadChildren = async () => [{ value: 'child', label: 'Child' }];
+      await el.updateComplete;
+      await tick();
+      await tick();
+      await el.updateComplete;
+      expect(itemByLabel(el, 'Child')).toBeDefined();
+    });
+
+    it('loads when the expanded property changes later', async () => {
+      const { calls, loader } = deferredLoader();
+      const { el, loads } = await renderLazy('', [{ value: 'remote', label: 'Remote', lazy: true }], loader);
+      expect(loads).toEqual([]);
+      el.expanded = ['remote'];
+      await el.updateComplete;
+      await tick();
+      expect(loads).toEqual(['remote']);
+      expect(calls.length).toBe(1);
+    });
+
+    it('loads a lazy node that appears inside an already expanded branch', async () => {
+      const { calls, loader } = deferredLoader();
+      const { el, loads } = await renderLazy('expanded="docs,sub"', [{ value: 'docs', label: 'Docs', children: [] }], loader);
+      expect(loads).toEqual([]);
+      el.items = [{ value: 'docs', label: 'Docs', children: [{ value: 'sub', label: 'Sub', lazy: true }] }];
+      await el.updateComplete;
+      await tick();
+      expect(loads).toEqual(['sub']);
+      expect(calls.length).toBe(1);
+    });
+
+    it('does not load a lazy branch hidden inside a collapsed ancestor', async () => {
+      const { calls, loader } = deferredLoader();
+      const { el, loads } = await renderLazy('expanded="sub"', [
+        { value: 'docs', label: 'Docs', children: [{ value: 'sub', label: 'Sub', lazy: true }] },
+      ], loader);
+      expect(loads).toEqual([]);
+      el.expand('docs');
+      await el.updateComplete;
+      await tick();
+      expect(loads).toEqual(['sub']);
+      expect(calls.length).toBe(1);
+    });
+
+    it('makes a single request while a branch loads, even after collapsing and expanding it', async () => {
+      const { calls, loader } = deferredLoader();
+      const { el, loads } = await renderLazy('expanded="remote"', [{ value: 'remote', label: 'Remote', lazy: true }], loader);
+      el.collapse('remote');
+      el.expand('remote');
+      el.expanded = ['remote'];
+      el.items = [...el.items];
+      await el.updateComplete;
+      await tick();
+      expect(loads).toEqual(['remote']);
+      expect(calls.length).toBe(1);
+      calls[0].resolve([{ value: 'r1', label: 'Child 1' }]);
+      await tick();
+      await el.updateComplete;
+      expect(itemByLabel(el, 'Child 1')).toBeDefined();
+    });
+
+    it('collapses the branch on error and does not retry by itself', async () => {
+      const { calls, loader } = deferredLoader();
+      const { el, loads } = await renderLazy('expanded="remote"', [{ value: 'remote', label: 'Remote', lazy: true }], loader);
+      let error;
+      el.addEventListener('dile-tree-view-load-error', (e) => { error = e.detail.error; });
+      calls[0].reject(new Error('boom'));
+      await tick();
+      await el.updateComplete;
+      await tick();
+      expect(error.message).toBe('boom');
+      expect(el.expanded).toEqual([]);
+      expect(itemByLabel(el, 'Remote').hasAttribute('aria-busy')).toBe(false);
+      expect(loads).toEqual(['remote']);
+      expect(calls.length).toBe(1);
+    });
+
+    it('dispatches dile-tree-view-load without loadChildren and loads with setChildren', async () => {
+      const { el, loads } = await renderLazy('expanded="remote"', [{ value: 'remote', label: 'Remote', lazy: true }]);
+      expect(loads).toEqual(['remote']);
+      expect(itemByLabel(el, 'Remote').getAttribute('aria-busy')).toBe('true');
+      el.setChildren('remote', [{ value: 'r1', label: 'Child 1' }]);
+      await el.updateComplete;
+      expect(itemByLabel(el, 'Child 1')).toBeDefined();
+      expect(loads).toEqual(['remote']);
+    });
+  });
+
+  it('builds the tree from dile-tree-node child elements', async () => {
+    document.body.innerHTML = `
+      <dile-tree-view value="b">
+        <dile-tree-node value="a" label="Alpha" expanded>
+          <dile-tree-node value="b" label="Beta" badge="2"></dile-tree-node>
+        </dile-tree-node>
+        <dile-tree-node value="c" label="Gamma" branch></dile-tree-node>
+      </dile-tree-view>
+    `;
+    const el = document.body.querySelector('dile-tree-view');
+    await el.updateComplete;
+    expect(treeItems(el).length).toBe(3);
+    expect(itemByLabel(el, 'Beta').getAttribute('aria-selected')).toBe('true');
+    expect(itemByLabel(el, 'Gamma').getAttribute('aria-expanded')).toBe('false');
+    expect(el.getNode('b').label).toBe('Beta');
+
+    // Markup changes are observed.
+    const node = document.createElement('dile-tree-node');
+    node.setAttribute('value', 'd');
+    node.setAttribute('label', 'Delta');
+    el.appendChild(node);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(itemByLabel(el, 'Delta')).toBeDefined();
+  });
+
+  it('ignores child elements when items is set', async () => {
+    document.body.innerHTML = `
+      <dile-tree-view><dile-tree-node value="x" label="Markup"></dile-tree-node></dile-tree-view>
+    `;
+    const el = document.body.querySelector('dile-tree-view');
+    el.items = [{ value: 'y', label: 'Data' }];
+    await el.updateComplete;
+    expect(treeItems(el).map((li) => li.textContent.trim())).toEqual(['Data']);
+  });
+
+  it('loads lazy markup nodes with setChildren', async () => {
+    document.body.innerHTML = `
+      <dile-tree-view><dile-tree-node value="lazy" label="Lazy" lazy></dile-tree-node></dile-tree-view>
+    `;
+    const el = document.body.querySelector('dile-tree-view');
+    await el.updateComplete;
+    el.expand('lazy');
+    el.setChildren('lazy', [{ value: 'child', label: 'Child' }]);
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+    expect(itemByLabel(el, 'Child')).toBeDefined();
+    expect(itemByLabel(el, 'Lazy').hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('keeps a valid tab stop when the data changes', async () => {
+    const el = await render();
+    itemByLabel(el, 'Notes.txt').focus();
+    el.items = [{ value: 'other', label: 'Other' }];
+    await el.updateComplete;
+    expect(treeItems(el)[0].tabIndex).toBe(0);
+  });
+
+  it('renders complementary content with contentRenderer', async () => {
+    const el = await render();
+    el.contentRenderer = (node) => html`<small class="extra">${node.value}</small>`;
+    await el.updateComplete;
+    expect(row(itemByLabel(el, 'Notes.txt')).querySelector('.extra').textContent).toBe('notes');
+  });
+
+  it('expandAll and collapseAll', async () => {
+    const el = await render();
+    el.expandAll();
+    await el.updateComplete;
+    expect(el.expanded).toEqual(['docs', 'archive', 'empty']);
+    expect(itemByLabel(el, 'Old.txt')).toBeDefined();
+    el.collapseAll();
+    await el.updateComplete;
+    expect(treeItems(el).length).toBe(3);
+  });
+});
