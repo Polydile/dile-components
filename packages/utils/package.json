@@ -3,8 +3,11 @@
   "version": "3.6.1",
   "description": "Utility Components of Diverse Uses Based on the Lit Library and Web Components Standard.",
   "main": "index.js",
+  "customElements": "custom-elements.json",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "analyze": "cem analyze --quiet --config ../../custom-elements-manifest.config.mjs",
+    "prepublishOnly": "npm run analyze"
   },
   "repository": {
     "type": "git",

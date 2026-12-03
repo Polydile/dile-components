@@ -15,6 +15,7 @@
   "homepage": "https://dile-components.com/",
   "license": "MIT",
   "main": "index.js",
+  "customElements": "custom-elements.json",
   "publishConfig": {
     "access": "public"
   },
@@ -23,7 +24,9 @@
     "url": "git+https://github.com/Polydile/dile-components.git"
   },
   "scripts": {
-    "test": "echo \"Error: run tests from root\" && exit 1"
+    "test": "echo \"Error: run tests from root\" && exit 1",
+    "analyze": "cem analyze --quiet --config ../../custom-elements-manifest.config.mjs",
+    "prepublishOnly": "npm run analyze"
   },
   "bugs": {
     "url": "https://github.com/Polydile/dile-components/issues"

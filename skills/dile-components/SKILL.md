@@ -54,7 +54,7 @@ Component names, props, events, and import paths differ per component and change
 
 Pages marked `experimental` in `llms.txt` may still change; the ones under "Deprecated" must not be used in new code.
 
-**Versions**: the docs describe the latest published version. If the project pins an older version, or you have no web access, the installed source is the truth: read `node_modules/@dile/<package>/` (components live in `components/<name>/`, with the class in `src/` and the registration file next to it). Check the installed version in `node_modules/@dile/<package>/package.json`.
+**Versions**: the docs describe the latest published version. If the project pins an older version, or you have no web access, the installed source is the truth: read `node_modules/@dile/<package>/` (components live in `components/<name>/`, with the class in `src/` and the registration file next to it). Check the installed version in `node_modules/@dile/<package>/package.json`. Recent versions also ship `node_modules/@dile/<package>/custom-elements.json` (the `customElements` field of its `package.json`), a [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) generated from that version's source: search it by `tagName` for the class, its attributes and properties (with types and defaults), events and public methods. Skip the members marked `"privacy": "private"`. It doesn't list slots or CSS custom properties yet, and most events have no description of their `detail`: take those from the docs page or the source.
 
 Live demo sources: https://github.com/Polydile/dile-components/tree/master/demos
 

@@ -3,9 +3,12 @@
   "version": "2.18.6",
   "description": "Components to create a generic crud system based on Web Components and Lit",
   "main": "index.js",
+  "customElements": "custom-elements.json",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "analyze": "cem analyze --quiet --config ../../custom-elements-manifest.config.mjs",
+    "prepublishOnly": "npm run analyze"
   },
   "repository": {
     "type": "git",

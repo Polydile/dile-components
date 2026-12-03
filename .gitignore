@@ -13,3 +13,6 @@ _site
 
 src-icons
 .env
+
+# Custom Elements Manifest, generated before publishing (`npm run analyze`)
+packages/*/custom-elements.json

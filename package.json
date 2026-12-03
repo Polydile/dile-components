@@ -12,6 +12,7 @@
     "test": "node --test packages/crud/lib/image/*.test.js packages/validation/src/*.test.js packages/validation/rules/*.test.js packages/utils/components/datepicker/src/*.test.js packages/editor/src/*.test.js",
     "test:components": "vitest run",
     "test:components:watch": "vitest",
+    "analyze": "lerna run analyze",
     "lerna": "lerna",
     "yalc:publish:all": "lerna exec --concurrency 1 --stream -- yalc publish",
     "yalc:push:all": "lerna exec --concurrency 1 --stream -- yalc publish --push",
@@ -47,6 +48,7 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",
     "@11ty/eleventy-plugin-vite": "^6.0.0",
+    "@custom-elements-manifest/analyzer": "^0.11.0",
     "@vitest/browser": "^5.0.5",
     "@vitest/browser-playwright": "^5.0.5",
     "jsdom": "^24.0.0",

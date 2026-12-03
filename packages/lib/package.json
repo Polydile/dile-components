@@ -3,8 +3,11 @@
   "version": "1.4.7",
   "description": "Common App libraries, mixins and helpers",
   "main": "index.js",
+  "customElements": "custom-elements.json",
   "scripts": {
-    "test": "test"
+    "test": "test",
+    "analyze": "cem analyze --quiet --config ../../custom-elements-manifest.config.mjs",
+    "prepublishOnly": "npm run analyze"
   },
   "publishConfig": {
     "access": "public"
