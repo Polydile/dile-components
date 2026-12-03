@@ -9,6 +9,18 @@
  * Only depends on a close() method in the extended custom element.
  *
  */
+// True when node is inside ancestor, crossing shadow roots.
+function isComposedAncestor(ancestor, node) {
+  let current = node?.parentNode || node?.host;
+  while (current) {
+    if (current === ancestor) {
+      return true;
+    }
+    current = current.parentNode || current.host;
+  }
+  return false;
+}
+
 export const DileCloseDocumentClick = (SuperClass) =>
   class extends SuperClass {
 
@@ -60,11 +72,15 @@ export const DileCloseDocumentClick = (SuperClass) =>
     }
 
     /**
-     * Close the other items of this type (distinct to this)
+     * Close the other items of this type (distinct to this).
+     *
+     * Items that contain this one are kept opened, so an overlay opened inside another
+     * (a menu inside a popover) does not close its parent. Items with a truthy
+     * allowMultiple property are out of the exclusivity and are also kept opened.
      */
     closeOthers() {
       DileCloseDocumentClick.elements.forEach((item) => {
-        if (item != this) {
+        if (item != this && !item.allowMultiple && !isComposedAncestor(item, this)) {
           item.close();
         }
       });

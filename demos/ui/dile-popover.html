@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-popover component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/popover/popover.js";
+    import "@dile/ui/components/menu-overlay/menu-overlay.js";
+
+    const log = document.getElementById('events');
+    const formPopover = document.getElementById('formPopover');
+    ['overlay-opened', 'overlay-ready', 'overlay-closed'].forEach((name) => {
+      formPopover.addEventListener(name, () => {
+        log.textContent = `${name} (opened: ${formPopover.opened})\n` + log.textContent;
+      });
+    });
+    document.getElementById('renameForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('fileName').textContent = document.getElementById('renameInput').value;
+      formPopover.close();
+    });
+    // Declarative state: the buttons only set the property, and the state readout
+    // follows the overlay events, so it also changes with Escape or a click outside.
+    const controlled = document.getElementById('controlledPopover');
+    const state = document.getElementById('controlledState');
+    const showState = () => { state.textContent = String(controlled.opened); };
+    controlled.addEventListener('overlay-opened', showState);
+    controlled.addEventListener('overlay-closed', showState);
+    // These buttons are outside the popover, so their clicks would also be clicks outside:
+    // stopPropagation() keeps "Set opened = true" from closing an already opened popover.
+    document.getElementById('openControlled').addEventListener('click', (e) => {
+      e.stopPropagation();
+      controlled.opened = true;
+    });
+    document.getElementById('closeControlled').addEventListener('click', (e) => {
+      e.stopPropagation();
+      controlled.opened = false;
+    });
+  </script>
+  <style>
+    .row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    form label {
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+    form input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 1rem;
+      padding: 0.4rem;
+    }
+    pre {
+      background: #f5f5f5;
+      padding: 0.5rem;
+      min-height: 3rem;
+      max-height: 8rem;
+      overflow: auto;
+    }
+    .notes {
+      --dile-popover-width: 140px;
+      gap: 3rem;
+    }
+    .styled {
+      --dile-popover-width: 240px;
+      --dile-popover-background-color: #303030;
+      --dile-popover-color: #fff;
+      --dile-popover-border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>dile-popover component</h1>
+    <p><code>dile-popover</code> is a preset of <code>dile-menu-overlay</code> for rich content.</p>
+
+    <h2>Informative content</h2>
+    <p>The focus stays on the trigger. Press <kbd>Tab</kbd> to reach the link inside and <kbd>Escape</kbd> to close.</p>
+    <dile-popover>
+      <button slot="trigger" type="button">Shipping details</button>
+      <div slot="content" id="shippingDetails">
+        <p style="margin-top: 0;"><strong>Standard shipping</strong></p>
+        <p style="margin-bottom: 0;">Orders placed before 2 PM ship the same day and arrive in 2 to 3 working days. <a href="#shipping">Read the shipping policy</a>.</p>
+      </div>
+    </dile-popover>
+
+    <h2>Form (interactive)</h2>
+    <p>File: <strong id="fileName">report.pdf</strong></p>
+    <dile-popover interactive panelLabel="Rename file" id="formPopover">
+      <button slot="trigger" type="button">Rename</button>
+      <form slot="content" id="renameForm">
+        <label for="renameInput">File name</label>
+        <input id="renameInput" value="report.pdf">
+        <button type="submit">Save</button>
+        <button type="button" onclick="document.getElementById('formPopover').close()">Cancel</button>
+      </form>
+    </dile-popover>
+    <p>Events:</p>
+    <pre id="events"></pre>
+
+    <h2>Click outside disabled</h2>
+    <p>Only Escape, the trigger or the close button close it.</p>
+    <dile-popover disableCloseOnClickOutside id="stickyPopover">
+      <button slot="trigger" type="button">Sticky popover</button>
+      <div slot="content">
+        <p style="margin-top: 0;">Click anywhere in the page: it stays opened.</p>
+        <button type="button" onclick="document.getElementById('stickyPopover').close()">Close</button>
+      </div>
+    </dile-popover>
+
+    <h2>Several popovers opened at once</h2>
+    <p>With <code>allowMultiple</code> and <code>disableCloseOnClickOutside</code>.</p>
+    <div class="row notes">
+      <dile-popover allowMultiple disableCloseOnClickOutside>
+        <button slot="trigger" type="button">Note 1</button>
+        <div slot="content">First note.</div>
+      </dile-popover>
+      <dile-popover allowMultiple disableCloseOnClickOutside>
+        <button slot="trigger" type="button">Note 2</button>
+        <div slot="content">Second note.</div>
+      </dile-popover>
+      <dile-popover allowMultiple disableCloseOnClickOutside>
+        <button slot="trigger" type="button">Note 3</button>
+        <div slot="content">Third note.</div>
+      </dile-popover>
+    </div>
+
+    <h2>Nested menu</h2>
+    <p>A <code>dile-menu-overlay</code> inside the popover doesn't close it when it opens.</p>
+    <dile-popover interactive panelLabel="Share">
+      <button slot="trigger" type="button">Share</button>
+      <div slot="content">
+        <p style="margin-top: 0;">Share this document with your team.</p>
+        <dile-menu-overlay>
+          <button slot="trigger" type="button">Permission</button>
+          <div slot="content" style="padding: 0.5rem;">
+            <ul style="margin: 0;">
+              <li><a href="#nested">Can view</a></li>
+              <li><a href="#nested">Can edit</a></li>
+            </ul>
+          </div>
+        </dile-menu-overlay>
+      </div>
+    </dile-popover>
+
+    <h2>Keyboard: close when the focus leaves</h2>
+    <p>Open it with <kbd>Enter</kbd>: the focus moves to the first action (<code>interactive</code>). <kbd>Shift</kbd>+<kbd>Tab</kbd> goes back to the trigger and keeps it opened; <kbd>Tab</kbd> past the last action closes it (<code>closeOnFocusOut</code>). <kbd>Escape</kbd> closes it and returns the focus to the trigger.</p>
+    <dile-popover interactive closeOnFocusOut panelLabel="Quick actions">
+      <button slot="trigger" type="button">Quick actions</button>
+      <div slot="content">
+        <button type="button">Duplicate</button>
+        <button type="button">Archive</button>
+      </div>
+    </dile-popover>
+    <button type="button">Next element of the page</button>
+
+    <h2>Declarative state</h2>
+    <p>The app controls the popover with its <code>opened</code> property: the buttons below set <code>opened = true</code> or <code>opened = false</code>. The state follows any other way of closing it (Escape, a click outside, its trigger).</p>
+    <div class="row">
+      <dile-popover id="controlledPopover">
+        <button slot="trigger" type="button">Help</button>
+        <div slot="content" id="controlledHelp">Opened from the app through the <code>opened</code> property.</div>
+      </dile-popover>
+      <button type="button" id="openControlled">Set opened = true</button>
+      <button type="button" id="closeControlled">Set opened = false</button>
+      <span>opened: <strong id="controlledState">false</strong></span>
+    </div>
+
+    <h2>Styled</h2>
+    <dile-popover class="styled" verticalAlign="top">
+      <button slot="trigger" type="button">Styled popover</button>
+      <div slot="content">A dark popover opened above its trigger.</div>
+    </dile-popover>
+  </div>
+</body>
+</html>

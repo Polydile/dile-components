@@ -11,8 +11,10 @@ tags: menu
 
 Web Component to implement a menu user interface, displayed in a overlay layer with a smooth show / hide animation.
 
-- When the user opens the menu, the component close other menus previously opened in the page. 
-- The menu closes when the user do click in other parts of the document, or presses the Escape key.
+- When the user opens the menu, the component close other menus previously opened in the page. A menu opened inside another one doesn't close its parent, and `allowMultiple` takes a menu out of this behaviour.
+- The menu closes when the user do click in other parts of the document, or presses the Escape key. `disableCloseOnClickOutside` keeps it opened on outside clicks.
+
+All the options of this component are opt-in: their defaults keep the classic menu behaviour. To show rich content (text, forms, actions) next to a trigger, use [dile-popover](/components/dile-popover/), a preset of this component with defaults for that use.
 
 ## Install
 
@@ -62,6 +64,14 @@ The component offers several properties to configure the way it works.
 - **verticalAlign**: String property to set the vertical position of the menu. Valid values are "bottom", "center" or "top". Default to "bottom".
 - **moveTop**: Number of pixels to modify the default vertical position of the overlay. Accepts positive (move down) an negative (move up) values. Default 0.
 - **moveLeft**: Number of pixels to modify the default horizontal position of the overlay. Accepts positive (move right) an negative (move left) values. Default 0.
+- **opened**: Boolean, reflected to the `opened` attribute. It is `true` while the overlay is opened (or opening) and stays in sync with `open()`, `close()`, `toggle()`, Escape and click outside. Set it to open or close the overlay; an `opened` attribute in the initial markup opens it after the first render. Default `false`. A control outside the overlay that sets `opened` is also a click outside: the click that opens the overlay doesn't close it, but setting `opened = true` on an already opened overlay changes nothing and the click closes it. Call `stopPropagation()` in that control's click handler, or use `disableCloseOnClickOutside`. Avoid a single outside button that toggles `opened` together with `closeOnFocusOut`: the focus moving to the button closes the overlay before the click, so the toggle reopens it.
+- **disableCloseOnClickOutside**: Boolean. When set, a click outside the overlay doesn't close it. Escape, `close()` and the trigger still do. Default `false`.
+- **allowMultiple**: Boolean. Takes the overlay out of the exclusivity: opening it doesn't close other overlays, and opening other overlays doesn't close it. A click outside still closes it, so combine it with `disableCloseOnClickOutside` to keep several overlays opened while the user clicks their triggers. Default `false`.
+- **triggerAria**: Boolean. Sets ARIA attributes on the slotted trigger element: `aria-expanded` in sync with the state, `aria-haspopup` when `panelRole` is `menu`, `listbox`, `tree`, `grid` or `dialog`, and `aria-controls` when the content element has an `id`. Removing the option removes those attributes. Default `false`, so consumers that set their own ARIA are not affected.
+- **panelRole**: String. Role of the overlay panel, like `dialog` for content with controls. Empty for no role. Default `""`.
+- **panelLabel**: String. Accessible name of the panel (`aria-label`). Default `""`.
+- **focusOnOpen**: String. Where the focus goes when the overlay is ready: `none` (it stays where it was), `first` (first focusable element of the content, entering shadow roots, or the panel if there is none) or `panel` (the panel itself). With `first` or `panel` the panel gets `tabindex="-1"`. Default `"none"`.
+- **closeOnFocusOut**: Boolean. Closes the overlay when the focus moves to an element outside the component (the trigger is inside). By default, leaving the panel with Tab keeps it opened. Default `false`.
 
 
 ## Methods
@@ -70,7 +80,7 @@ The component offers several properties to configure the way it works.
 - **close()**: Use it to close the menu overlay box
 - **toggle()**: Toggles the menu-overlay box
 - **closeAll()**: Close all the elements of this type
-- **closeOthers()**: Close the other items of this type (distinct to this)
+- **closeOthers()**: Close the other items of this type (distinct to this), except the ones that contain this overlay and the ones with `allowMultiple`.
 
 ## Custom events
 
@@ -96,9 +106,12 @@ Custom property | Description | Default
 
 ## Accessibility
 
-- **Escape** closes the opened menu, wherever the focus is. If the focus is inside the menu, it returns to the element that had it before opening. Inside a modal or a drawer, the first Escape only closes the menu. When the focus is inside the menu, its content can handle Escape first: if it calls `preventDefault()` on the `keydown` event, the menu stays opened.
+- **Escape** closes the opened menu, wherever the focus is.
+- **Focus return**: when the menu closes for any reason (Escape, `close()`, a click inside with `closeOnClickInside`...) while the focus is inside it, the focus returns to the element that had it before opening, or to the trigger. When the user clicks elsewhere, the focus stays there. Inside a modal or a drawer, the first Escape only closes the menu. When the focus is inside the menu, its content can handle Escape first: if it calls `preventDefault()` on the `keydown` event, the menu stays opened.
 - While the menu is closed, its content is `inert`, so it is out of the tab sequence, also during the closing animation.
-- The component doesn't add semantics to your trigger. To be able to open the menu with the keyboard, use a focusable element, like a `<button>`, and add the `aria-haspopup` and `aria-expanded` attributes you need.
+- **Tab order**: the panel comes right after the trigger, so Tab goes from the trigger into the content and then to the next element of the page, although the panel is positioned elsewhere. Leaving the panel with Tab keeps it opened, unless `closeOnFocusOut` is set.
+- By default the component doesn't add semantics to your trigger. To be able to open the menu with the keyboard, use a focusable element, like a `<button>`. Set `triggerAria` to let the component manage `aria-expanded`, `aria-haspopup` and `aria-controls` on it, or add them yourself.
+- `panelRole` and `panelLabel` give the panel a role and an accessible name. The overlay is never modal: there is no focus trap.
 
 ## dile-menu-overlay demos
 
@@ -194,3 +207,22 @@ dile-menu-overlay .content2 {
   </div>
 </dile-menu-overlay>
 ```
+
+### Declarative state and options
+
+The two buttons outside the menu control it by setting its `opened` property. The menu keeps opened on outside clicks (`disableCloseOnClickOutside`), so those buttons don't close it by accident. It also moves the focus to its first link and manages the ARIA of its trigger.
+
+```html:preview
+<dile-menu-overlay id="optionsMenu" disableCloseOnClickOutside focusOnOpen="first" triggerAria panelRole="menu" panelLabel="Options">
+  <button slot="trigger" type="button">Options</button>
+  <div slot="content" id="optionsMenuContent" class="content">
+    <ul>
+      <li><a href="#declarative-state-and-options">Item 1</a></li>
+      <li><a href="#declarative-state-and-options">Item 2</a></li>
+    </ul>
+  </div>
+</dile-menu-overlay>
+<button type="button" onclick="document.getElementById('optionsMenu').opened = true">Set opened = true</button>
+<button type="button" onclick="document.getElementById('optionsMenu').opened = false">Set opened = false</button>
+```
+

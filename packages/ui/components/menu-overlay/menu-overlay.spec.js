@@ -216,4 +216,345 @@ describe('dile-menu-overlay', () => {
       expect(isOpened(el)).toBe(true);
     });
   });
+
+  describe('options', () => {
+    function isOpened(el) {
+      return el.shadowRoot.getElementById('overlay').classList.contains('opened');
+    }
+
+    it('reflects the opened property and keeps it in sync with open(), close() and toggle()', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay>
+          <button slot="trigger">Open</button>
+          <div slot="content">Content</div>
+        </dile-menu-overlay>
+      `);
+      expect(el.opened).toBe(false);
+
+      el.open();
+      await el.updateComplete;
+      expect(el.opened).toBe(true);
+      expect(el.hasAttribute('opened')).toBe(true);
+
+      await wait(100);
+      el.toggle();
+      await el.updateComplete;
+      expect(el.opened).toBe(false);
+      expect(el.hasAttribute('opened')).toBe(false);
+    });
+
+    it('opens and closes when the opened property is set', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay>
+          <button slot="trigger">Open</button>
+          <div slot="content">Content</div>
+        </dile-menu-overlay>
+      `);
+      let opened = 0;
+      let closed = 0;
+      el.addEventListener('overlay-opened', () => opened++);
+      el.addEventListener('overlay-closed', () => closed++);
+
+      el.opened = true;
+      await wait(100);
+      expect(isOpened(el)).toBe(true);
+
+      el.opened = false;
+      await el.updateComplete;
+      expect(isOpened(el)).toBe(false);
+      expect([opened, closed]).toEqual([1, 1]);
+    });
+
+    it('is controlled by buttons outside the overlay that set opened', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay>
+          <button slot="trigger">Open</button>
+          <div slot="content">Content</div>
+        </dile-menu-overlay>
+        <button id="set-open">Set opened = true</button>
+        <button id="set-closed">Set opened = false</button>
+      `);
+      document.getElementById('set-open').addEventListener('click', () => { el.opened = true; });
+      document.getElementById('set-closed').addEventListener('click', () => { el.opened = false; });
+
+      // The click that opens it also reaches the document, but it doesn't close the overlay.
+      await userEvent.click(document.getElementById('set-open'));
+      await wait(100);
+      expect(isOpened(el)).toBe(true);
+      expect(el.opened).toBe(true);
+
+      await userEvent.click(document.getElementById('set-closed'));
+      await el.updateComplete;
+      expect(isOpened(el)).toBe(false);
+      expect(el.opened).toBe(false);
+    });
+
+    it('treats a click on an outside control as a click outside unless the control stops it', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay>
+          <button slot="trigger">Open</button>
+          <div slot="content">Content</div>
+        </dile-menu-overlay>
+        <button id="plain">Set opened = true</button>
+        <button id="stopped">Set opened = true, stopping the click</button>
+      `);
+      document.getElementById('plain').addEventListener('click', () => { el.opened = true; });
+      document.getElementById('stopped').addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.opened = true;
+      });
+
+      el.open();
+      await wait(100);
+      await userEvent.click(document.getElementById('stopped'));
+      await wait(100);
+      expect(el.opened).toBe(true);
+
+      // Already opened: setting the property changes nothing, and the click closes it as any click outside.
+      await userEvent.click(document.getElementById('plain'));
+      await wait(100);
+      expect(el.opened).toBe(false);
+    });
+
+    it('opens when the opened attribute is in the initial markup', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay opened>
+          <button slot="trigger">Open</button>
+          <div slot="content">Content</div>
+        </dile-menu-overlay>
+      `);
+      await wait(100);
+      expect(isOpened(el)).toBe(true);
+    });
+
+    it('updates opened when it closes with Escape or a click outside', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay>
+          <button slot="trigger">Open</button>
+          <div slot="content">Content</div>
+        </dile-menu-overlay>
+        <p id="outside">Outside</p>
+      `);
+      el.open();
+      await wait(100);
+      await userEvent.keyboard('{Escape}');
+      expect(el.opened).toBe(false);
+
+      el.open();
+      await wait(100);
+      await userEvent.click(document.getElementById('outside'));
+      expect(el.opened).toBe(false);
+    });
+
+    it('stays opened on a click outside with disableCloseOnClickOutside', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay disableCloseOnClickOutside>
+          <button slot="trigger">Open</button>
+          <div slot="content">Content</div>
+        </dile-menu-overlay>
+        <p id="outside">Outside</p>
+      `);
+      el.open();
+      await wait(100);
+      await userEvent.click(document.getElementById('outside'));
+      expect(isOpened(el)).toBe(true);
+
+      await userEvent.keyboard('{Escape}');
+      expect(isOpened(el)).toBe(false);
+    });
+
+    it('closes the other overlays when it opens', async () => {
+      await renderMenuOverlay(`
+        <dile-menu-overlay id="first"><button slot="trigger">1</button><div slot="content">1</div></dile-menu-overlay>
+        <dile-menu-overlay id="second"><button slot="trigger">2</button><div slot="content">2</div></dile-menu-overlay>
+      `);
+      const first = document.getElementById('first');
+      const second = document.getElementById('second');
+      first.open();
+      await wait(100);
+      second.open();
+      await wait(100);
+      expect(isOpened(first)).toBe(false);
+      expect(isOpened(second)).toBe(true);
+    });
+
+    it('keeps several overlays opened with allowMultiple', async () => {
+      await renderMenuOverlay(`
+        <dile-menu-overlay id="first" allowMultiple><button slot="trigger">1</button><div slot="content">1</div></dile-menu-overlay>
+        <dile-menu-overlay id="second" allowMultiple><button slot="trigger">2</button><div slot="content">2</div></dile-menu-overlay>
+        <dile-menu-overlay id="third"><button slot="trigger">3</button><div slot="content">3</div></dile-menu-overlay>
+      `);
+      const [first, second, third] = ['first', 'second', 'third'].map((id) => document.getElementById(id));
+      first.open();
+      await wait(100);
+      second.open();
+      await wait(100);
+      third.open();
+      await wait(100);
+      expect([isOpened(first), isOpened(second), isOpened(third)]).toEqual([true, true, true]);
+
+      first.open();
+      await wait(100);
+      expect(isOpened(third)).toBe(true);
+    });
+
+    it('does not close its parent overlay when it opens inside it', async () => {
+      await renderMenuOverlay(`
+        <dile-menu-overlay id="parent">
+          <button slot="trigger">Parent</button>
+          <div slot="content">
+            <dile-menu-overlay id="child">
+              <button slot="trigger" id="child-trigger">Child</button>
+              <div slot="content">Child content</div>
+            </dile-menu-overlay>
+          </div>
+        </dile-menu-overlay>
+      `);
+      const parent = document.getElementById('parent');
+      const child = document.getElementById('child');
+      parent.open();
+      await wait(100);
+      await userEvent.click(document.getElementById('child-trigger'));
+      await wait(100);
+      expect(isOpened(parent)).toBe(true);
+      expect(isOpened(child)).toBe(true);
+
+      await userEvent.keyboard('{Escape}');
+      expect(isOpened(child)).toBe(false);
+      expect(isOpened(parent)).toBe(true);
+    });
+
+    it('sets the ARIA of the trigger with triggerAria', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay triggerAria panelRole="dialog" panelLabel="Details">
+          <button slot="trigger" id="open">Open</button>
+          <div slot="content" id="details">Content</div>
+        </dile-menu-overlay>
+      `);
+      const trigger = document.getElementById('open');
+      const panel = el.shadowRoot.getElementById('overlay');
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(trigger.getAttribute('aria-controls')).toBe('details');
+      expect(panel.getAttribute('role')).toBe('dialog');
+      expect(panel.getAttribute('aria-label')).toBe('Details');
+
+      el.open();
+      await el.updateComplete;
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+      el.triggerAria = false;
+      await el.updateComplete;
+      expect(trigger.hasAttribute('aria-expanded')).toBe(false);
+    });
+
+    it('does not touch the trigger nor the panel by default', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay>
+          <button slot="trigger" id="open">Open</button>
+          <div slot="content" id="details">Content</div>
+        </dile-menu-overlay>
+      `);
+      el.open();
+      await wait(100);
+      const trigger = document.getElementById('open');
+      const panel = el.shadowRoot.getElementById('overlay');
+      expect(trigger.hasAttribute('aria-expanded')).toBe(false);
+      expect(panel.hasAttribute('role')).toBe(false);
+      expect(panel.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('moves the focus to the first focusable element with focusOnOpen="first"', async () => {
+      await renderMenuOverlay(`
+        <dile-menu-overlay focusOnOpen="first">
+          <button slot="trigger" id="open">Open</button>
+          <div slot="content"><p>Text</p><input id="name"><button>Save</button></div>
+        </dile-menu-overlay>
+      `);
+      document.getElementById('open').focus();
+      await userEvent.keyboard('{Enter}');
+      await wait(100);
+      expect(document.activeElement).toBe(document.getElementById('name'));
+    });
+
+    it('moves the focus to the panel with focusOnOpen="panel"', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay focusOnOpen="panel">
+          <button slot="trigger" id="open">Open</button>
+          <div slot="content"><p>Text</p></div>
+        </dile-menu-overlay>
+      `);
+      el.open();
+      await wait(100);
+      expect(el.shadowRoot.activeElement).toBe(el.shadowRoot.getElementById('overlay'));
+    });
+
+    it('returns the focus to the trigger when it closes with the focus inside', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay focusOnOpen="first">
+          <button slot="trigger" id="open">Open</button>
+          <div slot="content"><button id="done">Done</button></div>
+        </dile-menu-overlay>
+      `);
+      document.getElementById('done').addEventListener('click', () => el.close());
+      const trigger = document.getElementById('open');
+      trigger.focus();
+      await userEvent.keyboard('{Enter}');
+      await wait(100);
+      expect(document.activeElement).toBe(document.getElementById('done'));
+
+      await userEvent.keyboard('{Enter}');
+      expect(el.opened).toBe(false);
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it('leaves the focus where the user clicked when it closes with a click outside', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay focusOnOpen="first">
+          <button slot="trigger" id="open">Open</button>
+          <div slot="content"><button id="done">Done</button></div>
+        </dile-menu-overlay>
+        <button id="other">Other</button>
+      `);
+      el.open();
+      await wait(100);
+      await userEvent.click(document.getElementById('other'));
+      expect(el.opened).toBe(false);
+      expect(document.activeElement).toBe(document.getElementById('other'));
+    });
+
+    it('stays opened when the focus leaves with Tab by default', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay focusOnOpen="first">
+          <button slot="trigger">Open</button>
+          <div slot="content"><button>Inside</button></div>
+        </dile-menu-overlay>
+        <button id="other">Other</button>
+      `);
+      el.open();
+      await wait(100);
+      await userEvent.keyboard('{Tab}');
+      expect(document.activeElement).toBe(document.getElementById('other'));
+      expect(el.opened).toBe(true);
+    });
+
+    it('closes when the focus leaves with closeOnFocusOut, but not when it goes back to the trigger', async () => {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay focusOnOpen="first" closeOnFocusOut>
+          <button slot="trigger" id="open">Open</button>
+          <div slot="content"><button>Inside</button></div>
+        </dile-menu-overlay>
+        <button id="other">Other</button>
+      `);
+      el.open();
+      await wait(100);
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      expect(document.activeElement).toBe(document.getElementById('open'));
+      expect(el.opened).toBe(true);
+
+      await userEvent.keyboard('{Tab}{Tab}');
+      expect(document.activeElement).toBe(document.getElementById('other'));
+      expect(el.opened).toBe(false);
+    });
+  });
 });

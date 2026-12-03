@@ -148,8 +148,9 @@ export const DileOverlay = function(superClass) {
         this._opening = true;
         this.updatePosition();
         this._resizeObserver?.observe(this.overlay);
-        // Close the other overlays, even if they are still opening.
-        if(this.closeOthers) {
+        // Close the other overlays, even if they are still opening, unless this one
+        // allows several overlays opened at once (allowMultiple).
+        if(this.closeOthers && !this.allowMultiple) {
           this.closeOthers();
         }
         this.overlay.style.display = 'block';
