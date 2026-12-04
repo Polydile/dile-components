@@ -9,4 +9,5 @@ Read the @dile/ui docs on [Dile Components Catalog Site](https://dile-components
 - [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
 - The `@dile/ui` components are listed, with their package, in the Components section of `llms.txt`.
 - Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
+- `custom-elements.json` ([Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)), included in this package: the API of every element in the installed version (attributes, properties, events, slots, CSS custom properties), for agents and editor tooling.
 - Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)).

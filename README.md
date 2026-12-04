@@ -54,6 +54,7 @@ You can find a complete list of custom elements—along with their properties, m
 
 - [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
 - Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
+- Every package with components ships a `custom-elements.json` ([Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)) with the API of the installed version, for agents and editor tooling.
 - Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)). Its source is [`skills/dile-components/SKILL.md`](skills/dile-components/SKILL.md).
 
 ## Contributing

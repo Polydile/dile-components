@@ -21,7 +21,7 @@ This adds the skill to your project so your agent can use it automatically whene
 
 - Maps each `@dile/*` package (`ui`, `utils`, `crud`, `validation`, `editor`, `lib`, `iconlib`, `icons` and the standalone `pdf-viewer`, `scanner` and `image-cropper`) to what it's for, so the agent installs only what it actually needs.
 - Shows the install → import → use flow for a Dile Components web component.
-- Points the agent to [llms.txt](/llms.txt) and the matching Markdown doc page before writing any component-specific code, so props, events and slots come from the real docs instead of being guessed. When the project uses an older version, it tells the agent to read the installed source instead.
+- Points the agent to [llms.txt](/llms.txt) and the matching Markdown doc page before writing any component-specific code, so props, events and slots come from the real docs instead of being guessed. When the package is installed, it also tells the agent to check the API in its `custom-elements.json`, which matches the installed version (see below).
 - Lists the conventions that apply to every component: event names, properties vs attributes in frameworks, icons in `family.name` format and theming.
 - Explains how forms work with `DileForm` and the optional frontend validation of `@dile/validation`, and how to set up the CRUD (Axios instance, adapters, resource config) before using its components.
 
@@ -33,6 +33,15 @@ The skill only holds the general knowledge and links. The details live in the do
 - Every documentation page has a Markdown version at `/md/<section>/<page>.md`, with plain Markdown links to the other pages. Use the "Copy Markdown URL" button of a page to get it.
 
 Both are generated from the documentation sources on every build of this site.
+
+## Custom Elements Manifest
+
+Every package with components ships a [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) at `node_modules/@dile/<package>/custom-elements.json`, referenced by the `customElements` field of its `package.json`. It is generated from the source and JSDoc of each version before publishing, so it describes exactly the version installed in your project: the description, attributes, properties, methods, events (with their `detail`), slots, CSS custom properties and CSS parts of every element.
+
+- **AI agents** read it to check the API without web access and without mixing it up with a newer version. The skill tells them to.
+- **Editors and tools** that understand the format use it for autocompletion and hover docs of the `dile-*` tags and attributes, type checking of templates, Storybook tables and framework type definitions.
+
+Usage guides, examples and the CRUD configuration are only in the docs.
 
 ## Source
 

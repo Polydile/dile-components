@@ -52,9 +52,30 @@ Component names, props, events, and import paths differ per component and change
    - https://dile-components.com/md/general/theming.md (shared CSS custom properties, light/dark themes)
    - https://dile-components.com/md/general/colors.md (color tokens)
 
+If the package is already installed, check the API against its `custom-elements.json` too (next section): it matches the installed version, while the docs follow the latest one.
+
 Pages marked `experimental` in `llms.txt` may still change; the ones under "Deprecated" must not be used in new code.
 
-**Versions**: the docs describe the latest published version. If the project pins an older version, or you have no web access, the installed source is the truth: read `node_modules/@dile/<package>/` (components live in `components/<name>/`, with the class in `src/` and the registration file next to it). Check the installed version in `node_modules/@dile/<package>/package.json`. Recent versions also ship `node_modules/@dile/<package>/custom-elements.json` (the `customElements` field of its `package.json`), a [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) generated from that version's source: search it by `tagName` for the class, its attributes and properties (with types and defaults), events and public methods. Skip the members marked `"privacy": "private"`. It doesn't list slots or CSS custom properties yet, and most events have no description of their `detail`: take those from the docs page or the source.
+### The installed version: `custom-elements.json`
+
+The docs describe the latest published version. When the package is already installed, its **Custom Elements Manifest** describes the exact version the project uses, with no web access: `node_modules/@dile/<package>/custom-elements.json` (the `customElements` field of its `package.json`). It is generated from that version's source and JSDoc before each publish, so where it and the docs disagree, the manifest is right for that project.
+
+What it has, per element (search by `tagName`):
+
+- `description` of the component, `attributes` (HTML names, already lowercase) and `members` (JS properties with `type`, `default` and description; public methods with their parameters). Skip the members marked `"privacy": "private"`.
+- `events`, with when they fire and the shape of their `detail`; `slots` (`""` is the default slot); `cssProperties` with their defaults; `cssParts`.
+- Items that come from a mixin have `inheritedFrom`.
+
+The import path: the module with a `custom-element-definition` export of the tag is the registration file to import, `@dile/<package>/<that module path>`.
+
+```bash
+# Registration file and full API of an element
+node -e "const m=require('@dile/ui/custom-elements.json'),t='dile-select';for(const mod of m.modules){for(const e of mod.exports||[])if(e.name===t&&e.kind==='custom-element-definition')console.log('import:', '@dile/ui/'+mod.path);for(const d of mod.declarations||[])if(d.tagName===t)console.log(JSON.stringify(d,null,2))}"
+```
+
+Limits: subclasses in `@dile/utils`, `@dile/crud` and `@dile/editor` don't list the CSS custom properties and members inherited from a `@dile/ui` class (inheritance across packages is not resolved). Look the parent up in `@dile/ui/custom-elements.json` or the docs page. Usage guides, examples and the CRUD configuration are only in the docs.
+
+Older versions have no manifest: the installed source is the truth. Read `node_modules/@dile/<package>/` (components live in `components/<name>/`, with the class in `src/` and the registration file next to it) and check the installed version in its `package.json`.
 
 Live demo sources: https://github.com/Polydile/dile-components/tree/master/demos
 

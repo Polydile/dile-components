@@ -452,7 +452,7 @@ function generateLlmsTxt(pages) {
     '',
     '> Framework-agnostic web components built with Lit, published as `@dile/*` npm packages: UI components, CRUD screens for REST APIs, frontend form validation, a rich text editor, icon libraries and app utilities (state, routing, feedback). Install only the package you need, import the component file (`import \'@dile/ui/components/input/input.js\';`) and use its tag in HTML. Every link below is a plain Markdown page.',
     '',
-    'Each entry shows the element or class, the npm package and a summary. Always read the page of a component before using it: it lists the exact import path, properties, events, methods, slots and CSS custom properties. The docs describe the latest published version of each package.',
+    'Each entry shows the element or class, the npm package and a summary. Always read the page of a component before using it: it lists the exact import path, properties, events, methods, slots and CSS custom properties. The docs describe the latest published version of each package. For the version installed in a project, read `node_modules/@dile/<package>/custom-elements.json` (Custom Elements Manifest: attributes, properties, events with their `detail`, slots and CSS custom properties of every element, generated from that version\'s source).',
     '',
     '## General information',
     '',

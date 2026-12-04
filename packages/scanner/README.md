@@ -72,4 +72,5 @@ The versioned folder makes sure an update never mixes cached files of different 
 - [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
 - [dile-scanner](https://dile-components.com/md/components/dile-scanner.md): this package's docs as Markdown.
 - Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
+- `custom-elements.json` ([Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)), included in this package: the API of every element in the installed version (attributes, properties, events, slots, CSS custom properties), for agents and editor tooling.
 - Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)).
