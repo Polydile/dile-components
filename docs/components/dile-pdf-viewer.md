@@ -47,6 +47,7 @@ Use the component:
 - **errorMessage**: String (read-only), error message if PDF loading failed.
 - **language**: String, interface language. Supported: `"en"` (default), `"es"`.
 - **hideDownload**: Boolean, attribute `hide-download`. Does not render the download button of the toolbar, for apps that already have their own. The `download()` method still works. Default: `false`.
+- **disablePan**: Boolean, attribute `disable-pan`. Disables moving the page by dragging it with the mouse (see [Moving the page](#moving-the-page)). Default: `false`.
 
 ### Methods
 
@@ -69,6 +70,16 @@ Use the component:
 - **dile-pdf-viewer-download-requested**: Fired before download begins.
 - **dile-pdf-viewer-downloaded**: Fired after download completes.
 - **dile-pdf-viewer-scrolled**: Fired when user scrolls the canvas area.
+
+### Moving the page
+
+When the page does not fit in the canvas area, for example after zooming in, you can drag it with the mouse to move the visible part, like the hand tool of an image editor. The cursor changes to a hand while this is possible.
+
+- It only works with the mouse (left button). On touch screens the canvas area scrolls with the finger as usual.
+- The scrollbars keep working as usual.
+- Zooming in or out keeps the point at the center of the visible area in place, so you can zoom into the part you are looking at.
+- The canvas area grows with the page by default, so the page only overflows horizontally. Set `--dile-pdf-viewer-canvas-max-height` to limit its height and move the page vertically too.
+- Set the `disable-pan` attribute to turn the drag off.
 
 ### Keyboard Navigation
 
@@ -105,6 +116,7 @@ You can customize the viewer using these CSS Custom Properties. The component us
 | `--dile-pdf-viewer-color` | Page info text color | `--dile-on-gray-very-light-color` → `#303030` |
 | `--dile-pdf-viewer-icon-color` | Icon color | `--dile-on-gray-very-light-color` → `#303030` |
 | `--dile-pdf-viewer-canvas-background` | PDF canvas background color | `#525659` |
+| `--dile-pdf-viewer-canvas-max-height` | Maximum height of the canvas area. With a value, a taller page scrolls and can be dragged vertically | `none` |
 
 ## Important: PDF Accessibility Requirements
 
@@ -155,6 +167,19 @@ External PDFs without proper CORS headers (like many public PDF services) will f
   src="/pdf/crud-docs.pdf"
   filename="crud-docs.pdf"
   page="2">
+</dile-pdf-viewer>
+```
+
+### Limited Height to Move the Page
+
+Zoom in and drag the page with the mouse to move the visible part.
+
+```html:preview
+<dile-pdf-viewer 
+  src="/pdf/crud-docs.pdf"
+  filename="crud-docs.pdf"
+  scale="2"
+  style="--dile-pdf-viewer-canvas-max-height: 400px;">
 </dile-pdf-viewer>
 ```
 

@@ -19,6 +19,10 @@ const SCALE_STEP = 0.2;
  * keyboard navigation (active while the component has focus or the mouse is over it) and live
  * regions that announce the document load and zoom changes. The texts are available in English and Spanish.
  *
+ * When the page does not fit in the canvas area (for example after zooming in), the visible part can be moved by
+ * dragging it with the mouse, like a hand tool (disabled with `disable-pan`). Zooming keeps the point at the center
+ * of the visible area in place.
+ *
  * The PDF at `src` must be on the same origin or served with CORS enabled. It is loaded on the first render
  * and again every time `src` changes to a different URL (the page goes back to `1`, unless `page` changes at the same time).
  *
@@ -35,6 +39,7 @@ const SCALE_STEP = 0.2;
  * @cssprop --dile-pdf-viewer-color - Page info text color. Defaults to `--dile-on-gray-very-light-color`, then `#303030`.
  * @cssprop --dile-pdf-viewer-icon-color - Color of the toolbar icons. Defaults to `--dile-on-gray-very-light-color`, then `#303030`.
  * @cssprop [--dile-pdf-viewer-canvas-background=#525659] - Background of the canvas area.
+ * @cssprop [--dile-pdf-viewer-canvas-max-height=none] - Maximum height of the canvas area. With a value, a taller page scrolls (and can be dragged) vertically inside the viewer.
  * @cssprop [--dile-gray-very-light-color=#f4f4f4] - Theme color, fallback of the toolbar background.
  * @cssprop [--dile-on-gray-very-light-color=#303030] - Theme color, fallback of the page info text and icons.
  */
@@ -85,7 +90,15 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
         text-align: center;
         background: var(--dile-pdf-viewer-canvas-background, #525659);
         min-height: 200px;
+        max-height: var(--dile-pdf-viewer-canvas-max-height, none);
         border-radius: 0 0 var(--dile-pdf-viewer-toolbar-border-radius, 0) var(--dile-pdf-viewer-toolbar-border-radius, 0);
+      }
+      .Canvas-wrapper.is-pannable {
+        cursor: grab;
+      }
+      .Canvas-wrapper.is-panning {
+        cursor: grabbing;
+        user-select: none;
       }
       canvas {
         margin: 1rem auto;
@@ -122,6 +135,12 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
       language: { type: String },
       /** Does not render the download button of the toolbar, for apps that have their own. The `download()` method still works. Attribute `hide-download`. */
       hideDownload: { type: Boolean, attribute: 'hide-download' },
+      /** Disables moving the visible part of the page by dragging it with the mouse when it does not fit in the canvas area. Attribute `disable-pan`. */
+      disablePan: { type: Boolean, attribute: 'disable-pan' },
+      /** Whether the page overflows the canvas area and can be dragged. */
+      _pannable: { state: true },
+      /** Whether the user is dragging the page. */
+      _panning: { state: true },
     };
   }
 
@@ -135,6 +154,19 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     this.loading = true;
     this.errorMessage = '';
     this.hideDownload = false;
+    this.disablePan = false;
+    this._pannable = false;
+    this._panning = false;
+    /**
+     * Pointer and scroll position where the current drag started.
+     * @private
+     */
+    this._panStart = null;
+    /**
+     * Updates `_pannable` when the size of the canvas area changes.
+     * @private
+     */
+    this._resizeObserver = null;
     /** The loaded PDF.js document, or `null` before it loads. */
     this.pdfDocument = null;
     /** @private */
@@ -180,6 +212,11 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     const canvasWrapper = this.shadowRoot.querySelector('.Canvas-wrapper');
     canvasWrapper.addEventListener('scroll', this.scrollHandler, { passive: true });
 
+    if (typeof ResizeObserver !== 'undefined') {
+      this._resizeObserver = new ResizeObserver(() => this._updatePannable());
+      this._resizeObserver.observe(canvasWrapper);
+    }
+
     // Contextual keyboard listeners: only active when component has focus or mouse is over it
     this.addEventListener('mouseenter', () => { this.isComponentFocused = true; });
     this.addEventListener('mouseleave', () => { this.isComponentFocused = false; });
@@ -189,8 +226,20 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     document.addEventListener('keydown', this.keyHandler);
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    const canvasWrapper = this.shadowRoot?.querySelector('.Canvas-wrapper');
+    if (this._resizeObserver && canvasWrapper) {
+      this._resizeObserver.observe(canvasWrapper);
+    }
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
+
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+    }
 
     const canvasWrapper = this.shadowRoot?.querySelector('.Canvas-wrapper');
     if (canvasWrapper && this.scrollHandler) {
@@ -283,7 +332,17 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
       return;
     }
     if ((changedProperties.has('page') || changedProperties.has('scale')) && this.pdfDocument) {
+      // On a zoom of the same page, keep the point at the center of the visible area in place.
+      const isZoom = changedProperties.has('scale') && !changedProperties.has('page') && changedProperties.get('scale') !== undefined;
+      /**
+       * Point of the page (fractions of its width and height) to keep centered after the next render.
+       * @private
+       */
+      this._zoomAnchor = isZoom ? (this._zoomAnchor || this._getViewCenter()) : null;
       this.renderPage();
+    }
+    if (changedProperties.has('disablePan') || changedProperties.has('loading') || changedProperties.has('errorMessage')) {
+      this._updatePannable();
     }
   }
 
@@ -359,7 +418,128 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     const viewport = pdfPage.getViewport({ scale: this.scale });
     canvas.width = viewport.width;
     canvas.height = viewport.height;
+    if (this._zoomAnchor) {
+      this._scrollToViewCenter(this._zoomAnchor);
+      this._zoomAnchor = null;
+    }
+    this._updatePannable();
     await pdfPage.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  }
+
+  /**
+   * Point of the page at the center of the visible area, as fractions (0 to 1) of the canvas size.
+   * @private
+   * @returns {{ x: number, y: number } | null}
+   */
+  _getViewCenter() {
+    const wrapper = this.shadowRoot?.querySelector('.Canvas-wrapper');
+    const canvas = this.shadowRoot?.getElementById('canvas');
+    if (!wrapper || !canvas || canvas.hidden) {
+      return null;
+    }
+    const canvasRect = canvas.getBoundingClientRect();
+    if (!canvasRect.width || !canvasRect.height) {
+      return null;
+    }
+    const center = this._getWrapperCenter(wrapper);
+    const clamp = (value) => Math.min(1, Math.max(0, value));
+    return {
+      x: clamp((center.x - canvasRect.left) / canvasRect.width),
+      y: clamp((center.y - canvasRect.top) / canvasRect.height),
+    };
+  }
+
+  /**
+   * Scrolls the canvas area so the given point of the page is at the center of the visible area.
+   * @private
+   * @param {{ x: number, y: number }} point Fractions (0 to 1) of the canvas size.
+   */
+  _scrollToViewCenter(point) {
+    const wrapper = this.shadowRoot?.querySelector('.Canvas-wrapper');
+    const canvas = this.shadowRoot?.getElementById('canvas');
+    if (!wrapper || !canvas) {
+      return;
+    }
+    const canvasRect = canvas.getBoundingClientRect();
+    const center = this._getWrapperCenter(wrapper);
+    wrapper.scrollLeft += canvasRect.left + point.x * canvasRect.width - center.x;
+    wrapper.scrollTop += canvasRect.top + point.y * canvasRect.height - center.y;
+  }
+
+  /**
+   * Center of the visible area of the canvas wrapper, in viewport coordinates.
+   * @private
+   */
+  _getWrapperCenter(wrapper) {
+    const rect = wrapper.getBoundingClientRect();
+    return {
+      x: rect.left + wrapper.clientLeft + wrapper.clientWidth / 2,
+      y: rect.top + wrapper.clientTop + wrapper.clientHeight / 2,
+    };
+  }
+
+  /**
+   * Updates whether the page overflows the canvas area and can be dragged.
+   * @private
+   */
+  _updatePannable() {
+    const wrapper = this.shadowRoot?.querySelector('.Canvas-wrapper');
+    this._pannable = !!wrapper && !this.disablePan && !this.loading && !this.errorMessage
+      && (wrapper.scrollWidth > wrapper.clientWidth || wrapper.scrollHeight > wrapper.clientHeight);
+  }
+
+  /** @private */
+  _onPanStart(e) {
+    const wrapper = e.currentTarget;
+    if (this.disablePan || e.pointerType !== 'mouse' || e.button !== 0) {
+      return;
+    }
+    this._updatePannable();
+    if (!this._pannable) {
+      return;
+    }
+    // Leave the clicks on the scrollbars to the browser.
+    const rect = wrapper.getBoundingClientRect();
+    const x = e.clientX - rect.left - wrapper.clientLeft;
+    const y = e.clientY - rect.top - wrapper.clientTop;
+    if (x >= wrapper.clientWidth || y >= wrapper.clientHeight) {
+      return;
+    }
+    e.preventDefault();
+    this._panStart = {
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      scrollLeft: wrapper.scrollLeft,
+      scrollTop: wrapper.scrollTop,
+    };
+    this._panning = true;
+    if (wrapper.setPointerCapture) {
+      try {
+        wrapper.setPointerCapture(e.pointerId);
+      } catch (_) {
+        // The pointer is not active (synthetic events): the drag works without capture.
+      }
+    }
+  }
+
+  /** @private */
+  _onPanMove(e) {
+    if (!this._panStart || e.pointerId !== this._panStart.pointerId) {
+      return;
+    }
+    const wrapper = e.currentTarget;
+    wrapper.scrollLeft = this._panStart.scrollLeft - (e.clientX - this._panStart.x);
+    wrapper.scrollTop = this._panStart.scrollTop - (e.clientY - this._panStart.y);
+  }
+
+  /** @private */
+  _onPanEnd(e) {
+    if (!this._panStart || e.pointerId !== this._panStart.pointerId) {
+      return;
+    }
+    this._panStart = null;
+    this._panning = false;
   }
 
   /**
@@ -396,7 +576,14 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
           </button>
         `}
       </div>
-      <div class="Canvas-wrapper">
+      <div
+        class="Canvas-wrapper ${this._pannable ? 'is-pannable' : ''} ${this._panning ? 'is-panning' : ''}"
+        @pointerdown=${this._onPanStart}
+        @pointermove=${this._onPanMove}
+        @pointerup=${this._onPanEnd}
+        @pointercancel=${this._onPanEnd}
+        @lostpointercapture=${this._onPanEnd}
+      >
         ${this.loading ? html`<p class="Notice" role="status" aria-live="polite" aria-atomic="true">${this.translations.loading}</p>` : ''}
         ${this.errorMessage ? html`<p class="Notice" role="status" aria-live="polite" aria-atomic="true">${this.errorMessage}</p>` : ''}
         <canvas id="canvas" role="img" aria-label="${this.getPageInfoText()}" ?hidden=${this.loading || !!this.errorMessage}></canvas>

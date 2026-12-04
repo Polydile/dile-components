@@ -503,6 +503,121 @@ describe('dile-pdf-viewer', () => {
     expect(document.body.querySelector('[aria-live="polite"]')).toBeNull();
   });
 
+  describe('pan and zoom', () => {
+    const PAN_ATTRS = 'src="fake.pdf" style="width: 300px; --dile-pdf-viewer-canvas-max-height: 200px;"';
+
+    function wrapper(el) { return el.shadowRoot.querySelector('.Canvas-wrapper'); }
+    function canvas(el) { return el.shadowRoot.querySelector('canvas'); }
+
+    function pointer(el, type, x, y, options = {}) {
+      const event = new PointerEvent(type, {
+        bubbles: true, composed: true, cancelable: true,
+        pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: y,
+        ...options,
+      });
+      wrapper(el).dispatchEvent(event);
+      return event;
+    }
+
+    function wrapperCenter(el) {
+      const w = wrapper(el);
+      const rect = w.getBoundingClientRect();
+      return { x: rect.left + w.clientLeft + w.clientWidth / 2, y: rect.top + w.clientTop + w.clientHeight / 2 };
+    }
+
+    async function setScale(el, scale) {
+      el.scale = scale;
+      await el.updateComplete;
+      await vi.waitFor(() => expect(canvas(el).width).toBe(200 * scale));
+      await el.updateComplete;
+    }
+
+    it('drags the visible part of the page when it overflows the canvas area', async () => {
+      const el = await renderViewer(PAN_ATTRS);
+      await setScale(el, 3);
+      const w = wrapper(el);
+      w.scrollLeft = 100;
+      w.scrollTop = 100;
+      await el.updateComplete;
+
+      expect(w.classList.contains('is-pannable')).toBe(true);
+
+      const down = pointer(el, 'pointerdown', 150, 100);
+      await el.updateComplete;
+      expect(down.defaultPrevented).toBe(true);
+      expect(w.classList.contains('is-panning')).toBe(true);
+
+      pointer(el, 'pointermove', 110, 70);
+      expect(w.scrollLeft).toBe(140);
+      expect(w.scrollTop).toBe(130);
+
+      pointer(el, 'pointerup', 110, 70);
+      await el.updateComplete;
+      expect(w.classList.contains('is-panning')).toBe(false);
+
+      pointer(el, 'pointermove', 0, 0);
+      expect(w.scrollLeft).toBe(140);
+    });
+
+    it('does not pan when the page fits in the canvas area', async () => {
+      const el = await renderViewer('src="fake.pdf" style="width: 600px;"');
+      await setScale(el, 1);
+      const w = wrapper(el);
+
+      expect(w.classList.contains('is-pannable')).toBe(false);
+      const down = pointer(el, 'pointerdown', 100, 100);
+      expect(down.defaultPrevented).toBe(false);
+    });
+
+    it('does not pan with the disable-pan attribute', async () => {
+      const el = await renderViewer(`${PAN_ATTRS} disable-pan`);
+      await setScale(el, 3);
+      const w = wrapper(el);
+      w.scrollLeft = 100;
+
+      expect(el.disablePan).toBe(true);
+      expect(w.classList.contains('is-pannable')).toBe(false);
+      pointer(el, 'pointerdown', 150, 100);
+      pointer(el, 'pointermove', 50, 100);
+      expect(w.scrollLeft).toBe(100);
+    });
+
+    it('leaves touch input to the native scroll', async () => {
+      const el = await renderViewer(PAN_ATTRS);
+      await setScale(el, 3);
+      const w = wrapper(el);
+      w.scrollLeft = 100;
+
+      const down = pointer(el, 'pointerdown', 150, 100, { pointerType: 'touch' });
+      pointer(el, 'pointermove', 50, 100, { pointerType: 'touch' });
+      expect(down.defaultPrevented).toBe(false);
+      expect(w.scrollLeft).toBe(100);
+    });
+
+    it('keeps the point at the center of the visible area in place when zooming', async () => {
+      const el = await renderViewer(PAN_ATTRS);
+      await setScale(el, 2);
+      const w = wrapper(el);
+      w.scrollLeft = 150;
+      w.scrollTop = 250;
+
+      const pointAtCenter = () => {
+        const rect = canvas(el).getBoundingClientRect();
+        const center = wrapperCenter(el);
+        return { x: (center.x - rect.left) / rect.width, y: (center.y - rect.top) / rect.height };
+      };
+      const before = pointAtCenter();
+
+      zoomInButton(el).click();
+      await el.updateComplete;
+      await vi.waitFor(() => expect(canvas(el).width).toBe(440));
+
+      const after = pointAtCenter();
+      expect(after.x).toBeCloseTo(before.x, 2);
+      expect(after.y).toBeCloseTo(before.y, 2);
+    });
+  });
+
   describe('changes of src', () => {
     it('loads the new document when src changes, from the first page', async () => {
       mockSuccessfulLoad({ numPages: 5 });

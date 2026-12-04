@@ -55,6 +55,18 @@
     </div>
 
     <div class="demo-section">
+      <h2>Move the page with the mouse</h2>
+      <p>Zoom in and drag the page to move the visible part. The canvas area is limited to 400px high with <code>--dile-pdf-viewer-canvas-max-height</code>.</p>
+      <dile-pdf-viewer 
+        src="./crud-docs.pdf"
+        filename="crud-docs.pdf"
+        scale="2"
+        style="--dile-pdf-viewer-canvas-max-height: 400px;"
+        >
+      </dile-pdf-viewer>
+    </div>
+
+    <div class="demo-section">
       <h2>Styled PDF Viewer</h2>
       <p>PDF viewer with custom styling using CSS custom properties.</p>
       <dile-pdf-viewer 
