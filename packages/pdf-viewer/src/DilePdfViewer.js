@@ -14,7 +14,8 @@ const MAX_SCALE = 3;
 const SCALE_STEP = 0.2;
 
 /**
- * PDF viewer built on PDF.js, with a toolbar to change the page, zoom and download the file,
+ * PDF viewer built on PDF.js, with a toolbar to change the page, zoom and download the file
+ * (the download button can be hidden with `hide-download`),
  * keyboard navigation (active while the component has focus or the mouse is over it) and live
  * regions that announce the document load and zoom changes. The texts are available in English and Spanish.
  *
@@ -119,6 +120,8 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
       errorMessage: { type: String },
       /** Interface language: `"en"` or `"es"`. */
       language: { type: String },
+      /** Does not render the download button of the toolbar, for apps that have their own. The `download()` method still works. Attribute `hide-download`. */
+      hideDownload: { type: Boolean, attribute: 'hide-download' },
     };
   }
 
@@ -131,6 +134,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     this.scale = 1.2;
     this.loading = true;
     this.errorMessage = '';
+    this.hideDownload = false;
     /** The loaded PDF.js document, or `null` before it loads. */
     this.pdfDocument = null;
     /** @private */
@@ -386,9 +390,11 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
         <button @click="${this.zoomIn}" ?disabled=${this.scale >= MAX_SCALE} aria-label="${this.translations.zoom_in}">
           <dile-lucide-icon-zoom-in></dile-lucide-icon-zoom-in>
         </button>
-        <button @click="${this.download}" aria-label="${this.translations.download}">
-          <dile-lucide-icon-download></dile-lucide-icon-download>
-        </button>
+        ${this.hideDownload ? '' : html`
+          <button @click="${this.download}" aria-label="${this.translations.download}">
+            <dile-lucide-icon-download></dile-lucide-icon-download>
+          </button>
+        `}
       </div>
       <div class="Canvas-wrapper">
         ${this.loading ? html`<p class="Notice" role="status" aria-live="polite" aria-atomic="true">${this.translations.loading}</p>` : ''}

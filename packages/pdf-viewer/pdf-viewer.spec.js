@@ -408,6 +408,74 @@ describe('dile-pdf-viewer', () => {
     expect(clickedAnchor.href).toContain('blob:');
   });
 
+  describe('hide-download', () => {
+    function toolbarButtons(el) {
+      return [...el.shadowRoot.querySelectorAll('.Toolbar button')];
+    }
+
+    it('renders the download button by default', async () => {
+      const el = await renderViewer();
+
+      expect(el.hideDownload).toBe(false);
+      expect(downloadButton(el)).toBeTruthy();
+      expect(toolbarButtons(el)).toHaveLength(5);
+    });
+
+    it('does not render the download button with the hide-download attribute and keeps the rest of the toolbar', async () => {
+      const el = await renderViewer('src="fake.pdf" hide-download');
+
+      expect(el.hideDownload).toBe(true);
+      expect(downloadButton(el)).toBeNull();
+      expect(toolbarButtons(el).map((b) => b.getAttribute('aria-label'))).toEqual([
+        'Previous page', 'Next page', 'Zoom out', 'Zoom in',
+      ]);
+      expect(el.shadowRoot.querySelector('.Toolbar-spacer')).toBeTruthy();
+      expect(el.shadowRoot.querySelector('[role="region"]').getAttribute('aria-description')).toContain('Home');
+    });
+
+    it('re-renders when hideDownload changes at runtime', async () => {
+      const el = await renderViewer();
+
+      el.hideDownload = true;
+      await el.updateComplete;
+      expect(downloadButton(el)).toBeNull();
+
+      el.removeAttribute('hide-download');
+      el.hideDownload = false;
+      await el.updateComplete;
+      expect(downloadButton(el)).toBeTruthy();
+
+      el.setAttribute('hide-download', '');
+      await el.updateComplete;
+      expect(downloadButton(el)).toBeNull();
+    });
+
+    it('keeps download() working when called programmatically', async () => {
+      const el = await renderViewer('src="fake.pdf" filename="report.pdf" hide-download');
+
+      let clickedAnchor = null;
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+        clickedAnchor = this;
+      });
+      const downloaded = waitForEvent(el, 'dile-pdf-viewer-downloaded');
+
+      await el.download();
+      await downloaded;
+
+      expect(clickedAnchor).toBeTruthy();
+      expect(clickedAnchor.download).toBe('report.pdf');
+    });
+
+    it('keeps the keyboard shortcuts working', async () => {
+      mockSuccessfulLoad({ numPages: 3 });
+      const el = await renderViewer('src="fake.pdf" hide-download');
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+      expect(el.page).toBe(3);
+    });
+  });
+
   it('renders toolbar labels in English by default', async () => {
     const el = await renderViewer();
 

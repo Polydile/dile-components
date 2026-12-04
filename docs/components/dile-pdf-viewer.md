@@ -46,6 +46,7 @@ Use the component:
 - **loading**: Boolean (read-only), indicates if the PDF is being loaded.
 - **errorMessage**: String (read-only), error message if PDF loading failed.
 - **language**: String, interface language. Supported: `"en"` (default), `"es"`.
+- **hideDownload**: Boolean, attribute `hide-download`. Does not render the download button of the toolbar, for apps that already have their own. The `download()` method still works. Default: `false`.
 
 ### Methods
 
@@ -154,6 +155,16 @@ External PDFs without proper CORS headers (like many public PDF services) will f
   src="/pdf/crud-docs.pdf"
   filename="crud-docs.pdf"
   page="2">
+</dile-pdf-viewer>
+```
+
+### Without the Download Button
+
+```html:preview
+<dile-pdf-viewer 
+  src="/pdf/crud-docs.pdf"
+  filename="crud-docs.pdf"
+  hide-download>
 </dile-pdf-viewer>
 ```
 
