@@ -6,6 +6,20 @@ import '@dile/ui/components/spinner/spinner-horizontal.js';
 import { labelStyles } from '@dile/ui/components/input/src/label-styles.js';
 import { messageStyles } from '@dile/ui/components/input/src/message-styles.js';
 
+/**
+ * Form-associated select whose options are loaded once from `endpoint` with Axios when the component
+ * is connected (no search). Renders a `dile-select`, a spinner while loading and messages when there
+ * is no data or the request fails. Works as a field of `DileForm`.
+ *
+ * @fires element-changed - When the value changes. `detail`: `{ name, value, selectedItem, selectedLabel }`: the `name` of the field, the selected id, the loaded item of that id (or `null`) and its `displayProperty` (or `''`). Bubbles and is composed.
+ * @fires dile-select-ajax-data-loaded - When the options are loaded. It is not a value change. `detail`: `{ name, value, data, selectedItem, selectedLabel }`: as `element-changed`, plus the loaded items in `data`. Bubbles and is composed.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label and of the empty / error messages.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Bottom margin of the label.
+ * @cssprop [--dile-on-background-color=#303030] - Color of the empty message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the error message (also of the request error message).
+ */
 export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmitChange(LitElement))) {
   static get formAssociated() {
     return true;
@@ -46,24 +60,41 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
 
   static get properties() {
     return {
+      /** Reflected. Name of the field, for the form integration. */
       name: { type: String, reflect: true },
+      /** Label shown above the select. */
       label: { type: String },
+      /** URL to load the options from with `GET`. */
       endpoint: { type: String },
+      /** Id of the selected option. */
       value: { type: String },
-      /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+      /** Reflected. Marks the field as required: shows the required indicator in the label and sets `aria-required`. */
       required: { type: Boolean, reflect: true },
+      /** Disables the select. */
       disabled: { type: Boolean },
+      /** Shows the field with the error style. */
       errored: { type: Boolean },
+      /** Help or error message shown below the select. */
       message: { type: String },
+      /** Text of the empty option. */
       selectDefaultPlaceholder: { type: String },
+      /** Message shown when the endpoint returns no options. */
       emptyMessage: { type: String },
+      /** Message shown when the request fails. */
       ajaxErrorMessage: { type: String },
+      /** First-level property of the response body that holds the array of options. */
       resultDataProperty: { type: String },
+      /** Function `(response) => array` that extracts the options from the response body. It has priority over `resultDataProperty`. */
       getSelectResultList: { type: Object },
+      /** Property of each item shown as the option text. */
       displayProperty: { type: String },
+      /** Property of each item used as the option value. */
       idProperty: { type: String },
+      /** Maximum number of results; sent in `pageParamName` when both are set. */
       maxResults: { type: Number },
+      /** Query string parameter that carries `maxResults`. */
       pageParamName: { type: String },
+      /** Extra query string parameters sent in the request. */
       additionalQueryString: { type: Object },
       loading: { type: Boolean, state: true },
       ajaxError: { type: Boolean, state: true },
@@ -82,6 +113,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
     this.loading = false;
     this.ajaxError = false;
     this.data = [];
+    /** @private `ElementInternals` of the form-associated element. */
     this.internals = this.attachInternals();
   }
 
@@ -108,6 +140,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
     }
   }
 
+  /** Loads the options from `endpoint` and dispatches `dile-select-ajax-data-loaded`. Called when the component is connected. */
   loadData() {
     this.loading = true;
     this.ajaxError = false;
@@ -133,6 +166,11 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
       .catch(() => this.registerError());
   }
 
+  /**
+   * Extracts the options from the response body (`getSelectResultList`, `resultDataProperty` or the body when it is an array).
+   * @param {Object|Array} json - The response body.
+   * @returns {Array}
+   */
   getResultData(json) {
     if (this.getSelectResultList) {
       return this.getSelectResultList(json) ?? [];
@@ -160,6 +198,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
     return this.selectedItem?.[this.displayProperty] ?? '';
   }
 
+  /** Dispatches `element-changed` with the value and the selected item. */
   emmitChange() {
     this.dispatchEvent(new CustomEvent('element-changed', {
       bubbles: true,
@@ -174,6 +213,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
   }
 
   // Notifies that options are available, without emitting a value change
+  /** Dispatches `dile-select-ajax-data-loaded`. */
   dispatchDataLoaded() {
     this.dispatchEvent(new CustomEvent('dile-select-ajax-data-loaded', {
       bubbles: true,
@@ -188,12 +228,14 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
     }));
   }
 
+  /** @private Shows the request error message. */
   registerError() {
     this.ajaxError = true;
     this.loading = false;
   }
 
   // Sets the native select value after options are rendered
+  /** Sets `value` in the inner `dile-select` (after the options are rendered). */
   selectCurrentValue() {
     const select = this.shadowRoot.querySelector('dile-select');
     if (select) {
@@ -201,6 +243,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
     }
   }
 
+  /** @private Sets `value` when the inner select changes. */
   onSelected(e) {
     this.value = e.detail.value;
     e.stopPropagation();

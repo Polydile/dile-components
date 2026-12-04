@@ -38,6 +38,48 @@ function updateScrollLock() {
 
 // DileOverlay is only used for its updatePosition() method, which places the floating sheet
 // next to the trigger and keeps it inside the viewport. open(), close() and toggle() are overridden.
+/**
+ * Option of a `dile-bottom-nav` bar, with an icon and a label. Without slotted content it is a
+ * navigation option (a button, or a link with `href`) that selects itself when clicked. With
+ * slotted content, clicking it opens that content in a bottom sheet instead (over a dark overlay
+ * in a fixed bar, as a floating card over the item in a `static` bar) and does not change the
+ * selection, unless `selectable` is set.
+ *
+ * The sheet closes with the close icon of the item, a click on the overlay or outside the card,
+ * Escape, a click on an element with `data-close` inside it (or any link or button with
+ * `close-on-click`), or when another item opens its sheet. The floating card position is
+ * controlled with the `verticalAlign`, `horizontalAlign`, `moveTop` and `moveLeft` properties of `DileOverlay`.
+ *
+ * @fires dile-bottom-nav-item-click - When the item is clicked, with or without bottom sheet. `detail`: `{ name, item }`: the `name` of the item and the item element. Bubbles and is composed.
+ * @fires dile-bottom-nav-sheet-opened - When the bottom sheet opens. `detail`: `{ name, item }`: the `name` of the item and the item element. Bubbles and is composed; `dile-bottom-nav` uses it to close the other sheets.
+ * @fires dile-bottom-nav-sheet-closed - When the bottom sheet closes. `detail`: `{ name, item }`: the `name` of the item and the item element. Bubbles and is composed.
+ * @slot - Default slot: content of the bottom sheet. When empty, the item has no bottom sheet.
+ * @slot icon - Custom icon element, replacing the `icon` property.
+ * @cssprop --dile-bottom-nav-item-color - Icon and label color. Defaults to `--dile-on-background-color`, then `#666`.
+ * @cssprop --dile-bottom-nav-item-selected-color - Icon and label color of the selected item, also used for the focus outline. Defaults to `--dile-secondary-color`, then `#039be5`.
+ * @cssprop [--dile-bottom-nav-item-padding=4px 2px] - Padding of the item.
+ * @cssprop [--dile-bottom-nav-item-gap=2px] - Space between the icon and the label.
+ * @cssprop [--dile-bottom-nav-icon-size=24px] - Size of the icon.
+ * @cssprop [--dile-bottom-nav-label-font-size=0.75rem] - Font size of the label.
+ * @cssprop [--dile-bottom-nav-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-bottom-nav-label-selected-font-weight=bold] - Font weight of the label of the selected item.
+ * @cssprop [--dile-bottom-nav-close-icon-size=44px] - Size of the close icon circle shown while the sheet is opened.
+ * @cssprop --dile-bottom-nav-close-icon-background-color - Background of the close icon circle. Defaults to `--dile-bottom-nav-item-selected-color`, then `--dile-secondary-color`, then `#039be5`.
+ * @cssprop --dile-bottom-nav-close-icon-color - Color of the close icon. Defaults to `--dile-bottom-nav-background-color`, then `--dile-background-color`, then `#fff`.
+ * @cssprop [--dile-bottom-nav-overlay-background-color=rgba(0, 0, 0, 0.5)] - Color of the overlay behind the sheet (fixed bar).
+ * @cssprop --dile-bottom-nav-sheet-background-color - Background color of the sheet. Defaults to `--dile-background-color`, then `#fff`.
+ * @cssprop --dile-bottom-nav-sheet-text-color - Text color of the sheet. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-bottom-nav-sheet-max-width=none] - Max width of the sheet (fixed bar).
+ * @cssprop [--dile-bottom-nav-sheet-width=280px] - Width of the floating sheet (static bar).
+ * @cssprop [--dile-bottom-nav-sheet-max-height=75vh] - Max height of the sheet; the content scrolls beyond it.
+ * @cssprop [--dile-bottom-nav-sheet-gap=8px] - Space between the sheet, the bar and the screen edges (fixed bar).
+ * @cssprop [--dile-bottom-nav-sheet-border-radius=12px] - Border radius of the sheet.
+ * @cssprop [--dile-bottom-nav-sheet-box-shadow=0 -4px 16px rgba(0, 0, 0, 0.2)] - Shadow of the sheet.
+ * @cssprop [--dile-bottom-nav-sheet-padding=1rem] - Padding of the sheet.
+ * @cssprop --dile-on-background-color - Theme color used as the item and sheet text fallback.
+ * @cssprop --dile-secondary-color - Theme color used as the selected color fallback.
+ * @cssprop --dile-background-color - Theme color used as the sheet background fallback.
+ */
 export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSelectableItem(LitElement))) {
   static get properties() {
     return {
@@ -99,7 +141,9 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     this.horizontalAlign = 'center';
     this.moveTop = -8;
     this._positionRafId = null;
+    /** @private Bound listener of viewport scroll and resize while the sheet is opened. */
     this.viewportChangeHandler = this._onViewportChange.bind(this);
+    /** @private Bound listener of document clicks that closes the floating sheet. */
     this.documentClickHandler = this._onDocumentClick.bind(this);
   }
 
@@ -361,6 +405,7 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     `;
   }
 
+  /** @private Template of the trigger content: icon and label, or the close icon. */
   get contentTemplate() {
     if (this.opened && this._hasSheet) {
       return html`
@@ -376,6 +421,7 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     `;
   }
 
+  /** @private Template of the trigger as a native link. */
   get linkTemplate() {
     return html`
       <a
@@ -388,6 +434,7 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     `;
   }
 
+  /** @private Template of the trigger as a native button. */
   get buttonTemplate() {
     return html`
       <button
@@ -439,6 +486,7 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     }
   }
 
+  /** Opens or closes the bottom sheet. */
   toggle() {
     if (this.opened) {
       this.close();
@@ -447,6 +495,10 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     }
   }
 
+  /**
+   * Opens the bottom sheet, dispatches `dile-bottom-nav-sheet-opened` and moves the focus to the
+   * sheet. Does nothing if the item has no slotted content or is already opened.
+   */
   async open() {
     if (this.opened || !this._hasSheet) {
       return;
@@ -463,6 +515,10 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     this.shadowRoot.querySelector('.sheet').focus({ preventScroll: true });
   }
 
+  /**
+   * Closes the bottom sheet and dispatches `dile-bottom-nav-sheet-closed`. If the focus was inside
+   * the item, it goes back to the trigger. Does nothing if the sheet is not opened.
+   */
   async close() {
     if (!this.opened) {
       return;

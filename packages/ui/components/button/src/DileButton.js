@@ -4,16 +4,62 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import '../../spinner/spinner-icon.js';
 import '@dile/iconlib/dile-iconlib.js';
 
+/**
+ * Button with theme styles, an optional icon (dile-iconlib `"family.name"` format) and a loading
+ * state with a spinner. It is form-associated: with `type="submit"` it submits its closest
+ * `<form>` (sending its `name`/`value` pair) and with `type="reset"` it resets it.
+ *
+ * @slot - Default slot: the label of the button.
+ * @cssprop [--dile-button-padding-y=0.5rem] - Vertical padding.
+ * @cssprop [--dile-button-padding-x=0.8rem] - Horizontal padding.
+ * @cssprop [--dile-button-border-radius=2rem] - Border radius.
+ * @cssprop [--dile-button-width=auto] - Width of the inner button (use `100%` with a block-level host for a full-width button).
+ * @cssprop [--dile-button-justify-content=center] - Horizontal alignment of the content (icon and label).
+ * @cssprop [--dile-button-text-align=center] - Alignment of the label lines when the text wraps.
+ * @cssprop [--dile-button-border-width=3px] - Border width.
+ * @cssprop --dile-button-border-color - Border color. Defaults to `--dile-primary-dark-color`, then `#12354d`.
+ * @cssprop --dile-button-background-color - Background color. Defaults to `--dile-primary-color`, then `#7BB93D`.
+ * @cssprop --dile-button-text-color - Text color. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop [--dile-button-font-size=1rem] - Font size. The icon and spinner sizes are calculated from it.
+ * @cssprop [--dile-button-font-weight=bold] - Font weight.
+ * @cssprop [--dile-button-text-transform=none] - Text transform.
+ * @cssprop [--dile-button-letter-spacing=0] - Letter spacing.
+ * @cssprop [--dile-button-box-shadow=none] - Box shadow.
+ * @cssprop --dile-button-hover-background-color - Background color on hover. Defaults to `--dile-button-background-color`, then `--dile-primary-light-color`, then `#f3f3ae`.
+ * @cssprop --dile-button-hover-text-color - Text color on hover. Defaults to `--dile-button-text-color`, then `--dile-on-primary-light-color`, then `#303030`.
+ * @cssprop --dile-button-hover-border-color - Border color on hover. Defaults to `--dile-button-border-color`, then `--dile-primary-color`, then `#666666`.
+ * @cssprop [--dile-button-ring-color=#12c9e9] - Color of the focus ring.
+ * @cssprop [--dile-button-ring-offset-width=3px] - Width of the focus ring.
+ * @cssprop --dile-button-disabled-background-color - Background color when disabled or loading. Defaults to `--dile-button-background-color`, then `#ccc`.
+ * @cssprop --dile-button-disabled-border-color - Border color when disabled or loading. Defaults to `--dile-button-border-color`, then `#bbb`.
+ * @cssprop --dile-button-disabled-text-color - Text color when disabled or loading. Defaults to `--dile-button-text-color`, then `#999`.
+ * @cssprop [--dile-button-spinner-gap=0.5rem] - Space between the label and the loading spinner.
+ * @cssprop --dile-button-spinner-size - Size of the loading spinner. Defaults to `0.8` times `--dile-button-font-size`.
+ * @cssprop [--dile-button-icon-separation=0.3rem] - Space between the icon and the label (only when there is a label).
+ * @cssprop --dile-button-icon-size - Size of the icon. Defaults to `1.125` times `--dile-button-font-size`.
+ * @cssprop --dile-button-icon-color - Color of the icon. Defaults to `--dile-button-text-color`, then `--dile-on-primary-color`, then `#fff`.
+ * @cssprop --dile-button-icon-hover-color - Color of the icon on hover. Defaults to `--dile-button-hover-text-color`, then `--dile-button-text-color`, then `--dile-on-primary-light-color`, then `#303030`.
+ * @cssprop --dile-primary-color - Theme color used as the background fallback (and the hover border fallback).
+ * @cssprop --dile-primary-dark-color - Theme color used as the border fallback.
+ * @cssprop --dile-primary-light-color - Theme color used as the hover background fallback.
+ * @cssprop --dile-on-primary-color - Theme color used as the text, icon and spinner color fallback.
+ * @cssprop --dile-on-primary-light-color - Theme color used as the hover text fallback.
+ */
 export class DileButton extends LitElement {
 
   static formAssociated = true;
 
   static get properties() {
     return {
+      /** Disables the button. The disabled styles apply through the `disabled` attribute (the property is not reflected). */
       disabled: { type: Boolean },
+      /** Shows a loading spinner (instead of the icon) and blocks the interaction while it is `true`. */
       loading: { type: Boolean, reflect: true },
+      /** Name of the button, sent with `value` when it submits a form. Reflected to the attribute. */
       name: { type: String, reflect: true },
+      /** Type of the button: `"button"`, `"submit"` (submits the closest form) or `"reset"` (resets it). */
       type: { type: String },
+      /** Value sent for `name` when this button submits the form. */
       value: { type: String },
       /**
        * Icon to display, in the dile-iconlib `"family.name"` format
@@ -187,6 +233,10 @@ export class DileButton extends LitElement {
     `;
   }
 
+  /**
+   * Template of the icon. Subclasses override it to render other kinds of icons.
+   * @protected
+   */
   get iconTemplate() {
     const side = this.iconPosition === 'right' ? 'icon-right' : 'icon-left';
     return html`

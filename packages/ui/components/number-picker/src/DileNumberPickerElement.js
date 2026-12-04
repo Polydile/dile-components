@@ -3,6 +3,24 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import { arrowDropUpLargeIcon, arrowDropDownLargeIcon } from '@dile/icons';
 import '../../icon/icon.js'
 
+/**
+ * Minimal integer picker: a text input with increment / decrement arrows, without label or message.
+ * It is the base of `dile-number-picker` and can be used alone inside other components.
+ *
+ * @fires dile-number-picker-value-changed - When the value changes by typing, the arrows or the `value` property, and on the first render. `detail`: the new formatted value, a string (with leading zeros when `leadingZeros` is set). Bubbles and is composed.
+ * @cssprop [--dile-number-picker-icon-size=16px] - Size of the increment / decrement icons.
+ * @cssprop [--dile-number-picker-icon-color=#888] - Color of the increment / decrement icons.
+ * @cssprop [--dile-number-picker-padding=0.15rem 0.25rem] - Padding of the input.
+ * @cssprop [--dile-number-picker-width=48px] - Width of the input.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the input.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the input.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the input.
+ * @cssprop [--dile-input-font-size=1em] - Font size of the input.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the input.
+ * @cssprop [--dile-input-color=#303030] - Text color of the input.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color of the input when `errored`.
+ * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the input when disabled.
+ */
 export class DileNumberPickerElement extends LitElement {
   static get styles() {
     return css`
@@ -51,14 +69,19 @@ export class DileNumberPickerElement extends LitElement {
 
   static get properties() {
     return {
+      /** Current value. It is cleaned and formatted on every change (with leading zeros when `leadingZeros` is set). */
       value: { type: String },
+      /** Maximum number of digits of the value. It also sets the padding length with `leadingZeros`. */
       digits: { type: Number },
+      /** Pads the value with zeros up to `digits`. Attribute: `leadingzeros`. */
       leadingZeros: { type: Boolean },
+      /** Increment / decrement applied by the arrows. */
       step: { type: Number },
       /** Set errored state */
       errored: { type: Boolean },
       /** Set the application focus to this the input component after the initialization */
       focusOnStart: { type: Boolean },
+      /** Minimum allowed value (integer). No minimum when empty. */
       min: { 
         type: String,
         converter: {
@@ -70,6 +93,7 @@ export class DileNumberPickerElement extends LitElement {
           }
         }
       },
+      /** Maximum allowed value (integer). No maximum when empty. */
       max: { 
         type: String,
         converter: {
@@ -81,7 +105,9 @@ export class DileNumberPickerElement extends LitElement {
           }
         }
       },
+      /** Marks the input as required with `aria-required="true"`. */
       required: { type: Boolean, reflect: true },
+      /** Disables the input and the arrows. */
       disabled: { type: Boolean },
       /** Accessible description of the input, applied as aria-description (e.g. the validation message of the parent field) */
       accessibleDescription: { type: String },
@@ -97,6 +123,10 @@ export class DileNumberPickerElement extends LitElement {
     this.disabled = false;
   }
 
+  /**
+   * The native input element.
+   * @returns {HTMLInputElement}
+   */
   get elinput() {
     return this.shadowRoot.getElementById('elinput');
   }
@@ -190,6 +220,7 @@ export class DileNumberPickerElement extends LitElement {
     return val;
   }
 
+  /** Adds `step` to the value, unless the result exceeds `digits`. */
   increment() {
     if(!this.disabled) {
       let current = parseInt(this._clean(this.elinput.value), 10) || 0;
@@ -205,6 +236,7 @@ export class DileNumberPickerElement extends LitElement {
     }
   }
 
+  /** Subtracts `step` from the value, never below `0`. */
   decrement() {
     if(!this.disabled) {
       let current = parseInt(this._clean(this.elinput.value), 10) || 0;
@@ -215,11 +247,13 @@ export class DileNumberPickerElement extends LitElement {
     }
   }
 
+  /** Moves the focus to the input. */
   focus() {
     console.log(this.elinput);
     this.elinput.focus();
   }
 
+  /** Sets the value to `0`. */
   clear() {
     this.value = 0;
     this.elinput.value = 0;

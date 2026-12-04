@@ -2,17 +2,36 @@ import { html, css, LitElement } from "lit";
 import '../../app-drawer/app-drawer.js';
 import '../../hamburger/hamburger.js';
 
+/**
+ * Responsive navigation menu: a hamburger button that opens the content of the `menu` slot
+ * in a `dile-app-drawer`, from the top or from the left.
+ *
+ * Add the `dile-cloak` attribute to the slotted menu (with a global `[dile-cloak] { display: none !important; }` rule)
+ * to hide it before the component is initialized; the component removes the attribute.
+ * The look can also be customized with the custom properties of `dile-hamburger` and `dile-app-drawer`.
+ *
+ * @fires dile-menu-hamburger-opened - When `opened` changes to `true`. `detail`: `{ opened }`: the new state (`true`). Bubbles and is composed.
+ * @fires dile-menu-hamburger-closed - When `opened` changes to `false`, including the initial render with the default closed state. `detail`: `{ opened }`: the new state (`false`). Bubbles and is composed.
+ * @slot menu - The menu content shown inside the drawer.
+ * @cssprop [--dile-hamburger-always-visible-zindex=100] - `z-index` of the hamburger button when `hamburgerAlwaysVisible` is set.
+ */
 export class DileMenuHamburger extends LitElement {
   static get properties() {
     return {
+      /** Side the menu opens from, with its animation: `"top"` or `"left"`. */
       direction: {
         type: String,
         reflect: true
       },
+      /** Whether the menu is open. */
       opened: {
         type: Boolean,
         reflect: true
       },
+      /**
+       * Keeps the hamburger button visible over the open drawer by raising its `z-index`.
+       * Attribute: `hamburgeralwaysvisible`.
+       */
       hamburgerAlwaysVisible: {
         type: Boolean,
         reflect: true
@@ -83,14 +102,17 @@ export class DileMenuHamburger extends LitElement {
     `;
   }
 
+  /** Toggles the menu between opened and closed. */
   toggle() {
     this.opened = ! this.opened;
   }
 
+  /** Opens the menu. */
   open() {
     this.opened = true;
   }
 
+  /** Closes the menu. */
   close() {
     this.opened = false;
   }

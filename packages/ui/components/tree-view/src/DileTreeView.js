@@ -30,8 +30,58 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * are turned into the same internal model, so there is a single source of truth
  * at any time: `items` when it is set, the markup otherwise.
  *
- * Node object: { value, label, icon, expandedIcon, badge, disabled, expanded,
- * lazy, children }.
+ * Node object: `{ value, label, icon, expandedIcon, badge, disabled, expanded,
+ * lazy, children }`.
+ *
+ * @fires dile-tree-view-selection-changed - When the selection changes, by the user or `select()`. `detail`: `{ value, node, selected, selectedNodes }`: the new `value` of the tree, the node object, whether `node` is now selected and the node objects of all the selected nodes. Bubbles and is composed.
+ * @fires dile-tree-view-expanded-changed - When a branch is expanded or collapsed by the user, `expand()`, `collapse()` or `toggle()` (not by `expandAll()` / `collapseAll()`). `detail`: `{ value, node, expanded, expandedValues }`: the value and node object of the branch, whether it is now expanded and the values of all the expanded branches. Bubbles and is composed.
+ * @fires dile-tree-view-load - When a lazy branch needs its children. `detail`: `{ value, node }`: the value and node object of the branch. Bubbles and is composed.
+ * @fires dile-tree-view-load-error - When `loadChildren` rejects (the branch collapses). `detail`: `{ value, node, error }`: the value and node object of the branch and the error. Bubbles and is composed.
+ * @csspart tree - The `role="tree"` list.
+ * @csspart row - The row of each node.
+ * @csspart row-selected - The row of each selected node (in addition to `row`).
+ * @csspart icon - The icon of a node.
+ * @csspart label - The label of a node.
+ * @csspart badge - The badge of a node.
+ * @csspart empty-branch - The text shown inside an expanded branch without children.
+ * @csspart empty - The text shown when the tree has no nodes.
+ * @cssprop [--dile-tree-view-font-size=1rem] - Font size.
+ * @cssprop [--dile-tree-view-text-color=#1e293b] - Text color.
+ * @cssprop [--dile-tree-view-background-color=transparent] - Background color.
+ * @cssprop [--dile-tree-view-border=none] - Border.
+ * @cssprop [--dile-tree-view-border-radius=0] - Border radius.
+ * @cssprop [--dile-tree-view-padding=0] - Padding.
+ * @cssprop [--dile-tree-view-indent=1.25rem] - Indentation per level.
+ * @cssprop [--dile-tree-view-row-gap=0.4rem] - Gap between the parts of a row.
+ * @cssprop [--dile-tree-view-row-min-height=2rem] - Minimum height of a row.
+ * @cssprop [--dile-tree-view-row-padding-x=0.5rem] - Horizontal padding of a row.
+ * @cssprop [--dile-tree-view-row-padding-y=0.25rem] - Vertical padding of a row.
+ * @cssprop [--dile-tree-view-row-border-radius=6px] - Border radius of a row.
+ * @cssprop [--dile-tree-view-hover-background-color=#f1f5f9] - Background of a row on hover.
+ * @cssprop [--dile-tree-view-focus-ring-color=#12c9e9] - Color of the focus outline.
+ * @cssprop [--dile-tree-view-selected-background-color=#e0f2fe] - Background of a selected row.
+ * @cssprop [--dile-tree-view-selected-text-color=#075985] - Text color of a selected row.
+ * @cssprop --dile-tree-view-selected-border-radius - Border radius of a selected row. Defaults to `--dile-tree-view-row-border-radius`, then `6px`.
+ * @cssprop [--dile-tree-view-selected-indicator-color=#0284c7] - Color of the start bar of a selected row (visible only when `--dile-tree-view-selected-indicator-width` is set).
+ * @cssprop [--dile-tree-view-selected-indicator-width=0px] - Width of the start bar of a selected row. Set it (e.g. `3px`) to show the bar.
+ * @cssprop [--dile-tree-view-selected-font-weight=600] - Font weight of a selected row.
+ * @cssprop [--dile-tree-view-icon-size=1.15rem] - Size of the node icons.
+ * @cssprop --dile-tree-view-icon-color - Color of the node icons. Defaults to `--dile-tree-view-text-color`, then `#475569`.
+ * @cssprop --dile-tree-view-selected-icon-color - Color of the node icons on selected rows. Defaults to `--dile-tree-view-selected-text-color`, then `#075985`.
+ * @cssprop [--dile-tree-view-toggle-size=1.25rem] - Size of the expand / collapse toggle box.
+ * @cssprop [--dile-tree-view-toggle-icon-size=1rem] - Size of the chevron.
+ * @cssprop [--dile-tree-view-toggle-color=currentColor] - Color of the chevron.
+ * @cssprop [--dile-tree-view-badge-background-color=#e2e8f0] - Background of the badges.
+ * @cssprop [--dile-tree-view-badge-text-color=#334155] - Text color of the badges.
+ * @cssprop [--dile-tree-view-badge-font-size=0.75rem] - Font size of the badges.
+ * @cssprop [--dile-tree-view-badge-padding=0.2rem 0.45rem] - Padding of the badges.
+ * @cssprop [--dile-tree-view-badge-border-radius=999px] - Border radius of the badges.
+ * @cssprop [--dile-tree-view-spinner-size=1rem] - Size of the loading spinner.
+ * @cssprop [--dile-tree-view-spinner-color=currentColor] - Color of the loading spinner.
+ * @cssprop [--dile-tree-view-empty-color=#64748b] - Color of the empty texts.
+ * @cssprop [--dile-tree-view-empty-font-size=0.875em] - Font size of the empty texts.
+ * @cssprop [--dile-tree-view-disabled-node-opacity=0.5] - Opacity of a disabled node.
+ * @cssprop [--dile-tree-view-disabled-opacity=0.6] - Opacity of the disabled tree.
  */
 export class DileTreeView extends LitElement {
   static get properties() {
@@ -387,7 +437,11 @@ export class DileTreeView extends LitElement {
   // Public API
   // ---------------------------------------------------------------------------
 
-  /** Returns the node object with the given value, or undefined. */
+  /**
+   * Returns the node object with the given value, or `undefined`.
+   * @param {string} value - Value of the node.
+   * @returns {object|undefined}
+   */
   getNode(value) {
     return this._index.get(String(value))?.node;
   }
@@ -397,7 +451,11 @@ export class DileTreeView extends LitElement {
     return this._selectedKeys().map((key) => this._index.get(key)?.node).filter(Boolean);
   }
 
-  /** Expands a branch, loading its children when it is lazy. Returns false when it cannot be expanded. */
+  /**
+   * Expands a branch, loading its children when it is lazy.
+   * @param {string} value - Value of the branch.
+   * @returns {boolean} `false` when it cannot be expanded.
+   */
   expand(value) {
     const entry = this._index.get(String(value));
     if (!entry || !this._isBranch(entry) || entry.disabled || this._isExpanded(entry)) return false;
@@ -407,7 +465,11 @@ export class DileTreeView extends LitElement {
     return true;
   }
 
-  /** Collapses a branch. Returns false when it was not expanded. */
+  /**
+   * Collapses a branch.
+   * @param {string} value - Value of the branch.
+   * @returns {boolean} `false` when it was not expanded.
+   */
   collapse(value) {
     const entry = this._index.get(String(value));
     if (!entry || !this._isExpanded(entry)) return false;
@@ -428,14 +490,18 @@ export class DileTreeView extends LitElement {
     return true;
   }
 
-  /** Toggles a branch. */
+  /**
+   * Expands or collapses a branch.
+   * @param {string} value - Value of the branch.
+   * @returns {boolean} `false` when nothing changed.
+   */
   toggle(value) {
     const entry = this._index.get(String(value));
     if (!entry) return false;
     return this._isExpanded(entry) ? this.collapse(value) : this.expand(value);
   }
 
-  /** Expands every loaded branch (lazy branches that are not loaded yet are left closed). */
+  /** Expands every loaded branch (lazy branches that are not loaded yet are left closed). Dispatches no event. */
   expandAll() {
     const keys = [...this._index.values()]
       .filter((entry) => entry.children !== null && !entry.disabled)
@@ -443,7 +509,7 @@ export class DileTreeView extends LitElement {
     this.expanded = [...new Set([...this._expandedKeys(), ...keys])];
   }
 
-  /** Collapses every branch. */
+  /** Collapses every branch. Dispatches no event. */
   collapseAll() {
     this.expanded = [];
     this._loading = new Set([...this._loading].filter((key) => this._inFlight.has(key)));
@@ -457,7 +523,8 @@ export class DileTreeView extends LitElement {
 
   /**
    * Selects a node (single) or toggles its selection (multiple).
-   * Returns false when the node cannot be selected.
+   * @param {string} value - Value of the node.
+   * @returns {boolean} `false` when the node cannot be selected (disabled, or `selection="none"`).
    */
   select(value) {
     const entry = this._index.get(String(value));
@@ -484,7 +551,10 @@ export class DileTreeView extends LitElement {
     return true;
   }
 
-  /** Moves the keyboard focus to a node. Its ancestors must be expanded. */
+  /**
+   * Moves the keyboard focus to a node. Its ancestors must be expanded.
+   * @param {string} value - Value of the node.
+   */
   focusNode(value) {
     const entry = this._index.get(String(value));
     if (entry) this._focusEntry(entry, true);
@@ -495,6 +565,9 @@ export class DileTreeView extends LitElement {
    * them) and clears its loading state. With `items`, a new array is assigned
    * to `items` (the original objects are not mutated); with markup, new
    * `dile-tree-node` elements are appended.
+   * @param {string} value - Value of the branch.
+   * @param {Array<object>} [children=[]] - Node objects of the children.
+   * @returns {boolean} `false` when the branch does not exist.
    */
   setChildren(value, children = []) {
     const key = String(value);

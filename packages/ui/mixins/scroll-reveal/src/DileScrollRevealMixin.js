@@ -40,6 +40,11 @@ function isGroup(element) {
  *
  * The mixin sets `data-reveal-state="pending|revealed"` and `--dile-reveal-delay` on the
  * managed elements; `revealStyles` turns those states into the hide/show transition.
+ *
+ * @cssprop [--dile-reveal-duration=0.7s] - Duration of the reveal transition. Read by `revealStyles`.
+ * @cssprop [--dile-reveal-easing=cubic-bezier(0.22, 1, 0.36, 1)] - Easing of the movement. Read by `revealStyles`.
+ * @cssprop [--dile-reveal-distance=1.75rem] - Vertical distance travelled by `data-reveal` elements. Read by `revealStyles`.
+ * @cssprop [--dile-reveal-distance-x=2.5rem] - Horizontal distance travelled by `from-right` / `from-left` elements. Read by `revealStyles`.
  */
 export const DileScrollRevealMixin = (superclass) => class extends superclass {
   static get properties() {

@@ -2,6 +2,20 @@ import { LitElement, html, css } from 'lit';
 import { doneIcon } from '@dile/icons/index.js';
 import '../../icon/icon.js';
 
+/**
+ * One circle of the scale of `dile-rating-scale-question`.
+ *
+ * @internal
+ * @fires dile-rating-scale-option-selected - When the option is clicked. Bubbles and is composed. `detail`: `{ value }`: the `value` of the option.
+ * @cssprop [--dile-rating-scale-color-left=#4db6ac] - Color of the left options.
+ * @cssprop [--dile-rating-scale-color-neutral=#9b9faa] - Color of the neutral option.
+ * @cssprop [--dile-rating-scale-color-right=#ff8a65] - Color of the right options.
+ * @cssprop [--dile-rating-scale-option-size-bigger=45px] - Size of the outermost circles.
+ * @cssprop [--dile-rating-scale-option-size-big=35px] - Size of the second circles.
+ * @cssprop [--dile-rating-scale-option-size-small=28px] - Size of the third circles.
+ * @cssprop [--dile-rating-scale-option-size-smaller=25px] - Size of the innermost circles.
+ * @cssprop [--dile-rating-scale-option-checked-color=#fff] - Color of the check icon of the selected option.
+ */
 export class DileRatingScaleOption extends LitElement {
     static styles = [
         css`
@@ -134,10 +148,15 @@ export class DileRatingScaleOption extends LitElement {
 
     static get properties() {
       return {
+        /** Accessible text of the option (only the ends and the neutral option have one). */
         label: { type: String },
+        /** Value of the option, sent in the selection event. */
         value: { type: String },
+        /** Size class: `sizeBigger`, `sizeBig`, `sizeSmall` or `sizeSmaller`. */
         size: { type: String },
+        /** Color class: `leftColor`, `neutralColor` or `rightColor`. */
         color: { type: String },
+        /** Whether the option is the selected one. */
         selected: {
             type: Boolean,
             reflect: true
@@ -168,6 +187,7 @@ export class DileRatingScaleOption extends LitElement {
         `;
     }
 
+    /** @private Handles the click on the option. */
     select() {
         this.dispatchEvent(new CustomEvent('dile-rating-scale-option-selected', {
             bubbles: true,
@@ -178,6 +198,7 @@ export class DileRatingScaleOption extends LitElement {
         }));
     }
 
+    /** @private Returns the classes of the check icon. */
     checked(){
         return this.selected ? `${this.size}Checked checked`: 'noChecked';
     }

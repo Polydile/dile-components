@@ -1,14 +1,3 @@
-/**
- *
- * # DileCloseDocumentClick
- *
- * Custom Element Mixin offers a way to close elements when the user clicks in any area of the document.
- *
- * To use it you olny need to extend your custom element class with it.
- *
- * Only depends on a close() method in the extended custom element.
- *
- */
 // True when node is inside ancestor, crossing shadow roots.
 function isComposedAncestor(ancestor, node) {
   let current = node?.parentNode || node?.host;
@@ -21,6 +10,13 @@ function isComposedAncestor(ancestor, node) {
   return false;
 }
 
+/**
+ * Mixin that closes the component when the user clicks anywhere in the document.
+ * A single `click` listener on `document` is shared by every connected element
+ * that uses the mixin, and it calls `closeFromDocumentClick()` on each of them.
+ *
+ * The component must implement a `close()` method.
+ */
 export const DileCloseDocumentClick = (SuperClass) =>
   class extends SuperClass {
 
@@ -61,7 +57,7 @@ export const DileCloseDocumentClick = (SuperClass) =>
     }
 
     /**
-     * Close all the elements of this type
+     * Closes all the connected elements that use this mixin, this one included.
      */
     closeAll() {
       if(DileCloseDocumentClick.elements) {
@@ -72,11 +68,11 @@ export const DileCloseDocumentClick = (SuperClass) =>
     }
 
     /**
-     * Close the other items of this type (distinct to this).
+     * Closes the other connected elements that use this mixin (not this one).
      *
-     * Items that contain this one are kept opened, so an overlay opened inside another
-     * (a menu inside a popover) does not close its parent. Items with a truthy
-     * allowMultiple property are out of the exclusivity and are also kept opened.
+     * Elements that contain this one are kept opened, so an overlay opened inside another
+     * (a menu inside a popover) does not close its parent. Elements with a truthy
+     * `allowMultiple` property are out of the exclusivity and are also kept opened.
      */
     closeOthers() {
       DileCloseDocumentClick.elements.forEach((item) => {
@@ -87,8 +83,8 @@ export const DileCloseDocumentClick = (SuperClass) =>
     }
 
     /**
-     * Close requested by a click in the document. Calls close() by default.
-     * Override it to ignore these closes in some states, as DileOverlay does
+     * Close requested by a click in the document. Calls `close()` by default.
+     * Override it to ignore these closes in some states, as `DileOverlay` does
      * while the overlay is opening.
      */
     closeFromDocumentClick() {
@@ -96,7 +92,8 @@ export const DileCloseDocumentClick = (SuperClass) =>
     }
 
     /**
-     * This method only alerts the developer to create the close() method in his component
+     * Closes the component. The mixin's version only logs a warning: the component
+     * must override it with its own closing behavior.
      */
     close() {
       console.log(

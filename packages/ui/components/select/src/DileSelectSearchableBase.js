@@ -24,6 +24,52 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * - loadData(): fill the results for the current `keyword`, calling setResults(data) when ready.
  * - resolveSelectedText(): set `selectedText` for the current `value` (initial value or set()).
  * - selectedTextChangedEventName: name of the event fired when the selected text changes.
+ *
+ * Each subclass documents its own `...-selected-text-changed` event.
+ *
+ * @cssprop [--dile-input-width=100%] - Width of the search field.
+ * @cssprop [--dile-input-padding=5px] - Padding of the search field.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the search field.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the search field.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the search field.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the search field.
+ * @cssprop [--dile-input-color=#303030] - Text color of the search field.
+ * @cssprop [--dile-input-font-size=1em] - Font size of the search field.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the search field.
+ * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop --dile-input-focus-border-color - Border color of the search field on focus, and outline of the clear button. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop --dile-link-color - Theme color used as fallback of `--dile-input-focus-border-color`.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
+ * @cssprop [--dile-select-overlay-z-index=999] - z-index of the results popup and the status box.
+ * @cssprop [--dile-select-overlay-background-color=#fff] - Background color of the results popup and the status box.
+ * @cssprop [--dile-select-overlay-color=#303030] - Text color of the results popup and the status box.
+ * @cssprop [--dile-select-overlay-border-radius=5px] - Border radius of the results popup and the status box.
+ * @cssprop [--dile-select-overlay-box-shadow=0 4px 10px rgba(0, 0, 0, 0.15)] - Box shadow of the results popup and the status box.
+ * @cssprop --dile-select-overlay-padding - Padding of the status box (`7px 10px` by default) and of the results popup (`4px 0` by default).
+ * @cssprop [--dile-select-overlay-max-height=260px] - Maximum height of the results popup before it scrolls.
+ * @cssprop [--dile-select-overlay-min-width=0px] - Minimum width of the results popup.
+ * @cssprop [--dile-select-overlay-option-padding=7px 10px] - Padding of each result.
+ * @cssprop [--dile-select-overlay-highlighted-background-color=#eef6ff] - Background color of the highlighted result.
+ * @cssprop [--dile-select-overlay-selected-font-weight=600] - Font weight of the selected result.
+ * @cssprop [--dile-select-overlay-option-icon-size=16px] - Size of the result icons.
+ * @cssprop [--dile-select-overlay-option-icon-color=currentColor] - Color of the result icons.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the field.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop --dile-on-background-color - Theme color used as fallback of `--dile-input-label-color`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator added after the label.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Left margin of the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space between the field and the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @csspart option - Each result of the popup (forwarded from the nested dile-select-overlay).
+ * @csspart option-highlighted - Added to the highlighted result.
+ * @csspart option-selected - Added to the selected result.
+ * @csspart option-content - Wrapper of the content rendered by `optionRenderer`. Parts used inside that template are forwarded too when listed in `optionParts`.
  */
 export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange(LitElement)) {
 
@@ -143,18 +189,29 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
 
   static get properties() {
     return {
+      /** Text of the label shown above the field. */
       label: { type: String },
+      /** Value (the `idProperty` of the item) of the selected option, or `undefined` when nothing is selected. */
       value: { type: String },
+      /** Name of the field, sent in the `element-changed` event and used in form submissions. Reflected. */
       name: { type: String, reflect: true },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /** Disables the field. */
       disabled: { type: Boolean },
+      /** Shows the error state: error border color and `aria-invalid="true"`. */
       errored: { type: Boolean },
+      /** Items of the current results. Filled by the component from its source: usually you should not set it. */
       data: { type: Array },
+      /** Placeholder of the search field (and text of the trigger when there is no search field). */
       placeholder: { type: String },
+      /** Message shown when a search returns no results. */
       emptyMessage: { type: String },
+      /** Text of the selected option. Assigned automatically: read it rather than setting it. */
       selectedText: { type: String },
+      /** Property of each data item with the text to display. */
       displayProperty: { type: String },
+      /** Property of each data item used as its value. */
       idProperty: { type: String },
       /** Property in each data object holding a dile-iconlib "family.name" icon string, applied
        *  per option. Leave unset if you don't need per-option icons. */
@@ -169,6 +226,7 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
       /** Space or comma separated extra part names used inside optionRenderer templates, re-exported
        *  from the nested dile-select-overlay so they can be styled with ::part() from outside. */
       optionParts: { type: String },
+      /** Debounce delay, in milliseconds, between typing and loading the results. `0` loads them at once. */
       delay: { type: Number },
       keyword: {
         type: String,
@@ -186,9 +244,9 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
       clearSelectionLabel: { type: String },
       /** Accessible name of the button that clears the text typed in the search field */
       clearSearchLabel: { type: String },
-      /** Message Displayed */
+      /** Message shown under the field (an error message when `errored`), linked to the search field with `aria-describedby`. */
       message: { type: String },
-      /** Hide errors on input */
+      /** Clears `errored` and `message` when the user interacts with the field. */
       hideErrorOnInput: { type: Boolean },
       /** Text announced in a live region as the user navigates results with the keyboard */
       _liveAnnouncement: { state: true },
@@ -237,7 +295,9 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     this.idProperty = 'id';
     this._liveAnnouncement = '';
     this._debounceTimeout = null;
+    /** @private */
     this.internals = this.attachInternals();
+    /** @private */
     this.selectId = `${this.localName}-${Math.random().toString(36).substr(2, 9)}`;
   }
 
@@ -287,14 +347,23 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     return this.label || undefined;
   }
 
+  /**
+   * The search `<input>` of the shadow DOM, when rendered.
+   */
   get search() {
     return this.shadowRoot.getElementById('search');
   }
 
+  /**
+   * The nested dile-select-overlay that shows the results, when rendered.
+   */
   get select() {
     return this.shadowRoot.getElementById('elselect');
   }
 
+  /**
+   * Whether the results popup is open. Read-only.
+   */
   get opened() {
     return this.select ? this.select.opened : false;
   }
@@ -314,6 +383,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     `;
   }
 
+  /**
+   * Template of the read-only field shown once an option is selected.
+   * @protected
+   */
   get selectedTemplate() {
     return html`
       <dile-input-search
@@ -331,6 +404,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     `;
   }
 
+  /**
+   * Template of the search field, the live region and the results.
+   * @protected
+   */
   get searchTemplate() {
     return html`
       <div
@@ -376,6 +453,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     `;
   }
 
+  /**
+   * Template of the status box: the spinner while loading, `statusText` otherwise.
+   * @protected
+   */
   get statusTemplate() {
     return html`
       <div class="status">
@@ -387,6 +468,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     `;
   }
 
+  /**
+   * Template of the nested dile-select-overlay with the results.
+   * @protected
+   */
   get dataTemplate() {
     return html`
         <dile-select-overlay
@@ -442,6 +527,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     return this.data.find(item => String(item[this.idProperty]) === option.value);
   }
 
+  /**
+   * Template of the message under the field.
+   * @protected
+   */
   get messageTemplate() {
     return html`
       ${this.message
@@ -451,6 +540,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     `
   }
 
+  /**
+   * Handles the input of the search field: updates `keyword` and loads the results (debounced by `delay`).
+   * @private
+   */
   onSearchInput(e) {
     this.keyword = e.target.value;
     this.hideErrorOnInteraction();
@@ -472,24 +565,40 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     }, this.delay);
   }
 
+  /**
+   * Forwards the navigation keys of the search field to the results popup.
+   * @private
+   */
   onSearchKeydown(e) {
     if (!NAVIGATION_KEYS.includes(e.key) || !this.select) return;
     this.select.handleExternalKeydown(e);
     this._liveAnnouncement = this.select.highlightedText;
   }
 
+  /**
+   * Opens the results, if any, when the search field gets focus.
+   * @protected
+   */
   onSearchFocus() {
     if (this.shouldOpenResults) {
       this.select?.open();
     }
   }
 
+  /**
+   * Closes the results when the focus leaves the component.
+   * @private
+   */
   onSearchFocusOut(e) {
     if (!this.shadowRoot.contains(e.relatedTarget)) {
       this.select?.close();
     }
   }
 
+  /**
+   * Handles the clear button of the search field: empties the keyword and the results.
+   * @protected
+   */
   onIconClick() {
     if (!this.keyword.length) return;
     this.keyword = '';
@@ -498,12 +607,20 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     this.search.focus();
   }
 
+  /**
+   * Clears the error when `hideErrorOnInput` is set and the field is errored.
+   */
   hideErrorOnInteraction() {
     if (this.hideErrorOnInput && this.errored) {
       this.clearError();
     }
   }
 
+  /**
+   * Sets the results of the current search and opens the popup when there are results to show.
+   * Called by the subclasses from `loadData()`.
+   * @param {Array<Object>} data - The result items.
+   */
   setResults(data) {
     this.data = data;
     this.updateComplete.then(() => {
@@ -514,6 +631,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     });
   }
 
+  /**
+   * Handles the `element-changed` event of the nested dile-select-overlay.
+   * @private
+   */
   doSelected(e) {
     e.stopPropagation();
     let value = e.detail.value;
@@ -534,11 +655,18 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     this.isSelected = true;
   }
 
+  /**
+   * Clears the error state: sets `errored` to `false` and empties `message`.
+   */
   clearError() {
     this.errored = false;
     this.message = '';
   }
 
+  /**
+   * Handles the clear button of the read-only selected field: goes back to the search state.
+   * @private
+   */
   onClearSelected() {
     this.value = undefined;
     this.isSelected = false;
@@ -553,10 +681,16 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     this.hideErrorOnInteraction();
   }
 
+  /**
+   * Closes the results popup.
+   */
   close() {
     this.select?.close();
   }
 
+  /**
+   * Clears the selection and goes back to the search state.
+   */
   clear() {
     this.isSelected = false;
     this.value = undefined;
@@ -573,6 +707,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     }
   }
 
+  /**
+   * Selects a value programmatically and resolves its text (`resolveSelectedText()`).
+   * @param {string} value - Value of the option to select.
+   */
   set(value) {
     this.value = value;
     if(value) {
@@ -581,6 +719,10 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
     }
   }
 
+  /**
+   * Dispatches the `selectedTextChangedEventName` event with `{ selectedText }`.
+   * @protected
+   */
   dispatchSelectedTextChanged() {
     this.dispatchEvent(new CustomEvent(this.selectedTextChangedEventName,
       {

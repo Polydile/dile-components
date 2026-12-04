@@ -1,11 +1,3 @@
-/**
- *
- * # DileForm
- *
- * Mixin to apply functionality to form components
- *
- */
-
 import { resolveLanguage, resolveLanguageCode } from '../../../lib/language/language.js';
 
 /** Default validation messages of DileForm, by language */
@@ -73,11 +65,27 @@ function fieldMessageKeys(name, key) {
   return keys;
 }
 
+/**
+ * Mixin for form components. It works with the elements with a `name` attribute in
+ * the shadow DOM of the component: gets and sets their values (`getData()`,
+ * `setData()`), shows errors (`showErrors()`, the `{ field: message }` shape of server
+ * errors) and validates them on the client (`validate()`): `required`, then the
+ * field's own `getValidationError()`, then the rules of the `validator` installed by
+ * the `DileFormValidation` mixin of `@dile/validation`, if any. Fields named `items[]`
+ * are arrays; their errors use the keys `items.0`, `items.1`...
+ *
+ * @fires dile-form-validated - After `validate()`, unless `novalidate` is set. Bubbles and is composed. `detail`: `{ valid, errors }`: `true` when there are no errors, and the errors object `{ fieldName: message }`.
+ * @fires dile-reveal - Dispatched from a field (not from the form) by `showErrors()`, `validate()`, `focusField()` and `revealField()`, so the closed containers that hold it open. Bubbles and is composed. `detail`: `{ field, waitFor }`: the field element, and an array where containers push promises that resolve when the field can take the focus.
+ */
 export const DileForm = (superclass) => class extends superclass {
 
 
   constructor() {
     super();
+    /**
+     * Data of the form after the first render, used by `resetData()`, `resetField()` and `isDirty()`.
+     * @private
+     */
     this.firstValue = null;
     this.skipHidden = false;
     // Message a field showed before the form put an error on it (its help text), restored when the error is cleared
@@ -86,18 +94,28 @@ export const DileForm = (superclass) => class extends superclass {
 
   static get properties() {
     return {
+      /** Data object set in the form with `setData()` after the first render. Attribute `setoninit` (JSON). */
       setOnInit: { type: Object },
 
-      /** Disables the validation: validate() always returns a valid result */
+      /** Disables the validation: `validate()` always returns a valid result and `validateField()` an empty message. */
       novalidate: { type: Boolean },
 
-      /** Messages overriding the default validation messages, e.g. `{ required: 'Mandatory' }` */
+      /**
+       * Messages overriding the default validation messages, by rule or by field and rule,
+       * e.g. `{ required: 'Mandatory', 'email.required': 'Enter your email' }`. The field message
+       * wins; `{label}` is replaced with the label of the field. Also holds the messages of the
+       * field's own validation by field and reason (e.g. `'date.beforeMin'`).
+       */
       validationMessages: { type: Object },
 
-      /** Language of the default validation messages. Falls back to the lang attribute of the document */
+      /**
+       * Language of the default validation messages (`en` or `es`), also used by its fields for
+       * their own errors. Falls back to the closest `lang` attribute, the default language and
+       * the `lang` of the document.
+       */
       language: { type: String },
 
-      /** Does not validate the fields the user cannot see (checkVisibility() false), e.g. sections hidden with display: none */
+      /** Does not validate the fields the user cannot see (`checkVisibility()` false), e.g. sections hidden with `display: none`. Attribute `skip-hidden`. */
       skipHidden: { type: Boolean, attribute: 'skip-hidden' },
     };
   }
@@ -110,6 +128,11 @@ export const DileForm = (superclass) => class extends superclass {
     }
   }
 
+  /**
+   * Returns the data of the form: `{ name: value }` for every element with a `name`.
+   * Elements named `items[]` produce an array. The result goes through `adaptDataOut()`.
+   * @returns {Object}
+   */
   getData() {
     let data = {};
     this.allNodeElements.forEach(node => {
@@ -130,6 +153,13 @@ export const DileForm = (superclass) => class extends superclass {
     return this.adaptDataOut(data);
   }
 
+  /**
+   * Sets the values of the fields from a data object, after `adaptDataIn()`. Uses the
+   * field's `set(value)` method when it has one, or its `value`. Keys that are `undefined`
+   * are ignored (partial updates); keys with `null` clear the field.
+   * @param {Object} data - `{ name: value }`; arrays for `items[]` fields.
+   * @returns {Promise<void>}
+   */
   async setData(data) {
     await this.updateComplete;
     const adaptedData = this.adaptDataIn(data);
@@ -163,6 +193,7 @@ export const DileForm = (superclass) => class extends superclass {
     });
   }
 
+  /** Clears every field, with its `clear()` method when it has one, or setting its `value` to `''`. */
   clearData() {
     this.allNodeElements.forEach(node => this._clearNode(node));
   }
@@ -175,10 +206,16 @@ export const DileForm = (superclass) => class extends superclass {
     }
   }
 
+  /** The elements with a `name` attribute in the shadow DOM of the form: its fields. */
   get allNodeElements() {
     return this.shadowRoot.querySelectorAll('[name]');
   }
 
+  /**
+   * Returns the field with a name, or `null`. `items.0` returns the first element of an `items[]` field.
+   * @param {string} name - Field name, or `name.index` for array fields.
+   * @returns {Element|null}
+   */
   getNodeElement(name) {
     // Check if it's an array field reference like "items.0"
     const arrayMatch = name.match(/^(.+)\.(\d+)$/);
@@ -192,10 +229,18 @@ export const DileForm = (superclass) => class extends superclass {
     return this.shadowRoot.querySelector('[name="' + name + '"]');
   }
 
+  /**
+   * Sets the fields back to the data they had after the first render.
+   * @returns {Promise<void>}
+   */
   resetData() {
     return this.setData(this.firstValue);
   }
 
+  /**
+   * Sets a field back to the value it had after the first render.
+   * @param {string} name - Field name, or `name.index` for array fields.
+   */
   resetField(name) {
     // Check if it's an array field reference like "items.0"
     const arrayMatch = name.match(/^(.+)\.(\d+)$/);
@@ -226,6 +271,10 @@ export const DileForm = (superclass) => class extends superclass {
     }
   }
 
+  /**
+   * Clears a field, with its `clear()` method when it has one, or setting its `value` to `''`.
+   * @param {string} name - Field name, or `name.index` for array fields.
+   */
   clearField(name) {
     const node = this.getNodeElement(name);
     if (node) {
@@ -236,6 +285,11 @@ export const DileForm = (superclass) => class extends superclass {
   /**
    * Shows an error in a field. `error` can be a message or an array of messages (e.g. Laravel
    * validation errors): only the first one is shown, as in the frontend validation.
+   * Sets `errored` and `message` on the field; a `message` it had before (its help text)
+   * is restored by `clearErrors()`. Names with two dots or more (`lines.0.name`) show the
+   * error in the field of the first segment, prefixed with the rest of the path.
+   * @param {string} name - Field name, or `name.index` for array fields.
+   * @param {string|string[]} error - Message, or array of messages.
    * @returns {Element|null} the errored field
    */
   showError(name, error) {
@@ -310,7 +364,7 @@ export const DileForm = (superclass) => class extends superclass {
    * Dispatches `dile-reveal` from a field, so the closed containers that hold it (slide menus,
    * accordion items, pages...) open themselves. Containers push promises to `detail.waitFor`
    * that resolve when the field can take the focus.
-   * @param {Element} node
+   * @param {Element} node - The field.
    * @returns {Promise<void>} resolves when every container is ready
    */
   revealField(node) {
@@ -335,6 +389,11 @@ export const DileForm = (superclass) => class extends superclass {
     }
   }
 
+  /**
+   * Whether the data of the form differs from the data it had after the first render.
+   * Values are compared with `!=`.
+   * @returns {boolean}
+   */
   isDirty() {
     const currentData = this.getData();
     const originProperties = Object.keys(this.firstValue || {});
@@ -371,7 +430,9 @@ export const DileForm = (superclass) => class extends superclass {
    * (`getValidationError()`), then the rules of the installed validator, if any.
    * Shows the errors in the fields, moves the focus to the first invalid one and
    * dispatches `dile-form-validated`.
-   * @param {{ showErrors?: boolean, focus?: boolean }} [options]
+   * @param {{ showErrors?: boolean, focus?: boolean }} [options] - `showErrors` (default `true`):
+   *   with `false` the form only returns the result, without changing the fields or the focus.
+   *   `focus` (default `true`): moves the focus to the first invalid field.
    * @returns {Promise<{ valid: boolean, errors: Object<string, string> }>} errors use the same
    *   shape as `showErrors()`: `{ fieldName: message }` (`items.0` for `items[]` fields).
    */
@@ -431,7 +492,7 @@ export const DileForm = (superclass) => class extends superclass {
   /**
    * Error of a field, without changing the UI.
    * Order: required → field's own `getValidationError()` → validator rules. The first error wins.
-   * @param {Element} node
+   * @param {Element} node - The field.
    * @param {string} [key] - name used for the field in the errors object
    * @returns {Promise<string>} the error message, or ''
    */
@@ -486,7 +547,11 @@ export const DileForm = (superclass) => class extends superclass {
     return messages;
   }
 
-  /** True when the field has the required property or attribute */
+  /**
+   * True when the field has the `required` property or attribute.
+   * @param {Element} node - The field.
+   * @returns {boolean}
+   */
   isFieldRequired(node) {
     return node.required === true || node.hasAttribute('required');
   }
@@ -494,6 +559,8 @@ export const DileForm = (superclass) => class extends superclass {
   /**
    * True when the field has no value. Uses the field's `isEmpty()` when it exists,
    * the checked state for native checkboxes and radios, or `isEmptyValue()`.
+   * @param {Element} node - The field.
+   * @returns {boolean}
    */
   isFieldEmpty(node) {
     if (typeof node.isEmpty === 'function') {
@@ -511,8 +578,9 @@ export const DileForm = (superclass) => class extends superclass {
    * Array fields (`items.0`) also look for `items.rule` and `items.*.rule`.
    * `{label}` is replaced with the label of the field (or its name).
    * @param {string} key - rule name, e.g. 'required'
-   * @param {Element} [node]
+   * @param {Element} [node] - The field, for its `label`.
    * @param {string} [name] - field name or key in the errors object (`items.0`)
+   * @returns {string}
    */
   getValidationMessage(key, node, name = node?.getAttribute?.('name')) {
     const custom = this.validationMessages || {};
@@ -523,7 +591,7 @@ export const DileForm = (superclass) => class extends superclass {
     return String(template).replace(/\{label\}/g, label);
   }
 
-  /** Marks the element as a DileForm: its fields use its `language` (see resolveLanguage()) */
+  /** Marks the element as a DileForm: its fields use its `language` (see `resolveLanguage()`). Always `true`. */
   get isDileForm() {
     return true;
   }
@@ -547,6 +615,7 @@ export const DileForm = (superclass) => class extends superclass {
    * Moves the focus to a field. First reveals it (`dile-reveal`) and waits for the containers
    * to open. Then uses its focus() method and, if the field does not take the focus that way,
    * the first focusable element inside it (shadow DOM included).
+   * @param {Element} node - The field.
    * @returns {Promise<void>}
    */
   async focusField(node) {

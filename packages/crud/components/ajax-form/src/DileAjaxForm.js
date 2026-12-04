@@ -6,6 +6,33 @@ import {capitalizeFirstLetter} from '../../../lib/capitalizeString.js';
 import { ResponseApiAdapter } from '../../../lib/ResponseApiAdapter.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * Wraps a form (with the `DileForm` mixin of `@dile/ui`) and connects it to a REST endpoint: loads the
+ * data of an item, validates the form on the client and sends it to insert or update the resource,
+ * showing feedback messages and the server validation errors in the fields.
+ *
+ * Add the `hidefeedback` attribute to hide the feedback messages.
+ *
+ * @fires dile-ajax-form-loaded - When the data of the item (`relatedId`) is loaded and set in the form. `detail`: `{ data, previousDetail }`: the data read with the `responseAdapter` and the full `ajax-success` detail. Bubbles and is composed.
+ * @fires dile-ajax-form-get-error - When loading the data of the item fails. `detail`: `{ msg, previousDetail }`: the error message and the full `ajax-error` detail of `dile-ajax`. Bubbles and is composed.
+ * @fires dile-ajax-form-invalid - When the form is not sent because its `validate()` method found errors. `detail`: `{ errors }`: `{ field: message }`. Bubbles and is composed.
+ * @fires save-success - When the form is saved. `detail`: `{ data, msg, previousDetail }`: the data of the response, the success message and the full `ajax-success` detail. Bubbles and is composed.
+ * @fires save-error - When the save request fails. `detail`: `{ msg, validationErrors, previousDetail }`: the error message, the server validation errors as `{ field: message }` (`{}` when there are none) and the full `ajax-error` detail. Bubbles and is composed.
+ * @fires form-canceled - When the cancel button is pressed. `detail`: `{ data, isDirty }`: the current data of the form and whether it has changes. Bubbles and is composed.
+ * @slot - The form element. Its `id` must match `formIdentifier` (`form` by default).
+ * @cssprop [--dile-ajax-form-actions-margin-top=1rem] - Top margin of the action buttons.
+ * @cssprop [--dile-form-actions-gap=1.2rem] - Gap between the action buttons.
+ * @cssprop [--dile-form-actions-justify-content=flex-start] - `justify-content` of the action buttons.
+ * @cssprop [--dile-ajax-form-cancel-button-background-color=transparent] - Background color of the cancel button.
+ * @cssprop [--dile-ajax-form-cancel-button-text-color=#303030] - Text color of the cancel button.
+ * @cssprop [--dile-ajax-form-cancel-button-border-color=transparent] - Border color of the cancel button.
+ * @cssprop [--dile-ajax-form-cancel-button-hover-background-color=transparent] - Background color of the cancel button on hover.
+ * @cssprop [--dile-ajax-form-cancel-button-hover-text-color=#303030] - Text color of the cancel button on hover.
+ * @cssprop [--dile-ajax-form-cancel-button-hover-border-color=#303030] - Border color of the cancel button on hover.
+ * @cssprop [--inline-gap=1rem] - Gap between the form and the action buttons in `inline` mode.
+ * @cssprop --action-icon-color - Color of the submit icon when `actionIcon` is set. Defaults to `--dile-primary-color`, then `#674cdc`.
+ * @cssprop [--cancel-icon-color=#d74c3c] - Color of the cancel icon when `cancelIcon` is set.
+ */
 export class DileAjaxForm extends DileI18nMixin(LitElement) {
     static styles = [
         css`
@@ -54,30 +81,49 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
 
     static get properties() {
       return {
+        /** `insert` (`POST` to `endpoint`) or `update` (`PUT` to `{endpoint}/{relatedId}`). When empty, `method` is used. */
         operation: { type: String },
+        /** HTTP method (`get`, `post`, `put`, `patch`, `delete`) used only when `operation` is empty. `put`, `patch` and `delete` go to `{endpoint}/{relatedId}`. */
         method: { type: String },
+        /** URL of the resource. */
         endpoint: { type: String },
+        /** Text of the submit button. Defaults to a translated "Insert", "Update" or "Send" depending on `operation`. */
         actionLabel: { type: String },
+        /** Text of the cancel button. Defaults to a translated "Cancel". */
         cancelLabel: { type: String },
+        /** Data set in the form on init when `setDataOnInit` is `true`. */
         data: { type: Object },
+        /** Id of the item to load and update. */
         relatedId: { type: String },
+        /** When `true`, loads the item `relatedId` from `{endpoint}/{relatedId}` and sets it in the form, also when `relatedId` or `endpoint` change. */
         loadOnInit: { type: Boolean },
+        /** Reflected. Makes the action buttons smaller. */
         buttonSmall: { type: Boolean, reflect: true },
+        /** `id` of the slotted form element. */
         formIdentifier: { type: String, },
+        /** When `true`, sets `data` in the form on init (e.g. to prefill an insert form). */
         setDataOnInit: { type: Boolean },
+        /** Adapter (`ResponseApiAdapter`) that reads the data, message and validation errors from the server responses. */
         responseAdapter: { type: Object },
+        /** When `true`, the data is sent as `FormData` instead of JSON. */
         sendDataAsFormData: { type: Boolean },
+        /** When `true`, renders a cancel button that dispatches `form-canceled`. */
         showCancelButton: { type: Boolean },
+        /** Reflected. Shows the form and the action buttons in a row, without the feedback messages. */
         inline: { type: Boolean, reflect: true },
+        /** Icon template (as the `icon` of `dile-icon`) shown instead of the submit button. */
         actionIcon: { type: Object },
+        /** Icon template (as the `icon` of `dile-icon`) shown instead of the cancel button. */
         cancelIcon: { type: Object },
+        /** When `true`, the form keeps its values after a successful insert (by default it is cleared with `clearData()`). */
         disableClearAfterInsert: { type: Boolean },
+        /** When `true`, the action buttons are not rendered; call `doAction()` from your own buttons. */
         hideActions: { type: Boolean },
-        /** Sends the form without calling its validate() method */
+        /** Sends the form without calling its `validate()` method. */
         skipValidation: { type: Boolean },
-        /** Validation rules `{ field: rules }` handed to the form with setValidationSchema() (needs the DileFormValidation mixin of @dile/validation) */
+        /** Validation rules `{ field: rules }` handed to the form with `setValidationSchema()` (needs the `DileFormValidation` mixin of `@dile/validation`). */
         validationSchema: { type: Object },
-        /** Validation messages handed to the form together with validationSchema */
+        /** Validation messages handed to the form together with `validationSchema`. */
         validationMessages: { type: Object },
         _loading: { state: true },
       };
@@ -120,10 +166,18 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         }
     }
 
+    /** The slotted form element, found by `formIdentifier`. */
     get form() {
         return this.querySelector('#' + this.formIdentifier);
     }
 
+    /**
+     * Computes the text of the submit button.
+     * @param {string} label - Custom label (`actionLabel`).
+     * @param {Object} translations - Translations of the component.
+     * @param {string} operation - The `operation`.
+     * @returns {string}
+     */
     actionLabelComputed(label, translations, operation) {
         if(label) {
             return label;
@@ -140,6 +194,12 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         return translations.send_label;
     }
 
+    /**
+     * Computes the text of the cancel button.
+     * @param {string} label - Custom label (`cancelLabel`).
+     * @param {Object} translations - Translations of the component.
+     * @returns {string}
+     */
     cancelLabelComputed(label, translations) {
         if(label) {
             return label;
@@ -159,6 +219,10 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         `;
     }
 
+    /**
+     * Template of the action buttons.
+     * @protected
+     */
     get actionsTemplate() {
         if(! this.hideActions) {
             return html`
@@ -180,6 +244,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         }
     }
 
+    /** @private Template of the internal `dile-ajax` elements. */
     get ajaxComponents() {
         return html`
             <dile-ajax
@@ -202,6 +267,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         `
     }
 
+    /** Loads the item `relatedId` from `{endpoint}/{relatedId}` and sets its data in the form. */
     loadData() {
         this.updateComplete.then(()=> {
             if(this.ajaxget) {
@@ -212,16 +278,22 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         })
     }
 
+    /** @private Handles the click of the submit button. */
     doActionHandler(e) {
         e.preventDefault();
         this.doAction();
     }
 
+    /**
+     * Sends the form, as when the submit button is clicked: validates it and sends its data.
+     * @returns {Promise<void>}
+     */
     doAction() {
         this.feedback.clear();
         return this.sendData();
     }
 
+    /** Validates the form, calls its optional async `prepareData()` and sends `form.getData()` to the server. */
     async sendData() {
         if (!(await this.validateForm())) {
             return;
@@ -235,8 +307,8 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
     }
 
     /**
-     * Validates the form with its validate() method, if it has one (DileForm).
-     * When the form is not valid, shows a feedback message and dispatches dile-ajax-form-invalid.
+     * Validates the form with its `validate()` method, if it has one (`DileForm`).
+     * When the form is not valid, shows a feedback message and dispatches `dile-ajax-form-invalid`.
      * @returns {Promise<boolean>} true when the form can be sent
      */
     async validateForm() {
@@ -257,7 +329,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         return valid;
     }
 
-    /** Hands validationSchema to the form with setValidationSchema(schema, { operation }) */
+    /** Hands `validationSchema` to the form with `setValidationSchema(schema, { operation, messages })`. */
     async applyValidationSchema() {
         const form = this.form;
         if (!form) {
@@ -280,6 +352,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
      * live ones, before sending) use it. A language set on the form itself is kept.
      * English is the default language of the CRUD components, so it is not handed: the form
      * keeps resolving its own language (lang attributes, setDefaultLanguage(), the document).
+     * @param {HTMLElement} [form] - The form. Defaults to `form`.
      */
     shareLanguageWithForm(form = this.form) {
         if (!form) {
@@ -292,6 +365,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         }
     }
 
+    /** @private Handles the error loading the item. */
     doErrorGet(e) {
         this.responseAdapter.setResponse(e.detail);
         let msg = this._customErrorMessage();
@@ -306,6 +380,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         }));
     }
 
+    /** @private Handles the loaded item and sets it in the form. */
     doSuccessGet(e) {
         this.responseAdapter.setResponse(e.detail);
         let data = this.responseAdapter.getData()
@@ -322,6 +397,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         }));
     }
     
+    /** @private Handles the error of the save request and shows the errors in the form. */
     doErrorSave(e) {
         this.responseAdapter.setResponse(e.detail);
         let msg = this._customErrorMessage();
@@ -341,6 +417,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         }));
     }
 
+    /** @private Handles the success of the save request. */
     doSuccessSave(e) {
         this.responseAdapter.setResponse(e.detail);
         let data = this.responseAdapter.getData();
@@ -361,6 +438,12 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         
     }
 
+    /**
+     * Computes the HTTP method of the save request from `operation` or `method`. Throws when none is valid.
+     * @param {string} operation - The `operation`.
+     * @param {string} method - The `method`.
+     * @returns {string}
+     */
     saveMethod(operation, method) {
         if(this.operation != '') {
             switch(operation) {
@@ -375,6 +458,11 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         throw this.translations.ajax_form_not_supported;
     }
 
+    /**
+     * Tells whether `method` is a supported HTTP method.
+     * @param {string} method - HTTP method.
+     * @returns {boolean}
+     */
     isValidMethod(method) {
         if (!method || typeof method !== 'string') {
             return false;
@@ -383,6 +471,13 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         return validMethods.includes(method.toLowerCase());
     }
 
+    /**
+     * Computes the URL of the save request.
+     * @param {string} operation - The `operation`.
+     * @param {string} method - The `method`.
+     * @param {string} relatedId - Id of the item.
+     * @returns {string}
+     */
     generateEndpoint(operation, method, relatedId) {
         if (operation === 'insert') {
             return this.endpoint;
@@ -399,15 +494,18 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         return this.endpoint;
     }
 
+    /** Clears the errors shown in the form and the feedback message. */
     clearErrors() {
         this.form.clearErrors();
         this.feedback.clear();
     }
 
+    /** Clears the feedback message of the component (not the field messages). */
     clearFeedback() {
         this.feedback.clear();
     }
 
+    /** Sets the `data` object in the form fields. */
     initData() {
         if(this.form && this.form.setData) {
             setTimeout(() => this.form.setData(this.data), 300);
@@ -435,6 +533,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         return this.translations.error_operation(this.operation);
     }
 
+    /** @private Handles the cancel button and dispatches `form-canceled`. */
     doCancel(e) {
         e.preventDefault();
         this.dispatchEvent(new CustomEvent('form-canceled', {
@@ -447,6 +546,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         }));
     }
 
+    /** Clears the form with its `clearData()` method. */
     clearForm() {
         this.form.clearData();
     }

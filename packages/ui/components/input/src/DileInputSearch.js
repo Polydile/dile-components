@@ -3,6 +3,30 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import '../../icon/icon.js';
 import { searchIcon, clearIcon } from '@dile/icons/index.js';
 
+/**
+ * Search field. It emits the typed keyword after a delay (debounce) and has a
+ * button that clears the search. It is not a form field: it has no `element-changed`
+ * event nor form integration.
+ *
+ * @fires dile-input-search - When the keyword changes: `delay` ms after the user stops typing, and also on `set()` and `clear()`. Bubbles and is composed. `detail`: `{ keyword }`: the text of the input.
+ * @fires dile-input-search-cleared - When the field is cleared, with the clear button or `clear()`. Bubbles and is composed. No `detail`.
+ * @slot error - Error message shown below the field, only while `errored` is set.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the field.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the field.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the field.
+ * @cssprop [--dile-input-padding=5px] - Padding of the field.
+ * @cssprop [--dile-input-width=100%] - Width of the field.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the field.
+ * @cssprop --dile-input-focus-border-color - Border and outline color of the focused field and button. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-color=#303030] - Color of the text and the button.
+ * @cssprop [--dile-input-font-size=1em] - Font size of the input.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the input.
+ * @cssprop [--dile-input-placeholder-color=#666] - Color of the placeholder.
+ * @cssprop [--dile-input-hover-background=rgba(0,0,0,0.05)] - Background color of the button on hover.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`, and color of the error message.
+ * @cssprop [--dile-icon-color=#888] - Color of the search / clear icon.
+ * @cssprop [--dile-icon-size=24px] - Size of the search / clear icon.
+ */
 export class DileInputSearch extends LitElement {
     static styles = [
         css`
@@ -91,24 +115,31 @@ export class DileInputSearch extends LitElement {
 
     static get properties() {
       return {
+        /** Milliseconds to wait after the last keystroke before dispatching `dile-input-search`. */
         delay: { type: Number },
+        /** Placeholder of the input. */
         placeholder: { type: String },
+        /** The search keyword typed in the input. Setting it does not dispatch events (use `set()`). */
         value: { type: String },
+        /** Sets `aria-required="true"` on the input. There is no label, so no indicator is shown. */
         required: { type: Boolean, reflect: true },
+        /** Disables the input and the button. */
         disabled: { type: Boolean },
+        /** Makes the input read only. Attribute `readonly`. */
         readOnly: { type: Boolean },
+        /** Shows the error state; the content of the `error` slot is displayed below the field. */
         errored: { type: Boolean },
-        /** Name for this input field */
+        /** Name of the field, used as the accessible name when there is no `accessibleLabel`. */
         name: { type: String },
         /** Whether there is content in the "error" slot */
         _hasErrorContent: { state: true },
-        /** Accessible name of the input field, read by screen readers. Defaults to name, or to searchButtonLabel. */
+        /** Accessible name of the input (`aria-label`). Defaults to `name`, then `searchButtonLabel`. Attribute `accessiblelabel`. */
         accessibleLabel: { type: String },
-        /** Accessible description of the input, applied as aria-description (e.g. a validation message rendered outside this component) */
+        /** Accessible description of the input, applied as `aria-description` (e.g. a validation message rendered outside this component). Attribute `accessibledescription`. */
         accessibleDescription: { type: String },
-        /** Accessible name of the button when the field is empty */
+        /** Accessible name of the button while the field is empty. Attribute `searchbuttonlabel`. */
         searchButtonLabel: { type: String },
-        /** Accessible name of the button that clears the field */
+        /** Accessible name of the button that clears the field. Attribute `clearbuttonlabel`. */
         clearButtonLabel: { type: String },
       };
     }
@@ -116,6 +147,10 @@ export class DileInputSearch extends LitElement {
     constructor() {
         super();
         this.delay = 300;
+        /**
+         * Debounce timeout of the search.
+         * @private
+         */
         this.timeout = null;
         this.value = '';
         this.readOnly = false;
@@ -179,10 +214,24 @@ export class DileInputSearch extends LitElement {
         return this.errored && this._hasErrorContent;
     }
 
+    /**
+
+     * Tracks whether the `error` slot has content.
+
+     * @private
+
+     */
     errorSlotChanged(e) {
         this._hasErrorContent = e.target.assignedNodes({ flatten: true }).length > 0;
     }
 
+    /**
+
+     * Updates `value` and schedules the `dile-input-search` event.
+
+     * @private
+
+     */
     inputHandler(e) {
         this.value = e.target.value;
         if (this.timeout) {
@@ -193,11 +242,25 @@ export class DileInputSearch extends LitElement {
         }, this.delay);
     }
 
+    /**
+
+     * Clears the field when the button is clicked.
+
+     * @private
+
+     */
     iconClick(e) {
         this.clear();
         this.input.focus();
     }
 
+    /**
+
+     * Clears the field when Space or Enter is pressed on the button.
+
+     * @private
+
+     */
     iconKeydown(e) {
         // Permitir Space y Enter para activar el icono
         if (e.key === ' ' || e.key === 'Enter') {
@@ -207,6 +270,10 @@ export class DileInputSearch extends LitElement {
         }
     }
 
+    /**
+     * Dispatches `dile-input-search` with a keyword.
+     * @param {string} key - The keyword.
+     */
     dispatchSearch(key) {
         this.dispatchEvent(new CustomEvent('dile-input-search', {
             bubbles: true,
@@ -217,6 +284,7 @@ export class DileInputSearch extends LitElement {
         }));
     }
 
+    /** Dispatches `dile-input-search-cleared`. */
     dispatchClear() {
         this.dispatchEvent(new CustomEvent('dile-input-search-cleared', {
             bubbles: true,
@@ -224,6 +292,7 @@ export class DileInputSearch extends LitElement {
         }));
     }
 
+    /** Empties the field and dispatches `dile-input-search` (empty keyword) and `dile-input-search-cleared`. Does nothing when it is already empty. */
     clear() {
         if(this.value.length) {
             this.value = '';
@@ -232,10 +301,15 @@ export class DileInputSearch extends LitElement {
         }
     }
 
+    /** Moves the focus to the input. */
     focus() {
         this.input.focus();
     }
 
+    /**
+     * Sets the keyword and dispatches `dile-input-search`. Before the first render it retries until the input exists.
+     * @param {string} value - The new keyword.
+     */
     set(value) {
         if (this.input) {
             this.value = value;

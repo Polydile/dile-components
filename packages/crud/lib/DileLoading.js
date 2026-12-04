@@ -8,10 +8,16 @@ export const loadingStyles = css`
     }
 `
 
+/**
+ * Adds a `loading` state and a spinner template to a component.
+ *
+ * @cssprop [--dile-crud-list-loading-padding=3rem 1rem] - Padding of the loading area, when the component includes `loadingStyles`.
+ */
 export const DileLoading = (superclass) => class extends superclass {
 
   static get properties() {
     return {
+      /** Whether the component is loading data. While `true`, the component shows a spinner. */
       loading: { type: Boolean }
     };
   }
@@ -21,6 +27,7 @@ export const DileLoading = (superclass) => class extends superclass {
     this.loading = true;
   }
 
+  /** @private Template of the loading spinner. */
   get loadingTemplate() {
     return html`
       <div class="loading">

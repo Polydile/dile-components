@@ -1,6 +1,20 @@
 import { html, css, LitElement } from "lit";
 import { DileSelectable } from "../../../mixins/selectable/index.js";
 
+/**
+ * Mobile navigation bar fixed at the bottom of the viewport, made of `dile-bottom-nav-item`
+ * elements. It manages the selected item (like `dile-tabs`, it can be linked to `dile-pages`
+ * with `selectorId`) and keeps only one bottom sheet opened at a time.
+ *
+ * @slot - Default slot: the `dile-bottom-nav-item` elements.
+ * @cssprop --dile-bottom-nav-background-color - Background color of the bar. Defaults to `--dile-background-color`, then `#fff`. Also the fallback color of the close icon of the items.
+ * @cssprop [--dile-bottom-nav-height=56px] - Height of the bar, without the device safe area.
+ * @cssprop [--dile-bottom-nav-max-width=none] - Max width of the items area.
+ * @cssprop [--dile-bottom-nav-border-top=1px solid rgba(0, 0, 0, 0.1)] - Top border of the bar.
+ * @cssprop [--dile-bottom-nav-box-shadow=0 -2px 8px rgba(0, 0, 0, 0.08)] - Shadow of the bar.
+ * @cssprop [--dile-bottom-nav-z-index=100] - z-index of the fixed bar.
+ * @cssprop --dile-background-color - Theme color used as the background fallback.
+ */
 export class DileBottomNav extends DileSelectable(LitElement) {
   static get properties() {
     return {
@@ -19,6 +33,7 @@ export class DileBottomNav extends DileSelectable(LitElement) {
     super();
     this.static = false;
     this.label = 'Main navigation';
+    /** @private Bound listener of `dile-bottom-nav-sheet-opened`. */
     this.sheetOpenedHandler = this._closeOtherSheets.bind(this);
   }
 

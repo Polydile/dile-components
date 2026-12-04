@@ -28,14 +28,26 @@ const TEXTS = {
  * `value` is the phone prefix ("+34"), which is what usually gets stored. The selected country
  * is available in `country`. When several countries share a prefix (+1, +7, +44...) and only
  * the prefix is known, the main country of that prefix is shown.
+ *
+ * It extends `dile-select-search` of `@dile/ui`: it accepts its properties (`name`, `label`,
+ * `placeholder`, `disabled`, `errored`, `message`, `showAllOnFocus`...), methods (`close()`...)
+ * and CSS custom properties.
+ *
+ * @prop {string} placeholder - Placeholder of the search field. Defaults to a text in the current `language`.
+ * @prop {string} emptyMessage - Message shown when the search does not match any country. Defaults to a text in the current `language`.
+ * @prop {string} clearSelectionLabel - Accessible name of the button that clears the selected country. Defaults to a text in the current `language`.
+ * @prop {string} clearSearchLabel - Accessible name of the button that clears the search text. Defaults to a text in the current `language`.
+ * @fires element-changed - When the value changes. `detail`: `{ name, value }`: the `name` of the field and the new prefix (e.g. `"+34"`). Bubbles and is composed.
+ * @fires dile-phone-prefix-changed - When the prefix or the country changes. `detail`: `{ value, country }`: the prefix and the ISO code of the country. Switching to another country with the same prefix fires only this event. Bubbles and is composed.
+ * @fires dile-phone-prefix-select-selected-text-changed - When the value changes. `detail`: `{ selectedText }`: the text of the selected country. Bubbles and is composed.
  */
 export class DilePhonePrefixSelect extends DileSelectSearch {
 
   static get properties() {
     return {
-      /** ISO code of the selected country */
+      /** ISO 3166-1 alpha-2 code of the selected country (e.g. `"ES"`). Setting only `country` selects its prefix. */
       country: { type: String },
-      /** Language of the country names and default texts: 'es' or 'en' */
+      /** Language of the country names and default texts: `"es"` or `"en"`. */
       language: { type: String },
       /** ISO codes of the countries listed first, separated by "|". Example: "ES|MX|AR" */
       priorityCountries: { type: String, attribute: 'priority-countries' },
@@ -58,14 +70,23 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     this.clearSearchLabel = undefined;
   }
 
+  /** @private Name of the event dispatched when the selected text changes. */
   get selectedTextChangedEventName() {
     return 'dile-phone-prefix-select-selected-text-changed';
   }
 
+  /**
+   * Sets up the source options from the phone prefix data.
+   * @protected
+   */
   connectSource() {
     this.readSourceOptions();
   }
 
+  /**
+   * Builds `sourceOptions` (one per country) from the phone prefix data.
+   * @protected
+   */
   readSourceOptions() {
     const countries = getPhonePrefixCountries(this.language);
     const priorityIsos = (this.priorityCountries || '')
@@ -86,7 +107,9 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
 
   /**
    * Template method: text displayed for each country, in the list and once selected.
+   * Override it in a subclass to change how the countries are displayed.
    * @param {{iso: string, name: string, prefix: string, aliases: string[]}} country
+   * @returns {string}
    */
   formatOptionText(country) {
     if (this.prefixFirst) {
@@ -97,13 +120,18 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
 
   /**
    * Template method: text displayed once a country is selected.
+   * Override it in a subclass to change the text of the selected country.
    * @param {{value: string, text: string, prefix: string, names: string[]}} option
+   * @returns {string}
    */
   formatSelectedText(option) {
     return this.compact ? option.prefix : option.text;
   }
 
-  /** With compact, the visible text is only the prefix: screen readers also get the country. */
+  /**
+   * With compact, the visible text is only the prefix: screen readers also get the country.
+   * @protected
+   */
   get selectedAccessibleLabel() {
     if (this.compact && this.selectedFullText) {
       return [this.label, this.selectedFullText].filter(Boolean).join(', ');
@@ -114,6 +142,7 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
   /**
    * Numeric keywords ("3", "+34") match the beginning of the prefix.
    * Other keywords match any of the country names, ignoring case and accents.
+   * @protected
    */
   filterOption(option, keyword) {
     const trimmed = keyword.trim();
@@ -157,7 +186,10 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     }
   }
 
-  /** Uses the texts of the language unless they were customized. */
+  /**
+   * Uses the texts of the language unless they were customized.
+   * @protected
+   */
   applyLanguageTexts(previousLanguage) {
     const texts = TEXTS[this.language] || TEXTS.en;
     const previousTexts = TEXTS[previousLanguage] || {};
@@ -168,7 +200,11 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     });
   }
 
-  /** The country for a prefix: the current one if it has that prefix, the main one otherwise. */
+  /**
+   * Returns the country for a prefix: the current one if it has that prefix, the main one otherwise.
+   * @param {string} prefix - Phone prefix, like `"+1"`.
+   * @returns {string|undefined} ISO code of the country.
+   */
   countryForPrefix(prefix) {
     const normalized = normalizePhonePrefix(prefix);
     if (!normalized) {
@@ -180,6 +216,10 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     return getMainCountryForPrefix(normalized);
   }
 
+  /**
+   * Updates `country` and the selected texts from the current `value`.
+   * @protected
+   */
   resolveSelectedText() {
     this.country = this.countryForPrefix(this.value);
     const option = this.sourceOptions.find(o => o.value === this.country);
@@ -187,6 +227,10 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     this.selectedFullText = option ? option.text : this.value;
   }
 
+  /**
+   * Selects the country with the given ISO code.
+   * @protected
+   */
   selectOptionValue(iso) {
     this.country = iso;
     this.value = getPhonePrefix(iso);
@@ -194,16 +238,25 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     this.resolveSelectedText();
   }
 
+  /**
+   * Handles the clearing of the selected country.
+   * @protected
+   */
   onClearSelected() {
     this.country = undefined;
     super.onClearSelected();
   }
 
+  /** Resets the field, clearing `value` and `country`. */
   clear() {
     this.country = undefined;
     super.clear();
   }
 
+  /**
+   * Selects a prefix programmatically.
+   * @param {string} value - Phone prefix, like `"+34"`. A falsy value clears `country`.
+   */
   set(value) {
     if (!value) {
       this.country = undefined;

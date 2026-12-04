@@ -2,6 +2,11 @@ import { LitElement, html, css } from 'lit';
 import { doubleArrowLeftIcon, doubleArrowRightIcon } from '@dile/icons';
 import '@dile/ui/components/icon/icon.js';
 
+/**
+ * Previous / next page button of the `dile-crud-list` pagination. Its custom properties are
+ * documented in `dile-crud-list`.
+ * @internal
+ */
 export class DileCrudPaginationNavButton extends LitElement {
     static styles = [
         css`

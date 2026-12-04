@@ -1,47 +1,27 @@
 import { LitElement, html, css } from 'lit';
 
-/**
- * # dile-sortable
- *
- * Container that lets the user reorder its children dragging them with the mouse, a finger or
- * the keyboard.
- *
- * The component does NOT move the DOM. It only previews the movement with transforms and, on
- * drop, emits `dile-sortable-change` with the `from` and `to` indexes. The consumer reorders
- * its data and renders again (in Lit, with `repeat()` and a stable key so the children keep
- * their state). The `moveItem(array, from, to)` helper returns the reordered copy.
- *
- * ## Usage
- *
- * ```html
- * <dile-sortable @dile-sortable-change=${this.reorder}>
- *   ${repeat(items, (i) => i.id, (i) => html`<my-item .item=${i}></my-item>`)}
- * </dile-sortable>
- * ```
- *
- * Each child must contain a handle marked with `data-sortable-handle`. It can live inside the
- * child's shadow DOM: it is found with `composedPath()`. The handle should have
- * `touch-action: none` (so the gesture doesn't scroll on mobile) and `tabindex="0"` (to move
- * it with the keyboard: Alt+↑ / Alt+↓).
- *
- * While dragging, the child gets the `data-sortable-dragging` attribute, useful to style it
- * from the child itself with `:host([data-sortable-dragging])`.
- *
- * ## Properties
- * - `disabled`: disables reordering.
- *
- * ## Events
- * - `dile-sortable-change`: `detail: { from, to }`.
- *
- * ## CSS custom properties
- * - `--dile-sortable-transition-duration` (150ms)
- * - `--dile-sortable-dragging-shadow` (0 6px 16px rgba(0, 0, 0, 0.18))
- * - `--dile-sortable-dragging-background-color` (unset: the background doesn't change)
- */
-
 const AUTOSCROLL_EDGE = 48;
 const AUTOSCROLL_SPEED = 12;
 
+/**
+ * Container that lets the user reorder its children dragging them by a handle, with the mouse,
+ * a finger or the keyboard (Alt+Up / Alt+Down on a focused handle).
+ *
+ * The component does NOT move the DOM. It only previews the movement with transforms and, on
+ * drop, emits `dile-sortable-change` with the `from` and `to` indexes. The consumer reorders
+ * its data and renders again (in Lit, with `repeat()` and a stable key). The `moveItem(array, from, to)`
+ * helper returns the reordered copy.
+ *
+ * Each child must contain a handle marked with `data-sortable-handle` (it can live inside the
+ * child's shadow DOM). Give it `touch-action: none` and `tabindex="0"`. While dragging, the child
+ * gets the `data-sortable-dragging` attribute.
+ *
+ * @fires dile-sortable-change - When an item is dropped in a new position, or moved with the keyboard. Bubbles and is composed. `detail`: `{ from, to }`: the old and the new index of the item.
+ * @slot - The sortable items. Each one needs a `data-sortable-handle` element.
+ * @cssprop [--dile-sortable-transition-duration=150ms] - Duration of the movement of the other items. `0ms` with `prefers-reduced-motion: reduce`.
+ * @cssprop [--dile-sortable-dragging-shadow=0 6px 16px rgba(0, 0, 0, 0.18)] - Shadow of the dragged item.
+ * @cssprop --dile-sortable-dragging-background-color - Background of the dragged item. Unset by default: the background does not change.
+ */
 export class DileSortable extends LitElement {
   static styles = css`
     :host {
@@ -56,7 +36,9 @@ export class DileSortable extends LitElement {
   `;
 
   static properties = {
+    /** Disables reordering. */
     disabled: { type: Boolean },
+    /** Reflected (`dragging` attribute) while an item is being dragged. Read-only in practice. */
     dragging: { type: Boolean, reflect: true },
   };
 
@@ -89,6 +71,7 @@ export class DileSortable extends LitElement {
     return html`<slot></slot>`;
   }
 
+  /** The children that can be reordered (the direct children of the element). */
   get items() {
     return Array.from(this.children);
   }

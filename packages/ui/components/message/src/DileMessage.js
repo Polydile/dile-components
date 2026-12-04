@@ -3,6 +3,22 @@ import { DileSlideDown } from "../../../mixins/slide-down/index.js";
 import '../../icon/icon.js';
 import { closeIcon } from '@dile/icons/index.js'
 
+/**
+ * Feedback message box that slides down to show a text (the `message` property or the slotted
+ * content) with a close icon. By default it is fixed to the viewport; use `position="relative"`
+ * to show it inside its container.
+ *
+ * @fires dile-message-closed-by-user - When the user closes the message with the close icon. `detail`: the `dile-message` element itself. Does not bubble.
+ * @slot - Content of the message, shown when `message` is empty.
+ * @cssprop [--dile-message-color=#fff] - Text color of the message.
+ * @cssprop [--dile-message-background-color=#666] - Background color of the message.
+ * @cssprop [--dile-message-padding=15px] - Padding of the message box.
+ * @cssprop [--dile-message-icon-color=#fff] - Color of the close icon.
+ * @cssprop [--dile-message-z-index=1] - `z-index` of the message layer.
+ * @cssprop [--dile-message-right-bottom-separation=1.5rem] - Bottom and right separation when `position` is `"right-bottom"`.
+ * @cssprop [--dile-message-right-bottom-width=80vw] - Width when `position` is `"right-bottom"`.
+ * @cssprop [--dile-message-right-bottom-max-width=400px] - Maximum width when `position` is `"right-bottom"`.
+ */
 export class DileMessage extends DileSlideDown(LitElement) {
   static get styles() {
     return [
@@ -69,17 +85,17 @@ export class DileMessage extends DileSlideDown(LitElement) {
   static get properties() {
     return {
       /**
-       * If true the feedbak box is in opened status.
+       * Whether the message box is open. Setting it to `true` opens the box.
        */
       opened: { type: Boolean },
 
       /**
-       * Message to display. If message='' then the component will display the content comming from the slot.
+       * Message to display. When empty, the slotted content is displayed.
        */
       message: { type: String },
       
       /**
-       * Position between top, bottom, right-bottom.
+       * Position of the message: `"bottom"`, `"top"` or `"right-bottom"` (fixed to the viewport), or `"relative"` (inline, inside its container).
        */
       position: {
          type: String,
@@ -87,7 +103,7 @@ export class DileMessage extends DileSlideDown(LitElement) {
       },
 
       /**
-       * If true the close icon will be hidden.
+       * Hides the close icon. Attribute: `hidecloseicon`.
        */
       hideCloseIcon: { 
         type: Boolean,
@@ -129,6 +145,7 @@ export class DileMessage extends DileSlideDown(LitElement) {
     `;
   }
 
+  /** Closes the message box with a slide-up animation. */
   close() {
     if (this.opened) {
       this.slideHide(this.display);
@@ -136,6 +153,7 @@ export class DileMessage extends DileSlideDown(LitElement) {
     }
   }
 
+  /** Closes the message box as if the user clicked the close icon, dispatching `dile-message-closed-by-user`. */
   closeByUser() {
     this.dispatchEvent(
       new CustomEvent("dile-message-closed-by-user", {
@@ -145,6 +163,7 @@ export class DileMessage extends DileSlideDown(LitElement) {
     this.close();
   }
 
+  /** Opens the message box with a slide-down animation. */
   open() {
     if(! this.opened ) {
       this.slideShow(this.display);
@@ -152,6 +171,10 @@ export class DileMessage extends DileSlideDown(LitElement) {
     }
   }
 
+  /**
+   * Sets the message and opens the message box.
+   * @param {string} msg - Message to display.
+   */
   openMessage(msg) {
     this.message = msg;
     this.open();

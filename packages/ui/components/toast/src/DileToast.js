@@ -1,14 +1,36 @@
 import { LitElement, html, css } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 
+/**
+ * Stack of feedback messages (toasts) fixed at the bottom left of the viewport. Each message
+ * hides itself after `duration`. Call `open(text, toastType)` to show a message.
+ *
+ * @fires dile-toast-closed-by-user - When the user dismisses a toast with its close icon (only with `showCloseIcon`). `detail`: `{ message }`: the closed message object (`id`, `text`, `toastType`...). Bubbles and is composed.
+ * @cssprop [--dile-toast-bottom=20px] - Distance between the toasts and the bottom of the viewport.
+ * @cssprop [--dile-toast-z-index=1001] - z-index of the toasts.
+ * @cssprop [--dile-toast-success-color=#27ae60] - Background color of `success` toasts.
+ * @cssprop [--dile-toast-error-color=#e74c3c] - Background color of `error` toasts.
+ * @cssprop [--dile-toast-neutral-color=#303030] - Background color of `neutral` toasts.
+ * @cssprop [--dile-toast-text-color=#fff] - Text color.
+ * @cssprop [--dile-toast-width=280px] - Width of each toast.
+ * @cssprop [--dile-toast-padding=10px 15px] - Padding of each toast.
+ * @cssprop [--dile-toast-font-size=1em] - Font size of the messages.
+ * @cssprop [--dile-toast-font-weight=normal] - Font weight of the messages.
+ * @cssprop [--dile-toast-border-radius=0] - Border radius of each toast.
+ * @cssprop --dile-toast-close-icon-color - Color of the close icon. Defaults to `--dile-toast-text-color`, then `#fff`.
+ * @cssprop [--dile-toast-close-icon-size=16px] - Size of the close icon.
+ */
 export class DileToast extends LitElement {
   static get properties() {
     return {
-      /* Messages array: Array of objects. You usually will not touch directly this array, instead of it, use the open() method */
+      /**
+       * Messages being shown, as objects (`id`, `text`, `toastType`, `hidden`, `opening`).
+       * Usually you do not set it directly: use the `open()` method.
+       */
       messages: { type: Array },
-      /* Miliseconds the feedback message remains on the screen */
+      /** Milliseconds each message remains on the screen. */
       duration: { type: Number },
-      /* If true, shows a close icon on each toast so the user can dismiss it manually */
+      /** Shows a close icon on each toast so the user can dismiss it before `duration` elapses. */
       showCloseIcon: { type: Boolean },
     };
   }
@@ -17,6 +39,7 @@ export class DileToast extends LitElement {
     super();
     this.messages = [];
     this.duration = 3000;
+    /** @private Timeout id of the scheduled cleaning of hidden messages. */
     this.cleanTimeout = false;
     this.showCloseIcon = false;
     this._messageId = 0;
@@ -53,9 +76,9 @@ export class DileToast extends LitElement {
   }
 
   /**
-   * Send a message to show in the screen
-   * @param text the text of the message
-   * @param toastType the status of the message (success, error, neutral)
+   * Shows a new message on the screen.
+   * @param {string} text - The text of the message.
+   * @param {string} [toastType="neutral"] - The status of the message: `"success"`, `"error"` or `"neutral"`.
    */
   open(text, toastType = "neutral") {
     this.messages = [

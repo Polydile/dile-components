@@ -1,12 +1,30 @@
 import { LitElement, html, css } from 'lit';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
 
+/**
+ * Shows or hides its content with a slide down / slide up animation, using a "show more"
+ * style control placed below the content.
+ *
+ * @slot - Content to show or hide.
+ * @cssprop [--dile-slide-down-initial-height=0] - Height of the content while closed, before the first toggle. Use it together with `targetHeight` to show a preview.
+ * @cssprop [--dile-slide-show-inside-padding=1px 0] - Padding around the content.
+ * @cssprop [--dile-slide-show-nav-padding=0.5rem 0 0 0] - Padding of the control.
+ * @cssprop [--dile-slide-show-align-control=left] - Text alignment of the control.
+ * @cssprop [--dile-slide-show-font-size=1em] - Font size of the control.
+ * @cssprop [--dile-slide-show-text-color=#39c] - Text color of the control.
+ * @cssprop [--dile-slide-show-font-weight=bold] - Font weight of the control.
+ * @cssprop [--dile-slide-show-text-decoration=none] - Text decoration of the control.
+ * @cssprop [--dile-slide-show-icon-color=#39c] - Color of the triangle icon of the control.
+ */
 export class DileSlideShow extends DileSlideDown(LitElement) {
   static get properties() {
     return {
       _opened: { attribute: false },
+      /** Height of the content while closed, with its unit (e.g. `"50px"`). With `"0px"` the content is fully hidden. Attribute: `targetheight`. */
       targetHeight: { type: String },
+      /** Text of the control while closed. Attribute: `showlabel`. */
       showLabel: { type: String },
+      /** Text of the control while opened. Attribute: `hidelabel`. */
       hideLabel: { type: String },
     }
   }
@@ -92,11 +110,13 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
     this.content = this.shadowRoot.getElementById('content');
   }
 
+  /** @private Handles the click on the control. */
   toggleHandler(e) {
     e.preventDefault();
     this.toggle();
   }
 
+  /** Opens the content when closed and closes it when opened. */
   toggle() {
     if (this._opened) {
       this.close();
@@ -105,6 +125,7 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
     }
   }
 
+  /** Opens (slides down) the content. */
   open() {
     if(! this._opened) {
       this.slideShow(this.content, this.targetHeight);
@@ -112,6 +133,7 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
     }
   }
   
+  /** Closes (slides up) the content down to `targetHeight`. */
   close() {
     if(this._opened) {
       this.slideHide(this.content, this.targetHeight);

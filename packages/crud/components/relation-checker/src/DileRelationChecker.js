@@ -4,6 +4,20 @@ import '@dile/ui/components/input/input-search.js';
 import '../relation-checker-item.js';
 import '../../ajax/ajax.js';
 
+/**
+ * List of checkboxes to manage a many-to-many relation: loads the items from `endpointGet` (each one
+ * `{ label, id, checked }`), filters them with a search box and saves every check / uncheck with a
+ * `POST` of `{ id, checked }` to `endpointCheck`, reloading the list afterwards.
+ *
+ * @fires relation-data-recived - When the items are loaded from `endpointGet`. `detail`: `{ items }`: the items returned by `getRelationItems`. Bubbles and is composed.
+ * @fires relation-error-get - When loading the items fails. No `detail`. Bubbles and is composed.
+ * @fires relation-success-save - When the checked status of an item is saved. No `detail`. Bubbles and is composed.
+ * @fires relation-error-save - When saving the checked status of an item fails. No `detail`. Bubbles and is composed.
+ * @cssprop [--relation-checker-title-font-size=1.25rem] - Font size of the title (`label`).
+ * @cssprop [--relation-checker-title-font-weight=bold] - Font weight of the title (`label`).
+ * @cssprop [--relation-checker-checkbox-size=24px] - Size of the checkboxes.
+ * @cssprop [--relation-checker-tooltip-icon-size=18px] - Size of the tooltip icon of each item.
+ */
 export class DileRelationChecker extends LitElement {
   static styles = [
     css`
@@ -24,40 +38,39 @@ export class DileRelationChecker extends LitElement {
   static get properties() {
     return {
       /**
-       * Endpoint to receive the list of items that can be checked, with their status
-       * Receives all items, indicating which ones are checked
-       * { label, id, checked } 
-      */
+       * Endpoint that returns the list of items that can be checked, with their status:
+       * every item, as `{ label, id, checked }`.
+       */
       endpointGet: { type: String },
       
       /**
-       * Route to toggle the checked/unchecked status of an item
-       * It will send an objetc { id, checked }
-      */
+       * Endpoint to toggle the checked / unchecked status of an item.
+       * It receives a `POST` with `{ id, checked }`.
+       */
       endpointCheck: { type: String},
 
       /**
-       * Array of items received for potential relationships
+       * Items that can be related, `{ label, id, checked }`, as returned by `getRelationItems`.
        */
       items: { type: Array },
 
       /**
-       * Title label for the box
+       * Title shown above the list.
        */
       label: { type: String },
 
       /**
-       * Keyword for the filter
+       * Keyword that filters the items by `label` (set by the search box).
        */
       keyword: { type: String },
 
       /**
-       * Function to get the items for the relations
+       * Function `(response) => items` that extracts the items from the `endpointGet` response. Default: `(response) => response.data`.
        */
       getRelationItems: { type: Object },
 
       /**
-       * Tooltip compute function 
+       * Function `(item) => string` that returns the tooltip text of an item, or `null` for no tooltip.
        */
       computeTooltip: { type: Object },
     };
@@ -97,6 +110,7 @@ export class DileRelationChecker extends LitElement {
     this.refresh();
   }
 
+  /** @private Template of the internal `dile-ajax` elements. */
   get ajaxTemplate() {
     return html`
       <dile-ajax
@@ -116,10 +130,16 @@ export class DileRelationChecker extends LitElement {
     `
   }
 
+  /** @private Saves the status of an item when its checkbox changes. */
   relationItemChanged(e) {
     this.save(e.detail.item.id, e.detail.checked);
   }
 
+  /**
+   * Saves the checked status of an item in `endpointCheck`.
+   * @param {string|number} name - Id of the item.
+   * @param {boolean} checked - New status.
+   */
   save(name, checked) {
     this.ajaxsave.data = {
       id: name,
@@ -128,6 +148,7 @@ export class DileRelationChecker extends LitElement {
     this.ajaxsave.generateRequest();
   }
 
+  /** @private Handles the loaded items. */
   doSuccessGet(e) {
     this.items = this.getRelationItems(e.detail);
     this.dispatchEvent(new CustomEvent('relation-data-recived', {
@@ -139,23 +160,28 @@ export class DileRelationChecker extends LitElement {
     }));
   }
 
+  /** @private Handles the error loading the items. */
   doErrorGet() {
     this.customDispatch('relation-error-get');
   }
 
+  /** @private Handles the success saving an item and reloads the list. */
   doSuccessSave() {
     this.customDispatch('relation-success-save');
     this.refresh();
   }
 
+  /** Loads the items again from `endpointGet`. */
   refresh() {
     this.updateComplete.then(() => this.ajaxget.generateRequest());
   }
 
+  /** @private Handles the error saving an item. */
   doErrorSave() {
     this.customDispatch('relation-error-save');
   }
 
+  /** @private Dispatches a bubbling, composed event with no `detail`. */
   customDispatch(eventName) {
     this.dispatchEvent(new CustomEvent(eventName, {
       bubbles: true,
@@ -163,6 +189,10 @@ export class DileRelationChecker extends LitElement {
     }));
   }
 
+  /**
+   * Checks an item in the list and saves it.
+   * @param {Object} ele - The item; only its `id` is used.
+   */
   doCheckItem(ele) {
     this.items = this.items.map(item => {
       if(item.id == ele.id) {
@@ -176,14 +206,22 @@ export class DileRelationChecker extends LitElement {
     this.save(ele.id, true);
   }
 
+  /** @private Sets `keyword` from the search box. */
   searchHandler(e) {
     this.keyword = e.detail.keyword;
   }
 
+  /** @private Clears `keyword` when the search box is cleared. */
   clearKeywordHandler() {
     this.keyword = undefined;
   }
 
+  /**
+   * Filters the items whose `label` contains the keyword (case insensitive).
+   * @param {Array} items - The items.
+   * @param {string} keyword - The keyword.
+   * @returns {Array}
+   */
   computedItems(items, keyword) {
     if(!keyword) {
       return items;

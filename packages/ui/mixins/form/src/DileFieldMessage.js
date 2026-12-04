@@ -1,33 +1,33 @@
 import { html } from 'lit';
 
-/**
- *
- * # DileFieldMessage
- *
- * Mixin to display a feedback / validation message in form components.
- * Provides the `message` and `errored` properties, the `messageTemplate`
- * getter and the `clearError()` method.
- *
- * Components using this mixin should include `messageStyles`
- * (from `@dile/ui/components/input`) in their styles.
- *
- */
-
 /** Id of the element rendered by `messageTemplate`, to link it with aria-describedby */
 export const FIELD_MESSAGE_ID = 'field-message';
 
+/**
+ * Mixin to display a feedback / validation message in form components.
+ * Provides the `message` and `errored` properties, the `messageTemplate`
+ * getter and the `clearError()` method. `DileForm` sets `message` and `errored`
+ * when it shows validation or server errors.
+ *
+ * Components using this mixin should include `messageStyles`
+ * (from `@dile/ui/components/input`) in their styles.
+ */
 export const DileFieldMessage = (superclass) => class extends superclass {
 
   static get properties() {
     return {
-      /** Message Displayed */
+      /** Message displayed below the field (feedback or error). */
       message: { type: String },
 
-      /** Has error on this field */
+      /** Marks the field as errored: the message gets the error style. */
       errored: { type: Boolean },
     };
   }
 
+  /**
+   * Lit template with the message (`<div id="field-message" class="message">`, plus the
+   * `errored-msg` class when `errored`). Renders nothing when there is no `message`.
+   */
   get messageTemplate() {
     return html`
       ${this.message
@@ -37,6 +37,7 @@ export const DileFieldMessage = (superclass) => class extends superclass {
     `
   }
 
+  /** Clears the message and the error state. */
   clearError() {
     this.errored = false;
     this.message = '';

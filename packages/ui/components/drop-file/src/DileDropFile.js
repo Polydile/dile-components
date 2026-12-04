@@ -6,6 +6,37 @@ import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 
+/**
+ * Form-associated file field with a drag and drop zone and a button that opens the
+ * native file picker. Shows a preview of the selected file (or one per file in
+ * `multiple` mode), validates the file extensions and sets the files as the form value.
+ *
+ * @fires dile-drop-file-changed - When the selected files change (selection, drop, removal or `clear()`). `detail`: `{ file, files }`: `file` is the selected file (the first one in `multiple` mode, `null` when empty) and `files` the array of all the selected files. Bubbles and is composed.
+ * @fires dile-file-clear - When the user clicks the remove icon of a file preview (it comes from the inner `dile-file-preview`). `detail`: `{ fileName }`: the name of the removed file. Bubbles and is composed.
+ * @cssprop [--dile-drop-zone-min-height=auto] - Minimum height of the drop zone.
+ * @cssprop [--dile-drop-zone-border-color=#ccc] - Color of the dashed border of the drop zone.
+ * @cssprop [--dile-input-section-width=100%] - Width of the label section.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the drop zone.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator shown after the label.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Space between the label and the required indicator.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @cssprop [--dile-file-preview-margin-top=7px] - Space above each file preview.
+ * @cssprop [--dile-file-preview-background-color=#eee] - Background of the file preview.
+ * @cssprop [--dile-file-preview-color=#303030] - Text color of the file preview.
+ * @cssprop [--dile-file-preview-padding=0.5rem 1rem] - Padding of the file preview.
+ * @cssprop [--dile-file-preview-border-radius=1rem] - Border radius of the file preview.
+ * @cssprop [--dile-file-preview-font-size=0.8rem] - Font size of the file preview.
+ * @cssprop [--dile-file-preview-clear-icon-color=#39f] - Color of the remove icon of the file preview.
+ * @cssprop [--dile-file-preview-file-icon-color=#303030] - Color of the file type icon of the file preview.
+ */
 export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static styles = [
     labelStyles,
@@ -52,20 +83,44 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
 
   static get properties() {
     return {
+      /** Text of the label shown above the drop zone. */
       label: { type: String },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /**
+       * Message shown below the drop zone (help or error text). It is also the accessible
+       * description of the select file button. Replaced by the extension error message
+       * when a file is not allowed, and restored when a valid file is chosen.
+       */
       message: { type: String },
+      /** Shows the message with the error style. Set when a file has a not allowed extension. */
       errored: { type: Boolean },
+      /** Text shown inside the drop zone. */
       dropLabel: { type: String },
+      /** Label of the button that opens the native file picker. */
       buttonLabel: { type: String },
+      /** Name of the selected file (single mode). Set by the component; empty when there is no file. */
       fileName: { type: String },
+      /** Text shown before the file name in the preview (`"<selectedFileLabel>: <fileName>"`). */
       selectedFileLabel: { type: String },
+      /**
+       * Allowed file extensions, lowercase and without the dot (e.g. `['pdf', 'docx']`).
+       * Empty array or `['*']` allows any extension. Files with other extensions are
+       * discarded and the error message is shown.
+       */
       allowedExtensions: { type: Array },
+      /** Error message shown when a file is not allowed; the list of `allowedExtensions` is appended to it. */
       extensionErrorMessage: { type: String },
+      /** Name of the field in the form data. In `multiple` mode every file is appended with this name (`files` when empty). */
       name: { type: String, reflect: true },
+      /** Value of the native `accept` attribute to filter the file picker (e.g. `"application/pdf,image/*"`). Empty: no filter. */
       accept: { type: String },
+      /** Value of the native `capture` attribute for mobile devices: `"user"` (front camera) or `"environment"` (rear camera). */
       capture: { type: String },
+      /**
+       * Allows selecting several files. Files from successive drops or selections are
+       * accumulated (duplicates ignored) and each one gets its own preview. `value` is then an array.
+       */
       multiple: { type: Boolean, reflect: true },
       files: { state: true },
     };
@@ -89,6 +144,7 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     this.capture = '';
     this.multiple = false;
     this.files = [];
+    /** `ElementInternals` of the form-associated element, used to set the form value. */
     this.internals = this.attachInternals();
   } 
 
@@ -135,6 +191,10 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     `;
   }
 
+  /**
+   * Template of the message below the drop zone.
+   * @protected
+   */
   get messageTemplate() {
     return html`
       ${this.message 
@@ -144,6 +204,10 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     `
   }
 
+  /**
+   * Template of the drop zone content (drop label and button).
+   * @protected
+   */
   get dropLabelTemplate() {
     return html`
       <p>${this.dropLabel}</p>
@@ -151,20 +215,27 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     `
   }
 
+  /**
+   * The native `<input type="file">` inside the shadow DOM.
+   * @returns {HTMLInputElement}
+   */
   get fileInput() {
     return this.renderRoot.querySelector('#fileInput');
   }
 
+  /** @private Handles `dragenter` / `dragover` on the drop zone. */
   dragHover(e) {
     this._preventDefaults(e); 
     this._toggleHover(true);
   }
 
+  /** @private Handles `dragleave` on the drop zone. */
   dragLeave(e) {
     this._preventDefaults(e); 
     this._toggleHover(false);
   }
 
+  /** @private Handles the `drop` on the drop zone. */
   dragHandle(e) {
     this._handleDrop(e); 
     this._toggleHover(false);
@@ -248,6 +319,10 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     this._emitDropFileChanged(this.files[0] || null);
   }
 
+  /**
+   * In `multiple` mode, removes the file at the given position and updates the form value.
+   * @param {number} index - Position of the file in the selected files.
+   */
   removeFile(index) {
     if (index < 0 || index >= this.files.length) return;
     this.files = this.files.filter((_, i) => i !== index);
@@ -293,10 +368,12 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     }));
   }
 
+  /** Opens the native file selection dialog. */
   openFileDialog() {
     this.fileInput.click();
   }
   
+  /** Clears the selected file (all the files in `multiple` mode) and the form value. */
   clear() {
     this.fileInput.value = "";
     this.fileName = "";
@@ -306,6 +383,10 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     this.emmitChange();
   }
 
+  /**
+   * Returns the selected files.
+   * @returns {FileList|File[]} The `FileList` of the native input, or an array of `File` in `multiple` mode.
+   */
   getFiles() {
     if (this.multiple) {
       return [...this.files];
@@ -313,6 +394,10 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     return this.fileInput.files;
   }
 
+  /**
+   * Selected file: a `File` (`undefined` when empty), or an array of `File` in `multiple` mode.
+   * Setting it has no effect.
+   */
   get value() {
     if (this.multiple) {
       return [...this.files];

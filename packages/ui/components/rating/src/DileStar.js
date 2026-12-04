@@ -2,6 +2,15 @@ import { LitElement, html, css } from 'lit';
 import '../../icon/icon.js';
 import { starIcon, starBorderIcon, starHalfIcon } from '@dile/icons/index.js';
 
+/**
+ * One star of `dile-rating`, displayed empty, half or full depending on its `value`.
+ *
+ * @internal
+ * @fires dile-star-selected - When the star is clicked. Does not bubble. `detail`: `{ index }`: the `index` of the star.
+ * @fires dile-star-enter - When the pointer enters the star. Does not bubble. `detail`: `{ index }`: the `index` of the star.
+ * @cssprop [--dile-star-color=#FFA41C] - Star color.
+ * @cssprop [--dile-star-size=32px] - Star size.
+ */
 export class DileStar extends LitElement {
   static styles = [
     css`
@@ -16,9 +25,13 @@ export class DileStar extends LitElement {
 
   static get properties() {
     return {
+      /** Fill of the star, from 0 to 1. */
       value: { type: Number },
+      /** Minimum `value` to display a half star. */
       halfBreak: { type: Number },
+      /** Minimum `value` to display a full star. */
       completeBreak: { type: Number },
+      /** Position of the star, sent in the events. */
       index: { type: Number },
     };
   }
@@ -40,18 +53,21 @@ export class DileStar extends LitElement {
     `;
   }
 
+  /** @private Handles the click on the star. */
   doClick() {
     this.dispatchEvent(new CustomEvent('dile-star-selected', { 
       detail: { index: this.index }
     }));
   }
 
+  /** @private Handles the pointer entering the star. */
   doMouseEnter() {
     this.dispatchEvent(new CustomEvent('dile-star-enter', {
       detail: { index: this.index }
     }));
   }
 
+  /** @private Returns the icon for the given fill. */
   computeIcon(value, halfBreak, completeBreak) {
     if(value < halfBreak) {
       return starBorderIcon;

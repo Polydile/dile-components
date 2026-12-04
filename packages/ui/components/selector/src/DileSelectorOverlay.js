@@ -5,6 +5,20 @@ import "@dile/iconlib/dile-lucide-badge.js";
 import "@dile/iconlib/dile-lucide-icon.js";
 import "@dile/iconlib/lucide-icons/ellipsis-vertical.js";
 
+/**
+ * Selector shown as a menu: a trigger (an icon, or an icon badge with a label) opens a
+ * `dile-menu-overlay` with the slotted options (`dile-selector-item`, set to `role="menuitem"`).
+ * Selecting an option closes the menu. Keyboard: Enter/Space on the trigger, arrows, Home/End
+ * and Tab in the menu. Selection API from the `DileSelectable` mixin.
+ *
+ * Style it with the custom properties of the components it is built from: `--dile-menu-overlay-*`
+ * for the panel, `--dile-lucide-badge-*` for the trigger with label, `--dile-icon-*` for the bare
+ * icon trigger and `--dile-selector-*` for the options.
+ *
+ * @fires overlay-opened - From the internal `dile-menu-overlay`, when the menu opens. Bubbles and is composed. No `detail`.
+ * @fires overlay-ready - From the internal `dile-menu-overlay`, when the opened menu is shown and ready to get focus. Bubbles and is composed. No `detail`.
+ * @fires overlay-closed - From the internal `dile-menu-overlay`, when the menu closes. Bubbles and is composed. No `detail`.
+ */
 export class DileSelectorOverlay extends DileSelectable(LitElement) {
 
   static get properties() {

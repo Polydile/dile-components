@@ -1,5 +1,14 @@
 import { LitElement, html, css } from 'lit';
 
+/**
+ * Horizontal loading indicator with three animated lines, displayed only while `active`.
+ *
+ * @cssprop [--dile-spinner-horizontal-width=70px] - Width of the lines area.
+ * @cssprop [--dile-spinner-horizontal-height=1rem] - Height of the indicator.
+ * @cssprop [--dile-spinner-horizontal-line-size=2px] - Height (thickness) of each line.
+ * @cssprop [--dile-spinner-horizontal-color=#888] - Color of the lines.
+ * @cssprop [--dile-spinner-animation-time=2.2s] - Duration of the animation.
+ */
 export class DileSpinnerHorizontal extends LitElement {
     static styles = [
         css`
@@ -43,6 +52,7 @@ export class DileSpinnerHorizontal extends LitElement {
     ];
 
     static properties = {
+        /** Shows the indicator. When `false`, nothing is displayed. */
         active: { type: Boolean }
     }
 

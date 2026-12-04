@@ -4,6 +4,11 @@ import '@dile/ui/components/checkbox/checkbox.js';
 import '@dile/ui/components/select/select.js';
 import '@dile/crud/components/select-ajax-simple/select-ajax-simple.js';
 
+/**
+ * Form with one field per filter, used inside `dile-crud-filters` and `dile-crud-filters-inline`.
+ * Its custom properties are documented in `dile-crud-filters`.
+ * @internal
+ */
 export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElement)) {
   static styles = css`
     :host {

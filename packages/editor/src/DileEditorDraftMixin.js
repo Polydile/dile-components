@@ -72,22 +72,31 @@ export const draftPromptStyles = css`
  * when the user comes back to the page. Opt-in through `draftKey` or `draft`.
  *
  * The host calls `findDraft()` once the editor is initialized and `scheduleDraftSave()`
- * on user input.
+ * on user input. Only user input is saved; values set from code never overwrite the draft.
+ *
+ * @fires dile-editor-draft-found - When a stored draft different from the current value is found on initialization. `detail`: `{ name, draftKey, value, savedAt }`: the field `name`, the storage key, the draft Markdown `value` and `savedAt`, a timestamp in milliseconds. Bubbles and is composed.
+ * @fires dile-editor-draft-restored - When the offered draft is loaded into the editor (`restoreDraft()` or the Recover button). `detail`: `{ name, draftKey, value, savedAt }`, same as `dile-editor-draft-found`. Bubbles and is composed.
+ * @fires dile-editor-draft-discarded - When the offered draft is rejected (`discardDraft()` or the Discard button). `detail`: `{ name, draftKey }`. Bubbles and is composed.
+ * @cssprop [--dile-editor-draft-prompt-color=#a14f00] - Text color of the draft recovery prompt.
+ * @cssprop --dile-editor-draft-prompt-button-color - Border of the Recover / Discard buttons, Discard text and Recover background. Defaults to `--dile-editor-draft-prompt-color`, then `#a14f00`.
+ * @cssprop [--dile-editor-draft-prompt-button-background-color=#ffffff] - Background of the Discard button.
+ * @cssprop [--dile-editor-draft-prompt-recover-text-color=#ffffff] - Text color of the Recover button.
+ * @cssprop [--dile-editor-draft-prompt-font-size=0.8em] - Font size of the draft recovery prompt.
  */
 export const DileEditorDraftMixin = (superclass) => class extends superclass {
 
   static get properties() {
     return {
-      /** Enables draft autosave: identifier of the draft in localStorage */
+      /** Enables draft autosave: identifier of the draft in `localStorage`. Wins over `draft`. Attribute `draft-key`. */
       draftKey: { type: String, attribute: 'draft-key' },
 
-      /** Enables draft autosave with a key generated from the page path and the editor name or id */
+      /** Enables draft autosave with a key generated from the page path and the editor `name` (or `id`). */
       draft: { type: Boolean },
 
-      /** Minutes a draft is kept. 0 means no expiry */
+      /** Minutes a draft is kept; older drafts are discarded. `0` means no expiry. Attribute `draft-max-age`. */
       draftMaxAge: { type: Number, attribute: 'draft-max-age' },
 
-      /** Do not render the built-in recovery prompt */
+      /** Does not render the built-in recovery prompt, to build your own UI with `dile-editor-draft-found`. Attribute `hide-draft-prompt`. */
       hideDraftPrompt: { type: Boolean, attribute: 'hide-draft-prompt' },
 
       /** Draft found on initialization, waiting for the user decision */
@@ -132,7 +141,7 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     }
   }
 
-  /** Storage key of this editor, or null when drafts are not enabled */
+  /** Storage key of this editor, or `null` when drafts are not enabled. Read only. */
   get resolvedDraftKey() {
     if (this.draftKey) {
       return this.draftKey;
@@ -155,7 +164,7 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     return this.draftMaxAge > 0 ? this.draftMaxAge * 60 * 1000 : 0;
   }
 
-  /** Looks for a stored draft and offers it to the user */
+  /** Looks for a stored draft and offers it to the user. Dispatches `dile-editor-draft-found` when there is one. */
   findDraft() {
     this._draftOffer = null;
     this._draftTyped = false;
@@ -171,7 +180,7 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     this._dispatchDraftEvent('dile-editor-draft-found', { value: draft.value, savedAt: draft.savedAt });
   }
 
-  /** Called on user input: stores the current value after a short delay */
+  /** Called on user input: stores the current value after a short delay. */
   scheduleDraftSave() {
     const key = this.resolvedDraftKey;
     if (!key) {
@@ -183,7 +192,7 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     this._draftSaveTimer = setTimeout(() => this.flushDraftSave(), SAVE_DELAY);
   }
 
-  /** Writes the pending save right away */
+  /** Writes the pending save right away. */
   flushDraftSave() {
     clearTimeout(this._draftSaveTimer);
     const pending = this._pendingDraftSave;
@@ -206,19 +215,28 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     this._pendingDraftSave = null;
   }
 
-  /** When the value set from outside equals the offered draft, there is nothing to recover */
+  /**
+   * When the value set from outside equals the offered draft, there is nothing to recover.
+   * @private
+   */
   checkDraftOfferAgainstValue() {
     if (this._draftOffer && sameDraftContent(this._draftOffer.value, this.value)) {
       this._draftOffer = null;
     }
   }
 
-  /** True while there is a draft waiting for the user decision */
+  /**
+   * Whether there is a draft waiting for the user decision.
+   * @returns {boolean}
+   */
   hasDraft() {
     return !!this._draftOffer;
   }
 
-  /** Loads the offered draft into the editor */
+  /**
+   * Loads the offered draft into the editor and dispatches `dile-editor-draft-restored`.
+   * @returns {boolean} `true` if a draft was restored.
+   */
   restoreDraft() {
     const offer = this._draftOffer;
     if (!offer) {
@@ -235,7 +253,10 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     return true;
   }
 
-  /** Rejects the offered draft */
+  /**
+   * Rejects the offered draft, deletes it (unless the user already typed in this visit) and dispatches `dile-editor-draft-discarded`.
+   * @returns {boolean} `true` if there was an offer.
+   */
   discardDraft() {
     if (!this._draftOffer) {
       return false;
@@ -250,7 +271,7 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     return true;
   }
 
-  /** Deletes the stored draft and the pending offer. Call it after sending the content */
+  /** Deletes the stored draft and the pending offer. Call it after the content is sent. */
   clearDraft() {
     this._cancelDraftSave();
     this._draftOffer = null;
@@ -261,7 +282,7 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     }
   }
 
-  /** Empties the editor. Deletes the draft too, except while a recovery offer is pending */
+  /** Empties the editor. Deletes the draft too, except while a recovery offer is pending. `DileForm` calls it from `clearData()` and from `setData()` for `null` values. */
   clear() {
     this.value = '';
     if (!this._draftOffer) {
@@ -281,6 +302,10 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     }));
   }
 
+  /**
+   * Template of the built-in draft recovery prompt, rendered by the host in its views bar.
+   * @protected
+   */
   get draftPromptTemplate() {
     if (this.hideDraftPrompt || !this.resolvedDraftKey) {
       return '';

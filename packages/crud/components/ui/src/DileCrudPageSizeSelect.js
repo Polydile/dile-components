@@ -1,6 +1,10 @@
 import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/select/select.js';
 
+/**
+ * Select of the page size, used inside `dile-crud-page-size`.
+ * @internal
+ */
 export class DileCrudPageSizeSelect extends LitElement {
     static styles = [
         css`

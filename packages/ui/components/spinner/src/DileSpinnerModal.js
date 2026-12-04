@@ -1,6 +1,13 @@
 import { LitElement, html, css } from "lit";
 import { DileSpinnerMixin } from "./DileSpinnerMixin.js";
 
+/**
+ * Full-screen loading layer: while `active`, covers the page with a translucent background and
+ * shows a `dile-spinner` inside a dark rounded box. The `dile-spinner` custom properties also apply.
+ *
+ * @cssprop [--dile-spinner-modal-background-color=rgba(255, 255, 255, 0.8)] - Background color of the layer.
+ * @cssprop [--dile-spinner-modal-box-color=rgba(0, 0, 0, 0.9)] - Color of the round box around the spinner.
+ */
 export class DileSpinnerModal extends DileSpinnerMixin(LitElement) {
   static get styles() {
     return css`

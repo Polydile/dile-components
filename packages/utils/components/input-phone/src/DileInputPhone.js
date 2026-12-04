@@ -28,6 +28,17 @@ const MIN_NUMBER_DIGITS = 4;
  *   spaces: "+34600123456".
  * - With `noPrefix`: there is no prefix selector and the value is the number typed by the user,
  *   without spaces or separators: "600123456".
+ *
+ * It extends `dile-input` of `@dile/ui`: it accepts its properties (`name`, `label`, `value`,
+ * `placeholder`, `errored`, `message`, `disabled`...), methods (`focus()`...) and CSS custom
+ * properties. The events of the internal prefix selector do not leave the component.
+ *
+ * @prop {string} type - Type of the input, set to `"tel"`.
+ * @fires element-changed - When the value changes. `detail`: `{ name, value }`: the `name` of the field and the new phone value. Bubbles and is composed.
+ * @fires enter-pressed - When the user presses the Enter key in the number field. Does not bubble. No `detail`.
+ * @cssprop [--dile-input-phone-prefix-width=6.5rem] - Width of the prefix selector.
+ * @cssprop [--dile-input-phone-list-width=16rem] - Minimum width of the list of countries, which can be wider than the prefix selector.
+ * @cssprop [--dile-input-phone-gap=0.5rem] - Space between the prefix selector and the number field.
  */
 export class DileInputPhone extends DileInput {
 
@@ -37,7 +48,7 @@ export class DileInputPhone extends DileInput {
       noPrefix: { type: Boolean },
       /** ISO code of the country of the prefix. Set it to preselect a default prefix. */
       country: { type: String },
-      /** Language of the prefix selector and of the validation message: 'es' or 'en' */
+      /** Language of the prefix selector and of the validation message: `"es"` or `"en"`. */
       language: { type: String },
       /** Message returned by getValidationError() for an invalid number. Overrides the default one */
       invalidMessage: { type: String },
@@ -93,6 +104,7 @@ export class DileInputPhone extends DileInput {
     return split ? split.number : raw.replace(/\D/g, '');
   }
 
+  /** @private The internal prefix selector. */
   get prefixSelect() {
     return this.shadowRoot.querySelector('dile-phone-prefix-select');
   }
@@ -123,23 +135,39 @@ export class DileInputPhone extends DileInput {
     }
   }
 
+  /**
+   * Template before the input: the prefix selector, unless `noPrefix`.
+   * @protected
+   */
   get fieldStartTemplate() {
     return this.noPrefix ? '' : this.prefixTemplate;
   }
 
+  /**
+   * Type of the inner input: always `"tel"`.
+   * @protected
+   */
   get inputType() {
     return 'tel';
   }
 
+  /**
+   * `inputmode` of the inner input: always `"tel"`.
+   * @protected
+   */
   get inputModeValue() {
     return 'tel';
   }
 
-  /** The input field shows the number as typed by the user, not the E.164 value */
+  /**
+   * The input field shows the number as typed by the user, not the E.164 value.
+   * @protected
+   */
   computeValue() {
     return this._typedNumber;
   }
 
+  /** @private Template of the prefix selector. */
   get prefixTemplate() {
     return html`
       <dile-phone-prefix-select
@@ -158,6 +186,10 @@ export class DileInputPhone extends DileInput {
     `;
   }
 
+  /**
+   * Value of the `autocomplete` attribute of the inner input.
+   * @protected
+   */
   computeAutocomplete() {
     if (this.disableAutocomplete) {
       return 'off';
@@ -165,6 +197,7 @@ export class DileInputPhone extends DileInput {
     return this.noPrefix ? 'tel' : 'tel-national';
   }
 
+  /** @private Stops the events of the prefix selector. */
   stopEvent(e) {
     e.stopPropagation();
   }
@@ -182,6 +215,7 @@ export class DileInputPhone extends DileInput {
     }
   }
 
+  /** @private Handles the change of the prefix selector. */
   onPrefixChanged(e) {
     e.stopPropagation();
     const country = e.detail.country;
@@ -195,7 +229,10 @@ export class DileInputPhone extends DileInput {
     }
   }
 
-  /** A full international number typed in the field is moved to the prefix selector. */
+  /**
+   * A full international number typed in the field is moved to the prefix selector.
+   * @protected
+   */
   doBlur() {
     if (this.noPrefix) {
       return;
@@ -207,6 +244,7 @@ export class DileInputPhone extends DileInput {
     }
   }
 
+  /** @private Returns the country for a prefix: the current one if it has that prefix, the main one otherwise. */
   countryForPrefix(prefix) {
     if (this.country && getPhonePrefix(this.country) === prefix) {
       return this.country;
@@ -214,7 +252,10 @@ export class DileInputPhone extends DileInput {
     return getMainCountryForPrefix(prefix);
   }
 
-  /** Splits a value received from outside into the prefix and the number to display. */
+  /**
+   * Splits a value received from outside into the prefix and the number to display.
+   * @private
+   */
   parseValue(value) {
     const raw = value === undefined || value === null ? '' : String(value).trim();
     if (!this.noPrefix) {
@@ -228,7 +269,10 @@ export class DileInputPhone extends DileInput {
     this._typedNumber = raw;
   }
 
-  /** Builds the value from the selected prefix and the typed number. */
+  /**
+   * Builds the value from the selected prefix and the typed number.
+   * @private
+   */
   computePhoneValue() {
     const raw = this._typedNumber.trim();
     const digits = raw.replace(/\D/g, '');
@@ -247,6 +291,7 @@ export class DileInputPhone extends DileInput {
     return digits;
   }
 
+  /** @private Updates `value` from the selected prefix and the typed number. */
   updateValueFromParts() {
     const value = this.computePhoneValue();
     if (value !== this.value) {
@@ -259,6 +304,7 @@ export class DileInputPhone extends DileInput {
    * Basic check of the number: an empty value is valid (use your own "required" rule).
    * With prefix, the value must be international (a prefix chosen or typed) with up to
    * 15 digits. Without prefix, it must have between 4 and 15 digits.
+   * @returns {boolean}
    */
   isValid() {
     const value = this.value || '';
@@ -288,6 +334,7 @@ export class DileInputPhone extends DileInput {
     return this.invalidMessage || VALIDATION_MESSAGES[this.language] || VALIDATION_MESSAGES.en;
   }
 
+  /** Empties the number and restores the initial `country`. */
   clear() {
     this._typedNumber = '';
     this.country = this._initialCountry;

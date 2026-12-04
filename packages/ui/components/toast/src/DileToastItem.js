@@ -2,6 +2,11 @@ import { LitElement, html, css } from "lit";
 import { clearIcon } from "@dile/icons/index.js";
 import "../../icon/icon.js";
 
+/**
+ * A single message of `dile-toast`. Used only inside `dile-toast`.
+ *
+ * @internal
+ */
 export class DileToastItem extends LitElement {
   static get properties() {
     return {

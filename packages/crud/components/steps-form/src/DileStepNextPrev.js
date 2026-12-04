@@ -2,6 +2,15 @@ import { LitElement, html, css } from "lit";
 import "@dile/ui/components/button/button.js";
 import { DileI18nMixin } from "../../../lib/DileI18nMixin.js";
 
+/**
+ * Previous / next (or finish) buttons and the optional alternative exit action of a `dile-step-form`.
+ * Its custom properties are documented in `dile-step-form`.
+ *
+ * @fires dile-step-next-click - When the user clicks the next (or finish) button. Does not bubble. `detail`: `{ current }`.
+ * @fires dile-step-prev-click - When the user clicks the previous button. Does not bubble. `detail`: `{ current }`.
+ * @fires dile-step-alternative-exit - When the user clicks the alternative exit action. Does not bubble. `detail`: `{ current }`.
+ * @internal
+ */
 export class DileStepNextPrev extends DileI18nMixin(LitElement) {
   static styles = [
     css`

@@ -1,5 +1,15 @@
 import { DileSelectSearchableBase } from './DileSelectSearchableBase.js';
 
+/**
+ * Select with a search field that filters, on the client, the options of a native `<select>`
+ * placed in the light DOM (`<select slot="select">`). That select is never rendered: it is only
+ * the data source, and it is observed so options added, removed or edited later are picked up.
+ * By default an option matches when its text contains the keyword, ignoring case and accents;
+ * override `filterOption()` to change it. Use `data-icon="family.name"` on the options (or the
+ * select) for icons.
+ *
+ * @fires dile-select-search-selected-text-changed - When the value changes. Bubbles and is composed. `detail`: `{ selectedText }`, the text of the selected option.
+ */
 export class DileSelectSearch extends DileSelectSearchableBase {
 
   static get properties() {
@@ -16,9 +26,13 @@ export class DileSelectSearch extends DileSelectSearchableBase {
     this.idProperty = 'value';
     this.displayProperty = 'text';
     this.iconProperty = 'icon';
+    /** @private */
     this.sourceOptions = [];
   }
 
+  /**
+   * The native `<select>` in the light DOM used as the source of the options.
+   */
   get elselectSource() {
     return this.querySelector('select');
   }
@@ -59,6 +73,10 @@ export class DileSelectSearch extends DileSelectSearchableBase {
     }
   }
 
+  /**
+   * Reads `sourceOptions` from the light DOM select.
+   * @protected
+   */
   readSourceOptions() {
     const select = this.elselectSource;
     this.sourceOptions = Array.from(select.options).map(option => ({
@@ -82,6 +100,11 @@ export class DileSelectSearch extends DileSelectSearchableBase {
     this.setResults(this.filterOptions(this.keyword));
   }
 
+  /**
+   * Returns the source options matching the keyword (all of them with an empty keyword and `showAllOnFocus`, none otherwise).
+   * @param {string} keyword - The text typed in the search field.
+   * @returns {Array<Object>}
+   */
   filterOptions(keyword) {
     if (!keyword) {
       return this.showAllOnFocus ? [...this.sourceOptions] : [];

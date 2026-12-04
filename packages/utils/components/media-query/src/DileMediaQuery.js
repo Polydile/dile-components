@@ -1,13 +1,17 @@
 import { LitElement } from "lit";
 
+/**
+ * Watches a media query and dispatches an event when its match state changes. It renders nothing.
+ *
+ * @fires dile-media-query-changed - When the match state of the query changes, and when `query` is set. `detail`: `{ value }`: `true` when the media query matches. Bubbles and is composed.
+ */
 export class DileMediaQuery extends LitElement {
   
   static get properties() {
     return {
       /**
-       * Media query to be watched by the element.
-       *
-       * Can be modified at run time by setting a new value.
+       * Media query to watch (e.g. `"(min-width: 600px)"`).
+       * It can be changed at run time.
        */
       query: { type: String },
       _match: { type: Boolean }
@@ -16,6 +20,7 @@ export class DileMediaQuery extends LitElement {
 
   constructor() {
     super();
+    /** @private Bound resize handler. */
     this.boundResizeHandler = this._handleResize.bind(this);
   }
 
@@ -29,10 +34,13 @@ export class DileMediaQuery extends LitElement {
     }
   }
 
+  /** @private Creates the `MediaQueryList` of the query. */
   createMatcher() {
+    /** @private `MediaQueryList` of the query. */
     this.matcher = window.matchMedia(this.query);
   }
 
+  /** @private Dispatches `dile-media-query-changed`. */
   dispatchChange() {
     this.dispatchEvent(new CustomEvent('dile-media-query-changed', {
       composed: true,
@@ -63,10 +71,12 @@ export class DileMediaQuery extends LitElement {
     super.disconnectedCallback();
   }
 
+  /** @private Whether the Visual Viewport API is supported. */
   hasVisualViewport() {
     return typeof window.visualViewport !== 'undefined'
   }
 
+  /** Checks the media query again and updates the match state (dispatching the event if it changed). */
   reviewMediaQuery() {
     if(this.matcher) {
       this._match = this.matcher.matches

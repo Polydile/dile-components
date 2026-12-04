@@ -2,6 +2,45 @@ import { LitElement, html, css } from 'lit';
 import { arrowDropDownIcon } from '@dile/icons/index.js';
 import { DileSlideDown } from '@dile/ui/mixins/slide-down/index.js';
 
+/**
+ * Expandable section with a header button and a sliding content panel. Use it alone or inside a
+ * `dile-accordion`, which keeps only one item opened. It also opens itself when a form reveals an
+ * errored field inside it (`dile-reveal` event).
+ *
+ * Add the `dile-cloak` attribute (with a `[dile-cloak] { display: none }` style) to hide the
+ * content until the component is defined; the component removes it.
+ *
+ * @fires accordion-item-opened - When the item is opened with `toggle()` (or the header button). `detail`: `{ item }`: the item element. Bubbles and is composed; `dile-accordion` uses it to close the other items.
+ * @slot accordion-item-content - The expandable content.
+ * @cssprop [--dile-accordion-item-max-width=100%] - Max width of the component, its button and its content.
+ * @cssprop [--dile-accordion-item-margin-bottom=1rem] - Bottom margin of the component.
+ * @cssprop [--dile-accordion-item-border-radius=none] - Border radius of the component. The button and the content fall back to it (then `.5rem`).
+ * @cssprop --dile-accordion-item-color - General text color. Defaults to `--dile-on-background-color`, then `white`. Button text, button icon and content fall back to it.
+ * @cssprop --dile-accordion-item-background - General background. Defaults to `--dile-background-color`, then `transparent`. Button and content fall back to it.
+ * @cssprop [--dile-accordion-item-inner-separation=.5rem] - Separation between the button and the opened content.
+ * @cssprop [--dile-accordion-item-button-padding=.7rem] - Padding of the header button.
+ * @cssprop [--dile-accordion-item-button-border=none] - Border of the header button.
+ * @cssprop --dile-accordion-item-button-border-radius - Border radius of the header button. Defaults to `--dile-accordion-item-border-radius`, then `.5rem`.
+ * @cssprop [--dile-accordion-item-button-box-shadow=none] - Box shadow of the header button.
+ * @cssprop [--dile-accordion-item-button-font-size=1.1rem] - Font size of the header button.
+ * @cssprop --dile-accordion-item-button-background - Background of the header button. Defaults to `--dile-accordion-item-background`, then `--dile-primary-color`, then `black`.
+ * @cssprop --dile-accordion-item-button-color - Text color of the header button. Defaults to `--dile-accordion-item-color`, then `--dile-on-primary-color`, then `white`.
+ * @cssprop --dile-accordion-item-button-icon-color - Color of the arrow icon in both states. Defaults to `--dile-accordion-item-button-color`.
+ * @cssprop --dile-accordion-item-button-icon-closed-color - Color of the arrow icon when closed. Defaults to `--dile-accordion-item-button-icon-color`.
+ * @cssprop --dile-accordion-item-button-icon-opened-color - Color of the arrow icon when opened. Defaults to `--dile-accordion-item-button-icon-color`.
+ * @cssprop [--dile-accordion-item-button-focus-outline=#4A90E2] - Color of the focus outline of the header button.
+ * @cssprop [--dile-accordion-item-content-padding=.7rem] - Padding of the expandable content.
+ * @cssprop [--dile-accordion-item-content-border=none] - Border of the expandable content.
+ * @cssprop --dile-accordion-item-content-border-radius - Border radius of the expandable content. Defaults to `--dile-accordion-item-border-radius`, then `.5rem`.
+ * @cssprop [--dile-accordion-item-content-box-shadow=none] - Box shadow of the expandable content.
+ * @cssprop --dile-accordion-item-content-background - Background of the expandable content. Defaults to `--dile-accordion-item-background`, then `--dile-background-color`, then `transparent`.
+ * @cssprop [--dile-accordion-item-content-font-size=1rem] - Font size of the expandable content.
+ * @cssprop --dile-accordion-item-content-color - Text color of the expandable content. Defaults to `--dile-accordion-item-color`, then `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-primary-color - Theme color used as the button background fallback.
+ * @cssprop --dile-on-primary-color - Theme color used as the button text fallback.
+ * @cssprop --dile-background-color - Theme color used as the background fallback.
+ * @cssprop --dile-on-background-color - Theme color used as the text fallback.
+ */
 export class DileAccordionItem extends DileSlideDown(LitElement) {
 
   static styles = [
@@ -122,7 +161,9 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
   ];
 
   static properties = {
+    /** Text shown in the header button. */
     title: { type: String, reflect: true },
+    /** Whether the content is expanded. Changing it opens or closes the item with an animation. */
     opened: { type: Boolean, reflect: true },
   };
 
@@ -130,7 +171,9 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
     super();
     this.opened = false;
     this.title = '';
+    /** @private The element of the expandable content. */
     this.expandableContent = null;
+    /** @private Unique id used for the ARIA relationships of the button and the content. */
     this.itemId = `accordion-item-${Math.random().toString(36).substr(2, 9)}`;
 
     if(this.hasAttribute('dile-cloak')) this.removeAttribute('dile-cloak');
@@ -189,6 +232,10 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
     `;
   }
 
+  /**
+   * Switches the item between opened and closed. When it opens, dispatches
+   * `accordion-item-opened` and announces the change to screen readers.
+   */
   toggle(){
     this.opened = !this.opened;
 
@@ -207,6 +254,7 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
     }
   }
 
+  /** @private Announces the expanded state through a temporary live region. */
   announceOpenState() {
     // Create a live region announcement for screen reader users
     const announcement = `${this.title} section expanded`;
@@ -220,10 +268,12 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
     setTimeout(() => liveRegion.remove(), 1000);
   }
 
+  /** Expands the content with a slide animation. Does not change `opened`; set `opened` to open the item and keep the state in sync. */
   open() {
     this.slideShow(this.expandableContent);
   }
 
+  /** Collapses the content with a slide animation. Does not change `opened`; set `opened` to close the item and keep the state in sync. */
   close() {
     this.slideHide(this.expandableContent);
   }

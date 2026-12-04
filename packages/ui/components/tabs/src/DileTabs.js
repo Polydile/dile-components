@@ -1,6 +1,13 @@
 import { html, css, LitElement } from "lit";
 import { DileSelectable } from "../../../mixins/selectable/index.js";
 
+/**
+ * Tab bar (`tablist` role) that manages the selection of its `dile-tab` children. It follows the
+ * WAI-ARIA tabs pattern with manual activation: the arrows, Home and End move the focus, Enter or
+ * Space select. Link it with `dile-pages` through `selectorId` to switch pages.
+ *
+ * @slot - The `dile-tab` elements.
+ */
 export class DileTabs extends DileSelectable(LitElement) {
   static get styles() {
     return css`

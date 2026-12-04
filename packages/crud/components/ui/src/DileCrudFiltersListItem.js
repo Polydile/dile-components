@@ -1,6 +1,10 @@
 import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/chip/chip.js';
 
+/**
+ * Chip of an active filter, used inside `dile-crud-filters-list`.
+ * @internal
+ */
 export class DileCrudFiltersListItem extends LitElement {
     static styles = [
         css`

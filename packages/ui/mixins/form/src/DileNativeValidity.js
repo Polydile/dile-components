@@ -4,9 +4,6 @@ import { resolveLanguageCode } from '../../../lib/language/language.js';
 const FOCUSABLE_SELECTOR = 'input:not([type="hidden"]), select, textarea, button, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
 /**
- *
- * # DileNativeValidity
- *
  * Mixin for form-associated fields (`static formAssociated = true` and `this.internals`).
  * It keeps the native validity of the field up to date, so the field behaves like a native
  * control inside a plain `<form>`:
@@ -23,7 +20,6 @@ const FOCUSABLE_SELECTOR = 'input:not([type="hidden"]), select, textarea, button
  * Browsers do not apply `:user-invalid` to custom elements, so the field gets the `user-invalid`
  * attribute (and the `user-invalid` custom state) when it is invalid after the user left it or
  * tried to submit its form. A form reset removes it.
- *
  */
 export const DileNativeValidity = (superclass) => class extends superclass {
 
@@ -72,7 +68,10 @@ export const DileNativeValidity = (superclass) => class extends superclass {
     return this.internals?.reportValidity() ?? true;
   }
 
-  /** Sets a custom error message, like in native controls. An empty string removes it */
+  /**
+   * Sets a custom error message, like in native controls. An empty string removes it.
+   * @param {string} message - The error message.
+   */
   setCustomValidity(message) {
     this._customValidityMessage = message ? String(message) : '';
     this.updateValidity();

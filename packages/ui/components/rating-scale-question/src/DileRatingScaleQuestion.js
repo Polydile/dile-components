@@ -3,6 +3,28 @@ import { DileEmmitChange, DileFieldMessage, DileNativeValidity } from '../../../
 import { messageStyles } from '../../input/src/message-styles.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
 
+/**
+ * Form-associated rating scale question (agree / neutral / disagree style), with 3, 5 or 7
+ * points, a label and a help / error message below it.
+ *
+ * @fires dile-rating-scale-question-changed - When the value changes after the first render. Bubbles and is composed. `detail`: `{ name, value }`: the `name` of the question and the new `value`.
+ * @cssprop [--dile-rating-scale-color-left=#4db6ac] - Color of the left options and caption.
+ * @cssprop [--dile-rating-scale-color-neutral=#9b9faa] - Color of the neutral option.
+ * @cssprop [--dile-rating-scale-color-right=#ff8a65] - Color of the right options and caption.
+ * @cssprop [--dile-rating-scale-option-size-bigger=45px] - Size of the outermost circles.
+ * @cssprop [--dile-rating-scale-option-size-big=35px] - Size of the second circles.
+ * @cssprop [--dile-rating-scale-option-size-small=28px] - Size of the third circles.
+ * @cssprop [--dile-rating-scale-option-size-smaller=25px] - Size of the innermost circles.
+ * @cssprop [--dile-rating-scale-option-checked-color=#fff] - Color of the check icon of the selected option.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator shown after the label.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Space between the label and the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ */
 export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity(DileEmmitChange(LitElement)))  {
   static get formAssociated() {
     return true;
@@ -127,13 +149,24 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
 
   static get properties() {
     return {
+      /** Text of the question, shown above the scale. */
       label: { type: String },
+      /**
+       * Selected option: a number from `-scale_point` to `scale_point` in odd steps (positive on the
+       * left side), `0` for neutral. `undefined` when there is no answer. It is the form value of the element.
+       */
       value: { type: String },
+      /** Name of the field, sent in the events and used as the form field name. */
       name: { type: String },
+      /** Caption of the left end of the scale. */
       scale_left_label: { type: String },
+      /** Accessible text of the neutral option. */
       scale_neutral_label: { type: String },
+      /** Caption of the right end of the scale. */
       scale_right_label: { type: String },
+      /** Number of points of each side of the scale: `7`, `5` or `3`. */
       scale_point: { type: Number },
+      /** Disables the question: the user cannot change the value. */
       disabled: { 
         type: Boolean,
         reflect: true
@@ -147,12 +180,14 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
 
   constructor() {
     super();
+    /** @private */
     this.init = false;
     this.disabled = false;
     this.scale_left_label="Agree";
     this.scale_neutral_label = "Neutral";
     this.scale_right_label="Disagree";
     this.scale_point=7; //7, 5, 3
+    /** @private */
     this.internals = this.attachInternals();
   }
 
@@ -199,6 +234,7 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     `;
   }
 
+  /** @private Builds the list of options for the current `scale_point`. */
   getOptions(){
     let values = [3];
     if (this.scale_point>3){
@@ -241,6 +277,7 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     this.options[this.options.length-1].label = this.scale_right_label;
   }
 
+  /** @private Handles the selection of an option. */
   changeValue(e) {
     if(!this.disabled) {
       this.value = e.detail.value;
@@ -261,6 +298,7 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     this.value = this._defaultValue;
   }
 
+  /** @private Marks the option with the given value as selected. */
   doSelection(newValue) {
     this.shadowRoot.querySelectorAll('dile-rating-scale-option').forEach(option => {
       if (option.value === newValue) {
@@ -271,6 +309,7 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     });
   }
 
+  /** @private Dispatches the `dile-rating-scale-question-changed` event. */
   dispatchChangeEvent() {
     this.dispatchEvent(new CustomEvent('dile-rating-scale-question-changed', {
       bubbles: true,

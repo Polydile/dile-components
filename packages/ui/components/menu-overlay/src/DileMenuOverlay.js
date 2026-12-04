@@ -37,6 +37,24 @@ function findFirstFocusable(nodes) {
   return null;
 }
 
+/**
+ * Dropdown panel: clicking the element in the `trigger` slot opens the `content` slot in a floating
+ * overlay positioned near the trigger. It closes with Escape, a click outside, the trigger or `close()`,
+ * returns the focus when it closes, and can manage the ARIA attributes of the trigger.
+ *
+ * @fires overlay-ready - When the opening animation has finished and the content can receive the focus (after `overlay-opened`). Use it to move the focus into the menu. No `detail`. Bubbles and is composed.
+ * @slot trigger - Element the user clicks to toggle the overlay. Use a focusable element, like a `<button>`, for keyboard access.
+ * @slot content - Content of the overlay panel.
+ * @cssprop [--dile-menu-overlay-color=#303030] - Text color of the panel.
+ * @cssprop [--dile-menu-overlay-background-color=#fff] - Background color of the panel.
+ * @cssprop [--dile-menu-overlay-z-index=999] - `z-index` of the panel.
+ * @cssprop [--dile-menu-overlay-border-radius=5px] - Border radius of the panel.
+ * @cssprop [--dile-menu-overlay-width=280px] - Width of the panel.
+ * @cssprop [--dile-menu-overlay-max-width=300px] - Maximum width of the panel.
+ * @cssprop [--dile-menu-overlay-box-shadow=0 0 20px rgba(102, 102, 102, 0.5)] - Box shadow of the panel.
+ * @cssprop [--dile-menu-overlay-padding=1px] - Padding of the panel.
+ * @cssprop [--dile-menu-overlay-transition=ease 0.5s] - Transition of the open / close animation.
+ */
 export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitElement)) {
   static get styles() {
     return css`
@@ -76,6 +94,7 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
 
   static get properties() {
     return {
+      /** Closes the overlay when the user clicks inside the panel. Attribute: `closeonclickinside`. */
       closeOnClickInside: { type: Boolean },
       /** Whether the overlay is opened or opening. Setting it opens or closes the overlay. */
       opened: { type: Boolean, reflect: true },
@@ -178,6 +197,10 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
     `;
   }
 
+  /**
+   * Opens the overlay and sets `opened` to `true`. The element that has the focus is remembered,
+   * so the focus can return to it when the overlay closes.
+   */
   open() {
     if (!this._isOpen()) {
       this._focusBeforeOpen = this._getActiveElement();
@@ -312,6 +335,7 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
     this.close();
   }
 
+  /** @private Handles clicks inside the panel: they don't close it unless `closeOnClickInside` is set. */
   clickHandler(e) {
     if(! this.closeOnClickInside) {
       e.stopPropagation();

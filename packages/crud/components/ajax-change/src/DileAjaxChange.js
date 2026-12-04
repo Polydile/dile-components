@@ -2,6 +2,14 @@ import { LitElement, html, css } from 'lit';
 import '../../ajax/ajax.js';
 import { RequestApiAdapter } from '../../../lib/RequestApiAdapter.js';
 
+/**
+ * Wrapper that sends an Ajax request with the value of the slotted element every time it dispatches
+ * `change`. The body is `{ [dataFieldName]: value }`, sent with `dile-ajax` to `endpoint`.
+ *
+ * @fires ajax-change-success - When the request succeeds. `detail`: the `detail` of the `ajax-success` event of `dile-ajax` (the server JSON). Bubbles and is composed.
+ * @fires ajax-change-error - When the request fails. `detail`: the `detail` of the `ajax-error` event of `dile-ajax`: `{ message, data, errors, status }`. Bubbles and is composed.
+ * @slot input - The element whose value is sent. It must have a `value` property and dispatch `change` (bubbling and composed).
+ */
 export class DileAjaxChange extends LitElement {
   static styles = [
     css`
@@ -13,11 +21,17 @@ export class DileAjaxChange extends LitElement {
 
   static get properties() {
     return {
+      /** Last value sent, read from the `value` of the slotted element when it changes. */
       value: { type: String },
+      /** URL where the request is sent. */
       endpoint: { type: String },
+      /** `true` while a request is running. Changes made meanwhile are not sent. */
       loading: { type: Boolean },
+      /** HTTP method of the request: `get`, `post`, `put`, `delete` or `patch`. */
       method: { type: String },
+      /** Request adapter. Declared for API compatibility; the current implementation does not use it (the body is always `{ [dataFieldName]: value }`). */
       requestApiAdapter: { type: Object },
+      /** Name of the field that carries the value in the request body. */
       dataFieldName: { type: String },
     };
   }
@@ -27,7 +41,9 @@ export class DileAjaxChange extends LitElement {
     this.requestApiAdapter = new RequestApiAdapter();
     this.method = 'patch';
     this.dataFieldName = 'value';
+    /** @private Bound `change` listener of the slotted element. */
     this.changeHandler = this.onChange.bind(this);
+    /** @private The `slot` element. */
     this.slotElement = null;
   }
 
@@ -59,6 +75,7 @@ export class DileAjaxChange extends LitElement {
     this.handleSlotChange();
   }
 
+  /** @private Listens to the `change` event of the element assigned to the slot. */
   handleSlotChange() {
     const [element] = this.slotElement.assignedElements({ flatten: true });
     
@@ -80,6 +97,10 @@ export class DileAjaxChange extends LitElement {
     }
   }
 
+  /**
+   * Sends the new value of the slotted element to the server, unless a request is already running.
+   * @param {Event} e - The `change` event of the slotted element.
+   */
   onChange(e) {
     if (!this.loading) {
       this.loading = true;
@@ -92,6 +113,7 @@ export class DileAjaxChange extends LitElement {
     }
   }
 
+  /** @private Handles the error of the request and dispatches `ajax-change-error`. */
   doErrorAjax(e) {
     this.loading = false;
     this.dispatchEvent(new CustomEvent('ajax-change-error', {
@@ -101,6 +123,7 @@ export class DileAjaxChange extends LitElement {
     }));
   }
 
+  /** @private Handles the success of the request and dispatches `ajax-change-success`. */
   doSuccessAjax(e) {
     this.loading = false;
     this.dispatchEvent(new CustomEvent('ajax-change-success', {

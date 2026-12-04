@@ -2,18 +2,32 @@ import { DileInput } from '../../input/index.js';
 import { MaskPattern } from './MaskPattern.js';
 import { resolveLanguageCode } from '../../../lib/language/language.js';
 
+/**
+ * `dile-input` that formats the text with a mask of letters, digits and literal
+ * separators (IBAN, codes, phone numbers...). `value` holds the characters without the
+ * separators; `maskedValue` the text shown. On blur it shows an error when a character
+ * breaks the mask; for `DileForm` and native validity an incomplete value is an error too.
+ */
 export class DileInputMask extends DileInput {
 
   static get properties() {
     return {
       ...super.properties,
+      /**
+       * Mask pattern: `A` uppercase letter, `a` lowercase letter, `X` letter (uppercased) or digit,
+       * `x` letter (lowercased) or digit, `0` digit. Any other character is a literal separator
+       * (e.g. `"AA00 XXXX XXXX"`).
+       */
       mask: { type: String },
+      /** The value formatted with the mask, as shown in the input. Read only: computed from `value`. Attribute `maskedvalue`. */
       maskedValue: { type: String },
+      /** Language of the error messages (`en`, `es`, `fr`, `de`, `ca`). Defaults to the language of the form, the default language of Dile, the document or English. */
       language: { type: String },
+      /** Shows each separator only when the next block starts filling, instead of as soon as the previous block is complete. Attribute `lazyseparators`. */
       lazySeparators: { type: Boolean },
-      /** Minimum number of characters (letters and digits, without separators) for a complete value. All the positions of the mask by default */
+      /** Minimum number of characters (letters and digits, without separators) for a complete value. All the positions of the mask by default. Attribute `minchars`. */
       minChars: { type: Number },
-      /** Messages of the field's own validation, by reason (`invalid`, `incomplete`) */
+      /** Messages of the field's own validation, by reason: `invalid` (a character breaks the mask) and `incomplete`. They win over the messages of the form. Attribute `validationmessages` (JSON). */
       validationMessages: { type: Object },
     };
   }
@@ -22,6 +36,10 @@ export class DileInputMask extends DileInput {
     super();
     this.mask = '';
     this.maskedValue = '';
+    /**
+     * Value without separators, transformed by the mask (case).
+     * @private
+     */
     this.content = '';
     this.language = '';
     this.lazySeparators = false;
@@ -47,6 +65,11 @@ export class DileInputMask extends DileInput {
     this.handleBlur(e);
   }
 
+  /**
+   * Creates the `MaskPattern` that formats and validates the value.
+   * @param {string} mask - The mask pattern.
+   * @protected
+   */
   createMaskController(mask) {
     this.maskController = new MaskPattern(mask, this.messagesLanguage, this.lazySeparators);
     this.maxChars = this.maskController.getTotalCharactersExpected();
@@ -73,6 +96,13 @@ export class DileInputMask extends DileInput {
     }
   }
 
+  /**
+
+   * Recomputes `maskedValue` from the current content.
+
+   * @protected
+
+   */
   updateMaskedValue() {
     this.maskedValue = this.maskController.maskIt(this.content);
   }
@@ -106,6 +136,7 @@ export class DileInputMask extends DileInput {
   /**
    * Restores cursor position after formatting the value.
    * Positions it based on the count of alphanumeric characters entered.
+   * @protected
    */
   restoreCursorPosition(inputElement, oldValue, oldCursorPos) {
     const beforeCursor = oldValue.substring(0, oldCursorPos);
@@ -128,6 +159,11 @@ export class DileInputMask extends DileInput {
     inputElement.setSelectionRange(newCursorPos, newCursorPos);
   }
 
+  /**
+   * Prevents the keys that cannot be typed in the mask (extra characters, symbols).
+   * @param {KeyboardEvent} e - The `keydown` event.
+   * @protected
+   */
   handleKeyDown(e) {
     const inputElement = this.el;
     if (e.target !== inputElement) return;
@@ -144,6 +180,11 @@ export class DileInputMask extends DileInput {
     e.preventDefault();
   }
 
+  /**
+   * On blur, shows the error when a character breaks the mask, or clears it when the value is valid.
+   * @param {FocusEvent} e - The `blur` event.
+   * @protected
+   */
   handleBlur(e) {
     if (!this.maskController) return;
 
@@ -192,8 +233,8 @@ export class DileInputMask extends DileInput {
   /**
    * Message of a failed validation. `invalid` defaults to the message of the position that breaks
    * the mask; `incomplete`, to the description of the expected format.
-   * @param {{ reason: 'invalid'|'incomplete', error?: string }} result
-   * @param {Object<string, string>} [formMessages]
+   * @param {{ reason: 'invalid'|'incomplete', error?: string }} result - Result of `getMaskValidation()`.
+   * @param {Object<string, string>} [formMessages] - Messages of the form by reason.
    * @returns {string}
    */
   getValidationMessage(result, formMessages) {
@@ -204,6 +245,11 @@ export class DileInputMask extends DileInput {
     return (result.reason === 'invalid' && result.error) || this.getInvalidFormatMessage();
   }
 
+  /**
+   * Default message of an incomplete or invalid value: "Invalid format. Expected: ..." with the
+   * description of the format, in the language of the field.
+   * @returns {string}
+   */
   getInvalidFormatMessage() {
     const description = this.maskController.getFormatDescription(this.minChars);
     const messages = {
@@ -217,6 +263,13 @@ export class DileInputMask extends DileInput {
     return messages[this.messagesLanguage] || messages.en;
   }
 
+  /**
+   * Whether a typed key is a letter or digit that still fits in the mask.
+   * @param {string} char - The key.
+   * @param {HTMLInputElement} inputElement - The native input.
+   * @returns {boolean}
+   * @protected
+   */
   isAllowedCharacter(char, inputElement) {
     if (/[a-zA-Z0-9]/.test(char)) {
       // If there's a selection, user is replacing text, so allow it

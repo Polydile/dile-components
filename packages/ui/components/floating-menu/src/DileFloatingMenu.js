@@ -8,6 +8,40 @@ const OVERLAY_GAP = 10;
 
 // DileOverlay places the overlay next to the button and keeps it inside the viewport.
 // The opened property is the source of truth: open(), close() and toggle() only change it.
+/**
+ * Button fixed to a corner of the window that shows and hides an overlay, mainly for
+ * navigation links (see `dile-floating-menu-item`) but it accepts any content.
+ * The overlay is placed with `DileOverlay` so it stays inside the viewport.
+ *
+ * The menu closes when the button is clicked again, on a click outside, on Escape, when
+ * the focus leaves the component, on a click on an element with `data-close` inside the
+ * overlay, and on any link or button click when `close-on-click` is set.
+ *
+ * @slot icon - Content of the floating button, replacing the default hamburger icon. Do not put interactive elements in it (it is inside a `<button>`).
+ * @slot - Content of the overlay.
+ * @slot content-top - Overlay content shown before the default slot.
+ * @slot content-bottom - Overlay content shown after the default slot.
+ * @cssprop [--dile-floating-menu-margin=1.5rem] - Distance between the button and the window borders.
+ * @cssprop --dile-floating-menu-margin-top - Distance to the top border. Defaults to `--dile-floating-menu-margin`.
+ * @cssprop --dile-floating-menu-margin-bottom - Distance to the bottom border (with `bottom`). Defaults to `--dile-floating-menu-margin`.
+ * @cssprop --dile-floating-menu-margin-left - Distance to the left border. Defaults to `--dile-floating-menu-margin`.
+ * @cssprop --dile-floating-menu-margin-right - Distance to the right border (with `right`). Defaults to `--dile-floating-menu-margin`.
+ * @cssprop [--dile-floating-menu-zindex=2] - Z-index of the component.
+ * @cssprop [--dile-floating-menu-background-color=navy] - Background color of the button (also the focus outline color).
+ * @cssprop [--dile-floating-menu-background-color-hover=mediumblue] - Background color of the button on hover.
+ * @cssprop [--dile-floating-menu-icon-background-color=aliceblue] - Color of the default icon lines and of the `icon` slot content.
+ * @cssprop [--dile-floating-menu-button-size=48px] - Minimum width and height of the button.
+ * @cssprop [--dile-floating-menu-button-padding=0] - Padding of the button, useful for wider contents.
+ * @cssprop [--dile-floating-menu-button-border-radius=999px] - Border radius of the button.
+ * @cssprop --dile-floating-menu-overlay-background-color - Background color of the overlay. Defaults to `--dile-floating-menu-background-color`, then `navy`.
+ * @cssprop [--dile-floating-menu-overlay-color=aliceblue] - Text color of the overlay.
+ * @cssprop [--dile-floating-menu-overlay-width=max-content] - Width of the overlay.
+ * @cssprop [--dile-floating-menu-overlay-max-width=calc(100vw - 25px)] - Maximum width of the overlay.
+ * @cssprop [--dile-floating-menu-overlay-max-height=calc(100vh - 100px)] - Maximum height of the overlay; taller content scrolls.
+ * @cssprop [--dile-floating-menu-overlay-padding=24px] - Padding of the overlay.
+ * @cssprop [--dile-floating-menu-overlay-border-radius=4px] - Border radius of the overlay.
+ * @cssprop [--dile-floating-menu-overlay-box-shadow=0 0 20px rgba(0, 0, 0, 0.3)] - Box shadow of the overlay.
+ */
 export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitElement)) {
     static styles = [
         css`
@@ -119,26 +153,31 @@ export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitEleme
 
     static properties = {
 
+        /** Opened state of the menu. It is the source of truth: `open()`, `close()` and `toggle()` only change it. */
         opened: {
             type: Boolean,
             reflect: true,
         },
 
+        /** Places the button at the top of the window (the default vertical position). */
         top: {
             type: Boolean,
             reflect: true,
         },
 
+        /** Places the button at the bottom of the window; the overlay opens above it. */
         bottom: {
             type: Boolean,
             reflect: true,
         },
 
+        /** Places the button at the right of the window; the overlay is aligned to the right edge of the button. */
         right: {
             type: Boolean,
             reflect: true,
         },
 
+        /** Places the button at the left of the window (the default horizontal position). */
         left: {
             type: Boolean,
             reflect: true,
@@ -169,6 +208,10 @@ export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitEleme
         this.bottom = false;
         this.label = 'Menu';
         this.closeOnClick = false;
+        /**
+         * Bound listener for document clicks, which closes the menu on clicks outside.
+         * @private
+         */
         this.documentClickHandler = this._onDocumentClick.bind(this);
         this.addEventListener('focusout', this._onFocusOut);
     }
@@ -210,6 +253,7 @@ export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitEleme
         `;
     }
 
+    /** Opens the menu if it is closed, and closes it otherwise. */
     toggle() {
         if (this.opened) {
             this.close();
@@ -218,10 +262,15 @@ export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitEleme
         }
     }
 
+    /** Opens the menu. */
     open() {
         this.opened = true;
     }
 
+    /**
+     * Closes the menu. If the focus was inside the component, it returns to the button.
+     * @returns {Promise<void>} Resolves after the update.
+     */
     async close() {
         if (!this.opened) {
             return;

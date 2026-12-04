@@ -6,17 +6,44 @@ import { checkboxBlankIcon, checkboxCheckedIcon } from '@dile/icons';
 import '../../icon/icon.js';
 import '../../input/input-message.js';
 
+/**
+ * Accessible checkbox with an optional label (slotted content) and a validation message. It is
+ * form-associated (sends `"true"` when checked) and works with `DileForm`: the `value` property
+ * mirrors `checked`, and a `required` checkbox must be checked.
+ *
+ * @fires dile-checkbox-changed - When the user toggles the checkbox (click or Space). `detail`: `{ checked, name }`: the new `checked` state and the `name` of the checkbox. Bubbles and is composed.
+ * @slot - Default slot: the label of the checkbox. When empty, no label is rendered.
+ * @cssprop [--dile-checkbox-size=20px] - Size of the checkbox icon.
+ * @cssprop [--dile-checkbox-checked-color=#30a030] - Color of the checked icon.
+ * @cssprop --dile-checkbox-unchecked-color - Color of the unchecked icon. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-checkbox-focus-outline=2px solid #4A90E2] - Outline of the checkbox on keyboard focus.
+ * @cssprop [--dile-checkbox-label-margin-left=0.25rem] - Space between the checkbox and the label.
+ * @cssprop [--dile-checkbox-font-weight=normal] - Font weight of the label.
+ * @cssprop --dile-checkbox-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-checkbox-label-disabled-color=#777] - Color of the label when disabled.
+ * @cssprop --dile-required-indicator - Content of the required indicator after the label. Defaults to `"*"`.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Left margin of the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop --dile-on-background-color - Theme color used as the label and unchecked icon fallback.
+ */
 export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get properties() {
     return {
+      /** Whether the checkbox is checked. */
       checked: { type: Boolean, reflect: true, },
+      /** Disables the checkbox and removes it from the tab order. */
       disabled: { type: Boolean, reflect: true, },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
       _hasInner: { type: Boolean },
+      /** Name of the field, used by `DileForm`, in the events `detail` and in native form submission. Reflected to the attribute. */
       name: { type: String, reflect: true, },
+      /** Message shown under the checkbox (e.g. a validation error). */
       message: { type: String },
+      /** Shows the `message` with the error style. */
       errored: { type: Boolean },
+      /** Clears the `message` and the `errored` state when the user toggles the checkbox. Attribute `hideerroroninput`. */
       hideErrorOnInput: { type: Boolean },
     };
   }
@@ -30,6 +57,7 @@ export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)
     this.checked = false;
     this.disabled = false;
     this.name = '';
+    /** @private ElementInternals of the form-associated element. */
     this.internals = this.attachInternals();
     this.message = '';
     this._id = `dile-checkbox-${Math.random().toString(36).substr(2, 9)}`;
@@ -78,6 +106,7 @@ export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)
     this._hasInner = this.innerHTML.trim().length ? true : false;
   }
 
+  /** Mirrors `checked`, so forms can read and set the state through `value`. */
   get value() {
     return this.checked;
   }
@@ -123,6 +152,7 @@ export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)
     `;
   }
 
+  /** @private Template of the label. */
   get innerTemplate() {
     return html`
       ${this._hasInner
@@ -134,6 +164,7 @@ export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)
     `
   }
 
+  /** Toggles the checkbox (unless disabled) and dispatches `dile-checkbox-changed`, like a user click. */
   doClick() {
     if (this.disabled) {
       return;
@@ -155,13 +186,22 @@ export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)
     );
   }
 
+  /**
+   * Template of the checked icon. Subclasses can override it.
+   * @protected
+   */
   get checkedIcon() {
     return html`<dile-icon .icon="${checkboxCheckedIcon}"></dile-icon>`;
   }
+  /**
+   * Template of the unchecked icon. Subclasses can override it.
+   * @protected
+   */
   get unCheckedIcon() {
     return html`<dile-icon .icon="${checkboxBlankIcon}"></dile-icon>`;
   }
 
+  /** @private Toggles the checkbox when Space is pressed. */
   doKeyDown(e) {
     if (e.key == " " || e.code == "Space" || e.keyCode == 32) {
       e.preventDefault();
@@ -169,6 +209,7 @@ export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)
     }
   }
 
+  /** Unchecks the checkbox. */
   clear() {
     this.checked = false;
   }

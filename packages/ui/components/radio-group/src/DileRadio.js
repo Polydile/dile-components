@@ -3,6 +3,21 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { radioCheckedIcon, circleBorderIcon } from '@dile/icons/index.js';
 import '../../icon/icon.js';
 
+/**
+ * Radio option of `dile-radio-group`: an icon and a label. It does not select itself: it asks for
+ * its selection with the `dile-radio-selected` event and the group sets `selected`.
+ *
+ * @fires dile-radio-selected - When the user clicks the radio or presses Space/Enter on it (unless `disabled` or `decorative`). Bubbles and is composed. `detail`: `{ value, label }` of the radio.
+ * @cssprop [--dile-radio-space-between-label-and-icon=0.4rem] - Space between the icon and the label.
+ * @cssprop [--dile-radio-icon-size=1.2rem] - Size of the icon.
+ * @cssprop --dile-radio-icon-color - Color of the icon. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-radio-selected-icon-color - Color of the icon when selected. Defaults to `--dile-radio-icon-color`.
+ * @cssprop [--dile-radio-label-font-size=1rem] - Font size of the label.
+ * @cssprop --dile-radio-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-radio-selected-label-color - Color of the label when selected. Defaults to `--dile-radio-label-color`.
+ * @cssprop --dile-on-background-color - Theme color used as default of the icon and label colors.
+ * @cssprop [--dile-radio-focus-outline=2px solid #4A90E2] - Outline of the radio on keyboard focus.
+ */
 export class DileRadio extends LitElement {
     static styles = [
         css`
@@ -43,17 +58,23 @@ export class DileRadio extends LitElement {
 
     static get properties() {
       return {
+        /** Text of the label. */
         label: { type: String },
+        /** Value of the radio, assigned to the group when it is selected. */
         value: { type: String },
+        /** Whether the radio is selected. Set by the group. Reflected. */
         selected: {
             type: Boolean,
             reflect: true
         },
+        /** Disables the radio. Set by the group from its own `disabled`. Reflected. */
         disabled: {
             type: Boolean,
             reflect: true
         },
+        /** Whether the radio is in the tab order (roving tabindex). Managed by the group. */
         tabbable: { type: Boolean },
+        /** Visual only: hidden from assistive technologies, not focusable and not interactive. Used when another element plays the `radio` role (e.g. dile-radio-group-dialog). Reflected. */
         decorative: { type: Boolean, reflect: true },
       };
     }
@@ -89,11 +110,19 @@ export class DileRadio extends LitElement {
         `;
     }
 
+    /**
+     * Handles the click on the radio.
+     * @private
+     */
     handleClick() {
         if (this.disabled || this.decorative) return;
         this.select();
     }
 
+    /**
+     * Selects the radio with Space or Enter.
+     * @private
+     */
     handleKeydown(e) {
         if (this.disabled || this.decorative) return;
         if (e.key === ' ' || e.key === 'Enter') {
@@ -102,6 +131,9 @@ export class DileRadio extends LitElement {
         }
     }
 
+    /**
+     * Asks for the selection of the radio: dispatches `dile-radio-selected`.
+     */
     select() {
         this.dispatchEvent(new CustomEvent('dile-radio-selected', {
             bubbles: true,
@@ -113,10 +145,20 @@ export class DileRadio extends LitElement {
         }));
     }
 
+    /**
+     * Moves the focus to the radio.
+     * @param {FocusOptions} [options] - Native focus options.
+     */
     focus(options) {
         this.shadowRoot?.querySelector('article')?.focus(options);
     }
 
+    /**
+     * Returns the icon for the selected or unselected state.
+     * @param {boolean} selected
+     * @returns {TemplateResult}
+     * @protected
+     */
     computeIcon(selected) {
         return selected ? radioCheckedIcon : circleBorderIcon;
     }

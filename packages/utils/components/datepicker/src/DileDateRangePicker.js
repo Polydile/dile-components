@@ -116,8 +116,56 @@ const quickRangesConverter = {
  * The value is a string with two ISO dates separated by a slash: "2026-01-01/2026-01-31",
  * or '' when there is no range.
  *
- * @fires element-changed - the value changed. detail: { name, value }
- * @fires dile-date-range-changed - the user selected a range or cleared it. detail: { name, value, start, end }
+ * It is form-associated (works in native forms, `fieldset` disabling and form reset) and supports
+ * DileForm validation through `isEmpty()` and `getValidationError()`.
+ *
+ * @fires element-changed - When the value changes, from the user or from code. Bubbles and is composed. `detail`: `{ name, value }`, the `name` of the field and the new `value` (`"YYYY-MM-DD/YYYY-MM-DD"` or `''`).
+ * @fires dile-date-range-changed - When the user selects a range (in the calendar or with a quick range) or removes it; changes made from code don't dispatch it. Bubbles and is composed. `detail`: `{ name, value, start, end }`: the `name` of the field, the new `value`, and `start` and `end` as `"YYYY-MM-DD"` strings (`''` when the range was removed).
+ * @cssprop --dile-date-range-picker-width - Width of the popup. Defaults to `min(350px, calc(100vw - 25px))`.
+ * @cssprop --dile-date-range-picker-multiple-months-width - Width of the popup with several months. Defaults to `min(680px, calc(100vw - 25px))`.
+ * @cssprop [--dile-date-range-picker-font-size=0.9rem] - Font size of the calendar.
+ * @cssprop [--dile-date-range-picker-panel-padding=0.5rem 0.25rem] - Padding of the popup.
+ * @cssprop --dile-date-range-picker-trigger-color - Color of the calendar icon. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-date-range-picker-trigger-size=20px] - Size of the calendar icon.
+ * @cssprop [--dile-date-range-picker-trigger-disabled-color=#ccc] - Color of the calendar icon when the field is disabled.
+ * @cssprop [--dile-date-range-picker-quick-range-font-size=0.8rem] - Font size of the quick range buttons.
+ * @cssprop [--dile-date-range-picker-quick-range-border-radius=1rem] - Border radius of the quick range buttons.
+ * @cssprop --dile-date-range-picker-quick-range-border-color - Border color of the quick range buttons. Defaults to `rgba(90, 90, 90, 0.35)`.
+ * @cssprop [--dile-date-range-picker-quick-range-background-color=transparent] - Background of the quick range buttons.
+ * @cssprop [--dile-date-range-picker-quick-range-text-color=inherit] - Text color of the quick range buttons.
+ * @cssprop --dile-date-range-picker-quick-range-hover-background-color - Background of a hovered quick range. Defaults to `rgba(90, 90, 90, 0.08)`.
+ * @cssprop --dile-date-range-picker-quick-range-selected-background-color - Background and border of the quick range of the current value. Defaults to `--dile-calendar-range-edge-background-color`, then `--dile-primary-color`, then `#2563eb`.
+ * @cssprop --dile-date-range-picker-quick-range-selected-text-color - Text color of the quick range of the current value. Defaults to `--dile-calendar-range-edge-text-color`, then `--dile-on-primary-color`, then `#fff`.
+ * @cssprop [--dile-date-range-picker-summary-font-size=0.85rem] - Font size of the range summary and the clear button.
+ * @cssprop --dile-date-range-picker-clear-color - Color of the clear button. Defaults to `--dile-link-color`, then `#2563eb`.
+ * @cssprop [--dile-input-width=100%] - Width of the field.
+ * @cssprop [--dile-input-padding=5px] - Padding of the field.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the field.
+ * @cssprop [--dile-input-font-size=1em] - Font size of the field.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the field.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the field.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the field.
+ * @cssprop [--dile-input-background-color=#fff] - Background of the field.
+ * @cssprop [--dile-input-color=#303030] - Text color of the field.
+ * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring of the field.
+ * @cssprop --dile-input-focus-ring-color - Color of the focus ring of the field. Defaults to `rgba(102, 170, 255, 0.5)`.
+ * @cssprop --dile-input-focus-border-color - Border color of the focused field and outline of the focused buttons of the popup. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the disabled field.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color of the errored field.
+ * @cssprop --dile-input-error-background-color - Background of the errored field. Defaults to `--dile-input-background-color`, then `#fff`.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the field.
+ * @cssprop --dile-required-indicator - Content of the required indicator of the label. Defaults to `"*"`.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Space before the required indicator.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when the field is errored.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
  */
 export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(DileEmmitChange(LitElement))) {
 
@@ -145,11 +193,13 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
       firstDayOfWeek: { type: Number },
       /** Notation of the weekday names in the calendar: "long", "short" or "narrow" */
       weekdayHeaderNotation: { type: String },
-      /** First and last years of the year column of the calendar */
+      /** First year of the year column of the calendar. Defaults to the current year - 100 */
       minYear: { type: Number },
+      /** Last year of the year column of the calendar. Defaults to the current year + 100 */
       maxYear: { type: Number },
-      /** First and last selectable dates: Date objects or "YYYY-MM-DD" strings */
+      /** First selectable date: a Date object or a "YYYY-MM-DD" string. No limit by default */
       minDate: {},
+      /** Last selectable date: a Date object or a "YYYY-MM-DD" string. No limit by default */
       maxDate: {},
       /** Function (date) => boolean that returns true for the days that can't be the start or the end */
       disableDates: { attribute: false },
@@ -165,12 +215,15 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
       validationMessages: { type: Object },
       /** Overrides the texts of the calendar (see dile-calendar) */
       calendarMessages: { type: Object },
-      /** Position of the overlay (see dile-menu-overlay) */
+      /** Horizontal position of the popup (see dile-menu-overlay), e.g. "under_left" */
       horizontalAlign: { type: String },
+      /** Vertical position of the popup (see dile-menu-overlay), e.g. "bottom" */
       verticalAlign: { type: String },
+      /** Vertical offset of the popup, in pixels */
       moveTop: { type: Number },
+      /** Horizontal offset of the popup, in pixels */
       moveLeft: { type: Number },
-      /** True while the calendar is shown */
+      /** True while the calendar is shown. Set by the component and reflected as an attribute */
       opened: { type: Boolean, reflect: true },
       /** Disabled state inherited from an ancestor fieldset or form */
       _formDisabled: { state: true },
@@ -365,6 +418,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     this._onViewportChange = (e) => {
       this._wideViewport = e.matches;
     };
+    /** `ElementInternals` of the form-associated element: form value and native validity. */
     this.internals = this.attachInternals();
   }
 
@@ -573,6 +627,8 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
   }
 
   /**
+   * Validation message for a reason, in the language of the field. `validationMessages` wins over
+   * the form messages, and these over the built-in ones.
    * @param {'invalid'|'beforeMin'|'afterMax'|'disabled'} reason
    * @param {Object<string, string>} [formMessages] - messages of the form, by reason
    * @returns {string}
@@ -644,6 +700,11 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     }).filter(Boolean);
   }
 
+  /**
+   * Applies a quick range as if the user selected it: sets the value, dispatches `dile-date-range-changed` and closes the calendar.
+   * Disabled quick ranges are ignored.
+   * @param {Object} quickRange - an item of `resolvedQuickRanges`
+   */
   selectQuickRange(quickRange) {
     if (!quickRange.enabled) {
       return;
@@ -653,14 +714,20 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
 
   // ---------- Overlay ----------
 
+  /** The inner `dile-calendar` element, or null while the calendar is not rendered. */
   get calendar() {
     return this.shadowRoot?.querySelector('dile-calendar') ?? null;
   }
 
+  /** The trigger button of the field. */
   get el() {
     return this.shadowRoot?.querySelector('.trigger') ?? null;
   }
 
+  /**
+   * The inner `dile-menu-overlay`.
+   * @private
+   */
   get menu() {
     return this.shadowRoot?.getElementById('menu') ?? null;
   }
@@ -686,6 +753,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     }
   }
 
+  /**
+   * Handles the opening of the popup.
+   * @private
+   */
   overlayOpenedHandler() {
     this.opened = true;
     this._pendingStart = null;
@@ -693,6 +764,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     this.syncCalendarWithValue();
   }
 
+  /**
+   * Moves the focus to the calendar when the popup is ready.
+   * @private
+   */
   async overlayReadyHandler() {
     const calendar = this.calendar;
     if (!calendar) {
@@ -702,6 +777,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     calendar.focusCentralDate();
   }
 
+  /**
+   * Handles the closing of the popup and restores the focus.
+   * @private
+   */
   overlayClosedHandler() {
     this.opened = false;
     this._pendingStart = null;
@@ -779,6 +858,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     `;
   }
 
+  /**
+   * Template of the label.
+   * @protected
+   */
   get labelTemplate() {
     if (this.label) {
       return html`<label id="label" for="trigger" class="field-label">${this.label}</label>`;
@@ -788,6 +871,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
       : nothing;
   }
 
+  /**
+   * Template of the trigger button.
+   * @protected
+   */
   get triggerTemplate() {
     const text = this.displayValue;
     const hasLabel = Boolean(this.label || this.accessibleLabel);
@@ -813,6 +900,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     `;
   }
 
+  /**
+   * Template of the popup with the quick ranges, the calendar and the footer.
+   * @protected
+   */
   get overlayTemplate() {
     return html`
       <dile-menu-overlay
@@ -836,6 +927,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     `;
   }
 
+  /**
+   * Template of the quick range buttons.
+   * @protected
+   */
   get quickRangesTemplate() {
     const quickRanges = this.resolvedQuickRanges;
     if (quickRanges.length === 0) {
@@ -858,6 +953,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     `;
   }
 
+  /**
+   * Template of the range calendar.
+   * @protected
+   */
   get calendarTemplate() {
     return html`
       <dile-calendar
@@ -877,6 +976,10 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     `;
   }
 
+  /**
+   * Template of the footer: the range summary and the clear button.
+   * @protected
+   */
   get footerTemplate() {
     const messages = this.pickerMessages;
     let summary = '';

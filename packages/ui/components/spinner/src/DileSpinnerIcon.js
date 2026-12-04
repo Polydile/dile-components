@@ -2,6 +2,14 @@ import { LitElement, html, css } from "lit";
 import { DileSpinnerMixin } from "./DileSpinnerMixin.js";
 import "@dile/iconlib/lucide-icons/loader-circle.js";
 
+/**
+ * Small rotating icon spinner (the Lucide `loader-circle` icon), displayed only while `active`.
+ * Fits inline, e.g. inside a button.
+ *
+ * @cssprop [--dile-spinner-icon-animation-time=1s] - Duration of one complete rotation.
+ * @cssprop [--dile-icon-color=#888] - Color of the icon.
+ * @cssprop [--dile-icon-size=24px] - Size of the icon.
+ */
 export class DileSpinnerIcon extends DileSpinnerMixin(LitElement) {
   static get styles() {
     return css`

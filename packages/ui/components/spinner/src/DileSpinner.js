@@ -1,6 +1,13 @@
 import { LitElement, html, css } from "lit";
 import { DileSpinnerMixin } from "./DileSpinnerMixin.js";
 
+/**
+ * Round loading spinner (a ring of animated dots), displayed only while `active`.
+ *
+ * @cssprop [--dile-spinner-color=#888] - Color of the dots.
+ * @cssprop [--dile-spinner-dot-size=6px] - Size of the dots.
+ * @cssprop [--dile-spinner-background=transparent] - Background (and border) color of the spinner circle.
+ */
 export class DileSpinner extends DileSpinnerMixin(LitElement) {
   static get styles() {
     return css`

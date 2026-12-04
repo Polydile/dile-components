@@ -2,11 +2,27 @@ import { css } from 'lit';
 import { DileMenuOverlay } from '../../menu-overlay/src/DileMenuOverlay.js';
 
 /**
- * A preset of dile-menu-overlay for rich content: text, forms, actions...
+ * A preset of `dile-menu-overlay` for rich content: text, forms, actions...
  *
- * It only changes defaults. All the behaviour (positioning, opened, events, Escape,
- * click outside, exclusivity, focus...) is dile-menu-overlay's: if the popover needs
- * something new, add it to dile-menu-overlay as an option.
+ * It only changes defaults: a wider panel with padding and a maximum height with scroll,
+ * `triggerAria` enabled, and the `interactive` flag. All the behaviour (positioning, opened,
+ * events, Escape, click outside, exclusivity, focus...) is `dile-menu-overlay`'s: if the popover
+ * needs something new, add it to `dile-menu-overlay` as an option.
+ *
+ * @cssprop --dile-popover-width - Width of the panel. Defaults to `--dile-menu-overlay-width`, then `340px`.
+ * @cssprop --dile-popover-max-width - Maximum width of the panel. Defaults to `--dile-menu-overlay-max-width`, then `calc(100vw - 25px)`.
+ * @cssprop [--dile-popover-max-height=calc(100vh - 20px)] - Maximum height of the panel; the content scrolls beyond it.
+ * @cssprop --dile-popover-padding - Padding of the panel. Defaults to `--dile-menu-overlay-padding`, then `1rem`.
+ * @cssprop --dile-popover-background-color - Background color of the panel. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop --dile-popover-color - Text color of the panel. Defaults to `--dile-menu-overlay-color`, then `#303030`.
+ * @cssprop --dile-popover-border-radius - Border radius of the panel. Defaults to `--dile-menu-overlay-border-radius`, then `8px`.
+ * @cssprop --dile-popover-box-shadow - Box shadow of the panel. Defaults to `--dile-menu-overlay-box-shadow`, then `0 4px 20px rgba(0, 0, 0, 0.25)`.
+ * @cssprop --dile-popover-z-index - `z-index` of the panel. Defaults to `--dile-menu-overlay-z-index`, then `999`.
+ * @cssprop [--dile-menu-overlay-width=340px] - Fallback of `--dile-popover-width`.
+ * @cssprop [--dile-menu-overlay-max-width=calc(100vw - 25px)] - Fallback of `--dile-popover-max-width`.
+ * @cssprop [--dile-menu-overlay-padding=1rem] - Fallback of `--dile-popover-padding`.
+ * @cssprop [--dile-menu-overlay-border-radius=8px] - Fallback of `--dile-popover-border-radius`.
+ * @cssprop [--dile-menu-overlay-box-shadow=0 4px 20px rgba(0, 0, 0, 0.25)] - Fallback of `--dile-popover-box-shadow`.
  */
 export class DilePopover extends DileMenuOverlay {
   static get styles() {

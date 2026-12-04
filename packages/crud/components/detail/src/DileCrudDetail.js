@@ -5,6 +5,23 @@ import { DileLoading, loadingStyles } from '../../../lib/DileLoading.js';
 import '../../ajax/ajax.js';
 import { ResponseApiAdapter } from '../../../lib/ResponseApiAdapter.js';
 
+/**
+ * Loads one item of a REST resource from `endpoint` and shows it with the `itemDetailTemplate` function.
+ * The request is made again whenever `endpoint` changes, or with `refresh()`.
+ *
+ * @fires crud-item-detail-loaded - When the item is loaded. `detail`: `{ element, previousDetail }`: the item read with the `responseAdapter` and the full `ajax-success` detail. Bubbles and is composed.
+ * @fires crud-item-detail-load-error - When loading the item fails. `detail`: the `ajax-error` detail of `dile-ajax`: `{ message, data, errors, status }`. Bubbles and is composed.
+ * @fires item-edit - When `itemEdit()` is called. `detail`: `{ itemId }`: the `id` of the item. Bubbles and is composed.
+ * @fires item-delete - When `itemDelete()` is called. `detail`: `{ itemId }`: the `id` of the item. Bubbles and is composed.
+ * @cssprop [--dile-crud-detail-data-background-color=#f5f5f5] - Background color of the detail container.
+ * @cssprop [--dile-crud-detail-data-padding=1rem] - Padding of the detail container.
+ * @cssprop [--dile-crud-detail-data-border=none] - Border of the detail container.
+ * @cssprop [--dile-crud-detail-data-box-shadow=none] - Box shadow of the detail container.
+ * @cssprop [--dile-crud-detail-data-border-top-left-radius=0.6rem] - Top left border radius of the detail container.
+ * @cssprop [--dile-crud-detail-data-border-top-right-radius=0.6rem] - Top right border radius of the detail container.
+ * @cssprop [--dile-crud-detail-data-border-bottom-left-radius=0] - Bottom left border radius of the detail container.
+ * @cssprop [--dile-crud-detail-data-border-bottom-right-radius=0] - Bottom right border radius of the detail container.
+ */
 export class DileCrudDetail extends DileLoading(LitElement) {
   static styles = [
     formStyles,
@@ -58,9 +75,13 @@ export class DileCrudDetail extends DileLoading(LitElement) {
 
   static get properties() {
     return {
+      /** URL of the item to load with `GET`. Changing it loads the item again. */
       endpoint: { type: String },
+      /** The loaded item, passed to `itemDetailTemplate`. */
       element: { type: Object },
+      /** Function `(element) => template` that renders the details of the item. */
       itemDetailTemplate: { type: Object },
+      /** Adapter (`ResponseApiAdapter`) that reads the item from the server response. */
       responseAdapter: { type: Object },
     };
   }
@@ -90,6 +111,7 @@ export class DileCrudDetail extends DileLoading(LitElement) {
     `;
   }
 
+  /** @private Template of the internal `dile-ajax`. */
   get ajaxTemplate() {
     return html`
       <dile-ajax
@@ -102,6 +124,10 @@ export class DileCrudDetail extends DileLoading(LitElement) {
     `
   }
 
+  /**
+   * Template of the detail container, rendered with `itemDetailTemplate`.
+   * @protected
+   */
   get itemTemplate() {
     return html`
       <div class="detail-data">
@@ -110,6 +136,7 @@ export class DileCrudDetail extends DileLoading(LitElement) {
     `;
   }
 
+  /** Requests the edition of the item: dispatches `item-edit`. */
   itemEdit() {
     this.dispatchEvent(new CustomEvent('item-edit', {
       bubbles: true,
@@ -118,6 +145,7 @@ export class DileCrudDetail extends DileLoading(LitElement) {
     }));
   }
 
+  /** Requests the deletion of the item: dispatches `item-delete`. */
   itemDelete() {
     this.dispatchEvent(new CustomEvent('item-delete', {
       bubbles: true,
@@ -126,6 +154,7 @@ export class DileCrudDetail extends DileLoading(LitElement) {
     }));
   }
 
+  /** @private Handles the loaded item. */
   doSuccessGet(e) {
     this.loading = false;
     this.responseAdapter.setResponse(e.detail);
@@ -140,6 +169,7 @@ export class DileCrudDetail extends DileLoading(LitElement) {
     }));
   }
 
+  /** @private Handles the error loading the item. */
   doErrorGet(e) {
     this.loading = false;
     this.dispatchEvent(new CustomEvent('crud-item-detail-load-error', {
@@ -149,6 +179,7 @@ export class DileCrudDetail extends DileLoading(LitElement) {
     }));
   }
 
+  /** Loads the item again from `endpoint`. */
   refresh() {
     this.ajaxget.generateRequest();
   }

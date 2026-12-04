@@ -3,6 +3,39 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 
+/**
+ * Form-associated multi-line text field with a label and a help / error message. The textarea
+ * grows with its content, from `rows` up to `maxRows` lines, and then scrolls.
+ *
+ * The native `input` event of the inner textarea bubbles out of the component and can be listened to as well.
+ *
+ * @cssprop [--dile-textarea-border=1px solid #888] - Border of the textarea.
+ * @cssprop [--dile-textarea-border-radius=5px] - Border radius of the textarea.
+ * @cssprop [--dile-textarea-padding=5px] - Padding of the textarea.
+ * @cssprop [--dile-textarea-background-color=#fff] - Background color of the textarea.
+ * @cssprop [--dile-textarea-color=#000] - Text color of the textarea.
+ * @cssprop [--dile-textarea-font-size=1em] - Font size of the textarea.
+ * @cssprop [--dile-textarea-font-family=sans-serif] - Font family of the textarea.
+ * @cssprop [--dile-textarea-placeholder-color=#999] - Color of the placeholder.
+ * @cssprop [--dile-textarea-disabled-background-color=#ebebeb] - Background color when disabled.
+ * @cssprop [--dile-textarea-disabled-border-color=#ccc] - Border color when disabled.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
+ * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring.
+ * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus ring.
+ * @cssprop --dile-input-focus-border-color - Border color on focus. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space below the label.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator shown after the label.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Space between the label and the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ */
 export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)) {
 
   static get styles() {
@@ -59,21 +92,32 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
 
   static get properties() {
     return {
+      /** Name of the field, sent in the `element-changed` event and used as the form field name. */
       name: { type: String, reflect: true },
+      /** Label shown above the textarea. When empty, no label is rendered. */
       label: { type: String },
+      /** Error state: error border, error message style and `aria-invalid`. */
       errored: { 
         type: Boolean,
         reflect: true
       },
+      /** Help or error message shown below the textarea. */
       message: { type: String },
+      /** When `true`, the error state and the message are cleared as soon as the user types. Attribute: `hideerroroninput`. */
       hideErrorOnInput: { type: Boolean },
+      /** Text of the field. It is also the form value of the element. */
       value: { type: String },
+      /** Text shown while the field is empty. */
       placeholder: { type: String },
+      /** Number of visible rows. */
       rows: { type: Number },
+      /** Maximum number of rows the textarea grows to before it scrolls. Attribute: `maxrows`. */
       maxRows: { type: Number },
+      /** Makes the textarea read-only. */
       readonly: { type: Boolean },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /** Disables the textarea. */
       disabled: { 
         type: Boolean,
         reflect: true,
@@ -89,6 +133,7 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
     this.rows = 3;
     this.maxRows = 10;
     this._maxHeight = 100;
+    /** @private */
     this.internals = this.attachInternals();
   }
 
@@ -97,6 +142,7 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
     this.resizeTextarea();
   }
 
+  /** Focuses the textarea and moves the cursor to the end of the text. */
   placeCursorAtEnd() {
     this.eltextarea.setSelectionRange(this.eltextarea.value.length, this.eltextarea.value.length);
     this.eltextarea.focus();
@@ -150,6 +196,7 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
     `;
   }
 
+  /** @private Handles the `input` event of the native textarea. */
   onInput(e) {
     if(this.hideErrorOnInput && this.errored) {
       this.errored = false;
@@ -169,13 +216,16 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
     this.eltextarea.style.height = height + 'px';
   }
 
+  /** Adjusts the height of the textarea to its content (up to `maxRows`) after the next update. Useful after changing `value` while hidden. */
   resizeTextarea() {
     this.updateComplete.then(() => this._resizeTextarea());
   }
 
+  /** @private Line height of the textarea, in pixels. */
   get lineHeight() {
     return parseInt(getComputedStyle(this.eltextarea).lineHeight, 10);
   }
+  /** @private Computes the maximum height from `maxRows`. */
   calculateMaxHeight() {
     this._maxHeight = this.lineHeight * this.maxRows;
   }

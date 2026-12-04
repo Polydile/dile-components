@@ -3,6 +3,10 @@ import '@dile/ui/components/menu-overlay/menu-overlay.js';
 import '@dile/ui/components/button/button.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
+/**
+ * Dialog of the `dile-editor` toolbar to insert a link. Dispatches `accept-link-dialog` (`detail`: `{ url, title }`).
+ * @internal
+ */
 export class DileEditorLinkDialog extends DileI18nMixin(LitElement) {
   static styles = [
     css`

@@ -6,6 +6,15 @@ import '../../ajax/ajax.js';
 
 const OPERATION_ITEM_MISSING_ERROR = 'Please provide the element id to delete';
 
+/**
+ * Deletes a record of a REST resource. Call `delete(itemId)`: the component asks for confirmation
+ * in a `dile-confirm` dialog and, when accepted, sends the request to `${endpoint}/${itemId}`.
+ *
+ * @fires delete-success - When the record is deleted. Bubbles and is composed. `detail`: `{ msg, previousDetail }`: the message of the API response (read with `responseAdapter`) and the `detail` of the `ajax-success` event of `dile-ajax`.
+ * @fires delete-error - When the delete request fails. Bubbles and is composed. `detail`: `{ msg, previousDetail }`: the error message of the API response (`"Error"` when there is none) and the `detail` of the `ajax-error` event of `dile-ajax`.
+ * @cssprop [--delete-icon-color=#e33] - Background color of the accept button of the confirmation dialog.
+ * @cssprop [--neutral-icon-color=#337aad] - Background color of the cancel button of the confirmation dialog.
+ */
 export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
   static styles = [
     css`
@@ -33,13 +42,24 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
+      /** Endpoint of the resource, without the record id. */
       endpoint: { type: String },
+      /** Id of the record to delete. `delete()` sets it. */
       relatedId: { type: String },
+      /** Adapter that reads the message of the API responses. See the response adapter docs of `@dile/crud`. */
       responseAdapter: { type: Object },
+      /** Message of the confirmation dialog. When empty, a translated text is used. */
       confirmMessage: { type: String },
+      /** Label of the cancel button of the confirmation dialog. When empty, a translated text is used. */
       cancelLabel: { type: String },
+      /** Label of the accept button of the confirmation dialog. When empty, a translated text is used. */
       acceptLabel: { type: String },
+      /** HTTP method of the request (`delete`, `post`...). */
       method: { type: String },
+      /**
+       * Function `(item) => string | TemplateResult` that computes the confirmation message from the item
+       * passed to `delete(itemId, item)`. Property only. It wins over `confirmMessage` when `delete()` receives an item.
+       */
       confirmMessageTemplate: { attribute: false },
       itemToDelete: { state: true },
     };
@@ -47,7 +67,17 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
 
   constructor() {
     super();
+    /**
+     * Name of the event dispatched when the request succeeds.
+     * @protected
+     * @type {string}
+     */
     this.successEventName = 'delete-success';
+    /**
+     * Name of the event dispatched when the request fails.
+     * @protected
+     * @type {string}
+     */
     this.errorEventName = 'delete-error';
     this.responseAdapter = new ResponseApiAdapter();
     this.method = 'delete';
@@ -81,10 +111,23 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
   `;
   }
 
+  /**
+   * Returns the URL of the request for the record `relatedId`.
+   * @protected
+   * @param {string} endpoint
+   * @param {string} relatedId
+   * @returns {string}
+   */
   computeUrl(endpoint, relatedId) {
     return `${endpoint}/${relatedId}`
   }
 
+  /**
+   * Opens the confirmation dialog to delete a record. The request is sent when the user accepts.
+   * @param {string|number} itemId - Id of the record to delete.
+   * @param {object} [item] - The record, passed to `confirmMessageTemplate` to compute the message.
+   * @throws {Error} When `itemId` is empty.
+   */
   delete(itemId, item = null) {
     if(itemId != "" && itemId != undefined) {
       this.relatedId = itemId;
@@ -96,14 +139,17 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** @private Sends the request after the user accepts the dialog. */
   deleteAccepted() {
     this.ajaxdelete.generateRequest();
   }
 
+  /** @private Clears the item when the user cancels the dialog. */
   deleteCancelled() {
     this.itemToDelete = null;
   }
 
+  /** @private Dispatches the success event. */
   doSuccessDelete(e) {
     this.itemToDelete = null;
     let msg = this.computeResponseMessage(e.detail);
@@ -117,6 +163,7 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
     }));
   }
   
+  /** @private Dispatches the error event. */
   doErrorDelete(e) {
     this.itemToDelete = null;
     let msg = this.computeResponseMessage(e.detail);
@@ -130,6 +177,7 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
     }));
   }
 
+  /** @private Reads the message of the API response. */
   computeResponseMessage(detail) {
     this.responseAdapter.setResponse(detail);
     let msg = this.responseAdapter.getMessage();
@@ -139,14 +187,26 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
     return msg;
   }
 
+  /**
+   * Returns the label of the cancel button.
+   * @protected
+   */
   cancelLabelComputed(label, translations) {
     return label ? label : translations?.cancel_label ? translations.cancel_label : 'Cancel';
   }
 
+  /**
+   * Returns the label of the accept button.
+   * @protected
+   */
   acceptLabelComputed(label, translations) {
     return label ? label : translations?.delete_label ? translations.delete_label : 'Delete';
   }
 
+  /**
+   * Returns the message of the confirmation dialog.
+   * @protected
+   */
   confirmMessageComputed(message, translations, template = null, item = null) {
     if(typeof template === 'function' && item) {
       return template(item);

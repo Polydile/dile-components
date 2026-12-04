@@ -3,6 +3,17 @@ import { closeIcon, warningIcon } from "@dile/icons/index.js";
 import '@dile/ui/components/toast/toast-persistent.js';
 import '@dile/ui/components/icon/icon.js';
 
+/**
+ * Detects the network status (online / offline) and dispatches an event when it changes.
+ * Optionally it shows a persistent toast while the network is offline.
+ *
+ * @fires dile-network-status - When the network status changes. `detail`: `{ onLine }`: `true` when the network is online. Bubbles and is composed.
+ * @cssprop [--dile-network-toast-padding=0.65rem] - Padding of the offline message.
+ * @cssprop [--dile-network-toast-background-color=#e33] - Background color of the offline message.
+ * @cssprop [--dile-network-label-text-color=#fff] - Text color of the offline message.
+ * @cssprop [--dile-network-warning-icon-color=#fff] - Color of the warning icon of the offline message.
+ * @cssprop [--dile-network-close-icon-color=#fff] - Color of the close icon.
+ */
 export class DileNetwork extends LitElement {
   static get styles() {
     return css`
@@ -35,11 +46,15 @@ export class DileNetwork extends LitElement {
   }
   static get properties() {
     return {
+      /** Current network status: `true` when online. Property only (no attribute). */
       onLine: {
         attribute: false,
       },
+      /** Shows a message while the network is offline. */
       showOffLineStatus: { type: Boolean },
+      /** Text of the offline message (shown only with `showOffLineStatus`). */
       offLineLabel: { type: String },
+      /** Shows a close icon in the offline message. */
       showCloseIcon: { type: Boolean },
     };
   }
@@ -54,16 +69,19 @@ export class DileNetwork extends LitElement {
     this.offLineLabel = "Network is offline";
   }
 
+  /** @private Handles the `offline` window event. */
   dispatchOffline() {
     this.onLine = false;
     this.sendEvent();
   }
 
+  /** @private Handles the `online` window event. */
   dispatchOnline() {
     this.onLine = true;
     this.sendEvent();
   }
 
+  /** @private Dispatches `dile-network-status`. */
   sendEvent() {
     this.dispatchEvent(
       new CustomEvent("dile-network-status", {
@@ -78,6 +96,7 @@ export class DileNetwork extends LitElement {
     return html`${!this.onLine && this.showOffLineStatus ? this.offlineTemplate : ""}`;
   }
 
+  /** @private Template of the offline message. */
   get offlineTemplate() {
     return html`<dile-toast-persistent id="eltoast" openOnInit>
           <div class="msg">
@@ -93,6 +112,7 @@ export class DileNetwork extends LitElement {
       </dile-toast-persistent>`
   }
 
+  /** Closes the offline message. */
   closeToast() {
     this.shadowRoot.querySelector('#eltoast').close();
   }

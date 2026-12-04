@@ -5,6 +5,28 @@ import "@dile/ui/components/inline-feedback/inline-feedback.js";
 import { ResponseApiAdapter } from "../../../lib/ResponseApiAdapter.js";
 import { DileI18nMixin } from "../../../lib/DileI18nMixin.js";
 
+/**
+ * Multi-step form: a container of `dile-step-form` elements (its direct children) that shows a
+ * `dile-steps` indicator, the header with the current step, the current step and inline feedback messages.
+ * It can load a resource from `endpoint` to fill the forms of every step, and moves to the next step
+ * when the current one is saved.
+ *
+ * The events of the steps (`dile-step-form-loading`, `dile-step-form-success`, `dile-step-form-invalid`,
+ * `dile-step-form-error`) bubble and are composed, so they can be heard on this element too.
+ *
+ * @fires dile-steps-form-loading - When the load request of `endpoint` starts and ends. Bubbles and is composed. `detail`: `{ loading }`: `true` when it starts, `false` when it ends.
+ * @fires dile-steps-form-loaded - When the resource is loaded and set in the forms. Bubbles and is composed. `detail`: `{ data }`: the data read with the response adapter.
+ * @fires dile-steps-form-error - When the resource can't be loaded. Bubbles and is composed. `detail`: `{ message, data, errors, status }`: the `ajax-error` detail of `dile-ajax`, with the HTTP `status`.
+ * @fires dile-steps-form-complete - When the last step is saved, or a step is saved with the alternative exit. Bubbles and is composed. `detail`: `{ data, alternativeExit }`: the data returned by the server and whether the alternative exit was used.
+ * @slot - The `dile-step-form` elements, one per step.
+ * @cssprop [--dile-steps-form-header-font-size=1rem] - Font size of the header.
+ * @cssprop --dile-steps-form-header-color - Color of the header. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-steps-form-title-font-weight=600] - Font weight of the title in the header.
+ * @cssprop [--dile-steps-form-feedback-margin-top=1rem] - Top margin of the inline feedback.
+ * @cssprop --dile-step-active-border-color - Outline color of the focused header. Defaults to `--dile-primary-dark-color`, then `#0039cb`.
+ * @cssprop --dile-on-background-color - Theme text color of the header. Defaults to `#303030`.
+ * @cssprop --dile-primary-dark-color - Theme color used for the outline of the focused header.
+ */
 export class DileStepsForm extends DileI18nMixin(LitElement) {
   static styles = [
     css`
@@ -46,22 +68,29 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
-      /** Labels of the steps. If empty, the label attribute of each dile-step-form is used */
+      /** Labels of the steps. When empty, the `label` of each `dile-step-form` is used. */
       steps: { type: Array },
+      /** Title shown in the header, before the label of the current step. */
       title: { type: String },
-      /** Endpoint to load the data of every step form */
+      /** URL of the resource loaded with a `GET` request to fill the forms of every step. */
       endpoint: { type: String },
+      /** Zero-based index of the current step. */
       current: { type: Number },
+      /** Highest step index reached. Steps up to it can be selected in the indicator. */
       reached: { type: Number },
+      /** Every step can be selected in the steps indicator, regardless of `reached`. */
       freeNavigation: { type: Boolean },
+      /** Shows the steps indicator in a vertical layout. */
       vertical: { type: Boolean },
-      /** Default labels for the navigation buttons of every step */
+      /** Default label of the previous button of every step. */
       prevLabel: { type: String },
+      /** Default label of the next button of every step. */
       nextLabel: { type: String },
+      /** Default label of the next button of the last step. */
       endLabel: { type: String },
-      /** Response adapter for the initial load and, if set, for every step */
+      /** Response adapter of the load request. When set, it is also used by every step. */
       responseAdapter: { type: Object },
-      /** Hides the inline feedback messages */
+      /** Hides the inline feedback messages. Reflected as the `hidefeedback` attribute. */
       hideFeedback: { type: Boolean, reflect: true },
     };
   }
@@ -74,9 +103,11 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     this.freeNavigation = false;
     this.vertical = false;
     this.hideFeedback = false;
+    /** @private */
     this.defaultResponseAdapter = new ResponseApiAdapter();
   }
 
+  /** @private The response adapter in use. */
   get adapter() {
     return this.responseAdapter ?? this.defaultResponseAdapter;
   }
@@ -150,14 +181,17 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     `;
   }
 
+  /** @private The `dile-inline-feedback` element. */
   get feedback() {
     return this.shadowRoot.getElementById("feedback");
   }
 
+  /** @private The `dile-step-form` children. */
   get stepForms() {
     return [...this.querySelectorAll(":scope > dile-step-form")];
   }
 
+  /** @private Labels of the steps. */
   get stepLabels() {
     if (this.steps.length) {
       return this.steps;
@@ -165,16 +199,19 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     return this.stepForms.map((stepForm) => stepForm.label ?? "");
   }
 
+  /** @private The forms of the steps. */
   get formElements() {
     return this.stepForms
       .map((stepForm) => stepForm.form)
       .filter((form) => form);
   }
 
+  /** @private Label of the current step. */
   get currentStepLabel() {
     return this.stepLabels[this.current] ?? "";
   }
 
+  /** @private Template of the header. */
   get headerTemplate() {
     if (!this.title && !this.currentStepLabel) return "";
     return html`
@@ -188,10 +225,12 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     `;
   }
 
+  /** @private Moves the focus to the header. */
   focusHeader() {
     this.shadowRoot.querySelector(".header")?.focus();
   }
 
+  /** @private Passes the step data, labels, language and adapter to every step. */
   syncStepForms() {
     const forms = this.stepForms;
     const labels = this.stepLabels;
@@ -217,6 +256,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     this.requestUpdate();
   }
 
+  /** @private Dispatches `dile-steps-form-loading`. */
   dispatchLoading(loading) {
     this.dispatchEvent(
       new CustomEvent("dile-steps-form-loading", {
@@ -227,11 +267,13 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     );
   }
 
+  /** @private Requests the resource. */
   fetchData() {
     this.dispatchLoading(true);
     this.shadowRoot.getElementById("ajaxget")?.generateRequest();
   }
 
+  /** @private Sets the loaded data in the forms. */
   async onFetchSuccess(e) {
     this.adapter.setResponse(e.detail);
     const data = this.adapter.getData();
@@ -247,6 +289,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     );
   }
 
+  /** @private Dispatches `dile-steps-form-error`. */
   onFetchError(e) {
     this.dispatchLoading(false);
     this.dispatchEvent(
@@ -263,24 +306,29 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     );
   }
 
-  /** Loads again the data of every step form from the endpoint */
+  /** Loads the resource again from `endpoint` and sets it in the forms. */
   reload() {
     if (this.endpoint) {
       this.fetchData();
     }
   }
 
-  /** Sets the same data in the form of every step */
+  /**
+   * Sets the same data in the form of every step.
+   * @param {object} data - Values by field name.
+   */
   setData(data) {
     this.formElements.forEach((form) => form.setData(data));
   }
 
+  /** @private Clears the feedback when a step starts saving. */
   onStepLoading(e) {
     if (e.detail.loading) {
       this.feedback?.clear();
     }
   }
 
+  /** @private Refreshes the steps with `refreshOnSave` and shows the success feedback. */
   onStepSuccess(e) {
     this.stepForms
       .filter((stepForm) => stepForm.refreshOnSave && !e.composedPath().includes(stepForm))
@@ -291,6 +339,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     );
   }
 
+  /** @private Shows the error feedback. */
   onStepError(e) {
     this.feedback?.negativeFeedbackWithDelay(
       e.detail.message || this.translations?.step_error || "Data could not be saved",
@@ -298,7 +347,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     );
   }
 
-  /** A step was not saved because its form is not valid: the form shows the errors, this tells the user */
+  /** @private A step was not saved because its form is not valid: the form shows the errors, this tells the user. */
   onStepInvalid() {
     this.feedback?.negativeFeedbackWithDelay(
       this.translations?.step_invalid || "Check the highlighted fields",
@@ -306,6 +355,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     );
   }
 
+  /** @private Moves to the next step or dispatches `dile-steps-form-complete`. */
   onStepNext(e) {
     e.stopPropagation();
     const next = this.current + 1;
@@ -325,19 +375,24 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** @private Moves to the previous step. */
   onStepPrev(e) {
     e.stopPropagation();
     this.feedback?.clear();
     this.navigateTo(this.current - 1);
   }
 
+  /** @private Moves to the step selected in the indicator. */
   onStepSelect(e) {
     e.stopPropagation();
     this.feedback?.clear();
     this.navigateTo(e.detail.index);
   }
 
-  /** Shows the step at the given zero-based index */
+  /**
+   * Shows the step at the given index, without saving.
+   * @param {number} index - Zero-based index of the step.
+   */
   navigateTo(index) {
     if (index < 0 || index >= this.stepForms.length) return;
     this.current = index;
@@ -347,10 +402,12 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     });
   }
 
+  /** Shows the next step, without saving. */
   next() {
     this.navigateTo(this.current + 1);
   }
 
+  /** Shows the previous step, without saving. */
   prev() {
     this.navigateTo(this.current - 1);
   }

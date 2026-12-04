@@ -1,6 +1,17 @@
 import { html, css, LitElement } from "lit";
 import { DileSelectableItem } from "../../../mixins/selectable/index.js";
 
+/**
+ * Box option of `dile-box-selector`: shows its `label` and asks for its selection on click.
+ *
+ * @cssprop [--dile-primary-color=#fff] - Background color of the box.
+ * @cssprop [--dile-on-primary-color=#303030] - Text color of the box.
+ * @cssprop [--dile-primary-dark-color=1px solid #ccc] - Border of the box (the whole `border` shorthand).
+ * @cssprop [--dile-box-selector-item-border-radius=0.5rem] - Border radius of the box.
+ * @cssprop [--dile-box-selector-item-padding=0.8rem] - Padding of the box.
+ * @cssprop [--dile-box-selector-item-text-align=center] - Text alignment of the label.
+ * @cssprop [--dile-box-selector-item-font-weight=normal] - Font weight of the label.
+ */
 export class DileBoxSelectorItem extends DileSelectableItem(LitElement) {
 
   static get styles() {
@@ -23,6 +34,7 @@ export class DileBoxSelectorItem extends DileSelectableItem(LitElement) {
 
   static get properties() {
     return {
+      /** Text shown in the box. */
       label: { type: String },
     };
   }
@@ -30,6 +42,7 @@ export class DileBoxSelectorItem extends DileSelectableItem(LitElement) {
   constructor() {
     super();
     this.label = '';
+    /** @private */
     this.onClick = this.select.bind(this);
   }
 

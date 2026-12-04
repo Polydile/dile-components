@@ -5,8 +5,6 @@ import '../../icon/icon.js';
 import { normalize } from '../../input-suggestions/src/normalize.js';
 
 /**
- * # DileInputTagsMixin
- *
  * Turns a suggestions field (DileInputSuggestions, or DileAjaxInputSuggestions from
  * `@dile/crud`) into a tags editor: the assigned tags are shown with `dile-chip` above the
  * field, and the typed text adds a new one, choosing a suggestion or typing it by hand.
@@ -27,33 +25,18 @@ import { normalize } from '../../input-suggestions/src/normalize.js';
  *   ("Remove Madrid"). Focus then goes back to the field.
  * - Backspace with an empty field emits `dile-input-tags-remove` with the last tag.
  *
- * ## Properties
- * - `tags`: array of assigned objects. Their text comes from `getOptionText` or
- *   `displayProperty`, same as the suggestions.
- * - `colorProperty`: name of the property of each tag holding its color (e.g. `"color"`). When
- *   the tag has it, its chip uses it as background, with dark text and icon. Empty by default:
- *   every tag uses the `--dile-chip-*` colors. For other rules, override `tagChipStyle(tag)`,
- *   which returns the inline `style` of each chip.
- * - `removeLabel`: text of each chip remove button, before the tag text ("Remove").
- * - `addLabel`: accessible name of the "+" button ("Add tag").
- * - `tagsLabel`: accessible name of the tags list ("Assigned tags").
- * - `addedAnnouncement(text)` / `removedAnnouncement(text)`: texts announced when `tags` changes.
- * - Plus every dile-input-suggestions property. `minLength` defaults to 1.
+ * Every property of the suggestions field still applies; `minLength` defaults to `1`. It
+ * does not emit `dile-input-suggestions-selected`: choosing a suggestion adds a tag. Tags
+ * are `dile-chip` elements styled with the `--dile-chip-*` custom properties.
  *
- * ## Events
- * - `dile-input-tags-add`: `detail: { name, text, item }`. `item` is the chosen suggestion, or
- *   `null` when typed by hand.
- * - `dile-input-tags-remove`: `detail: { name, item }`.
- * - It does not emit `dile-input-suggestions-selected`.
- *
- * ## CSS custom properties
- * - `--dile-input-tags-gap` (0.4rem): space between tags.
- * - `--dile-input-tags-margin-bottom` (0.5rem): space between the tags and the field.
- * - `--dile-input-tags-add-color` (`--dile-input-color` or #303030) and
- *   `--dile-input-tags-add-size` (20px): icon of the "+" button.
- * - Tags are styled with the `--dile-chip-*` properties.
- * - `--dile-input-tags-colored-text-color` (#1f2937): text and icon of the tags with their own
- *   color (`colorProperty`).
+ * @fires dile-input-tags-add - When the user asks to add a tag (choosing a suggestion, Enter with no highlighted suggestion, or the "+" button). `detail`: `{ name, text, item }`: the `name` of the field, the `text` of the tag and the chosen suggestion `item` (`null` when typed by hand). Not emitted for empty text or an existing tag. Bubbles and is composed.
+ * @fires dile-input-tags-remove - When the user asks to remove a tag (chip remove button, or Backspace with an empty field for the last tag). `detail`: `{ name, item }`: the `name` of the field and the tag object to remove. Bubbles and is composed.
+ * @csspart tag - Each tag chip (`dile-chip`).
+ * @cssprop [--dile-input-tags-gap=0.4rem] - Space between tags.
+ * @cssprop [--dile-input-tags-margin-bottom=0.5rem] - Space between the tags and the field.
+ * @cssprop --dile-input-tags-add-color - Color of the "+" icon. Defaults to `--dile-input-color`, then `#303030`.
+ * @cssprop [--dile-input-tags-add-size=20px] - Size of the "+" icon.
+ * @cssprop [--dile-input-tags-colored-text-color=#1f2937] - Text and icon color of the tags that have their own color (`colorProperty`).
  */
 export const DileInputTagsMixin = (superclass) =>
   class extends superclass {
@@ -91,12 +74,27 @@ export const DileInputTagsMixin = (superclass) =>
 
     static get properties() {
       return {
+        /**
+         * Assigned tags, an array of objects. Their text comes from `getOptionText` or
+         * `displayProperty`, like the suggestions. The component never changes it: update it
+         * when handling `dile-input-tags-add` / `dile-input-tags-remove`.
+         */
         tags: { type: Array },
+        /**
+         * Name of the property of each tag holding its color (e.g. `"color"`). When a tag has it,
+         * its chip uses it as background, with dark text and icon. Empty: every tag uses the
+         * `--dile-chip-*` colors.
+         */
         colorProperty: { type: String },
+        /** Text of each chip remove button, before the tag text (accessible name "Remove Madrid"). */
         removeLabel: { type: String },
+        /** Accessible name (and title) of the "+" button. */
         addLabel: { type: String },
+        /** Accessible name of the tags list. */
         tagsLabel: { type: String },
+        /** Function `(text) => string` with the text announced to screen readers when a tag is added to `tags`. */
         addedAnnouncement: { type: Object },
+        /** Function `(text) => string` with the text announced to screen readers when a tag is removed from `tags`. */
         removedAnnouncement: { type: Object },
       };
     }
@@ -104,6 +102,7 @@ export const DileInputTagsMixin = (superclass) =>
     constructor() {
       super();
       this.tags = [];
+      /** Minimum number of characters to request suggestions. Defaults to `1` in the tags editor. */
       this.minLength = 1;
       this.colorProperty = '';
       this.removeLabel = 'Remove';
@@ -123,6 +122,10 @@ export const DileInputTagsMixin = (superclass) =>
       }
     }
 
+    /**
+     * Announces the tags added and removed between two values of `tags`.
+     * @private
+     */
     announceTagChanges(previous, current) {
       const previousTexts = previous.map((tag) => this.optionText(tag));
       const currentTexts = current.map((tag) => this.optionText(tag));
@@ -137,6 +140,10 @@ export const DileInputTagsMixin = (superclass) =>
       }
     }
 
+    /**
+     * Renders the list of tag chips above the field.
+     * @protected
+     */
     renderBeforeField() {
       const tags = this.tags ?? [];
       if (tags.length === 0) {
@@ -160,7 +167,12 @@ export const DileInputTagsMixin = (superclass) =>
       `;
     }
 
-    /** Inline `style` of a tag chip: its color, when `colorProperty` points to one. */
+    /**
+     * Inline `style` of a tag chip: its color, when `colorProperty` points to one. Override it for other coloring rules.
+     * @protected
+     * @param {Object} tag - The tag object.
+     * @returns {string} Inline style for the chip.
+     */
     tagChipStyle(tag) {
       const color = this.colorProperty ? tag?.[this.colorProperty] : null;
       if (!color) {
@@ -170,6 +182,10 @@ export const DileInputTagsMixin = (superclass) =>
       return `--dile-chip-background-color: ${color}; --dile-chip-text-color: ${text}; --dile-chip-icon-color: ${text};`;
     }
 
+    /**
+     * Renders the "+" button inside the field.
+     * @protected
+     */
     renderFieldEnd() {
       return html`
         <button
@@ -185,30 +201,51 @@ export const DileInputTagsMixin = (superclass) =>
       `;
     }
 
+    /** The text of the field, trimmed. Read only. */
     get typedText() {
       return String(this.value ?? '').trim();
     }
 
-    /** Leaves the already assigned tags out of the suggestions. */
+    /**
+     * Leaves the already assigned tags out of the suggestions.
+     * @protected
+     */
     filterResults(data) {
       return super.filterResults(data).filter((item) => !this.hasTag(this.optionText(item)));
     }
 
+    /**
+     * Whether a tag with this text is already assigned, ignoring case and accents.
+     * @param {string} text - Text of the tag.
+     * @returns {boolean}
+     */
     hasTag(text) {
       const needle = normalize(text);
       return (this.tags ?? []).some((tag) => normalize(this.optionText(tag)) === needle);
     }
 
+    /**
+     * Enter with no highlighted suggestion adds the typed text as a tag.
+     * @protected
+     */
     onEnterWithoutSuggestion(e) {
       e.preventDefault();
       this.addTyped();
     }
 
+    /**
+     * Handles the click of the "+" button.
+     * @private
+     */
     onAddClick() {
       this.addTyped();
       this.focus();
     }
 
+    /**
+     * Backspace with an empty field removes the last tag; other keys behave as in the suggestions field.
+     * @protected
+     */
     onKeydown(e) {
       if (e.key === 'Backspace' && this.value === '' && (this.tags ?? []).length > 0) {
         e.preventDefault();
@@ -218,7 +255,7 @@ export const DileInputTagsMixin = (superclass) =>
       super.onKeydown(e);
     }
 
-    /** Adds the text typed by hand. */
+    /** Asks to add the text typed by hand (emits `dile-input-tags-add` unless it is empty or already assigned). */
     addTyped() {
       const text = this.typedText;
       if (this.disabled || !text) return;
@@ -229,7 +266,10 @@ export const DileInputTagsMixin = (superclass) =>
       this.emitAdd(text, null);
     }
 
-    /** Replaces dile-input-suggestions behavior: adds the tag instead of copying the text. */
+    /**
+     * Replaces dile-input-suggestions behavior: adds the tag instead of copying the text.
+     * @protected
+     */
     selectItem(item) {
       const text = this.optionText(item);
       if (this.hasTag(text)) {
@@ -239,6 +279,12 @@ export const DileInputTagsMixin = (superclass) =>
       this.emitAdd(text, item);
     }
 
+    /**
+     * Clears the field and emits `dile-input-tags-add`.
+     * @protected
+     * @param {string} text - Text of the tag.
+     * @param {Object|null} item - Chosen suggestion, or `null` when typed by hand.
+     */
     emitAdd(text, item) {
       this.resetField();
       if (this.hideErrorOnInput && this.errored) {
@@ -253,6 +299,10 @@ export const DileInputTagsMixin = (superclass) =>
       );
     }
 
+    /**
+     * Handles the remove button of a chip.
+     * @private
+     */
     onChipIconClick(e) {
       e.stopPropagation();
       const tag = (this.tags ?? [])[Number(e.detail?.name)];
@@ -263,6 +313,10 @@ export const DileInputTagsMixin = (superclass) =>
       }
     }
 
+    /**
+     * Emits `dile-input-tags-remove` for a tag (nothing when `disabled`).
+     * @param {Object} item - The tag to remove.
+     */
     requestRemove(item) {
       if (this.disabled) return;
       this.dispatchEvent(
@@ -274,7 +328,10 @@ export const DileInputTagsMixin = (superclass) =>
       );
     }
 
-    /** Clears the field and closes the suggestions, discarding requests in progress. */
+    /**
+     * Clears the field and closes the suggestions, discarding requests in progress.
+     * @protected
+     */
     resetField() {
       clearTimeout(this._debounceTimeout);
       this._requestId++;

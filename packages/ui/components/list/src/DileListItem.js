@@ -6,6 +6,47 @@ const HOST_FOCUS_ROLES = ['option', 'menuitem'];
 const INTERACTIVE_TAGS = ['button', 'input', 'select', 'textarea', 'a', 'label', 'summary', 'dile-list-item'];
 const INTERACTIVE_ROLES = ['button', 'link', 'checkbox', 'switch', 'radio', 'menuitem', 'option', 'tab', 'textbox'];
 
+/**
+ * Row of a list, with prefix, body and suffix areas. It can be a static row, a clickable
+ * button-like row or a link (`href`). Works alone or inside a `dile-list`, which propagates
+ * properties to its items and manages selection and keyboard navigation.
+ *
+ * @fires dile-list-item-click - When an enabled interactive item (`clickable`, `href`, or an option / menuitem) is clicked or activated with Enter / Space. Not fired for clicks on interactive controls placed inside the item. `detail`: `{ item, value, href, selected }`: the item element, its `value`, its `href` and its `selected` state. Bubbles and is composed.
+ * @slot - Main body content of the item.
+ * @slot prefix - Leading content (avatar, icon, checkbox...). Replaces the `icon-prefix` icon.
+ * @slot leading - Alias of the `prefix` slot.
+ * @slot suffix - Trailing content (timestamp, badge, action button, chevron...). Replaces the `icon-suffix` icon.
+ * @slot trailing - Alias of the `suffix` slot.
+ * @cssprop [--dile-list-item-bg=transparent] - Background color of the item.
+ * @cssprop --dile-list-item-bg-hover - Background color on hover of clickable items and links. Defaults to `--dile-surface-hover-color`, then `#f5f5f5`.
+ * @cssprop --dile-list-item-bg-active - Background color while pressed. Defaults to `--dile-surface-active-color`, then `#ebebeb`.
+ * @cssprop [--dile-list-item-bg-selected=#e0f2fe] - Background color when selected.
+ * @cssprop [--dile-list-item-color=inherit] - Text color.
+ * @cssprop --dile-list-item-selected-text-color - Text color when selected. Defaults to `--dile-primary-dark-color`, then `#0369a1`.
+ * @cssprop [--dile-list-item-text-align=left] - Text alignment of the body when `body-align` is not set.
+ * @cssprop --dile-list-item-padding-y - Vertical padding. Defaults to `0.75rem` (`0.375rem` compact, `1.25rem` spacious).
+ * @cssprop --dile-list-item-padding-x - Horizontal padding. Defaults to `1rem` (`0.75rem` compact, `1.25rem` spacious).
+ * @cssprop --dile-list-item-gap - Gap between prefix, body and suffix. Defaults to `0.75rem` (`0.5rem` compact, `1rem` spacious).
+ * @cssprop [--dile-list-item-border-radius=4px] - Border radius of the item.
+ * @cssprop [--dile-list-item-divider-color=#e5e7eb] - Color of the divider line.
+ * @cssprop [--dile-list-item-divider-width=1px] - Width of the divider line.
+ * @cssprop [--dile-list-item-divider-style=solid] - Style of the divider line.
+ * @cssprop [--dile-list-item-icon-size=1.25rem] - Size of the `icon-prefix` / `icon-suffix` icons.
+ * @cssprop [--dile-list-item-icon-color=currentColor] - Color of the `icon-prefix` / `icon-suffix` icons.
+ * @cssprop --dile-list-item-selected-icon-color - Color of the icons when selected. Defaults to `--dile-list-item-selected-text-color`, then `currentColor`.
+ * @cssprop --dile-list-item-prefix-align - Vertical alignment (`align-self`) of the prefix, overriding `align`.
+ * @cssprop --dile-list-item-suffix-align - Vertical alignment (`align-self`) of the suffix, overriding `align`.
+ * @cssprop [--dile-list-item-transition-duration=0.15s] - Duration of the background and color transitions.
+ * @cssprop [--dile-list-item-disabled-opacity=0.5] - Opacity when disabled.
+ * @cssprop [--dile-list-item-focus-ring-color=#0284c7] - Color of the focus ring.
+ * @cssprop [--dile-list-item-focus-ring-width=2px] - Width of the focus ring.
+ * @cssprop [--dile-list-item-focus-ring-offset=-2px] - Offset of the focus ring.
+ * @csspart item - Root element of the item (an `<a>` when `href` is set, a `<div>` otherwise).
+ * @csspart prefix - Container of the prefix.
+ * @csspart content - Wrapper of the body and the suffix.
+ * @csspart body - Container of the main content, where `lines` clamping applies.
+ * @csspart suffix - Container of the suffix.
+ */
 export class DileListItem extends LitElement {
   static get styles() {
     return css`
@@ -220,35 +261,35 @@ export class DileListItem extends LitElement {
 
   static get properties() {
     return {
-      /** Icon identifier in "family.name" format for prefix */
+      /** `@dile/iconlib` icon in `"family.name"` format shown in the prefix. An empty value removes an icon propagated by the list. */
       iconPrefix: { type: String, attribute: 'icon-prefix' },
-      /** Icon identifier in "family.name" format for suffix */
+      /** `@dile/iconlib` icon in `"family.name"` format shown in the suffix. An empty value removes an icon propagated by the list. */
       iconSuffix: { type: String, attribute: 'icon-suffix' },
       /** Layout density: "compact", "comfortable", or "spacious". Unset behaves as "comfortable" */
       density: { type: String, reflect: true },
-      /** Line clamping: "1", "2", "auto", or number. Unset behaves as "auto" */
+      /** Clamps the body text with an ellipsis after N lines: `"1"`, `"2"`, any number or `"auto"`. Unset behaves as `"auto"` (no clamping). */
       lines: { type: String, reflect: true },
       /** Vertical alignment of prefix and suffix: "center", "start", or "end". Unset behaves as "center" */
       align: { type: String, reflect: true },
-      /** Text alignment of the body content: "left", "center", or "right". Unset uses --dile-list-item-text-align */
+      /** Text alignment of the body content: `"left"`, `"center"` or `"right"`. Unset uses `--dile-list-item-text-align`. */
       bodyAlign: { type: String, attribute: 'body-align', reflect: true },
       /** Bottom separator: boolean attribute (full), "full", "inset" or "none". Unset means no divider */
       divider: { type: String, reflect: true },
-      /** Whether item is interactive */
+      /** Makes the item interactive like a button: pointer cursor, hover/active states, `role="button"` and Enter / Space activation. */
       clickable: { type: Boolean, reflect: true },
-      /** Navigation URL */
+      /** Destination URL. When set, the item renders a native link (without `href` while disabled). */
       href: { type: String, reflect: true },
-      /** Link target */
+      /** Target of the link, e.g. `"_blank"`. */
       target: { type: String, reflect: true },
-      /** Disabled state */
+      /** Disables the interaction, sets `aria-disabled="true"` and removes the item from the tab order. */
       disabled: { type: Boolean, reflect: true },
-      /** Selected state */
+      /** Shows the item as selected. Exposed as `aria-selected` for options, or `aria-current="true"` otherwise. Managed by `dile-list` in selection mode. */
       selected: { type: Boolean, reflect: true },
-      /** Expanded state */
+      /** Expanded state, exposed as `aria-expanded` when the item acts as a disclosure trigger. */
       expanded: { type: Boolean, reflect: true },
-      /** Value associated with the item */
+      /** Value of the item, used by `dile-list` for selection. */
       value: { type: String, reflect: true },
-      /** Tabindex for roving tabindex control */
+      /** `tabindex` of the focusable element of the item. Managed by `dile-list` for roving tabindex. */
       itemTabindex: { type: Number, attribute: 'item-tabindex' },
       /** Mirrors the host role attribute so the template reacts to role changes */
       _hostRole: { attribute: 'role' },
@@ -346,6 +387,10 @@ export class DileListItem extends LitElement {
     this._checkLightDomSlots();
   }
 
+  /**
+   * Focuses the item: the host when it acts as an option / menuitem, otherwise its inner focusable element.
+   * @param {FocusOptions} [options] - Native focus options.
+   */
   focus(options) {
     if (this._isHostFocusMode()) {
       super.focus(options);

@@ -2,6 +2,23 @@ import { LitElement, html, css } from 'lit';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
 import { closeIcon, infoIcon, warningIcon, iconStyles } from '@dile/icons/index.js';
 
+/**
+ * Information box with an icon (info, warning or a custom one), an optional title and
+ * an optional close button that hides the box with a slide up animation.
+ *
+ * @slot - Content of the message.
+ * @cssprop [--dile-info-box-background-color=#ddd] - Background color of the box.
+ * @cssprop [--dile-info-box-border-radius=0px] - Border radius of the box.
+ * @cssprop [--dile-info-box-padding=1rem] - Padding of the box.
+ * @cssprop [--dile-info-box-text-color=#303030] - Text color of the box.
+ * @cssprop [--dile-icon-color=#888] - Color of the info / warning icon.
+ * @cssprop --dile-info-box-icon-size - Size of the info / warning icon. Defaults to `36px` (`28px` between 400px and 500px of viewport width).
+ * @cssprop [--dile-info-box-close-icon-color=#f33] - Color of the close icon.
+ * @cssprop [--dile-info-box-title-margin-bottom=0.5rem] - Space below the title.
+ * @cssprop [--dile-info-box-title-font-size=1.3rem] - Font size of the title.
+ * @cssprop [--dile-info-box-title-font-weight=bold] - Font weight of the title.
+ * @cssprop [--dile-info-box-title-text-color=inherit] - Color of the title.
+ */
 export class DileInfoBox  extends DileSlideDown(LitElement) {
 
   static get styles() {
@@ -77,9 +94,13 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
 
   static get properties() {
     return {
+      /** Shows a close button that hides the box. */
       showCloseButton: { type: Boolean },
+      /** Title shown above the content. Note it is also the native `title` attribute (tooltip). */
       title: { type: String },
+      /** Uses the warning icon instead of the info icon (when no custom `icon` is set). */
       isError: { type: Boolean},
+      /** Custom icon template (e.g. from `@dile/icons`) replacing the info / warning icon. */
       icon: { type: Object},
     };
   }
@@ -108,11 +129,18 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
     `;
   }
 
+  /** Hides the box with a slide up animation. */
   close() {
     let elem = this.shadowRoot.getElementById('box');
     this.slideHide(elem);
   }
 
+  /**
+   * Returns the icon to render: `icon` when set, otherwise the warning or the info icon.
+   * @protected
+   * @param {boolean} isError - Whether to use the warning icon.
+   * @param {Object} [icon] - Custom icon template.
+   */
   showIcon(isError, icon = null) {
     if(icon)
       return icon;

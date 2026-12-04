@@ -2,6 +2,10 @@ import { LitElement, html, css } from 'lit';
 import '../../ui/crud-pagination-nav-button.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * Previous / next page buttons and page summary of `dile-crud-list`.
+ * @internal
+ */
 export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
   static styles = [
     css`

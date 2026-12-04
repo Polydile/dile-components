@@ -5,6 +5,11 @@ import '@dile/ui/components/box-selector/box-selector-item.js';
 import '@dile/ui/components/card/card.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * Variant of `dile-crud-actions` for a single item, used by `dile-crud-single`: shows the available
+ * actions as a card of selectable boxes and runs them on `element`.
+ * @internal
+ */
 export class DileCrudSingleActions extends DileCrudActions {
   static styles = [
     super.styles,
@@ -37,8 +42,11 @@ export class DileCrudSingleActions extends DileCrudActions {
 
   static get properties() {
     return {
+      /** Available actions: `[{ name, label, destructive, shouldAppear, onClick }]`. `shouldAppear(element)` hides an action; `onClick(element)` replaces the action form. */
       actions: { type: Array },
+      /** The item the actions apply to. */
       element: { type: Object },
+      /** Names of the actions rendered as direct buttons elsewhere, so they are left out of the actions card. */
       directSingleActions: { type: Array },
     };
   }
@@ -82,6 +90,7 @@ export class DileCrudSingleActions extends DileCrudActions {
     return html`${this.formActionsTemplate(this.selection, this.element)}`;
   }
 
+  /** @private Handles the selection of an action box. */
   onActionSelected(e) {
     this.selection = e.detail.selected;
     this.computeDestructive();
@@ -95,6 +104,7 @@ export class DileCrudSingleActions extends DileCrudActions {
     }
   }
 
+  /** Opens the confirm dialog with the selected action form and sets its initial data (or resets it). */
   async showAction() {
     super.showAction();
     // Wait for the form to be rendered after the confirm opens
@@ -118,6 +128,11 @@ export class DileCrudSingleActions extends DileCrudActions {
     }
   }
 
+  /**
+   * Runs an action programmatically: calls its `onClick`, or opens its form.
+   * @param {string} actionName - Name of the action.
+   * @param {Object} [initialData] - Data to preload in the action form, only for this opening.
+   */
   async triggerAction(actionName, initialData) {
     this.selection = actionName;
     this.computeDestructive();

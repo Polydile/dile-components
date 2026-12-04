@@ -11,6 +11,66 @@ const TYPEAHEAD_RESET_DELAY = 500;
 const ICONLIB_FOLDERS = { material: 'material-icons', lucide: 'lucide-icons', fontawesome: 'fontawesome-icons' };
 const warnedIcons = new Set();
 
+/**
+ * Select with the same API as `dile-select` (properties, methods and `element-changed`), but its
+ * options are shown in a custom, accessible overlay popup (ARIA combobox + listbox pattern, with
+ * keyboard navigation and typeahead) instead of the browser's native dropdown.
+ *
+ * The options are read from a native `<select slot="select">` placed in the light DOM, which is
+ * never displayed: it is only the data source, and it is observed so options added or changed
+ * later are picked up. Use `data-icon="family.name"` (dile-iconlib) on an `<option>`, or on the
+ * `<select>` as a default for all options, to show an icon. `optionRenderer` renders custom
+ * option content.
+ *
+ * @cssprop [--dile-input-width=100%] - Width of the trigger.
+ * @cssprop [--dile-input-padding=7px 5px] - Padding of the trigger.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the trigger.
+ * @cssprop [--dile-select-font-size=0.875em] - Font size of the trigger.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the trigger.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the trigger.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the trigger.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the trigger.
+ * @cssprop [--dile-input-color=#303030] - Text color of the trigger.
+ * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the `placeholder` text in the trigger.
+ * @cssprop [--dile-select-arrow-color=#303030] - Color of the arrow icon. Change it on dark backgrounds.
+ * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring.
+ * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus ring.
+ * @cssprop --dile-input-focus-border-color - Border color of the trigger on focus. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop --dile-link-color - Theme color used as fallback of `--dile-input-focus-border-color`.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color of the trigger when `errored`.
+ * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the trigger when `disabled`.
+ * @cssprop [--dile-select-overlay-z-index=999] - z-index of the options popup.
+ * @cssprop [--dile-select-overlay-color=#303030] - Text color of the options popup.
+ * @cssprop [--dile-select-overlay-background-color=#fff] - Background color of the options popup.
+ * @cssprop [--dile-select-overlay-border-radius=5px] - Border radius of the options popup.
+ * @cssprop [--dile-select-overlay-min-width=0px] - Minimum width of the popup, which otherwise takes the trigger width. Never wider than the viewport.
+ * @cssprop [--dile-select-overlay-max-height=260px] - Maximum height of the popup before it scrolls.
+ * @cssprop [--dile-select-overlay-box-shadow=0 4px 10px rgba(0, 0, 0, 0.15)] - Box shadow of the popup.
+ * @cssprop [--dile-select-overlay-padding=4px 0] - Padding of the popup.
+ * @cssprop [--dile-select-overlay-transition=ease 0.2s] - Transition of the popup when it opens and closes.
+ * @cssprop [--dile-select-overlay-option-padding=7px 10px] - Padding of each option.
+ * @cssprop [--dile-select-overlay-highlighted-background-color=#eef6ff] - Background color of the highlighted option.
+ * @cssprop [--dile-select-overlay-selected-font-weight=600] - Font weight of the selected option.
+ * @cssprop [--dile-select-overlay-option-icon-size=16px] - Size of the option icons (trigger and popup).
+ * @cssprop [--dile-select-overlay-option-icon-color=currentColor] - Color of the option icons (trigger and popup).
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the trigger.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop --dile-on-background-color - Theme color used as fallback of `--dile-input-label-color`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator added after the label.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Left margin of the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space between the trigger and the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @csspart option - Each option of the popup (`<li role="option">`).
+ * @csspart option-highlighted - Added to the highlighted option.
+ * @csspart option-selected - Added to the selected option.
+ * @csspart option-content - Wrapper of the content rendered by `optionRenderer`. Any `part` declared inside the `optionRenderer` template is exposed too.
+ */
 export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNativeValidity(DileEmmitChange(LitElement)))) {
   static get styles() {
     return [
@@ -176,17 +236,25 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
 
   static get properties() {
     return {
+      /** Text of the visible label, associated with the trigger button. */
       label: { type: String },
       /** Accessible name of the combobox trigger and the listbox, applied as aria-label only when there is no visible label */
       accessibleLabel: { type: String },
+      /** Value of the selected option. */
       value: { type: String },
+      /** Name of the field, sent in the `element-changed` event and used in form submissions. Reflected. */
       name: { type: String, reflect: true },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /** Disables the trigger. */
       disabled: { type: Boolean },
+      /** Shows the error state: error border color and `aria-invalid="true"` on the trigger. */
       errored: { type: Boolean },
+      /** Message shown under the component (an error message when `errored`), linked to the trigger with `aria-describedby`. */
       message: { type: String },
+      /** Clears `errored` and `message` when the user selects an option. */
       hideErrorOnInput: { type: Boolean },
+      /** Does not dispatch `element-changed` for the initial value, when the component starts. */
       quietOnStart: { type: Boolean },
       /** Text shown on the trigger when no option is selected. Empty by default, matching
        *  dile-select's native <select> (which shows whichever option ends up selected). */
@@ -214,19 +282,24 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     this.placeholder = '';
     // Sit closer to the trigger than DileOverlay's 10px default gap.
     this.moveTop = -8;
+    /** @private */
     this.quiet = false;
     this._activeIndex = -1;
     this.highlightedText = '';
     this._typeaheadQuery = '';
     this._typeaheadTimeout = null;
+    /** @private */
     this.internals = this.attachInternals();
+    /** @private */
     this.selectId = `dile-select-overlay-${Math.random().toString(36).substr(2, 9)}`;
   }
 
+  /** The native `<select>` in the light DOM used as the source of the options. */
   get elselect() {
     return this.querySelector("select");
   }
 
+  /** Whether the options popup is open (or opening). Read-only. */
   get opened() {
     return this._overlayClass === 'opened' || this._opening;
   }
@@ -240,12 +313,19 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     return true;
   }
 
+  /**
+   * Available options, as `{ value, text, icon, element }` objects (`element` is the native
+   * `<option>`). Read from the slotted `<select>` by default; subclasses can override it to build
+   * them from another source (then return `false` from `usesSelectElement`).
+   * @returns {Array<{value: string, text: string, icon: string, element: HTMLOptionElement}>}
+   */
   get options() {
     return this.elselect
       ? Array.from(this.elselect.options).map(o => ({ value: o.value, text: o.textContent, icon: o.dataset.icon || this.elselect.dataset.icon, element: o }))
       : [];
   }
 
+  /** The option object (see `options`) matching the current `value`, or `undefined`. */
   get selectedOption() {
     return this.options.find(o => o.value === (this.value ?? ''));
   }
@@ -360,6 +440,10 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     return !this.label && this.accessibleLabel ? this.accessibleLabel : undefined;
   }
 
+  /**
+   * Template of the trigger button (`role="combobox"`).
+   * @protected
+   */
   get triggerTemplate() {
     const selected = this.selectedOption;
     return html`
@@ -391,6 +475,10 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     `;
   }
 
+  /**
+   * Template of the options popup (`role="listbox"`).
+   * @protected
+   */
   get overlayTemplate() {
     const options = this.options;
     return html`
@@ -432,6 +520,12 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     return html`${opt.icon ? html`<span class="option-icon">${this.renderIconlibIcon(opt.icon)}</span>` : ''}${opt.text}`;
   }
 
+  /**
+   * Renders a dile-iconlib icon (`"family.name"`). When the icon element is not
+   * registered yet it warns once in the console and re-renders when it is defined.
+   * @protected
+   * @param {string} icon - Icon string in the `"family.name"` format.
+   */
   renderIconlibIcon(icon) {
     const dotIndex = icon.indexOf('.');
     if (dotIndex === -1) {
@@ -494,6 +588,12 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     }
   }
 
+  /**
+   * Runs the keyboard navigation of the trigger (arrows, Home/End, Enter/Space, Escape, Tab
+   * and typeahead) for a `keydown` event coming from another element, e.g. the search field of
+   * a component that composes this one with `hideTrigger`.
+   * @param {KeyboardEvent} e - The keydown event.
+   */
   handleExternalKeydown(e) {
     if (this.disabled) return;
     const options = this.options;
@@ -574,6 +674,11 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     }
   }
 
+  /**
+   * Selects the option at the given index of `options`, closes the popup and, with
+   * `hideErrorOnInput`, clears the error.
+   * @param {number} index - Index of the option.
+   */
   selectOption(index) {
     const opt = this.options[index];
     if (!opt) return;
@@ -582,6 +687,7 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     this.hideErrorOnInteraction();
   }
 
+  /** Clears `errored` and `message` when `hideErrorOnInput` is set and the field is errored. */
   hideErrorOnInteraction() {
     if (this.hideErrorOnInput && this.errored) {
       this.errored = false;
@@ -589,16 +695,23 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     }
   }
 
+  /** Closes the options popup and removes the highlight. */
   close() {
     super.close();
     this._activeIndex = -1;
     this.highlightedText = '';
   }
 
+  /** Sets the value to `undefined`. */
   clear() {
     this.value = undefined;
   }
 
+  /**
+   * Returns the native `<option>` of the slotted select with the given value.
+   * @param {string} id - Value of the option.
+   * @returns {HTMLOptionElement|undefined}
+   */
   getOptionByValue(id) {
     if (!this.elselect) {
       return undefined;
@@ -611,6 +724,10 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
     }
   }
 
+  /**
+   * Sets the value without dispatching `element-changed`.
+   * @param {string} value - The new value.
+   */
   quietChange(value) {
     if (value != this.value) {
       this.quiet = true;

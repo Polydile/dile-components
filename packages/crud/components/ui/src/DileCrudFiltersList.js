@@ -1,6 +1,10 @@
 import { LitElement, html, css } from 'lit';
 import '../crud-filters-list-item.js';
 
+/**
+ * Chips of the active filters and the search keyword, used inside `dile-crud-list`.
+ * @internal
+ */
 export class DileCrudFiltersList extends LitElement {
     static styles = [
         css`

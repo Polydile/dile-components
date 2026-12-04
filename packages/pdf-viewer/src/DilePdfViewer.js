@@ -13,6 +13,29 @@ const MIN_SCALE = 0.5;
 const MAX_SCALE = 3;
 const SCALE_STEP = 0.2;
 
+/**
+ * PDF viewer built on PDF.js, with a toolbar to change the page, zoom and download the file,
+ * keyboard navigation (active while the component has focus or the mouse is over it) and live
+ * regions that announce the document load and zoom changes. The texts are available in English and Spanish.
+ *
+ * The PDF at `src` must be on the same origin or served with CORS enabled. It is loaded once, on the first render.
+ *
+ * @fires dile-pdf-viewer-opened - When the PDF is loaded and its first page rendered. `detail`: `{ numPages }`: total number of pages. Bubbles and is composed.
+ * @fires dile-pdf-viewer-error - When the PDF fails to load. `detail`: `{ error }`: the PDF.js error. Bubbles and is composed.
+ * @fires dile-pdf-viewer-page-changed - When the page changes through the toolbar, the keyboard or the navigation methods (not when `page` is set directly). `detail`: `{ page, numPages }`: the new page and the total. Bubbles and is composed.
+ * @fires dile-pdf-viewer-download-requested - When a download starts, before the file is generated. No `detail`. Bubbles and is composed.
+ * @fires dile-pdf-viewer-downloaded - After the download link has been clicked. No `detail`. Bubbles and is composed.
+ * @fires dile-pdf-viewer-scrolled - When the user scrolls the canvas area. No `detail`. Bubbles and is composed.
+ * @cssprop --dile-pdf-viewer-toolbar-background - Toolbar background. Defaults to `--dile-gray-very-light-color`, then `#f4f4f4`.
+ * @cssprop [--dile-pdf-viewer-toolbar-padding=0] - Toolbar padding.
+ * @cssprop [--dile-pdf-viewer-toolbar-border-radius=0] - Border radius of the viewer (top corners of the toolbar, bottom corners of the canvas area).
+ * @cssprop [--dile-pdf-viewer-border-color=#ddd] - Border color of the toolbar and the canvas area.
+ * @cssprop --dile-pdf-viewer-color - Page info text color. Defaults to `--dile-on-gray-very-light-color`, then `#303030`.
+ * @cssprop --dile-pdf-viewer-icon-color - Color of the toolbar icons. Defaults to `--dile-on-gray-very-light-color`, then `#303030`.
+ * @cssprop [--dile-pdf-viewer-canvas-background=#525659] - Background of the canvas area.
+ * @cssprop [--dile-gray-very-light-color=#f4f4f4] - Theme color, fallback of the toolbar background.
+ * @cssprop [--dile-on-gray-very-light-color=#303030] - Theme color, fallback of the page info text and icons.
+ */
 export class DilePdfViewer extends DileI18nMixin(LitElement) {
 
   static get styles() {
@@ -79,13 +102,21 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
+      /** URL of the PDF file. Same origin or served with CORS. Read on the first render only. */
       src: { type: String },
+      /** File name used when the user downloads the PDF. */
       filename: { type: String },
+      /** Current page, from `1` to `numPages`. */
       page: { type: Number },
+      /** Total number of pages of the loaded document. Set by the component (read only in practice). */
       numPages: { type: Number },
+      /** Zoom level, from `0.5` to `3`. The zoom buttons change it in steps of `0.2`. */
       scale: { type: Number },
+      /** Whether the PDF is being loaded. Set by the component (read only in practice). */
       loading: { type: Boolean },
+      /** Error message shown when the PDF fails to load, empty otherwise. Set by the component (read only in practice). */
       errorMessage: { type: String },
+      /** Interface language: `"en"` or `"es"`. */
       language: { type: String },
     };
   }
@@ -99,10 +130,21 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     this.scale = 1.2;
     this.loading = true;
     this.errorMessage = '';
+    /** The loaded PDF.js document, or `null` before it loads. */
     this.pdfDocument = null;
+    /** @private */
     this.scrollHandler = null;
+    /** @private */
     this.keyHandler = null;
+    /**
+     * Whether the component has focus or the mouse is over it, so the keyboard shortcuts apply.
+     * @private
+     */
     this.isComponentFocused = false;
+    /**
+     * Visually hidden live region, appended to `document.body`, that announces load and zoom changes.
+     * @private
+     */
     this.announcer = null;
   }
 
@@ -166,6 +208,10 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /**
+   * Handles the keyboard shortcuts (listener on `document`).
+   * @private
+   */
   handleKeyPress(e) {
     // Only handle keys if component has focus or is hovered
     if (!this.isComponentFocused) {
@@ -228,6 +274,11 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /**
+   * Loads the PDF at `src` and renders the current page. Called on the first render;
+   * call it again to load a new `src`.
+   * @returns {Promise<void>}
+   */
   async loadDocument() {
     if (! this.src) {
       return;
@@ -268,6 +319,10 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /**
+   * Renders the current `page` at the current `scale` on the canvas.
+   * @returns {Promise<void>}
+   */
   async renderPage() {
     const canvas = this.shadowRoot.getElementById('canvas');
     if (! canvas) {
@@ -280,6 +335,10 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     await pdfPage.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
   }
 
+  /**
+   * Text of the page info ("Page 2 of 5"), in the current language.
+   * @returns {string}
+   */
   getPageInfoText() {
     return (this.translations.page_info || '')
       .replace('{page}', this.page)
@@ -316,6 +375,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     `;
   }
 
+  /** Goes to the previous page, if any, and dispatches `dile-pdf-viewer-page-changed`. */
   previousPage() {
     if (this.page > 1) {
       this.page -= 1;
@@ -323,6 +383,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** Goes to the next page, if any, and dispatches `dile-pdf-viewer-page-changed`. */
   nextPage() {
     if (this.page < this.numPages) {
       this.page += 1;
@@ -330,6 +391,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** Goes to the first page and dispatches `dile-pdf-viewer-page-changed`, unless it is already there. */
   firstPage() {
     if (this.page > 1) {
       this.page = 1;
@@ -337,6 +399,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** Goes to the last page and dispatches `dile-pdf-viewer-page-changed`, unless it is already there. */
   lastPage() {
     if (this.numPages && this.page < this.numPages) {
       this.page = this.numPages;
@@ -344,6 +407,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** Dispatches `dile-pdf-viewer-page-changed` with the current page. */
   dispatchPageChanged() {
     this.dispatchEvent(new CustomEvent('dile-pdf-viewer-page-changed', {
       bubbles: true,
@@ -352,6 +416,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }));
   }
 
+  /** Increases `scale` by `0.2`, up to `3`. */
   zoomIn() {
     this.scale = Math.min(MAX_SCALE, +(this.scale + SCALE_STEP).toFixed(2));
     if (this.announcer) {
@@ -359,6 +424,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** Decreases `scale` by `0.2`, down to `0.5`. */
   zoomOut() {
     this.scale = Math.max(MIN_SCALE, +(this.scale - SCALE_STEP).toFixed(2));
     if (this.announcer) {
@@ -366,6 +432,11 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
     }
   }
 
+  /**
+   * Downloads the loaded PDF with the name in `filename`. Dispatches `dile-pdf-viewer-download-requested`
+   * before and `dile-pdf-viewer-downloaded` after.
+   * @returns {Promise<void>}
+   */
   async download() {
     this.dispatchEvent(new CustomEvent('dile-pdf-viewer-download-requested', {
       bubbles: true,

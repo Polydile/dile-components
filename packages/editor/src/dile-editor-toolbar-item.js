@@ -4,6 +4,10 @@ import './dile-editor-link-dialog.js';
 import './dile-editor-image-dialog.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
+/**
+ * Button of the `dile-editor` toolbar. Opens the item dialog or dispatches `dile-toolbar-command` (`detail.item`).
+ * @internal
+ */
 export class DileEditorToolbarItem extends DileI18nMixin(LitElement) {
   static styles = [
     css`

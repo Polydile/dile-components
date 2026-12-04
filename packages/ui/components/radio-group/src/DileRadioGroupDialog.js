@@ -6,6 +6,33 @@ import '../radio.js';
 
 const NAVIGATION_KEYS = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
 
+/**
+ * Radio group shown as a card: an optional title and description, and a list of options, each one
+ * with a label and an optional description, built from `dialogItems` (no slotted radios). It
+ * extends `dile-radio-group`, so it has the same value, form and validation API. The `label`
+ * property is not rendered: use `title`. The card can also be styled with the `dile-card`
+ * custom properties.
+ *
+ * @cssprop --dile-radio-group-dialog-background-color - Background color of the card. Defaults to `--dile-background-color`, then `#fff`.
+ * @cssprop --dile-radio-group-dialog-title-color - Color of the title. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-radio-group-dialog-title-font-size=1.25rem] - Font size of the title.
+ * @cssprop [--dile-radio-group-dialog-title-font-weight=600] - Font weight of the title.
+ * @cssprop --dile-radio-group-dialog-description-color - Color of the description. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-radio-group-dialog-description-font-size=0.95rem] - Font size of the description.
+ * @cssprop [--dile-radio-group-dialog-description-margin-bottom=1.5rem] - Space under the description.
+ * @cssprop [--dile-radio-group-dialog-item-margin-bottom=1rem] - Space between the options.
+ * @cssprop [--dile-radio-group-dialog-item-gap=0.25rem 0.75rem] - Gap (row, column) between the radio icon and the texts of an option.
+ * @cssprop --dile-radio-group-dialog-item-label-color - Color of the label of the options. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-radio-group-dialog-item-label-font-size=1rem] - Font size of the label of the options.
+ * @cssprop [--dile-radio-group-dialog-item-label-font-weight=500] - Font weight of the label of the options.
+ * @cssprop --dile-radio-group-dialog-item-description-color - Color of the description of the options. Defaults to `--dile-gray-dark-color`, then `#555555`.
+ * @cssprop [--dile-radio-group-dialog-item-description-font-size=0.875rem] - Font size of the description of the options.
+ * @cssprop [--dile-radio-group-dialog-item-description-margin-top=0.5rem] - Declared with this default, but not used by the styles.
+ * @cssprop [--dile-radio-group-dialog-item-focus-outline=2px solid #4A90E2] - Outline of an option on keyboard focus.
+ * @cssprop --dile-background-color - Theme color used as default of the card background.
+ * @cssprop --dile-gray-dark-color - Theme color used as default of the option descriptions.
+ * @omitinherited slot default
+ */
 export class DileRadioGroupDialog extends DileRadioGroup {
   static styles = [
     ...DileRadioGroup.styles,
@@ -118,8 +145,11 @@ export class DileRadioGroupDialog extends DileRadioGroup {
   static get properties() {
     return {
       ...super.properties,
+      /** Title shown at the top of the card. It names the radiogroup. */
       title: { type: String },
+      /** Text shown under the title. It describes the radiogroup. */
       description: { type: String },
+      /** Options, as `[{ value, label, description }]`: `value` and `label` are required, `description` is optional. */
       dialogItems: { type: Array },
     };
   }
@@ -189,6 +219,10 @@ export class DileRadioGroupDialog extends DileRadioGroup {
     `;
   }
 
+  /**
+   * Ids for the `aria-describedby` of the radiogroup: the description and the message.
+   * @private
+   */
   getGroupDescribedBy() {
     const ids = [];
     if (this.description) ids.push(`${this._id}-description`);
@@ -196,11 +230,19 @@ export class DileRadioGroupDialog extends DileRadioGroup {
     return ids.length ? ids.join(' ') : undefined;
   }
 
+  /**
+   * Index of the tabbable option: the selected one, or the first one.
+   * @private
+   */
   getTabbableIndex() {
     const selectedIndex = this.dialogItems.findIndex(item => item.value === this.value);
     return selectedIndex !== -1 ? selectedIndex : 0;
   }
 
+  /**
+   * Keyboard of the options: Space/Enter select, arrows/Home/End move and select.
+   * @private
+   */
   handleItemsKeydown(e) {
     if (this.disabled) return;
     const wrapper = e.target.closest('.radio-item-wrapper');
@@ -222,6 +264,10 @@ export class DileRadioGroupDialog extends DileRadioGroup {
     this.selectItem(nextIndex);
   }
 
+  /**
+   * Selects the option at the given index of `dialogItems` (unless `disabled`).
+   * @param {number} index - Index of the option.
+   */
   selectItem(index) {
     if (!this.disabled && this.dialogItems[index]) {
       const item = this.dialogItems[index];

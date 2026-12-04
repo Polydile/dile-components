@@ -1,6 +1,15 @@
 import { LitElement, html, css } from 'lit';
 import { DileSpinnerMixin } from './DileSpinnerMixin.js';
 
+/**
+ * Full-width loading bar with a moving gradient highlight, displayed only while `active`.
+ *
+ * @cssprop [--dile-spinner-bar-height=4px] - Height of the bar.
+ * @cssprop [--dile-spinner-bar-border-radius=0] - Border radius of the bar.
+ * @cssprop [--dile-spinner-bar-color-1=#1e3c72] - Start and end color of the gradient.
+ * @cssprop [--dile-spinner-bar-color-2=#00d4ff] - Center color of the gradient (the moving highlight).
+ * @cssprop [--dile-spinner-bar-animation-time=1.8s] - Duration of one animation cycle.
+ */
 export class DileSpinnerBar extends DileSpinnerMixin(LitElement) {
     static styles = [
         css`

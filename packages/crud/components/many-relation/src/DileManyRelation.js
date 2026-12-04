@@ -9,6 +9,40 @@ import '@dile/ui/components/spinner/spinner.js';
 import '@dile/ui/components/input/input-message.js';
 import { labelStyles } from '@dile/ui/components/input/src/label-styles.js';
 
+/**
+ * Manages a many-to-many relation of a record through an API: a searchable select
+ * (`dile-ajax-select-crud`) to add related items, and the list of related items with a remove button
+ * for each one. Adding sends a `POST` to `endpointAdd` and removing a `DELETE` to `${endpointRemove}/${id}`;
+ * after both, the list is reloaded from `endpointList`.
+ *
+ * @fires many-relation-add-success - When a relation is added. Bubbles and is composed. `detail`: the `detail` of the `ajax-success` event of `dile-ajax` (the data of the API response).
+ * @fires many-relation-add-error - When the request to add a relation fails. Bubbles and is composed. `detail`: the `detail` of the `ajax-error` event of `dile-ajax`: `{ message, data, errors, status }`.
+ * @fires many-relation-add-no-selection - When the user tries to add a relation without a selected item. Bubbles and is composed. `detail`: `null`.
+ * @fires many-relation-remove-success - When a relation is removed. Bubbles and is composed. `detail`: `null`.
+ * @fires many-relation-remove-error - When the request to remove a relation fails. Bubbles and is composed. `detail`: `null`.
+ * @fires many-relation-list-error - When the request of the related items fails. Bubbles and is composed. `detail`: `null`.
+ * @fires element-changed - From the internal select, when the user picks an item. Bubbles and is composed. `detail`: `{ name, value }`: the `name` of the select and the selected id.
+ * @cssprop [--many-relation-item-gap=0.5rem] - Gap between the elements of each related item.
+ * @cssprop [--many-relation-item-content-padding-left=0.4rem] - Left padding of the label of each related item.
+ * @cssprop [--many-relation-item-font-size=0.9rem] - Font size of the label of each related item.
+ * @cssprop [--many-relation-item-font-weight=normal] - Font weight of the label of each related item.
+ * @cssprop [--many-relation-item-color=inherit] - Text color of the label of each related item.
+ * @cssprop [--many-relation-list-icon-color=#666] - Color of the optional icon before each related item.
+ * @cssprop [--many-relation-list-icon-size=24px] - Size of the optional icon before each related item.
+ * @cssprop [--many-relation-add-size=38px] - Size of the add icon. Also the width of the add and remove buttons.
+ * @cssprop [--many-relation-add-color=#2962ff] - Color of the add icon.
+ * @cssprop [--many-relation-add-disabled-color=#ccc] - Color of the add icon when no item is selected.
+ * @cssprop [--many-relation-remove-color=#c00] - Color of the remove icon.
+ * @cssprop [--many-relation-remove-size=24px] - Size of the remove icon.
+ * @cssprop [--many-relation-empty-color=#888] - Text color of the empty list message.
+ * @cssprop [--many-relation-empty-font-style=italic] - Font style of the empty list message.
+ * @cssprop [--many-relation-empty-font-size=0.9rem] - Font size of the empty list message.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Bottom margin of the label.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop --dile-on-background-color - Theme color used for the label.
+ */
 export class DileManyRelation extends DileI18nMixin(LitElement) {
   static selectTag = 'dile-ajax-select-crud';
 
@@ -88,47 +122,75 @@ export class DileManyRelation extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
+      /** Label shown above the select. Nothing is rendered when empty. */
       label: { type: String },
 
       // Endpoints
+      /** Endpoint where the select searches the available items. */
       endpointGet: { type: String },
+      /** Endpoint that returns the related items. Used on the first load with `loadFromEndpoint` and after each add or remove. */
       endpointList: { type: String },
+      /** Endpoint of the `POST` request that adds a relation. */
       endpointAdd: { type: String },
+      /** Base endpoint of the `DELETE` request that removes a relation. The id of the item is appended: `${endpointRemove}/${id}`. */
       endpointRemove: { type: String },
 
       // Initial data behaviour
+      /** Related items set from outside. Used when `loadFromEndpoint` is not set. */
       relatedItems: { type: Array },
+      /** Loads the related items from `endpointList` on the first render, ignoring `relatedItems`. */
       loadFromEndpoint: { type: Boolean },
 
       // Select (dile-ajax-select-crud) passthrough
+      /** Property of each item shown as its label, in the select and in the default `itemTemplate`. */
       displayProperty: { type: String },
+      /** Property of each item used as its id. */
       idProperty: { type: String },
+      /** Query string parameter with the search text, sent to `endpointGet`. */
       queryStringVariable: { type: String },
+      /** Placeholder of the search input of the select. */
       placeholder: { type: String },
+      /** Text of the select when no item is selected. When empty, a translated text is used. */
       selectDefaultPlaceholder: { type: String },
+      /** Property of the `endpointGet` response that holds the array of items. */
       resultDataProperty: { type: String },
+      /** Maximum number of results per search. Only works together with `pageParamName`. */
       maxResults: { type: Number },
+      /** Query string parameter with the page size (`maxResults`), sent to `endpointGet`. Only works together with `maxResults`. */
       pageParamName: { type: String },
+      /** Function `(response) => array` that extracts the items of the select from the `endpointGet` response. */
       getSelectResultList: { type: Object },
-      /** Property in each result item holding a dile-iconlib "family.name" icon string, shown
-       *  next to that option. Only has an effect when the internal select is
-       *  dile-ajax-select-crud-overlay (i.e. on dile-many-relation-overlay) — the native-select-based
-       *  dile-ajax-select-crud can't show icons. */
+      /**
+       * Property of each result item with a dile-iconlib `"family.name"` icon, shown next to that option.
+       * Only works in `dile-many-relation-overlay`: the native select of `dile-ajax-select-crud` can't show icons.
+       */
       iconProperty: { type: String },
-      /** dile-iconlib "family.name" icon string used as the default icon for every option that
-       *  doesn't have its own via iconProperty. Same dile-many-relation-overlay-only caveat as iconProperty. */
+      /**
+       * Default dile-iconlib `"family.name"` icon of the options without their own `iconProperty`.
+       * Only works in `dile-many-relation-overlay`.
+       */
       icon: { type: String },
 
       // Related list customisation
+      /** Function `(item) => TemplateResult` that renders each related item. By default, `item[displayProperty]`. */
       itemTemplate: { type: Object },
+      /** Function `(response) => array` that extracts the related items from the `endpointList` response. By default, `response.data`. */
       getListItems: { type: Object },
+      /** Icon shown before each related item (an icon of `@dile/icons`). No icon when empty. */
       listIcon: { type: Object },
+      /** Tooltip of the add button. When empty, a translated text is used. */
       addRelationLabel: { type: String },
+      /** Message shown when there are no related items. When empty, a translated text is used. */
       emptyListMessage: { type: String },
+      /** Key of the id in the body of the `POST` request that adds a relation (e.g. `tag_id`). Defaults to `idProperty` when empty. */
       bodyIdProperty: { type: String },
+      /** Feedback message shown below the component. */
       message: { type: String },
+      /** Shows `message` as an error. */
       errored: { type: Boolean },
+      /** Clears `message` and `errored` after a relation is added. */
       hideErrorOnInput: { type: Boolean },
+      /** Adds the relation as soon as an item is picked in the select, without the add button (which is not rendered). */
       addOnSelect: { type: Boolean },
 
       // Internal state
@@ -299,6 +361,7 @@ export class DileManyRelation extends DileI18nMixin(LitElement) {
     this._dispatch('many-relation-remove-error');
   }
 
+  /** Reloads the related items from `endpointList`. */
   refreshList() {
     this._loadingList = true;
     this.updateComplete.then(() => this._ajaxlist.generateRequest());
@@ -314,6 +377,7 @@ export class DileManyRelation extends DileI18nMixin(LitElement) {
     this._dispatch('many-relation-list-error');
   }
 
+  /** Clears the selected item of the select. */
   clearSelect() {
     const select = this.shadowRoot.getElementById('theselect');
     if (select) {
@@ -329,14 +393,17 @@ export class DileManyRelation extends DileI18nMixin(LitElement) {
      }));
   }
 
+  /** @private Returns the tooltip of the add button. */
   addRelationLabelComputed(label, translations) {
     return label ? label : translations?.add_relation_label ?? 'Add';
   }
 
+  /** @private Returns the text of the select without selection. */
   selectDefaultPlaceholderComputed(value, translations) {
     return value ? value : translations?.select_relation_placeholder ?? 'Select...';
   }
 
+  /** @private Returns the empty list message. */
   emptyListMessageComputed(message, translations) {
     return message ? message : translations?.empty_list ?? 'There are no items yet';
   }

@@ -8,6 +8,17 @@ const RESIZE_ACTIONS = ['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'];
 // Tolerance (px) for floating point errors when comparing the selection with the image bounds.
 const BOUNDS_TOLERANCE = 1;
 
+/**
+ * Crops images in the browser with Cropper.js v2, lazy loaded the first time there is an image to show.
+ * The image stays fixed and the user moves and resizes the selection, always kept inside the image.
+ * Export the result with `getCanvas()`, `getBlob()` or `getFile()`.
+ *
+ * @fires dile-image-cropper-ready - When the image is loaded and the initial selection is set. `detail`: `{ x, y, width, height }`: the selection, in pixels relative to the crop area. Bubbles and is composed.
+ * @fires dile-image-cropper-change - Every time the user changes the selection. `detail`: `{ x, y, width, height }`: the new selection, in pixels relative to the crop area. Bubbles and is composed.
+ * @fires dile-image-cropper-error - When the image cannot be loaded. `detail`: `{ error }`: the loading error. Bubbles and is composed.
+ * @cssprop [--dile-image-cropper-height=300px] - Height of the crop area.
+ * @cssprop [--dile-image-cropper-shade-color=rgba(0, 0, 0, 0.55)] - Color outside the circle when `round` is set.
+ */
 export class DileImageCropper extends LitElement {
   static styles = [
     css`
@@ -27,15 +38,34 @@ export class DileImageCropper extends LitElement {
 
   static get properties() {
     return {
+      /** URL of the image to crop. */
       src: { type: String },
+      /**
+       * Image `File` to crop, an alternative to `src` (takes precedence over it). The component creates an object URL
+       * and revokes it when the file changes or the element is removed. Property only, no attribute.
+       */
       file: { attribute: false },
+      /** Alternative text for the image. */
       alt: { type: String },
+      /** Fixed aspect ratio of the selection (e.g. `1` for a square, `1.7778` for 16:9). When not set, the selection is free. */
       aspectRatio: { type: Number },
+      /** Initial size of the selection relative to the image, between `0` and `1`. */
       initialCoverage: { type: Number },
+      /** Width in pixels of the exported image. */
       outputWidth: { type: Number },
+      /**
+       * Height in pixels of the exported image. When neither `outputWidth` nor `outputHeight` are set,
+       * the crop is exported at the natural resolution of the source image.
+       */
       outputHeight: { type: Number },
+      /**
+       * MIME type of the exported image: `image/png`, `image/jpeg` or `image/webp`. When empty, the type of `file`
+       * if it is one of these, otherwise `image/png`. JPEG exports get a white background.
+       */
       outputType: { type: String },
+      /** Quality for lossy output types (`image/jpeg`, `image/webp`), between `0` and `1`. */
       outputQuality: { type: Number },
+      /** Shows a circular mask, useful for avatars. Only visual: the exported image is still rectangular. */
       round: { type: Boolean, reflect: true },
       _cropperLoaded: { state: true },
       _objectUrl: { state: true },
@@ -90,18 +120,22 @@ export class DileImageCropper extends LitElement {
     }
   }
 
+  /** URL of the image being cropped: the object URL of `file`, or `src`. Read only. */
   get imageSrc() {
     return this._objectUrl || this.src;
   }
 
+  /** The internal `cropper-canvas` element, or `null` when there is no image. Read only. */
   get canvasEl() {
     return this.renderRoot.querySelector('cropper-canvas');
   }
 
+  /** The internal `cropper-image` element, or `null` when there is no image. Read only. */
   get imageEl() {
     return this.renderRoot.querySelector('cropper-image');
   }
 
+  /** The internal `cropper-selection` element, or `null` when there is no image. Read only. */
   get selectionEl() {
     return this.renderRoot.querySelector('cropper-selection');
   }
@@ -203,6 +237,7 @@ export class DileImageCropper extends LitElement {
     };
   }
 
+  /** MIME type that the export methods use, resolved from `outputType` and `file`. Read only. */
   get resolvedOutputType() {
     return resolveOutputType(this.outputType, this.file);
   }
@@ -218,6 +253,11 @@ export class DileImageCropper extends LitElement {
     return { selection, image };
   }
 
+  /**
+   * Exports the selected area as a canvas, sized with `outputWidth` / `outputHeight` or, when not set,
+   * at the natural resolution of the image. Rejects if there is no image loaded.
+   * @returns {Promise<HTMLCanvasElement>} The cropped area.
+   */
   async getCanvas() {
     const { selection, image } = await this._readySelection();
     let width = this.outputWidth;
@@ -240,6 +280,10 @@ export class DileImageCropper extends LitElement {
     });
   }
 
+  /**
+   * Exports the cropped image as a `Blob`, using `outputType` and `outputQuality`. Rejects if there is no image loaded.
+   * @returns {Promise<Blob>} The cropped image.
+   */
   async getBlob() {
     const canvas = await this.getCanvas();
     const type = this.resolvedOutputType;
@@ -254,12 +298,19 @@ export class DileImageCropper extends LitElement {
     });
   }
 
+  /**
+   * Exports the cropped image as a `File`. The extension of the name matches the output type
+   * (e.g. `photo.png` exported as JPEG becomes `photo.jpg`). Rejects if there is no image loaded.
+   * @param {string} [fileName] - Name of the file. Defaults to the name of `file`, then `image`.
+   * @returns {Promise<File>} The cropped image.
+   */
   async getFile(fileName) {
     const blob = await this.getBlob();
     const name = buildFileName(fileName || this.file?.name, blob.type);
     return new File([blob], name, { type: blob.type });
   }
 
+  /** Restores the initial selection. */
   reset() {
     this.selectionEl?.$reset();
   }

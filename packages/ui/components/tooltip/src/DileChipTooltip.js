@@ -3,6 +3,20 @@ import '../tooltip.js';
 import '../../icon/icon.js';
 import { infoIcon } from '@dile/icons/index.js';
 
+/**
+ * Chip with a label and an icon that shows a `dile-tooltip` with a message on hover or focus.
+ * The tooltip can also be styled with the `--dile-tooltip-*` custom properties of `dile-tooltip`.
+ *
+ * @cssprop --dile-chip-tooltip-width - Width of the tooltip. Defaults to `165px`, `190px` from 350px of viewport width and `240px` from 490px.
+ * @cssprop [--dile-chip-tooltip-font-size=0.9rem] - Font size of the chip text.
+ * @cssprop [--dile-chip-tooltip-padding=0.2rem 0.7rem] - Padding of the chip.
+ * @cssprop [--dile-chip-tooltip-icon-color=#fff] - Color of the icon.
+ * @cssprop [--dile-chip-tooltip-icon-size=22px] - Size of the icon.
+ * @cssprop --dile-chip-tooltip-hover-background-color - Background color of the chip on hover. Defaults to `--dile-primary-dark-color`, then `#14644f`.
+ * @cssprop [--dile-primary-color=#7BB93D] - Background color of the chip.
+ * @cssprop [--dile-on-primary-color=#fff] - Text color of the chip.
+ * @cssprop [--dile-primary-dark-color=#14644f] - Fallback background color of the chip on hover.
+ */
 export class DileChipTooltip  extends LitElement {
 
   static get styles() {
@@ -50,11 +64,17 @@ export class DileChipTooltip  extends LitElement {
 
   static get properties() {
     return {
+        /** Text of the chip, shown before the icon. */
         label: { type: String },
+        /** Message of the tooltip. */
         message: { type: String },
+        /** Position of the tooltip: `"top"`, `"bottom"`, `"left"` or `"right"`. */
         position: { type: String },
+        /** Icon of the chip, an SVG template from `@dile/icons`. Defaults to `infoIcon`. */
         icon: { type: Object },
+        /** Adds an arrow to the tooltip. */
         arrow: { type: Boolean },
+        /** Adds a fade in animation to the tooltip. */
         fadeIn: { type: Boolean },
     };
   }

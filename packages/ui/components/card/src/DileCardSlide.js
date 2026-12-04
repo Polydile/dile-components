@@ -5,11 +5,35 @@ import { arrowDropDownIcon } from '@dile/icons';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/iconlib/dile-iconlib.js';
 
+/**
+ * Collapsible `dile-card`: the title is a button that expands or collapses the main content and
+ * the footer with a slide animation. It also opens itself when a form reveals an errored field
+ * inside it (`dile-reveal` event). It keeps the card styles, shadow and `grey` attributes, but it
+ * has no `title` slot and no top icon: the `title` property is required to show the toggle.
+ *
+ * @slot - Default slot: the main content of the card.
+ * @slot footer - Footer of the card. Collapses with the main content.
+ * @cssprop --dile-card-slide-decorative-icon-color - Color of the decorative icon. Defaults to `--dile-primary-dark-color`, then `#303030`.
+ * @cssprop [--dile-card-slide-decorative-icon-size=24px] - Size of the decorative icon.
+ * @cssprop --dile-card-slide-icon-color - Color of the toggle (chevron) icon. Defaults to `--dile-primary-color`, then `#303030`.
+ * @cssprop [--dile-card-slide-icon-size=32px] - Size of the toggle (chevron) icon.
+ * @cssprop --dile-card-slide-title-padding-bottom - Padding under the title. Defaults to `--dile-card-padding-y`, then `1rem`.
+ * @cssprop --dile-card-slide-main-padding-top - Top padding of the main content. Defaults to `--dile-card-padding-y`, then `1rem`.
+ * @cssprop --dile-primary-color - Theme color used as the toggle icon color fallback.
+ * @cssprop --dile-primary-dark-color - Theme color used as the decorative icon color fallback.
+ * @omitinherited slot title
+ */
 export class DileCardSlide extends DileSlideDown(DileCard) {
   static get properties() {
     return {
+      /** Whether the card is expanded. */
       opened: { type: Boolean },
+      /** Toggle indicator icon, as a Lit template (e.g. an icon of `@dile/icons`). It rotates when the card opens. */
       icon: { type: Object },
+      /**
+       * Optional decorative icon on the left of the title, in the dile-iconlib `"family.name"` format
+       * (e.g. `"lucide.star"`). It does not rotate. Attribute `decorativeicon`.
+       */
       decorativeIcon: { type: String },
     }
   }
@@ -133,6 +157,7 @@ export class DileCardSlide extends DileSlideDown(DileCard) {
     `;
   }
 
+  /** Switches the card between expanded and collapsed. */
   toggle() {
     if (this.opened) {
       this.close();
@@ -141,6 +166,7 @@ export class DileCardSlide extends DileSlideDown(DileCard) {
     }
   }
 
+  /** Expands the card. */
   open() {
     if (!this.opened) {
       this.slideShow(this.content);
@@ -148,6 +174,7 @@ export class DileCardSlide extends DileSlideDown(DileCard) {
     }
   }
 
+  /** Collapses the card. */
   close() {
     if (this.opened) {
       this.slideHide(this.content);

@@ -2,6 +2,14 @@ import { css } from 'lit';
 import { DileInput } from './DileInput.js';
 import { numericFieldMessage, isBlankNumericValue } from './numeric-text.js';
 
+/**
+ * `dile-input` for decimal numbers. Only digits, one decimal separator and (with
+ * `allowNegative`) a leading `-` can be typed. `value` always uses `.` as decimal
+ * separator; the input shows `decimalSeparator`. `min`, `max`, `step` and `decimals` are
+ * applied silently on blur. A value that is not a number is reported by `getValidationError()`.
+ *
+ * @cssprop --dile-input-number-text-align - Text alignment of the input. Defaults to `--dile-input-text-align`, then `right`.
+ */
 export class DileInputNumber extends DileInput {
     static styles = [
         DileInput.styles,
@@ -17,12 +25,19 @@ export class DileInputNumber extends DileInput {
 
     static get properties() {
         return {
+            /** Decimal separator shown in the input: `.` or `,` (any other value is treated as `.`). Both are accepted while typing. Attribute `decimalseparator`. */
             decimalSeparator: { type: String },
+            /** Allows a leading minus sign. Attribute `allownegative`. */
             allowNegative: { type: Boolean },
+            /** Minimum value. A lower number is replaced by `min` on blur, silently. */
             min: { type: Number },
+            /** Maximum value. A higher number is replaced by `max` on blur, silently. */
             max: { type: Number },
+            /** Step to round the value on blur, from `min` (or 0). `any` disables it. */
             step: { type: String },
+            /** Number of decimal positions kept on blur; extra decimals are rounded. */
             decimals: { type: Number },
+            /** When the typed text is normalized (separator, format): `input` (while typing) or `blur`. Other values fall back to `input`. Attribute `normalizeon`. */
             normalizeOn: { type: String },
         };
     }
@@ -37,7 +52,15 @@ export class DileInputNumber extends DileInput {
         this.step = 'any';
         this.decimals = null;
         this.normalizeOn = 'input';
+        /**
+         * Text shown while the input is focused, with `normalizeOn="blur"`.
+         * @private
+         */
         this.viewValueOnFocus = null;
+        /**
+         * Whether the native input has the focus.
+         * @private
+         */
         this.isInputFocused = false;
     }
 
@@ -50,14 +73,35 @@ export class DileInputNumber extends DileInput {
         return 'decimal';
     }
 
+    /**
+
+     * The `decimalSeparator` in use: `,` or `.`.
+
+     * @protected
+
+     */
     get safeDecimalSeparator() {
         return this.decimalSeparator === ',' ? ',' : '.';
     }
 
+    /**
+
+     * The decimal separator that is not in use.
+
+     * @protected
+
+     */
     get alternateDecimalSeparator() {
         return this.safeDecimalSeparator === ',' ? '.' : ',';
     }
 
+    /**
+
+     * Removes the characters that are not digits, the first decimal separator or a leading `-` (when allowed).
+
+     * @protected
+
+     */
     sanitizeValue(value, options = {}) {
         const normalizeSeparator = options.normalizeSeparator !== false;
         if (value === null || value === undefined) {
@@ -94,14 +138,35 @@ export class DileInputNumber extends DileInput {
         return sanitized;
     }
 
+    /**
+
+     * Sanitized value with `.` as decimal separator.
+
+     * @protected
+
+     */
     normalizeToCanonical(value) {
         return this.sanitizeValue(value, { normalizeSeparator: false }).replace(',', '.');
     }
 
+    /**
+
+     * Sanitized value keeping the typed decimal separator.
+
+     * @protected
+
+     */
     sanitizeForView(value) {
         return this.sanitizeValue(value, { normalizeSeparator: false });
     }
 
+    /**
+
+     * Value sent to the native form: `.` as decimal separator.
+
+     * @protected
+
+     */
     normalizeForForm(value) {
         if (!value) {
             return '';
@@ -111,14 +176,35 @@ export class DileInputNumber extends DileInput {
             .replace(',', '.');
     }
 
+    /**
+
+     * Whether the value is normalized on blur instead of while typing.
+
+     * @protected
+
+     */
     get normalizeOnBlur() {
         return this.safeNormalizeOn === 'blur';
     }
 
+    /**
+
+     * The `normalizeOn` in use: `input` or `blur`.
+
+     * @protected
+
+     */
     get safeNormalizeOn() {
         return this.normalizeOn === 'blur' ? 'blur' : 'input';
     }
 
+    /**
+
+     * Parses a value as a number; `NaN` for empty values or a lone `-`.
+
+     * @protected
+
+     */
     toNumber(value) {
         if (value === '' || value === '-' || value === null || value === undefined) {
             return NaN;
@@ -126,18 +212,46 @@ export class DileInputNumber extends DileInput {
         return parseFloat(this.normalizeForForm(value));
     }
 
+    /**
+
+     * Whether `min` is set.
+
+     * @protected
+
+     */
     hasMinConstraint() {
         return this.min !== null && this.min !== undefined && !isNaN(this.min);
     }
 
+    /**
+
+     * Whether `max` is set.
+
+     * @protected
+
+     */
     hasMaxConstraint() {
         return this.max !== null && this.max !== undefined && !isNaN(this.max);
     }
 
+    /**
+
+     * Whether `decimals` is set.
+
+     * @protected
+
+     */
     hasDecimalsConstraint() {
         return this.decimals !== null && this.decimals !== undefined && !isNaN(this.decimals) && this.decimals >= 0;
     }
 
+    /**
+
+     * Whether `step` is a positive number.
+
+     * @protected
+
+     */
     hasStepConstraint() {
         if (this.step === null || this.step === undefined || this.step === '' || this.step === 'any') {
             return false;
@@ -146,10 +260,24 @@ export class DileInputNumber extends DileInput {
         return !isNaN(numericStep) && numericStep > 0;
     }
 
+    /**
+
+     * Rounds floating point noise (12 decimals).
+
+     * @protected
+
+     */
     roundFloating(value) {
         return parseFloat(value.toFixed(12));
     }
 
+    /**
+
+     * Rounds a number to the closest `step` from `min` (or 0).
+
+     * @protected
+
+     */
     applyStep(number) {
         if (!this.hasStepConstraint()) {
             return number;
@@ -160,6 +288,13 @@ export class DileInputNumber extends DileInput {
         return this.roundFloating(stepped);
     }
 
+    /**
+
+     * Limits a number to `min` and `max`.
+
+     * @protected
+
+     */
     clamp(number) {
         let result = number;
         if (this.hasMinConstraint() && result < this.min) {
@@ -171,6 +306,13 @@ export class DileInputNumber extends DileInput {
         return result;
     }
 
+    /**
+
+     * Formats a number with `decimals` positions, when set.
+
+     * @protected
+
+     */
     formatNumber(number) {
         if (this.hasDecimalsConstraint()) {
             return number.toFixed(this.decimals);
@@ -181,6 +323,8 @@ export class DileInputNumber extends DileInput {
     /**
      * Normalizes a number and applies min, max, step and decimals (silently).
      * A text that can't be read as a number is returned as it is, so getValidationError() reports it.
+     * @param {*} value - The value to normalize.
+     * @returns {string}
      */
     normalizeAndConstrain(value) {
         if (isBlankNumericValue(value)) {
@@ -204,6 +348,13 @@ export class DileInputNumber extends DileInput {
         return this.formatNumber(constrained);
     }
 
+    /**
+
+     * Copies `min`, `max` and `step` to the native input.
+
+     * @protected
+
+     */
     syncNativeInputConstraints() {
         if (!this.el) {
             return;
@@ -307,7 +458,11 @@ export class DileInputNumber extends DileInput {
         return canonical.replace('.', this.safeDecimalSeparator);
     }
 
-    /** True when the value is a number: digits, one decimal separator ("." or ",") and an optional leading "-" */
+    /**
+     * True when the value is a number: digits, one decimal separator ("." or ",") and an optional leading "-".
+     * @param {*} value - The value to check.
+     * @returns {boolean}
+     */
     isReadableNumber(value) {
         if (value === null || value === undefined) {
             return false;

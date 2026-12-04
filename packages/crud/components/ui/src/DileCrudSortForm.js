@@ -6,6 +6,26 @@ import { sortIcon } from '@dile/icons';
 import '../crud-list-options.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * Sort control of the CRUD toolbar: a `dile-crud-list-options` button that opens a list of sort
+ * options, each one with a radio to select the field and an order switch for the direction.
+ *
+ * @fires sort-changed - When the user selects a sort field or changes a direction. Does not bubble. `detail`: `{ sortField, sortDirection }`.
+ * @cssprop --dile-primary-color - Icon color of the radios.
+ * @cssprop --dile-crud-order-switch-icon-color - Icon color of the order switches. Defaults to `--dile-secondary-color`, then `#888`.
+ * @cssprop --dile-secondary-color - Theme color used for the icons of the order switches.
+ * @cssprop [--dile-crud-action-color=#888] - Background color of the sort button and the round icon.
+ * @cssprop [--dile-on-crud-action-color=#fff] - Text color of the sort button.
+ * @cssprop [--dile-crud-action-focus-color=#12354d] - Outline color of the focused round icon.
+ * @cssprop [--dile-crud-list-options-font-size=1rem] - Font size of the sort button.
+ * @cssprop [--dile-crud-list-options-font-weight=bold] - Font weight of the sort button.
+ * @cssprop [--dile-crud-list-options-text-transform=none] - Text transform of the sort button.
+ * @cssprop [--dile-crud-list-options-letter-spacing=0] - Letter spacing of the sort button.
+ * @cssprop [--dile-crud-list-options-padding-y=0.5rem] - Vertical padding of the sort button.
+ * @cssprop [--dile-crud-list-options-padding-x=0.8rem] - Horizontal padding of the sort button.
+ * @cssprop --dile-primary-light-color - Background color of the overlay content.
+ * @cssprop --dile-on-primary-light-color - Text color of the overlay content.
+ */
 export class DileCrudSortForm extends DileI18nMixin(LitElement) {
   static styles = [
     css`
@@ -36,8 +56,11 @@ export class DileCrudSortForm extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
+      /** Sort options of the resource config (`sort.options`): objects `{ name, label, direction }`. */
       sortOptions: { type: Array },
+      /** Name of the selected sort field. */
       sortField: { type: String },
+      /** Selected sort direction (`asc` or `desc`). */
       sortDirection: { type: String },
     };
   }
@@ -51,6 +74,11 @@ export class DileCrudSortForm extends DileI18nMixin(LitElement) {
   // click) without re-dispatching sort-changed. The inner <dile-radio-group> will echo a
   // "changed" event when its value catches up with `sortField`; radioGroupChanged()
   // ignores it because the value already matches the current `sortField`.
+  /**
+   * Shows a sort that was applied elsewhere (e.g. a data grid header) without dispatching `sort-changed`.
+   * @param {string} sortField - Name of the sort field.
+   * @param {string} sortDirection - `asc` or `desc`.
+   */
   syncSort(sortField, sortDirection) {
     this.sortField = sortField;
     this.sortDirection = sortDirection;
@@ -86,12 +114,14 @@ export class DileCrudSortForm extends DileI18nMixin(LitElement) {
     `;
   }
 
+  /** @private Handles a change of an order switch. */
   elementChanged(e) {
     this.sortField = e.detail.name;
     this.sortDirection = e.detail.value;
     this.dispatchChanged();
   }
 
+  /** @private Handles a change of the selected field. */
   radioGroupChanged(e) {
     // <dile-radio-group> can't tell a user click from a programmatic value update, so it
     // also fires when its value is synced from `sortField` (via syncSort() or a click on an
@@ -105,6 +135,7 @@ export class DileCrudSortForm extends DileI18nMixin(LitElement) {
     this.dispatchChanged();
   }
 
+  /** @private Returns the direction of the order switch of a field. */
   getDirection(field) {
     if(field) {
       const orderSwitch = this.shadowRoot.querySelector(`dile-order-switch[name="${field}"]`);
@@ -112,6 +143,7 @@ export class DileCrudSortForm extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** @private Dispatches `sort-changed`. */
   dispatchChanged() {
     this.dispatchEvent(new CustomEvent('sort-changed', {
       detail: {

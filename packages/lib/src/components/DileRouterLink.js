@@ -1,6 +1,16 @@
 import { LitElement, html, css } from 'lit';
 import { DileAppNavigate } from '../lib/DileAppNavigate.js';
 
+/**
+ * Link that navigates through the `@dile/lib` routing system instead of the browser: on click it
+ * prevents the native navigation and calls `goToUrl()`, handled by the `DileAppRouter` root component.
+ * Register the tag yourself: `customElements.define('dile-router-link', DileRouterLink)`.
+ *
+ * @fires dile-router-link-clicked - When the user clicks the link, before navigating. `detail`: `{ href, title, name }`: the target URL, the navigation title and the link name. Bubbles and is composed.
+ * @slot - Content of the link.
+ * @cssprop [--dile-router-link-color=inherit] - Text color of the link.
+ * @cssprop [--dile-router-link-text-decoration=none] - Text decoration of the link.
+ */
 export class DileRouterLink extends DileAppNavigate(LitElement) {
   static styles = [
     css`
@@ -17,8 +27,11 @@ export class DileRouterLink extends DileAppNavigate(LitElement) {
 
   static get properties() {
     return {
+      /** Target URL or path. */
       href: { type: String },
+      /** Navigation title, forwarded to `goToUrl()` (used to set the document title). */
       title: { type: String },
+      /** Identifier of the link, sent in the `dile-router-link-clicked` detail. */
       name: { type: String },
     };
   }
@@ -36,10 +49,15 @@ export class DileRouterLink extends DileAppNavigate(LitElement) {
     `;
   }
 
+  /**
+   * Prevents the native navigation of the inner link.
+   * @private
+   */
   handleLink(e) {
     e.preventDefault();
   }
 
+  /** Dispatches `dile-router-link-clicked` and navigates to `href`. Called on click. */
   handleClick() {
     this.dispatchEvent(new CustomEvent('dile-router-link-clicked', {
       composed: true,

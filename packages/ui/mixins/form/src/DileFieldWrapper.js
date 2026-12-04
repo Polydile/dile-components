@@ -20,9 +20,6 @@ function firstError(fields, options) {
 }
 
 /**
- *
- * # DileFieldWrapper
- *
  * Mixin for a component that wraps one (or more) Dile fields, e.g. an app-specific select
  * that renders a `dile-select`. The wrapper is the element with the `name`, so it is the field
  * that DileForm sees. The mixin:

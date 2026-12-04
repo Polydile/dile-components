@@ -8,6 +8,24 @@ import '../../ui/crud-list-options.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 import { ResponseApiAdapter } from '../../../lib/ResponseApiAdapter.js';
 
+/**
+ * Shows and runs the batch actions of a CRUD list: a menu to pick an action for the selected items,
+ * a confirm dialog with the action form, and the request to `{endpoint}/action`. Used internally by
+ * `dile-crud`; listen to its events to give feedback to the user.
+ *
+ * @fires crud-action-requested - When the user clicks the "Run action" button and the action form opens. `detail`: `{ action }`: the name of the action. Bubbles and is composed.
+ * @fires crud-action-start - When the action is about to be sent to the server. `detail`: `{ action, actionIds }`: the name of the action and the ids of the items it applies to. Bubbles and is composed.
+ * @fires crud-action-success - When the server processes the action. `detail`: `{ msg, action, data }`: the server message, the name of the processed action and extra data returned by the server (read with the `responseAdapter`). Bubbles and is composed.
+ * @fires crud-action-error - When the server returns an error. `detail`: `{ msg, errors }`: the server message and the validation errors, `{ field: message }`. Bubbles and is composed.
+ * @fires crud-action-invalid - When the action is not sent because its form is not valid (client validation). `detail`: `{ action, errors }`: the name of the action and the errors, `{ field: message }`. Bubbles and is composed.
+ * @cssprop --dile-crud-actions-limit-color - Color of the warning shown when the selection exceeds `maxItems`. Defaults to `--dile-danger-color`, then `#E31E1B`.
+ * @cssprop [--dile-crud-actions-limit-font-size=0.875rem] - Font size of the selection limit warning.
+ * @cssprop [--dile-on-background-color=#303030] - Text color of the action form in the confirm dialog.
+ * @cssprop [--dile-primary-color=#378dca] - Color of the accept button of the confirm dialog (of the cancel button in destructive actions).
+ * @cssprop [--dile-on-primary-color=#fff] - Text color of the button that uses `--dile-primary-color`.
+ * @cssprop [--dile-danger-color=#E31E1B] - Color of the cancel button of the confirm dialog (of the accept button in destructive actions).
+ * @cssprop [--dile-on-danger-color=#fff] - Text color of the button that uses `--dile-danger-color`.
+ */
 export class DileCrudActions extends DileI18nMixin(LitElement) {
   static styles = css`
         :host {
@@ -62,19 +80,29 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
+      /** Ids of the selected items the action applies to. The actions menu is hidden while it is empty. */
       actionIds: { type: Array },
+      /** Name of the selected action. */
       selection: { type: String },
+      /** Endpoint of the resource. Actions are sent with `POST` to `{endpoint}/action`, with `{ type, relatedIds, data }`. */
       endpoint: { type: String },
+      /** Available actions: `[{ name, label, destructive }]` (`config.actions.list`). */
       actions: { type: Array },
+      /** Function `(selection, actionIds) => template` that renders the forms of the actions. Each form has an `action` attribute with the action name. */
       formActionsTemplate: { type: Object },
+      /** Reflected. `true` when the selected action is destructive: the confirm dialog swaps the colors of its buttons. */
       destructive: { type: Boolean, reflect: true },
+      /** Adapter (`ResponseApiAdapter`) that reads the message, action name, data and errors from the server responses. */
       responseAdapter: { type: Object },
+      /** `true` while the action request is running; shows a modal spinner. */
       loading: { type: Boolean },
+      /** Attribute `full-width`. The "Actions" button takes the full width and always shows its label. */
       fullWidth: { type: Boolean, reflect: true, attribute: 'full-width' },
+      /** Maximum number of selected items an action accepts. When exceeded, the menu shows a warning and the run button is disabled. `undefined` means no limit. */
       maxItems: { type: Number },
-      /** Validation rules of the action forms, by action name: `{ ActionName: { field: rules } }` (needs the DileFormValidation mixin of @dile/validation in the form) */
+      /** Validation rules of the action forms, by action name: `{ ActionName: { field: rules } }` (needs the `DileFormValidation` mixin of `@dile/validation` in the form). */
       validationSchemas: { type: Object },
-      /** Validation messages handed to the action forms together with validationSchemas */
+      /** Validation messages handed to the action forms together with `validationSchemas`. */
       validationMessages: { type: Object },
     };
   }
@@ -103,6 +131,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     `;
   }
 
+  /** @private Template of the internal `dile-ajax` that sends the action. */
   get ajaxTemplate() {
     return html`
         <dile-ajax
@@ -115,6 +144,10 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     `;
   }
 
+  /**
+   * Template of the actions menu. Subclasses override it.
+   * @protected
+   */
   get actionListTemplate() {
     return html`
             <dile-crud-list-options .fullWidth=${this.fullWidth} .icon="${moreVertIcon}" label="${this.translations.actions_label}" class="${this.actionIds.length > 0 ? 'visible' : 'hide'}">
@@ -131,6 +164,10 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
         `;
   }
 
+  /**
+   * Template of the select with the available actions.
+   * @protected
+   */
   get selectActionsTemplate() {
     return html`
       <dile-select>
@@ -141,6 +178,10 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     `;
   }
 
+  /**
+   * Template of the confirm dialog that holds the action form.
+   * @protected
+   */
   get confirmActionTemplate() {
     return html`
             <dile-confirm 
@@ -158,23 +199,34 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
         `;
   }
 
+  /**
+   * Renders the action forms with `formActionsTemplate`.
+   * @protected
+   */
   get actionsTemplateRunner() {
     return this.formActionsTemplate(this.selection, this.actionIds);
   }
 
+  /** `true` when the number of selected items is over `maxItems`. */
   get exceedsLimit() {
     return Number.isFinite(this.maxItems) && this.actionIds.length > this.maxItems;
   }
 
+  /**
+   * Sets the ids of the selected items.
+   * @param {Array} items - Ids of the items.
+   */
   setActionIds(items) {
     this.actionIds = items;
   }
 
+  /** @private Handles the change of the actions select. */
   selectorChanged(e) {
     this.selection = e.target.value;
     this.computeDestructive();
   }
 
+  /** Updates `destructive` from the `destructive` flag of the selected action. */
   computeDestructive() {
     if(this.isDestructive()) {
       this.destructive = true;
@@ -183,11 +235,16 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     }
   }
 
+  /**
+   * Tells whether the selected action is destructive.
+   * @returns {boolean}
+   */
   isDestructive() {
     const currentAction = this.actions.find(action => action.name == this.selection);
     return currentAction && currentAction.destructive;
   }
 
+  /** Opens the confirm dialog with the form of the selected action and dispatches `crud-action-requested`. Does nothing when the selection exceeds `maxItems`. */
   showAction() {
     if (this.exceedsLimit) {
       return;
@@ -207,10 +264,12 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** The form element of the selected action (the element with `action="{selection}"`). */
   get selectedActionForm() {
     return this.shadowRoot.querySelector(`[action="${this.selection}"]`);
   }
 
+  /** Validates the form of the selected action and, when valid, sends the action to the server. Runs when the confirm dialog is accepted. */
   async doAction() {
     if (!(await this.validateActionForm())) {
       this.confirmElement?.resetProcessing();
@@ -234,6 +293,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     this.ajaxAction.generateRequest();
   }
 
+  /** @private Handles the success response of the action request. */
   doSuccessAction(e) {
     this.loading = false;
     this.selectedActionForm.resetData();
@@ -251,6 +311,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     }));
   }
 
+  /** @private Handles the error response of the action request. */
   doErrorAction(e) {
     this.loading = false;
     if (this.confirmElement) {
@@ -268,6 +329,10 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     }));
   }
 
+  /**
+   * Returns the form element of the selected action.
+   * @returns {HTMLElement|null}
+   */
   getActionForm() {
     let actionForm = this.shadowRoot.querySelector(`[action="${this.selection}"]`);
     return actionForm;
@@ -303,6 +368,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
    * live ones, before sending) use it. A language set on the form itself is kept.
    * English is the default language of the CRUD components, so it is not handed: the form
    * keeps resolving its own language (lang attributes, setDefaultLanguage(), the document).
+   * @param {HTMLElement} [form] - The form. Defaults to the selected action form.
    */
   shareLanguageWithForm(form = this.selectedActionForm) {
     if (!form) {
@@ -315,7 +381,10 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     }
   }
 
-  /** Hands the schema of the selected action (validationSchemas) to its form with setValidationSchema() */
+  /**
+   * Hands the schema of the selected action (`validationSchemas`) to its form with `setValidationSchema()`.
+   * @param {HTMLElement} [form] - The form. Defaults to the selected action form.
+   */
   async applyActionValidationSchema(form = this.selectedActionForm) {
     if (!form) {
       return;
@@ -333,6 +402,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     }
   }
 
+  /** Cancels the action: clears the errors and resets the data of its form. Runs when the confirm dialog is cancelled. */
   cancelAction() {
     this.loading = false;
     if (this.confirmElement) {

@@ -3,6 +3,16 @@ import { DileAppNavigate } from '../lib/DileAppNavigate.js';
 import { DileState } from '../lib/DileState.js';
 import '@dile/ui/components/spinner/spinner-block.js';
 
+/**
+ * Factory of a guard component connected to the Redux store: it shows its content only to logged-in
+ * users. While the user state is not initialized it shows a spinner; once initialized, it renders the
+ * slot if `state.user.isLoggedIn` and `validateAdditionalRules()` pass, otherwise it navigates to
+ * `guestRedirectUrl`. Call it with your store and register the tag yourself:
+ * `customElements.define('dile-auth-guard', DileAuthGuard(store))`.
+ *
+ * @param {object} store - The Redux store of the application, with the `user` slice of `@dile/lib`.
+ * @slot - The protected content, rendered once the user is allowed.
+ */
 export const DileAuthGuard = (store) => class extends DileAppNavigate(DileState(store)(LitElement)) {
   static styles = [
     css`
@@ -14,8 +24,11 @@ export const DileAuthGuard = (store) => class extends DileAppNavigate(DileState(
 
   static get properties() {
     return {
+      /** Whether the user is allowed and the content is rendered. Set by the component. */
       loaded: { type: Boolean },
+      /** Document title used when redirecting a guest. */
       pageTitle: { type: String },
+      /** URL where guests (or users that fail `validateAdditionalRules()`) are sent. */
       guestRedirectUrl: { type: String },
     };
   }
@@ -41,6 +54,10 @@ export const DileAuthGuard = (store) => class extends DileAppNavigate(DileState(
     this.stateChanged(currentState);
   }
 
+  /**
+   * Receives the store state: renders the content or redirects, once the user state is initialized.
+   * @param {object} state - The Redux state.
+   */
   stateChanged(state) {
     if(!state) return;
     if (state.user.isInitialized) {
@@ -52,12 +69,21 @@ export const DileAuthGuard = (store) => class extends DileAppNavigate(DileState(
     } 
   }
 
+  /**
+   * Template shown while the user state is not initialized (a `dile-spinner-block`). Override it to customize it.
+   * @protected
+   */
   get loadingTemplate() {
     return  html`
       <dile-spinner-block></dile-spinner-block>
     `;
   }
 
+  /**
+   * Extra access rules for logged-in users. Override it (e.g. to check a role); it returns `true` by default.
+   * @param {object} state - The Redux state.
+   * @returns {boolean} Whether the user can see the content.
+   */
   validateAdditionalRules() {
     return true;
   }

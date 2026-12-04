@@ -1,5 +1,20 @@
 import { LitElement, html, css } from 'lit';
 
+/**
+ * One numbered bubble of `dile-steps`.
+ *
+ * @internal
+ * @fires dile-step-click - When the bubble button is clicked (only when reached and not `readonly`). Bubbles and is composed. `detail`: `{ index, label }` of the step.
+ * @cssprop [--dile-step-size=1.5rem] - Size of the bubble.
+ * @cssprop [--dile-step-font-size=0.8rem] - Font size of the number.
+ * @cssprop [--dile-step-border-width=2px] - Border width of the bubble.
+ * @cssprop [--dile-step-border-color=#ddd] - Border color of the bubble when not reached.
+ * @cssprop --dile-step-background-color - Background color when not reached. Defaults to `--dile-background-color`, then `#fff`.
+ * @cssprop --dile-step-text-color - Number color when not reached. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-step-reached-background-color - Background and border color when reached. Defaults to `--dile-primary-color`, then `#2962ff`.
+ * @cssprop --dile-step-reached-text-color - Number color when reached. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop --dile-step-active-border-color - Border color of the current bubble and focus outline. Defaults to `--dile-primary-dark-color`, then `#0039cb`.
+ */
 export class DileStep extends LitElement {
   static styles = [
     css`
@@ -80,6 +95,7 @@ export class DileStep extends LitElement {
     >${this.index + 1}</button>`;
   }
 
+  /** @private Handles the click on the bubble. */
   doClick() {
     this.dispatchEvent(new CustomEvent('dile-step-click', {
       bubbles: true,

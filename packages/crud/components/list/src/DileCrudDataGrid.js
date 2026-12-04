@@ -3,6 +3,14 @@ import '@dile/ui/components/data-grid/data-grid.js';
 import { DileCrudItemActions } from './DileCrudItemActions.js';
 import '../crud-item-actions.js';
 
+/**
+ * Data grid of a `dile-crud-list` built from `config.grid`: it renders a `dile-data-grid` with the
+ * configured columns plus an automatic actions column (`dile-crud-item-actions`). Sorting is always
+ * external: header clicks dispatch `dile-data-grid-sort` and `dile-crud-list` asks the API.
+ *
+ * The events of the inner `dile-data-grid` (`dile-data-grid-sort`, `item-checkbox-changed`...) and of the
+ * item actions (`crud-item-edit`, `crud-item-delete`, `crud-item-restore`) reach the parent list.
+ */
 export class DileCrudDataGrid extends LitElement {
   static styles = [
     css`
@@ -18,9 +26,13 @@ export class DileCrudDataGrid extends LitElement {
 
   static get properties() {
     return {
+      /** Records shown in the grid. */
       items: { type: Array },
+      /** Ids of the selected rows. */
       selectedIds: { type: Array },
+      /** Resource configuration object. Its `grid` key has the columns and the grid options. */
       config: { type: Object },
+      /** Current sort `{ sortField, sortDirection }`, shown in the sortable headers. */
       sort: { type: Object },
     };
   }
@@ -33,6 +45,7 @@ export class DileCrudDataGrid extends LitElement {
     this.sort = null;
   }
 
+  /** @private The configured columns plus the actions column. */
   get columns() {
     const configuredCols = this.config?.grid?.columns || [];
     const cols = [...configuredCols];
@@ -63,6 +76,7 @@ export class DileCrudDataGrid extends LitElement {
     return cols;
   }
 
+  /** @private Function that computes the id of a row with `config.computeItemId`. */
   get computeRowId() {
     const computeItemId = this.config?.computeItemId;
     if (typeof computeItemId !== 'function') {
@@ -71,6 +85,7 @@ export class DileCrudDataGrid extends LitElement {
     return (row) => computeItemId(row);
   }
 
+  /** @private Function that returns `is-deleted` for soft-deleted rows. */
   get rowClass() {
     return (row) => (row?.deleted_at ? 'is-deleted' : '');
   }

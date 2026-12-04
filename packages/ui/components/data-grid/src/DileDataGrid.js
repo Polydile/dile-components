@@ -2,6 +2,59 @@ import { html, css, LitElement } from 'lit';
 import { arrowDropUpIcon, arrowDropDownIcon } from '@dile/icons';
 import '../../checkbox/checkbox.js';
 
+/**
+ * Responsive data grid that renders an array of objects as a table, with column
+ * definitions, custom cell renderers, client or external sorting, selection checkboxes
+ * and sticky columns. Below 600px of container width (`responsive-mode="auto"`) rows
+ * switch to an accessible card layout through CSS container queries.
+ *
+ * @fires dile-data-grid-sort - When a sortable column header is clicked (cycles `asc`, `desc`, none). `detail`: `{ field, direction, column }`: the sorted `field` (`''` when sorting is cleared), the new `direction` (`'asc'`, `'desc'` or `''`) and the `column` configuration object. Bubbles and is composed.
+ * @fires dile-data-grid-row-click - When a body row is clicked. `detail`: `{ row, index, event }`: the `row` object, its `index` in the displayed list and the original click `event`. Bubbles and is composed.
+ * @fires dile-data-grid-item-selected - When a row selection checkbox is toggled. `detail`: `{ checked, itemId, row, index }`: the new `checked` state, the row id (see `rowIdField` / `computeRowId`), the `row` object and its `index`. Bubbles and is composed.
+ * @fires item-checkbox-changed - Same as `dile-data-grid-item-selected`, with the same `detail` (`{ checked, itemId, row, index }`), kept for compatibility with the CRUD components. Bubbles and is composed.
+ * @cssprop [--dile-data-grid-font-family=inherit] - Font family of the grid.
+ * @cssprop [--dile-data-grid-background-color=#ffffff] - Background of the table container.
+ * @cssprop [--dile-data-grid-border=1px solid #e2e8f0] - Border of the table container.
+ * @cssprop [--dile-data-grid-border-radius=6px] - Border radius of the table container.
+ * @cssprop [--dile-data-grid-header-background-color=#f8fafc] - Background of the header row.
+ * @cssprop [--dile-data-grid-header-border-bottom=2px solid #e2e8f0] - Bottom border of the header row.
+ * @cssprop [--dile-data-grid-header-padding=0.75rem 1rem] - Padding of the header cells.
+ * @cssprop [--dile-data-grid-header-color=#334155] - Text color of the header cells.
+ * @cssprop [--dile-data-grid-header-font-weight=600] - Font weight of the header cells.
+ * @cssprop [--dile-data-grid-header-font-size=0.875rem] - Font size of the header cells.
+ * @cssprop [--dile-data-grid-header-hover-background-color=#f1f5f9] - Background of a sortable header on hover.
+ * @cssprop [--dile-data-grid-sort-icon-color=#94a3b8] - Color of the inactive sort icon.
+ * @cssprop [--dile-data-grid-sort-icon-active-color=#2563eb] - Color of the active sort icon.
+ * @cssprop [--dile-data-grid-selection-width=44px] - Width of the selection checkbox column.
+ * @cssprop [--dile-data-grid-checkbox-unchecked-color=#888] - Unchecked color of the row selection checkboxes.
+ * @cssprop [--dile-data-grid-row-border-bottom=1px solid #f1f5f9] - Bottom border of body rows.
+ * @cssprop [--dile-data-grid-row-padding=0.75rem 1rem] - Padding of body cells.
+ * @cssprop [--dile-data-grid-row-color=#1e293b] - Text color of body cells.
+ * @cssprop [--dile-data-grid-row-font-size=0.875rem] - Font size of body cells.
+ * @cssprop [--dile-data-grid-row-hover-background-color=#f8fafc] - Background of a row on hover.
+ * @cssprop [--dile-data-grid-row-striped-background-color=#fcfdfe] - Background of even rows when `striped`.
+ * @cssprop [--dile-data-grid-deleted-opacity=0.6] - Opacity of rows with the `deleted` or `is-deleted` class (see `rowClass`).
+ * @cssprop [--dile-data-grid-deleted-background-color=rgba(239, 68, 68, 0.04)] - Background of rows with the `deleted` or `is-deleted` class.
+ * @cssprop --dile-data-grid-sticky-background-color - Background of sticky body cells. Defaults to `--dile-data-grid-background-color`, then `#ffffff`.
+ * @cssprop --dile-data-grid-sticky-header-background-color - Background of sticky header cells. Defaults to `--dile-data-grid-header-background-color`, then `#f8fafc`.
+ * @cssprop --dile-data-grid-sticky-striped-background-color - Background of sticky cells in even rows when `striped`. Defaults to `--dile-data-grid-row-striped-background-color`, then `#fcfdfe`.
+ * @cssprop [--dile-data-grid-sticky-shadow=2px 0 5px -2px rgba(0, 0, 0, 0.12)] - Shadow of left sticky cells.
+ * @cssprop [--dile-data-grid-sticky-right-shadow=-2px 0 5px -2px rgba(0, 0, 0, 0.12)] - Shadow of right sticky cells.
+ * @cssprop [--dile-data-grid-empty-padding=2.5rem 1rem] - Padding of the empty state cell.
+ * @cssprop [--dile-data-grid-empty-color=#64748b] - Text color of the empty state.
+ * @cssprop [--dile-data-grid-empty-font-size=0.875rem] - Font size of the empty state.
+ * @cssprop [--dile-data-grid-card-background-color=#ffffff] - Background of each card in the card layout.
+ * @cssprop [--dile-data-grid-card-border=1px solid #e2e8f0] - Border of each card.
+ * @cssprop [--dile-data-grid-card-border-radius=8px] - Border radius of each card.
+ * @cssprop [--dile-data-grid-card-gap=0.75rem] - Space between cards.
+ * @cssprop [--dile-data-grid-card-padding=0.5rem 0] - Padding inside each card.
+ * @cssprop [--dile-data-grid-card-box-shadow=0 1px 3px rgba(0, 0, 0, 0.05)] - Shadow of each card.
+ * @cssprop [--dile-data-grid-card-cell-padding=0.5rem 1rem] - Padding of each field row inside a card.
+ * @cssprop [--dile-data-grid-card-cell-border-bottom=1px solid #f1f5f9] - Border between the fields of a card.
+ * @cssprop [--dile-data-grid-card-label-color=#64748b] - Color of the field labels in the card layout.
+ * @cssprop [--dile-data-grid-card-label-font-size=0.8rem] - Font size of the field labels in the card layout.
+ * @cssprop [--dile-data-grid-card-label-font-weight=600] - Font weight of the field labels in the card layout.
+ */
 export class DileDataGrid extends LitElement {
   static get properties() {
     return {
@@ -496,6 +549,11 @@ export class DileDataGrid extends LitElement {
     `;
   }
 
+  /**
+   * Items in the order they are rendered: a sorted copy of `items` when `sortMode` is
+   * `'client'` and a sort is active, otherwise `items` as is. Read only.
+   * @returns {Array}
+   */
   get displayedItems() {
     if (!this.items || !Array.isArray(this.items)) {
       return [];

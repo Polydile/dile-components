@@ -1,5 +1,12 @@
 import { LitElement, html, css } from 'lit';
 
+/**
+ * Container of `dile-accordion-item` elements that keeps only one item opened at a time:
+ * when an item opens, the accordion closes the others.
+ *
+ * @slot - Default slot: the `dile-accordion-item` elements.
+ * @cssprop [--dile-accordion-gap=.5rem] - Separation between the items.
+ */
 export class DileAccordion extends LitElement {
 
   static styles = [
@@ -24,7 +31,8 @@ export class DileAccordion extends LitElement {
    * Called by an item that wants to open because of `dile-reveal`. Only the first item of a
    * batch of reveals (the ones dispatched in the same task, like showErrors()) gets it, so the
    * accordion opens the item of the first errored field.
-   * @returns {boolean}
+   * @param {HTMLElement} item - The `dile-accordion-item` that wants to open.
+   * @returns {boolean} `true` when the item may open.
    */
   claimReveal(item) {
     if (this._revealClaimed) {
@@ -37,6 +45,10 @@ export class DileAccordion extends LitElement {
     return true;
   }
 
+  /**
+   * Closes every `dile-accordion-item` of the accordion except the given one.
+   * @param {HTMLElement} openedItem - The item that stays opened.
+   */
   closeOtherItems(openedItem) {
     const items = this.getElementsByTagName('dile-accordion-item');
 

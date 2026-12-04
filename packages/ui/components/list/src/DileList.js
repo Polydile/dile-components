@@ -3,6 +3,32 @@ import '../../spinner/spinner.js';
 
 const HOST_FOCUS_ROLES = ['option', 'menuitem'];
 
+/**
+ * Container for `dile-list-item` elements. It frames the list, propagates presentational and
+ * behavioural properties to its direct child items, manages single or multiple selection,
+ * provides keyboard navigation with roving tabindex and shows empty and loading states.
+ *
+ * @fires dile-list-change - When the selection changes by user interaction (click, Enter / Space, or arrow keys with `select-on-focus`). Not fired for programmatic changes (`value`, `select()`, `clearSelection()`). `detail`: `{ value, selectedItem, selectedItems }`: the new `value` (string, or array for multiple selection), the item that triggered the change and the array of selected items. Bubbles and is composed.
+ * @slot - The list items, typically `dile-list-item` elements.
+ * @slot empty - Custom content shown when the list has no items. Defaults to `empty-text`.
+ * @slot loading - Custom loader shown while `loading` is true. Defaults to a `dile-spinner`.
+ * @cssprop --dile-list-background-color - Background color of the list. Defaults to `--dile-surface-color`, then `#ffffff`.
+ * @cssprop [--dile-list-border=1px solid #e2e8f0] - Border of the list frame.
+ * @cssprop [--dile-list-border-radius=8px] - Border radius of the list frame.
+ * @cssprop [--dile-list-box-shadow=none] - Box shadow of the list frame.
+ * @cssprop [--dile-list-width=100%] - Width of the list.
+ * @cssprop [--dile-list-max-width=none] - Maximum width of the list.
+ * @cssprop [--dile-list-disabled-opacity=0.6] - Opacity of the list when disabled.
+ * @cssprop [--dile-list-empty-padding=2rem 1rem] - Padding of the empty state container.
+ * @cssprop [--dile-list-empty-color=#64748b] - Text color of the empty state.
+ * @cssprop [--dile-list-empty-font-size=0.9rem] - Font size of the empty state.
+ * @cssprop [--dile-list-loading-padding=2rem 1rem] - Padding of the loading container.
+ * @cssprop [--dile-list-loading-background-color=rgba(255, 255, 255, 0.8)] - Background color of the loading overlay.
+ * @cssprop [--dile-list-loading-color=#64748b] - Text color of the loading overlay.
+ * @csspart container - Wrapper of the default slot with the items.
+ * @csspart empty - Container of the empty state.
+ * @csspart loading - Container of the loading state.
+ */
 export class DileList extends LitElement {
   static get styles() {
     return css`

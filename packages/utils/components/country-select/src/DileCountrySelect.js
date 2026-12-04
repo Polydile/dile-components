@@ -3,6 +3,14 @@ import { getCountries } from './countriesData.js';
 import '@dile/ui/components/select/select.js';
 import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 
+/**
+ * Select of countries, built on `dile-select`, with country names in English or Spanish.
+ * The value is the ISO 3166-1 alpha-2 code of the country. Form associated: the value is sent
+ * in native form submissions under `name`. It accepts the custom properties of `dile-select`.
+ *
+ * @fires country-changed - When the user selects a country. `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
+ * @fires element-changed - Dispatched by the inner `dile-select` when the selection changes; it bubbles out of the shadow DOM, so it is heard on this element. `detail`: `{ name, value }`: the `name` of the field and the ISO code of the selected country.
+ */
 export class DileCountrySelect extends DileNativeValidity(LitElement) {
   static get formAssociated() {
     return true;
@@ -18,16 +26,25 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
 
   static get properties() {
     return {
+      /** ISO code of the selected country (e.g. `"ES"`). */
       value: { type: String },
+      /** Name of the field, used in forms and in the `element-changed` event. */
       name: { type: String },
+      /** Label of the field. When empty, a default text in the current `language` is used. */
       label: { type: String },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /** Language of the country names and default texts: `"en"` or `"es"`. */
       language: { type: String },
+      /** Shows the field in the error state. */
       errored: { type: Boolean },
+      /** Message shown below the field (e.g. an error message). */
       message: { type: String },
+      /** Passed to the inner `dile-select`: does not show errors on load. */
       quietOnStart: { type: Boolean },
+      /** Clears the error state and message when the user changes the selection. */
       hideErrorOnInput: { type: Boolean },
+      /** ISO codes of the countries listed first, separated by `|` (e.g. `"ES|US|FR"`). A separator is shown after them. */
       priorityCountries: { type: String, attribute: 'priority-countries' },
     };
   }
@@ -44,6 +61,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     this.hideErrorOnInput = false;
     this.priorityCountries = '';
     this.selectChanged = this.selectChanged.bind(this);
+    /** @private ElementInternals of the form associated element. */
     this.internals = this.attachInternals();
   }
 
@@ -66,6 +84,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     }
   }
 
+  /** @private Returns the default texts (label, placeholder) for the current language. */
   getTexts() {
     const texts = {
       es: {
@@ -80,6 +99,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     return texts[this.language] || texts.en;
   }
 
+  /** @private Returns the countries, with the priority ones first. */
   getOrderedCountries() {
     const countries = getCountries(this.language);
     
@@ -150,6 +170,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     `;
   }
 
+  /** @private Handles the change of the inner select. */
   selectChanged(e) {
     this.value = e.detail.value;
     this.dispatchEvent(new CustomEvent('country-changed', {

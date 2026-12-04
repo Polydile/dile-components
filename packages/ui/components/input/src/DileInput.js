@@ -4,65 +4,93 @@ import { DileNativeValidity, DileEmmitChange, DileFieldMessage, FIELD_MESSAGE_ID
 import { labelStyles } from './label-styles.js';
 import { messageStyles } from './message-styles.js';
 
+/**
+ * Text input field with label, message and error state. It is form-associated, so it
+ * works inside native `<form>` elements (value, reset, disabled fieldsets and native
+ * validity) and inside `DileForm` components. It is the base class of the other
+ * `dile-input-*` components, which customize it through its template getters.
+ *
+ * @fires enter-pressed - When the user presses the Enter key in the input. Does not bubble. No `detail`.
+ * @fires input - Native `input` event of the inner input, on every keystroke. Composed, so it can be listened on the component.
+ * @cssprop [--dile-input-section-width=100%] - Width of the field (label, input and message).
+ * @cssprop [--dile-input-border-width=1px] - Border width of the input.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the input.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the input.
+ * @cssprop [--dile-input-font-size=1em] - Font size of the input.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the input.
+ * @cssprop [--dile-input-padding=5px] - Padding of the input.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the input.
+ * @cssprop [--dile-input-color=#303030] - Text color of the input.
+ * @cssprop [--dile-input-text-align=left] - Text alignment of the input.
+ * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus outline.
+ * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus outline.
+ * @cssprop --dile-input-focus-border-color - Border color of the focused input. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the disabled input.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
+ * @cssprop --dile-input-error-background-color - Background color when `errored`. Defaults to `--dile-input-background-color`, then `#fff`.
+ * @cssprop --dile-input-label-color - Color of the label and the `labelRight` text. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the input.
+ * @cssprop [--dile-input-label-right-margin-left=10px] - Space between the input and the `labelRight` text.
+ * @cssprop [--dile-input-label-right-font-size=1.2em] - Font size of the `labelRight` text.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space between the input and the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @cssprop [--dile-required-indicator="*"] - Text of the required indicator after the label (a CSS string, with quotes).
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Space between the label and the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ */
 export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChange(LitElement))) {
-
-    /**
-     * Fired when user press enter key.
-     *
-     * @event enter-pressed
-     */
-
-    /**
-     * Listen to the native input event to receive text input updates
-     *
-     * @event input
-     */
 
     static get properties() {
         return {
-          /** Label to the element */
+          /** Text of the label shown above the input. */
           label: { type: String },
 
-          /** Accessible name of the input, applied as aria-label only when there is no visible label */
+          /** Accessible name of the input, applied as `aria-label` only when there is no visible `label`. Attribute `accessiblelabel`. */
           accessibleLabel: { type: String },
 
-          /** Input type */
+          /** Type of the native input: `text`, `password`, `email`, `number`, `tel`, `url`, `search`, `date`, `time`, `datetime`, `datetime-local`, `month` or `week`. Other values render a `text` input. */
           type: { type: String },
 
-          /** Set a placeholder to the input element */
+          /** Placeholder of the input. */
           placeholder: { type: String },
 
-          /** Disable the input field */
+          /** Disables the input. */
           disabled: { type: Boolean },
 
-          /** Marks the field as required: shows the required indicator in the label and sets aria-required */
+          /** Marks the field as required: shows the required indicator in the label and sets `aria-required`. The component does not show an error by itself. */
           required: { type: Boolean, reflect: true },
 
-          /** Set initial value to the input. This property syncs to the input field value property */
+          /** Value of the input. Every change dispatches `element-changed` and updates the form value. */
           value: { type: String },
 
-          /** Name for this input field */
+          /** Name of the field, used by forms (`DileForm`, native `<form>`) and in the `element-changed` detail. */
           name: { type: String, reflect: true },
 
-          /** Disable the autocomplete of the input field */
+          /** Disables the autocomplete of the input (`autocomplete="off"`). Attribute `disableautocomplete`. */
           disableAutocomplete: { type: Boolean },
 
-          /** Value of the autocomplete attribute of the input field (e.g. "email", "new-password"). Defaults to "on". Ignored when disableAutocomplete is set */
+          /** Value of the `autocomplete` attribute of the input (e.g. `"email"`, `"new-password"`). Defaults to `"on"`. Ignored when `disableAutocomplete` is set. */
           autocomplete: { type: String },
 
-          /** ReadOnly attribute */
+          /** Makes the input read only. */
           readonly: { type: Boolean },
 
-          /** Select all content on focus */
+          /** Selects all the content of the input when it gets the focus. Attribute `selectonfocus`. */
           selectOnFocus: { type: Boolean },
 
-          /** Text placed on the right side of the input  */
+          /** Text placed on the right side of the input (e.g. a unit). Attribute `labelright`. */
           labelRight: { type: String },
 
-          /** Hide errors on input */
+          /** Clears the error (`errored` and `message`) when the user types. Attribute `hideerroroninput`. */
           hideErrorOnInput: { type: Boolean },
 
-          /** Set the application focus to this the input component after the initialization */
+          /** Moves the focus to the input after the first render. Attribute `focusonstart`. */
           focusOnStart: { type: Boolean },
 
           /** Disabled state inherited from an ancestor fieldset or form */
@@ -85,8 +113,10 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
         this.disableAutocomplete = false;
         this.name = '';
         this.type = 'text';
+        /** Input types accepted by `type`; other values render a `text` input. */
         this.types = ['text', 'password', 'email', 'number', 'tel', 'url', 'search', 'date', 'time', 'datetime', 'datetime-local', 'month', 'week'];
         this._formDisabled = false;
+        /** `ElementInternals` of the form-associated element. */
         this.internals = this.attachInternals();
     }
 
@@ -239,6 +269,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
       return '';
     }
 
+    /** Template of the `labelRight` text. Override to customize it. */
     get labelRightTemplate() {
       return this.labelRight
         ? html`<span class="labelright">${this.labelRight}</span>`
@@ -255,7 +286,11 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
       return undefined;
     }
 
-    /** Value of the autocomplete attribute of the native input */
+    /**
+     * Value of the `autocomplete` attribute of the native input: `off` with
+     * `disableAutocomplete`, else `autocomplete` or `on`.
+     * @returns {string}
+     */
     computeAutocomplete() {
       if (this.disableAutocomplete) {
         return 'off';
@@ -279,7 +314,11 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
     }
 
     /**
-     * Private method to dispatch events on enter key pressed
+
+     * Dispatches `enter-pressed` when the key is Enter.
+
+     * @private
+
      */
     _lookForEnter(e) {
         let keycode = (e.keyCode ? e.keyCode : e.which);
@@ -294,6 +333,11 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
         }
     }
 
+    /**
+     * Returns the type if it is one of the accepted `types`, or `text`.
+     * @param {string} type - Requested input type.
+     * @returns {string}
+     */
     availableType(type) {
         if(this.types.includes(type)) {
             return type;
@@ -301,30 +345,51 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
         return 'text';
     }
 
+    /** The native `<input>` element, or `null` before the first render. */
     get el() {
         return this.shadowRoot?.querySelector('input') ?? null;
     }
 
-    /** Hook for the keydown event of the native input */
+    /**
+     * Hook for the `keydown` event of the native input. Empty; override it in subclasses.
+     * @param {KeyboardEvent} e - The event.
+     */
     doKeydown() {
       //
     }
 
+    /**
+     * Hook for the `blur` event of the native input. Empty; override it in subclasses.
+     * @param {FocusEvent} e - The event.
+     */
     doBlur() {
       //
     }
 
+    /**
+     * Hook for the `focus` event of the native input. Selects the content when `selectOnFocus` is set.
+     * @param {FocusEvent} e - The event.
+     */
     doFocus() {
       if(this.selectOnFocus) {
         this.el.select();
       }
     }
 
+    /**
+     * Value shown in the native input for a `value`. Returns the value, or `''` for
+     * `null` / `undefined`; subclasses override it to format the value.
+     * @param {*} value - The `value` property.
+     * @returns {string}
+     */
     computeValue(value) {
       return value ?? '';
     }
 
-    /** Moves the focus to the native input. Waits for the first render if needed. */
+    /**
+     * Moves the focus to the native input. Waits for the first render if needed.
+     * @param {FocusOptions} [options] - Native focus options.
+     */
     focus(options) {
       if (this.el) {
         this.el.focus(options);

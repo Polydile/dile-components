@@ -3,6 +3,20 @@ import { helpIcon } from '@dile/icons';
 import '../../icon/icon.js';
 import '../../button/button-icon.js'
 
+/**
+ * Help button (or icon) that opens a `dile-modal` with a title and the slotted help content.
+ * The custom properties of `dile-modal`, `dile-button-icon` and `dile-icon` also apply.
+ *
+ * @fires dile-modal-opened - From the inner `dile-modal`, when the help box opens. `detail`: the inner `dile-modal` element. Bubbles and is composed.
+ * @fires dile-modal-closed - From the inner `dile-modal`, when the help box closes for any reason. `detail`: the inner `dile-modal` element. Bubbles and is composed.
+ * @fires dile-modal-background-closed - From the inner `dile-modal`, when the help box closes by a click on the background. `detail`: the inner `dile-modal` element. Bubbles and is composed.
+ * @slot - Help content shown in the modal box.
+ * @cssprop --dile-modal-help-width - Width of the modal box. Defaults to `95vw`, `85vw` from 380px and `65vw` from 580px of viewport width.
+ * @cssprop --dile-primary-color - Background of the rounded icon (with `onlyIcon`) and color of the title bottom border. Defaults to `#2962FF`.
+ * @cssprop --dile-modal-help-icon-color - Color of the icon. Defaults to `#fff`.
+ * @cssprop --dile-on-primary-color - Text color of the component. Defaults to `#303030`.
+ * @cssprop --primary-dark-color - Color of the title. Defaults to `#303030`.
+ */
 export class DileModalHelp extends LitElement {
     static styles = [
         css`
@@ -46,9 +60,13 @@ export class DileModalHelp extends LitElement {
 
     static get properties() {
       return {
+        /** Text of the button that opens the help box. */
         label: { type: String },
+        /** Icon of the button, as a Lit `TemplateResult` (e.g. an icon of `@dile/icons`). Defaults to `helpIcon`. */
         icon: { type: Object },
+        /** Heading shown at the top of the modal box. No heading when empty. */
         title: { type: String },
+        /** Shows only a rounded icon instead of the button with its label. Attribute: `onlyicon`. */
         onlyIcon: { type: Boolean },
       };
     }
@@ -82,13 +100,16 @@ export class DileModalHelp extends LitElement {
         `;
     }
 
+    /** The inner `dile-modal` element. */
     get elmodal() {
         return this.shadowRoot.getElementById('elmodal');
     }
 
+    /** Opens the help modal box. */
     open() {
         this.elmodal.open();
     }
+    /** Closes the help modal box. */
     close() {
         this.elmodal.close();
     }

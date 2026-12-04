@@ -33,20 +33,55 @@ function updateScrollLock() {
   }
 }
 
+/**
+ * Modal dialog box that shows its content over a dark background layer, with a fade animation.
+ * It moves the focus inside when it opens and returns it when it closes, locks the page scroll
+ * while any modal is opened, and closes with Escape (only the topmost modal), a click on the
+ * background (unless `blocking`) or the optional close icon.
+ *
+ * @fires dile-modal-opened - When the modal becomes opened, by `open()` or by setting `opened`. `detail`: the `dile-modal` element itself. Bubbles and is composed.
+ * @fires dile-modal-closed - When the modal becomes closed for any reason: `close()`, setting `opened`, a click on the background, Escape or the close icon. `detail`: the `dile-modal` element itself. Bubbles and is composed.
+ * @fires dile-modal-background-closed - When the modal closes because the user clicked the background layer (after `dile-modal-closed`). `detail`: the `dile-modal` element itself. Bubbles and is composed.
+ * @slot - Content of the modal box.
+ * @cssprop [--dile-modal-width=280px] - Width of the content layer.
+ * @cssprop [--dile-modal-min-width=250px] - Minimum width of the content layer.
+ * @cssprop [--dile-modal-max-width=100vw] - Maximum width of the content layer.
+ * @cssprop [--dile-modal-height=auto] - Height of the content area.
+ * @cssprop [--dile-modal-min-height=auto] - Minimum height of the content layer.
+ * @cssprop [--dile-modal-max-height=90vh] - Maximum height of the content area, which scrolls beyond it.
+ * @cssprop [--dile-modal-border-radius=15px] - Border radius of the content layer.
+ * @cssprop [--dile-modal-content-background-color=#fff] - Background color of the content layer.
+ * @cssprop [--dile-modal-content-text-color=#303030] - Text color of the content.
+ * @cssprop [--dile-modal-content-padding=1em] - Padding of the content layer.
+ * @cssprop [--dile-modal-content-shadow-displacement=6px] - Horizontal and vertical offset of the content shadow.
+ * @cssprop [--dile-modal-content-shadow-blur=16px] - Blur of the content shadow.
+ * @cssprop [--dile-modal-content-shadow-color=#000] - Color of the content shadow.
+ * @cssprop [--dile-modal-background-color=rgba(30, 30, 30, 0.8)] - Color of the background layer.
+ * @cssprop [--dile-modal-z-index=100] - `z-index` of the background layer.
+ * @cssprop [--dile-modal-content-z-index=101] - `z-index` of the content layer.
+ * @cssprop [--dile-modal-animation-duration=0.3s] - Duration of the fade animation. With `0s` the modal opens and closes immediately.
+ * @cssprop [--dile-modal-close-icon-color=#888] - Color of the close icon.
+ * @cssprop [--dile-modal-close-icon-size=24px] - Size of the close icon.
+ * @cssprop [--dile-modal-close-icon-top=5px] - Top position of the close icon.
+ * @cssprop [--dile-modal-close-icon-right=18px] - Right position of the close icon.
+ * @cssprop [--dile-modal-close-icon-cursor=pointer] - Cursor of the close icon.
+ * @cssprop [--dile-modal-extra-top-separation-when-icon=10px] - Extra top padding of the content when the close icon is shown.
+ */
 export class DileModal extends DileCloseOnEscPressed(LitElement) {
   static get properties() {
     return {
       _toChange: { state: true },
       /**
-       * If true the modal box is in opened status.
+       * Whether the modal box is opened. Setting it (or the attribute) opens or closes the modal
+       * exactly like `open()` and `close()`, with the animation and the events.
        */
       opened: { type: Boolean, reflect: true, noAccessor: true },
       /**
-       * If true the modal box displays a close icon
+       * Displays a close icon button. Attribute: `showcloseicon`.
        */
       showCloseIcon: { type: Boolean },
       /**
-       * If true the modal box blocks the screen. That is, when you click in the background layer, the modal box does not close.
+       * Blocks the screen: a click on the background layer does not close the modal box. Escape still closes it.
        */
       blocking: { type: Boolean },
       /**
@@ -54,7 +89,7 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
        */
       label: { type: String },
       /**
-       * Accessible label of the close icon button.
+       * Accessible label of the close icon button. Attribute: `closelabel`.
        */
       closeLabel: { type: String },
     };
@@ -191,6 +226,7 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     `;
   }
 
+  /** @private Returns the CSS classes of the background layer for the current animation state. */
   getModalClass(opened, _toChange) {
     if (!opened && !_toChange) {
       return "transparent";
@@ -228,6 +264,7 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     }
   }
 
+  /** Opens the modal box. */
   open() {
     this.opened = true;
   }
@@ -245,6 +282,7 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     }
   }
 
+  /** Closes the modal box with the fade-out animation. */
   close() {
     this.opened = false;
   }
@@ -345,6 +383,10 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
   }
 
   // Only the topmost modal reacts to the Esc key.
+  /**
+   * Closes the modal when Escape is pressed, only if it is the topmost opened modal.
+   * @param {KeyboardEvent} e - The keydown event.
+   */
   escClose(e) {
     if (e.key !== "Escape" || !this.opened || handledEscEvents.has(e)) {
       return;
@@ -356,6 +398,7 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     this.close();
   }
 
+  /** @private Handles the end of the fade animation and releases the background layer. */
   animationEnd(e) {
     if (e && (e.target !== e.currentTarget || e.propertyName !== 'opacity')) {
       return;

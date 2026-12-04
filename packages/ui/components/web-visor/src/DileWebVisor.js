@@ -3,6 +3,16 @@ import "../../button/button.js";
 import '../../icon/icon.js';
 import { zoomInIcon, zoomOutIcon, cropIcon } from "@dile/icons/index.js";
 
+/**
+ * Shows a website in an iframe, with a toolbar to zoom in, zoom out and toggle full screen.
+ *
+ * @cssprop [--dile-primary-color=#7BB93D] - Background color of the toolbar buttons (read by the inner `dile-button`).
+ * @cssprop [--dile-on-primary-color=#fff] - Text color of the toolbar buttons.
+ * @cssprop [--dile-primary-dark-color=#12354d] - Border color of the toolbar buttons.
+ * @cssprop [--dile-button-border-radius=2rem] - Border radius of the toolbar buttons.
+ * @cssprop [--dile-button-padding-y=0.5rem] - Vertical padding of the toolbar buttons.
+ * @cssprop [--dile-button-padding-x=0.8rem] - Horizontal padding of the toolbar buttons.
+ */
 export class DileWebVisor extends LitElement {
 
     static styles = css`
@@ -42,7 +52,9 @@ export class DileWebVisor extends LitElement {
         }
   `;
     static properties = {
+        /** URL of the website shown in the iframe. */
         url: { type: String },
+        /** Title shown in the toolbar and used as the `title` of the iframe. */
         title: { type: String },
         _zoom: { type: Number }
     };

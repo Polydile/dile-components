@@ -1,3 +1,12 @@
+/**
+ * Mixin that adds `slideShow()` and `slideHide()` to animate the height of an
+ * element (slide down / slide up).
+ *
+ * The animated element needs `overflow: hidden` and a CSS `transition` on `height`
+ * (0.5s or less: a 650ms safety timer ends the animation if `transitionend` never fires).
+ * A call in the direction already animating is ignored; a call in the opposite
+ * direction is queued and applied when the current animation ends.
+ */
 export const DileSlideDown = (SuperClass) => {
   return class extends SuperClass {
     constructor(...args) {
@@ -62,6 +71,12 @@ export const DileSlideDown = (SuperClass) => {
       }
     }
 
+    /**
+     * Slides the element down until its natural height, then leaves it with
+     * `height: auto` and `overflow: visible`.
+     * @param {HTMLElement} elem - The element to show.
+     * @param {string} [targetHeight="0px"] - Height the element has while collapsed, with its unit.
+     */
     slideShow(elem, targetHeight = "0px") {
       if (!elem) return;
       if (this._slideAnimating) {
@@ -83,6 +98,11 @@ export const DileSlideDown = (SuperClass) => {
       });
     }
 
+    /**
+     * Slides the element up until `targetHeight`, with `overflow: hidden`.
+     * @param {HTMLElement} elem - The element to hide.
+     * @param {string} [targetHeight="0px"] - Height left visible when collapsed, with its unit (e.g. `"40px"`).
+     */
     slideHide(elem, targetHeight = "0px") {
       if (!elem) return;
       if (this._slideAnimating) {

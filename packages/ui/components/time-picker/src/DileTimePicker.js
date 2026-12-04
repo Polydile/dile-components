@@ -60,6 +60,39 @@ function deepActiveElement() {
   return active;
 }
 
+/**
+ * Time field: a text input where the time can be typed, plus a clock button that opens a
+ * picker with wheels for hours, minutes, optional seconds and AM/PM. The value is always
+ * `"HH:mm"` (or `"HH:mm:ss"` with `showSeconds`) in 24-hour notation; `hourCycle="12"` only
+ * changes what is displayed. Supports `min` / `max` ranges (also through midnight), steps
+ * and optional validation.
+ *
+ * It extends `dile-input-icon`, so the `dile-input` API, events and custom properties also apply.
+ * The inner wheels do not dispatch events out of the component: only an accepted time changes the value.
+ *
+ * @cssprop [--dile-time-picker-width=max-content] - Width of the overlay.
+ * @cssprop [--dile-time-picker-max-width=360px] - Maximum width of the overlay.
+ * @cssprop [--dile-time-picker-panel-padding=0.75rem] - Padding of the picker panel.
+ * @cssprop --dile-time-picker-text-color - Text color of the picker. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-time-picker-wheel-width=4rem] - Width of each wheel.
+ * @cssprop [--dile-time-picker-meridiem-wheel-width=4.5rem] - Width of the AM/PM wheel.
+ * @cssprop [--dile-time-picker-wheel-item-height=36px] - Height of the wheel items.
+ * @cssprop [--dile-time-picker-wheel-font-size=1.1rem] - Font size of the wheels and the separators.
+ * @cssprop --dile-time-picker-wheel-text-color - Color of the items not selected. Defaults to the picker text color at 55% opacity.
+ * @cssprop --dile-time-picker-wheel-selected-text-color - Color of the selected item. Defaults to `--dile-time-picker-text-color`.
+ * @cssprop [--dile-time-picker-wheel-band-background-color=rgba(90, 90, 90, 0.08)] - Background of the selection band.
+ * @cssprop --dile-time-picker-now-border-color - Border color of the now button. Defaults to `currentColor` at 35% opacity.
+ * @cssprop [--dile-time-picker-now-border-radius=15px] - Border radius of the now button.
+ * @cssprop [--dile-time-picker-accept-icon-size=24px] - Size of the accept icon.
+ * @cssprop --dile-time-picker-accept-icon-color - Color of the accept icon. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop --dile-time-picker-accept-icon-background-color - Background of the accept icon. Defaults to `--dile-primary-color`, then `#2563eb`.
+ * @cssprop --dile-time-picker-focus-ring-color - Focus ring of the picker buttons. Defaults to `--dile-primary-color`, then `#2563eb`.
+ * @cssprop --dile-time-picker-trigger-color - Color of the clock icon. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-time-picker-trigger-size=20px] - Size of the clock icon.
+ * @cssprop [--dile-time-picker-trigger-background-color=transparent] - Background of the trigger button.
+ * @cssprop [--dile-time-picker-trigger-hover-background-color=rgba(0, 0, 0, 0.05)] - Background of the trigger button on hover.
+ * @cssprop [--dile-time-picker-trigger-disabled-color=#ccc] - Color of the clock icon when disabled.
+ */
 export class DileTimePicker extends DileInputIcon {
   static get styles() {
     return [
@@ -174,21 +207,34 @@ export class DileTimePicker extends DileInputIcon {
       max: { type: String },
       /** "24" or "12". With "12" the field and the wheels use the AM/PM notation; the value is always in 24-hour notation */
       hourCycle: { type: String },
+      /** AM mark for the 12-hour notation. Also accepted when typing. Attribute: `amlabel`. */
       amLabel: { type: String },
+      /** PM mark for the 12-hour notation. Also accepted when typing. Attribute: `pmlabel`. */
       pmLabel: { type: String },
       /** Shows a button to choose the current time */
       showNow: { type: Boolean },
+      /** Text of the now button. Attribute: `nowlabel`. */
       nowLabel: { type: String },
+      /** Accessible name of the accept button. Attribute: `acceptlabel`. */
       acceptLabel: { type: String },
       /** Validates the value on blur and when a time is chosen, showing an error message */
       validateTime: { type: Boolean },
+      /**
+       * Custom validation messages, by reason: `invalid`, `beforeMin`, `afterMax`, `outOfRange`.
+       * They can use the `{min}`, `{max}` and `{example}` placeholders. They win over the form and default messages.
+       */
       validationMessages: { type: Object },
       /** Locale used for the accessible names of the wheels and for the validation messages */
       locale: { type: String },
+      /** Horizontal position of the overlay (see `dile-menu-overlay`). Attribute: `horizontalalign`. */
       horizontalAlign: { type: String },
+      /** Vertical position of the overlay (see `dile-menu-overlay`). Attribute: `verticalalign`. */
       verticalAlign: { type: String },
+      /** Vertical offset of the overlay, in pixels. Attribute: `movetop`. */
       moveTop: { type: Number },
+      /** Horizontal offset of the overlay, in pixels. Attribute: `moveleft`. */
       moveLeft: { type: Number },
+      /** Read-only state: `true` while the picker is opened. Use `open()` / `close()` to change it. */
       opened: { type: Boolean },
       _draft: { state: true },
       _displayText: { state: true },
@@ -221,14 +267,17 @@ export class DileTimePicker extends DileInputIcon {
     this._displayText = '';
   }
 
+  /** Whether the component uses the 12-hour notation (`hourCycle` is `"12"`). */
   get is12h() {
     return String(this.hourCycle) === '12';
   }
 
+  /** @private AM / PM marks, in the format used by the time helpers. */
   get meridiemLabels() {
     return { amLabel: this.amLabel, pmLabel: this.pmLabel };
   }
 
+  /** @private The inner `dile-menu-overlay`. */
   get menu() {
     return this.shadowRoot.getElementById('menu');
   }
@@ -378,6 +427,8 @@ export class DileTimePicker extends DileInputIcon {
   }
 
   /**
+   * Validation message for a reason, in the component language, with the placeholders replaced.
+   * Priority: `validationMessages`, then the form messages, then the defaults.
    * @param {'invalid'|'beforeMin'|'afterMax'|'outOfRange'} reason
    * @param {Object<string, string>} [formMessages] - messages of the form, by reason
    * @returns {string}
@@ -445,6 +496,7 @@ export class DileTimePicker extends DileInputIcon {
     </button>`;
   }
 
+  /** @private Template of the picker panel. */
   get panelTemplate() {
     const draft = this._draft;
     if (!draft) {
@@ -513,6 +565,7 @@ export class DileTimePicker extends DileInputIcon {
     `;
   }
 
+  /** @private Template of the hours wheel. */
   hoursWheelTemplate(draft) {
     const items = this.is12h
       ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((hour) => ({
@@ -537,10 +590,12 @@ export class DileTimePicker extends DileInputIcon {
     `;
   }
 
+  /** @private Values of the minutes wheel, by `minuteStep`. */
   get minuteValues() {
     return stepValues(59, validStep(this.minuteStep));
   }
 
+  /** @private Values of the seconds wheel, by `secondStep`. */
   get secondValues() {
     return this.showSeconds ? stepValues(59, validStep(this.secondStep)) : [0];
   }
@@ -555,15 +610,18 @@ export class DileTimePicker extends DileInputIcon {
     }));
   }
 
+  /** @private Items of the minutes wheel. */
   minuteItems(draft) {
     return this._wheelItems(this.minuteValues, draft.minutes, (minute) => !this.minuteAllowed(draft.hours, minute));
   }
 
+  /** @private Items of the seconds wheel. */
   secondItems(draft) {
     return this._wheelItems(this.secondValues, draft.seconds,
       (second) => !this.isAllowed({ hours: draft.hours, minutes: draft.minutes, seconds: second }));
   }
 
+  /** @private Items of the AM/PM wheel. */
   meridiemItems() {
     const halfAllowed = (offset) => stepValues(11, 1).some((hour) => this.hourAllowed(hour + offset));
     return [
@@ -574,18 +632,26 @@ export class DileTimePicker extends DileInputIcon {
 
   // ---- Range checks of the wheels ----
 
+  /** @private Whether `min` or `max` is set. */
   get hasRange() {
     return Boolean(this._min || this._max);
   }
 
+  /**
+   * Whether a time is inside the `min` / `max` range (always `true` without a range).
+   * @param {{hours: number, minutes: number, seconds: number}} time
+   * @returns {boolean}
+   */
   isAllowed(time) {
     return !this.hasRange || checkTimeRange(time, this._min, this._max) === true;
   }
 
+  /** @private Whether some second of the given minute is allowed. */
   minuteAllowed(hours, minutes) {
     return !this.hasRange || this.secondValues.some((seconds) => this.isAllowed({ hours, minutes, seconds }));
   }
 
+  /** @private Whether some minute of the given hour is allowed. */
   hourAllowed(hours) {
     return !this.hasRange || this.minuteValues.some((minutes) => this.minuteAllowed(hours, minutes));
   }
@@ -627,6 +693,7 @@ export class DileTimePicker extends DileInputIcon {
     };
   }
 
+  /** @private Changes a part of the time selected in the wheels. */
   setTimePart(part, value) {
     const draft = { ...this._draft };
     if (part === 'hours') {
@@ -639,6 +706,7 @@ export class DileTimePicker extends DileInputIcon {
     this._draft = this.nearestAllowedTime(draft);
   }
 
+  /** @private Handles the opening of the overlay. */
   overlayOpenedHandler() {
     this._focusBeforeOpen = deepActiveElement();
     const time = this.time ?? this.nowTime();
@@ -646,6 +714,7 @@ export class DileTimePicker extends DileInputIcon {
     this.opened = true;
   }
 
+  /** @private Focuses the hours wheel when the overlay is ready. */
   async overlayReadyHandler() {
     await this.updateComplete;
     const wheel = this.shadowRoot.querySelector('.hours-wheel');
@@ -653,6 +722,7 @@ export class DileTimePicker extends DileInputIcon {
     wheel?.focus();
   }
 
+  /** @private Handles the closing of the overlay and restores the focus. */
   overlayClosedHandler() {
     const focusInside = this.shadowRoot.activeElement?.closest('.content');
     this.opened = false;
@@ -666,6 +736,7 @@ export class DileTimePicker extends DileInputIcon {
     }
   }
 
+  /** @private Accepts the time with Enter. */
   panelKeydown(e) {
     if (e.key === 'Enter' && !e.target.closest?.('button')) {
       e.preventDefault();
@@ -674,6 +745,7 @@ export class DileTimePicker extends DileInputIcon {
   }
 
   // The inner wheels are not fields of the form: their changes must not leave the component.
+  /** @private Stops the change events of the inner wheels. */
   stopInnerEvent(e) {
     e.stopPropagation();
   }
@@ -692,6 +764,10 @@ export class DileTimePicker extends DileInputIcon {
     this.close();
   }
 
+  /**
+   * Sets the value from a time, clearing the error with `hideErrorOnInput` and validating with `validateTime`.
+   * @param {{hours: number, minutes: number, seconds: number}} time
+   */
   setTime(time) {
     this._valueFromTyping = undefined;
     this.value = this.timeToValue(time);
@@ -713,6 +789,7 @@ export class DileTimePicker extends DileInputIcon {
     this.menu?.close();
   }
 
+  /** @private Localized name of a time field (`hour`, `minute`...), for the accessible names. */
   fieldLabel(field) {
     const fallback = { hour: 'Hour', minute: 'Minute', second: 'Second', dayPeriod: 'AM/PM', time: 'Time' }[field];
     if (field === 'time') {

@@ -46,6 +46,15 @@ function waitForScrollEnd(timeout = SCROLL_END_TIMEOUT) {
   });
 }
 
+/**
+ * Mixin that adds `highlight()`: it scrolls an element into view and plays a short
+ * glow animation (an added `box-shadow`) to draw the user's attention to it.
+ * With `prefers-reduced-motion: reduce` the scroll is instant and the glow is static.
+ *
+ * @cssprop [--dile-highlight-color=currentColor] - Color of the glow. Read from the highlight target.
+ * @cssprop [--dile-highlight-size=4px] - Thickness of the glow. Read from the highlight target.
+ * @cssprop [--dile-highlight-duration=1200] - Duration of the animation: `1200`, `1200ms` or `1.2s`. Invalid or non-positive values fall back to the default. Read from the highlight target.
+ */
 export const DileHighlightMixin = (superclass) => class extends superclass {
   constructor(...args) {
     super(...args);

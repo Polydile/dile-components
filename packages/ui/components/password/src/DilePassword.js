@@ -3,14 +3,30 @@ import { DileInput } from '../../input/index.js';
 import '@dile/iconlib/lucide-icons/eye.js';
 import '@dile/iconlib/lucide-icons/eye-off.js';
 
+/**
+ * Password form field. It extends `dile-input` (same properties, events, slots and styles) with a
+ * password input and an optional button to show / hide the password.
+ *
+ * @fires password-visibility-changed - When the user clicks the show / hide button. `detail`: `{ visible }`: `true` when the password is now visible. Bubbles and is composed.
+ * @cssprop --dile-password-toggle-padding - Padding of the toggle button. Defaults to `--dile-input-padding`, then `5px`.
+ * @cssprop [--dile-password-toggle-margin=0 5px] - Margin of the toggle button.
+ * @cssprop --dile-password-toggle-color - Color of the toggle icon. Defaults to `--dile-input-color`, then `#303030`.
+ * @cssprop [--dile-password-toggle-icon-size=20px] - Size of the toggle icon.
+ * @cssprop [--dile-password-toggle-width=32px] - Width of the toggle button.
+ * @cssprop [--dile-password-toggle-height=32px] - Height of the toggle button.
+ * @cssprop --dile-password-toggle-border-radius - Border radius of the toggle button. Defaults to `--dile-input-border-radius`, then `5px`.
+ * @cssprop [--dile-password-toggle-transition=background-color 0.2s] - Transition of the toggle button.
+ * @cssprop [--dile-password-toggle-hover-bg=rgba(0, 0, 0, 0.05)] - Background of the toggle button on hover.
+ * @cssprop [--dile-password-toggle-active-bg=rgba(0, 0, 0, 0.1)] - Background of the toggle button while pressed.
+ */
 export class DilePassword extends DileInput {
 
   static get properties() {
     return {
       ...super.properties,
-      /** Enable show/hide password toggle */
+      /** Shows a button to toggle the password visibility. Attribute: `showpasswordtoggle`. */
       showPasswordToggle: { type: Boolean },
-      /** Current password visibility state */
+      /** Whether the password is shown as plain text. Attribute: `passwordvisible`. */
       passwordVisible: { type: Boolean },
     };
   }

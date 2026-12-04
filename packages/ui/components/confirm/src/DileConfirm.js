@@ -1,6 +1,32 @@
 import { LitElement, html, css } from "lit";
 import "../../modal/modal.js";
 
+/**
+ * Confirmation dialog built on `dile-modal`: shows the slotted content with a cancel and an accept
+ * button. Clicking outside the dialog cancels it, unless it is `blocking`. While an answer is being
+ * processed the buttons are disabled; `open()`, `close()` and `resetProcessing()` enable them again.
+ * The modal box can also be styled with the custom properties of `dile-modal`.
+ *
+ * @fires dile-confirm-accepted - When the dialog is accepted (accept button or `accept()`). No `detail`. Bubbles and is composed.
+ * @fires dile-confirm-cancelled - When the dialog is cancelled (cancel button, click outside or `cancel()`). No `detail`. Bubbles and is composed.
+ * @slot - Default slot: the content (question) of the dialog.
+ * @cssprop [--dile-confirm-accept-button-color=#007bff] - Background color of the accept button.
+ * @cssprop [--dile-confirm-cancel-button-color=#dc3545] - Background color of the cancel button.
+ * @cssprop [--dile-confirm-accept-text-button-color=#fff] - Text color of the accept button.
+ * @cssprop [--dile-confirm-cancel-text-button-color=#fff] - Text color of the cancel button.
+ * @cssprop [--dile-confirm-border-radius-button=5px] - Border radius of the buttons.
+ * @cssprop [--dile-confirm-padding-button=7px] - Padding of the buttons.
+ * @cssprop [--dile-confirm-font-size-button=1em] - Font size of the buttons.
+ * @cssprop [--dile-confirm-text-transform=uppercase] - Text transform of the buttons.
+ * @cssprop [--dile-confirm-font-weight-button=normal] - Font weight of both buttons.
+ * @cssprop --dile-confirm-font-weight-cancel-button - Font weight of the cancel button. Defaults to `--dile-confirm-font-weight-button`.
+ * @cssprop --dile-confirm-font-weight-accept-button - Font weight of the accept button. Defaults to `--dile-confirm-font-weight-button`.
+ * @cssprop [--dile-confirm-buttons-text-align=right] - Alignment of the buttons.
+ * @cssprop [--dile-confirm-buttons-margin-top=10px] - Top margin of the buttons area.
+ * @cssprop [--dile-confirm-buttons-margin-bottom=10px] - Bottom margin of the buttons area.
+ * @cssprop [--dile-confirm-buttons-margin-left=0] - Left margin of the buttons area.
+ * @cssprop [--dile-confirm-buttons-margin-right=0] - Right margin of the buttons area.
+ */
 export class DileConfirm extends LitElement {
   static get styles() {
     return css`
@@ -47,10 +73,18 @@ export class DileConfirm extends LitElement {
 
   static get properties() {
     return {
+      /** Whether the dialog is opened. */
       opened: { type: Boolean },
+      /** Text of the accept button. Attribute `acceptlabel`. */
       acceptLabel: { type: String },
+      /** Text of the cancel button. Attribute `cancellabel`. */
       cancelLabel: { type: String },
+      /** Makes an answer mandatory: a click outside the dialog does not cancel it. */
       blocking: { type: Boolean },
+      /**
+       * Keeps the dialog opened after it is accepted; close it with `close()` (e.g. after an async
+       * action). Attribute `dontcloseonaccept`.
+       */
       dontCloseOnAccept: { type: Boolean },
       _isProcessing: { state: true },
     };
@@ -100,16 +134,19 @@ export class DileConfirm extends LitElement {
     this.accept();
   }
 
+  /** Opens the dialog and enables the buttons. */
   open() {
     this.modal.open();
     this._isProcessing = false;
   }
 
+  /** Closes the dialog and enables the buttons. */
   close() {
     this.modal.close();
     this._isProcessing = false;
   }
 
+  /** Enables the buttons again after an answer, e.g. when the dialog stays opened with `dontCloseOnAccept`. */
   resetProcessing() {
     this._isProcessing = false;
   }
@@ -118,6 +155,7 @@ export class DileConfirm extends LitElement {
     this.modal = this.shadowRoot.getElementById("modal");
   }
 
+  /** Closes the dialog (unless `dontCloseOnAccept`) and dispatches `dile-confirm-accepted`. */
   accept() {
     if(!this.dontCloseOnAccept) {
       this.close();
@@ -130,6 +168,7 @@ export class DileConfirm extends LitElement {
     );
   }
 
+  /** Closes the dialog and dispatches `dile-confirm-cancelled`. */
   cancel() {
     this.close();
     this.dispatchEvent(

@@ -2,20 +2,41 @@ import { html, css, LitElement } from "lit";
 import '@dile/iconlib/dile-iconlib.js';
 import '@dile/iconlib/lucide-icons/timer.js';
 
+/**
+ * Shows a duration given in seconds in a human readable way, compact (`"1h 20m"`) or extended
+ * (`"1 hour and 20 minutes"`), in English or Spanish, with an optional icon. At most the two
+ * largest non-zero units are shown.
+ *
+ * @cssprop [--dile-time-duration-gap=0.25rem] - Gap between the icon and the text.
+ * @cssprop [--dile-time-duration-font-size=0.875rem] - Font size of the text.
+ * @cssprop --dile-time-duration-color - Color of the text. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-time-duration-font-weight=normal] - Font weight of the text.
+ * @cssprop [--dile-time-duration-font-family=inherit] - Font family of the text.
+ * @cssprop [--dile-time-duration-letter-spacing=0] - Letter spacing of the text.
+ * @cssprop [--dile-time-duration-icon-size=20px] - Size of the icon.
+ * @cssprop --dile-time-duration-icon-color - Color of the icon. Defaults to `--dile-primary-color`, then `#888`.
+ * @cssprop [--dile-on-background-color=#303030] - Theme color used as the fallback text color.
+ * @cssprop [--dile-primary-color=#888] - Theme color used as the fallback icon color.
+ */
 export class DileTimeDuration extends LitElement {
   static properties = {
+    /** Duration, in seconds. Negative or invalid values show nothing. */
     seconds: { 
       type: Number
     },
+    /** Smallest unit shown: `"seconds"`, `"minutes"`, `"hours"` or `"days"`. */
     precision: {
       type: String
     },
+    /** Shows the extended format (`"1 hour and 20 minutes"`) instead of the compact one (`"1h 20m"`). */
     extended: {
       type: Boolean
     },
+    /** Language of the texts: `"en"` or `"es"`. */
     language: {
       type: String
     },
+    /** Icon in the dile-iconlib `"family.name"` format. Only `lucide.timer` is imported by the component: import the file of any other icon. Empty to hide the icon. */
     icon: {
       type: String
     }

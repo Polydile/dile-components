@@ -1,5 +1,26 @@
 import { html, css, LitElement } from 'lit';
 
+/**
+ * Shows a tooltip text when the slotted content is hovered or focused. The trigger is focusable
+ * (`tabindex="0"`) and `Escape` hides the tooltip. The tooltip uses fixed positioning, so it is
+ * not clipped by containers with `overflow: hidden`.
+ *
+ * @slot - Default slot: the content that triggers the tooltip.
+ * @cssprop --dile-tooltip-background-color - Background color of the tooltip (and its arrow). Defaults to `--dile-primary-color`, then `#e74c3c`.
+ * @cssprop --dile-tooltip-color - Text color of the tooltip. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop [--dile-primary-color=#e74c3c] - Theme color used as the fallback background.
+ * @cssprop [--dile-on-primary-color=#fff] - Theme color used as the fallback text color.
+ * @cssprop [--dile-tooltip-width=120px] - Maximum width of the tooltip.
+ * @cssprop [--dile-tooltip-font-size=16px] - Font size of the tooltip.
+ * @cssprop [--dile-tooltip-font-weight=normal] - Font weight of the tooltip.
+ * @cssprop [--dile-tooltip-text-align=center] - Text alignment of the tooltip.
+ * @cssprop [--dile-tooltip-border-radius=6px] - Border radius of the tooltip.
+ * @cssprop [--dile-tooltip-padding=5px] - Padding of the tooltip.
+ * @cssprop [--dile-tooltip-time-transition=0.5s] - Duration of the fade in animation (with `fadeIn`).
+ * @cssprop [--dile-tooltip-focus-outline-width=2px] - Width of the focus outline.
+ * @cssprop [--dile-tooltip-focus-outline-color=#12c9e9] - Color of the focus outline.
+ * @cssprop [--dile-tooltip-focus-outline-offset=2px] - Offset of the focus outline.
+ */
 export class DileTooltip extends LitElement {
 
   static get styles() {
@@ -106,16 +127,16 @@ export class DileTooltip extends LitElement {
 
   static get properties() {
     return {
-      /** text will be displayed when the mouse hover text */
+      /** Text shown when the content is hovered or focused. */
       tooltip: { type: String },
       
-      /** Position where the tooltip where be displayed */
+      /** Position of the tooltip: `"top"`, `"bottom"`, `"left"` or `"right"`. Unknown values behave as `"top"`. */
       position: { type: String },
 
-      /** Adds an arrow design to the tooltip */
+      /** Adds an arrow to the tooltip. */
       arrow: { type: Boolean },
       
-      /** Adds a fade in animation */
+      /** Adds a fade in animation. */
       fadeIn: { type: Boolean },
 
       /** Private property to control mouseovers and mouseouts */
@@ -153,6 +174,7 @@ export class DileTooltip extends LitElement {
     this._removeReflowListeners();
   }
 
+  /** @private Returns the CSS class for the given position. */
   classPosition(position) {
     let className = 'tooltip-top';
     if (position == 'left') { return 'tooltip-left' };
@@ -161,14 +183,17 @@ export class DileTooltip extends LitElement {
     return className;
   }
 
+  /** @private Returns the CSS class of the arrow. */
   arrowPosition(arrow, position) {
     return arrow ? `arrow-${position}` : '';
   }
 
+  /** @private Returns the CSS class of the animation. */
   animation(fadeIn) {
     return fadeIn ? 'animation' : '';
   }
 
+  /** @private Returns the CSS class that shows the tooltip. */
   showOrNot(isMouseover, isFocused) {
     return isMouseover || isFocused ? 'show' : '';
   }
@@ -195,22 +220,27 @@ export class DileTooltip extends LitElement {
     `;
   }
 
+  /** @private Handles the mouseover of the trigger. */
   doMouseover() {
     this._isMouseover = true;
   }
 
+  /** @private Handles the mouseout of the trigger. */
   doMouseout() {
     this._isMouseover = false;
   }
 
+  /** @private Handles the focusin of the trigger. */
   doFocusin() {
     this._isFocused = true;
   }
 
+  /** @private Handles the focusout of the trigger. */
   doFocusout() {
     this._isFocused = false;
   }
 
+  /** @private Handles the keydown of the trigger (`Escape` hides the tooltip). */
   doKeydown(event) {
     if (event.key === 'Escape') {
       this._isFocused = false;
@@ -245,6 +275,10 @@ export class DileTooltip extends LitElement {
     }
   }
 
+  /**
+   * Recalculates the position of the tooltip relative to its trigger. It runs automatically
+   * when the tooltip is shown and on scroll / resize while it is visible.
+   */
   updateTooltipPosition() {
     // Esperar a que el DOM se actualice antes de calcular posiciones
     this.updateComplete.then(() => {

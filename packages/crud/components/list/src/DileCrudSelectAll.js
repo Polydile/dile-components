@@ -5,6 +5,11 @@ import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * "Select" menu of `dile-crud-list`: options to select the items of the page or all matching
+ * items, and to clear the selection. Its custom properties are documented in `dile-crud-list`.
+ * @internal
+ */
 export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
 
   static get styles() {

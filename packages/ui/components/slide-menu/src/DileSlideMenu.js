@@ -3,11 +3,34 @@ import { DileSlideDown } from '../../../mixins/slide-down/index.js';
 import { arrowDropDownIcon } from '@dile/icons';
 import '@dile/ui/components/icon/icon.js';
 
+/**
+ * Collapsible menu: a clickable label with an icon that opens and closes its content with
+ * a slide animation. The content is `inert` while closed.
+ *
+ * When a field inside dispatches `dile-reveal` (e.g. a `DileForm` focusing an invalid field),
+ * the menu opens so the field can be seen.
+ *
+ * @slot - Content of the menu, shown when it is opened.
+ * @cssprop [--dile-slide-menu-font-size=1em] - Font size of the label.
+ * @cssprop --dile-slide-menu-color - Color of the label. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-slide-menu-font-weight=bold] - Font weight of the label.
+ * @cssprop [--dile-slide-menu-text-decoration=none] - Text decoration of the label.
+ * @cssprop [--dile-slide-menu-control-margin=0 0 0.25rem 0] - Margin of the label control.
+ * @cssprop [--dile-slide-menu-icon-margin=0 0.25rem 0 0] - Margin of the icon.
+ * @cssprop --dile-slide-menu-icon-color - Color of the icon. Defaults to `--dile-primary-color`, then `#303030`.
+ * @cssprop [--dile-slide-menu-closed-transform=rotate(-90deg)] - Transform of the icon when closed.
+ * @cssprop [--dile-slide-menu-opened-transform=rotate(0deg)] - Transform of the icon when opened.
+ * @cssprop --dile-primary-color - Theme color: icon color fallback and focus outline color.
+ * @cssprop --dile-on-background-color - Theme text color, fallback of `--dile-slide-menu-color`.
+ */
 export class DileSlideMenu extends DileSlideDown(LitElement) {
   static get properties() {
     return {
+      /** Whether the menu is opened. Set it to open or close the menu with the animation. */
       opened: { type: Boolean },
+      /** Text of the control that toggles the menu. Also its accessible name. */
       label: { type: String },
+      /** Icon of the control, as a Lit template (e.g. an icon of `@dile/icons`). Rotated with the closed / opened transforms. */
       icon: { type: Object },
     }
   }
@@ -136,6 +159,7 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
     }
   }
 
+  /** @private Toggles the menu with Enter or Space. */
   handleKeydown(event) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -143,6 +167,7 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
     }
   }
   
+  /** Opens the menu when closed and closes it when opened. */
   toggle() {
     if (this.opened) {
       this.close();
@@ -151,6 +176,7 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
     }
   }
 
+  /** Opens the menu. */
   open() {
     if(! this.opened) {
       this.slideShow(this.content);
@@ -158,6 +184,7 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
     }
   }
   
+  /** Closes the menu. */
   close() {
     if(this.opened) {
       this.slideHide(this.content);

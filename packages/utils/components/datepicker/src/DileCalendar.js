@@ -44,30 +44,78 @@ const monthFromIndex = (index) => createDate(Math.floor(index / 12), ((index % 1
 const dayButtonOf = (e) => e.composedPath().find(node => node.classList?.contains('calendar__day-button'));
 
 /**
- * Calendar to select a date (selection="single", the default) or a range of dates (selection="range").
+ * Calendar to select a date (`selection="single"`, the default) or a range of dates (`selection="range"`),
+ * with keyboard navigation, one or several visible months, date limits and month and year columns
+ * (`dile-wheel-picker`) to jump to distant dates. It is the calendar of `dile-datepicker`,
+ * `dile-datetimepicker` and `dile-date-range-picker`, and can also be used on its own.
  *
- * @fires user-selected-date-changed - single mode: the user selected a day. detail: { selectedDate }
- * @fires user-selected-range-changed - range mode: the user selected the start or the end of the range. detail: { start, end }
+ * Subclasses can override `renderDayContent(day)` or `renderDay(day)` to add marks to the days.
+ *
+ * @fires user-selected-date-changed - Single mode: when the user selects a day (not when `selectedDate` is set from code). `detail`: `{ selectedDate }`, the selected `Date`.
+ * @fires user-selected-range-changed - Range mode: when the user selects the start or the end of the range. `detail`: `{ start, end }`, both `Date` objects; `end` is `null` after the first day.
+ * @cssprop --dile-calendar-day-background-color - Background of the days. Also the default background of the selection band of the month and year columns. Defaults to `rgba(90, 90, 90, 0.08)`.
+ * @cssprop [--dile-calendar-day-text-color=#303030] - Text color of the days, the month titles and the month and year toggles.
+ * @cssprop [--dile-calendar-day-border-radius=2px] - Border radius of the days.
+ * @cssprop --dile-calendar-day-size - Minimum size of the day squares. Defaults to `28px`, `32px` or `36px` depending on the window width.
+ * @cssprop --dile-calendar-today-background-color - Background of today. Defaults to `rgba(90, 90, 90, 0.20)`.
+ * @cssprop [--dile-calendar-out-day-text-color=#777] - Text color of the days of the previous and next months.
+ * @cssprop [--dile-calendar-nav-buttons-color=#303030] - Color of the previous / next month and year buttons.
+ * @cssprop [--dile-calendar-navigation-justify-content=space-between] - Alignment of the month and year navigation groups.
+ * @cssprop [--dile-calendar-navigation-text-size=1.1rem] - Font size of the month and year navigation when the window is wider than 400px.
+ * @cssprop [--dile-calendar-months-gap=1rem] - Space between the months when several are visible.
+ * @cssprop [--dile-calendar-month-title-font-size=0.95em] - Font size of the title of each month when several are visible.
+ * @cssprop --dile-calendar-range-background-color - Background of the days inside the range. Defaults to `--dile-primary-color` (or `#2563eb`) at 18%.
+ * @cssprop --dile-calendar-range-edge-background-color - Background of the start and end days of the range, and outline of the preview days. Defaults to `--dile-primary-color`, then `#2563eb`.
+ * @cssprop --dile-calendar-range-edge-text-color - Text color of the start and end days of the range. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop [--dile-calendar-range-edge-border-radius=50%] - Radius of the outer side of the start and end days of the range.
+ * @cssprop --dile-calendar-range-preview-background-color - Background of the preview days while the end of the range is chosen. Defaults to `--dile-primary-color` (or `#2563eb`) at 10%.
+ * @cssprop [--dile-calendar-wheel-item-height=36px] - Row height of the month and year columns.
+ * @cssprop [--dile-calendar-wheel-font-size=1.1rem] - Font size of the month and year columns.
+ * @cssprop --dile-calendar-wheel-text-color - Color of the values not selected in the month and year columns. Defaults to `--dile-calendar-day-text-color` (or `#303030`) at 60%.
+ * @cssprop --dile-calendar-wheel-selected-text-color - Color of the selected values in the month and year columns. Defaults to `--dile-calendar-day-text-color`, then `#303030`.
+ * @cssprop --dile-calendar-wheel-band-background-color - Background of the selection band of the month and year columns. Defaults to `--dile-calendar-day-background-color`, then `rgba(90, 90, 90, 0.08)`.
+ * @cssprop --dile-calendar-month-year-accept-color - Color of the check button below the month and year columns. Defaults to `--dile-calendar-nav-buttons-color`, then `#303030`.
+ * @cssprop --dile-calendar-month-year-accept-border-color - Border color of that check button. Defaults to the button color at 35%.
+ * @cssprop --dile-primary-color - Theme color used by the default range colors. Defaults to `#2563eb`.
+ * @cssprop --dile-on-primary-color - Theme color used by the default text color of the range edges. Defaults to `#fff`.
+ * @cssprop --dile-input-focus-border-color - Focus outline of the navigation buttons and toggles. Defaults to `--dile-link-color`, then `#6af`.
  */
 export class DileCalendar extends LitElement {
     static get properties() {
         return {
+            /** Selected `Date` in single mode. Only settable from JavaScript. */
             selectedDate: { attribute: false },
+            /** Day (`Date`) that has the focus and whose month is shown. Defaults to today; without one of its own, the calendar starts on the selected date. It is moved to an enabled date when the limits change. */
             centralDate: { attribute: false },
+            /** First selectable `Date`. Empty or invalid values go back to the default (January 1 of year 1). Only settable from JavaScript. */
             minDate: { attribute: false },
+            /** Last selectable `Date`. Empty or invalid values go back to the default (no limit). Only settable from JavaScript. */
             maxDate: { attribute: false },
+            /** Function `(date) => boolean` that returns `true` for the days that can't be selected. Only settable from JavaScript. */
             disableDates: { attribute: false },
+            /** First day of the week: `0` is Sunday, `1` is Monday... */
             firstDayOfWeek: { type: Number },
+            /** Notation of the weekday names in the header: `"long"`, `"short"` or `"narrow"`. */
             weekdayHeaderNotation: { type: String },
+            /** Language of the calendar, for example `"es-ES"`. When empty, the `lang` of the page, or `en-GB`. */
             locale: { type: String },
+            /** First year of the year column of the month and year selection. Defaults to the current year - 100. It doesn't limit the selectable dates (use `minDate`). */
             minYear: { type: Number },
+            /** Last year of the year column of the month and year selection. Defaults to the current year + 100. It doesn't limit the selectable dates (use `maxDate`). */
             maxYear: { type: Number },
+            /** Accessible label of the check button that closes the month and year columns. */
             monthYearAcceptLabel: { type: String },
+            /** `"single"` to select one date, `"range"` to select a range of dates. */
             selection: { type: String, reflect: true },
+            /** Number of consecutive months shown side by side (1 to 12). With more than one, the outside days are hidden. */
             visibleMonths: { type: Number },
+            /** Leaves empty the cells of the days of the previous and next months. */
             hideOutsideDays: { type: Boolean },
+            /** Start `Date` of the range in range mode. Only settable from JavaScript. */
             rangeStart: { attribute: false },
+            /** End `Date` of the range in range mode (`null` while it is being chosen). Only settable from JavaScript. */
             rangeEnd: { attribute: false },
+            /** Texts that replace the built-in ones of the calendar (`CALENDAR_MESSAGES`), by key: navigation labels, disabled-day and range texts for assistive technologies. */
             messages: { type: Object },
             __monthYearOpen: { type: Boolean, state: true },
             __previewDate: { state: true },
@@ -503,22 +551,27 @@ export class DileCalendar extends LitElement {
         return this.shadowRoot?.activeElement?.classList.contains('calendar__day-button') ? this.centralDate : null;
     }
 
+    /** `true` while the month and year columns are shown. Read-only. */
     get monthYearPickerOpened() {
         return this.__monthYearOpen;
     }
 
+    /** Shows the next month, keeping the day when possible, without going out of `maxDate`. */
     goToNextMonth() {
         this.__shiftMonths(1);
     }
 
+    /** Shows the previous month, keeping the day when possible, without going out of `minDate`. */
     goToPreviousMonth() {
         this.__shiftMonths(-1);
     }
 
+    /** Shows the same month of the next year, without going out of `maxDate`. */
     goToNextYear() {
         this.__shiftMonths(12);
     }
 
+    /** Shows the same month of the previous year, without going out of `minDate`. */
     goToPreviousYear() {
         this.__shiftMonths(-12);
     }
@@ -573,6 +626,7 @@ export class DileCalendar extends LitElement {
     }
 
     /**
+     * Checks whether a day can be selected.
      * @param {Date} date
      * @returns {boolean} true when the day can be selected: between minDate and maxDate and not disabled by disableDates
      */
@@ -642,6 +696,10 @@ export class DileCalendar extends LitElement {
 
     // ---------- Navigation ----------
 
+    /**
+     * Template of the header with the month and year navigation.
+     * @protected
+     */
     renderNavigation() {
         const monthNames = getMonthNames(this.effectiveLocale);
         const firstMonth = this.visibleMonthDates[0];
@@ -736,6 +794,10 @@ export class DileCalendar extends LitElement {
 
     // ---------- Days grid ----------
 
+    /**
+     * Template of the grids of the visible months.
+     * @protected
+     */
     renderGrid() {
         const months = this.visibleMonthDates;
         return html`

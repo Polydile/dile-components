@@ -1,3 +1,17 @@
+/**
+ * Mixin to create overlay elements: it positions a layer next to a trigger and
+ * opens or closes it with a CSS transition.
+ *
+ * The shadow DOM needs an element with `id="overlay"` (the layer, styled with
+ * `display: none` and `position: absolute`) and one with `id="trigger"` (used for
+ * positioning, it does not open the overlay by itself). Bind the private
+ * `_overlayClass` state to the `class` of the overlay and style the `opened` class.
+ * The overlay is positioned with `position: fixed`, kept inside the viewport and
+ * repositioned on scroll, resize and when its size changes.
+ *
+ * @fires overlay-opened - When the overlay opens. Not dispatched again while it is already opened or opening, so every `overlay-opened` is followed by one `overlay-closed`. Bubbles and is composed. No `detail`.
+ * @fires overlay-closed - When the overlay closes, also when `close()` cancels an opening in progress. Bubbles and is composed. No `detail`.
+ */
 export const DileOverlay = function(superClass) {
   return class extends superClass {
     
@@ -6,9 +20,17 @@ export const DileOverlay = function(superClass) {
         _opening: {
           type: Boolean,
         },
+        /**
+         * Pixels added to the vertical position of the overlay. Positive values move it
+         * down, negative values up. Attribute `movetop`.
+         */
         moveTop: {
           type: Number,
         },
+        /**
+         * Pixels added to the horizontal distance between the overlay and the trigger
+         * (for `left`, `right` and `center` alignments). Attribute `moveleft`.
+         */
         moveLeft: {
           type: Number,
         },
@@ -21,14 +43,16 @@ export const DileOverlay = function(superClass) {
           type: String,
         },
         /**
-         * The position of the overlay: left, right or center.
+         * Horizontal position of the overlay relative to the trigger: `under_left`,
+         * `under_right`, `left`, `right` or `center`.
          * @type {String}
          */
         horizontalAlign: {
           type: String,
         },
         /**
-         * The position of the overlay: bottom, top or center.
+         * Vertical position of the overlay relative to the trigger: `bottom`, `top` or
+         * `center`. `bottom` and `top` flip to the other side when there is no room.
          * @type {String}
          */
         verticalAlign: {
@@ -45,6 +69,10 @@ export const DileOverlay = function(superClass) {
       this._overlayClass = '';
       this.horizontalAlign = 'under_left';
       this.verticalAlign = 'bottom';
+      /**
+       * Timeout of the opening / closing delay.
+       * @private
+       */
       this.delayId = null;
       this._rafId = null;
       this._onScrollResize = () => {
@@ -75,8 +103,10 @@ export const DileOverlay = function(superClass) {
     }
 
     /**
-    * toggles the overlay
-    */
+     * Opens the overlay when it is closed and closes it when it is opened or opening.
+     * Can be used directly as the click handler of the trigger.
+     * @param {Event} [e] - Optional event that triggered the toggle (not used).
+     */
     toggle(e) {
       //e.stopPropagation();
       if(this._overlayClass) {
@@ -85,6 +115,10 @@ export const DileOverlay = function(superClass) {
         this.open();
       }
     }
+    /**
+     * Cancels the pending opening / closing timeout.
+     * @private
+     */
     cancelDelay() {
       if(this.delayId) {
         clearTimeout(this.delayId);
@@ -92,11 +126,11 @@ export const DileOverlay = function(superClass) {
       this.delayId = null;
     }
     /**
-    * closes the overlay
-    *
-    * An explicit close() while the overlay is still opening (the 50ms delay of open())
-    * cancels the opening, so the overlay ends up closed.
-    */
+     * Closes the overlay and dispatches `overlay-closed`.
+     *
+     * An explicit `close()` while the overlay is still opening (the 50ms delay of `open()`)
+     * cancels the opening, so the overlay ends up closed.
+     */
     close() {
       if(this._opening) {
         this.cancelDelay();
@@ -116,10 +150,10 @@ export const DileOverlay = function(superClass) {
       }
     }
     /**
-    * Close requested by a document click (DileCloseDocumentClick). It is ignored while
-    * the overlay is opening, because the same click that opens the overlay bubbles up
-    * to the document.
-    */
+     * Close requested by a document click (`DileCloseDocumentClick`). It is ignored while
+     * the overlay is opening, because the same click that opens the overlay bubbles up
+     * to the document.
+     */
     closeFromDocumentClick() {
       if(!this._opening) {
         this.close();
@@ -132,11 +166,13 @@ export const DileOverlay = function(superClass) {
       }));
     }
     /**
-    * opens the overlay
-    *
-    * overlay-opened is only dispatched when the overlay was closed, so every
-    * overlay-opened is paired with one overlay-closed.
-    */
+     * Positions and opens the overlay. The `opened` class is applied after 50ms, so the
+     * CSS transition runs. When the component also uses `DileCloseDocumentClick` and has
+     * no truthy `allowMultiple`, the other overlays are closed with `closeOthers()`.
+     *
+     * `overlay-opened` is only dispatched when the overlay was closed, so every
+     * `overlay-opened` is paired with one `overlay-closed`.
+     */
     open() {
       if(!this._opening && this._overlayClass != 'opened') {
         this.dispatchEvent(new CustomEvent('overlay-opened', {
@@ -179,6 +215,12 @@ export const DileOverlay = function(superClass) {
       }
     }
 
+    /**
+     * Computes the position of the overlay from the trigger, `verticalAlign`,
+     * `horizontalAlign`, `moveTop` and `moveLeft`, keeping it inside the viewport.
+     * Called on open, scroll, resize and when the overlay size changes; call it
+     * after changing the layout around the trigger.
+     */
     updatePosition() {
       let moveTop = parseInt(this.moveTop);
       let moveLeft = parseInt(this.moveLeft);
@@ -226,6 +268,11 @@ export const DileOverlay = function(superClass) {
       this.overlay.style.display = lastDisplay;
     }
 
+    /**
+     * Sets the `top` of the overlay, flipping it to the other side of the
+     * trigger and clamping it when it does not fit in the viewport.
+     * @protected
+     */
     setOverlayStyleTop(topValue, triggerRect, overlayHeight, direction, moveTop = 0) {
       const viewportHeight = document.documentElement.clientHeight;
       const margin = 10;
@@ -244,6 +291,10 @@ export const DileOverlay = function(superClass) {
       this.overlay.style.top = topValue + 'px';
     }
 
+    /**
+     * Sets the `left` of the overlay, clamped inside the page width.
+     * @protected
+     */
     setOverlayStyleLeft(posLeft) {
       const pageWidth = document.querySelector('html').clientWidth;
       const overlayWidth = this.overlay.offsetWidth;

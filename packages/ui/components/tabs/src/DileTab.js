@@ -2,11 +2,40 @@ import { html, css, LitElement } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { DileSelectableItem } from "../../../mixins/selectable/index.js";
 
+/**
+ * A tab of `dile-tabs`. Renders a button, or a native link when `href` is set, with the
+ * `tab` role and a selection line below the label.
+ *
+ * @slot - Label of the tab.
+ * @cssprop --dile-tab-text-color - Text color. Defaults to `--dile-on-primary-color`, then `#666`.
+ * @cssprop --dile-tab-background-color - Background color. Defaults to `--dile-primary-color`, then `#eee`.
+ * @cssprop --dile-tab-selected-text-color - Text color of the selected tab. Defaults to `--dile-on-primary-dark-color`, then `#000`.
+ * @cssprop --dile-tab-selected-background-color - Background color of the selected tab. Defaults to `--dile-primary-dark-color`, then `#888`.
+ * @cssprop [--dile-tab-padding=8px 12px 6px 12px] - Padding of the label.
+ * @cssprop [--dile-tab-selected-line-height=5px] - Height of the selection line.
+ * @cssprop --dile-tab-selected-line-color - Color of the selection line. Defaults to `--dile-secondary-color`, then `#333`.
+ * @cssprop [--dile-tab-border-radius=4px] - Top-left and top-right border radius.
+ * @cssprop [--dile-tab-border=none] - Border of the tab.
+ * @cssprop [--dile-tab-selected-border=none] - Border of the selected tab.
+ * @cssprop [--dile-tab-font-weight=normal] - Font weight.
+ * @cssprop [--dile-tab-font-size=1rem] - Font size.
+ * @cssprop [--dile-tab-text-transform=uppercase] - Text transform of the label.
+ * @cssprop [--dile-tab-focus-ring-width=2px] - Width of the keyboard focus ring.
+ * @cssprop [--dile-tab-focus-ring-color=currentColor] - Color of the keyboard focus ring.
+ * @cssprop [--dile-tab-focus-ring-offset=-2px] - Offset of the keyboard focus ring. Negative values draw it inside the tab.
+ * @cssprop --dile-primary-color - Theme color, fallback of the tab background.
+ * @cssprop --dile-on-primary-color - Theme color on primary, fallback of the tab text.
+ * @cssprop --dile-primary-dark-color - Theme dark color, fallback of the selected tab background.
+ * @cssprop --dile-on-primary-dark-color - Theme color on primary dark, fallback of the selected tab text.
+ * @cssprop --dile-secondary-color - Theme secondary color, fallback of the selection line.
+ */
 export class DileTab  extends DileSelectableItem(LitElement) {
 
   static get properties() {
     return {
+      /** URL of the tab. When set, the tab renders a native link (`<a>`), so selecting it navigates. */
       href: { type: String },
+      /** `target` of the link (e.g. `_blank`). Only used with `href`. */
       target: { type: String },
       /** If this tab is in the page tab sequence. dile-tabs keeps it true only on one of its tabs */
       tabbable: { type: Boolean, attribute: false },
@@ -115,6 +144,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
     `;
   }
 
+  /** @private Template of the label and the selection line. */
   get tabTemplate() {
     return html`
       <span class="label"><slot></slot></span>
@@ -151,6 +181,10 @@ export class DileTab  extends DileSelectableItem(LitElement) {
     tab.ariaControlsElements = panel ? [panel] : null;
   }
 
+  /**
+   * Moves the focus to the inner element with the `tab` role.
+   * @param {FocusOptions} [options] - Native focus options.
+   */
   focus(options) {
     this.shadowRoot?.querySelector('.tab')?.focus(options);
   }

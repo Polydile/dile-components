@@ -1,5 +1,14 @@
 import { LitElement, html, css } from 'lit';
 
+/**
+ * Separator for form sections: a horizontal line with an optional title below it.
+ * Add the `removeline` attribute (styling only, not a property) to hide the line.
+ *
+ * @cssprop --dile-form-separator-color - Color of the line. Defaults to `--dile-secondary-dark-color`, then `#888`.
+ * @cssprop --dile-form-separator-text-color - Color of the title. Defaults to `--dile-secondary-dark-color`, then `#888`.
+ * @cssprop [--dile-form-separator-margin=1.5rem 0.2rem 1rem] - Margin of the separator.
+ * @cssprop --dile-secondary-dark-color - Theme color used as fallback for the line and title colors. Defaults to `#888`.
+ */
 export class DileFormSeparator extends LitElement {
   static styles = [
     css`
@@ -27,6 +36,7 @@ export class DileFormSeparator extends LitElement {
 
   static get properties() {
     return {
+      /** Title shown below the line. When empty, only the line is rendered. */
       label: { type: String }
     };
   }

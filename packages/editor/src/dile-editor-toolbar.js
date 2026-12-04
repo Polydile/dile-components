@@ -7,6 +7,10 @@ import { linkCommand } from './prosemirror/markdown-commands.js';
 import { schema } from "prosemirror-markdown";
 import { DileI18nMixin } from './DileI18nMixin.js';
 
+/**
+ * Toolbar of the rich editor of `dile-editor`: mark buttons, block type selector and undo/redo.
+ * @internal
+ */
 export class DileEditorToolbar extends DileI18nMixin(LitElement) {
   static styles = [
     css`

@@ -1,6 +1,11 @@
 import { LitElement, html, css } from 'lit';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * Non-visual element of `dile-crud-list` that requests the records to the API, with the keyword,
+ * filters, sort, page size and `belongsTo` / `relationId` of the list.
+ * @internal
+ */
 export class DileCrudListService extends DileI18nMixin(LitElement) {
   static styles = [
     css`

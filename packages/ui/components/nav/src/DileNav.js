@@ -1,5 +1,24 @@
 import { html, css, LitElement } from "lit";
 
+/**
+ * Navigation bar with three areas: a menu, a title and actions. The menu can be placed on the left or on the right.
+ *
+ * @slot menu - Menu area, usually a hamburger menu.
+ * @slot title - Title area. It takes the remaining space and hides its overflow.
+ * @slot actions - Actions area, at the end of the bar.
+ * @cssprop --dile-nav-color - Text color. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop --dile-nav-background-color - Background color. Defaults to `--dile-primary-color`, then `#2962FF`.
+ * @cssprop --dile-on-primary-color - Text color fallback. Defaults to `#fff`.
+ * @cssprop --dile-primary-color - Background color fallback. Defaults to `#2962FF`.
+ * @cssprop [--dile-nav-align-items=center] - `align-items` of the grid.
+ * @cssprop [--dile-nav-column-gap=1rem] - Gap between the areas.
+ * @cssprop [--dile-nav-padding-y=0.8rem] - Vertical padding.
+ * @cssprop [--dile-nav-padding-x=0.6rem] - Horizontal padding.
+ * @cssprop [--dile-nav-menu-margin=0] - Margin of the menu area.
+ * @cssprop [--dile-nav-title-margin=0] - Margin of the title area.
+ * @cssprop [--dile-nav-title-overflow=hidden] - Overflow of the title area.
+ * @cssprop [--dile-nav-actions-margin=0] - Margin of the actions area.
+ */
 export class DileNav extends LitElement {
   static get styles() {
     return css`
@@ -55,6 +74,7 @@ export class DileNav extends LitElement {
   }
   static get properties() {
     return {
+      /** Position of the menu area: `"left"` or `"right"` (the title goes first and the menu last). */
       menu: {
         type: String,
         reflect: true

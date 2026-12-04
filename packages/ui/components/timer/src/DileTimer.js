@@ -1,20 +1,77 @@
 import { html, css, LitElement } from "lit";
 import "../../button/button.js";
 
+/**
+ * Countdown timer with an optional set of Start / Pause / Reset buttons. It emits an event on
+ * every tick and another one when the countdown reaches zero.
+ *
+ * @fires dile-timer-tick - On every tick while running and right after `start()`, `pause()` or `reset()`. `detail`: `{ remaining, duration, running }`: remaining time in ms, total duration in ms and whether the timer is running. Bubbles and is composed.
+ * @fires dile-timer-finished - When the countdown reaches `0`. `detail`: `{ duration }`: the total duration in ms. Bubbles and is composed.
+ * @cssprop [--dile-timer-font-family=inherit] - Font family.
+ * @cssprop [--dile-timer-color=inherit] - Text color.
+ * @cssprop [--dile-timer-running-color=inherit] - Text color while the timer is running.
+ * @cssprop [--dile-timer-finished-color=#5ba75d] - Text color when `remaining` is `0`.
+ * @cssprop [--dile-timer-background=transparent] - Background of the component.
+ * @cssprop [--dile-timer-border-radius=10px] - Border radius of the component.
+ * @cssprop [--dile-timer-border=1px solid rgba(0, 0, 0, 0.08)] - Border of the component.
+ * @cssprop [--dile-timer-width=auto] - Width of the component.
+ * @cssprop [--dile-timer-min-width=220px] - Minimum width.
+ * @cssprop [--dile-timer-max-width=100%] - Maximum width.
+ * @cssprop [--dile-timer-padding=12px] - Padding of the component.
+ * @cssprop [--dile-timer-letter-spacing=0.02em] - Letter spacing.
+ * @cssprop [--dile-timer-title-font-size=1rem] - Title font size.
+ * @cssprop [--dile-timer-title-font-weight=700] - Title font weight.
+ * @cssprop [--dile-timer-title-color=inherit] - Title color.
+ * @cssprop [--dile-timer-subtitle-font-size=0.9rem] - Subtitle font size.
+ * @cssprop [--dile-timer-subtitle-font-weight=400] - Subtitle font weight.
+ * @cssprop [--dile-timer-subtitle-color=rgba(0, 0, 0, 0.65)] - Subtitle color.
+ * @cssprop [--dile-timer-height=72px] - Height of the time display.
+ * @cssprop [--dile-timer-font-size=2rem] - Font size of the time display.
+ * @cssprop [--dile-timer-font-weight=700] - Font weight of the time display.
+ * @cssprop [--dile-timer-display-border-radius=10px] - Border radius of the time display.
+ * @cssprop [--dile-timer-display-background=rgba(0, 0, 0, 0.04)] - Background of the time display.
+ * @cssprop [--dile-timer-display-color=inherit] - Text color of the time display.
+ * @cssprop [--dile-timer-finished-display-background=rgba(211, 47, 47, 0.1)] - Background of the time display when `remaining` is `0`.
+ * @cssprop [--dile-timer-button-padding-y=0.55rem] - Vertical padding of the control buttons.
+ * @cssprop [--dile-timer-button-padding-x=0.75rem] - Horizontal padding of the control buttons.
+ * @cssprop [--dile-timer-button-border-radius=10px] - Border radius of the control buttons.
+ * @cssprop [--dile-timer-button-background=#ffffff] - Background of the control buttons.
+ * @cssprop [--dile-timer-button-border-color=rgba(0, 0, 0, 0.12)] - Border color of the control buttons.
+ * @cssprop [--dile-timer-button-color=rgba(0, 0, 0, 0.82)] - Text color of the control buttons.
+ * @cssprop [--dile-timer-button-hover-background=rgba(0, 0, 0, 0.04)] - Background of the control buttons on hover.
+ * @cssprop [--dile-timer-button-hover-border=rgba(0, 0, 0, 0.18)] - Border color of the control buttons on hover.
+ * @cssprop [--dile-timer-button-hover-color=rgba(0, 0, 0, 0.82)] - Text color of the control buttons on hover.
+ * @cssprop [--dile-timer-button-focus-ring=rgba(18, 201, 233, 0.35)] - Focus ring color of the control buttons.
+ * @cssprop [--dile-timer-button-font-size=0.95rem] - Font size of the control buttons.
+ * @cssprop [--dile-timer-button-font-weight=600] - Font weight of the control buttons.
+ */
 export class DileTimer extends LitElement {
     static properties = {
+        /** Total duration of the countdown, in milliseconds. Negative or invalid values become `0`. */
         duration: { type: Number },
+        /** Remaining time, in milliseconds. Reflected to the attribute. Starts with the value of `duration`. */
         remaining: { type: Number, reflect: true },
+        /** Whether the timer is running. Reflected to the attribute. */
         running: { type: Boolean, reflect: true },
+        /** Interval, in milliseconds, between updates (and `dile-timer-tick` events) while running. */
         tick: { type: Number },
+        /** When `true`, the timer starts automatically the first time `duration` is set. */
         autoStart: { type: Boolean },
+        /** Time format: `"mm:ss"` or `"hh:mm:ss"`. Hours are always shown when the remaining time is one hour or more. */
         format: { type: String },
+        /** Title shown above the time display. */
         title: { type: String },
+        /** Subtitle shown below the title. */
         subtitle: { type: String },
+        /** Shows the Start / Pause / Reset buttons. */
         controls: { type: Boolean, reflect: true },
+        /** Text of the start button. */
         startText: { type: String, attribute: "start-text" },
+        /** Text of the pause button. */
         pauseText: { type: String, attribute: "pause-text" },
+        /** Text of the reset button. */
         resetText: { type: String, attribute: "reset-text" },
+        /** Disables the control buttons and user interaction. */
         disabled: { type: Boolean, reflect: true },
     };
 
@@ -204,6 +261,7 @@ export class DileTimer extends LitElement {
         this._stopInterval();
     }
 
+    /** Starts (or resumes) the countdown. If it had finished, it restarts from `duration`. */
     start() {
         if (this.running) return;
         if (this.remaining <= 0) {
@@ -216,6 +274,7 @@ export class DileTimer extends LitElement {
         this._dispatchTick();
     }
 
+    /** Pauses the countdown, keeping the remaining time. */
     pause() {
         if (!this.running) return;
         this._syncRemaining();
@@ -224,6 +283,7 @@ export class DileTimer extends LitElement {
         this._dispatchTick();
     }
 
+    /** Stops the timer and sets `remaining` back to `duration`. */
     reset() {
         this.running = false;
         this._stopInterval();

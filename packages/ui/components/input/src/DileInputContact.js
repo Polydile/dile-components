@@ -7,6 +7,9 @@ let deprecationWarned = false;
 /**
  * Input that validates Spanish phone / mobile / fax numbers or an email on blur.
  *
+ * @fires dile-input-contact-input - When the user types. Bubbles and is composed. `detail`: `{ value }`.
+ * @fires dile-input-contact-blur - On blur (and after the first render with a value), after validating. Bubbles and is composed. `detail`: `{ value, isValid, isMobile, isPhone, isFax, isMail }`: the value, whether it is valid and the kind of value checked.
+ *
  * @deprecated Not maintained and not documented publicly. It will be removed in a future
  * major version. Use `dile-input-phone` (from `@dile/utils`) for phone numbers and
  * `dile-input` with `type="email"` plus form validation for emails.
@@ -15,17 +18,24 @@ export class DileInputContact extends DileInput {
 
     static get properties() {
       return {
+        /** Value of the input. */
         value: { type: String },
+        /** Validates the value as a Spanish landline phone number. */
         phone: { type: Boolean },
+        /** Validates the value as a Spanish mobile number. */
         mobile: { type: Boolean },
+        /** Validates the value as a Spanish fax number (same format as `phone`). */
         fax: { type: Boolean },
+        /** Validates the value as an email address. */
         email: { type: Boolean },
+        /** Message shown instead of `message` while the value is not valid. Attribute `messageerror`. */
         messageError: { type: String }
       };
     }
 
     constructor() {
         super();
+        /** Whether the value passed the last validation (on blur). */
         this.valid = true;
     }
 
@@ -54,6 +64,7 @@ export class DileInputContact extends DileInput {
         return super.messageTemplate;
     }
 
+    /** Whether `messageError` is shown: the field is `errored` and has a `messageError`. */
     get showMessageError() {
         return this.errored && !!this.messageError;
     }

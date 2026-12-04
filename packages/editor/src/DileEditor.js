@@ -8,6 +8,47 @@ import { defaultToolbarConfig } from './defaultToolbarConfig.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 import { DileEditorDraftMixin, draftPromptStyles } from './DileEditorDraftMixin.js';
 
+/**
+ * Markdown editor with two views: a rich text (WYSIWYG) editor built on ProseMirror and a plain
+ * Markdown textarea. It is a form-associated field: its `value` is the Markdown code, it works with
+ * `DileForm` and inside native `<form>` elements, and it exposes the native validity API
+ * (`checkValidity()`, `reportValidity()`, `setCustomValidity()`...). Optional draft autosave in
+ * `localStorage` with `draft-key` or `draft`.
+ *
+ * @fires element-changed - When `value` changes, from user input or set from code. `detail`: `{ name, value }`: the `name` of the field and the new Markdown `value`. Bubbles and is composed.
+ * @prop {string} language - Interface language: `"en"` (default) or `"es"`.
+ * @cssprop [--dile-input-section-width=100%] - Width of the editor.
+ * @cssprop [--dile-editor-border=2px solid #ddd] - Border of the editor and of the views bar.
+ * @cssprop [--dile-editor-focus-color=#6af] - Border color when the editor has the focus.
+ * @cssprop [--dile-editor-background-color=#ffffff] - Background color of the editor.
+ * @cssprop [--dile-editor-text-color=#303030] - Text color of the editor.
+ * @cssprop [--dile-editor-line-height=1.3rem] - Line height of the rich editor content.
+ * @cssprop [--dile-editor-views-nav-background-color=#f5f5f5] - Background color of the views bar (Editor / Markdown tabs).
+ * @cssprop [--dile-editor-views-nav-color=#106eda] - Text color of the view tabs.
+ * @cssprop [--dile-editor-views-nav-selected-color=#0f4e96] - Text color of the selected view tab.
+ * @cssprop [--dile-editor-views-nav-selected-line-color=#0f4e96] - Line color of the selected view tab.
+ * @cssprop [--dile-editor-toolbar-background-color=transparent] - Background color of the toolbar.
+ * @cssprop [--dile-editor-toolbar-color=#303030] - Color of the active toolbar icons.
+ * @cssprop [--dile-editor-toolbar-block-background-color=#eee] - Background color of the block type selector.
+ * @cssprop [--dile-icon-size=24px] - Size of the toolbar icons (read by the inner `dile-icon` elements).
+ * @cssprop [--dile-editor-code-bakground-color=#eee] - Background color of code blocks and inline code (the name has this typo in the source).
+ * @cssprop --dile-editor-code-font-family - Font family of code. Defaults to `Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace`.
+ * @cssprop [--dile-editor-code-font-size=0.9em] - Font size of code.
+ * @cssprop [--dile-editor-code-color=#657b83] - Text color of code.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop [--dile-input-label-color=#59e] - Color of the label.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the editor.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator after the label.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Left margin of the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color of the editor when `errored`.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space between the editor and the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ */
 export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeValidity(DileEmmitChange(LitElement)))) {
   static styles = [
     messageStyles,
@@ -168,32 +209,37 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
 
   static get properties() {
     return {
-      /** Value of the editor as markown */
+      /** Value of the editor as Markdown code. The initial value is the `innerHTML` of the element. */
       value: { type: String },
       
-      /** Name for this editor form field */
+      /** Name of the field: sent in the `element-changed` detail and used by `DileForm`. */
       name: { type: String, reflect: true },
 
-      /** Label to the element */
+      /** Text of the label shown above the editor. */
       label: { type: String },
 
-      /** Marks the field as required: shows the required indicator in the label and sets aria-required on the Markdown textarea and the rich editor */
+      /** Marks the field as required: shows the required indicator in the label and sets `aria-required` on the Markdown textarea and the rich editor. */
       required: { type: Boolean, reflect: true },
 
+      /** Selected view: `"design"` (rich editor) or `"markdown"` (Markdown textarea). */
       viewSelected: { type: String },
 
-      /** Has error on this input field */
+      /** Shows the error styles. */
       errored: { type: Boolean },
 
-      /** Message Displayed */
+      /** Message displayed below the editor (an error message when `errored`). */
       message: { type: String },
 
-      /** Hide errors on input */
+      /** Clears the error state and the message when the user types. */
       hideErrorOnInput: { type: Boolean },
 
-      /** Disable toolbar items, string with items separated by tubes like "italic|h4" */
+      /** Toolbar items to disable, separated by `|` (e.g. `"italic|h4"`). Read on the first render. */
       disableToolbarItems: { type: String },
     
+      /**
+       * Extra toolbar commands: `{ toolbarItems, undoItems, blockItems }`, each an array of commands
+       * (`ToolbarItem` instances or `{ command, commandName }` objects for `blockItems`). All keys are optional.
+       */
       additionalCommands: { type: Object },
 
       /** Menu config */
@@ -208,6 +254,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
 
   constructor() {
     super();
+    /** Whether the inner rich editor is initialized. Set by the component. */
     this.initialized = false;
     this.value = this.innerHTML;
     this.label = '';
@@ -216,6 +263,10 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     this.disableToolbarItems = '';
     this._menuConfig = {...defaultToolbarConfig};
     this.additionalCommands = {};
+    /**
+     * The `ElementInternals` of the form-associated element.
+     * @protected
+     */
     this.internals = this.attachInternals();
   }
 
@@ -241,6 +292,10 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     this.textarea = this.shadowRoot.getElementById('eltextarea');
   }
 
+  /**
+   * Applies `disableToolbarItems` to the toolbar config.
+   * @private
+   */
   setupMenuConfig() {
     const disabledItems = this.disableToolbarItems.split('|');
     disabledItems.forEach(item => {
@@ -288,6 +343,10 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     `;
   }
 
+  /**
+   * Template of the rich editor view.
+   * @protected
+   */
   get editorMarkdownTemplate() {
     return html`
       <dile-editor-markdown
@@ -302,6 +361,10 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     `
   }
 
+  /**
+   * Template of the Markdown textarea view.
+   * @protected
+   */
   get textareaTemplate() {
     return html`
       <textarea 
@@ -313,6 +376,10 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     `
   }
 
+  /**
+   * Handles the changes of the rich editor.
+   * @private
+   */
   updateValue(e) {
     // ProseMirror also dispatches transactions for selection changes: only real edits are drafts
     const changed = e.detail.content !== this.value;
@@ -324,10 +391,16 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     this.clearError();
   }
 
+  /** Current Markdown code of the rich editor view. Read only. */
   get editorMarkdown() {
     return this.editor.editorMarkdown;
   }
 
+  /**
+   * Loads Markdown content into both views without changing `value`. When the rich editor is not
+   * initialized yet, the content is applied as soon as it is. Setting `value` already calls it.
+   * @param {string} value - Markdown code.
+   */
   updateEditorContent(value) {
     if (!this.editor || !this.textarea) {
       return;
@@ -341,6 +414,10 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     }
   }
 
+  /**
+   * Applies the content waiting for the rich editor initialization.
+   * @private
+   */
   flushPendingEditorValue() {
     if (!this.editor || !this.textarea || this._pendingEditorValue === undefined) {
       return;
@@ -352,10 +429,18 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     this._pendingEditorValue = undefined;
   }
 
+  /**
+   * Whether `value` differs from the rich editor content (it was set from outside).
+   * @private
+   */
   get isValueExternalyUpdated() {
     return this.editorMarkdown != this.value
   }
 
+  /**
+   * Handles the change of view tab.
+   * @private
+   */
   tabSelectedChange(e) {
     this.viewSelected = e.detail.selected;
     if (this.viewSelected == 'design') {
@@ -363,12 +448,17 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     }
   }
 
+  /**
+   * Handles the input of the Markdown textarea.
+   * @private
+   */
   doTextareaKeypress(e) {
     this.value = e.target.value;
     this.scheduleDraftSave();
     this.clearError();
   }
 
+  /** Removes the error state and the message, when `hideErrorOnInput` is set. */
   clearError() {
     if (this.hideErrorOnInput && this.errored) {
       this.errored = false;
@@ -376,12 +466,17 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     }
   }
 
+  /**
+   * Handles the initialization of the rich editor.
+   * @private
+   */
   setInitialized() {
     this.initialized = true;
     this.flushPendingEditorValue();
     this.findDraft();
   }
 
+  /** Moves the focus to the editor of the selected view. */
   focus() {
     if(this.viewSelected == 'design') {
       this.editor.focus();

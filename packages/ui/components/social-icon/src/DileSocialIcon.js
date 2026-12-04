@@ -3,13 +3,11 @@ import { LitElement, html, css } from 'lit';
 import { icons } from './icons.js';
 
 /**
- * 
- * # <social-icon>
- * 
- * Web component to create social icons, based on Lit.
- * 
- * The "icon" property is used to set the social network to display
- * 
+ * Icon of a social network or service, from a short built-in set of SVG icons
+ * (legacy set: `dile-iconlib` offers many more).
+ *
+ * @cssprop [--dile-social-icon-color=#888] - Icon color.
+ * @cssprop [--dile-social-icon-size=24px] - Icon width and height.
  */
 
 
@@ -17,6 +15,10 @@ export class DileSocialIcon extends LitElement {
 
   static get properties() {
     return {
+      /**
+       * Name of the icon, in lowercase: `facebook`, `twitter`, `linkedin`, `google`, `pinterest`,
+       * `youtube`, `instagram`, `whatsapp`, `gmail`, `snapchat` or `github`. An unknown name renders nothing.
+       */
       icon: { type: String }
     };
   }

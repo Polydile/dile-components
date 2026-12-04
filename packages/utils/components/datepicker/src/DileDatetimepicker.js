@@ -78,6 +78,28 @@ function stepItems(max, step, current) {
   return values.map((value) => ({ value, label: pad(value) }));
 }
 
+/**
+ * Date and time input: a `dile-datepicker` whose overlay adds a time button with hour, minute and
+ * (optionally) second wheels. The value has the format `"YYYY-MM-DD HH:mm:ss"`; ISO 8601 date-times
+ * (`"2024-03-15T10:30:00Z"`) are shown in that format, in local time. It inherits the properties,
+ * methods, events and custom properties of `dile-datepicker`.
+ *
+ * @prop {string} icon - Icon of the button, in the dile-iconlib `"family.name"` format. Defaults to `"lucide.calendar-clock"`.
+ * @cssprop [--dile-datetimepicker-accept-icon-size=24px] - Size of the accept icon.
+ * @cssprop --dile-datetimepicker-accept-icon-color - Color of the accept icon. Defaults to `--dile-on-primary-color`, then `#888`.
+ * @cssprop --dile-datetimepicker-accept-icon-background-color - Background of the rounded accept icon. Defaults to `--dile-primary-color`, then `#f4f4f4`.
+ * @cssprop --dile-datetimepicker-accept-focus-ring-color - Focus outline of the accept button. Defaults to `--dile-primary-color`, then `#2563eb`.
+ * @cssprop --dile-datetimepicker-time-color - Text color of the time button. Defaults to `--dile-calendar-day-text-color`, then `#303030`.
+ * @cssprop [--dile-datetimepicker-time-font-size=1.1rem] - Font size of the time button.
+ * @cssprop [--dile-datetimepicker-wheel-width=4.5rem] - Width of each time wheel.
+ * @cssprop [--dile-calendar-wheel-item-height=36px] - Row height of the time wheels (shared with the month and year columns of the calendar).
+ * @cssprop [--dile-calendar-wheel-font-size=1.1rem] - Font size of the time wheels and their separators.
+ * @cssprop --dile-calendar-wheel-text-color - Color of the values not selected in the time wheels. Defaults to `--dile-calendar-day-text-color` (or `#303030`) at 60%.
+ * @cssprop --dile-calendar-wheel-selected-text-color - Color of the selected values in the time wheels. Defaults to `--dile-calendar-day-text-color`, then `#303030`.
+ * @cssprop --dile-calendar-wheel-band-background-color - Background of the selection band of the time wheels. Defaults to `--dile-calendar-day-background-color`, then `rgba(90, 90, 90, 0.08)`.
+ * @cssprop --dile-calendar-month-year-accept-color - Color of the check button that closes the time wheels. Defaults to `--dile-calendar-nav-buttons-color`, then `#303030`.
+ * @cssprop --dile-calendar-month-year-accept-border-color - Border color of that check button. Defaults to the button color at 35%.
+ */
 export class DileDatetimepicker extends DileDatepicker {
 
   static get styles() {
@@ -199,11 +221,17 @@ export class DileDatetimepicker extends DileDatepicker {
   static get properties() {
     return {
       ...super.properties,
+      /** Accessible label (`aria-label` and `title`) of the button that accepts the date and time. */
       acceptLabel: { type: String },
+      /** Accessible label and title of the time button and the time layer. */
       timeLabel: { type: String },
+      /** Accessible label of the check button that closes the time wheels. */
       timeAcceptLabel: { type: String },
+      /** Shows the seconds wheel and the seconds in the time button. */
       showSeconds: { type: Boolean },
+      /** Step between the values of the minutes wheel (1 to 59). A minute of the value out of the step is also listed. */
       minuteStep: { type: Number },
+      /** Step between the values of the seconds wheel (1 to 59). */
       secondStep: { type: Number },
       _time: { state: true },
       _timeOpen: { state: true },
@@ -223,6 +251,10 @@ export class DileDatetimepicker extends DileDatepicker {
     this._timeOpen = false;
   }
 
+  /**
+   * Template of the overlay content: the calendar, the time layer and the time and accept buttons.
+   * @protected
+   */
   get contentTemplate() {
     const time = this.selectedTime;
     const shownTime = this.showSeconds ? time : time.slice(0, 5);
@@ -267,6 +299,10 @@ export class DileDatetimepicker extends DileDatepicker {
     `;
   }
 
+  /**
+   * Template of the layer with the time wheels.
+   * @protected
+   */
   get timeLayerTemplate() {
     const { hours, minutes, seconds } = this._timeParts;
     return html`
@@ -317,6 +353,10 @@ export class DileDatetimepicker extends DileDatepicker {
     `;
   }
 
+  /**
+   * The inner `dile-menu-overlay`.
+   * @private
+   */
   get elmenu() {
     return this.shadowRoot.getElementById('menu');
   }
@@ -330,6 +370,7 @@ export class DileDatetimepicker extends DileDatepicker {
     return this._time ?? this.currentTime();
   }
 
+  /** `true` while the time wheels are shown. Read-only. */
   get timePickerOpened() {
     return this._timeOpen;
   }
@@ -358,6 +399,10 @@ export class DileDatetimepicker extends DileDatepicker {
     this._timeOpen = false;
   }
 
+  /**
+   * Hides the time wheels when the overlay closes.
+   * @private
+   */
   overlayClosedHandler() {
     this._timeOpen = false;
     super.overlayClosedHandler();
@@ -381,6 +426,7 @@ export class DileDatetimepicker extends DileDatepicker {
     this._timeOpen = false;
   }
 
+  /** Shows or hides the time wheels. */
   toggleTimePicker() {
     if (this._timeOpen) {
       this.closeTimePicker();
@@ -389,12 +435,20 @@ export class DileDatetimepicker extends DileDatepicker {
     }
   }
 
+  /**
+   * Hides the time wheels and moves the focus to the time button.
+   * @private
+   */
   async closeTimePickerAndFocusToggle() {
     this.closeTimePicker();
     await this.updateComplete;
     this.shadowRoot.querySelector('.time-toggle')?.focus();
   }
 
+  /**
+   * Closes the time wheels with Escape or Enter.
+   * @private
+   */
   timeLayerKeydown(e) {
     if (e.key === 'Escape' || e.key === 'Enter') {
       e.preventDefault();
@@ -404,15 +458,24 @@ export class DileDatetimepicker extends DileDatepicker {
   }
 
   // The inner wheels are not fields of the form: their changes must not leave the component.
+  /** @private */
   stopInnerEvent(e) {
     e.stopPropagation();
   }
 
+  /**
+   * Sets the hours, minutes or seconds of the selected time.
+   * @private
+   */
   setTimePart(part, value) {
     const parts = { ...this._timeParts, [part]: Number(value) };
     this._time = `${pad(parts.hours)}:${pad(parts.minutes)}:${pad(parts.seconds)}`;
   }
 
+  /**
+   * Localized name of the hour, minute or second field, used as the label of the wheels.
+   * @private
+   */
   fieldLabel(field) {
     const fallback = { hour: 'Hour', minute: 'Minute', second: 'Second' }[field];
     try {
@@ -435,10 +498,19 @@ export class DileDatetimepicker extends DileDatepicker {
     this.elmenu?.close();
   }
 
+  /**
+   * Text written in the value for a date: `"YYYY-MM-DD"` (the time is added by `showDate()`).
+   * @param {Date} date
+   * @returns {string}
+   */
   dateToValue(date) {
     return formatToIsoOnlyDate(date);
   }
 
+  /**
+   * Validates the value on blur when `validateDate` is set, without rewriting it.
+   * @protected
+   */
   doBlur(e) {
     // The value includes the time, so it is validated but never rewritten on blur.
     if (this.validateDate) {
@@ -457,6 +529,10 @@ export class DileDatetimepicker extends DileDatepicker {
     this.showDate(date);
   }
 
+  /**
+   * Shows ISO 8601 date-times in the `"YYYY-MM-DD HH:mm:ss"` format, in local time.
+   * @protected
+   */
   computeValue(value){
     return formatIfIso8601(value);
   }

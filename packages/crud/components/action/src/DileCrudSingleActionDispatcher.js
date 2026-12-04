@@ -2,6 +2,11 @@ import { html, css } from 'lit';
 import '@dile/ui/components/button/button.js';
 import { DileCrudActions } from './DileCrudActions.js';
 
+/**
+ * Variant of `dile-crud-actions` that runs one fixed action (`actionName`) on the selected items with a
+ * single button, without the actions menu. Rendered by `dile-crud` when `singleActionDispatcher` is set.
+ * @internal
+ */
 export class DileCrudSingleActionDispatcher extends DileCrudActions {
   static styles = [
     super.styles,
@@ -23,6 +28,7 @@ export class DileCrudSingleActionDispatcher extends DileCrudActions {
 
   static get properties() {
     return {
+      /** Name of the action (from `actions`) that the button runs. */
       actionName: { type: String },
     };
   }
@@ -34,6 +40,7 @@ export class DileCrudSingleActionDispatcher extends DileCrudActions {
     // this dispatcher always runs the configured actionName
   }
 
+  /** The configured action object of `actionName`, from `actions`. */
   get currentAction() {
     return this.actions.find(action => action.name === this.actionName);
   }

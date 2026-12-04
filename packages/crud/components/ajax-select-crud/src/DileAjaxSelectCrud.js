@@ -1,12 +1,24 @@
 import { DileAxios } from '../../../lib/DileAxios.js';
 import { DileSelectAjax } from '@dile/ui/components/select/index.js';
 
+/**
+ * `dile-select-ajax` of `@dile/ui` that makes its requests with the configured Axios instance
+ * (`DileAxios`), so it shares the HTTP configuration of the CRUD components. It inherits every
+ * property of `dile-select-ajax` (`endpoint`, `queryStringVariable`, `idProperty`, `displayProperty`,
+ * `resultDataProperty`...) and its styling.
+ *
+ * @fires element-changed - When the selected value changes. `detail`: `{ name, value }`: the `name` of the field and the selected id. Bubbles and is composed.
+ * @fires dile-select-ajax-selected-text-changed - When the text of the selected option changes. `detail`: `{ selectedText }`. Bubbles and is composed.
+ */
 export class DileAjaxSelectCrud extends DileAxios(DileSelectAjax) {
 
   static get properties() {
     return {
+      /** Maximum number of results requested; sent in `pageParamName` when both are set. */
       maxResults: { type: Number },
+      /** Query string parameter that carries `maxResults` (the page size of the API). */
       pageParamName: { type: String },
+      /** Function `(response) => array` that extracts the options from the response body. It has priority over `resultDataProperty`. */
       getSelectResultList: { type: Object },
     };
   }
@@ -15,6 +27,7 @@ export class DileAjaxSelectCrud extends DileAxios(DileSelectAjax) {
     super();
   }
 
+  /** Requests `{endpoint}/{value}` to get the text of the initial value (read from the `data` property of the response, with `displayProperty`). */
   searchValueInitial() {
     let request = this.axiosInstance.get(`${this.endpoint}/${this.value}`);
     request.then((response) => {
@@ -34,6 +47,7 @@ export class DileAjaxSelectCrud extends DileAxios(DileSelectAjax) {
       });
   }
 
+  /** Requests the options for the current `keyword` with Axios, sending `queryStringVariable`, `additionalQueryString` and the page size. */
   loadData() {
     this.loading = true;
     let params = this.additionalQueryString || {};
@@ -59,11 +73,19 @@ export class DileAjaxSelectCrud extends DileAxios(DileSelectAjax) {
       });
   }
 
+  /**
+   * Sets the text of the selected value from an item.
+   * @param {Object} json - The item; its `displayProperty` is the text.
+   */
   registerText(json) {
     this.selectedText = json[this.displayProperty];
     this.loading = false;
   }
 
+  /**
+   * Sets the options from a response body, with `getSelectResultList` or `getResultData()`.
+   * @param {Object|Array} json - The response body.
+   */
   registerData(json) {
     if(this.getSelectResultList) {
       this.data = this.getSelectResultList(json);

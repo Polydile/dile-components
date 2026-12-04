@@ -2,6 +2,26 @@ import { LitElement, html, css } from 'lit';
 import { clearIcon } from '@dile/icons';
 import '@dile/ui/components/icon/icon.js';
 
+/**
+ * Chip (tag) with a text and an action icon button, usually to remove it. The button is activated
+ * by click, Enter, Space, Delete or Backspace, and its accessible name is `iconLabel` plus the chip text.
+ *
+ * @fires dile-chip-icon-click - When the user activates the icon button. `detail`: `{ name }`: the `name` of the chip. Bubbles and is composed.
+ * @slot - Default slot: the text of the chip.
+ * @cssprop [--dile-chip-padding-x=0.5rem] - Horizontal padding.
+ * @cssprop [--dile-chip-padding-y=0.3rem] - Vertical padding.
+ * @cssprop [--dile-chip-background-color=#e5e5e5] - Background color.
+ * @cssprop [--dile-chip-border-radius=0] - Border radius.
+ * @cssprop [--dile-chip-font-size=1rem] - Font size of the text.
+ * @cssprop [--dile-chip-font-weight=bold] - Font weight of the text.
+ * @cssprop [--dile-chip-text-color=#303030] - Color of the text.
+ * @cssprop [--dile-chip-icon-color=#303030] - Color of the icon.
+ * @cssprop [--dile-chip-icon-size=16px] - Size of the icon.
+ * @cssprop [--dile-chip-icon-hover-color=#d06060] - Color of the icon on hover and keyboard focus.
+ * @cssprop --dile-chip-focus-outline-color - Focus outline color of the icon button. Defaults to `--dile-primary-color`, then `#1a73e8`.
+ * @cssprop --dile-primary-color - Theme color used as the focus outline fallback.
+ * @csspart button - The native button of the action icon.
+ */
 export class DileChip  extends LitElement {
 
   static get styles() {
@@ -59,8 +79,11 @@ export class DileChip  extends LitElement {
 
   static get properties() {
     return {
+      /** Name of the chip. Not shown; it identifies the chip in the `dile-chip-icon-click` event. */
       name: { type: String },
+      /** Icon of the action button, as a Lit template (e.g. an icon of `@dile/icons`). */
       icon: { type: Object },
+      /** Text describing the icon action, used in the accessible name of the button (e.g. `"Remove"`). */
       iconLabel: { type: String, attribute: 'icon-label' },
     };
   }
@@ -89,6 +112,7 @@ export class DileChip  extends LitElement {
     `;
   }
 
+  /** @private Activates the button with Delete or Backspace. */
   onKeyDown(e) {
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
@@ -96,10 +120,15 @@ export class DileChip  extends LitElement {
     }
   }
 
+  /**
+   * Moves the focus to the action button of the chip.
+   * @param {FocusOptions} [options] - Native focus options.
+   */
   focus(options) {
     this.shadowRoot?.querySelector('button')?.focus(options);
   }
 
+  /** Dispatches `dile-chip-icon-click`, as if the user activated the icon button. */
   doClick() {
     this.dispatchEvent(new CustomEvent('dile-chip-icon-click', {
       bubbles: true,

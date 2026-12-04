@@ -1,9 +1,21 @@
 import { DileI18nMixin as OriginalDileI18nMixin } from '@dile/ui/mixins/i18n/DileI18nMixin.js';
 import { translationService } from './translationService.js';
+/**
+ * Adds translations to a `@dile/crud` component. It applies the `DileI18nMixin` of `@dile/ui`
+ * with the translation service of `@dile/crud`: the component gets a `language` property
+ * (ISO code, default `"en"`) and loads the matching `translations` object when connected.
+ *
+ * @prop [language=en] - ISO code of the language of the texts (`"en"`, `"es"`...). Declared by the `DileI18nMixin` of `@dile/ui`.
+ * @attr [language=en] - ISO code of the language of the texts. Declared by the `DileI18nMixin` of `@dile/ui`.
+ */
 export const DileI18nMixin = (superclass) => 
   class extends OriginalDileI18nMixin(translationService)(superclass) {
     constructor() {
       super();
+      /**
+       * Translated texts of the current `language`, loaded when the component connects.
+       * @type {object}
+       */
       this.translations = {
         success_operation: () => '',
         error_operation: () => '',

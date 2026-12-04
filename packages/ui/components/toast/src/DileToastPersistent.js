@@ -1,5 +1,25 @@
 import { LitElement, html, css } from "lit";
 
+/**
+ * Toast that stays on the screen until it is closed. Its content is the slotted markup.
+ * Fixed at the bottom of the viewport (left by default), or inline with the `inline` attribute.
+ *
+ * @fires overlay-opened - When the toast opens. No `detail`. Bubbles and is composed.
+ * @fires overlay-closed - When the toast closes. No `detail`. Bubbles and is composed.
+ * @slot - Default slot: the content of the toast.
+ * @cssprop [--dile-toast-persistent-background-color=#0e6ff5] - Background color of the toast.
+ * @cssprop [--dile-toast-persistent-color=#fff] - Text color of the toast.
+ * @cssprop [--dile-toast-persistent-z-index=999] - z-index of the toast.
+ * @cssprop [--dile-toast-persistent-width=300px] - Width of the toast.
+ * @cssprop [--dile-toast-persistent-max-width=300px] - Maximum width of the toast.
+ * @cssprop [--dile-toast-persistent-border-radius=0] - Border radius of the toast.
+ * @cssprop [--dile-toast-persistent-box-shadow=0 0 2px rgba(200, 200, 200, 0.5)] - Box shadow of the toast.
+ * @cssprop [--dile-toast-persistent-padding=1px] - Padding of the toast.
+ * @cssprop [--dile-toast-persistent-overflow=visible] - Overflow of the toast.
+ * @cssprop [--dile-toast-persistent-transition=0.5s ease] - Open / close transition.
+ * @cssprop [--dile-toast-persistent-gap=1rem] - Space between the toast and the viewport edges.
+ * @cssprop --dile-toast-persistent-bottom - Distance between the toast and the bottom of the viewport. Defaults to `--dile-toast-persistent-gap`, then `1rem`.
+ */
 export class DileToastPersistent extends LitElement {
   static get styles() {
     return css`
@@ -53,21 +73,26 @@ export class DileToastPersistent extends LitElement {
 
   static get properties() {
     return {
+      /** Whether the toast is visible. Reflected to the attribute. */
       opened: {
         type: Boolean,
         reflect: true,
       },
+      /** Places the toast on the right side of the viewport. Takes precedence over `center`. */
       right: {
         type: Boolean,
         reflect: true,
       },
+      /** Centers the toast at the bottom of the viewport. */
       center: {
         type: Boolean,
         reflect: true,
       },
+      /** Opens the toast when the component is initialized. */
       openOnInit: {
         type: Boolean,
       },
+      /** Uses relative positioning, so the toast flows in the document instead of being a fixed overlay. */
       inline: {
         type: Boolean,
         reflect: true,
@@ -101,14 +126,17 @@ export class DileToastPersistent extends LitElement {
     }
   }
 
+  /** Opens the toast. */
   open() {
     this.opened = true;
   }
 
+  /** Closes the toast. */
   close() {
     this.opened = false;
   }
 
+  /** Toggles the toast visibility. */
   toggle() {
     this.opened = !this.opened;
   }

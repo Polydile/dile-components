@@ -46,24 +46,55 @@ const SIZE_FALLBACKS = [
   { maxSide: 1200, quality: 0.5 },
 ];
 
-// Document scanner: takes photos (or images), detects the edges of the
-// document, lets the user adjust the corners, straightens the perspective and
-// returns the result as a PDF (output="pdf", default) or as JPEG images
-// (output="images"). With "multipage" the user can add several pages, reorder
-// them, rotate them, adjust them again and remove them. With "ml-detector"
-// the edges are detected with scanic's neural detector (about 2.2 MB
-// downloaded with gzip the first time the scanner opens) instead of the
-// classical one; off by default. A photo waits for that download at most
-// "ml-max-wait" ms, and "ml-fast-connection-only" skips it on slow
-// connections.
-//
-// It does not upload anything: when the user saves, it dispatches
-// "dile-document-scanned" with the files and closes. Closing it without saving
-// dispatches "dile-document-scan-cancelled".
-//
-//   <dile-scanner multipage max-bytes="5242880"
-//     @dile-document-scanned=${e => upload(e.detail.file)}></dile-scanner>
-//   scanner.open();
+/**
+ * Document scanner: takes photos (or images), detects the edges of the
+ * document, lets the user adjust the corners, straightens the perspective and
+ * returns the result as a PDF (`output="pdf"`, default) or as JPEG images
+ * (`output="images"`). With `multipage` the user can add several pages, reorder
+ * them, rotate them, adjust them again and remove them. With `ml-detector`
+ * the edges are detected with scanic's neural detector (about 2.2 MB
+ * downloaded with gzip the first time the scanner opens) instead of the
+ * classical one; off by default. A photo waits for that download at most
+ * `ml-max-wait` ms, and `ml-fast-connection-only` skips it on slow
+ * connections.
+ *
+ * It does not upload anything: when the user saves, it dispatches
+ * `dile-document-scanned` with the files and closes. Closing it without saving
+ * dispatches `dile-document-scan-cancelled`. Open it with `open()`.
+ *
+ * ```html
+ * <dile-scanner multipage max-bytes="5242880"
+ *   @dile-document-scanned=${e => upload(e.detail.file)}></dile-scanner>
+ * ```
+ *
+ * @fires dile-document-scanned - When the user saves; the scanner closes afterwards. `detail`: with `output="pdf"`, `{ file, pages }`: `file` is the PDF `File`; with `output="images"`, `{ files, pages }`: `files` is a `File[]` with one JPEG per page. In both cases `pages` is a `File[]` with the JPEG of each page. Bubbles and is composed.
+ * @fires dile-document-scan-cancelled - When the scanner closes without saving (Cancel button, Esc key or `close()`). No `detail`. Bubbles and is composed.
+ * @cssprop --dile-scanner-accent-color - Color of the corner handles and the document edges, also the fill of the size bar. Defaults to `--dile-primary-color`, then `#6366f1`.
+ * @cssprop [--dile-scanner-mask-color=rgba(15, 23, 42, 0.45)] - Mask over the area outside the document in the corner editor.
+ * @cssprop [--dile-scanner-editor-height=min(62dvh, 640px)] - Height of the corner editor.
+ * @cssprop [--dile-scanner-editor-background-color=#1e1e1e] - Background of the corner editor.
+ * @cssprop [--dile-scanner-modal-width=min(96vw, 900px)] - Width of the modal.
+ * @cssprop [--dile-scanner-modal-max-height=92dvh] - Maximum height of the modal.
+ * @cssprop [--dile-scanner-modal-border-radius=15px] - Border radius of the modal.
+ * @cssprop --dile-scanner-secondary-button-color - Background color of the secondary buttons (Cancel, Reset...). Defaults to a gray mixed from the theme colors.
+ * @cssprop --dile-scanner-secondary-button-text-color - Text and icon color of the secondary buttons. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-scanner-outline-button-color - Border and text color of the outlined buttons (add photo, add image). Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-scanner-muted-text-color - Color of the subtitle and the size value. Defaults to a gray mixed from the theme colors.
+ * @cssprop [--dile-scanner-page-width=min(78%, 250px)] - Width of each page card in the multipage list.
+ * @cssprop --dile-scanner-page-background-color - Background of the page cards. Defaults to `--dile-background-color`, then `#fff`.
+ * @cssprop --dile-scanner-page-border-color - Border of the page cards. Defaults to a gray mixed from the theme colors.
+ * @cssprop --dile-scanner-page-image-background-color - Background around the page image. Defaults to a gray mixed from the theme colors.
+ * @cssprop --dile-scanner-page-header-background-color - Background of the card header ("Page 2 of 3"). Defaults to a gray mixed from the theme colors.
+ * @cssprop [--dile-scanner-move-button-color=#5f6368] - Background of the arrows that move a page.
+ * @cssprop --dile-scanner-page-action-color - Color of the Rotate and Crop actions. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-scanner-remove-button-color - Color of the Delete action. Defaults to `--dile-alert-error-color`, then `#c00`.
+ * @cssprop --dile-scanner-size-track-color - Track of the size bar. Defaults to a gray mixed from the theme colors.
+ * @cssprop --dile-scanner-size-bar-color - Fill of the size bar (the error color when the limit is reached). Defaults to `--dile-scanner-accent-color`, then `--dile-on-background-color`.
+ * @cssprop [--dile-background-color=#fff] - Theme background color; the scanner grays are mixed from it.
+ * @cssprop [--dile-on-background-color=#303030] - Theme text color; the scanner grays are mixed from it.
+ * @cssprop [--dile-alert-error-color=#c00] - Color of error messages, the Delete action and the size bar when the limit is reached.
+ * @cssprop [--dile-primary-color=#6366f1] - Fallback for `--dile-scanner-accent-color`.
+ */
 export class DileScanner extends LitElement {
   static styles = [
     cornerEditorStyles,
@@ -335,17 +366,17 @@ export class DileScanner extends LitElement {
     return {
       /** Allows several pages in the same document. */
       multipage: { type: Boolean },
-      /** "pdf" (one PDF with every page) or "images" (one JPEG per page). */
+      /** `"pdf"` (one PDF with every page, also with one page) or `"images"` (one JPEG per page, always as an array). */
       output: { type: String },
-      /** Maximum size in bytes of the result (0 means no limit). */
+      /** Maximum size in bytes of the result (`0` means no limit). Attribute `max-bytes`. */
       maxBytes: { type: Number, attribute: "max-bytes" },
-      /** Longest side in pixels of each scanned page. */
+      /** Longest side in pixels of each scanned page. Attribute `max-side`. */
       maxSide: { type: Number, attribute: "max-side" },
       /** JPEG quality of each page, from 0 to 1. */
       quality: { type: Number },
-      /** File name without extension. By default, prefix + date and time. */
+      /** File name without extension. Empty: `labels.filenamePrefix` plus date and time (`scan-2026-10-19-1530.pdf`). */
       filename: { type: String },
-      /** Partial object to override the texts (see default-labels.js). */
+      /** Partial object merged with the default texts (`DEFAULT_LABELS`): pass only the texts to change. */
       labels: { type: Object },
       /**
        * Detects the edges with scanic's neural detector (more robust on hard

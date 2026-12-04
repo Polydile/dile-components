@@ -3,6 +3,24 @@ import { darkMode, lightMode } from "../../../../icons/index.js";
 import '../../switch/switch.js';
 import '../../icon/icon.js';
 
+/**
+ * Switch with an icon to toggle between light and dark themes. It adds or removes
+ * `darkModeClass` on the `<html>` element and stores the choice in `localStorage`
+ * (key `dile_light_mode_switch_state`).
+ *
+ * On creation, `darkMode` comes from the stored choice; when there is none, from whether
+ * `<html>` already has the `darkModeClass` class.
+ *
+ * @fires dile-ligth-mode-changed - When `darkMode` changes, also on the first render (the name keeps its original spelling). `detail`: `{ darkMode, syncName }`: the new `darkMode` state and the `syncName` of the switch. Bubbles and is composed; other switches with the same `syncName` listen to it on `document` to stay in sync.
+ * @cssprop [--dile-light-mode-switch-light-state-color=#303030] - Switch knob color in light mode.
+ * @cssprop [--dile-light-mode-switch-dark-state-color=#e5e5e5] - Switch knob color in dark mode.
+ * @cssprop [--dile-light-mode-switch-light-state-bar-color=#dddddd] - Switch bar color in light mode.
+ * @cssprop [--dile-light-mode-switch-dark-state-bar-color=#6c6c6c] - Switch bar color in dark mode.
+ * @cssprop [--dile-light-mode-switch-light-state-icon-color=#303030] - Icon color in light mode.
+ * @cssprop [--dile-light-mode-switch-dark-state-icon-color=#e5e5e5] - Icon color in dark mode.
+ * @cssprop [--dile-light-mode-switch-light-state-focus-color=#3d91e5] - Focus color of the switch in light mode.
+ * @cssprop [--dile-light-mode-switch-dark-state-focus-color=#ff9] - Focus color of the switch in dark mode.
+ */
 export class DileLightModeSwitch extends LitElement {
   static get styles() {
     return css`
@@ -32,12 +50,19 @@ export class DileLightModeSwitch extends LitElement {
   }
   static get properties() {
     return {
+      /** Class toggled on `document.documentElement` when the dark mode is active. */
       darkModeClass: { type: String },
+      /** Whether the dark mode is active. Reflected as an attribute. */
       darkMode: { type: Boolean, reflect: true },
+      /** Synchronizes several switches on the page: the ones with the same non-empty `syncName` share the state. */
       syncName: { type: String },
     };
   }
 
+  /**
+   * Handles `dile-ligth-mode-changed` events on `document` and copies the state of switches with the same `syncName`.
+   * @private
+   */
   sync(e) {
     if(e.detail.syncName && e.detail.syncName == this.syncName && this.darkMode != e.detail.darkMode) {
       this.darkMode = e.detail.darkMode;
@@ -55,6 +80,10 @@ export class DileLightModeSwitch extends LitElement {
     } else {
       this.darkMode = document.documentElement.classList.contains(this.darkModeClass);
     }
+    /**
+     * Bound `sync()` listener added to `document`.
+     * @private
+     */
     this.syncHandler = this.sync.bind(this);
   }
 
@@ -97,10 +126,15 @@ export class DileLightModeSwitch extends LitElement {
     `;
   }
 
+  /**
+   * Handles the `element-changed` of the inner switch.
+   * @private
+   */
   change(e) {
     this.darkMode = e.detail.value;
   } 
 
+  /** Toggles between light and dark mode. */
   toggle() {
     this.darkMode = !this.darkMode;
   }

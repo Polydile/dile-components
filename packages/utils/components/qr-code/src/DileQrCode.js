@@ -1,19 +1,41 @@
 import { html, css, LitElement } from 'lit';
 import QrCreator from 'qr-creator';
 
+/**
+ * Draws a QR code in a canvas (with qr-creator), optionally with a logo in the center.
+ * It can download the code as a PNG image or copy it to the clipboard.
+ *
+ * @fires dile-qr-code-logo-loaded - When the logo has been drawn over the QR code. No `detail`. Bubbles and is composed.
+ * @fires dile-qr-code-logo-error - When the logo image fails to load. `detail`: `{ error }`: the error event of the image. Bubbles and is composed.
+ * @fires dile-qr-code-downloaded - When `download()` has started the download. `detail`: `{ filename }`: the name of the downloaded file. Bubbles and is composed.
+ * @fires dile-qr-code-copied - When `copy()` has copied the image to the clipboard. No `detail`. Bubbles and is composed.
+ * @fires dile-qr-code-copy-error - When `copy()` fails. `detail`: `{ error }`: the error message. Bubbles and is composed.
+ */
 export class DileQrCode extends LitElement {
   static properties = {
+    /** Text or URL encoded in the QR code. When empty, the canvas is cleared. */
     value: { type: String },
+    /** Width and height of the canvas, in pixels. */
     size: { type: Number },
+    /** Color of the QR code modules. */
     fill: { type: String },
+    /** Background color of the canvas. `"transparent"` for no background. */
     background: { type: String },
+    /** Corner roundness of the modules, from `0` (square) to `0.5`. */
     radius: { type: Number },
+    /** Error correction level: `"L"`, `"M"`, `"Q"` or `"H"`. With a `logo`, it is raised to `"H"` (unless it is `"Q"`). */
     errorCorrection: { type: String, attribute: 'error-correction' },
+    /** Accessible label of the canvas. Defaults to `value`. */
     label: { type: String },
+    /** URL or data URI of a (square) logo drawn in the center of the QR code. */
     logo: { type: String },
+    /** Size of the logo, in pixels (at most 28% of the QR size). With `0`, about 22% of the QR size. */
     logoSize: { type: Number, attribute: 'logo-size' },
+    /** Corner radius, in pixels, of the badge drawn behind the logo. */
     logoRadius: { type: Number, attribute: 'logo-radius' },
+    /** Background color of the badge behind the logo. Defaults to `background`, or `#ffffff`. */
     logoBackground: { type: String, attribute: 'logo-background' },
+    /** Padding, in pixels, around the logo inside its badge. */
     logoPadding: { type: Number, attribute: 'logo-padding' },
   };
 
@@ -223,7 +245,7 @@ export class DileQrCode extends LitElement {
 
   /**
    * Downloads the QR code as a PNG image.
-   * @param {string} filename - Optional filename for the download. Defaults to 'qr-code.png'.
+   * @param {string} [filename="qr-code.png"] - Name of the downloaded file.
    */
   download(filename = 'qr-code.png') {
     const canvas = this.#getCanvas();
@@ -260,6 +282,7 @@ export class DileQrCode extends LitElement {
   /**
    * Copies the QR code as an image to the clipboard.
    * Allows pasting the QR code directly into any application that accepts images.
+   * @returns {Promise<void>}
    */
   async copy() {
     const canvas = this.#getCanvas();

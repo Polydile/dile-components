@@ -2,15 +2,33 @@ import { LitElement, html } from 'lit';
 import { DileAxios } from '../../../lib/DileAxios.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * Non-visual component that makes declarative Ajax requests with Axios. Configure it with attributes,
+ * call `generateRequest()` and receive the result in `ajax-success` or `ajax-error`.
+ *
+ * @fires dile-ajax-request-start - Right before the request is sent. No `detail`. Bubbles and is composed.
+ * @fires dile-ajax-request-end - When the request finishes, with success or error. No `detail`. Bubbles and is composed.
+ * @fires ajax-success - When the response has a status in `statusSuccessCodes`. `detail`: the JSON returned by the server or, with `responseType="blob"`, `{ blob, filename, contentType }` (`filename` from the `Content-Disposition` header, `'download'` when missing). Does not bubble.
+ * @fires ajax-error - When the request fails or the status is not a success code. `detail`: `{ message, data, errors, status }`: a human readable `message` (the server `message` or a translated one by status), the response `data`, the validation `errors` (from `getValidationErrors()` on 400 and 422, `[]` otherwise) and the HTTP `status` (`null` without response). Does not bubble.
+ * @fires ajax-response - When any response arrives, success or error. `detail`: `{ response }`: the full Axios response. Bubbles and is composed.
+ * @fires dile-ajax-raw-error - When the request fails, before any processing. `detail`: `{ error, response, status }`: the Axios `error`, the Axios `response` (`null` on network failure) and the HTTP `status` (or `null`). Bubbles and is composed.
+ */
 export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
   static get properties() {
     return {
+      /** Data to send. In `get` requests it goes in the query string, in the rest in the body. */
       data: {  type: Object },
+      /** HTTP method: `get`, `post`, `put`, `delete` or `patch`. */
       method: { type: String },
+      /** URL of the request. */
       url: { type: String },
+      /** Axios response type. Set it to `'blob'` to download files: `ajax-success` then receives `{ blob, filename, contentType }`. */
       responseType: { type: String },
+      /** HTTP status codes handled as success. */
       statusSuccessCodes: { type: Array },
+      /** When `true`, `data` is sent as `FormData` instead of JSON. Arrays of files are appended as several `key[]` entries. */
       sendDataAsFormData: { type: Boolean },
+      /** Function that receives the response data of a 400 / 422 error and returns its validation errors. Default: `(data) => data.errors`. */
       getValidationErrors: { type: Object },
     }
   }
@@ -25,6 +43,7 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
     }
   }
 
+  /** Body sent in non-`get` requests: the prepared `FormData` when `sendDataAsFormData` is set, `data` (or `{}`) otherwise. */
   get computedData() {
     if(this.formData) {
       return this.formData;
@@ -32,6 +51,7 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
     return this.data || {};
   }
 
+  /** Sends the request configured in the properties. The result arrives in `ajax-success` or `ajax-error`. */
   generateRequest() {
     let request;
     this.dispatchEvent(new CustomEvent('dile-ajax-request-start', {
@@ -95,6 +115,10 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
     });
   }
 
+  /**
+   * Turns an Axios error into `ajax-response`, `dile-ajax-raw-error` and `ajax-error` events, with a message for the status code.
+   * @param {Error} err - The Axios error.
+   */
   async describeError(err) {
     if (err.response) {
       const res = err.response;
@@ -150,6 +174,13 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
     }
   }
 
+  /**
+   * Dispatches `ajax-error`.
+   * @param {string} message - Human readable error message.
+   * @param {Object} data - Response data.
+   * @param {Object|Array} [errors] - Validation errors.
+   * @param {number|null} [status] - HTTP status code.
+   */
   dispatchError(message, data, errors = [], status = null) {
     this.dispatchEvent(new CustomEvent('ajax-error', {
       detail: {
@@ -161,6 +192,11 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
     }));
   }
 
+  /**
+   * Dispatches `dile-ajax-raw-error`.
+   * @param {Error} error - The Axios error.
+   * @param {Object|null} [response] - The Axios response, if any.
+   */
   dispatchRawError(error, response = null) {
     this.dispatchEvent(new CustomEvent('dile-ajax-raw-error', {
       bubbles: true,
@@ -173,6 +209,10 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
     }));
   }
 
+  /**
+   * Dispatches `ajax-response`.
+   * @param {Object} response - The Axios response.
+   */
   dispatchResponse(response) {
     this.dispatchEvent(new CustomEvent('ajax-response', {
       bubbles: true,

@@ -10,10 +10,14 @@ import '../../icon/icon.js';
  *
  * It inherits every feature from dile-button: `iconPosition`, `no-wrap`,
  * `label`, loading spinner and form integration.
+ *
+ * @cssprop --dile-button-icon-color - Color of the icon. Defaults to `--dile-on-primary-color`, then `#ffffff`.
+ * @cssprop --dile-button-icon-hover-color - Color of the icon on hover. Defaults to `--dile-on-primary-light-color`, then `#888`.
  */
 export class DileButtonIcon extends DileButton {
   static get properties() {
     return {
+      /** Icon to display, as a Lit template (e.g. an icon of `@dile/icons`) or any HTML template. */
       icon: { type: Object },
     };
   }

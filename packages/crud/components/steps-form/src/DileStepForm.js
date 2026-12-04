@@ -3,6 +3,23 @@ import "../../ajax/ajax.js";
 import { ResponseApiAdapter } from "../../../lib/ResponseApiAdapter.js";
 import "../step-next-prev.js";
 
+/**
+ * A step of `dile-steps-form`. It wraps the form component of its `form` slot and saves its data
+ * to `endpoint` when the user clicks the next button (or the alternative exit), after validating the
+ * form when it has a `validate()` method. `dile-steps-form` sets `active`, `step`, `steps` and `language`.
+ *
+ * @fires dile-step-form-loading - When the save request starts and ends. Bubbles and is composed. `detail`: `{ loading }`.
+ * @fires dile-step-form-success - When the step is saved. Bubbles and is composed. `detail`: `{ message, data }`: the message and the data of the response, read with the response adapter.
+ * @fires dile-step-form-error - When the step can't be saved. Bubbles and is composed. `detail`: `{ message, errors, status }`: the error message, the validation errors `{ field: message }` and the HTTP status.
+ * @fires dile-step-form-invalid - When the step is not saved because its form is not valid. Bubbles and is composed. `detail`: `{ step, errors }`: the step index and the errors `{ field: message }`.
+ * @fires dile-step-next - After the step is saved, to ask the container for the next step. Bubbles (not composed). `detail`: `{ data, alternativeExit }`.
+ * @fires dile-step-prev - When the user clicks the previous button. Bubbles (not composed). `detail`: `{ index }`: the index of the previous step.
+ * @fires dile-step-form-label-change - When `label` changes after the first render, so the container updates the indicator. Bubbles (not composed). `detail`: `{ label }`.
+ * @slot form - The form component of the step (e.g. a `DileForm` element). Required.
+ * @cssprop [--dile-step-next-prev-margin-top=1.5rem] - Top margin of the navigation buttons.
+ * @cssprop --dile-step-alternative-exit-color - Color of the alternative exit action. Defaults to `--dile-link-color`.
+ * @cssprop --dile-link-color - Theme link color, used for the alternative exit action.
+ */
 export class DileStepForm extends LitElement {
   static styles = [
     css`
@@ -17,37 +34,45 @@ export class DileStepForm extends LitElement {
 
   static get properties() {
     return {
-      /** Label of the step, shown in the steps indicator */
+      /** Label of the step, shown in the steps indicator and in the header. */
       label: { type: String },
-      /** The step is the visible one. Managed by dile-steps-form */
+      /** Whether the step is the visible one. Set by `dile-steps-form`. */
       active: { type: Boolean, reflect: true },
-      /** Endpoint where the step data is saved */
+      /** URL where the data of the step is saved. */
       endpoint: { type: String },
-      /** HTTP method used to save the step */
+      /** HTTP method used to save the step. */
       method: { type: String },
-      /** Zero-based index of the step, set by dile-steps-form */
+      /** Zero-based index of the step. Set by `dile-steps-form`. */
       step: { type: Number },
-      /** Labels of all the steps, set by dile-steps-form */
+      /** Labels of all the steps. Set by `dile-steps-form`. */
       steps: { type: Array },
-      /** Shows the alternative exit link in this step */
+      /** Shows the alternative exit action (e.g. "Save as draft") in this step. It needs `alternativeExitLabel`. */
       alternativeExit: { type: Boolean },
+      /** Text of the alternative exit action. The action is only shown when it has a label. */
       alternativeExitLabel: { type: String },
-      /** Name of the field added to the payload when the alternative exit is used. Empty to not send it */
+      /** Name of the field added to the data when the alternative exit is used. Empty to not send it. */
       alternativeExitField: { type: String },
+      /** Label of the previous button of this step. */
       prevLabel: { type: String },
+      /** Label of the next button of this step. */
       nextLabel: { type: String },
+      /** Label of the next button when this is the last step. */
       endLabel: { type: String },
-      /** Default labels, set by dile-steps-form: { prev, next, end } */
+      /** Default labels `{ prev, next, end }` of the navigation buttons. Set by `dile-steps-form`. */
       defaultLabels: { type: Object },
-      /** The form of this step receives the data returned when another step is saved */
+      /** The form of this step receives the data returned when another step is saved. */
       refreshOnSave: { type: Boolean },
+      /** Sends the data as `FormData` (for file uploads). */
       sendDataAsFormData: { type: Boolean },
-      /** Saves the step without calling the validate() method of its form */
+      /** Saves the step without calling the `validate()` method of its form. */
       skipValidation: { type: Boolean },
-      /** Also validates the form when the alternative exit is used (by default a draft is saved without validation) */
+      /** Also validates the form when the alternative exit is used. By default a draft is saved without validation. */
       validateAlternativeExit: { type: Boolean },
+      /** Response adapter of the save request. */
       responseAdapter: { type: Object },
+      /** Language of the default texts (`en`, `es`). Set by `dile-steps-form`. It is handed to the form for its validation messages, except the default `en`. */
       language: { type: String },
+      /** Whether the save request is in progress. The navigation buttons are disabled meanwhile. */
       loading: { type: Boolean },
     };
   }
@@ -66,14 +91,21 @@ export class DileStepForm extends LitElement {
     this.validateAlternativeExit = false;
     this.language = "en";
     this.loading = false;
+    /** @private */
     this.alternativeExitRequested = false;
+    /** @private */
     this.defaultResponseAdapter = new ResponseApiAdapter();
   }
 
+  /** @private The `dile-ajax` element of the save request. */
   get elajax() {
     return this.shadowRoot.getElementById("ajaxsave");
   }
 
+  /**
+   * The form component of the `form` slot.
+   * @type {HTMLElement|null}
+   */
   get form() {
     return this.querySelector('[slot="form"]');
   }
@@ -95,6 +127,7 @@ export class DileStepForm extends LitElement {
     }
   }
 
+  /** @private The response adapter in use. */
   get adapter() {
     return this.responseAdapter ?? this.defaultResponseAdapter;
   }
@@ -145,14 +178,21 @@ export class DileStepForm extends LitElement {
     `;
   }
 
+  /** Saves the step and, when saved, moves to the next step. */
   next() {
     this.submit(false);
   }
 
+  /** Saves the step with the alternative exit. */
   alternativeNext() {
     this.submit(true);
   }
 
+  /**
+   * Validates and saves the step.
+   * @param {boolean} alternativeExit - Saves with the alternative exit.
+   * @throws {Error} When there is no element in the `form` slot.
+   */
   async submit(alternativeExit) {
     const form = this.form;
     if (!form) {
@@ -198,6 +238,7 @@ export class DileStepForm extends LitElement {
     return valid;
   }
 
+  /** @private Sets `loading` and dispatches `dile-step-form-loading`. */
   setLoading(loading) {
     this.loading = loading;
     this.dispatchEvent(
@@ -209,6 +250,7 @@ export class DileStepForm extends LitElement {
     );
   }
 
+  /** @private Dispatches `dile-step-form-success` and `dile-step-next`. */
   doSuccessSave(e) {
     const alternativeExit = this.alternativeExitRequested;
     this.alternativeExitRequested = false;
@@ -230,6 +272,7 @@ export class DileStepForm extends LitElement {
     );
   }
 
+  /** @private Dispatches `dile-step-form-error` and shows the errors in the form. */
   doErrorSave(e) {
     this.alternativeExitRequested = false;
     this.setLoading(false);
@@ -245,6 +288,7 @@ export class DileStepForm extends LitElement {
     this.form?.showErrors(errors);
   }
 
+  /** @private Dispatches `dile-step-prev`. */
   navigatePrev() {
     this.dispatchEvent(
       new CustomEvent("dile-step-prev", {

@@ -2,6 +2,44 @@ import { html, css, LitElement } from "lit";
 import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 
+/**
+ * Styled wrapper of a native `<select>`, slotted in the `select` slot. It adds a label, a
+ * message, error and disabled states, a bindable `value`, form association and the
+ * `element-changed` event. The accessible name is applied to the slotted select as `aria-label`
+ * (from `label`, or `accessibleLabel` when there is no visible label) and the `message` as
+ * `aria-description`, unless the author set them on the select.
+ *
+ * @slot select - The native `<select>` element with the options. Required: the component throws an error without it.
+ * @cssprop [--dile-input-width=100%] - Width of the select.
+ * @cssprop [--dile-input-padding=7px 5px] - Padding of the select.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the select.
+ * @cssprop [--dile-select-font-size=0.875em] - Font size of the select.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the select.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the select.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the select.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the select.
+ * @cssprop [--dile-input-color=#303030] - Text color of the select.
+ * @cssprop [--dile-select-arrow-color=#303030] - Color of the arrow icon. Change it on dark backgrounds.
+ * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring.
+ * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus ring.
+ * @cssprop --dile-input-focus-border-color - Border color on focus. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop --dile-link-color - Theme color used as fallback of `--dile-input-focus-border-color`.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
+ * @cssprop [--dile-input-disabled-border-color=#eee] - Border color when `disabled`.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the select.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop --dile-on-background-color - Theme color used as fallback of `--dile-input-label-color`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator added after the label.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Left margin of the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space between the select and the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ */
 export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get styles() {
     return [
@@ -96,17 +134,25 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
 
   static get properties() {
     return {
+      /** Text of the visible label shown above the select. Also used as the select's `aria-label`. */
       label: { type: String },
       /** Accessible name of the slotted select when there is no visible label. With label, the label text is used */
       accessibleLabel: { type: String },
+      /** Value of the selected option. Kept in sync with the slotted select in both directions. */
       value: { type: String },
+      /** Name of the field, sent in the `element-changed` event and used in form submissions. Reflected. */
       name: { type: String, reflect: true },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /** Disables the slotted select (also sets `aria-disabled`). */
       disabled: { type: Boolean },
+      /** Shows the error state: error border color and `aria-invalid="true"` on the select. */
       errored: { type: Boolean },
+      /** Message shown under the select (an error message when `errored`). Applied to the select as `aria-description`. */
       message: { type: String },
+      /** Clears `errored` and `message` when the user changes the value. */
       hideErrorOnInput: { type: Boolean },
+      /** Does not dispatch `element-changed` for the initial value, when the component starts. */
       quietOnStart: { type: Boolean },
     };
   }
@@ -137,6 +183,7 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     `;
   }
 
+  /** The slotted native `<select>` element. */
   get elselect() {
     return this.querySelector("select");
   }
@@ -145,10 +192,14 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     super();
     this.errored = false;
     this.hideErrorOnInput = false;
+    /** @private */
     this.changeHandler = this.onChange.bind(this);
+    /** @private */
     this.quiet = false;
+    /** @private */
     this.internals = this.attachInternals();
     // Generate unique ID for label association
+    /** @private */
     this.selectId = `dile-select-${Math.random().toString(36).substr(2, 9)}`;
   }
 
@@ -180,6 +231,10 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     }
   }
 
+  /**
+   * Handles the `change` event of the slotted select.
+   * @private
+   */
   onChange(e) {
     this.value = e.target.value;
     if (this.hideErrorOnInput && this.errored) {
@@ -210,6 +265,10 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     }
   }
 
+  /**
+   * Syncs the ARIA attributes and the error class of the slotted select with the component state.
+   * @private
+   */
   updateSelectA11y() {
     if (!this.elselect) return;
     
@@ -264,10 +323,16 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     } 
   }
 
+  /** Sets the value to `''`, so the option with an empty value (if any) is selected. */
   clear() {
     this.value = '';
   }
 
+  /**
+   * Returns the native `<option>` of the slotted select with the given value.
+   * @param {string} id - Value of the option.
+   * @returns {HTMLOptionElement|undefined}
+   */
   getOptionByValue(id) {
     let options = this.elselect.options;
     for(let i = 0; i < options.length; i++) {
@@ -277,6 +342,10 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     }
   }
 
+  /**
+   * Sets the value without dispatching `element-changed`.
+   * @param {string} value - The new value.
+   */
   quietChange(value) {
     if (value != this.value) {
       this.quiet = true;

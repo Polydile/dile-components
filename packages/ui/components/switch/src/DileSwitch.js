@@ -3,6 +3,26 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { DileCheckbox } from '../../checkbox/src/DileCheckbox.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
 
+/**
+ * On / off switch, form-associated. It extends `dile-checkbox` (same `checked`, `value`,
+ * `name`, `disabled`, `required`, `message` and `errored` API) with a sliding switch UI and,
+ * optionally, a label that changes with the state.
+ *
+ * It dispatches `dile-switch-changed` instead of `dile-checkbox-changed` when the user toggles it.
+ *
+ * @fires dile-switch-changed - When the user toggles the switch. Bubbles and is composed. `detail`: `{ checked, name }`: the new `checked` state and the `name` of the switch.
+ * @cssprop [--dile-switch-bar-color=#ccc] - Color of the central bar.
+ * @cssprop [--dile-switch-off-state-color=#d52121] - Color of the knob when off.
+ * @cssprop [--dile-switch-on-state-color=#2566e8] - Color of the knob when on.
+ * @cssprop [--dile-switch-off-focus-color=#fdb423] - Focus border color of the knob when off.
+ * @cssprop [--dile-switch-on-focus-color=#6fc] - Focus border color of the knob when on.
+ * @cssprop [--dile-switch-flex-direction=row] - Flex direction between the switch and the label.
+ * @cssprop [--dile-switch-gap=0.5rem] - Gap between the switch and the label.
+ * @cssprop [--dile-switch-align-items=center] - Flex `align-items` between the switch and the label.
+ * @cssprop [--dile-switch-justify-content=flex-start] - Flex `justify-content` between the switch and the label.
+ * @omitinherited event dile-checkbox-changed
+ * @omitinherited cssprop --dile-checkbox-*
+ */
 export class DileSwitch extends DileCheckbox {
     static styles = [
         requiredIndicatorStyles,
@@ -57,8 +77,11 @@ export class DileSwitch extends DileCheckbox {
 
     static get properties() {
       return {
+        /** When `true`, the label is `checkedLabel` or `uncheckedLabel`, depending on the state, instead of the slotted content. Attribute: `usereactivelabels`. */
         useReactiveLabels: { type: Boolean },
+        /** Label shown when checked, with `useReactiveLabels`. Attribute: `checkedlabel`. */
         checkedLabel: { type: String },
+        /** Label shown when unchecked, with `useReactiveLabels`. Attribute: `uncheckedlabel`. */
         uncheckedLabel: { type: String },
       };
     }
@@ -96,6 +119,7 @@ export class DileSwitch extends DileCheckbox {
         return this.useReactiveLabels ? true : this._hasInner;
     }
 
+    /** @private Template of the state-dependent label. */
     get reactiveLabelsTemplate() {
         return html`
           <label id="${this._id}-label" class="label field-label">
@@ -107,6 +131,7 @@ export class DileSwitch extends DileCheckbox {
         `
       }
 
+    /** Toggles the switch (unless disabled) and dispatches `dile-switch-changed`, like a user click. */
     toggle() {
         if (this.disabled) {
           return;

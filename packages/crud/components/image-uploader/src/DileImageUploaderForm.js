@@ -7,6 +7,10 @@ import { createThumbnail } from '../../../lib/image/createThumbnail.js';
 import { formatFileSize } from '../../../lib/image/formatFileSize.js';
 import { buildValidationMessages } from '../../../lib/image/buildValidationMessages.js';
 
+/**
+ * Form with a `dile-drop-file` field, image preview and optional cropper, used inside `dile-image-uploader`.
+ * @internal
+ */
 export class DileImageUploaderForm extends DileForm(LitElement) {
   static styles = [
     css`

@@ -2,6 +2,10 @@ import { LitElement, html, css } from 'lit';
 import { clearIcon, imageIcon, pdfIcon, videocamIcon, draftIcon, folderZipIcon } from '@dile/icons';
 import '../../icon/icon.js';
 
+/**
+ * Preview of a selected file (type icon, name and remove icon) used inside `dile-drop-file`.
+ * @internal
+ */
 export class DileFilePreview extends LitElement {
   static styles = [
     css`

@@ -7,6 +7,53 @@ import { DileCloseOnEscPressed } from '../../../mixins/close-on-esc-pressed/inde
 import { labelStyles, messageStyles } from '../../input/index.js';
 import { normalizeHex, hexToHsv, hsvToHex } from '../../../lib/color/colorConversion.js';
 
+/**
+ * Form field to pick a color. A swatch button opens a panel with a saturation/brightness square,
+ * a hue slider and a hex text input. The value is a 6-digit hex string. It is form-associated
+ * (submitted with its `name`) and works with `DileForm` through the `element-changed` event.
+ *
+ * The panel closes on Escape or on a click outside it.
+ *
+ * @cssprop [--dile-color-picker-swatch-size=2em] - Size of the trigger swatch and of the preview swatch of the panel.
+ * @cssprop [--dile-color-picker-swatch-border-width=1px] - Border width of the swatches.
+ * @cssprop [--dile-color-picker-swatch-border-color=#888] - Border color of the swatches.
+ * @cssprop [--dile-color-picker-swatch-border-radius=5px] - Border radius of the swatches.
+ * @cssprop [--dile-color-picker-swatch-focus-border-width=3px] - Border width of the trigger swatch on keyboard focus.
+ * @cssprop [--dile-color-picker-error-border-color=#c00] - Border color of the trigger swatch and the hex input when `errored`.
+ * @cssprop [--dile-color-picker-panel-width=220px] - Width of the panel.
+ * @cssprop [--dile-color-picker-panel-background-color=#fff] - Background color of the panel.
+ * @cssprop [--dile-color-picker-panel-border-radius=5px] - Border radius of the panel.
+ * @cssprop [--dile-color-picker-panel-box-shadow=0 0 20px rgba(102, 102, 102, 0.5)] - Shadow of the panel.
+ * @cssprop [--dile-color-picker-panel-padding=1rem] - Padding of the panel.
+ * @cssprop [--dile-color-picker-panel-z-index=999] - z-index of the panel.
+ * @cssprop [--dile-color-picker-panel-transition=ease 0.2s] - Transition of the panel when it opens or closes.
+ * @cssprop [--dile-color-picker-sv-square-size=160px] - Height of the saturation/brightness square.
+ * @cssprop [--dile-color-picker-sv-square-border-radius=4px] - Border radius of the saturation/brightness square.
+ * @cssprop [--dile-color-picker-sv-thumb-size=14px] - Diameter of the saturation/brightness thumb.
+ * @cssprop [--dile-color-picker-sv-thumb-border-width=2px] - Ring width of the saturation/brightness thumb.
+ * @cssprop [--dile-color-picker-sv-thumb-border-color=#fff] - Ring color of the saturation/brightness thumb.
+ * @cssprop [--dile-color-picker-hue-track-height=12px] - Height of the hue slider track.
+ * @cssprop [--dile-color-picker-hue-track-border-radius=6px] - Border radius of the hue slider track.
+ * @cssprop [--dile-color-picker-hue-thumb-size=18px] - Diameter of the hue slider thumb.
+ * @cssprop [--dile-color-picker-hue-thumb-border-width=2px] - Ring width of the hue slider thumb.
+ * @cssprop [--dile-color-picker-hue-thumb-border-color=#888] - Ring color of the hue slider thumb.
+ * @cssprop [--dile-color-picker-hex-input-border-color=#888] - Border color of the hex input.
+ * @cssprop [--dile-color-picker-hex-input-border-radius=4px] - Border radius of the hex input.
+ * @cssprop [--dile-color-picker-hex-input-background-color=#fff] - Background color of the hex input.
+ * @cssprop [--dile-color-picker-hex-input-color=#303030] - Text color of the hex input.
+ * @cssprop [--dile-color-picker-hex-input-font-size=0.875rem] - Font size of the hex input.
+ * @cssprop --dile-input-focus-border-color - Focus color of the trigger swatch, the square and the hex input. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop --dile-link-color - Theme color used as the focus color fallback.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Bottom margin of the label.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space between the swatch and the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @cssprop --dile-on-background-color - Theme color used as the label color fallback.
+ */
 export class DileColorPicker extends DileOverlay(
   DileCloseDocumentClick(
     DileCloseOnEscPressed(
@@ -23,31 +70,34 @@ export class DileColorPicker extends DileOverlay(
 
   static get properties() {
     return {
-      /** Label to the element */
+      /** Label of the field. Also the accessible name of the trigger and the panel (`"Color picker"` when empty). */
       label: { type: String },
 
-      /** Name for this input field */
+      /** Name of the field, used by `DileForm`, in `element-changed` and in native form submission. Reflected to the attribute. */
       name: { type: String, reflect: true },
 
-      /** Set initial value to the input. Must be a 6-digit hex color, e.g. "#3366ff" */
+      /**
+       * Current color as a 6-digit hex string, e.g. `"#3366ff"`. A 3-digit shorthand (`"#36f"`) is
+       * normalized to 6 digits; invalid values are ignored with a console warning.
+       */
       value: { type: String },
 
-      /** Disable the input field */
+      /** Disables the field. */
       disabled: { type: Boolean },
 
-      /** ReadOnly attribute */
+      /** Makes the field read only: the panel opens but the color can't be changed. */
       readonly: { type: Boolean },
 
-      /** Has error on this input field */
+      /** Marks the field as errored: error border and `aria-invalid` on the hex input. */
       errored: { type: Boolean },
 
-      /** Message Displayed */
+      /** Message shown under the swatch (e.g. a validation error). */
       message: { type: String },
 
-      /** Hide errors on input */
+      /** Clears `errored` and `message` when the user changes the color. Attribute `hideerroroninput`. */
       hideErrorOnInput: { type: Boolean },
 
-      /** Set the application focus to this the input component after the initialization */
+      /** Moves the focus to the trigger swatch after the first render. Attribute `focusonstart`. */
       focusOnStart: { type: Boolean },
 
       _hue: { state: true },
@@ -80,13 +130,16 @@ export class DileColorPicker extends DileOverlay(
     this._hexInputValue = this.value;
     this._skipValueSync = false;
 
+    /** @private ElementInternals of the form-associated element. */
     this.internals = this.attachInternals();
   }
 
+  /** Whether the color panel is opened. Read only: use `open()`, `close()` or `toggle()`. */
   get opened() {
     return this._overlayClass === 'opened';
   }
 
+  /** @private The saturation/brightness square element. */
   get svSquareEl() {
     return this.shadowRoot.getElementById('sv-square');
   }
@@ -319,6 +372,7 @@ export class DileColorPicker extends DileOverlay(
     `;
   }
 
+  /** @private Template of the color panel. */
   get overlayTemplate() {
     return html`
       <div
@@ -380,6 +434,7 @@ export class DileColorPicker extends DileOverlay(
     `;
   }
 
+  /** @private Template of the message. */
   get messageTemplate() {
     return html`
       ${this.message
@@ -489,11 +544,13 @@ export class DileColorPicker extends DileOverlay(
     }
   }
 
+  /** Removes the errored state and clears the message. */
   clearError() {
     this.errored = false;
     this.message = '';
   }
 
+  /** Moves the focus to the trigger swatch button. */
   focus() {
     this.trigger.focus();
   }

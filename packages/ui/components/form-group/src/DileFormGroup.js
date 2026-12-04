@@ -1,5 +1,36 @@
 import { LitElement, html, css, nothing } from 'lit';
 
+/**
+ * Groups related form fields under a title, with a visual separation (`variant`) and an
+ * automatic column layout. The columns collapse to one when the component itself (not
+ * the viewport) is narrower than `breakpoint`, measured with a `ResizeObserver`.
+ *
+ * Children of the default slot can use `data-span="2"` or `data-span="full"` to take
+ * more columns (ignored when collapsed). The fields are wrapped in an element with
+ * `role="group"`, labelled by the title and described by the description.
+ *
+ * @slot - Form fields, laid out in `columns`.
+ * @slot left - Fields for the left column of the split layout, rendered before the default slot.
+ * @slot right - Fields for the right column of the split layout.
+ * @slot label - Custom title, replacing the `label` property (e.g. `<h3 slot="label">`).
+ * @cssprop [--dile-form-group-margin=0 0 1.5rem] - Margin of the component.
+ * @cssprop --dile-form-group-padding - Inner padding. Defaults to `1rem 0 0` (line), `1rem` (box) or `0` (plain).
+ * @cssprop [--dile-form-group-gap=0 1rem] - Gap between fields (rows and columns), also in the split layout.
+ * @cssprop --dile-form-group-line-color - Color of the top line (line variant) and of the border (box variant). Defaults to `--dile-secondary-dark-color`, then `#888` in the line variant, and `#ccc` in the box variant.
+ * @cssprop --dile-form-group-border-top - Top border in the line variant. Defaults to `1px solid` with the line color.
+ * @cssprop --dile-form-group-border - Border in the box variant. Defaults to `1px solid` with the line color.
+ * @cssprop [--dile-form-group-border-radius=0.5rem] - Border radius in the box variant.
+ * @cssprop [--dile-form-group-background-color=transparent] - Background in the box variant.
+ * @cssprop [--dile-form-group-header-margin-bottom=0.75rem] - Space between the header and the fields.
+ * @cssprop --dile-form-group-label-color - Color of the title. Defaults to `--dile-secondary-dark-color`, then `#888`.
+ * @cssprop [--dile-form-group-label-font-size=1.1rem] - Font size of the title.
+ * @cssprop [--dile-form-group-label-font-weight=300] - Font weight of the title.
+ * @cssprop --dile-form-group-description-color - Color of the description. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-form-group-description-font-size=0.875rem] - Font size of the description.
+ * @cssprop [--dile-form-group-split-columns=1fr 1fr] - Grid template columns of the left / right layout.
+ * @cssprop --dile-secondary-dark-color - Theme color used as fallback for the line and title colors. Defaults to `#888`.
+ * @cssprop --dile-on-background-color - Theme color used as fallback for the description color. Defaults to `#303030`.
+ */
 export class DileFormGroup extends LitElement {
   static styles = [
     css`
@@ -91,12 +122,19 @@ export class DileFormGroup extends LitElement {
 
   static get properties() {
     return {
+      /** Title of the group. When empty (and the `label` slot is empty) no header is rendered. */
       label: { type: String },
+      /** Help text shown below the title, linked to the group with `aria-describedby`. */
       description: { type: String },
+      /** When set, the title is exposed as a heading of this level (`role="heading"`, `aria-level`). Ignored when the `label` slot is used. */
       labelLevel: { type: Number, attribute: 'label-level' },
+      /** Number of columns (`1`, `2` or `3`) for the fields of the default slot. */
       columns: { type: Number, reflect: true },
+      /** Width of the component, in pixels, below which every layout collapses to one column. `0` never collapses. */
       breakpoint: { type: Number },
+      /** Visual preset: `line` (top line separator), `box` (bordered panel) or `plain` (no decoration). */
       variant: { type: String, reflect: true },
+      /** Read only. Set and reflected by the component when its width is below `breakpoint`, so it can be styled with `dile-form-group[collapsed]`. */
       collapsed: { type: Boolean, reflect: true },
       _hasSplitContent: { state: true },
       _hasLabelSlot: { state: true },
@@ -163,6 +201,10 @@ export class DileFormGroup extends LitElement {
     `;
   }
 
+  /**
+   * Template of the title, with the `label` slot.
+   * @protected
+   */
   get labelTemplate() {
     const useHeadingRole = this.labelLevel && !this._hasLabelSlot;
     return html`

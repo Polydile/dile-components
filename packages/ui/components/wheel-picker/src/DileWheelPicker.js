@@ -3,6 +3,27 @@ import { DileEmmitChange, DileNativeValidity } from '../../../mixins/form/index.
 
 const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window;
 
+/**
+ * Scrollable wheel list to pick one value, like the pickers of mobile devices. The centered item
+ * is the selected one. Form associated: the value is sent in native form submissions under `name`.
+ * Keyboard: Arrow Up / Down, Page Up / Down and Home / End.
+ *
+ * @fires dile-wheel-picker-changed - When the user changes the selected value (not when `value` is set by code). `detail`: `{ name, value, item }`: the `name` of the field, the new `value` and the normalized selected item (`{ value, label, disabled }`). Bubbles and is composed.
+ * @csspart band - The central selection band.
+ * @csspart item - Each item of the list.
+ * @csspart active-item - The centered item (in addition to `item`).
+ * @cssprop [--dile-wheel-picker-width=auto] - Width of the component.
+ * @cssprop [--dile-wheel-picker-item-height=40px] - Height of each row.
+ * @cssprop [--dile-wheel-picker-font-size=1.25rem] - Font size of the items.
+ * @cssprop [--dile-wheel-picker-text-color=#888] - Color of the items.
+ * @cssprop --dile-wheel-picker-selected-text-color - Color of the centered item. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-wheel-picker-band-background-color=rgba(90, 90, 90, 0.1)] - Background of the central selection band.
+ * @cssprop [--dile-wheel-picker-band-border-radius=8px] - Border radius of the band.
+ * @cssprop [--dile-wheel-picker-item-justify-content=center] - Horizontal alignment of the items.
+ * @cssprop --dile-wheel-picker-focus-color - Outline of the band when the list has keyboard focus. Defaults to `--dile-focus-border-color`, then `#6af`.
+ * @cssprop [--dile-on-background-color=#303030] - Theme color used as the fallback color of the centered item.
+ * @cssprop [--dile-focus-border-color=#6af] - Theme color used as the fallback focus outline.
+ */
 export class DileWheelPicker extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get formAssociated() {
     return true;
@@ -88,11 +109,17 @@ export class DileWheelPicker extends DileNativeValidity(DileEmmitChange(LitEleme
 
   static get properties() {
     return {
+      /** Items to choose from: strings, numbers or `{ value, label, disabled }` objects. */
       items: { type: Array },
+      /** Value of the selected item. Setting it scrolls the list to that item without dispatching events. */
       value: {},
+      /** Number of visible rows (attribute `visibleitems`). Even numbers are rounded up to the next odd number. */
       visibleItems: { type: Number },
+      /** Accessible label of the list. */
       label: { type: String },
+      /** Disables the interaction with the picker. */
       disabled: { type: Boolean, reflect: true },
+      /** Name of the field, sent in the event details and in native form submissions. */
       name: { type: String, reflect: true },
       _activeIndex: { state: true },
     };
@@ -109,13 +136,16 @@ export class DileWheelPicker extends DileNativeValidity(DileEmmitChange(LitEleme
     this._normalizedItems = [];
     this._scrollTimer = null;
     this._lastItemHeight = 0;
+    /** @private ElementInternals of the form associated element. */
     this.internals = this.attachInternals();
   }
 
+  /** @private The scrollable list element. */
   get scroller() {
     return this.shadowRoot?.querySelector('.scroller');
   }
 
+  /** The normalized selected item (`{ value, label, disabled }`), or `undefined`. */
   get selectedItem() {
     return this._normalizedItems[this._indexOfValue()];
   }

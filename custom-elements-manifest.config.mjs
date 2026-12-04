@@ -68,6 +68,176 @@ function litPrivateStatePlugin() {
   };
 }
 
+/**
+ * Reads the tags of a JSDoc comment: `@fires name - description`,
+ * `@slot name - description`, `@cssprop [--name=default] - description`...
+ * A tag goes on until the next tag or the end of the comment.
+ */
+function parseJsDocTags(text) {
+  const lines = text
+    .replace(/^\s*\/\*\*/, '')
+    .replace(/\*\/\s*$/, '')
+    .split('\n')
+    .map(line => line.replace(/^\s*\* ?/, ''));
+  const tags = [];
+  let current = null;
+  for (const line of lines) {
+    const match = line.match(/^@(\w+)\s*(.*)$/);
+    if (match) {
+      current = { tag: match[1], text: match[2] };
+      tags.push(current);
+    } else if (current) {
+      current.text += `\n${line}`;
+    }
+  }
+  return tags.map(({ tag, text }) => {
+    text = text.trim();
+    // `[--name=default] - description` / `name - description` / `- description`
+    const match = text.match(/^(?:\[([^\]=]+)(?:=([^\]]*))?\]|(--[^\s]+|[^\s-][^\s]*))?\s*(?:-\s+|-$)?([\s\S]*)$/);
+    const name = (match?.[1] ?? match?.[3] ?? '').trim();
+    const result = { tag, name, description: (match?.[4] ?? '').trim() };
+    if (match?.[2] !== undefined) result.default = match[2].trim();
+    return result;
+  });
+}
+
+/**
+ * The analyzer reads `@fires`, `@slot`, `@cssprop`, `@csspart`, `@prop` and `@attr` only above a
+ * class declaration. Mixins (`export const DileX = (superclass) => class extends
+ * superclass {...}`) get their description from their JSDoc, but not these
+ * tags, so the events of a mixin come out without description, and its slots
+ * and CSS custom properties are lost. This plugin applies them to the mixin;
+ * the analyzer then copies them to every class that uses the mixin. It also
+ * takes the description from that JSDoc when the analyzer leaves it empty, as it
+ * does for mixins with a block body (`(superclass) => { return class ... }`).
+ */
+function mixinJsDocPlugin() {
+  // module path -> declaration name -> { description, tags }
+  const docsByModule = new Map();
+  const kinds = {
+    fires: 'events', event: 'events',
+    slot: 'slots',
+    cssprop: 'cssProperties', cssproperty: 'cssProperties',
+    csspart: 'cssParts', part: 'cssParts',
+    prop: 'members', property: 'members',
+    attr: 'attributes', attribute: 'attributes',
+  };
+
+  return {
+    name: 'dile-mixin-jsdoc',
+    analyzePhase({ ts, node, moduleDoc }) {
+      if (!ts.isVariableStatement(node) || !node.jsDoc?.length) return;
+      const tags = node.jsDoc.flatMap(doc => parseJsDocTags(doc.getFullText()))
+        .filter(tag => kinds[tag.tag]);
+      const description = node.jsDoc
+        .map(doc => (typeof doc.comment === 'string' ? doc.comment : '').trim())
+        .filter(Boolean)
+        .join('\n\n');
+      if (!tags.length && !description) return;
+      if (!docsByModule.has(moduleDoc.path)) docsByModule.set(moduleDoc.path, new Map());
+      for (const declaration of node.declarationList.declarations) {
+        docsByModule.get(moduleDoc.path).set(declaration.name.getText(), { description, tags });
+      }
+    },
+    moduleLinkPhase({ moduleDoc }) {
+      const byName = docsByModule.get(moduleDoc.path);
+      if (!byName) return;
+      for (const decl of moduleDoc.declarations ?? []) {
+        if (decl.kind !== 'mixin' || !byName.has(decl.name)) continue;
+        const { description: mixinDescription, tags } = byName.get(decl.name);
+        if (!decl.description && mixinDescription) decl.description = mixinDescription;
+        for (const { tag, name, description, default: def } of tags) {
+          const list = (decl[kinds[tag]] ??= []);
+          const item = list.find(existing => existing.name === name);
+          const doc = { name, ...(description ? { description } : {}), ...(def !== undefined ? { default: def } : {}) };
+          if (kinds[tag] === 'members') doc.kind = 'field';
+          if (item) Object.assign(item, doc);
+          else list.push(doc);
+        }
+      }
+    },
+  };
+}
+
+/**
+ * The analyzer takes an event from `this.dispatchEvent(new CustomEvent(name, ...))`,
+ * and when `name` is not a string literal it uses the text of the expression
+ * (`eventName`, `theEvent`, a constant name) as the event name, or no name for a
+ * template string. Those events are removed: components document the real names
+ * with `@fires`.
+ */
+function computedEventNamesPlugin() {
+  // module path -> texts of the non-literal event names
+  const computedByModule = new Map();
+  return {
+    name: 'dile-computed-event-names',
+    analyzePhase({ ts, node, moduleDoc }) {
+      if (!ts.isNewExpression(node) || !['CustomEvent', 'Event'].includes(node.expression.getText())) return;
+      const first = node.arguments?.[0];
+      if (!first || ts.isStringLiteral(first) || ts.isNoSubstitutionTemplateLiteral(first)) return;
+      if (!computedByModule.has(moduleDoc.path)) computedByModule.set(moduleDoc.path, new Set());
+      computedByModule.get(moduleDoc.path).add(first.getText());
+    },
+    moduleLinkPhase({ moduleDoc }) {
+      const computed = computedByModule.get(moduleDoc.path) ?? new Set();
+      for (const decl of moduleDoc.declarations ?? []) {
+        if (!decl.events) continue;
+        decl.events = decl.events.filter(event => event.name && (event.description || !computed.has(event.name)));
+      }
+    },
+  };
+}
+
+/**
+ * A subclass can drop what it inherits but does not support, with
+ * `@omitinherited <kind> <name>` in its class JSDoc: `kind` is `event`, `slot`,
+ * `cssprop`, `csspart`, `attr` or `member`, and `name` can end in `*` to match a
+ * prefix (`@omitinherited cssprop --dile-checkbox-*`). `default` is the default slot.
+ * It runs after the analyzer copies the inherited items to the subclass.
+ */
+function omitInheritedPlugin() {
+  // module path -> class name -> [{ kind, name }]
+  const omitsByModule = new Map();
+  const kinds = {
+    event: ['events'], slot: ['slots'], cssprop: ['cssProperties'], csspart: ['cssParts'],
+    attr: ['attributes'], member: ['members'],
+  };
+  const matches = (pattern, name) => pattern.endsWith('*')
+    ? name.startsWith(pattern.slice(0, -1))
+    : name === (pattern === 'default' ? '' : pattern);
+
+  return {
+    name: 'dile-omit-inherited',
+    analyzePhase({ ts, node, moduleDoc }) {
+      if (!ts.isClassDeclaration(node) || !node.name || !node.jsDoc?.length) return;
+      const omits = node.jsDoc.flatMap(doc => parseJsDocTags(doc.getFullText()))
+        .filter(tag => tag.tag === 'omitinherited')
+        .map(tag => {
+          const [kind, name = ''] = `${tag.name} ${tag.description}`.trim().split(/\s+/);
+          return { kind, name };
+        })
+        .filter(({ kind, name }) => kinds[kind] && name);
+      if (!omits.length) return;
+      if (!omitsByModule.has(moduleDoc.path)) omitsByModule.set(moduleDoc.path, new Map());
+      omitsByModule.get(moduleDoc.path).set(node.name.getText(), omits);
+    },
+    packageLinkPhase({ customElementsManifest }) {
+      for (const mod of customElementsManifest.modules ?? []) {
+        const byClass = omitsByModule.get(mod.path);
+        if (!byClass) continue;
+        for (const decl of mod.declarations ?? []) {
+          for (const { kind, name } of byClass.get(decl.name) ?? []) {
+            for (const list of kinds[kind]) {
+              if (!decl[list]) continue;
+              decl[list] = decl[list].filter(item => !(item.inheritedFrom && matches(name, item.name)));
+            }
+          }
+        }
+      }
+    },
+  };
+}
+
 export default {
   globs: ['**/*.js'],
   exclude: [
@@ -88,5 +258,5 @@ export default {
   litelement: true,
   // The `customElements` field is set by hand in each package.json
   packagejson: false,
-  plugins: [litPrivateStatePlugin()],
+  plugins: [litPrivateStatePlugin(), mixinJsDocPlugin(), computedEventNamesPlugin(), omitInheritedPlugin()],
 };

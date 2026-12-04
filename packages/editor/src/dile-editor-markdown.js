@@ -14,6 +14,11 @@ import './dile-editor-toolbar.js';
 import { menuPlugin } from './prosemirror/menu-plugin.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
+/**
+ * Rich Markdown editor (ProseMirror view with its toolbar) used inside `dile-editor`.
+ * Renders in light DOM. Dispatches `dile-editor-markdown-initialized` and `dile-editor-change` (`detail.content`) for its host.
+ * @internal
+ */
 export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
   
   static styles = [

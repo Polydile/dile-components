@@ -16,6 +16,93 @@ import '../../action/crud-delete-action.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 import { crudStyles } from '../../../styles/crud-styles.js';
 
+/**
+ * Page of a single record of a REST resource, configured with a resource `config` object: it shows
+ * the record detail (`dile-crud-detail`), an edit button, the direct and batch actions, the single
+ * actions card, optional action groups and the relations template. `layout` chooses a stacked or a sidebar layout.
+ *
+ * The events of its inner CRUD components bubble out of it (see also `dile-crud-detail`,
+ * `dile-crud-update` and `dile-crud-single-actions`).
+ *
+ * @fires crud-item-detail-loaded - From the inner detail, when the record is loaded. Bubbles and is composed. `detail`: `{ element, previousDetail }`: the record and the full `ajax-success` detail.
+ * @fires crud-item-detail-load-error - From the inner detail, when loading the record fails. Bubbles and is composed. `detail`: the `ajax-error` detail of `dile-ajax`: `{ message, data, errors, status }`.
+ * @fires crud-update-success - From the update modal, when the record is updated. Bubbles and is composed. `detail`: the `save-success` detail of `dile-ajax-form`: `{ data, msg, previousDetail }`.
+ * @fires crud-action-requested - From the inner actions, when the user opens an action form. Bubbles and is composed. `detail`: `{ action }`: the name of the action.
+ * @fires crud-action-start - From the inner actions, when an action is sent to the server. Bubbles and is composed. `detail`: `{ action, actionIds }`.
+ * @fires crud-action-success - From the inner actions, when an action succeeds. Bubbles and is composed. `detail`: `{ msg, action, data }`: the server message, the name of the action and the extra data of the response.
+ * @fires crud-action-error - From the inner actions, when an action fails on the server. Bubbles and is composed. `detail`: `{ msg, errors }`: the server message and the validation errors `{ field: message }`.
+ * @fires crud-action-invalid - From the inner actions, when an action form is not valid. Bubbles and is composed. `detail`: `{ action, errors }`.
+ * @cssprop --dile-primary-dark-color - Background color of the actions bar. Defaults to `#d7d353`.
+ * @cssprop [--dile-crud-list-options-font-size=1rem] - Font size of the edit, direct action and "Actions" buttons.
+ * @cssprop [--dile-crud-list-options-font-weight=bold] - Font weight of the edit, direct action and "Actions" buttons.
+ * @cssprop [--dile-crud-list-options-text-transform=none] - Text transform of the edit, direct action and "Actions" buttons.
+ * @cssprop [--dile-crud-list-options-letter-spacing=0] - Letter spacing of the edit, direct action and "Actions" buttons.
+ * @cssprop [--dile-crud-list-options-padding-y=0.5rem] - Vertical padding of the edit, direct action and "Actions" buttons.
+ * @cssprop [--dile-crud-list-options-padding-x=0.8rem] - Horizontal padding of the edit, direct action and "Actions" buttons.
+ * @cssprop --dile-crud-direct-action-background-color - Background color of the direct action buttons. Defaults to `--dile-button-background-color`, then `--dile-primary-color`, then `#7BB93D`.
+ * @cssprop --dile-crud-direct-action-text-color - Text color of the direct action buttons. Defaults to `--dile-button-text-color`, then `--dile-on-primary-color`, then `#fff`.
+ * @cssprop --dile-crud-direct-action-border-color - Border color of the direct action buttons. Defaults to `--dile-button-border-color`, then `--dile-primary-dark-color`, then `#12354d`.
+ * @cssprop --dile-crud-direct-action-hover-background-color - Background color of the direct action buttons on hover. Defaults to `--dile-button-hover-background-color`, then `--dile-primary-light-color`, then `#f3f3ae`.
+ * @cssprop --dile-crud-direct-action-hover-text-color - Text color of the direct action buttons on hover. Defaults to `--dile-button-hover-text-color`, then `--dile-on-primary-light-color`, then `#303030`.
+ * @cssprop --dile-crud-direct-action-hover-border-color - Border color of the direct action buttons on hover. Defaults to `--dile-button-hover-border-color`, then `--dile-primary-color`, then `#666666`.
+ * @cssprop --dile-crud-direct-action-font-size - Font size of the direct action buttons, when `--dile-crud-list-options-font-size` is not set. Defaults to `--dile-button-font-size`, then `1rem`.
+ * @cssprop --dile-crud-direct-action-font-weight - Font weight of the direct action buttons, when `--dile-crud-list-options-font-weight` is not set. Defaults to `--dile-button-font-weight`, then `bold`.
+ * @cssprop --dile-crud-direct-action-text-transform - Text transform of the direct action buttons, when `--dile-crud-list-options-text-transform` is not set. Defaults to `--dile-button-text-transform`, then `none`.
+ * @cssprop [--dile-crud-single-gap=1.5rem] - Gap between the detail and the actions column (sidebar layout).
+ * @cssprop [--dile-crud-single-sidebar-width=18rem] - Width of the actions column (sidebar layout).
+ * @cssprop [--dile-crud-single-sidebar-gap=1rem] - Gap between the blocks of the actions column (sidebar layout).
+ * @cssprop [--dile-crud-single-sidebar-actions-padding=1rem] - Padding of the actions bar (sidebar layout).
+ * @cssprop [--dile-crud-single-sidebar-actions-border-radius=0.5rem] - Border radius of the actions bar (sidebar layout).
+ * @cssprop --dile-crud-single-sidebar-actions-background-color - Background color of the actions bar (sidebar layout). Defaults to `--dile-primary-dark-color`, then `#d7d353`.
+ * @cssprop [--dile-crud-single-groups-min-width=16rem] - Minimum width of each action group column (stacked layout).
+ * @cssprop [--dile-crud-single-groups-gap=1rem] - Gap between action groups.
+ * @cssprop [--dile-crud-single-group-buttons-gap=0.6rem] - Gap between the buttons of an action group.
+ * @cssprop [--dile-crud-single-group-padding=1rem] - Padding of an action group.
+ * @cssprop [--dile-crud-single-group-border-radius=0.5rem] - Border radius of an action group. In the sidebar layout, also of the detail.
+ * @cssprop --dile-crud-single-group-background-color - Background color of an action group. In the sidebar layout, also of the detail. Defaults to `--dile-background-color`, then `#fff`.
+ * @cssprop --dile-crud-single-group-text-color - Text color of an action group. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-crud-single-group-border=1px solid rgba(0, 0, 0, 0.08)] - Border of an action group. In the sidebar layout, also of the detail.
+ * @cssprop [--dile-crud-single-group-box-shadow=0 1px 3px rgba(0, 0, 0, 0.08)] - Box shadow of an action group. In the sidebar layout, also of the detail.
+ * @cssprop [--dile-crud-single-group-title-font-size=1.25rem] - Font size of the title of an action group.
+ * @cssprop [--dile-crud-single-group-title-font-weight=400] - Font weight of the title of an action group.
+ * @cssprop [--dile-crud-single-group-title-color=inherit] - Color of the title of an action group.
+ * @cssprop [--dile-crud-single-group-action-font-size=1rem] - Font size of the grouped action buttons.
+ * @cssprop [--dile-crud-single-group-action-font-weight=normal] - Font weight of the grouped action buttons.
+ * @cssprop [--dile-crud-single-group-action-border-radius=0.5rem] - Border radius of the grouped action buttons.
+ * @cssprop [--dile-crud-single-group-action-border-width=1px] - Border width of the grouped action buttons.
+ * @cssprop [--dile-crud-single-group-action-padding-y=0.6rem] - Vertical padding of the grouped action buttons.
+ * @cssprop [--dile-crud-single-group-action-padding-x=0.8rem] - Horizontal padding of the grouped action buttons.
+ * @cssprop [--dile-crud-single-group-action-justify-content=center] - Alignment of the content of the grouped action buttons and, in the sidebar layout, of every button of the actions column.
+ * @cssprop [--dile-crud-single-group-action-text-align=center] - Alignment of the wrapped label lines of the same buttons.
+ * @cssprop --dile-crud-single-group-action-text-transform - Text transform of the grouped action buttons and, in the sidebar layout, of the edit, direct action and "Actions" buttons. Defaults to `--dile-button-text-transform` (grouped buttons) or `--dile-crud-list-options-text-transform` (column buttons), then `none`.
+ * @cssprop --dile-crud-single-action-primary-background-color - Background color of the grouped action buttons of the `primary` variant. Defaults to `--dile-primary-color`, then `#7BB93D`.
+ * @cssprop --dile-crud-single-action-primary-text-color - Text and icon color of the grouped action buttons of the `primary` variant. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop --dile-crud-single-action-primary-border-color - Border color of the grouped action buttons of the `primary` variant. Defaults to `--dile-primary-color`, then `#7BB93D`.
+ * @cssprop --dile-crud-single-action-primary-hover-background-color - Background color on hover of the grouped action buttons of the `primary` variant. Defaults to `--dile-primary-dark-color`, then `#12354d`.
+ * @cssprop --dile-crud-single-action-primary-hover-text-color - Text and icon color on hover of the grouped action buttons of the `primary` variant. Defaults to `--dile-on-primary-dark-color`, then `#fff`.
+ * @cssprop --dile-crud-single-action-primary-hover-border-color - Border color on hover of the grouped action buttons of the `primary` variant. Defaults to `--dile-primary-dark-color`, then `#12354d`.
+ * @cssprop [--dile-crud-single-action-outline-background-color=transparent] - Background color of the grouped action buttons of the `outline` variant.
+ * @cssprop --dile-crud-single-action-outline-text-color - Text and icon color of the grouped action buttons of the `outline` variant. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop [--dile-crud-single-action-outline-border-color=currentColor] - Border color of the grouped action buttons of the `outline` variant.
+ * @cssprop [--dile-crud-single-action-outline-hover-background-color=rgba(0, 0, 0, 0.05)] - Background color on hover of the grouped action buttons of the `outline` variant.
+ * @cssprop --dile-crud-single-action-outline-hover-text-color - Text and icon color on hover of the grouped action buttons of the `outline` variant. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-crud-single-action-outline-hover-border-color - Border color on hover of the grouped action buttons of the `outline` variant. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-crud-single-action-danger-background-color - Background color of the grouped action buttons of the `danger` variant. Defaults to a 15% tint of `--dile-danger-color` (`#e31e1b`).
+ * @cssprop --dile-crud-single-action-danger-text-color - Text and icon color of the grouped action buttons of the `danger` variant. Defaults to `--dile-danger-color`, then `#e31e1b`.
+ * @cssprop --dile-crud-single-action-danger-border-color - Border color of the grouped action buttons of the `danger` variant. Defaults to a 40% tint of `--dile-danger-color` (`#e31e1b`).
+ * @cssprop --dile-crud-single-action-danger-hover-background-color - Background color on hover of the grouped action buttons of the `danger` variant. Defaults to `--dile-danger-color`, then `#e31e1b`.
+ * @cssprop --dile-crud-single-action-danger-hover-text-color - Text and icon color on hover of the grouped action buttons of the `danger` variant. Defaults to `--dile-on-danger-color`, then `#fff`.
+ * @cssprop --dile-crud-single-action-danger-hover-border-color - Border color on hover of the grouped action buttons of the `danger` variant. Defaults to `--dile-danger-color`, then `#e31e1b`.
+ * @cssprop --dile-primary-color - Theme color of the primary grouped buttons and the direct action buttons.
+ * @cssprop --dile-on-primary-color - Theme text color of the primary grouped buttons and the direct action buttons.
+ * @cssprop --dile-primary-light-color - Theme color of the direct action buttons on hover.
+ * @cssprop --dile-on-primary-light-color - Theme text color of the direct action buttons on hover.
+ * @cssprop --dile-on-primary-dark-color - Theme text color of the primary grouped buttons on hover.
+ * @cssprop --dile-danger-color - Theme color of the danger grouped buttons.
+ * @cssprop --dile-on-danger-color - Theme text color of the danger grouped buttons on hover.
+ * @cssprop --dile-background-color - Theme background color of the action groups and the update modal.
+ * @cssprop --dile-on-background-color - Theme text color of the action groups, the outline grouped buttons and the update modal.
+ */
 export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
   static styles = [
     formStyles,
@@ -211,15 +298,18 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
 
   static get properties() {
     return {
+      /** Resource configuration object (see the resource config docs of `@dile/crud`). */
       config: { type: Object },
+      /** Id of the record shown. Nothing is rendered while it is empty. */
       relatedId: { type: String },
+      /** The loaded record. It is set when the detail loads and passed to the actions and the relations template. */
       element: { type: Object },
+      /** Ids the actions apply to: an array with `relatedId`. It is set from `relatedId`. */
       actionIds: { type: Array },
       /**
-       * Visual layout of the component:
-       * - 'stacked' (default): detail, then the actions bar and the action card below.
-       * - 'sidebar': detail on the left and a column with the actions on the right.
-       * Falls back to config.customization.singleLayout when not set.
+       * Visual layout: `"stacked"` (detail, then the actions bar and the actions card below) or
+       * `"sidebar"` (detail on the left and a column with the actions on the right).
+       * When not set, `config.customization.singleLayout` is used, then `"stacked"`. Reflected as an attribute.
        */
       layout: { type: String, reflect: true },
     };
@@ -230,12 +320,13 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     this.actionIds = [];
   }
 
+  /** @private The layout in use. */
   get computedLayout() {
     const layout = this.layout || this.config?.customization?.singleLayout;
     return DileCrudSingle.layouts.includes(layout) ? layout : 'stacked';
   }
 
-  /** List actions (batch menu or dispatcher) take the full width of the column in the sidebar layout. */
+  /** @private List actions (batch menu or dispatcher) take the full width of the column in the sidebar layout. */
   get fullWidthActions() {
     return this.computedLayout === 'sidebar';
   }
@@ -264,6 +355,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `
   }
 
+  /** @private Whether the actions bar has any button. */
   get showActionsBar() {
     const c = this.config;
     const hasEdit = !c?.customization?.disableEdit;
@@ -272,6 +364,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     return hasEdit || hasDirectActions || hasListActions;
   }
 
+  /** @private Template of the layout and the relations. */
   get contentTemplate() {
     return html`
       ${this.computedLayout === 'sidebar'
@@ -282,6 +375,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `;
   }
 
+  /** @private Template of the stacked layout. */
   get stackedLayoutTemplate() {
     return html`
       <main class="elcontainer">
@@ -295,6 +389,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `;
   }
 
+  /** @private Template of the sidebar layout. */
   get sidebarLayoutTemplate() {
     return html`
       <div class="sidebar-container">
@@ -313,6 +408,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `;
   }
 
+  /** @private Template of the actions bar. */
   get actionsBarTemplate() {
     if (!this.showActionsBar) return '';
     return html`
@@ -328,6 +424,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `;
   }
 
+  /** @private Template of the detail. */
   get detailTemplate() {
     return html`
       <dile-crud-detail
@@ -340,6 +437,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `
   }
 
+  /** @private Template of the single actions card. */
   get singleActionsTemplate() {
     return html`
       <dile-crud-single-actions
@@ -358,6 +456,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `
   }
 
+  /** @private Template of the direct action buttons. */
   get directActionsTemplate() {
     return this.ungroupedDirectActionNames.map(actionName => {
       const action = (this.config.actions.single || []).find(a => a.name === actionName);
@@ -371,16 +470,19 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     });
   }
 
+  /** @private Direct actions not included in a group. */
   get ungroupedDirectActionNames() {
     const grouped = this.groupedActionNames;
     return (this.config?.actions?.directSingleActions || []).filter(name => !grouped.includes(name));
   }
 
+  /** @private Names of the actions included in groups. */
   get groupedActionNames() {
     const groups = this.config?.actions?.singleGroups || [];
     return [...new Set(groups.flatMap(group => group?.actions || []))];
   }
 
+  /** @private The action groups with their visible actions. */
   get actionGroups() {
     const groups = this.config?.actions?.singleGroups || [];
     const singleActions = this.config?.actions?.single || [];
@@ -398,6 +500,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     return ['primary', 'outline', 'danger'];
   }
 
+  /** @private Returns the variant of a grouped action button. */
   actionVariant(action) {
     if (DileCrudSingle.actionVariants.includes(action.variant)) {
       return action.variant;
@@ -405,6 +508,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     return action.destructive ? 'danger' : 'primary';
   }
 
+  /** @private Template of the action groups. */
   get actionGroupsTemplate() {
     const groups = this.actionGroups;
     if (groups.length === 0) return '';
@@ -427,30 +531,45 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     `;
   }
 
+  /** @private The `dile-crud-detail` element. */
   get detailElement() {
     return this.shadowRoot.getElementById('eldetail');
   }
 
+  /** @private The `dile-crud-single-actions` element. */
   get singleActionsElement() {
     return this.shadowRoot.querySelector('dile-crud-single-actions');
   }
 
+  /** Reloads the record detail. */
   refresh() {
     this.detailElement.refresh();
   }
 
+  /**
+   * Alias of `triggerAction()`, used by the direct action buttons.
+   * @param {string} actionName - Name of the action.
+   * @param {object} [initialData] - Values to set in the action form for this opening.
+   */
   triggerDirectAction(actionName, initialData) {
     this.singleActionsElement.triggerAction(actionName, initialData);
   }
 
+  /**
+   * Opens the form of a single action.
+   * @param {string} actionName - Name of the action.
+   * @param {object} [initialData] - Values to set in the action form, only for this opening.
+   */
   triggerAction(actionName, initialData) {
     this.singleActionsElement.triggerAction(actionName, initialData);
   }
 
+  /** @private Stores the loaded record. */
   elementLoaded(e) {
     this.element = e.detail.element;
   }
 
+  /** @private Refreshes the detail after a non destructive action and runs `config.onActionSingleSuccess`. */
   actionSuccess(e) {
     if(!this.config.destructiveActionNames.includes(e.detail.action)) {
       this.refresh();
@@ -461,6 +580,10 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     }
   }
 
+  /**
+   * Starts the edition of the record: opens the update modal, or calls `config.updateOperation.handler(relatedId, this, element)`
+   * when the update operation is a handler.
+   */
   edit() {
     if (this.config.updateOperation?.type === 'modal') {
       this.updateElement.edit(this.relatedId);

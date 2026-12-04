@@ -5,6 +5,12 @@ import '@dile/ui/components/menu-overlay/menu-overlay.js';
 import '@dile/ui/components/button/button.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
+/**
+ * Dialog of the `dile-editor` toolbar to insert an image (URL and alt text). Use it in the
+ * `dialogTemplate` of a custom `ToolbarImage` command (see the `additionalCommands` docs of `dile-editor`).
+ *
+ * @fires accept-image-dialog - When the user accepts the dialog. `detail`: `{ src, alt }`: the image URL and its alternative text. Bubbles and is composed.
+ */
 export class DileEditorImageDialog extends DileI18nMixin(LitElement) {
   static styles = [
     css`
@@ -40,15 +46,31 @@ export class DileEditorImageDialog extends DileI18nMixin(LitElement) {
       </dile-menu-overlay>
     `;
   }
+  /**
+   * The inner `dile-menu-overlay`.
+   * @private
+   */
   get menu() {
     return this.shadowRoot.querySelector('dile-menu-overlay');
   }
+  /**
+   * The URL input.
+   * @private
+   */
   get srcInput() {
     return this.shadowRoot.getElementById('src');
   }
+  /**
+   * The alt text input.
+   * @private
+   */
   get altInput() {
     return this.shadowRoot.getElementById('alt')
   }
+  /**
+   * Opens the dialog. When the editor selection is an image, the fields are filled with its `src` and `alt`.
+   * @param {EditorView} view - The ProseMirror view of the editor.
+   */
   open(view) {
     if (view.state.selection instanceof NodeSelection && view.state.selection.node.type == schema.nodes.image) {
       let attrs = view.state.selection.node.attrs
@@ -57,9 +79,11 @@ export class DileEditorImageDialog extends DileI18nMixin(LitElement) {
     }
     this.menu.open();
   }
+  /** Closes the dialog. */
   close() {
     this.menu.close();
   }
+  /** Closes the dialog, dispatches `accept-image-dialog` with the values and empties the fields. */
   accept() {
     this.close();
     this.dispatchEvent(new CustomEvent('accept-image-dialog', {

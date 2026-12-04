@@ -3,18 +3,26 @@ import { LitElement, html, css } from 'lit';
 let idCounter = 0;
 const generateId = (prefix) => `${prefix}-${++idCounter}`;
 
+/**
+ * Shows one of its child elements (pages) at a time, with a fade transition. The active page is set
+ * by `selected`, matched by index or by the `attrForSelected` attribute. It can be linked to a selector
+ * like `dile-tabs` or `dile-selector` with `selectorId`, and selects the page of a field that asks to be
+ * revealed (`dile-reveal` event, e.g. a field with a validation error inside a hidden page).
+ *
+ * @slot - The pages. Only the selected one is displayed.
+ */
 export class DilePages extends LitElement {
   static get properties() {
     return {
-      /** Attribute in the page element, to match the selected property value */
+      /** Name of the attribute of the pages matched with `selected`. When empty, `selected` is the index of the page. Attribute: `attrforselected`. */
       attrForSelected: { type: String },
-      /** Set the selected page */
+      /** The selected page: its index, or the value of its `attrForSelected` attribute. */
       selected: { type: String },
-      /** A selector interface to change the tabs */
+      /** Links the pages to a selector (`dile-tabs`, `dile-selector`) with the same `selectorId`, which changes the selected page. Attribute: `selectorid`. */
       selectorId: { type: String },
-      /** Display to the element that is shown */
+      /** CSS `display` value set on the visible page. Attribute: `showdisplay`. */
       showDisplay: { type: String },
-      /** Tabs mode: marks each page as role="tabpanel" and links it with its dile-tab (same selectorId) */
+      /** Tabs mode: marks each page as `role="tabpanel"` and links it with its `dile-tab` of the `dile-tabs` with the same `selectorId` (`aria-labelledby` / `aria-controls`). */
       tabpanels: { type: Boolean },
     };
   }
@@ -26,6 +34,7 @@ export class DilePages extends LitElement {
 
   constructor() {
     super();
+    /** Duration of the fade transition of the pages, in milliseconds. Applied when the pages are initialized. */
     this.transitionTime = 1000;
     this.selected = 0;
     this._pageInitialization();
@@ -94,8 +103,9 @@ export class DilePages extends LitElement {
   }
 
   /**
-   * Call this method to attach other HTML in the component, to use it as pages, instead of the light DOM
+   * Replaces the content of the component with the given HTML and uses its elements as the pages.
    *
+   * @param {string} htmlElements - HTML of the new pages.
    * @return {void}
    */
   initializeExternalPages(htmlElements) {
@@ -180,10 +190,10 @@ export class DilePages extends LitElement {
   }
 
   /**
-   * Hide a page, sending arbitrary data as parameters.  
+   * Hides a page.
    *
-   * @param {selected} the page to hide
-   * @param {attrForSelected} the attribute to match the selected value
+   * @param {string|number} selected - The page to hide: its index, or the value of its `attrForSelected` attribute.
+   * @param {string} [attrForSelected] - Attribute to match `selected`. When empty, `selected` is an index.
    * @return {void}
    */
   hidePage(selected, attrForSelected) {

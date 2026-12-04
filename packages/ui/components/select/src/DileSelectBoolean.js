@@ -2,6 +2,15 @@ import { html, css, LitElement } from "lit";
 import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import '../select.js';
 
+/**
+ * Yes/No select for boolean values. It renders a `dile-select` with two options and its
+ * `value` is a real boolean (`true` or `false`), or `undefined` / `null` when empty. In a native
+ * `<form>` it behaves like a checkbox: it is submitted with value `on` only when `true`.
+ *
+ * All the rendering is delegated to the inner `dile-select`, so it is styled with the
+ * dile-select CSS custom properties (`--dile-input-*`, `--dile-select-*`), which inherit
+ * through the shadow DOM.
+ */
 export class DileSelectBoolean extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get formAssociated() {
     return true;
@@ -17,17 +26,27 @@ export class DileSelectBoolean extends DileNativeValidity(DileEmmitChange(LitEle
 
   static get properties() {
     return {
+      /** Text of the label shown above the select. */
       label: { type: String },
+      /** Boolean value of the field: `true`, `false`, or `undefined` / `null` when empty (e.g. after `clear()`). */
       value: {},
+      /** Name of the field, sent in the `element-changed` event and used in form submissions. Reflected. */
       name: { type: String, reflect: true },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /** Disables the select. */
       disabled: { type: Boolean },
+      /** Shows the error state. */
       errored: { type: Boolean },
+      /** Message shown under the select (an error message when `errored`). */
       message: { type: String },
+      /** Clears `errored` and `message` when the user changes the value. */
       hideErrorOnInput: { type: Boolean },
+      /** Does not dispatch `element-changed` for the initial value, when the component starts. */
       quietOnStart: { type: Boolean },
+      /** Text of the option for `true`. */
       trueOption: { type: String },
+      /** Text of the option for `false`. */
       falseOption: { type: String },
     };
   }
@@ -38,7 +57,9 @@ export class DileSelectBoolean extends DileNativeValidity(DileEmmitChange(LitEle
     this.falseOption = 'No';
     this.errored = false;
     this.hideErrorOnInput = false;
+    /** @private */
     this.quiet = false;
+    /** @private */
     this.internals = this.attachInternals();
     this.value = false;
   }
@@ -109,10 +130,12 @@ export class DileSelectBoolean extends DileNativeValidity(DileEmmitChange(LitEle
     }
   }
 
+  /** Empties the field: sets the value to `undefined`. */
   clear() {
     this.value = undefined;
   }
 
+  /** Clears the error state: sets `errored` to `false` and empties `message`. */
   clearError() {
     this.errored = false;
     this.message = '';

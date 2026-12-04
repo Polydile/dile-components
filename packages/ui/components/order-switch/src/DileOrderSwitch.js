@@ -4,6 +4,19 @@ import { switchLeftIcon } from '@dile/icons/index.js';
 import '../../button/button-icon.js'
 
 
+/**
+ * Sort order switch: a rotating arrow icon that toggles the `value` between `"asc"` and `"desc"`,
+ * plus a label. It does not sort anything by itself: listen to `element-changed` to reorder a
+ * listing. Any other value is reset to `"asc"`. Form associated; a form reset restores the initial value.
+ *
+ * Clicking the label dispatches `element-changed` with the current value (to make this option the
+ * active one) or, when `selected`, toggles the order.
+ *
+ * @cssprop --dile-order-switch-icon-color - Color of the icon. Defaults to `--dile-link-color`, then `#3399ff`.
+ * @cssprop --dile-link-color - Theme color used as fallback of `--dile-order-switch-icon-color`.
+ * @cssprop [--dile-order-switch-icon-size=1.5rem] - Size of the icon.
+ * @cssprop [--dile-order-switch-text-decoration=none] - Text decoration of the label.
+ */
 export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get formAssociated() {
     return true;
@@ -11,8 +24,11 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitEleme
 
   static get properties() {
     return {
+      /** Current order: `"asc"` or `"desc"`. */
       value: { type: String },
+      /** Name of the switch, sent in the `element-changed` event and used in form submissions. */
       name: { type: String },
+      /** Text of the label, shown after the icon. */
       label: { type: String },
       /** Marks this switch as the one currently in effect, e.g. inside a group of
        * order options where only one applies at a time. When true, clicking the
@@ -26,6 +42,7 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitEleme
     super();
     this.value = "asc";
     this.selected = false;
+    /** @private */
     this.internals = this.attachInternals();
   }
 
@@ -101,6 +118,10 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitEleme
     }
   }
 
+  /**
+   * Handles the click on the label.
+   * @private
+   */
   onlyChange(e) {
     e.preventDefault();
     if (this.selected) {
@@ -110,6 +131,9 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitEleme
     }
   }
 
+  /**
+   * Toggles the value between `"asc"` and `"desc"`.
+   */
   toggle() {
     this.value = this.value === "asc" ? "desc" : "asc";
   }

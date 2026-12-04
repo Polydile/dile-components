@@ -4,9 +4,33 @@ import '../crud-filters-form.js';
 import '../crud-list-options.js'
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
+/**
+ * Filters control of the CRUD toolbar: a `dile-crud-list-options` button that opens a form with
+ * the filters of the resource config (`availableFilters`: checkboxes, selects and ajax selects).
+ *
+ * @fires filters-changed - When the user changes a filter, or `removeFilter()` is called. Bubbles and is composed. `detail`: `{ filters }`: the filters array, with the `value`, `active` (and `valueLabel` for `select_ajax`) of each filter updated.
+ * @fires filters-display-changed - When the label of the selected option of a `select_ajax` filter becomes known, so the chips can show it without reloading the list. Bubbles and is composed. `detail`: `{ filters }`.
+ * @cssprop --dile-crud-filters-label-font-size - Font size of the filters form and its labels. Defaults to `--dile-input-label-font-size`, then `1em`.
+ * @cssprop --dile-crud-filters-select-font-size - Font size of the select fields. Defaults to `--dile-select-font-size`, then `0.875em`.
+ * @cssprop --dile-crud-filters-input-padding - Padding of the fields. Defaults to `--dile-input-padding`, then `5px`.
+ * @cssprop --dile-crud-filters-label-margin-bottom - Bottom margin of the labels. Defaults to `--dile-input-label-margin-bottom`, then `4px`.
+ * @cssprop [--dile-crud-filters-field-margin=0.4rem 0] - Margin of the checkbox filters.
+ * @cssprop [--dile-crud-action-color=#888] - Background color of the filters button and the round icon.
+ * @cssprop [--dile-on-crud-action-color=#fff] - Text color of the filters button.
+ * @cssprop [--dile-crud-action-focus-color=#12354d] - Outline color of the focused round icon.
+ * @cssprop [--dile-crud-list-options-font-size=1rem] - Font size of the filters button.
+ * @cssprop [--dile-crud-list-options-font-weight=bold] - Font weight of the filters button.
+ * @cssprop [--dile-crud-list-options-text-transform=none] - Text transform of the filters button.
+ * @cssprop [--dile-crud-list-options-letter-spacing=0] - Letter spacing of the filters button.
+ * @cssprop [--dile-crud-list-options-padding-y=0.5rem] - Vertical padding of the filters button.
+ * @cssprop [--dile-crud-list-options-padding-x=0.8rem] - Horizontal padding of the filters button.
+ * @cssprop --dile-primary-light-color - Background color of the overlay content.
+ * @cssprop --dile-on-primary-light-color - Text color of the overlay content.
+ */
 export class DileCrudFilters extends DileI18nMixin(LitElement) {
     static get properties() {
       return {
+        /** Filters of the resource config (`availableFilters`), with their current `value` and `active` state. */
         filters: { type: Array }
       };
     }
@@ -24,6 +48,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
         `;
     }
 
+    /** @private Template of the filters form. */
     get formTemplate() {
         return html`
             <dile-crud-filters-form 
@@ -35,6 +60,10 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
         `;
     }
 
+    /**
+     * Clears a filter (unchecks it or resets its select) and dispatches `filters-changed`.
+     * @param {string} filterName - Name of the filter.
+     */
     removeFilter(filterName) {
         const form = this.shadowRoot.getElementById('elform');
         if (form) {
@@ -51,6 +80,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
         this.dispatchFiltersChanged();
     }
 
+    /** @private Updates the filters from the form data. */
     filtersChanged(e) {
         const data = e.detail.data;
         const form = this.shadowRoot.getElementById('elform');
@@ -66,6 +96,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
         this.dispatchFiltersChanged();
     }
 
+    /** @private Sets the value and the active state of a filter. */
     setFilterValue(filter, value, valueLabel = '') {
         switch (filter.type) {
             case 'select':
@@ -85,6 +116,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
 
     // Options of a select_ajax filter were loaded: resolve the chip label without
     // dispatching filters-changed (that would reload the list).
+    /** @private Resolves the chip label of a `select_ajax` filter. */
     selectAjaxDataLoaded(e) {
         const { name, value, selectedLabel } = e.detail;
         const filter = this.filters.find(f => f.name === name && f.type === 'select_ajax');
@@ -103,6 +135,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
         }
     }
 
+    /** @private Dispatches `filters-changed`. */
     dispatchFiltersChanged() {
         this.dispatchEvent(new CustomEvent('filters-changed', {
             bubbles: true,

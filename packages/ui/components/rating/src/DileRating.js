@@ -1,9 +1,21 @@
 import { html, css, LitElement } from "lit";
 
+/**
+ * Five-star rating. Displays a value from 0 to 5 (floats are shown with empty, half or
+ * full stars) and, unless `disableChanges` is set, lets the user pick a new rating by clicking a star.
+ *
+ * @fires dile-rating-selected - When the user clicks a star (not fired with `disableChanges`). Bubbles and is composed. `detail`: `{ value }`: the new rating, from 1 to 5.
+ * @cssprop [--dile-rating-gap=0] - Space between the stars.
+ * @cssprop [--dile-rating-undefined-color=#ddd] - Star color while the rating is undefined (`value` is 0 and the pointer is not over the stars).
+ * @cssprop [--dile-star-color=#FFA41C] - Star color.
+ * @cssprop [--dile-star-size=32px] - Star size.
+ */
 export class DileRating extends LitElement {
   static get properties() {
     return {
+      /** Rating from 0 to 5. `0` means an undefined rating. Float values are displayed rounded to empty, half or full stars. */
       value: { type: Number },
+      /** When `true`, the rating is read-only. Attribute: `disablechanges`. */
       disableChanges: { type: Boolean },
       _mouseInside: { type: Boolean },
       _starValues: { type: Array },
@@ -67,6 +79,7 @@ export class DileRating extends LitElement {
     `;
   }
 
+  /** @private Recomputes the fill of each star from the value or the hovered star. */
   updateStarValues() {
     if (this._mouseInside) {
       this._starValues = this.generateValuesArray(this._temporalValue);  
@@ -75,6 +88,7 @@ export class DileRating extends LitElement {
     }
   }
 
+  /** @private Converts a rating into the fill (0 to 1) of each of the 5 stars. */
   generateValuesArray(value) {
     let values = [];
     for (let i = 0; i < 5; i++) {
@@ -89,6 +103,7 @@ export class DileRating extends LitElement {
     return values;
   }
 
+  /** @private Handles the click on a star. */
   starSelected(e) {
     if (! this.disableChanges) {
       this.value = e.detail.index + 1;
@@ -102,16 +117,19 @@ export class DileRating extends LitElement {
     }
   }
 
+  /** @private Handles the pointer entering a star. */
   starEnter(e) {
     this._temporalValue = e.detail.index + 1;
   }
 
+  /** @private Handles the pointer entering the stars. */
   doMouseEnter() {
     if (! this.disableChanges) {
       this._mouseInside = true;
     }
   }
 
+  /** @private Handles the pointer leaving the stars. */
   doMouseLeave() {
     this._mouseInside = false;
     this._temporalValue = undefined;

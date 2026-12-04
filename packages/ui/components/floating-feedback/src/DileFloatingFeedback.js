@@ -1,6 +1,23 @@
 import { LitElement, html, css } from 'lit';
 import '../../icon/icon.js';
 
+/**
+ * Shows a short message that floats up and fades out above the slotted element, for
+ * quick feedback like "Copied!" or "Saved". Call `show()` to display it; several
+ * calls in a row stack with a small delay.
+ *
+ * The floating message is appended to `document.body`. Its CSS custom properties are
+ * read from the component when the message is created.
+ *
+ * @slot - The element the message is anchored to (the first child element is used to compute the position).
+ * @cssprop [--dile-floating-feedback-background-color=rgba(0, 0, 0, 0.8)] - Background color of the message.
+ * @cssprop [--dile-floating-feedback-text-color=#fff] - Text color of the message (also used for the icon).
+ * @cssprop [--dile-floating-feedback-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-floating-feedback-font-weight=500] - Font weight of the message.
+ * @cssprop [--dile-floating-feedback-padding=0.5rem 0.75rem] - Padding of the message.
+ * @cssprop [--dile-floating-feedback-border-radius=4px] - Border radius of the message.
+ * @cssprop [--dile-floating-feedback-icon-size=1.2em] - Size of the icon. As the message lives in `document.body`, it is resolved there, not on the component.
+ */
 export class DileFloatingFeedback extends LitElement {
   static styles = [
     css`
@@ -17,9 +34,13 @@ export class DileFloatingFeedback extends LitElement {
 
   static get properties() {
     return {
+      /** Default text of the message, used when `show()` is called without text. */
       feedback: { type: String },
+      /** Duration of the floating animation, in milliseconds. */
       duration: { type: Number },
+      /** Icon shown before the text: an icon template from `@dile/icons` (set it as a property, e.g. `.icon=${doneIcon}`). */
       icon: { type: Object },
+      /** Hides the icon even if `icon` is set. */
       hideIcon: { type: Boolean }
     };
   }
@@ -30,6 +51,10 @@ export class DileFloatingFeedback extends LitElement {
     this.duration = 1000;
     this.icon = null;
     this.hideIcon = false;
+    /**
+     * Ids of the messages currently on screen, used to delay stacked messages.
+     * @private
+     */
     this.activeInstances = new Set();
   }
 
@@ -39,6 +64,10 @@ export class DileFloatingFeedback extends LitElement {
     `;
   }
 
+  /**
+   * Shows the floating message above the slotted element.
+   * @param {string} [text] - Text to show. Defaults to the `feedback` property; when both are empty nothing is shown.
+   */
   show(text) {
     const feedbackText = text || this.feedback;
     if (!feedbackText) {
@@ -49,6 +78,10 @@ export class DileFloatingFeedback extends LitElement {
     this.createFloatingElement(feedbackText);
   }
 
+  /**
+   * Creates the floating message element, appends it to `document.body` and removes it after the animation.
+   * @private
+   */
   createFloatingElement(text) {
     // Create instance ID and add to active set
     const instanceId = Math.random();
@@ -145,6 +178,10 @@ export class DileFloatingFeedback extends LitElement {
     }, totalTime);
   }
 
+  /**
+   * Adds the keyframes of the animation to the document head once.
+   * @private
+   */
   ensureAnimationStyles() {
     // Check if styles are already injected
     if (document.getElementById('dile-floating-feedback-styles')) {

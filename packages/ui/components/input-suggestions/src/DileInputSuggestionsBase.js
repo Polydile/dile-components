@@ -17,8 +17,6 @@ const FORWARDED_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Tab'];
 const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option-content'];
 
 /**
- * # DileInputSuggestionsBase
- *
  * Free text field with suggestions (editable combobox, WAI-ARIA APG "list autocomplete"
  * pattern). The field value is always the typed text. Choosing a suggestion copies its
  * `displayProperty` into the field and emits `dile-input-suggestions-selected` with the whole
@@ -45,19 +43,42 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * - The `option`, `option-highlighted`, `option-selected` and `option-content` parts, plus the
  *   ones in `optionParts`, can be styled from outside with `::part()`.
  *
- * ## Slots
- * - `prefix` / `suffix`: content inside the field border, before or after the text
- *   (e.g. an icon button).
+ * The suggestions list also reads the `--dile-select-overlay-*` custom properties of
+ * `dile-select-overlay`.
  *
- * ## CSS custom properties
- * - `--dile-input-suggestions-min-width` (16rem): minimum width of the suggestions list when
- *   the field is narrower. Never wider than the viewport.
- * - `--dile-input-suggestions-margin-bottom` (10px).
- * - Plus the usual `--dile-input-*` of the field and `--dile-select-overlay-*` of the list.
- *
- * ## Events
- * - `element-changed`: when the text changes (`detail: { name, value }`).
- * - `dile-input-suggestions-selected`: when a suggestion is chosen (`detail: { name, item }`).
+ * @fires dile-input-suggestions-selected - When a suggestion is chosen, after the `element-changed` of the new text. `detail`: `{ name, item }`: the `name` of the field and the chosen suggestion `item` (the whole data object). Bubbles and is composed.
+ * @slot prefix - Content inside the field border, before the text (e.g. an icon). Give interactive content an accessible name.
+ * @slot suffix - Content inside the field border, after the text (e.g. an icon button).
+ * @csspart option - Each suggestion of the list (re-exported from the nested `dile-select-overlay`).
+ * @csspart option-highlighted - The highlighted suggestion.
+ * @csspart option-selected - The selected suggestion.
+ * @csspart option-content - Content wrapper of each suggestion. Extra part names listed in `optionParts` are re-exported too.
+ * @cssprop [--dile-input-suggestions-min-width=16rem] - Minimum width of the suggestions list when the field is narrower. Never wider than the viewport.
+ * @cssprop [--dile-input-suggestions-margin-bottom=10px] - Bottom margin of the component.
+ * @cssprop [--dile-input-width=100%] - Width of the field.
+ * @cssprop [--dile-input-padding=5px] - Padding of the field.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the field.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the field.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the field.
+ * @cssprop --dile-input-focus-border-color - Border color of the field with focus. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color of the field when `errored`.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the field.
+ * @cssprop [--dile-input-color=#303030] - Text color of the field.
+ * @cssprop [--dile-input-font-size=1em] - Font size of the field.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the field.
+ * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the field.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator shown after the label.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Space between the label and the required indicator.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
 export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange(LitElement)) {
   static get styles() {
@@ -142,17 +163,25 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
 
   static get properties() {
     return {
+      /** Text of the field. It is always the typed text (or the text of the chosen suggestion), and the form value. */
       value: { type: String },
+      /** Name of the field, sent in the events `detail` and used as the form field name. */
       name: { type: String, reflect: true },
+      /** Text of the visible label. */
       label: { type: String },
       /** Accessible name when there is no visible `label`. */
       accessibleLabel: { type: String },
+      /** Placeholder of the field. Also the accessible name when there is no `label` nor `accessibleLabel`. */
       placeholder: { type: String },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
+      /** Disables the field and the suggestions list. */
       disabled: { type: Boolean },
+      /** Shows the field and the message with the error style (`aria-invalid`). */
       errored: { type: Boolean },
+      /** Help or error message below the field, linked with `aria-describedby`. */
       message: { type: String },
+      /** Clears the error state and message when the user types or chooses a suggestion. */
       hideErrorOnInput: { type: Boolean },
       /** Minimum number of characters to request suggestions. */
       minLength: { type: Number },
@@ -177,6 +206,7 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
       optionParts: { type: String },
       /** Text announced when there are suggestions. Receives the number of results. */
       resultsAnnouncement: { type: Object },
+      /** Suggestions currently shown, set by `setResults()`. */
       data: { type: Array },
       keyword: { type: String, state: true },
       loading: { type: Boolean, state: true },
@@ -203,36 +233,64 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     this._debounceTimeout = null;
     this._requestId = 0;
     this._keyboardHighlight = false;
+    /** `ElementInternals` of the form-associated element, used to set the form value. */
     this.internals = this.attachInternals();
+    /**
+     * Unique id used to build the ids of the inner elements.
+     * @protected
+     */
     this.inputId = `${this.localName}-${Math.random().toString(36).slice(2, 11)}`;
   }
 
-  /** Template method: gets the suggestions for `keyword` and calls `setResults(data)`. */
+  /**
+   * Template method: gets the suggestions for `keyword` and calls `setResults(data)`.
+   * @protected
+   */
   loadData() {}
 
-  /** Extension point: content between the label and the field. */
+  /**
+   * Extension point: content between the label and the field.
+   * @protected
+   */
   renderBeforeField() {
     return nothing;
   }
 
-  /** Extension point: content inside the field border, at the end. */
+  /**
+   * Extension point: content inside the field border, at the end.
+   * @protected
+   */
   renderFieldEnd() {
     return nothing;
   }
 
-  /** Extension point: filters the received suggestions before showing them. */
+  /**
+   * Extension point: filters the received suggestions before showing them.
+   * @protected
+   * @param {Array} data - Received suggestions.
+   * @returns {Array} The suggestions to show.
+   */
   filterResults(data) {
     return data;
   }
 
+  /**
+   * The inner text `<input>`.
+   * @returns {HTMLInputElement}
+   */
   get input() {
     return this.shadowRoot.getElementById('input');
   }
 
+  /**
+   * The nested `dile-select-overlay` that renders the suggestions list.
+   * @protected
+   */
   get select() {
     return this.shadowRoot.getElementById('elselect');
   }
 
+  /** Whether the suggestions list is open. Read only. */
   get opened() {
     return this.select ? this.select.opened : false;
   }
@@ -345,6 +403,12 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     return this._nestedRenderer;
   }
 
+  /**
+   * Text of a suggestion: `getOptionText(item)` when set, otherwise `item[displayProperty]`.
+   * @protected
+   * @param {Object} item - Suggestion data object.
+   * @returns {string}
+   */
   optionText(item) {
     if (typeof this.getOptionText === 'function') {
       return this.getOptionText(item);
@@ -352,11 +416,18 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     return item?.[this.displayProperty] ?? '';
   }
 
-  /** Prevents pressing a suggestion from blurring the input and closing the list before the click. */
+  /**
+   * Prevents pressing a suggestion from blurring the input and closing the list before the click.
+   * @private
+   */
   keepFocus(e) {
     e.preventDefault();
   }
 
+  /**
+   * Handles the `input` event: updates `value` and `keyword` and requests suggestions after `delay`.
+   * @private
+   */
   onInput(e) {
     this.value = e.target.value;
     this.keyword = this.value.trim();
@@ -373,6 +444,10 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     this._debounceTimeout = setTimeout(() => this.requestData(), this.delay);
   }
 
+  /**
+   * Starts a new suggestions request (shows the spinner and calls `loadData()`).
+   * @protected
+   */
   requestData() {
     this._requestId++;
     this.loading = true;
@@ -380,8 +455,12 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
   }
 
   /**
+   * Shows the received suggestions (after `filterResults()`) and opens the list if the field has focus.
    * Subclasses can pass the request id, taken from `this._requestId` when the request
    * started, so late responses are discarded.
+   * @protected
+   * @param {Array} data - Suggestions to show.
+   * @param {number} [requestId] - Id of the request the data belongs to.
    */
   setResults(data, requestId = this._requestId) {
     if (requestId !== this._requestId) return;
@@ -401,10 +480,16 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     });
   }
 
+  /** Whether the text input has the focus. Read only. */
   get hasFocus() {
     return this.shadowRoot.activeElement === this.input;
   }
 
+  /**
+   * Handles the `keydown` of the input: navigation keys go to the list, Enter and Escape are handled here.
+   * @protected
+   * @param {KeyboardEvent} e
+   */
   onKeydown(e) {
     if (!this.select) return;
     if (e.key === 'Escape') {
@@ -438,6 +523,8 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
   /**
    * Enter with no suggestion highlighted with the keyboard. By default, with the list open,
    * it is forwarded to the overlay, which closes it (or picks the option under the mouse).
+   * @protected
+   * @param {KeyboardEvent} e
    */
   onEnterWithoutSuggestion(e) {
     if (this.opened) {
@@ -445,12 +532,20 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     }
   }
 
+  /**
+   * Reopens the list on focus when there are suggestions for the current text.
+   * @private
+   */
   onFocus() {
     if (this.data.length > 0 && this.keyword.length >= this.minLength) {
       this.select?.open();
     }
   }
 
+  /**
+   * Closes the list when the focus leaves the component.
+   * @private
+   */
   onFocusOut(e) {
     if (!this.shadowRoot.contains(e.relatedTarget)) {
       this._keyboardHighlight = false;
@@ -458,6 +553,10 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     }
   }
 
+  /**
+   * Handles the `element-changed` of the nested overlay and calls `selectItem()`.
+   * @private
+   */
   onOptionSelected(e) {
     e.stopPropagation();
     if (e.detail.name !== 'generated-select-field' || e.detail.value === '' || e.detail.value == null) {
@@ -470,7 +569,11 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     this.selectItem(item);
   }
 
-  /** Applies a suggestion: copies its text into the field and emits the event with the object. */
+  /**
+   * Applies a suggestion: copies its text into the field and emits `dile-input-suggestions-selected` with the object.
+   * @protected
+   * @param {Object} item - The chosen suggestion.
+   */
   selectItem(item) {
     clearTimeout(this._debounceTimeout);
     this._requestId++;
@@ -498,21 +601,31 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
     });
   }
 
+  /**
+   * Focuses the text field.
+   * @param {FocusOptions} [options] - Native focus options.
+   */
   focus(options) {
     this.input?.focus(options);
   }
 
+  /** Removes the error state and the message. */
   clearError() {
     this.errored = false;
     this.message = '';
   }
 
+  /** Empties the field and the suggestions. */
   clear() {
     this.value = '';
     this.keyword = '';
     this.data = [];
   }
 
+  /**
+   * Sets the value of the field.
+   * @param {string} value - New text; `null` / `undefined` become an empty string.
+   */
   set(value) {
     this.value = value ?? '';
   }

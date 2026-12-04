@@ -2,6 +2,10 @@ import { LitElement, html, css } from 'lit';
 import { DileForm } from '@dile/ui/mixins/form/index.js'
 import '@dile/ui/components/drop-file/drop-file.js';
 
+/**
+ * Form with a `dile-drop-file` field used inside `dile-file-uploader`.
+ * @internal
+ */
 export class DileFileUploaderForm extends DileForm(LitElement) {
   static styles = [
     css`

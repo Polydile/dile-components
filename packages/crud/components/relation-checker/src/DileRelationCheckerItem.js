@@ -2,6 +2,12 @@ import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/checkbox/checkbox.js';
 import '@dile/ui/components/tooltip/chip-tooltip.js';
 
+/**
+ * One checkbox of `dile-relation-checker`, with an optional tooltip.
+ *
+ * @fires relation-item-changed - When the checkbox changes. `detail`: `{ item, checked }`. Bubbles and is composed.
+ * @internal
+ */
 export class DileRelationCheckerItem extends LitElement {
   static styles = [
     css`
@@ -31,7 +37,9 @@ export class DileRelationCheckerItem extends LitElement {
   
   static get properties() {
     return {
+      /** The item, `{ label, id, checked }`. */
       item: { type: Object },
+      /** Tooltip text. No tooltip when empty. */
       tooltip: { type: String }, 
     };
   }
@@ -54,6 +62,7 @@ export class DileRelationCheckerItem extends LitElement {
     `;
   }
 
+  /** @private Dispatches `relation-item-changed`. */
   checkboxChanged(e) {
     e.stopPropagation();
     this.dispatchEvent(new CustomEvent('relation-item-changed', { 

@@ -4,6 +4,12 @@ import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/button/button.js';
 import '@dile/ui/components/button/button-icon.js';
 
+/**
+ * Turns a CRUD form component (`dile-crud-insert`, `dile-crud-update`) into a modal version:
+ * it renders a button that opens a `dile-modal` containing the form.
+ *
+ * @cssprop [--dile-modal-crud-extra-padding=3px] - Padding of the section inside the modal.
+ */
 export const DileModalCrudOperationsMixin = (superclass) => class extends superclass {
 
   static styles = [
@@ -17,12 +23,19 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
 
   static get properties() {
     return {
+      /** Text of the button that opens the modal. */
       openModalLabel: { type: String },
+      /**
+       * Icon of the button that opens the modal (a Lit template, like the icons of `@dile/icons`).
+       * When set, the button is a `dile-button-icon`; otherwise a `dile-button`.
+       */
       openModalIcon: { type: Object },
+      /** Closes the modal when the form is saved successfully. */
       closeOnSuccess: { type: Boolean },
     };
   }
 
+  /** @private The `dile-modal` element. */
   get modalElement() {
     return this.shadowRoot.getElementById('modalElement')
   }
@@ -49,6 +62,7 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
     `;
   }
 
+  /** @private Template of the button that opens the modal. */
   get openModalTrigger() {
     return html`
       ${this.openModalIcon
@@ -58,10 +72,12 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
     `
   }
 
+  /** Opens the modal with the form. */
   openModal() {
     this.modalElement.open();
   }
 
+  /** @private Closes the modal after a successful save, when `closeOnSuccess` is set. */
   doSuccessActions() {
     if(this.closeOnSuccess) {
       this.modalElement.close();

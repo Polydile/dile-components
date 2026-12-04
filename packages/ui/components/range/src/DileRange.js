@@ -3,6 +3,27 @@ import { DileEmmitChange } from '../../../mixins/form/index.js';
 import '../../input/input-message.js';
 import { labelStyles } from '../../input/index.js';
 
+/**
+ * Form-associated range slider, based on a native `<input type="range">`, with an optional
+ * label and a help / error message below it.
+ *
+ * The native `input` event of the inner input bubbles out of the component and can be listened to as well.
+ *
+ * @cssprop --dile-range-line-color - Color of the slider track. Defaults to `--dile-primary-color`, then `#7BB93D`.
+ * @cssprop [--dile-range-line-errored-color=#c00] - Color of the slider track when the component is `errored`.
+ * @cssprop [--dile-range-line-height=0.5rem] - Height of the slider track.
+ * @cssprop --dile-range-thumb-color - Color of the slider thumb and its focus outline. Defaults to `--dile-on-background-color`, then `#303030` (Firefox uses `#303030` directly).
+ * @cssprop [--dile-range-thumb-border-radius=2rem] - Border radius of the slider thumb.
+ * @cssprop [--dile-range-thumb-height=1.5rem] - Height of the slider thumb.
+ * @cssprop [--dile-range-thumb-width=1.5rem] - Width of the slider thumb.
+ * @cssprop [--dile-range-thumb-margin-top=-8px] - Top margin of the thumb, used to center it on the track (Chromium / Safari).
+ * @cssprop --dile-primary-color - Theme color, fallback of `--dile-range-line-color`.
+ * @cssprop --dile-on-background-color - Theme text color, fallback of `--dile-range-thumb-color` and of the label color.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space below the label.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ */
 export class DileRange extends DileEmmitChange(LitElement) {
 
   static get styles() {
@@ -92,14 +113,23 @@ export class DileRange extends DileEmmitChange(LitElement) {
 
   static get properties() {
     return {
+      /** Maximum value of the range. */
       max: { type: Number },
+      /** Minimum value of the range. */
       min: { type: Number },
+      /** Increment between the allowed values. */
       step: { type: Number },
+      /** Current value. It is also the form value of the element. Values set by user interaction are strings. */
       value: { type: Number },
+      /** Name of the field, sent in the `element-changed` event and used as the form field name. */
       name: { type: String, reflect: true },
+      /** Label shown above the slider. When empty, no label is rendered. */
       label: { type: String },
+      /** Help or error message shown below the slider. */
       message: { type: String },
+      /** Error state. When `true`, the track and the message use the error color. */
       errored: { type: Boolean, reflect: true },
+      /** When `true`, the error state and the message are cleared as soon as the user changes the value. Attribute: `hideerroroninput`. */
       hideErrorOnInput: { type: Boolean },
     };
   }
@@ -112,6 +142,7 @@ export class DileRange extends DileEmmitChange(LitElement) {
     this.step = 1;
     this.value = 1;
     this.message = ""
+    /** @private */
     this.internals = this.attachInternals();
   }
 
@@ -135,6 +166,7 @@ export class DileRange extends DileEmmitChange(LitElement) {
     `;
   }
 
+  /** @private Handles the `input` event of the native range. */
   rangeChanged(e) {
     this.value = e.target.value;
     if (this.hideErrorOnInput && this.errored) {
@@ -149,6 +181,7 @@ export class DileRange extends DileEmmitChange(LitElement) {
     }
   }
   
+  /** Clears the error state and the message. */
   clearError() {
     this.errored = false;
     this.message = '';

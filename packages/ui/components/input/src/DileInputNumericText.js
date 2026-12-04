@@ -17,6 +17,7 @@ export class DileInputNumericText extends DileInput {
 
   static get properties() {
     return {
+      /** Decimal separator shown in the field. `.` is always accepted too. Attribute `decimalseparator`. */
       decimalSeparator: { type: String },
     };
   }
@@ -29,33 +30,59 @@ export class DileInputNumericText extends DileInput {
     this._typedValue = null;
   }
 
-  /** Reads a text as a number. Returns { canonical, fractionDigits } or null */
+  /**
+   * Reads a text as a number. Override it to change the accepted format.
+   * @param {string} text - The text.
+   * @returns {{ canonical: string, fractionDigits: number }|null} `null` when it is not a number.
+   */
   parseText(text) {
     return parseNumericText(text, { decimalSeparator: this.decimalSeparator });
   }
 
-  /** Text of the value on blur or doFormat(), from a parsed number. Override in subclasses */
+  /**
+   * Text of the value on blur or `doFormat()`, from a parsed number. Override in subclasses.
+   * @param {{ canonical: string, fractionDigits: number }} parsed - Result of `parseText()`.
+   * @returns {string}
+   */
   formatParsed(parsed) {
     return parsed.canonical;
   }
 
-  /** Error of a value that is a number (e.g. too many decimals), or '' */
+  /**
+   * Error of a value that is a number (e.g. too many decimals), or ''. Override in subclasses.
+   * @param {{ canonical: string, fractionDigits: number }} parsed - Result of `parseText()`.
+   * @returns {string}
+   */
   getParsedError(parsed) {
     return '';
   }
 
-  /** Key of the message in NUMERIC_FIELD_MESSAGES when the value is not a number */
+  /**
+
+   * Key of the message in `NUMERIC_FIELD_MESSAGES` when the value is not a number.
+
+   * @protected
+
+   */
   get invalidMessageKey() {
     return 'number';
   }
 
-  /** Normalized value of a text: the canonical number, or the raw text when it is not a number */
+  /**
+   * Normalized value of a text: the canonical number, or the raw text when it is not a number.
+   * @param {string} text - The typed text.
+   * @returns {string}
+   */
   normalizeTyped(text) {
     const parsed = this.parseText(text);
     return parsed ? parsed.canonical : text;
   }
 
-  /** Formats a value: empty stays empty, a number is formatted, other text is left as it is */
+  /**
+   * Formats a value: empty stays empty, a number is formatted with `formatParsed()`, other text is left as it is.
+   * @param {*} value - The value.
+   * @returns {string}
+   */
   formatValue(value) {
     if (isBlankNumericValue(value)) {
       return value === null || value === undefined ? '' : String(value);
@@ -87,6 +114,7 @@ export class DileInputNumericText extends DileInput {
     }
   }
 
+  /** Formats the current `value` as on blur. Text that is not a number and empty values are not changed. */
   doFormat() {
     this._typedText = null;
     this._typedValue = null;

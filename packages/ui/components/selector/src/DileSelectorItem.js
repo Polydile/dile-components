@@ -14,6 +14,29 @@ const icons = {
 const ICONLIB_FOLDERS = { material: 'material-icons', lucide: 'lucide-icons', fontawesome: 'fontawesome-icons' };
 const warnedIcons = new Set();
 
+/**
+ * Option of `dile-selector` and `dile-selector-overlay`. It renders a button (or a link, with
+ * `href`) with an optional icon and the slotted text, and asks for its selection when activated.
+ *
+ * @slot - The text of the option.
+ * @cssprop [--dile-selector-padding-y=0.2rem] - Top and bottom padding of the option.
+ * @cssprop [--dile-selector-padding-x=0.5rem] - Left and right padding of the option.
+ * @cssprop [--dile-selector-background-color=transparent] - Background color of the option.
+ * @cssprop --dile-selector-text-color - Text color of the option. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-on-background-color - Theme color used as fallback of `--dile-selector-text-color`.
+ * @cssprop [--dile-selector-selected-background-color=#039be5] - Background color of the selected option.
+ * @cssprop [--dile-selector-selected-text-color=#fff] - Text color of the selected option.
+ * @cssprop [--dile-selector-selected-font-weight=normal] - Font weight of the selected option.
+ * @cssprop [--dile-selector-selected-border-radius=0] - Border radius of the selected option.
+ * @cssprop --dile-selector-icon-color - Color of the icon. Defaults to `--dile-selector-primary-color`, then `#039be5`.
+ * @cssprop --dile-selector-primary-color - Fallback of `--dile-selector-icon-color`.
+ * @cssprop [--dile-selector-selected-icon-color=#fff] - Color of the icon of the selected option.
+ * @cssprop [--dile-selector-icon-size=20px] - Size of the icon.
+ * @cssprop [--dile-selector-text-decoration=none] - Text decoration of the option when it is a link (`href`).
+ * @cssprop [--dile-selector-focus-ring-width=2px] - Width of the keyboard focus ring.
+ * @cssprop [--dile-selector-focus-ring-color=currentColor] - Color of the keyboard focus ring.
+ * @cssprop [--dile-selector-focus-ring-offset=-2px] - Offset of the focus ring. Negative values draw it inside the option.
+ */
 export class DileSelectorItem  extends DileSelectableItem(LitElement) {
 
   static get styles() {
@@ -85,8 +108,11 @@ export class DileSelectorItem  extends DileSelectableItem(LitElement) {
 
   static get properties() {
     return {
+      /** Name of a built-in icon shown before the text: `navigate_next`, `arrow_forward`, `star`, `label_important` or `add`. */
       icon: { type: String },
+      /** dile-iconlib icon shown before the text, in the `"family.name"` format (e.g. `"lucide.house"`). Import the icon module you use; when it is not registered a warning is logged. */
       iconlibIcon: { type: String },
+      /** When set, the option is a link to this URL. Activating it also selects the option. */
       href: { type: String },
       /** ARIA role of the inner control. dile-selector-overlay sets it to "menuitem" */
       itemRole: { type: String },
@@ -120,6 +146,10 @@ export class DileSelectorItem  extends DileSelectableItem(LitElement) {
         >${this.itemTemplate}</a>`;
   }
 
+  /**
+   * Content of the option: the icon and the slot.
+   * @protected
+   */
   get itemTemplate() {
     return html`
       ${this.icon
@@ -144,14 +174,29 @@ export class DileSelectorItem  extends DileSelectableItem(LitElement) {
     }
   }
 
+  /**
+   * Moves the focus to the inner button or link.
+   * @param {FocusOptions} [options] - Native focus options.
+   */
   focus(options) {
     this.shadowRoot?.querySelector('.item')?.focus(options);
   }
 
+  /**
+   * Returns the SVG template of a built-in icon.
+   * @param {string} icon - Name of the built-in icon.
+   * @protected
+   */
   iconElement(icon) {
     return icons[icon];
   }
 
+  /**
+   * Renders a dile-iconlib icon (`"family.name"`). When the icon element is not registered yet
+   * it warns once in the console and re-renders when it is defined.
+   * @param {string} icon - Icon string in the `"family.name"` format.
+   * @protected
+   */
   renderIconlibIcon(icon) {
     const dotIndex = icon.indexOf('.');
     if (dotIndex === -1) {

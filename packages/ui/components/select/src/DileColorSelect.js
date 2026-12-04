@@ -2,29 +2,15 @@ import { html, css } from 'lit';
 import { DileSelectOverlay } from './DileSelectOverlay.js';
 
 /**
- * # dile-color-select
+ * Select of a color from a closed list. It extends dile-select-overlay (keyboard, ARIA combobox +
+ * listbox pattern, form association, `element-changed`...), but instead of a slotted `<select>`
+ * the options come from the `colors` property, and each option shows a swatch of the color and
+ * its name. Its `value` is the chosen color (any CSS color string), or `''` when there is no color.
  *
- * Select of a color from a closed list. It looks like the other dile-components selects and,
- * like dile-select-overlay (which it extends), shows its options in an overlay: each option
- * displays a swatch of the color and its name. Its `value` is the chosen color (any CSS color
- * string: hex, rgb()...), or `''` when there is no color.
- *
- * Keyboard, ARIA combobox + listbox pattern, form association and the `element-changed` event
- * are inherited from dile-select-overlay. Instead of a slotted `<select>`, the options come from
- * the `colors` property.
- *
- * ## Properties
- * - `colors`: `[{ value: '#fde68a', name: 'Yellow' }, ...]`.
- * - `emptyLabel`: when set, adds a first "no color" option with this name and value `''`.
- * - `value`: the chosen color. It must match one of the `colors` values exactly.
- * - Plus dile-select-overlay's `label`, `name`, `placeholder`, `disabled`, `errored`, `message`,
- *   `hideErrorOnInput`, `quietOnStart`, `accessibleLabel`...
- *
- * ## CSS custom properties
- * - `--dile-color-select-swatch-size` (1rem): swatch side.
- * - `--dile-color-select-swatch-border-radius` (50%): swatch radius (50% circle, 0 square).
- * - `--dile-color-select-swatch-border-color` (rgba(0, 0, 0, 0.25)): swatch border.
- * - Plus dile-select-overlay's ones (`--dile-input-*`, `--dile-select-overlay-*`...).
+ * @cssprop [--dile-color-select-swatch-size=1rem] - Side of the swatch.
+ * @cssprop [--dile-color-select-swatch-border-radius=50%] - Border radius of the swatch (`50%` circle, `0` square).
+ * @cssprop [--dile-color-select-swatch-border-color=rgba(0, 0, 0, 0.25)] - Border color of the swatch (also the diagonal line of the "no color" swatch).
+ * @csspart swatch - The color swatch of each option and of the trigger.
  */
 export class DileColorSelect extends DileSelectOverlay {
   static get styles() {
@@ -60,7 +46,12 @@ export class DileColorSelect extends DileSelectOverlay {
 
   static get properties() {
     return {
+      /**
+       * Available colors, as `[{ value: '#fde68a', name: 'Yellow' }, ...]`: `value` is any CSS
+       * color string and `name` the text shown. JavaScript property (or JSON attribute).
+       */
       colors: { type: Array },
+      /** When set, adds a first "no color" option with this name and the value `''`. */
       emptyLabel: { type: String },
     };
   }
@@ -96,6 +87,11 @@ export class DileColorSelect extends DileSelectOverlay {
     return html`${this.swatchTemplate(opt.value)}<span>${opt.text}</span>`;
   }
 
+  /**
+   * Template of the swatch of a color: an empty, crossed swatch when there is no color.
+   * @param {string} color - CSS color string, or `''`.
+   * @protected
+   */
   swatchTemplate(color) {
     return color
       ? html`<span class="swatch" part="swatch" style="background-color: ${color}" aria-hidden="true"></span>`

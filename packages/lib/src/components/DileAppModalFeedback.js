@@ -5,6 +5,19 @@ import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/button/button.js';
 import { modalClose } from '../redux/feedback-slice.js';
 
+/**
+ * Factory of a modal component connected to the Redux store: it shows the messages dispatched with
+ * `modalFeedback()` of the `DileFeedback` mixin (message, optional icon and list of items, close button)
+ * and closes with `closeModalFeedback()`. Call it with your store and register the tag yourself:
+ * `customElements.define('dile-app-modal', DileAppModalFeedback(store))`.
+ *
+ * @param {object} store - The Redux store of the application, with the `feedback` slice of `@dile/lib`.
+ * @cssprop [--dile-alert-warning-color=#d7b740] - Color of the `warning` icon.
+ * @cssprop [--dile-alert-success-color=#00900f] - Color of the `success` icon.
+ * @cssprop [--dile-alert-error-color=#cf3535] - Color of the `error` icon.
+ * @cssprop [--dile-alert-neutral-color=#2889a7] - Color of the `info` icon.
+ * @cssprop [--dile-action-text-align=left] - Alignment of the close button.
+ */
 export const DileAppModalFeedback = (store) => class extends DileState(store)(LitElement) {
   static styles = [
     css`
@@ -44,7 +57,9 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
 
   static get properties() {
     return {
+      /** Message of the store (`state.feedback.modalMessage`): `{ message, label, icon, iconClass, items }`. Set from the store. */
       incomingMsg: { type: Object },
+      /** Whether the modal is open (`state.feedback.modalOpened`). Set from the store. */
       modalOpened: { type: Boolean },
     }
   }
@@ -53,10 +68,18 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
     super();
   }
 
+  /**
+   * The inner `dile-modal`.
+   * @private
+   */
   get elmodal() {
     return this.shadowRoot.getElementById('modal');
   }
 
+  /**
+   * Receives the store state and takes the modal message and the open flag from it.
+   * @param {object} state - The Redux state.
+   */
   stateChanged(state) {
     this.incomingMsg = state.feedback.modalMessage; 
     this.modalOpened = state.feedback.modalOpened;
@@ -78,6 +101,10 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
     `;
   }
 
+  /**
+   * Template of the modal. Override it to change the modal markup.
+   * @protected
+   */
   get modalElement() {
       return html`
         <dile-modal id="modal" blocking @dile-modal-closed=${this.close}>
@@ -103,6 +130,7 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
       `
   }
 
+  /** Closes the modal, dispatching the `modalClose` action to the store. */
   close() {
     store.dispatch(modalClose());
   }
