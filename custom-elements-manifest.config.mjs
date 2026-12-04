@@ -249,6 +249,62 @@ function omitInheritedPlugin() {
   };
 }
 
+/**
+ * Cleanup of the final manifest:
+ * - The analyzer writes the module of a declaration imported from another file
+ *   with a leading slash (`/components/x/src/DileX.js`), while `modules[].path`
+ *   has none (`components/x/src/DileX.js`). Tools that link a
+ *   `custom-element-definition` (tag name) to its class by comparing both paths
+ *   would not find the class. The slash is removed from every `module` reference.
+ * - The tag definitions of `@internal` classes are removed, and so are the
+ *   modules left with nothing.
+ * - Static Lit/form plumbing (`static get properties()`, `static styles`,
+ *   `static formAssociated`, `static shadowRootOptions`) is not API of the
+ *   element: it is removed from the members.
+ */
+function manifestCleanupPlugin() {
+  const plumbing = new Set(['properties', 'styles', 'formAssociated', 'shadowRootOptions']);
+
+  function normalizeModules(value) {
+    if (Array.isArray(value)) {
+      value.forEach(normalizeModules);
+    } else if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) {
+        if (key === 'module' && typeof child === 'string' && child.startsWith('/')) {
+          value[key] = child.replace(/^\/+/, '');
+        } else {
+          normalizeModules(child);
+        }
+      }
+    }
+  }
+
+  return {
+    name: 'dile-manifest-cleanup',
+    packageLinkPhase({ customElementsManifest }) {
+      const modules = customElementsManifest.modules ?? [];
+      normalizeModules(modules);
+      // `@internal` removes the class, but not the `customElements.define()` of its
+      // tag, which would point to a declaration that is not in the manifest.
+      const paths = new Set(modules.map(mod => mod.path));
+      const declarations = new Set(modules.flatMap(mod => (mod.declarations ?? []).map(decl => `${mod.path}#${decl.name}`)));
+      for (const mod of modules) {
+        if (!mod.exports) continue;
+        mod.exports = mod.exports.filter(exp => !(exp.kind === 'custom-element-definition'
+          && paths.has(exp.declaration?.module)
+          && !declarations.has(`${exp.declaration.module}#${exp.declaration.name}`)));
+      }
+      customElementsManifest.modules = modules.filter(mod => mod.declarations?.length || mod.exports?.length);
+      for (const mod of customElementsManifest.modules) {
+        for (const decl of mod.declarations ?? []) {
+          if (!decl.members) continue;
+          decl.members = decl.members.filter(member => !(member.static && plumbing.has(member.name)));
+        }
+      }
+    },
+  };
+}
+
 export default {
   globs: ['**/*.js'],
   exclude: [
@@ -269,5 +325,5 @@ export default {
   litelement: true,
   // The `customElements` field is set by hand in each package.json
   packagejson: false,
-  plugins: [litPrivateStatePlugin(), mixinJsDocPlugin(), computedEventNamesPlugin(), omitInheritedPlugin()],
+  plugins: [litPrivateStatePlugin(), mixinJsDocPlugin(), computedEventNamesPlugin(), omitInheritedPlugin(), manifestCleanupPlugin()],
 };
