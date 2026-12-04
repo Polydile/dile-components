@@ -33,7 +33,7 @@ import '@dile/crud/components/ajax-change/ajax-change.js';
   dataFieldName="status"
 >
   <dile-select name="status" slot="input" label="Status">
-    <select slot="selects">
+    <select slot="select">
       <option value="">Select...</option>
       <option value="active">Active</option>
       <option value="inactive">Inactive</option>
@@ -53,7 +53,7 @@ import '@dile/crud/components/ajax-change/ajax-change.js';
 - **endpoint**: String, the URL where the AJAX request will be sent.
 - **dataFieldName**: String, the name of the field in the request data object. Default is "value".
 - **loading**: Boolean, indicates whether an AJAX request is currently in progress.
-- **requestApiAdapter**: Object, to adapt the request body object.
+- **requestApiAdapter**: Object, to adapt the request body. Its `adaptValueRequestData(data)` method receives `{ [dataFieldName]: value }` and returns the body to send. Defaults to a `RequestApiAdapter`, which sends the object as it is. See [Request Adapter](/crud/request-adapter/).
 
 ### Custom Events
 
@@ -154,6 +154,34 @@ The wrapper uses the `slotchange` event to dynamically detect when components ar
 For this to work, `fct-color-picker` must:
 - Have a readable `value` property containing the current color
 - Dispatch a `change` event with `bubbles: true` and `composed: true` when the color is selected
+
+## dile-ajax-select-change
+
+`@dile/crud` also includes `dile-ajax-select-change`, an older variant of `dile-ajax-change` intended for selects. It works the same way and has the same properties, with these differences:
+
+- The wrapped element goes in the slot named `"select"` (instead of `"input"`).
+- It dispatches `ajax-success` and `ajax-error` (instead of `ajax-change-success` and `ajax-change-error`), with the `detail` of the corresponding `dile-ajax` event. Both bubble and are composed.
+
+```javascript
+import '@dile/crud/components/ajax-select-change/ajax-select-change.js';
+```
+
+```html
+<dile-ajax-select-change
+  endpoint="https://api.example.com/resource/1"
+  method="patch"
+  dataFieldName="status"
+>
+  <dile-select name="status" label="Status" slot="select">
+    <select slot="select">
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </dile-select>
+</dile-ajax-select-change>
+```
+
+> For new code, prefer `dile-ajax-change`.
 
 ## Live Demo
 

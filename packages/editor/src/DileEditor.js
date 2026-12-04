@@ -31,7 +31,7 @@ import { DileEditorDraftMixin, draftPromptStyles } from './DileEditorDraftMixin.
  * @cssprop [--dile-editor-toolbar-color=#303030] - Color of the active toolbar icons.
  * @cssprop [--dile-editor-toolbar-block-background-color=#eee] - Background color of the block type selector.
  * @cssprop [--dile-icon-size=24px] - Size of the toolbar icons (read by the inner `dile-icon` elements).
- * @cssprop [--dile-editor-code-bakground-color=#eee] - Background color of code blocks and inline code (the name has this typo in the source).
+ * @cssprop [--dile-editor-code-background-color=#eee] - Background color of code blocks and inline code. The misspelled `--dile-editor-code-bakground-color` of earlier versions is still read as a fallback.
  * @cssprop --dile-editor-code-font-family - Font family of code. Defaults to `Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace`.
  * @cssprop [--dile-editor-code-font-size=0.9em] - Font size of code.
  * @cssprop [--dile-editor-code-color=#657b83] - Text color of code.
@@ -160,7 +160,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
         max-width: 100%;
       }
       .ProseMirror pre, .ProseMirror p code {
-        background-color: var(--dile-editor-code-bakground-color, #eee);
+        background-color: var(--dile-editor-code-background-color, var(--dile-editor-code-bakground-color, #eee));
         font-family: var(--dile-editor-code-font-family, Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace);
         font-size: var(--dile-editor-code-font-size, 0.9em);
         color: var(--dile-editor-code-color, #657b83);
@@ -480,7 +480,8 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
   focus() {
     if(this.viewSelected == 'design') {
       this.editor.focus();
+    } else {
+      this.textarea.focus();
     }
-    this.textarea.focus();
   }
 }

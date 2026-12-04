@@ -71,8 +71,8 @@ Use the component.
 
 ## Events
 
-- **dile-number-picker-value-changed**: Dispatched when the value changes.
-  The event detail contains the new value (`Number`).
+- **dile-number-picker-value-changed**: Dispatched when the value changes (typing, the arrows or setting `value`), and also once on the first render with the initial value. Bubbles and is composed.
+  The event detail is the new formatted value as a `String` (with leading zeros when `leadingZeros` is set), not a `Number`: use `Number(e.detail)` if you need a number.
 
 ```javascript
 numberPicker.addEventListener('dile-number-picker-value-changed', (e) => {
@@ -91,6 +91,10 @@ numberPicker.addEventListener('dile-number-picker-value-changed', (e) => {
 --dile-input-label-color | Color for the label text | #59e
 --dile-input-label-font-weight | Label text font weight | normal
 --dile-input-label-margin-bottom | Label marging bottom | 4px
+--dile-required-indicator | Text of the required indicator (a CSS string, with quotes) | "*"
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-margin | Space between the label and the required indicator | 0.2em
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
 --dile-input-message-padding-top | Space from input to message | 4px
 --dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888

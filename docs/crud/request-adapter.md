@@ -28,6 +28,8 @@ The methods of this object are:
 
 - **adaptListRequestData(data)**: This method should return the data sent via QueryString to the server to configure sorting, filtering, or page sizes.
 - **adaptIdsRequestData(data)**: This method should return the payload when you need to receive the IDs of the items that require batch operations.
+- **adaptBooleanValue(data)**: This method should return the body sent by `dile-ajax-switch`.
+- **adaptValueRequestData(data)**: This method should return the body sent by `dile-ajax-change` and `dile-ajax-select-change`.
 
 Next, you should instantiate an object of your custom adapter and provide it in the configuration object under the `requestAdapter` property.
 
@@ -108,3 +110,15 @@ This boolean value is used in components like dile-ajax-switch. The data is repr
     "value": true
 }
 ```
+
+### Data sent to the adaptValueRequestData Method
+
+Used by `dile-ajax-change` and `dile-ajax-select-change`, through their `requestApiAdapter` property. The field name comes from their `dataFieldName` property (`value` by default):
+
+```json
+{
+    "value": "published"
+}
+```
+
+> **Note:** adapters written before this method existed, without extending `RequestApiAdapter`, keep working: those components send the data as it is when the method is missing.

@@ -79,8 +79,8 @@ The mixin offers several properties to customize the the way it shows the overla
 
 - **horizontalAlign**: String property to set the horizontal position of the menu. Valid values are "under_left", "under_right", "left", "right" or "center". Default to "under_left".
 - **verticalAlign**: String property to set the vertical position of the menu. Valid values are "bottom", "center" or "top". Default to "bottom".
-- **moveTop**: Number of pixels to modify the default vertical position of the overlay. Accepts positive (move down) an negative (move up) values. Default 0.
-- **moveLeft**: Number of pixels to modify the default horizontal position of the overlay. Accepts positive (move right) an negative (move left) values. Default 0.
+- **moveTop**: Number of pixels to modify the default vertical position of the overlay. With `verticalAlign` `bottom` or `top`, positive values move it down and negative values up; with `center`, positive values move it up. Default 0.
+- **moveLeft**: Number of pixels to modify the default horizontal position of the overlay. With `horizontalAlign` `right`, positive values move it right (away from the trigger); with `left` and `center`, positive values move it left. It is ignored with `under_left` and `under_right`. Default 0.
 
 ## Overlay state
 

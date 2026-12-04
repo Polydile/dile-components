@@ -52,9 +52,10 @@ You can customize the icon using CSS custom properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-on-primary-color | Icon color (used as primary line color) | `--dile-hamburger-color` or `#000`
---dile-hamburger-padding-x | Horizontal padding around the icon box | `15px`
---dile-hamburger-padding-y | Vertical padding around the icon box | `15px`
+--dile-on-primary-color | Icon color (used as primary line color). Takes precedence over `--dile-hamburger-color` | `--dile-hamburger-color` or `#000`
+--dile-hamburger-color | Icon color, only used when `--dile-on-primary-color` is not set | `#000`
+--dile-hamburger-padding-x | Horizontal padding around the icon box | `5px`
+--dile-hamburger-padding-y | Vertical padding around the icon box | `5px`
 --dile-hamburger-active-color | Icon color when `active` is true | `#000`
 --dile-hamburger-line-size | Thickness of the icon lines | `3px`
 --dile-hamburger-width | Width of the icon box | `24px`
@@ -65,10 +66,6 @@ Custom property | Description | Default
 --dile-hamburger-focus-color | Color applied to the hamburger lines when the control receives keyboard focus (`:focus-visible`) | `var(--dile-primary-dark-color, #0a66ff)`
 
 Note: The component uses `:focus-visible` to show a visible focus outline for keyboard users and changes the line color using `--dile-hamburger-focus-color`. The focus outline and line color can be customized with the properties above.
-
---dile-hamburger-focus-outline | Color used for the focus outline (shown as a 2px solid outline via :focus-visible). | var(--dile-primary-dark-color, #0a66ff)
---dile-hamburger-focus-color | Color applied to the hamburger lines when the control receives keyboard focus (via :focus-visible). | var(--dile-primary-dark-color, #0a66ff)
-
 
 ## dile-hamburger demos
 

@@ -49,14 +49,14 @@ export class DileConfirmText extends DileConfirm {
       title: { type: String },
       /**
        * Text the user must type to confirm. The default `inputLabel` and `wrongTextMessage` are built
-       * from the initial value, so set them too when you change it. Attribute `confirmationtext`.
+       * from it and follow its changes, unless you set them. Attribute `confirmationtext`.
        */
       confirmationText: { type: String },
-      /** Label of the text field. Attribute `inputlabel`. */
+      /** Label of the text field. Defaults to a text built from `confirmationText`. Attribute `inputlabel`. */
       inputLabel: { type: String },
       /** Help message shown under the text field. Attribute `inputmessage`. */
       inputMessage: { type: String },
-      /** Error shown when the typed text is not `confirmationText`. Attribute `wrongtextmessage`. */
+      /** Error shown when the typed text is not `confirmationText`. Defaults to a text built from `confirmationText`. Attribute `wrongtextmessage`. */
       wrongTextMessage: { type: String },
       /** Error shown when the text field is empty. Attribute `emptytextmessage`. */
       emptyTextMessage: { type: String },
@@ -66,10 +66,32 @@ export class DileConfirmText extends DileConfirm {
   constructor() {
     super();
     this.confirmationText = 'CONFIRM';
-    this.inputLabel = 'Type ' + this.confirmationText + ' in the text field to confirm your action.';
     this.inputMessage = 'Your data will be deleted and cannot be recovered.';
-    this.wrongTextMessage = `You must type "${this.confirmationText}" in uppercase letters`;
     this.emptyTextMessage = 'You have not typed anything in the text field';
+    this._setDefaultTexts();
+  }
+
+  willUpdate(changedProperties) {
+    super.willUpdate?.(changedProperties);
+    if (changedProperties.has('confirmationText')) {
+      this._setDefaultTexts();
+    }
+  }
+
+  /**
+   * @private
+   * Builds `inputLabel` and `wrongTextMessage` from `confirmationText`, keeping the values the user set.
+   * A value is the user's when it is not the last default built by this method.
+   */
+  _setDefaultTexts() {
+    if (this.inputLabel === undefined || this.inputLabel === this._defaultInputLabel) {
+      this._defaultInputLabel = 'Type ' + this.confirmationText + ' in the text field to confirm your action.';
+      this.inputLabel = this._defaultInputLabel;
+    }
+    if (this.wrongTextMessage === undefined || this.wrongTextMessage === this._defaultWrongTextMessage) {
+      this._defaultWrongTextMessage = `You must type "${this.confirmationText}" in uppercase letters`;
+      this.wrongTextMessage = this._defaultWrongTextMessage;
+    }
   }
 
   render() {

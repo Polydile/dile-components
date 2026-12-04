@@ -40,7 +40,7 @@ Use it in your HTML:
 | `fill` | `String` | `"#000000"` | Fill color of the QR code modules (hex, rgb, etc.). |
 | `background` | `String` | `"#ffffff"` | Background color of the canvas. Use `"transparent"` for a transparent background. |
 | `radius` | `Number` | `0` | Corner roundness of the modules (from `0` for square blocks up to `0.5` for maximum rounding). |
-| `errorCorrection` | `String` | `"M"` | Error correction level (`"L"`, `"M"`, `"Q"`, `"H"`). Automatically elevated to `"H"` when `logo` is set to ensure scannability. Exposed via `error-correction`. |
+| `errorCorrection` | `String` | `"M"` | Error correction level (`"L"`, `"M"`, `"Q"`, `"H"`). When `logo` is set, it is raised to `"H"` to ensure scannability, unless it is `"Q"`, which is kept. Exposed via `error-correction`. |
 | `label` | `String` | `""` | Accessibility text for the canvas `aria-label`. If not provided, it falls back to the `value`. |
 | `logo` | `String` | `""` | Image URL or data URI of the logo to embed in the center of the QR code. Square images (1:1 aspect ratio) are expected to avoid visual distortion. |
 | `logoSize` | `Number` | `0` | Size of the logo in pixels. If 0, dynamically calculates a safe proportion (~22% of QR size, capped at 28%). Exposed via `logo-size`. |
@@ -67,6 +67,16 @@ canvas {
 
 - **download(filename)**: Downloads the QR code as a PNG image. The `filename` parameter is optional and defaults to `"qr-code.png"`. Dispatches a `dile-qr-code-downloaded` event when the download completes.
 - **copy()**: Copies the QR code as a PNG image to the clipboard. This allows you to paste the QR code directly into any application that accepts images (Figma, Photoshop, Word, email clients, etc.). Dispatches a `dile-qr-code-copied` event on success or `dile-qr-code-copy-error` on failure. Returns a Promise.
+
+## Events
+
+All events bubble and are composed.
+
+- **dile-qr-code-logo-loaded**: Dispatched when the `logo` has been drawn over the QR code. No `detail`.
+- **dile-qr-code-logo-error**: Dispatched when the `logo` image fails to load. The `detail` is `{ error }`, the error event of the image.
+- **dile-qr-code-downloaded**: Dispatched when `download()` has started the download. The `detail` is `{ filename }`.
+- **dile-qr-code-copied**: Dispatched when `copy()` has copied the image to the clipboard. No `detail`.
+- **dile-qr-code-copy-error**: Dispatched when `copy()` fails. The `detail` is `{ error }`, the error message.
 
 ## Examples
 
@@ -168,7 +178,7 @@ Use the `label` property to provide a screen-reader friendly description when th
 
 ### Embedded Company Logo
 
-Embed a brand logo or icon into the center of the QR code. The component automatically adjusts error correction to `H` level, centers the image, and renders a protective badge background behind it:
+Embed a brand logo or icon into the center of the QR code. The component automatically raises error correction to `H` level (an explicit `Q` is kept), centers the image, and renders a protective badge background behind it:
 
 > **Square logos recommended:** The component draws the logo inside a centered square bounding area (`1:1` aspect ratio). To avoid visual stretching or deformation, use square images or brand icon marks (isotipos). If your company logo is rectangular, place it centered on a square canvas with transparent padding before passing it.
 

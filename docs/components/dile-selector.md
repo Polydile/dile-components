@@ -85,7 +85,7 @@ This component implements a selection option.
 If you like to use it you need to import the component.
 
 ```javascript
-import '@dile/ui/components/selector/dile-selector-item.js';
+import '@dile/ui/components/selector/selector-item.js';
 ```
 
 > The use of this component is not mandatory. If you like to create your own selector element, with a custom UI, we recommend to use the [dile-selector-mixin](/mixins/dile-selector-mixin/)
@@ -120,12 +120,13 @@ Custom property | Description | Default
 --dile-selector-padding-y | The padding top and bottom of the selection elements | 0.2rem
 --dile-selector-padding-x | The padding left and right of the selection elements | 0.5rem
 --dile-selector-background-color | The option background color | Transparent
---dile-selector-text-color | The option text color |  #000
+--dile-selector-text-color | The option text color | --dile-on-background-color or #303030
 --dile-selector-selected-text-color | The selected option text color | #fff
 --dile-selector-selected-background-color | The selected option background color | #039be5;
 --dile-selector-selected-font-weight | The selected option text font weight  | normal
+--dile-selector-selected-border-radius | The selected option border radius | 0
 --dile-selector-icon-color | Defines the icon color | --dile-selector-primary-color or #039be5
---dile-selector-selected-icon-color | Defines the icon color | --dile-selector-primary-color or #fff
+--dile-selector-selected-icon-color | Defines the icon color of the selected option | #fff
 --dile-selector-icon-size | Icon size | 20px
 --dile-selector-text-decoration | Only for links when using href | none
 --dile-selector-focus-ring-width | Width of the keyboard focus ring | 2px

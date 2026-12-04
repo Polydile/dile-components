@@ -64,6 +64,9 @@ Use the components.
 - **selected**: Boolean, true if its selected
 - **label**: label for the radio element
 - **value**: value for this radio element
+- **disabled**: Boolean, disables the radio. Set by the group from its own `disabled`. Reflected.
+- **tabbable**: Boolean, whether the radio is in the tab order (roving tabindex). Managed by the group.
+- **decorative**: Boolean, visual only: the radio is hidden from assistive technologies, not focusable and not interactive. Used when another element plays the `radio` role (e.g. `dile-radio-group-dialog`). Reflected.
 
 ## Custom events
 
@@ -81,9 +84,17 @@ Use the components.
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-input-label-font-size | Font size for the label | 1em
---dile-input-label-color | Color for the label text | #59e
+--dile-input-label-color | Color for the label text | --dile-on-background-color or #59e
 --dile-input-label-font-weight | Label text font weight | normal
 --dile-input-label-margin-bottom | Label marging bottom | 4px
+--dile-required-indicator | Text of the required indicator (a CSS string, with quotes) | "*"
+--dile-required-indicator-margin | Space between the label and the required indicator | 0.2em
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
+--dile-input-message-padding-top | Space above the message | 4px
+--dile-input-message-font-size | Message font size | 0.875rem
+--dile-input-message-color | Message text color | #888
+--dile-input-message-error-color | Message text color on errored state | #c00
 --dile-radio-disabled-icon-color | Color for the icon when it is disabled | #ccc
 --dile-radio-space-between-label-and-icon | Separation label on radios | 0.4rem
 --dile-radio-icon-size | Radio icon size | 1.2rem
@@ -92,6 +103,7 @@ Custom property | Description | Default
 --dile-radio-label-color | Radio label text color |--dile-on-background-color or #303030
 --dile-radio-selected-icon-color | Radio icon color | --dile-radio-icon-color or --dile-on-background-color or #303030
 --dile-radio-selected-label-color | Radio label selected text color | --dile-radio-label-color or --dile-on-background-color or #303030
+--dile-radio-focus-outline | Outline of the radio when it has the keyboard focus | 2px solid #4A90E2
 
 ## dile-radio-group demos
 

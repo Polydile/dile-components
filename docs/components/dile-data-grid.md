@@ -109,14 +109,18 @@ Each item in the `columns` array can have the following properties:
 | `--dile-data-grid-sort-icon-color` | Inactive sort icon color | `#94a3b8` |
 | `--dile-data-grid-sort-icon-active-color` | Active sort icon color | `#2563eb` |
 | `--dile-data-grid-selection-width` | Width of selection column | `44px` |
+| `--dile-data-grid-checkbox-unchecked-color` | Unchecked color of the row selection checkboxes | `#888` |
 | `--dile-data-grid-row-border-bottom` | Row bottom border | `1px solid #f1f5f9` |
 | `--dile-data-grid-row-padding` | Body cell padding | `0.75rem 1rem` |
 | `--dile-data-grid-row-color` | Body cell text color | `#1e293b` |
 | `--dile-data-grid-row-font-size` | Body cell font size | `0.875rem` |
 | `--dile-data-grid-row-hover-background-color` | Row hover background color | `#f8fafc` |
 | `--dile-data-grid-row-striped-background-color` | Striped row alternate background | `#fcfdfe` |
+| `--dile-data-grid-deleted-opacity` | Opacity of rows with the `deleted` or `is-deleted` class (see `rowClass`) | `0.6` |
+| `--dile-data-grid-deleted-background-color` | Background of rows with the `deleted` or `is-deleted` class | `rgba(239, 68, 68, 0.04)` |
 | `--dile-data-grid-sticky-background-color` | Background for sticky body cells | `#ffffff` |
 | `--dile-data-grid-sticky-header-background-color` | Background for sticky header cells | `#f8fafc` |
+| `--dile-data-grid-sticky-striped-background-color` | Background for sticky cells in even rows when `striped` | `--dile-data-grid-row-striped-background-color` or `#fcfdfe` |
 | `--dile-data-grid-sticky-shadow` | Left shadow for sticky left cells | `2px 0 5px -2px rgba(0, 0, 0, 0.12)` |
 | `--dile-data-grid-sticky-right-shadow` | Right shadow for sticky right cells | `-2px 0 5px -2px rgba(0, 0, 0, 0.12)` |
 | `--dile-data-grid-card-background-color` | Card background in card layout | `#ffffff` |

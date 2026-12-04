@@ -418,3 +418,58 @@ describe('dile-editor drafts', () => {
     setItem.mockRestore();
   });
 });
+
+describe('dile-editor focus and code styles', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  function waitFor(fn, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+      const start = Date.now();
+      const check = () => {
+        const result = fn();
+        if (result) return resolve(result);
+        if (Date.now() - start > timeout) return reject(new Error('waitFor timed out'));
+        setTimeout(check, 20);
+      };
+      check();
+    });
+  }
+
+  async function renderEditor(html = '<dile-editor></dile-editor>') {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    await waitFor(() => el.shadowRoot.querySelector('dile-editor-markdown .ProseMirror'));
+    return el;
+  }
+
+  it('focus() focuses only the editor of the selected view', async () => {
+    const el = await renderEditor();
+    const editorFocus = vi.spyOn(el.editor, 'focus');
+    const textareaFocus = vi.spyOn(el.textarea, 'focus');
+
+    el.focus();
+    expect(editorFocus).toHaveBeenCalledTimes(1);
+    expect(textareaFocus).not.toHaveBeenCalled();
+
+    el.viewSelected = 'markdown';
+    await el.updateComplete;
+    el.focus();
+    expect(editorFocus).toHaveBeenCalledTimes(1);
+    expect(textareaFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads --dile-editor-code-background-color, with the misspelled name as a fallback', async () => {
+    const el = await renderEditor();
+    el.value = 'Some `code` here';
+    const code = await waitFor(() => el.shadowRoot.querySelector('.ProseMirror p code'));
+
+    el.style.setProperty('--dile-editor-code-bakground-color', 'rgb(1, 2, 3)');
+    expect(getComputedStyle(code).backgroundColor).toBe('rgb(1, 2, 3)');
+
+    el.style.setProperty('--dile-editor-code-background-color', 'rgb(4, 5, 6)');
+    expect(getComputedStyle(code).backgroundColor).toBe('rgb(4, 5, 6)');
+  });
+});

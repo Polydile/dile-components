@@ -41,7 +41,7 @@ This is a markdown editor.
 - **name**: Name for this editor form field 
 - **label**: Label for this editor
 - **required**: Boolean, the label shows the required indicator and the Markdown textarea and the rich editor surface get `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
-- **viewSelected**  Selected view (this property can be "markdown" to show markdown code in a regular textarea or "editor" to show a rich editor)
+- **viewSelected**: Selected view. It can be `"design"` (default) to show the rich editor or `"markdown"` to show the Markdown code in a regular textarea.
 - **errored**: boolean property to show error styles.
 - **message**: Message Displayed
 - **hideErrorOnInput**: Clean the error state when the user input some content
@@ -56,6 +56,8 @@ This is a markdown editor.
 ### Methods
 
 - **clearError()**: Remove errored state.
+- **focus()**: Moves the focus to the editor of the selected view.
+- **updateEditorContent(value)**: Loads the Markdown code `value` into both views (rich editor and textarea) without changing the `value` property. If the rich editor is not initialized yet, the content is applied as soon as it is. Setting `value` already calls it.
 - **clear()**: Empties the editor. It also deletes the stored draft, except while a recovery offer is pending. [DileForm](/mixins/dile-form-mixin/) calls it from `clearData()` and from `setData()` for `null` values.
 - **clearDraft()**: Deletes the stored draft and the pending recovery offer. Call it after the content is sent.
 - **hasDraft()**: Returns `true` while there is a draft waiting for the user decision.
@@ -76,11 +78,17 @@ You can customize the editor using these CSS Custom Properties.
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-input-section-width | Editor width | 100%
---dile-editor-focus-border-color | Color border on focused state | 36px
+--dile-editor-border | Border of the editor and of the views bar | 2px solid #ddd
+--dile-editor-focus-color | Border color when the editor has the focus | #6af
+--dile-input-error-border-color | Border color of the editor on errored state | #c00
 --dile-input-label-font-size | Font size for the label | 1em
 --dile-input-label-color | Color for the label text | #59e
 --dile-input-label-font-weight | Label text font weight | normal
 --dile-input-label-margin-bottom | Label marging bottom | 4px
+--dile-required-indicator | Content of the required indicator after the label | "*"
+--dile-required-indicator-margin | Left margin of the required indicator | 0.2em
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
 --dile-editor-background-color | Editor background color | #ffffff;
 --dile-editor-text-color | Editor text color | #303030;
 --dile-editor-views-nav-background-color | Editor views selector background color | #f5f5f5
@@ -96,7 +104,7 @@ Custom property | Description | Default
 --dile-input-message-error-color | Message text color on errored state | #c00
 --dile-editor-toolbar-block-background-color | Block type selector background color | #eee
 --dile-editor-line-height | Editor content line-height | 1.3rem
---dile-editor-code-background-color | The background color of the code block | #eee
+--dile-editor-code-background-color | The background color of the code block (the misspelled `--dile-editor-code-bakground-color` of earlier versions is still read as a fallback) | #eee
 --dile-editor-code-font-family | The font family used for the code block | Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace
 --dile-editor-code-font-size | The font size of the code text | 0.9em
 --dile-editor-code-color | The text color of the code block | #657b83

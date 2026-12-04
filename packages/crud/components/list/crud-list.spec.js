@@ -642,3 +642,53 @@ describe('dile-crud-list select all', () => {
     expect(ids).toEqual([]);
   });
 });
+
+describe('dile-crud-list pagination events', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function createPagedList() {
+    const config = new CrudConfigBuilder('https://example.test/api/customers', {
+      templates: { item: (item) => html`<span>${item.name}</span>` },
+      customization: { disablePagination: false },
+    }).getConfig();
+
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.config = config;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.getSuccess({
+      detail: {
+        elements: [{ id: 1, name: 'Customer A' }],
+        numItems: 40,
+        paginationData: { currentPage: 2, nextPage: 'p3', prevPage: 'p1' },
+      },
+    });
+    await el.updateComplete;
+    const links = el.shadowRoot.querySelector('dile-crud-list-pagination-links');
+    await links.updateComplete;
+    return { el, links };
+  }
+
+  for (const [eventName, method] of [['crud-pagination-prev', 'goPrev'], ['crud-pagination-next', 'goNext']]) {
+    it(`${eventName} bubbles out of the list and the list changes the page once`, async () => {
+      const { el, links } = await createPagedList();
+      const serviceCalls = vi.spyOn(el.elservice, method).mockImplementation(() => {});
+      let hostEvents = 0;
+      let documentEvents = 0;
+      const onHost = () => hostEvents++;
+      const onDocument = () => documentEvents++;
+      el.addEventListener(eventName, onHost);
+      document.addEventListener(eventName, onDocument);
+
+      links[method]();
+
+      document.removeEventListener(eventName, onDocument);
+      expect(serviceCalls).toHaveBeenCalledTimes(1);
+      expect(hostEvents).toBe(1);
+      expect(documentEvents).toBe(1);
+    });
+  }
+});

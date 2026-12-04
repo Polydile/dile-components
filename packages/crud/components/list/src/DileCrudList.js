@@ -28,6 +28,8 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @fires crud-item-edit - From the item actions, when the user clicks the edit button of an item. Bubbles and is composed. `detail`: `{ item, itemId }`.
  * @fires crud-item-delete - From the item actions, when the user clicks the delete button of an item. Bubbles and is composed. `detail`: `{ item, itemId }`.
  * @fires crud-item-restore - From the item actions, when the user clicks the restore button of a deleted item. Bubbles and is composed. `detail`: `{ item, itemId }`.
+ * @fires crud-pagination-prev - From the pagination links, when the user clicks the previous page button. The list loads the previous page itself; listen to it to react to the navigation. Bubbles and is composed. No `detail`.
+ * @fires crud-pagination-next - From the pagination links, when the user clicks the next page button. The list loads the next page itself; listen to it to react to the navigation. Bubbles and is composed. No `detail`.
  * @fires dile-chip-icon-click - From the active filter chips, when the user clicks the close icon of a chip. Bubbles and is composed. `detail`: `{ name }`: the name of the filter (`"keyword"` for the search keyword).
  * @cssprop --dile-background-color - Background color of the list. Defaults to `#ffffff`.
  * @cssprop --dile-crud-list-summary-background-color - Background color of the summary bar. Defaults to `--dile-primary-light-color`, then `#999`.
@@ -59,6 +61,7 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @cssprop --dile-secondary-dark-color - Background color of the pagination buttons on hover. Defaults to `#fff`.
  * @cssprop [--dile-crud-pagination-nav-button-disabled-icon-color=#f5f5f5] - Icon color of a disabled pagination button.
  * @cssprop [--dile-crud-pagination-nav-button-disabled-background-color=#ddd] - Background color of a disabled pagination button.
+ * @cssprop --dile-crud-select-all-checkbox-color - Color of the checkbox icon of the "select all" button. Defaults to `--dile-button-icon-color`, then `--dile-on-primary-color`, then `#ffffff`.
  * @cssprop [--dile-crud-select-all-checkbox-size=1.5rem] - Size of the checkbox icons of the "select all" menu.
  * @cssprop [--dile-crud-select-all-overlay-checkbox-color=#303030] - Color of the checkbox icons of the "select all" menu options.
  * @cssprop [--dile-crud-select-all-overlay-checkbox-disabled-color=#c0c0c0] - Icon color of the disabled options of the "select all" menu.

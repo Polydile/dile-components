@@ -692,4 +692,21 @@ describe('DileCrudSingle group action text transform', () => {
     expect(transforms.direct).toBe('none');
     expect(transforms.listOptions).toBe('none');
   });
+  it('direct action buttons fall back to the outer --dile-button-* values', async () => {
+    const { root } = await createCrudSingle({
+      style: { '--dile-button-background-color': 'rgb(1, 2, 3)', '--dile-button-font-size': '13px' },
+    });
+    const direct = getComputedStyle(root.querySelector('dile-button.action-controller'));
+    expect(direct.getPropertyValue('--dile-button-background-color').trim()).toBe('rgb(1, 2, 3)');
+    expect(direct.getPropertyValue('--dile-button-font-size').trim()).toBe('13px');
+  });
+
+  it('direct action buttons prefer --dile-crud-direct-action-* and fall back to the theme colors', async () => {
+    const { root } = await createCrudSingle({
+      style: { '--dile-button-background-color': 'rgb(1, 2, 3)', '--dile-crud-direct-action-background-color': 'rgb(4, 5, 6)' },
+    });
+    const direct = getComputedStyle(root.querySelector('dile-button.action-controller'));
+    expect(direct.getPropertyValue('--dile-button-background-color').trim()).toBe('rgb(4, 5, 6)');
+    expect(direct.getPropertyValue('--dile-button-text-color').trim()).toBe('#fff');
+  });
 });

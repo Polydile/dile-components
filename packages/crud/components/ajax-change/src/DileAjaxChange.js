@@ -4,7 +4,8 @@ import { RequestApiAdapter } from '../../../lib/RequestApiAdapter.js';
 
 /**
  * Wrapper that sends an Ajax request with the value of the slotted element every time it dispatches
- * `change`. The body is `{ [dataFieldName]: value }`, sent with `dile-ajax` to `endpoint`.
+ * `change`. The body is `{ [dataFieldName]: value }`, adapted by `requestApiAdapter.adaptValueRequestData()`,
+ * sent with `dile-ajax` to `endpoint`.
  *
  * @fires ajax-change-success - When the request succeeds. `detail`: the `detail` of the `ajax-success` event of `dile-ajax` (the server JSON). Bubbles and is composed.
  * @fires ajax-change-error - When the request fails. `detail`: the `detail` of the `ajax-error` event of `dile-ajax`: `{ message, data, errors, status }`. Bubbles and is composed.
@@ -29,7 +30,7 @@ export class DileAjaxChange extends LitElement {
       loading: { type: Boolean },
       /** HTTP method of the request: `get`, `post`, `put`, `delete` or `patch`. */
       method: { type: String },
-      /** Request adapter. Declared for API compatibility; the current implementation does not use it (the body is always `{ [dataFieldName]: value }`). */
+      /** Request adapter. Its `adaptValueRequestData(data)` method receives `{ [dataFieldName]: value }` and returns the request body. Defaults to a `RequestApiAdapter`, which sends the object as it is. */
       requestApiAdapter: { type: Object },
       /** Name of the field that carries the value in the request body. */
       dataFieldName: { type: String },
@@ -108,9 +109,21 @@ export class DileAjaxChange extends LitElement {
       let data = {};
       data[this.dataFieldName] = this.value;
       let elajax = this.shadowRoot.getElementById('elajax');
-      elajax.data = data;
+      elajax.data = this.adaptRequestData(data);
       elajax.generateRequest();
     }
+  }
+
+  /**
+   * @private
+   * Builds the request body with `requestApiAdapter.adaptValueRequestData()`. Adapters without that
+   * method (written before it existed) send the data as it is.
+   */
+  adaptRequestData(data) {
+    if (this.requestApiAdapter && typeof this.requestApiAdapter.adaptValueRequestData === 'function') {
+      return this.requestApiAdapter.adaptValueRequestData(data);
+    }
+    return data;
   }
 
   /** @private Handles the error of the request and dispatches `ajax-change-error`. */

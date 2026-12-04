@@ -87,8 +87,8 @@ The menu is keyboard accessible: open it with <kbd>Enter</kbd> on the "Select" b
 - **crud-list-batch-limit-changed**: Dispatched after each listing response, with `{ limit }` (the `batchLimit` getter). `dile-crud` uses it to pass the limit to `dile-crud-actions`.
 - **crud-select-all-error**: Dispatched when "select all matching" fails, with `{ msg }`: the server rejected the request (for example, more items than its limit) or returned a different number of ids than the listing. Listen to it to show the message to the user, as with `crud-action-error`.
 - **crud-list-sort-changed**: This event is dispatched every time `setSort()` is called, whether from a grid column header, the `dile-crud-sort-form` control, or programmatically. The event detail is `{ sortField, sortDirection }`. `dile-crud` listens for this to keep `dile-crud-sort-form` in sync with sorting done from a DataGrid.
-- **crud-pagination-prev**: Dispatched when the previous page button is clicked.
-- **crud-pagination-next**: Dispatched when the next page button is clicked.
+- **crud-pagination-prev**: Dispatched when the previous page button is clicked. The list loads the previous page itself; listen to it to react to the navigation (scroll to top, analytics...). Bubbles and is composed, no `detail`.
+- **crud-pagination-next**: Dispatched when the next page button is clicked. The list loads the next page itself. Bubbles and is composed, no `detail`.
 
 
 ### CSS Custom Properties
@@ -116,7 +116,7 @@ Custom property | Description | Default
 --dile-secondary-dark-color | Background color on hover for pagination navigation buttons | #fff
 --dile-crud-pagination-nav-button-disabled-icon-color | Icon color when pagination button is disabled | #f5f5f5
 --dile-crud-pagination-nav-button-disabled-background-color | Background color when pagination button is disabled | #ddd
---dile-crud-select-all-checkbox-color | Checkbox icon color in select all button | #303030
+--dile-crud-select-all-checkbox-color | Checkbox icon color in select all button | --dile-button-icon-color or --dile-on-primary-color or #ffffff
 --dile-crud-select-all-checkbox-size | Checkbox icon size in select all | 1.5rem
 --dile-crud-select-all-overlay-checkbox-color | Checkbox icon color in select all overlay menu | #303030
 --dile-crud-select-all-overlay-checkbox-disabled-color | Icon color of the disabled options in select all overlay menu | #c0c0c0
@@ -125,12 +125,12 @@ Custom property | Description | Default
 --dile-crud-select-all-separator-color | Color of the line above the "Clear selection" option in select all overlay menu | #ddd
 --dile-crud-select-all-focus-outline-color | Outline color of the focused option in select all overlay menu | #2563eb
 --dile-crud-data-grid-margin-top | Data grid component margin top | 0.25rem
---dile-crud-list-options-font-size | Font size of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-font-size` or `1rem`
---dile-crud-list-options-font-weight | Font weight of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-font-weight` or `bold`
---dile-crud-list-options-text-transform | Text transformation of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-text-transform` or `none`
---dile-crud-list-options-letter-spacing | Letter spacing of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-letter-spacing` or `0`
---dile-crud-list-options-padding-y | Vertical padding of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-padding-y` or `0.5rem`
---dile-crud-list-options-padding-x | Horizontal padding of list options buttons (Filters, Page, Order, Grid view, Select all) | Inherits from `--dile-button-padding-x` or `0.8rem`
+--dile-crud-list-options-font-size | Font size of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | 1rem
+--dile-crud-list-options-font-weight | Font weight of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | bold
+--dile-crud-list-options-text-transform | Text transformation of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | none
+--dile-crud-list-options-letter-spacing | Letter spacing of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | 0
+--dile-crud-list-options-padding-y | Vertical padding of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | 0.5rem
+--dile-crud-list-options-padding-x | Horizontal padding of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | 0.8rem
 
 To customize the appearance of the listings, check other CRUD system components such as [dile-list-item](/crud/crud-list-item/) or [dile-chip](/components/dile-chip/).
 

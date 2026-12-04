@@ -9,7 +9,7 @@ tags: forms
 
 # dile-select-search
 
-Searchable select for a fixed set of options. Like [dile-select](/components/dile-select/), the options are declared through a `<select>` element in the `select` slot. Like [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/), the user types in a search field and picks one of the matching options from a floating popup.
+Searchable select for a fixed set of options. Like [dile-select](/components/dile-select/), the options are declared through a native `<select>` element placed inside the component (`<select slot="select">`). Like [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/), the user types in a search field and picks one of the matching options from a floating popup.
 
 The filtering is done locally (no requests), so results appear instantly. It's a good fit for long but known lists: countries, phone prefixes, currencies, languages...
 
@@ -29,7 +29,7 @@ Import the component.
 import '@dile/ui/components/select/select-search.js';
 ```
 
-Use the component, placing a `<select>` with all the options in the `select` slot.
+Use the component, placing a native `<select>` with all the options inside it.
 
 ```html
 <dile-select-search name="country" label="Country" placeholder="Search a country...">
@@ -64,7 +64,6 @@ The slotted `<select>` is never displayed: it's only read as the data source. Op
 | `clearSelectionLabel` | `String` | `"Clear selection"` | Accessible name of the button that clears the selected option, read by screen readers. |
 | `clearSearchLabel` | `String` | `"Clear search"` | Accessible name of the button that clears the text typed in the search field. |
 | `selectedText` | `String` | `undefined` | Text of the selected option. Assigned automatically, read it rather than setting it. |
-| `isSelected` | `Boolean` | `false` | Read-only state, `true` when an option is selected. |
 | `optionRenderer` | `Function` | `undefined` | `(item, index) => TemplateResult \| string` to render custom content for each result. JavaScript property only. See [Custom option rendering](#custom-option-rendering). |
 | `optionParts` | `String` | `undefined` | Extra part names used inside the `optionRenderer` template (space or comma separated), forwarded to the host so they can be styled with `::part()`. |
 
@@ -124,9 +123,11 @@ The results are rendered inside the nested [dile-select-overlay](/components/dil
 - **element-changed**: This component implements [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin/), so `element-changed` is fired when the value changes. `detail` contains `{ name, value }`.
 - **dile-select-search-selected-text-changed**: Fired when the value changes. `detail` contains the text of the selected option in `selectedText`.
 
+Internal state (`state: true`, no attribute, not part of the public API): `keyword` (the text typed in the search field), `loading` and `isSelected` (`true` when an option is selected).
+
 ## Slots
 
-- **select**: a native `<select>` with the options available to search.
+This component has no slots. The native `<select>` with the options (usually written as `<select slot="select">`) goes in the light DOM, but it is only read as the data source and never rendered.
 
 ## CSS Custom Properties
 

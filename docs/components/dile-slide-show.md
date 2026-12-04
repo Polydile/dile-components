@@ -54,7 +54,7 @@ You can customize the component styles using this CSS custom properties.
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-slide-down-initial-height | Interface initial height | 0
---dile-slide-show-align-control | Text align for the open / close control | 1em
+--dile-slide-show-align-control | Text align for the open / close control | left
 --dile-slide-show-font-size | Font size for the open or close labels | 1em
 --dile-slide-show-text-color | Label text color | #39c
 --dile-slide-show-font-weight | Label font weight | bold

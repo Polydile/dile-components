@@ -6,6 +6,7 @@ import { zoomInIcon, zoomOutIcon, cropIcon } from "@dile/icons/index.js";
 /**
  * Shows a website in an iframe, with a toolbar to zoom in, zoom out and toggle full screen.
  *
+ * @cssprop [--dile-web-visor-icon-color=#000000] - Color of the toolbar icons.
  * @cssprop [--dile-primary-color=#7BB93D] - Background color of the toolbar buttons (read by the inner `dile-button`).
  * @cssprop [--dile-on-primary-color=#fff] - Text color of the toolbar buttons.
  * @cssprop [--dile-primary-dark-color=#12354d] - Border color of the toolbar buttons.
@@ -48,7 +49,7 @@ export class DileWebVisor extends LitElement {
         }
 
         .zoom {
-            --dile-icon-color: #000000;
+            --dile-icon-color: var(--dile-web-visor-icon-color, #000000);
         }
   `;
     static properties = {

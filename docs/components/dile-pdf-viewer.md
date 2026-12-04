@@ -49,7 +49,16 @@ Use the component:
 
 ### Methods
 
-None. Use property bindings to control the viewer.
+- **previousPage()**: Goes to the previous page, if any, and dispatches `dile-pdf-viewer-page-changed`.
+- **nextPage()**: Goes to the next page, if any, and dispatches `dile-pdf-viewer-page-changed`.
+- **firstPage()**: Goes to the first page and dispatches `dile-pdf-viewer-page-changed`, unless it is already there.
+- **lastPage()**: Goes to the last page and dispatches `dile-pdf-viewer-page-changed`, unless it is already there.
+- **zoomIn()**: Increases `scale` by `0.2`, up to `3`.
+- **zoomOut()**: Decreases `scale` by `0.2`, down to `0.5`.
+- **download()**: Downloads the loaded PDF with the name in `filename`. Dispatches `dile-pdf-viewer-download-requested` before and `dile-pdf-viewer-downloaded` after. Returns a promise.
+- **loadDocument()**: Loads the PDF at `src` and renders the current page. It is called automatically on the first render. Returns a promise.
+- **renderPage()**: Renders the current `page` at the current `scale` on the canvas. Returns a promise.
+- **getPageInfoText()**: Returns the text of the page info (e.g. "Page 2 of 5") in the current language.
 
 ### Events
 
@@ -89,10 +98,10 @@ You can customize the viewer using these CSS Custom Properties. The component us
 | Custom property | Description | Fallback chain |
 |---|---|---|
 | `--dile-pdf-viewer-toolbar-background` | Toolbar background color | `--dile-gray-very-light-color` → `#f4f4f4` |
+| `--dile-pdf-viewer-toolbar-padding` | Toolbar padding | `0` |
 | `--dile-pdf-viewer-toolbar-border-radius` | Toolbar border radius | `0` |
 | `--dile-pdf-viewer-border-color` | Border color for toolbar and canvas | `#ddd` |
 | `--dile-pdf-viewer-color` | Page info text color | `--dile-on-gray-very-light-color` → `#303030` |
-| `--dile-pdf-viewer-button-color` | Button text/icon color | `#333` |
 | `--dile-pdf-viewer-icon-color` | Icon color | `--dile-on-gray-very-light-color` → `#303030` |
 | `--dile-pdf-viewer-canvas-background` | PDF canvas background color | `#525659` |
 
@@ -127,7 +136,6 @@ External PDFs without proper CORS headers (like many public PDF services) will f
     --dile-pdf-viewer-toolbar-border-radius: 0.5rem;
     --dile-pdf-viewer-border-color: #34495e;
     --dile-pdf-viewer-color: #ecf0f1;
-    --dile-pdf-viewer-button-color: #ecf0f1;
     --dile-pdf-viewer-icon-color: #3498db;
     --dile-pdf-viewer-canvas-background: #1c2833;
   }

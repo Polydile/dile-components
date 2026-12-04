@@ -85,7 +85,7 @@ Custom property | Description | Default
 --dile-app-drawer-content-width | Width of the menu | `100vw` (or `auto` on "left" direction)
 --dile-app-drawer-background-color | Background color of the menu layer | --dile-primary-light-color or `#ddd`
 --dile-app-drawer-z-index | z-index of the menu layer | `99`
---dile-app-drawer-modal-z-index | z-index of the modal overlay | `98`
+--dile-app-drawer-modal-z-index | z-index of the modal overlay | --dile-app-drawer-z-index or `98`
 --dile-app-drawer-closed-top | Drawer content top position in closed state (direction="top") | `-100vh` (ignored on "left" direction)
 --dile-app-drawer-closed-left | Drawer content left position in closed state (direction="top") | `0` (ignored on "left" direction, which uses `transform`)
 --dile-app-drawer-box-shadow | Menu shadow | `0 1px 8px #000` (or `1px 0 8px #000` on "left" direction)

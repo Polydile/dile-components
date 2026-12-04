@@ -151,8 +151,8 @@ Custom property | Description | Default
 --dile-accordion-item-max-width | Max width for the entire component | 100%
 --dile-accordion-item-margin-bottom | Bottom margin of the component | 1rem
 --dile-accordion-item-border-radius | Component border radius. Button and expandable content follow this rule if not set on them | none
---dile-accordion-item-color | General color. Button text, button icon and expandable content follow this rule if not set on them | --dile-on-primary-color or white
---dile-accordion-item-background | Component background. Button and expandable container follow this rule if not set on them | --dile-primary-color or transparent
+--dile-accordion-item-color | General color. Button text, button icon and expandable content follow this rule if not set on them | --dile-on-background-color or white
+--dile-accordion-item-background | Component background. Button and expandable container follow this rule if not set on them | --dile-background-color or transparent
 --dile-accordion-item-inner-separation | Separation between button and expandable content | .5rem
 
 ### **dile-accordion-item** BUTTON css variables
@@ -166,6 +166,7 @@ Custom property | Description | Default
 --dile-accordion-item-button-font-size | Button font size | 1.1rem
 --dile-accordion-item-button-background | Button background | --dile-accordion-item-background or dile-primary-color or black)
 --dile-accordion-item-button-color | Button color | --dile-accordion-item-color or dile-on-primary-color or white)
+--dile-accordion-item-button-icon-color | Button icon color in both states | --dile-accordion-item-button-color
 --dile-accordion-item-button-icon-closed-color | Button icon color when closed | var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, ...))
 --dile-accordion-item-button-icon-opened-color | Button icon color when opened | var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, ...))
 --dile-accordion-item-button-focus-outline | Focus indicator outline color (WCAG 2.2) | #4A90E2

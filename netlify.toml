@@ -21,3 +21,23 @@
   from = "/md/mixins/dile-native-validity-mixin.md"
   to = "/md/validation/dile-native-validity-mixin.md"
   status = 301
+
+[[redirects]]
+  from = "/components/dile-countdown-time/*"
+  to = "/components/"
+  status = 301
+
+[[redirects]]
+  from = "/components/dile-date-without-calendar/*"
+  to = "/components/"
+  status = 301
+
+[[redirects]]
+  from = "/md/components/dile-countdown-time.md"
+  to = "/llms.txt"
+  status = 301
+
+[[redirects]]
+  from = "/md/components/dile-date-without-calendar.md"
+  to = "/llms.txt"
+  status = 301

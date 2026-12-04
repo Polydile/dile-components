@@ -153,6 +153,12 @@ The inner [`dile-calendar`](/components/dile-calendar/) also has a **monthYearAc
 
 The inner `dile-calendar` also offers **openMonthYearPicker(column)** (`'month'` or `'year'`), **closeMonthYearPicker()** and **goToDate(date)**, which shows the month of a date or of the nearest enabled date.
 
+## Events
+
+- **element-changed**: Dispatched when the value changes (typed or selected in the calendar). Inherited from [dile-input](/components/dile-input/). The detail object contains the `name` of the field and the new text `value`.
+- **enter-pressed**: Dispatched when the user presses Enter in the input. Inherited from [dile-input](/components/dile-input/). It does not bubble and has no `detail`.
+- **dile-input-icon-clicked**: Dispatched when the calendar icon button is clicked. Inherited from [dile-input-icon](/components/dile-input-icon/). The detail object contains the `icon` and the current text `value`.
+
 ## Opening the calendar
 
 When the calendar opens, it shows the month of the current value and marks that day as selected. The value can be a date in the format of the current locale (the one the datepicker writes) or a `YYYY-MM-DD` string. With an empty or invalid value, the calendar shows today, or the nearest date allowed by `minDate`, `maxDate` and `disableDates`.
@@ -174,14 +180,14 @@ Is possible to use the most of the custom properties documented on [dile-input-i
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-datepicker-font-size | Font size for the calendar | 0.9rem
---dile-datepicker-trigger-color | Color for the icon | #303030
+--dile-datepicker-trigger-color | Color for the icon | --dile-on-background-color or #303030
 --dile-datepicker-trigger-size | Size for the icon | 20px
 --dile-datepicker-trigger-background-color | Background color for the trigger button | transparent
---dile-datepicker-trigger-hover-background-color | Hover background color for the trigger button | rgba(0, 0, 0, 0.05)
+--dile-datepicker-trigger-hover-background-color | Hover background color for the trigger button | --dile-input-icon-hover-bg or rgba(0, 0, 0, 0.05)
 --dile-datepicker-trigger-disabled-color | Color for the icon on disabled state | #ccc
 --dile-datepicker-width | calendar width | Depends on the window size (responsive) from 280px to 350px
 
-For dile-datepicker and dile-calendar component: 
+For the dile-calendar component. `dile-datepicker` doesn't read them itself, but its calendar inherits them, so you can also set them on the `dile-datepicker` element:
 
 Custom property | Description | Default
 ----------------|-------------|---------
@@ -243,7 +249,6 @@ Custom property | Description | Default
     --dile-calendar-day-text-color: #fff;
     --dile-calendar-day-border-radius: 7px;
     --dile-calendar-nav-buttons-color: #fff;
-    --dile-datepicker-trigger-margin-bottom: 0.1em;
     --dile-datepicker-trigger-size: 50px;
   }
 </style>

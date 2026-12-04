@@ -94,14 +94,30 @@ Custom property | Description | Default
 --dile-drop-zone-min-height | Minimum height of the drop zone | auto
 --dile-input-label-margin-bottom | Margin-bottom for the label | 4px
 --dile-input-label-font-size | Font size for the label | 1em
---dile-input-label-color | Color of the label | #59e
+--dile-input-label-color | Color of the label | --dile-on-background-color or #59e
 --dile-input-label-font-weight | Font weight of the label | normal
 --dile-input-section-width | Width of the input section | 100%
 --dile-drop-zone-border-color | Drop section border color | #ccc
+--dile-required-indicator | Content of the required indicator shown after the label | "*"
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
+--dile-required-indicator-margin | Space between the label and the required indicator | 0.2em
+--dile-input-message-font-size | Font size of the message | 0.875rem
+--dile-input-message-padding-top | Space above the message | 4px
+--dile-input-message-color | Color of the message | #888
+--dile-input-message-error-color | Color of the message when `errored` | #c00
+--dile-file-preview-margin-top | Space above each file preview | 7px
+--dile-file-preview-background-color | Background of the file preview | #eee
+--dile-file-preview-color | Text color of the file preview | #303030
+--dile-file-preview-padding | Padding of the file preview | 0.5rem 1rem
+--dile-file-preview-border-radius | Border radius of the file preview | 1rem
+--dile-file-preview-font-size | Font size of the file preview | 0.8rem
+--dile-file-preview-clear-icon-color | Color of the remove icon of the file preview | #39f
+--dile-file-preview-file-icon-color | Color of the file type icon of the file preview | #303030
 
 ### Custom Events
 
-- **dile-file-clear**: Fired when the selected file is cleared. The event contains no detail.
+- **dile-file-clear**: Fired when the user clicks the remove icon of a file preview. The detail object contains `fileName` (the name of the removed file).
 - **dile-drop-file-changed**: Dispatched when the file input value changes. The detail object contains `file` (the selected file, or the first one in `multiple` mode, `null` if empty) and `files` (array with all the selected files).
 - **element-changed**: This event is dispatched when value on the input changes. In the event detail will send the element name and value properties.
 

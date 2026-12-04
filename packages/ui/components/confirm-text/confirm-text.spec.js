@@ -26,4 +26,30 @@ describe('dile-confirm-text', () => {
 
     expect(el.feedback.shadowRoot.textContent).toContain(el.emptyTextMessage);
   });
+
+  it('builds the default label and wrong text message from confirmationText', async () => {
+    const el = await renderConfirmText('<dile-confirm-text confirmationtext="DELETE">Confirm</dile-confirm-text>');
+    expect(el.inputLabel).toContain('DELETE');
+    expect(el.wrongTextMessage).toContain('DELETE');
+    expect(el.shadowRoot.querySelector('dile-input').label).toContain('DELETE');
+  });
+
+  it('updates the default texts when confirmationText changes later', async () => {
+    const el = await renderConfirmText('<dile-confirm-text>Confirm</dile-confirm-text>');
+    expect(el.inputLabel).toContain('CONFIRM');
+    el.confirmationText = 'ARCHIVE';
+    await el.updateComplete;
+    expect(el.inputLabel).toContain('ARCHIVE');
+    expect(el.inputLabel).not.toContain('CONFIRM');
+    expect(el.wrongTextMessage).toContain('ARCHIVE');
+    expect(el.shadowRoot.querySelector('dile-input').label).toContain('ARCHIVE');
+  });
+
+  it('keeps the texts set by the user when confirmationText changes', async () => {
+    const el = await renderConfirmText('<dile-confirm-text inputlabel="Custom label" wrongtextmessage="Custom error">Confirm</dile-confirm-text>');
+    el.confirmationText = 'ARCHIVE';
+    await el.updateComplete;
+    expect(el.inputLabel).toBe('Custom label');
+    expect(el.wrongTextMessage).toBe('Custom error');
+  });
 });

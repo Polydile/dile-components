@@ -45,7 +45,7 @@ Usualy the provided icon will be a lit-html template. How to include the icon is
 
 ```javascript
 {
-  nane: 'element-name-value'
+  name: 'element-name-value',
   active: true
 }
 ```

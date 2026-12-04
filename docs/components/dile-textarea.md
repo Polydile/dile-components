@@ -35,7 +35,7 @@ Use the component
 <dile-textarea
   name="textarea_input_name"
   label="Text to the label"
-  max-rows="5"
+  maxrows="5"
   rows="2"
   placeholder="write something"
 ></dile-textarea>
@@ -47,7 +47,7 @@ Use the component
 - **name**: the name of the textarea element. This is usefull to distinguish the related element in an textarea event listener.
 - **label**: the element label
 - **rows**: Visible rows
-- **maxRows**: maximum rows (use max-rows in the HTML code, as attribute)
+- **maxRows**: maximum rows (use maxrows in the HTML code, as attribute)
 - **disabled**: on true, the element is disabled
 - **required**: when true, the label shows the required indicator and the textarea gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **readonly**: on true, the element is read only
@@ -67,18 +67,21 @@ Use the component
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-textarea-label-color | Label text color | #59e
---dile-textarea-label-font-size | Label font size | 1em
---dile-textarea-label-font-weight | Label font weight | bold
+--dile-input-label-color | Label text color | --dile-on-background-color or #59e
+--dile-input-label-font-size | Label font size | 1em
+--dile-input-label-font-weight | Label font weight | normal
 --dile-textarea-border | Textarea box border | 1px solid #888
 --dile-textarea-border-radius | Textarea element border radius | 5px
 --dile-textarea-font-size | Input element font size | 1em
 --dile-textarea-padding | Padding for the textarea element | 5px
 --dile-textarea-font-family | Textarea element font family | sans-serif
---dile-textarea-label-margin-bottom | Label marging bottom | 4px
+--dile-input-label-margin-bottom | Label marging bottom | 4px
 --dile-input-error-border-color | Border color on errored state | #c00
+--dile-input-focus-ring-width | Width of the focus outline | 3px
+--dile-input-focus-ring-color | Color of the focus outline | rgba(102, 170, 255, 0.5)
+--dile-input-focus-border-color | Border color on focus | --dile-link-color or #6af
 --dile-input-message-padding-top | Space from input to message | 4px
---dile-input-message-font-size | Message font size | 0.875em
+--dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888
 --dile-input-message-error-color | Message text color on errored state | #c00
 --dile-textarea-background-color | Textarea background color | #ffffff

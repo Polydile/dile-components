@@ -47,7 +47,7 @@ import { crudStyles } from '../../../styles/crud-styles.js';
  * @cssprop --dile-crud-direct-action-hover-border-color - Border color of the direct action buttons on hover. Defaults to `--dile-button-hover-border-color`, then `--dile-primary-color`, then `#666666`.
  * @cssprop --dile-crud-direct-action-font-size - Font size of the direct action buttons, when `--dile-crud-list-options-font-size` is not set. Defaults to `--dile-button-font-size`, then `1rem`.
  * @cssprop --dile-crud-direct-action-font-weight - Font weight of the direct action buttons, when `--dile-crud-list-options-font-weight` is not set. Defaults to `--dile-button-font-weight`, then `bold`.
- * @cssprop --dile-crud-direct-action-text-transform - Text transform of the direct action buttons, when `--dile-crud-list-options-text-transform` is not set. Defaults to `--dile-button-text-transform`, then `none`.
+ * @cssprop [--dile-crud-direct-action-text-transform=none] - Text transform of the direct action buttons, when `--dile-crud-list-options-text-transform` is not set. Like the other action buttons, they do not take the outer `--dile-button-text-transform`.
  * @cssprop [--dile-crud-single-gap=1.5rem] - Gap between the detail and the actions column (sidebar layout).
  * @cssprop [--dile-crud-single-sidebar-width=18rem] - Width of the actions column (sidebar layout).
  * @cssprop [--dile-crud-single-sidebar-gap=1rem] - Gap between the blocks of the actions column (sidebar layout).
@@ -112,6 +112,14 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
           /* Values received from outside, captured here so inner elements can use
              them as fallbacks while reassigning the same variables. */
           --_dile-crud-single-outer-button-text-transform: var(--dile-button-text-transform, none);
+          --_dile-crud-single-outer-button-background-color: var(--dile-button-background-color, var(--dile-primary-color, #7BB93D));
+          --_dile-crud-single-outer-button-text-color: var(--dile-button-text-color, var(--dile-on-primary-color, #fff));
+          --_dile-crud-single-outer-button-border-color: var(--dile-button-border-color, var(--dile-primary-dark-color, #12354d));
+          --_dile-crud-single-outer-button-hover-background-color: var(--dile-button-hover-background-color, var(--dile-primary-light-color, #f3f3ae));
+          --_dile-crud-single-outer-button-hover-text-color: var(--dile-button-hover-text-color, var(--dile-on-primary-light-color, #303030));
+          --_dile-crud-single-outer-button-hover-border-color: var(--dile-button-hover-border-color, var(--dile-primary-color, #666666));
+          --_dile-crud-single-outer-button-font-size: var(--dile-button-font-size, 1rem);
+          --_dile-crud-single-outer-button-font-weight: var(--dile-button-font-weight, bold);
           --_dile-crud-single-outer-list-options-text-transform: var(--dile-crud-list-options-text-transform);
       }
       main.elcontainer {
@@ -145,15 +153,15 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
         --dile-button-padding-x: var(--dile-crud-list-options-padding-x, 0.8rem);
       }
       dile-button.action-controller {
-        --dile-button-background-color: var(--dile-crud-direct-action-background-color, var(--dile-button-background-color, var(--dile-primary-color, #7BB93D)));
-        --dile-button-text-color: var(--dile-crud-direct-action-text-color, var(--dile-button-text-color, var(--dile-on-primary-color, #fff)));
-        --dile-button-border-color: var(--dile-crud-direct-action-border-color, var(--dile-button-border-color, var(--dile-primary-dark-color, #12354d)));
-        --dile-button-hover-background-color: var(--dile-crud-direct-action-hover-background-color, var(--dile-button-hover-background-color, var(--dile-primary-light-color, #f3f3ae)));
-        --dile-button-hover-text-color: var(--dile-crud-direct-action-hover-text-color, var(--dile-button-hover-text-color, var(--dile-on-primary-light-color, #303030)));
-        --dile-button-hover-border-color: var(--dile-crud-direct-action-hover-border-color, var(--dile-button-hover-border-color, var(--dile-primary-color, #666666)));
-        --dile-button-font-size: var(--dile-crud-list-options-font-size, var(--dile-crud-direct-action-font-size, var(--dile-button-font-size, 1rem)));
-        --dile-button-font-weight: var(--dile-crud-list-options-font-weight, var(--dile-crud-direct-action-font-weight, var(--dile-button-font-weight, bold)));
-        --dile-button-text-transform: var(--dile-crud-list-options-text-transform, var(--dile-crud-direct-action-text-transform, var(--dile-button-text-transform, none)));
+        --dile-button-background-color: var(--dile-crud-direct-action-background-color, var(--_dile-crud-single-outer-button-background-color));
+        --dile-button-text-color: var(--dile-crud-direct-action-text-color, var(--_dile-crud-single-outer-button-text-color));
+        --dile-button-border-color: var(--dile-crud-direct-action-border-color, var(--_dile-crud-single-outer-button-border-color));
+        --dile-button-hover-background-color: var(--dile-crud-direct-action-hover-background-color, var(--_dile-crud-single-outer-button-hover-background-color));
+        --dile-button-hover-text-color: var(--dile-crud-direct-action-hover-text-color, var(--_dile-crud-single-outer-button-hover-text-color));
+        --dile-button-hover-border-color: var(--dile-crud-direct-action-hover-border-color, var(--_dile-crud-single-outer-button-hover-border-color));
+        --dile-button-font-size: var(--dile-crud-list-options-font-size, var(--dile-crud-direct-action-font-size, var(--_dile-crud-single-outer-button-font-size)));
+        --dile-button-font-weight: var(--dile-crud-list-options-font-weight, var(--dile-crud-direct-action-font-weight, var(--_dile-crud-single-outer-button-font-weight)));
+        --dile-button-text-transform: var(--dile-crud-list-options-text-transform, var(--dile-crud-direct-action-text-transform, none));
         --dile-button-letter-spacing: var(--dile-crud-list-options-letter-spacing, 0);
         --dile-button-padding-y: var(--dile-crud-list-options-padding-y, 0.5rem);
         --dile-button-padding-x: var(--dile-crud-list-options-padding-x, 0.8rem);

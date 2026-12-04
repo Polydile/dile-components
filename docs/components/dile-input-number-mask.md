@@ -81,7 +81,7 @@ This component extends `dile-input`, so it inherits many useful properties:
 
 - **enter-pressed**: Fired when the user presses the Enter key
 - **input**: Standard HTML input event (fires as the user types)
-- **change**: Fired when the value changes (inherited from dile-input)
+- **element-changed**: Fired when `value` changes (inherited from dile-input). Detail: `{ name, value }`, where `value` has no mask separators
 
 ```javascript
 const input = document.querySelector('dile-input-number-mask');

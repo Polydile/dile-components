@@ -16,7 +16,8 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
     return css`
       :host {
         display: block;
-        --dile-crud-select-all-checkbox-color: #303030;
+        /* The outer value, read here because the rule below sets the same property on dile-button-icon */
+        --_dile-crud-select-all-outer-button-icon-color: var(--dile-button-icon-color, var(--dile-on-primary-color, #ffffff));
       }
       .drop {
         --dile-icon-size: var(--dile-crud-select-all-checkbox-size, 1.5rem);
@@ -24,6 +25,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
       dile-button-icon {
         display: flex;
         align-items: center;
+        --dile-button-icon-color: var(--dile-crud-select-all-checkbox-color, var(--_dile-crud-select-all-outer-button-icon-color));
         --dile-button-font-size: var(--dile-crud-list-options-font-size, 1rem);
         --dile-button-font-weight: var(--dile-crud-list-options-font-weight, bold);
         --dile-button-text-transform: var(--dile-crud-list-options-text-transform, none);

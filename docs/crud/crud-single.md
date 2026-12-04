@@ -166,12 +166,21 @@ Custom property | Description | Default
 --dile-box-selector-item-border | Border for box selector items on hover | 4px solid var(--dile-primary-color, #f3f3ae)
 --dile-crud-action-color | Color for action buttons and icons | #888
 --dile-on-crud-action-color | Text/foreground color for action buttons | #fff
---dile-crud-list-options-font-size | Font size of action buttons (Edit, Actions, Run action) | Inherits from `--dile-button-font-size` or `1rem`
---dile-crud-list-options-font-weight | Font weight of action buttons (Edit, Actions, Run action) | Inherits from `--dile-button-font-weight` or `bold`
---dile-crud-list-options-text-transform | Text transformation of action buttons (Edit, Actions, Run action) | Inherits from `--dile-button-text-transform` or `none`
---dile-crud-list-options-letter-spacing | Letter spacing of action buttons (Edit, Actions, Run action) | Inherits from `--dile-button-letter-spacing` or `0`
---dile-crud-list-options-padding-y | Vertical padding of action buttons (Edit, Actions, Run action) | Inherits from `--dile-button-padding-y` or `0.5rem`
---dile-crud-list-options-padding-x | Horizontal padding of action buttons (Edit, Actions, Run action) | Inherits from `--dile-button-padding-x` or `0.8rem`
+--dile-crud-list-options-font-size | Font size of action buttons (Edit, Actions, Run action) | 1rem
+--dile-crud-list-options-font-weight | Font weight of action buttons (Edit, Actions, Run action) | bold
+--dile-crud-list-options-text-transform | Text transformation of action buttons (Edit, Actions, Run action) | none
+--dile-crud-list-options-letter-spacing | Letter spacing of action buttons (Edit, Actions, Run action) | 0
+--dile-crud-list-options-padding-y | Vertical padding of action buttons (Edit, Actions, Run action) | 0.5rem
+--dile-crud-list-options-padding-x | Horizontal padding of action buttons (Edit, Actions, Run action) | 0.8rem
+--dile-crud-direct-action-background-color | Background color of the direct action buttons | var(--dile-button-background-color, var(--dile-primary-color, #7BB93D))
+--dile-crud-direct-action-text-color | Text color of the direct action buttons | var(--dile-button-text-color, var(--dile-on-primary-color, #fff))
+--dile-crud-direct-action-border-color | Border color of the direct action buttons | var(--dile-button-border-color, var(--dile-primary-dark-color, #12354d))
+--dile-crud-direct-action-hover-background-color | Background color of the direct action buttons on hover | var(--dile-button-hover-background-color, var(--dile-primary-light-color, #f3f3ae))
+--dile-crud-direct-action-hover-text-color | Text color of the direct action buttons on hover | var(--dile-button-hover-text-color, var(--dile-on-primary-light-color, #303030))
+--dile-crud-direct-action-hover-border-color | Border color of the direct action buttons on hover | var(--dile-button-hover-border-color, var(--dile-primary-color, #666666))
+--dile-crud-direct-action-font-size | Font size of the direct action buttons, used when `--dile-crud-list-options-font-size` is not set | var(--dile-button-font-size, 1rem)
+--dile-crud-direct-action-font-weight | Font weight of the direct action buttons, used when `--dile-crud-list-options-font-weight` is not set | var(--dile-button-font-weight, bold)
+--dile-crud-direct-action-text-transform | Text transform of the direct action buttons, used when `--dile-crud-list-options-text-transform` is not set | none (direct actions do not take the outer `--dile-button-text-transform`)
 --dile-crud-single-actions-columns | Grid columns of the actions card | `1fr 1fr` (`1fr` in the sidebar layout)
 --dile-crud-single-actions-card-margin-bottom | Bottom margin of the actions card | `1.5rem` (`0` in the sidebar layout)
 --dile-crud-single-sidebar-width | Width of the actions column in the sidebar layout | 18rem

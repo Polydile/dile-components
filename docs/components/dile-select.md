@@ -202,23 +202,30 @@ Custom property | Description | Default
 --dile-select-font-size | Select element font size | 0.875em
 --dile-select-arrow-color | Arrow icon color | #303030
 --dile-input-label-font-size | Font size for the label | 1em
---dile-input-label-color | Color for the label text | #59e
+--dile-input-label-color | Color for the label text | --dile-on-background-color or #59e
 --dile-input-label-font-weight | Label text font weight | normal
 --dile-input-label-margin-bottom | Label marging bottom | 4px
 --dile-input-width | Select element width | 100%
 --dile-input-border-width | Select element border width | 1px
 --dile-input-border-color | Select element border color | #888
 --dile-input-border-radius | Select element border radius | 5px
---dile-input-padding | Padding for the select | 5px
+--dile-input-padding | Padding for the select | 7px 5px
+--dile-input-line-height | Select element line height | 1.5em
 --dile-input-color | Input text color | #303030
 --dile-input-background-color | Color for the background select element | #fff
---dile-input-focus-border-color | Input element border on focus | #6af
+--dile-input-focus-border-color | Input element border on focus | --dile-link-color or #6af
+--dile-input-focus-ring-width | Width of the focus outline | 3px
+--dile-input-focus-ring-color | Color of the focus outline | rgba(102, 170, 255, 0.5)
 --dile-input-error-border-color | Input element border on errored property = true | #c00
 --dile-input-disabled-border-color | Input element border when disabled | #eee
 --dile-input-message-padding-top | Space from input to message | 4px
---dile-input-message-font-size | Message font size | 0.875em
+--dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888
 --dile-input-message-error-color | Message text color on errored state | #c00
+--dile-required-indicator | Text of the required indicator (a CSS string, with quotes) | "*"
+--dile-required-indicator-margin | Space between the label and the required indicator | 0.2em
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
 
 When ```--dile-input-background-color``` is configured to a dark color you can customize the arrow icon color using the `--dile-select-arrow-color` CSS custom property to ensure proper contrast:
 

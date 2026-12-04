@@ -184,3 +184,34 @@ describe('dile-crud-select-all keyboard access', () => {
     expect(el.allChecked).toBeFalsy();
   });
 });
+
+describe('dile-crud-select-all checkbox color', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  function triggerIconColor(el) {
+    const trigger = el.shadowRoot.querySelector('dile-button-icon[slot="trigger"]');
+    return getComputedStyle(trigger).getPropertyValue('--dile-button-icon-color').trim();
+  }
+
+  it('colors the trigger checkbox with --dile-crud-select-all-checkbox-color', async () => {
+    const el = await createSelectAll({ numItems: 30 });
+    el.style.setProperty('--dile-crud-select-all-checkbox-color', 'rgb(255, 0, 0)');
+
+    expect(triggerIconColor(el)).toBe('rgb(255, 0, 0)');
+  });
+
+  it('keeps the outer --dile-button-icon-color when the select all color is not set', async () => {
+    const el = await createSelectAll({ numItems: 30 });
+    el.style.setProperty('--dile-button-icon-color', 'rgb(0, 0, 255)');
+
+    expect(triggerIconColor(el)).toBe('rgb(0, 0, 255)');
+  });
+
+  it('falls back to --dile-on-primary-color, then #ffffff', async () => {
+    const el = await createSelectAll({ numItems: 30 });
+
+    expect(triggerIconColor(el)).toBe('#ffffff');
+  });
+});

@@ -50,7 +50,7 @@ Use the component.
 
 - **item-edit**: This event is dispatched when a request is made to edit the item. It sends a detail with a property called `itemId`, which contains the identifier of the item to be edited.
 - **item-delete**: This event is dispatched when a request to delete the item is made. The event detail includes a property called `itemId` with the identifier of the item to be deleted.
-- **crud-item-detail-loaded**: This event is dispatched when the item details have been successfully loaded from the API. The event detail includes the loaded data.
+- **crud-item-detail-loaded**: This event is dispatched when the item details have been successfully loaded from the API. The event detail includes `element`, with the loaded item (read with the response adapter), and `previousDetail`, with the full `ajax-success` detail.
 - **crud-item-detail-load-error**: This event is dispatched when there is an error loading the item details from the API. The event detail includes the error encountered message and data of the server response.
 
 ### CSS Custom Properties

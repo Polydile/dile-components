@@ -71,6 +71,9 @@ The component is a form-associated element: inside a native `<form>` the ISO cod
 
 - **country-changed**: Fired when the country selection changes
   - `event.detail.value`: The ISO code of the selected country
+- **element-changed**: Dispatched by the inner `dile-select` when its value changes. It bubbles and is composed, so it is heard on `dile-country-select`.
+  - `event.detail.name`: The `name` of the field
+  - `event.detail.value`: The ISO code of the selected country
 
 ## CSS Custom Properties
 

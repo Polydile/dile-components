@@ -34,3 +34,12 @@ export class FctCrudFilters extends
     
 }
 ```
+## Events
+
+- **dile-form-changed**: Dispatched every time a field of the form dispatches `element-changed`. It bubbles and is composed. The detail contains the whole form data, as returned by `getData()`:
+
+```javascript
+{
+  data: { /* name: value of every field */ }
+}
+```

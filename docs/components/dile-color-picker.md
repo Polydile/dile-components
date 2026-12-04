@@ -107,8 +107,9 @@ Custom property | Description | Default
 --dile-color-picker-hex-input-background-color | Hex input background color | #fff
 --dile-color-picker-hex-input-color | Hex input text color | #303030
 --dile-color-picker-hex-input-font-size | Hex input font size | 0.875rem
+--dile-input-focus-border-color | Focus color of the trigger swatch, the saturation/brightness square and the hex input | --dile-link-color or #6af
 --dile-input-label-font-size | Font size for the label | 1em
---dile-input-label-color | Color for the label text | #59e
+--dile-input-label-color | Color for the label text | --dile-on-background-color or #59e
 --dile-input-label-font-weight | Label text font weight | normal
 --dile-input-label-margin-bottom | Label margin bottom | 4px
 --dile-input-message-padding-top | Space from panel to message | 4px

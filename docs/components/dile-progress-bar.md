@@ -32,9 +32,8 @@ Use the component
   title="I am a styled progress bar and animated"
   class="styled"
   value="80"
->
-  <div slot="animated"></div>
-</dile-progress-bar>
+  animated
+></dile-progress-bar>
 ```
 
 ## Properties

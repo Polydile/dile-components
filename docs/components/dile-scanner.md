@@ -66,7 +66,7 @@ Photos are reduced to 3000 px on their longest side when read (iOS limits the ar
 | `maxSide` | `Number` | `2000` | Longest side in pixels of each scanned page. Exposed via `max-side`. |
 | `quality` | `Number` | `0.8` | JPEG quality of each page, from `0` to `1`. |
 | `filename` | `String` | `""` | File name without extension. Empty: `labels.filenamePrefix` plus date and time (`scan-2026-10-19-1530.pdf`). |
-| `labels` | `Object` | `{}` | Partial object merged with the default texts (see [Labels](#labels)). Property only, no attribute. |
+| `labels` | `Object` | `{}` | Partial object merged with the default texts (see [Labels](#labels)). Usually set as a property; the `labels` attribute also accepts a JSON string. |
 | `mlDetector` | `Boolean` | `false` | Detects the edges with scanic's neural detector (see [ML detector](#ml-detector)). Exposed via `ml-detector`. |
 | `mlAssetsUrl` | `String` | `""` | Base URL of a self-hosted copy of the `scanic-ml` files. Empty: they are downloaded from jsDelivr. Exposed via `ml-assets-url`. |
 | `mlMaxWait` | `Number` | `5000` | Maximum time in milliseconds a photo waits for the ML detector while it downloads (`0`: no limit). After it, the classical detector is used for that photo and the download goes on (see [Slow connections](#ml-slow-connections)). Exposed via `ml-max-wait`. |

@@ -43,6 +43,8 @@ This component has two slots, inherited from `dile-card`.
 - **main slot** (unnamed slot): card main content.
 - **footer slot**: card footer (also collapses with the main content).
 
+Unlike `dile-card`, it does not render the `title` slot nor the top icon: the title always comes from the `title` property, and the `icon` property is the toggle indicator (use `decorativeIcon` for an icon next to the title).
+
 ## Properties
 
 - **title**: Card title, string. The title acts as the toggle trigger and is required for the chevron to appear.

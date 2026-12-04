@@ -26,6 +26,19 @@ describe('dile-button', () => {
     expect(el.shadowRoot.querySelector('button').disabled).toBe(true);
   });
 
+  it('reflects the disabled property to the host attribute, so the disabled styles apply', async () => {
+    const el = await renderButton('<dile-button>Click me</dile-button>');
+    el.disabled = true;
+    await el.updateComplete;
+
+    expect(el.hasAttribute('disabled')).toBe(true);
+    expect(getComputedStyle(el).pointerEvents).toBe('none');
+
+    el.disabled = false;
+    await el.updateComplete;
+    expect(el.hasAttribute('disabled')).toBe(false);
+  });
+
   it('centers its content by default', async () => {
     const el = await renderButton('<dile-button>Click me</dile-button>');
     const style = getComputedStyle(el.shadowRoot.querySelector('button'));

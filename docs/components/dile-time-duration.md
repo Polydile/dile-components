@@ -143,12 +143,12 @@ Precision: days (shows only days)
 
 ## Behavior
 
-The component always displays **two time units** to keep the output concise:
+The component displays **at most two time units** to keep the output concise. Units with a value of `0` are skipped:
 
 * 80 seconds → `1m 20s`
 * 3665 seconds → `1h 1m`
 * 90061 seconds → `1d 1h`
-* 172861 seconds → `2d 0h`
+* 172861 seconds → `2d 1m`
 
 The precision attribute controls which units are available for display:
 

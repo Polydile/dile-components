@@ -42,7 +42,7 @@ export class DileMaterialBadge extends HTMLElement {
     /** @ignore */
     this.shadowRoot.adoptedStyleSheets = [badgeStyles];
     /** Name of the icon. Set it with the `icon` attribute: setting the property does not re-render. */
-    this.icon = "home";
+    this.icon = "circle";
     /** Style variant. Set it with the `variant` attribute: setting the property does not re-render. */
     this.variant = null;
     /** Reflects the `rounded` attribute. No visual effect. */

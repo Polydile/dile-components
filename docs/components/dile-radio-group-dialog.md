@@ -71,8 +71,11 @@ This component inherits all behavior from `dile-radio-group`, including:
 - Custom event dispatching
 - Error handling and validation support
 
+The options are built from `dialogItems`: the default slot of `dile-radio-group` is not rendered, so slotted `dile-radio` elements are ignored. The inherited `label` property is not rendered either: use `title`.
+
 ## Custom Events
 
+- **element-changed**: Dispatched when the user selects an option (from [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin/)). Detail contains the `name` and the `value` of the element.
 - **dile-radio-group-changed**: Dispatched when the value changes. Detail contains:
   ```javascript
   {
@@ -93,13 +96,14 @@ Custom property | Description | Default
 --dile-radio-group-dialog-description-font-size | Description font size | 0.95rem
 --dile-radio-group-dialog-description-margin-bottom | Description bottom margin | 1.5rem
 --dile-radio-group-dialog-item-margin-bottom | Spacing between items | 1rem
---dile-radio-group-dialog-item-gap | Gap between radio icon and text (row, column) | 0.5rem 0.75rem
+--dile-radio-group-dialog-item-gap | Gap between radio icon and text (row, column) | 0.25rem 0.75rem
 --dile-radio-group-dialog-item-label-color | Item label text color | var(--dile-on-background-color, #303030)
 --dile-radio-group-dialog-item-label-font-size | Item label font size | 1rem
 --dile-radio-group-dialog-item-label-font-weight | Item label font weight | 500
 --dile-radio-group-dialog-item-description-color | Item description text color | var(--dile-gray-dark-color, #555555)
 --dile-radio-group-dialog-item-description-font-size | Item description font size | 0.875rem
---dile-radio-group-dialog-item-description-margin-top | Description top margin | 0.5rem
+--dile-radio-group-dialog-item-description-margin-top | Declared with this default, but currently not used by the styles | 0.5rem
+--dile-radio-group-dialog-item-focus-outline | Outline of an option on keyboard focus | 2px solid #4A90E2
 
 Card container styles can be customized through `dile-card` custom properties like `--dile-card-background-color`, `--dile-card-border`, etc.
 

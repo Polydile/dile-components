@@ -89,6 +89,7 @@ The schema is handed to the form with `setValidationSchema(schema, { operation, 
 - **method**: String, the HTTP method to be used when sending form data (e.g., 'get', 'post', 'put', 'patch', 'delete'). This property is only considered if no value has been defined in the `operation` property.
 - **endpoint**: String, the URL of the web service with the resource to be inserted or edited.
 - **actionLabel**: String, the text that will appear on the form submission button.
+- **cancelLabel**: String, the text of the cancel button (see `showCancelButton`). Defaults to a translated "Cancel".
 - **data**: Object, the data object that will be sent to the endpoint, which is automatically obtained by querying the form fields.
 - **relatedId**: String, the identifier of the record to be edited. This is only used in the case of an update operation.
 - **loadOnInit**: Boolean, indicates whether the form should automatically load and display the data of the record with the ID specified in `relatedId`.
@@ -120,7 +121,7 @@ The schema is handed to the form with `setValidationSchema(schema, { operation, 
 
 ### Custom Events
 
-- **dile-ajax-form-get-error**: This event is dispatched when the form encounters an error while receiving data from the server that it needs to display in its fields, based on the item being edited. The detail will be the full server response received via Ajax.
+- **dile-ajax-form-get-error**: This event is dispatched when the form encounters an error while receiving data from the server that it needs to display in its fields, based on the item being edited. The detail has two properties: `msg`, with the error message, and `previousDetail`, with the full `ajax-error` detail received via Ajax.
 - **dile-ajax-form-loaded**: This event is dispatched when the form has successfully finished loading the data of the resource to be edited. The detail has two properties: `data`, containing the value evaluated as the loaded data, and `previousDetail`, providing the full server response detail, including all originally received fields.
 - **save-error**: This event is dispatched when errors are encountered while saving data in the form. The detail contains three pieces of data: `msg`, with the server's message; `validationErrors`, with the validation errors of the response as `{ fieldName: message }`, the same shape as the errors of the frontend validation (the server arrays of messages are flattened to their first message, and it is `{}` when there are no errors); and `previousDetail`, with the complete Ajax response from the server.
 - **save-success**: This event is dispatched when the form has been successfully saved. The detail sends three properties: `data`, with the evaluated data from the response; `msg`, with the server's response message; and `previousDetail`, with the complete Ajax response from the server.
@@ -150,7 +151,7 @@ Custom property | Description | Default
 
 ### Attributes for Styling
 
-- **hiddefeedback**: When this attribute is set, the form does not display feedback messages. The `display` CSS property of the feedback element is set to `none`.
+- **hidefeedback**: When this attribute is set, the form does not display feedback messages. The `display` CSS property of the feedback element is set to `none`.
 
 ## Configuration
 

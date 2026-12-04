@@ -70,7 +70,7 @@ feedback.show();
 
 ### CSS Custom Properties
 
-You can customize it using CSS Custom Properties.
+You can customize it using CSS Custom Properties. The animation duration is not a CSS custom property: use the `duration` property.
 
 Custom property | Description | Default
 ----------------|-------------|---------
@@ -80,8 +80,7 @@ Custom property | Description | Default
 --dile-floating-feedback-font-weight | Font weight | 500
 --dile-floating-feedback-padding | Padding | 0.5rem 0.75rem
 --dile-floating-feedback-border-radius | Border radius | 4px
---dile-floating-feedback-icon-size | Icon size | 1.2em
---dile-floating-feedback-duration | Animation duration | 1000ms
+--dile-floating-feedback-icon-size | Icon size. As the message is appended to `document.body`, this property is resolved there: set it on `body` or `:root`, not on the component | 1.2em
 
 ## dile-floating-feedback demos
 

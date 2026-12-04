@@ -33,7 +33,7 @@ Use the component.
 
 ### Properties
 
-- **label**: String, the text label displayed above the separator line. If not provided, no label is shown.
+- **label**: String, the text label displayed below the separator line. If not provided, no label is shown.
 
 ### Attributes
 

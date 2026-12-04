@@ -41,7 +41,7 @@ Use the component.
 This component extends properties from the `dile-crud-insert` component. Please refer to [dile-crud-insert documentation](/crud/crud-insert/) for inherited properties. Additionally, it introduces the following:
 
 - **openModalLabel**: String, the label displayed on the button that opens the modal. Default is `"Open"`.
-- **openModalIcon**: Object, the icon template used for the modal open button. If defined, it replaces the label.
+- **openModalIcon**: Object, the icon template used for the modal open button. If defined, the button shows this icon next to the `openModalLabel` text (it does not replace the label).
 - **closeOnSuccess**: Boolean, if set to `true`, the modal will close automatically when the form is successfully submitted.
 
 ### Methods

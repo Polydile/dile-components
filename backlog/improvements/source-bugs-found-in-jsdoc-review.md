@@ -6,7 +6,7 @@ The commit "Complete the JSDoc that feeds the Custom Elements Manifest" (`c7294a
 
 When fixing one, update its JSDoc, its docs page and its spec in the same change (see `AGENTS.md`). The JSDoc of some of these components currently describes the buggy behavior on purpose (it follows the source), so it has to change with the fix.
 
-Docs-only mismatches are in `docs-source-mismatches.md`, next to this file.
+The docs-only mismatches found in the same review are already fixed in the docs pages.
 
 ## Broken code
 
@@ -27,7 +27,7 @@ Docs-only mismatches are in `docs-source-mismatches.md`, next to this file.
 
 These declarations are invalid, so the browser drops them and the custom property they mention has no effect.
 
-- `packages/crud/components/relation-checker/src/DileRelationChecker.js` line 33: `color: #303030(--relation-checker-title-color, #303030);`. Expected: `color: var(--relation-checker-title-color, #303030);`. Also check whether the property should be renamed to the `--dile-` prefix (and keep the old name as a fallback).
+- `packages/crud/components/relation-checker/src/DileRelationChecker.js` line 33: `color: #303030(--relation-checker-title-color, #303030);`. Expected: `color: var(--relation-checker-title-color, #303030);`. Also check whether the property should be renamed to the `--dile-` prefix (and keep the old name as a fallback). `docs/crud/relation-checker.md` already lists `--relation-checker-title-color` (`#303030`): update that row if the property is renamed.
 - `packages/crud/components/list/src/DileCrudDataGrid.js` line 22: `margin-top: var(--dile-crud-data-grid-margin-top: 0.25rem);` (colon instead of comma). Expected: `var(--dile-crud-data-grid-margin-top, 0.25rem)`. Note that fixing it adds a 0.25rem margin that is not applied today: check the CRUD list layout.
 - `packages/ui/components/avatar/src/DileAvatar.js` line 35: `calc(var(--dile-avatar-size, 36px) - var(--dile-avatar-font-size-subtract, 14))`. `14` has no unit, so the `calc()` is invalid and the default font size is lost (unless the user sets `--dile-avatar-font-size` or a subtract value with a unit). Expected: `14px`. The JSDoc of `DileAvatar` currently tells users to give the value a unit; update it after the fix.
 
@@ -54,21 +54,36 @@ These declarations are invalid, so the browser drops them and the custom propert
 - So a click or keyboard selection that changes the value should dispatch `element-changed` and `dile-radio-group-changed` twice each. Not confirmed with a running test.
 - Expected fix: first add a test in `radio-group-dialog.spec.js` that counts the events per selection. If it confirms the bug, remove the two dispatch calls from `selectItem()` and let `updated()` do it (selecting the value that is already selected then fires nothing, the same as `dile-radio-group`).
 
+### `dile-number-picker` fires `dile-number-picker-value-changed` twice per change (likely)
+
+- File: `packages/ui/components/number-picker/src/DileNumberPickerElement.js`.
+- `_transformInput()` sets `this.value` and dispatches the event. Then `updated()` sees `value` in `changedProperties` and calls `_transformInput()` again, which dispatches the same value a second time. This happens on user input, on the arrows (if they go through `value`) and on the first render (`firstUpdated()` calls `_transformInput()` and then `updated()` runs it again). Not confirmed by a test yet.
+- The `DileNumberPicker` wrapper copies `e.detail` into its `value` and dispatches `element-changed`, so that event may be duplicated too.
+- The string `detail` and the event on the first render are intended (decided, and documented in `docs/components/dile-number-picker.md`); only the duplicate is the bug.
+- Expected fix: first add a test in the number picker spec that counts the events per change. If it confirms the bug, dispatch only when the formatted value differs from the last one dispatched, or skip `_transformInput()` in `updated()` when the value is already the formatted one.
+
 ### Small quirks found at the same time (sure, low priority)
 
 Decide whether each one is intended; if so, document it, otherwise fix it.
 
-- `dile-number-picker` (`packages/ui/components/number-picker/`): `dile-number-picker-value-changed` sends the value as a formatted string, not a Number, and also fires on the first render.
 - `dile-menu-hamburger`: `dile-menu-hamburger-closed` fires on the first render.
 - `dile-light-mode-switch`: its change event fires on the first render.
-- `dile-crud-sort-form`: `sort-changed` does not bubble.
-- `dile-crud-list`: `crud-pagination-prev` / `crud-pagination-next` do not bubble out of the list, though the docs list them as list events.
-- `dile-ajax-change` and `dile-select-ajax-change` (`packages/crud/components/ajax/`): `requestApiAdapter` is declared but never used; the body is always `{ [dataFieldName]: value }`. `dile-ajax-switch` does use it.
 - `DileAuthGuard` (`packages/lib`): `validateAdditionalRules()` is called with `state` but declared without parameters.
 - `dile-pdf-viewer`: `src` is only loaded in `firstUpdated()`, so changing it later does nothing; `page-changed` is not fired when `page` is set directly.
 - iconlib badges: they observe `rounded` but it has no visual effect; setting `icon` / `variant` as properties does not re-render.
-- `dile-radio-group-dialog`: `--dile-radio-group-dialog-item-description-margin-top` is declared but never used.
-- `dile-crud-list`: `--dile-crud-select-all-checkbox-color` is set but never read.
+- `dile-radio-group-dialog` (`packages/ui/components/radio-group/src/DileRadioGroupDialog.js`): `--dile-radio-group-dialog-item-description-margin-top` is declared but never used (line 55), and the `0.5rem 0.75rem` fallback of the item gap (line 88) is dead because `:host` always sets `--dile-radio-group-dialog-item-gap` (line 49). Clean up the CSS; the docs page already reflects both.
+
+### `dile-light-mode-switch` ignores a custom `darkModeClass` for the initial state (sure)
+
+- File: `packages/ui/components/light-mode-switch/src/DileLightModeSwitch.js`, lines 73-82.
+- When there is no saved state in localStorage (`dile_light_mode_switch_state`), the initial state is taken from the class of the document. That check runs in the constructor, where `darkModeClass` still has its default `"dark-theme"`, so a page that sets `darkmodeclass="my-dark"` starts in the wrong state.
+- `docs/components/dile-light-mode-switch.md` describes the intended behavior (it looks for the class of the `darkModeClass` property).
+- Expected fix: move the check to `connectedCallback()` or `firstUpdated()`, after the attributes are applied, and add a test with a custom `darkModeClass`.
+
+## JSDoc that does not match the source
+
+- `DileOverlay` (`packages/ui/mixins/overlay/src/DileOverlay.js`, lines 24-25): the `moveTop` JSDoc says positive values move the overlay down, but with `verticalAlign` `center` the value is subtracted (line 245), so there it moves up. `docs/mixins/dile-overlay-mixin.md` already explains it. Fix the JSDoc, or make `center` add the value like the other alignments (a behavior change: update the docs too). The `moveLeft` JSDoc (lines 31-32) is right but does not say the direction per alignment, as the docs page does.
+- `dile-country-select` (`packages/utils/components/country-select/src/DileCountrySelect.js`, line 11): the JSDoc says `country-changed` fires "when the user selects a country", but it fires on every `element-changed` of the inner `dile-select`, including a value set by code and the initial value (unless `quietOnStart`; see `DileSelect.js` lines 246-254 and 317-322). Reword the JSDoc.
 
 ## Dead or hidden code
 

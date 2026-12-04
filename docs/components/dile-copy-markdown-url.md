@@ -11,6 +11,8 @@ tags: utils
 
 Web Component that fetches content from a URL and provides a clickable link to copy the content to the clipboard with visual feedback. Built on top of `dile-copy-text`.
 
+The URL is fetched only on the first click. The fetched content is kept, so later clicks copy it again without a new request (changing `url` afterwards does not fetch the new content). If the fetch fails, the next click tries again.
+
 ## Installation
 
 ```bash

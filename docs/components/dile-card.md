@@ -40,9 +40,10 @@ Use the component
 
 ## Slots
 
-This component has two slots.
+This component has three slots.
 
 - **main slot** (unnamed slot): for the card main content.
+- **title slot**: custom title (e.g. your own heading element). When it has content, it replaces the `title` property.
 - **footer slot**: card footer.
 
 ## Properties
@@ -89,8 +90,8 @@ You can customize it using CSS Custom Properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-card-padding-y | Vertical padding | 0.5rem
---dile-card-padding-x | Horizontal padding | 0.8rem
+--dile-card-padding-y | Vertical padding | 1rem
+--dile-card-padding-x | Horizontal padding | 1rem
 --dile-card-border | Card border | 1px solid #ccc
 --dile-card-border-radius | Card border radius | 0.5rem
 --dile-card-background-color | Background color | #fff

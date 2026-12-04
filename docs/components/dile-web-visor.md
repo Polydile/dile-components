@@ -45,7 +45,7 @@ You can customize it using CSS Custom Properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-icon-color | Color of the toolbar icons | #000000
+--dile-web-visor-icon-color | Color of the toolbar icons | #000000
 --dile-primary-color | Background color of toolbar buttons | #7BB93D
 --dile-on-primary-color | Text/icon color inside buttons | #fff
 --dile-primary-dark-color | Border color of toolbar buttons | #12354d

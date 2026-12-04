@@ -91,6 +91,7 @@ Use the component.
 | `--dile-timer-display-border-radius` | Display border radius | `10px` |
 | `--dile-timer-display-background` | Display background | `rgba(0, 0, 0, 0.04)` |
 | `--dile-timer-display-color` | Display color | `inherit` |
+| `--dile-timer-running-color` | Host text color while the timer is running | `inherit` |
 | `--dile-timer-finished-color` | Host text color when remaining is `0` | `#5ba75d` |
 | `--dile-timer-finished-display-background` | Display background when remaining is `0` | `rgba(211, 47, 47, 0.1)` |
 | `--dile-timer-button-padding-y` | Button vertical padding | `0.55rem` |

@@ -10,11 +10,11 @@ summary: Closes a custom element automatically when the user presses the Esc key
 
 Mixin function to create components that close themselves pressing the Esc key
 
-Extending it the component creates keyboard listeners to react when the user press the Esc key. When that key is detected, the component closes by call a close() method on this component.
+Extending it the component creates keyboard listeners (on `window`, while the component is connected) to react when the user press the Esc key. When that key is detected and the component's `opened` property is true, the component closes by call a close() method on this component.
 
 ## Requirements
 
-To properly close the element, the component which extends from this mixin needs to have a close() method, to implement it's closing behaviour.
+To properly close the element, the component which extends from this mixin needs to have an `opened` property (the Esc key does nothing while it is false) and a close() method, to implement it's closing behaviour.
 
 ## Installation
 

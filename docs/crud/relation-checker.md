@@ -77,7 +77,6 @@ Custom property | Description | Default
 --relation-checker-title-color | The color of the title in the checker component | #303030
 --relation-checker-checkbox-size | The size of the checkbox in the relation checker item | 24px
 --relation-checker-tooltip-icon-size | The size of the tooltip icon in the relation checker item | 18px
---dile-chip-tooltip-padding | The padding of the tooltip chip in the relation checker item when using the "onlyicon" class | 0.15rem
 
 In addition to the CSS custom properties mentioned above, the `dile-relation-checker` component relies on other components from the Dile Components catalog:
 

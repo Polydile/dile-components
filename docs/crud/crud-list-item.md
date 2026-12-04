@@ -217,7 +217,6 @@ The item component accepts the following CSS custom properties to customize its 
 | `--dile-crud-list-item-width` | Width for the item container | `100%` |
 | `--dile-crud-list-item-padding` | Padding for list items | `0.5rem 0.5rem` (mobile) / `0.5rem 1rem` (550px+) |
 | `--dile-crud-list-item-line-separator` | Border style between items | `1px solid #ddd` |
-| `--dile-checkbox-unchecked-color` | Color of unchecked checkboxes | `#888` |
 | `--dile-crud-list-item-action-button-background-color` | Background color for action buttons | `transparent` |
 | `--dile-crud-list-item-action-button-border-color` | Border color for action buttons | `transparent` |
 | `--dile-crud-list-item-action-button-hover-background-color` | Hover background color for action buttons | `var(--dile-neutral-color)` fallback to `#f1f5f9` |
@@ -226,8 +225,8 @@ The item component accepts the following CSS custom properties to customize its 
 | `--dile-crud-list-item-action-button-padding-x` | Horizontal padding for action buttons | `0.25rem` |
 | `--dile-crud-list-item-action-button-icon-size` | Icon size for action buttons | `24px` |
 | `--dile-crud-list-item-action-button-border-radius` | Border radius for action buttons | `2rem` |
-| `--edit-icon-color` | Color of the edit action button icon | `var(--dile-alert-neutral-color)` fallback to `#2889a7` |
-| `--dile-crud-list-item-edit-icon-hover-color` | Hover color of the edit action button icon | same as `--edit-icon-color` |
+| `--edit-icon-color` | Color of the edit action button icon | `var(--dile-alert-neutral-color)` fallback to `#0c7595` |
+| `--dile-crud-list-item-edit-icon-hover-color` | Hover color of the edit action button icon | `--edit-icon-color`, then `var(--dile-alert-neutral-color)` fallback to `#2889a7` |
 | `--delete-icon-color` | Color of the delete action button icon | `var(--dile-danger-color)` fallback to `#e33` |
 | `--dile-crud-list-item-delete-icon-hover-color` | Hover color of the delete action button icon | same as `--delete-icon-color` |
 | `--restore-icon-color` | Color of the restore action button icon | `var(--dile-alert-success-color)` fallback to `#00900f` |

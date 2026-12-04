@@ -50,7 +50,7 @@ There is a special ```value``` property. This is not a actual component property
 
 - **dile-switch-changed**: Every time the switch changes emits a ```dile-switch-changed``` event. When fired, the custom event sends a detail object, containing two properties: ```checked``` and ```name```.
 
-- **element-changed**: this event is dispatched when the checked property changes. This event sends a detail object containing this properties: ```name```, ```checked``` and ```value```.
+- **element-changed**: this event is dispatched when the checked property changes. This event sends a detail object containing this properties: ```name``` and ```value``` (the ```checked``` state).
 
 > You may note these are similar events (dile-switch-changed and element-changed). The reason is because dile-switch extends [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin) to be compatible with [DileFormMixin](/mixins/dile-form-mixin).
 

@@ -47,7 +47,7 @@ There is a special ```value``` property. This is not a actual component property
 
 - **dile-checkbox-changed**: Every time the checkbox changes emits a ```dile-checkbox-changed``` event. When fired, the custom event sends a detail object, containing two properties: ```checked``` and ```name```.
 
-- **element-changed**: this event is dispatched when the cheked property changes. This event sends a detail object containing this properties: ```name```, ```checked``` and ```value```.
+- **element-changed**: this event is dispatched when the cheked property changes. This event sends a detail object containing this properties: ```name``` and ```value``` (the ```checked``` state).
 
 > You may note these are similar events (dile-checkbox-changed and element-changed). The reason is because dile-checkbox extends [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin) to be compatible with [DileFormMixin](/mixins/dile-form-mixin).
 
@@ -67,11 +67,15 @@ Custom property | Description | Default
 --dile-checkbox-checked-color | Checked color for check control | #30a030
 --dile-checkbox-unchecked-color | Unchecked color for check control | --dile-on-background-color or #303030
 --dile-checkbox-label-color | label regular color | --dile-on-background-color or #303030
---dile-checkbox-label-disabled-color | Label color for disabled status | #888
+--dile-checkbox-label-disabled-color | Label color for disabled status | #777
 --dile-checkbox-label-margin-left | Label margin to the input element | 0.25rem
 --dile-checkbox-font-weight | Font weight for te label | normal
 --dile-checkbox-size | Checkbox size | 20px
 --dile-checkbox-focus-outline | Focus outline for the checkbox control | 2px solid #4A90E2
+--dile-required-indicator | Text of the required indicator (a CSS string, with quotes) | "*"
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-margin | Space between the label and the required indicator | 0.2em
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
 
 ## dile-checkbox demos
 

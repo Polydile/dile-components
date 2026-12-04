@@ -61,6 +61,10 @@ Basic usage:
 - **relatedItems**: Array. Currently related items passed in from the parent. Used when `loadFromEndpoint` is `false`. Defaults to `[]`.
 - **loadFromEndpoint**: Boolean. When `true`, the component ignores `relatedItems` and fetches the initial list from `endpointList` on mount. After every add or remove operation the list is always refreshed from `endpointList`, using the API as the source of truth. Defaults to `false`.
 
+#### Adding relations
+
+- **addOnSelect**: Boolean. When `true`, the relation is added as soon as an item is picked in the select, and the add button is not rendered. Defaults to `false`.
+
 #### Select configuration (passed to the internal `dile-ajax-select-crud`)
 
 - **displayProperty**: String. Property of each item to display as its label in the select. Defaults to `'name'`.
@@ -108,7 +112,7 @@ Basic usage:
 Custom property | Description | Default
 ----------------|-------------|---------
 `--dile-input-label-font-size` | Font size of the label heading | `1em`
-`--dile-input-label-color` | Color of the label heading | `#59e`
+`--dile-input-label-color` | Color of the label heading | `--dile-on-background-color` or `#59e`
 `--dile-input-label-font-weight` | Font weight of the label heading | `normal`
 `--dile-input-label-margin-bottom` | Bottom margin of the label heading | `4px`
 `--many-relation-item-font-size` | Font size of each related item label | `0.9rem`

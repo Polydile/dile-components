@@ -39,6 +39,7 @@ Use the component:
 
 - **src**: the route of the user image file.
 - **initial**: Initial letter of the user name. If initial is a string with more than one character, then only the first letter is used.
+- **darkIcon**: Boolean (attribute `darkicon`). Draws the default user icon in dark (`#303030`) instead of white.
 
 ## CSS Custom Properties
 

@@ -85,10 +85,11 @@ document.addEventListener("DOMContentLoaded", function(event) {
 - **open()**: Open the message box with a slide-down animation.
 - **close()**: Close the message box with a slide-up animation.
 - **openMessage()**: Open the message box and update the message displayed.
+- **closeByUser()**: Close the message box as if the user clicked the close icon, dispatching `dile-message-closed-by-user`.
 
 ## Events
 
-- **dile-message-closed-by-user**: This event is dispatched when the component closes by a user click on the close icon.
+- **dile-message-closed-by-user**: This event is dispatched when the component closes by a user click on the close icon (or by calling `closeByUser()`). The `detail` is the `dile-message` element itself. It does not bubble.
 
 ## Style customization
 
@@ -96,10 +97,9 @@ You can customize the message box interface by using the CSS custom properties b
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-message-color | Message text and icon color | #fff
+--dile-message-color | Message text color | #fff
 --dile-message-background-color | Message background color | #666
 --dile-message-padding | Padding for the message box | 15px
---dile-message-icon-size | Close icon size | 20px
 --dile-message-icon-color | Close icon color | #fff
 --dile-message-right-bottom-separation | Botton and right separation when message position is right-bottom | 1.5rem
 --dile-message-right-bottom-width | Message with when message position is right-bottom | 80vw
@@ -198,7 +198,7 @@ class ThirdComponent extends LitElement {
       #message {
         --dile-message-background-color: rgb(28, 139, 71);
         --dile-message-padding: 1rem 2rem;
-        --dile-message-icon-size: 2rem;
+        --dile-icon-size: 2rem;
         --dile-message-color: rgb(242, 245, 198);
         --dile-message-icon-color: rgb(150, 195, 240);
       }
@@ -239,7 +239,7 @@ class FourthComponent extends LitElement {
       #message {
         --dile-message-background-color: red;
         --dile-message-padding: 1rem 2rem;
-        --dile-message-icon-size: 1.2rem;
+        --dile-icon-size: 1.2rem;
       }
       h2, p {
         margin: 0.5rem 0;

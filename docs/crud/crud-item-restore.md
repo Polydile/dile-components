@@ -54,7 +54,7 @@ This component inherits the properties from `dile-crud-item-delete`. Additionall
 
 ### Events
 
-- **restore-success**: This event is dispatched when a restore operation is successfully completed. This event does not send any details.
+- **restore-success**: This event is dispatched when a restore operation is successfully completed. The event detail is `{ msg, previousDetail }`: the message of the API response (read with the response adapter) and the detail of the `ajax-success` event of the `dile-ajax` component.
 - **restore-error**: This event is dispatched when a restore operation results in a server error. The event detail includes an error message and the previous detail provided by the `dile-ajax` component.
 
 

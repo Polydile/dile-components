@@ -61,6 +61,12 @@ The message is in Spanish when the language of the field is `es`, and in English
 
 By default, this input component aligns the input text to the right. if you want to align to the left you may use ```--dile-input-text-align``` CSS custom property.
 
+The component reads ```--dile-input-integer-text-align``` first, so you can align only this component without changing the other inputs.
+
+Custom property | Description | Default
+----------------|-------------|---------
+--dile-input-integer-text-align | Text alignment of the input | --dile-input-text-align or right
+
 ## Further informations
 
 All the properties, events, methods, custom properties, are the same. Please check [dile-input](/components/dile-input) for more information.

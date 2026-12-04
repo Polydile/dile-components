@@ -40,6 +40,7 @@ Use the component.
 | `title` | `String` | `undefined` | Title for the crud component. Optional. |
 | `config` | `Object` | `undefined` | The configuration object that customizes the behavior and functionality of the CRUD system. |
 | `actionIds` | `Array` | `[]` | The list of IDs for the items selected for batch operations. |
+| `batchLimit` | `Number` | `undefined` | Maximum number of items a batch action accepts. It is set from the `crud-list-batch-limit-changed` event of the list and handed to the actions component as `maxItems`. |
 | `keyword` | `String` | `""` | The search keyword used to filter the list. If set when the component is mounted, the first request is already filtered and the search box shows the value. Changing it later is equivalent to `setKeyword()`. It is kept in sync with the search box and the keyword filter chip. See [Initial keyword](#initial-keyword). |
 | `belongsTo` | `String` | `undefined` | Indicates the name of the resource to which the records managed by the `dile-crud` component belong in this instance. Changing it reloads the list from the first page. |
 | `relationId` | `String` | `undefined` | The identifier that uniquely identifies the specific resource. Changing it reloads the list from the first page. |
@@ -68,6 +69,8 @@ This component is based on elements such as `dile-crud-list`, `dile-crud-insert`
 
 - **crud-item-insert**: Dispatched when the system shows the insert form.
 
+> **Note:** the sort control of the toolbar (`dile-crud-sort-form`) dispatches `sort-changed` (`{ sortField, sortDirection }`) without bubbling, so it can't be heard on `dile-crud`. To react to sort changes, listen to `crud-list-sort-changed` (same `detail`), which bubbles from the list.
+
 **Events from `dile-crud-actions`:**
 
 The `dile-crud` component includes batch actions functionality via `dile-crud-actions`. The following events are dispatched by the actions system and propagate through the component hierarchy:
@@ -90,11 +93,20 @@ Custom property | Description | Default
 --dile-crud-h1-font-size | Font size for h1 headings in CRUD forms | 1.5rem
 --dile-crud-h1-font-weight | Font weight for h1 headings in CRUD forms | bold
 --dile-crud-h1-margin | Margin for h1 headings in CRUD forms | 0 0 1rem 0
---dile-crud-insert-button-padding-y | Vertical padding for the insert button | 0.4rem
---dile-crud-insert-button-padding-x | Horizontal padding for the insert button | 0.5rem
+--dile-crud-insert-button-padding-y | Vertical padding for the insert button | 0.5rem
+--dile-crud-insert-button-padding-x | Horizontal padding for the insert button | 0.8rem
 --dile-crud-insert-button-font-size | Font size for the insert button | 1rem
+--dile-crud-insert-icon-size | Icon size of the insert button | 24px
+--dile-crud-insert-icon-separation | Space between the icon and the text of the insert button | 0.3rem
 --dile-crud-action-color | Color for action buttons and icons | #888
 --dile-on-crud-action-color | Text/foreground color for action buttons | #fff
+--dile-crud-action-focus-color | Focus outline color of the round icon-only list/grid view-switch button | #12354d
+--dile-crud-list-options-font-size | Font size of the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) and of the "Select" button of the list | 1rem
+--dile-crud-list-options-font-weight | Font weight of the toolbar buttons and of the "Select" button of the list | bold
+--dile-crud-list-options-text-transform | Text transform of the toolbar buttons and of the "Select" button of the list | none
+--dile-crud-list-options-letter-spacing | Letter spacing of the toolbar buttons and of the "Select" button of the list | 0
+--dile-crud-list-options-padding-y | Vertical padding of the toolbar buttons and of the "Select" button of the list | 0.5rem
+--dile-crud-list-options-padding-x | Horizontal padding of the toolbar buttons and of the "Select" button of the list | 0.8rem
 --dile-crud-order-switch-icon-color | Icon color for the order-switch component in sort form | var(--dile-secondary-color, #888)
 --dile-crud-filters-label-font-size | Font size for filter overlay and labels (affects entire filters popup) | var(--dile-input-label-font-size, 1em)
 --dile-crud-filters-select-font-size | Font size for select fields in filters | var(--dile-select-font-size, 0.875em)
@@ -102,7 +114,8 @@ Custom property | Description | Default
 --dile-crud-filters-label-margin-bottom | Margin bottom for filter labels | var(--dile-input-label-margin-bottom, 4px)
 --dile-crud-filters-field-margin | Margin for filter fields (checkboxes and other elements) | 0.4rem 0
 --dile-crud-filters-inline-margin | Margin of the card wrapping the always-visible filters form | 0.5rem 0
---dile-crud-filters-inline-background-color | Background color of the always-visible filters card | var(--dile-very-light-color, #f5f5f5)
+--dile-crud-filters-inline-background-color | Background color of the always-visible filters card | var(--dile-gray-very-light-color, #f5f5f5)
+--dile-crud-filters-inline-text-color | Text color of the always-visible filters card | var(--dile-on-gray-very-light-color, #303030)
 --dile-crud-filters-inline-border | Border of the always-visible filters card | none
 --dile-crud-filters-inline-gap | Gap between filter fields in the always-visible filters grid (from 500px viewport width) | 1rem
 --dile-crud-filters-inline-columns-medium | Grid columns for the always-visible filters form on viewports from 500px wide | 1fr 1fr

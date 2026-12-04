@@ -51,8 +51,8 @@ export class DileButton extends LitElement {
 
   static get properties() {
     return {
-      /** Disables the button. The disabled styles apply through the `disabled` attribute (the property is not reflected). */
-      disabled: { type: Boolean },
+      /** Disables the button. Reflected to the `disabled` attribute, which applies the disabled styles. */
+      disabled: { type: Boolean, reflect: true },
       /** Shows a loading spinner (instead of the icon) and blocks the interaction while it is `true`. */
       loading: { type: Boolean, reflect: true },
       /** Name of the button, sent with `value` when it submits a form. Reflected to the attribute. */

@@ -47,7 +47,7 @@ You can customize it using CSS Custom Properties.
 | Property | Description | Default |
 | :--- | :--- | :--- |
 | `--dile-info-box-background-color` | Background color | `#ddd` |
-| `--dile-info-box-border-radius` | Box border radius | `0.8rem` |
+| `--dile-info-box-border-radius` | Box border radius | `0px` |
 | `--dile-info-box-padding` | Box padding | `1rem` |
 | `--dile-info-box-text-color` | Text color | `#303030` |
 | `--dile-icon-color` | Info icon color | `#888` |

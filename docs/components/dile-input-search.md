@@ -37,8 +37,9 @@ Use the component.
 
 - **delay**: Miliseconds the component waits between when a keystroke occurs and when a search keyword is emitted.
 - **placeholder**: Placeholder text
-- **keyword**: The text typed into the input search component
+- **value**: The text typed into the input search component (the search keyword). Setting it does not dispatch events: use `set()` for that
 - **disabled**: The component is disabled
+- **readOnly**: The input is read only (attribute `readonly`)
 - **required**: The input gets `aria-required="true"`. This component has no label, so no indicator is shown
 - **name**: Name for this input search field
 - **errored**: Shows the field in the error state. The content of the `error` slot, if any, is displayed below it.
@@ -78,7 +79,7 @@ You can customize it using CSS Custom Properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-icon-color | Icon color | 0.5rem
+--dile-icon-color | Icon color | #888
 --dile-icon-size | Icon size | 24px
 --dile-input-width | Input element width | 100%
 --dile-input-border-width | Input element border width | 1px
@@ -89,8 +90,10 @@ Custom property | Description | Default
 --dile-input-color | Input text color | #303030
 --dile-input-background-color | Color for the background input element | #fff
 --dile-input-padding | Padding for the input text | 5px
---dile-input-placeholder-color | Placeholder color | #ccc
---dile-input-focus-border-color | Border color on focus state | #6af
+--dile-input-placeholder-color | Placeholder color | #666
+--dile-input-focus-border-color | Border color on focus state | --dile-link-color or #6af
+--dile-input-hover-background | Background color of the search / clear button on hover | rgba(0,0,0,0.05)
+--dile-input-error-border-color | Border color in the `errored` state, and color of the error message | #c00
 
 ## dile-input-search demos
 

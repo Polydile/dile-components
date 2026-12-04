@@ -90,22 +90,27 @@ otpField.addEventListener('dile-otp-input-completed', (e) => {
 
 Custom property | Description | Default
 ----------------|-------------|---------
+--dile-otp-input-section-width | Width of the component content | auto
 --dile-otp-input-box-size | Width and height of each box | 2.5em
 --dile-otp-input-gap | Space between boxes | 8px
 --dile-otp-input-border-width | Box border width | 1px
 --dile-otp-input-border-color | Box border color | #888
 --dile-otp-input-border-radius | Box border radius | 5px
 --dile-otp-input-error-border-color | Box border color on errored property = true | #c00
---dile-otp-input-focus-border-color | Box border color on focus | #6af
+--dile-otp-input-focus-border-color | Box border color on focus | --dile-link-color or #6af
 --dile-otp-input-disabled-border-color | Box border color when disabled | #eee
 --dile-otp-input-font-size | Box font size | 1.25em
 --dile-otp-input-background-color | Box background color | #fff
 --dile-otp-input-error-background-color | Box background color on a errored element | --dile-otp-input-background-color or #fff
 --dile-otp-input-color | Box text color | #303030
---dile-otp-input-label-font-size | Font size for the label | 1em
---dile-otp-input-label-color | Color for the label text | #59e
---dile-otp-input-label-font-weight | Label text font weight | normal
---dile-otp-input-label-margin-bottom | Label margin bottom | 4px
+--dile-input-label-font-size | Font size for the label | 1em
+--dile-input-label-color | Color for the label text | --dile-on-background-color or #59e
+--dile-input-label-font-weight | Label text font weight | normal
+--dile-input-label-margin-bottom | Label margin bottom | 4px
+--dile-required-indicator | Text of the required indicator (a CSS string, with quotes) | "*"
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-margin | Space between the label and the required indicator | 0.2em
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
 --dile-input-message-padding-top | Space from boxes to message | 4px
 --dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888
@@ -181,8 +186,8 @@ customElements.define('my-component', MyComponent);
 ```html:preview
 <style>
 .styled {
-  --dile-otp-input-label-color: #6d3d6c;
-  --dile-otp-input-label-font-weight: bold;
+  --dile-input-label-color: #6d3d6c;
+  --dile-input-label-font-weight: bold;
   --dile-otp-input-border-radius: 0;
   --dile-otp-input-border-color: #6d3d6c;
   --dile-otp-input-border-width: 2px;

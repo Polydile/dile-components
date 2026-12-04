@@ -102,7 +102,7 @@ Custom property | Description | Default
 ----------------|-------------|---------
 --dile-button-icon-separation | Space between the icon and the button text | 0.3rem
 --dile-button-icon-size | Icon size | 1.125 * --dile-button-font-size
---dile-icon-button-color | Icon color | --dile-on-primary-color or #ffffff
+--dile-button-icon-color | Icon color | --dile-on-primary-color or #ffffff
 --dile-button-icon-hover-color | Icon hover color | --dile-on-primary-light-color or #888
 
 `--dile-button-justify-content` and `--dile-button-text-align`, inherited from dile-button, also apply to dile-button-icon, so wide buttons can show their icon and label aligned to the left.

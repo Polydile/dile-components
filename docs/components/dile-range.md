@@ -52,12 +52,17 @@ You can customize it using CSS Custom Properties.
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-range-line-color | Color of the slider track | --dile-primary-color or #7BB93D
+--dile-range-line-errored-color | Color of the slider track when `errored` | #c00
 --dile-range-line-height | Height of the slider track | 0.5rem
---dile-range-thumb-color | Color of the slider thumb | #303030
+--dile-range-thumb-color | Color of the slider thumb and its focus outline | --dile-on-background-color or #303030 (Firefox: #303030)
 --dile-range-thumb-border-radius | Border radius of the slider thumb | 2rem
 --dile-range-thumb-height | Height of the slider thumb | 1.5rem
 --dile-range-thumb-width | Width of the slider thumb | 1.5rem
 --dile-range-thumb-margin-top | Top margin of the slider thumb to align it with the track | -8px
+--dile-input-label-color | Color of the label | --dile-on-background-color or #59e
+--dile-input-label-font-size | Font size of the label | 1em
+--dile-input-label-font-weight | Font weight of the label | normal
+--dile-input-label-margin-bottom | Space below the label | 4px
 
 ## Events
 

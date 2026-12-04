@@ -67,6 +67,7 @@ Inherits all methods from [`dile-datepicker`](/components/dile-datepicker/). In 
 | `acceptTime()` | Writes the marked day (or the focused day) and the selected time in the field and closes the picker |
 | `openTimePicker()` | Shows the time wheels over the calendar |
 | `closeTimePicker()` | Hides the time wheels |
+| `showDate(selectedDate)` | Takes a `Date`, writes it with the selected time in the value (`"YYYY-MM-DD"` plus the `selectedTime`) and closes the picker. It overrides the internal `showDate(e)` of `dile-datepicker`, which receives the calendar event |
 
 The read-only `selectedTime` getter returns the selected time as `"HH:mm:ss"`, and `timePickerOpened` says whether the time wheels are visible.
 
@@ -127,7 +128,6 @@ The time wheels use the same `--dile-calendar-wheel-*` custom properties as the 
     --dile-calendar-day-text-color: #fff;
     --dile-calendar-day-border-radius: 7px;
     --dile-calendar-nav-buttons-color: #fff;
-    --dile-datepicker-trigger-margin-bottom: 0.1em;
     --dile-datepicker-trigger-size: 50px;
   }
 </style>

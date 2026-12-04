@@ -87,6 +87,11 @@ Custom property | Description | Default
 --dile-popover-border-radius | Panel border radius | --dile-menu-overlay-border-radius or 8px
 --dile-popover-box-shadow | Panel shadow | --dile-menu-overlay-box-shadow or 0 4px 20px rgba(0, 0, 0, 0.25)
 --dile-popover-z-index | Panel z-index | --dile-menu-overlay-z-index or 999
+--dile-menu-overlay-width | Fallback of `--dile-popover-width` (popover default, not the `dile-menu-overlay` one) | 340px
+--dile-menu-overlay-max-width | Fallback of `--dile-popover-max-width` (popover default) | calc(100vw - 25px)
+--dile-menu-overlay-padding | Fallback of `--dile-popover-padding` (popover default) | 1rem
+--dile-menu-overlay-border-radius | Fallback of `--dile-popover-border-radius` (popover default) | 8px
+--dile-menu-overlay-box-shadow | Fallback of `--dile-popover-box-shadow` (popover default) | 0 4px 20px rgba(0, 0, 0, 0.25)
 
 The transition is configured with `--dile-menu-overlay-transition`.
 

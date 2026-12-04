@@ -56,7 +56,7 @@ Use it, pointing it to an endpoint and telling it which properties to use as lab
 
 ### Limiting the list / revealing more items
 
-- **maxItems**: Number. When set, only the first N fetched items are rendered (the full response is still available in `data`), and it also acts as the batch size for `moreLinkLabel` below.
+- **maxItems**: Number. When set, only the first N fetched items are rendered, and it also acts as the batch size for `moreLinkLabel` below.
 - **moreLinkLabel**: String. When set — together with `maxItems`, and while there are more fetched items than currently shown — a "show more" link/button appears at the bottom of the list with this label. Clicking it reveals one extra batch of `maxItems` items (already fetched, no new request). The link disappears once every fetched item is shown, and reappears after `refresh()`/new data if there's more to reveal again.
 
   Example: 25 items come back from the endpoint, `maxItems="10"` and `moreLinkLabel="See more"`. Only 10 items show at first, with the "See more" link below them. Clicking it reveals 10 more (20 shown); the link is still there, since 5 remain. Clicking it again shows the remaining 5 (25 shown, all of them); the link disappears.

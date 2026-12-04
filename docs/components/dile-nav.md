@@ -63,6 +63,7 @@ Custom property | Description | Default
 --dile-nav-padding-y | Nav padding vertical | 0.8rem
 --dile-nav-menu-margin | Menu slot margin | 0
 --dile-nav-title-margin | Title slot margin | 0
+--dile-nav-title-overflow | Title slot overflow | hidden
 --dile-nav-actions-margin | Actions slot margin | 0
 
 ## dile-nav demos

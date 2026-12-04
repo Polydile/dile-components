@@ -62,7 +62,7 @@ You can customize the toast interface by using the CSS custom properties below.
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-toast-persistent-background-color | Toast background color | #0e6ff6
+--dile-toast-persistent-background-color | Toast background color | #0e6ff5
 --dile-toast-persistent-color | Toast text color | #fff
 --dile-toast-persistent-z-index | Toast z-index | 999
 --dile-toast-persistent-width | Toast width | 300px

@@ -70,16 +70,15 @@ Same set as [dile-select-ajax](/components/dile-select-ajax/#properties), except
 - **optionRenderer**: Function, `(item, index) => TemplateResult | string` to render custom content for each result, receiving the original data object returned by the endpoint. JavaScript property only. See [Custom option rendering](#custom-option-rendering).
 - **optionParts**: String, extra part names used inside the `optionRenderer` template (space or comma separated), forwarded to the host so they can be styled with `::part()`.
 - **delay**: Number, the debounce delay in milliseconds before making the request to the API endpoint as the user types.
-- **opened**: Boolean, read-only state reflecting whether the results popup is currently open (delegates to the internal `dile-select-overlay`).
-- **keyword**: String, state property that holds the current search keyword entered by the user.
-- **loading**: Boolean, state property that indicates whether the component is currently loading data from the endpoint.
-- **isSelected**: Boolean, a property that indicates whether an option has been selected.
+- **opened**: Boolean, read-only getter (not a reactive property) reflecting whether the results popup is currently open (delegates to the internal `dile-select-overlay`).
 - **static**: Boolean, when set to `true`, disables the search functionality and displays all options when the field is initialized. In this mode the internal `dile-select-overlay` shows its own regular trigger (there's no search field to open the popup from).
 - **message**: A custom message to display.
 - **hideErrorOnInput**: Hide error messages and error state if the user interacts with this component.
 - **additionalQueryString**: Object with additional query string data to be placed in the request url.
 - **clearSelectionLabel**: String, accessible name of the button that clears the selected option, read by screen readers. Defaults to `"Clear selection"`.
 - **clearSearchLabel**: String, accessible name of the button that clears the text typed in the search field. Defaults to `"Clear search"`.
+
+Internal state (`state: true`, no attribute, not part of the public API): `keyword` (the current search keyword), `loading` (data is being loaded from the endpoint) and `isSelected` (an option is selected).
 
 ## Custom option rendering
 

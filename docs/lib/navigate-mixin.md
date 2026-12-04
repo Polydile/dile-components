@@ -32,23 +32,23 @@ class MyAppComponent extends DileAppNavigate(LitElement) {
 
 ### `goToUrl(url, title = '')`
 
-Dispatches a custom `dile-lib-navigate` event to handle client-side navigation.
+Dispatches a custom `dile-lib-navigate` event on `document` to handle client-side navigation.
 
 **Parameters:**
 - `url` (string): The target URL to navigate to.
 - `title` (string, optional): Document title to set after navigation (defaults to empty string).
 
 **Event Details:**
-The mixin dispatches a `CustomEvent` with:
+The mixin dispatches a `CustomEvent` on `document` (not on the element that uses the mixin) with:
 - `bubbles: true`
 - `composed: true`
 - `detail: { url, title }`
 
-This allows parent components or global navigation handlers to listen for and respond to navigation requests.
+Because the event is dispatched on `document`, listen for it there (`document.addEventListener('dile-lib-navigate', ...)`): parent components of the element don't receive it.
 
 ## Requirements for Programmatic Navigation to Work
 
-For programmatic navigation to occur, there must be a component listening for `dile-lib-navigate` events. That component will typically be the root component of the application.
+For programmatic navigation to occur, there must be a component listening for `dile-lib-navigate` events on `document`. That component will typically be the root component of the application.
 
 To immediately apply event handlers in the application's root component, it's recommended to use the `[DileAppRouter](/lib/router-mixin/)` mixin, which already includes this functionality.
 

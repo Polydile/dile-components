@@ -59,10 +59,10 @@ Supported icon families are the ones documented in [dile-iconlib](/icons/dile-ic
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `disabled` | Boolean | `false` | Mark button as disabled. |
+| `disabled` | Boolean | `false` | Mark button as disabled. Reflected to the `disabled` attribute, so setting the property from JavaScript also applies the disabled styles and blocks pointer events. |
 | `loading` | Boolean | `false` | Shows a loading spinner and prevents interaction while loading. |
-| `name` | String | `""` | The name of the button. It reflects to the `name` attribute, so it is sent correctly on native `<form>` submission, even if you set it from JavaScript instead of markup. |
-| `value` | String | `""` | The value submitted for this button's `name` when it is the button that triggers the form submission, mirroring a native `<button type="submit" name="..." value="...">`. |
+| `name` | String | `undefined` | The name of the button. It reflects to the `name` attribute, so it is sent correctly on native `<form>` submission, even if you set it from JavaScript instead of markup. |
+| `value` | String | `undefined` | The value submitted for this button's `name` when it is the button that triggers the form submission, mirroring a native `<button type="submit" name="..." value="...">`. |
 | `type` | String | `"button"` | The button type: `"button"` (default), `"submit"`, or `"reset"`. |
 | `icon` | String | `""` | Icon to display, in the `"family.name"` format (e.g. `"lucide.rocket"`, `"material.star"`). When empty, no icon is rendered and the button works like a plain text button. |
 | `iconPosition` | String | `"left"` | Icon placement relative to the label: `"left"` (default) or `"right"`. Exposed via `icon-position` attribute. |

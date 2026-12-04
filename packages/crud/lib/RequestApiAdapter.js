@@ -15,4 +15,7 @@ export class RequestApiAdapter {
   adaptBooleanValue(data) {
     return data;
   }
+  adaptValueRequestData(data) {
+    return data;
+  }
 }

@@ -75,14 +75,12 @@ Use the component.
 - **displayProperty**: String, the property in each data object used to display the option text in the select field.
 - **idProperty**: String, the property in each data object used as the unique identifier for the options.
 - **delay**: Number, the delay in milliseconds before making the request to the API endpoint, often used for search or filtering.
-- **opened**: Boolean, state property that indicates whether the select dropdown is open.
-- **keyword**: String, state property that holds the current search keyword entered by the user.
-- **loading**: Boolean, state property that indicates whether the component is currently loading data from the endpoint.
-- **isSelected**: Boolean, a property that indicates whether an option has been selected.
 - **static**: Boolean, when set to `true`, disables the search functionality and displays all options when the select is initialized.
 - **message**: A custom message to display. It is also set as the accessible description (`aria-description`) of the search input or the generated select, and `errored` sets `aria-invalid` on them.
 - **hideErrorOnInput**: Hide error messages and error state if the user interacts with this component.
 - **additionalQueryString**: Object with additional query string data to be placed in the request url.
+
+Internal state (`state: true`, no attribute, not part of the public API): `opened` (the results dropdown is open), `keyword` (the current search keyword), `loading` (data is being loaded from the endpoint) and `isSelected` (an option is selected).
 
 ## Methods
 

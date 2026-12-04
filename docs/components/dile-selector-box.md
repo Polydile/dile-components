@@ -1,15 +1,15 @@
 ---
 title: Selector Box
 package: '@dile/ui'
-element: '&lt;dile-selector-box&gt;'
+element: '&lt;dile-box-selector&gt;'
 status: stable
 summary: Specialized selector component with box-based design for selection items. Useful for presenting available actions in flexible interface.
 tags: menu
 ---
 
-# dile-selector-box
+# dile-box-selector
 
-The `dile-selector-box` component is a specialized version of the `dile-selector` component, offering a different design for selection items through a box-based interface rather than a list.
+The `dile-box-selector` component is a specialized version of the `dile-selector` component, offering a different design for selection items through a box-based interface rather than a list.
 
 ## Installation
 

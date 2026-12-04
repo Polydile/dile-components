@@ -37,7 +37,7 @@ Use the component.
 - **syncName**: String. This property is used to synchronize multiple `dile-light-mode-switch` elements that may exist on the same page. Elements that should be synchronized must have an identical, non-null string value assigned to this property.
 - **darkModeClass**: String. The class name to be toggled on `document.documentElement`. Default: `"dark-theme"`.
 
-> At the time of component initialization, it will look for the class defined by the `darkModeClass` property to set the value of the boolean property `darkMode`. If it finds the class on the `<html>` tag, it will initialize `darkMode` as `true`; if it does not find it, then `darkMode` will be initialized as `false`.
+> At the time of component initialization, it first reads the state stored in `localStorage` under the key `dile_light_mode_switch_state` (`"dark"` or `"light"`, saved every time `darkMode` changes). If there is no stored state, it looks for the class defined by the `darkModeClass` property to set the value of the boolean property `darkMode`. If it finds the class on the `<html>` tag, it will initialize `darkMode` as `true`; if it does not find it, then `darkMode` will be initialized as `false`.
 
 ### Methods
 
@@ -47,7 +47,7 @@ The component also provides a method to controls the component state programmati
 
 ### Custom Events
 
-- **dile-ligth-mode-changed**: this event is dispatched when the theme state has changed. The detail object contains a `darkMode` boolean property with the current component value.
+- **dile-ligth-mode-changed**: this event is dispatched when the theme state has changed, and also on the first render with the initial state. The detail object contains a `darkMode` boolean property with the current component value and the `syncName` of the switch.
 
 ### CSS Custom Properties
 
@@ -56,7 +56,7 @@ Custom property | Description | Default
 --dile-light-mode-switch-light-state-color | Switch knob color in light mode | #303030
 --dile-light-mode-switch-dark-state-color | Switch knob color in dark mode | #e5e5e5
 --dile-light-mode-switch-light-state-bar-color | Switch bar color in light mode | #dddddd
---dile-light-mode-switch-dark-state-bar-color | Switch bar color in dark mode | #0e0e0e
+--dile-light-mode-switch-dark-state-bar-color | Switch bar color in dark mode | #6c6c6c
 --dile-light-mode-switch-light-state-icon-color | Icon color in light mode | #303030
 --dile-light-mode-switch-dark-state-icon-color | Icon color in dark mode | #e5e5e5
 --dile-light-mode-switch-light-state-focus-color | Border color when the element has the focus in light mode | #3d91e5

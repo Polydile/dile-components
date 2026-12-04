@@ -152,7 +152,7 @@ When `dile-select-overlay` is composed inside another component (like [dile-sele
 These exist to let another component drive `dile-select-overlay` from an external control (used together with `hideTrigger`):
 
 - **handleExternalKeydown(e)**: Runs the exact same keyboard-navigation logic used internally on the trigger (arrow keys, Home/End, Enter, Escape, typeahead) against a `KeyboardEvent` coming from somewhere else, e.g. an external search field.
-- **highlightedText**: Read-only reactive property with the plain display text (never the `optionRenderer` output) of the currently highlighted option, so an external consumer can announce it (e.g. in its own `aria-live` region) without reaching into this component's shadow root. Reset to an empty string when the popup closes.
+- **highlightedText**: Internal reactive state (`state: true`, not a public property: it has no attribute and it is not in the Custom Elements Manifest) with the plain display text (never the `optionRenderer` output) of the currently highlighted option. Composing components of the library (like [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/)) read it to announce the option in their own `aria-live` region without reaching into this component's shadow root. Reset to an empty string when the popup closes.
 
 ### Extending dile-select-overlay
 
@@ -204,7 +204,7 @@ Custom property | Description | Default
 --dile-select-font-size | Trigger font size | 0.875em
 --dile-select-arrow-color | Arrow icon color | #303030
 --dile-input-label-font-size | Font size for the label | 1em
---dile-input-label-color | Color for the label text | #59e
+--dile-input-label-color | Color for the label text | --dile-on-background-color or #59e
 --dile-input-label-font-weight | Label text font weight | normal
 --dile-input-label-margin-bottom | Label marging bottom | 4px
 --dile-input-width | Trigger width | 100%
@@ -212,22 +212,35 @@ Custom property | Description | Default
 --dile-input-border-color | Trigger border color | #888
 --dile-input-border-radius | Trigger border radius | 5px
 --dile-input-padding | Trigger padding | 7px 5px
---dile-input-color | Trigger and options text color | #303030
+--dile-input-line-height | Trigger line height | 1.5em
+--dile-input-color | Trigger text color (the options use `--dile-select-overlay-color`) | #303030
 --dile-input-background-color | Trigger background color | #fff
---dile-input-focus-border-color | Trigger border on focus | #6af
+--dile-input-placeholder-color | Color of the `placeholder` text in the trigger | #ccc
+--dile-input-focus-border-color | Trigger border on focus | --dile-link-color or #6af
+--dile-input-focus-ring-width | Width of the focus outline | 3px
+--dile-input-focus-ring-color | Color of the focus outline | rgba(102, 170, 255, 0.5)
 --dile-input-error-border-color | Trigger border when errored | #c00
 --dile-input-disabled-border-color | Trigger border when disabled | #eee
 --dile-input-message-padding-top | Space from trigger to message | 4px
---dile-input-message-font-size | Message font size | 0.875em
+--dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888
 --dile-input-message-error-color | Message text color on errored state | #c00
+--dile-required-indicator | Text of the required indicator (a CSS string, with quotes) | "*"
+--dile-required-indicator-margin | Space between the label and the required indicator | 0.2em
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
+--dile-select-overlay-z-index | Options popup z-index | 999
 --dile-select-overlay-background-color | Options popup background color | #fff
 --dile-select-overlay-color | Options popup text color | #303030
 --dile-select-overlay-border-radius | Options popup border radius | 5px
 --dile-select-overlay-max-height | Options popup max height before scrolling | 260px
 --dile-select-overlay-min-width | Options popup minimum width. The popup takes the trigger width, use it to open a wider popup from a narrow trigger (never wider than the viewport) | 0px
 --dile-select-overlay-box-shadow | Options popup box shadow | 0 4px 10px rgba(0, 0, 0, 0.15)
+--dile-select-overlay-padding | Options popup padding | 4px 0
+--dile-select-overlay-transition | Options popup transition when it opens and closes | ease 0.2s
+--dile-select-overlay-option-padding | Padding of each option | 7px 10px
 --dile-select-overlay-highlighted-background-color | Background color of the highlighted option | #eef6ff
+--dile-select-overlay-selected-font-weight | Font weight of the selected option | 600
 --dile-select-overlay-option-icon-size | Size of an option's `dile-iconlib` icon (trigger and popup) | 16px
 --dile-select-overlay-option-icon-color | Color of an option's `dile-iconlib` icon (trigger and popup) | currentColor
 

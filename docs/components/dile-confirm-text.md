@@ -50,9 +50,9 @@ The user will see the content you place inside the `<dile-confirm-text>` tag, pl
 - **blocking**: Make an answer mandatory, so clicks outside the dialog do not close the confirm box.
 - **dontCloseOnAccept**: The dialog box remains open after the ACCEPT button is clicked. Must be closed manually by calling close().
 - **confirmationText**: The text that the user must type to confirm (default: "CONFIRM").
-- **inputLabel**: The label text for the input field.
+- **inputLabel**: The label text for the input field. By default it is built from `confirmationText` and follows its changes; once you set it, your text is kept.
 - **inputMessage**: The helper message displayed below the input field.
-- **wrongTextMessage**: Error message shown when the user types the wrong text.
+- **wrongTextMessage**: Error message shown when the user types the wrong text. By default it is built from `confirmationText` and follows its changes; once you set it, your text is kept.
 - **emptyTextMessage**: Error message shown when the input field is empty.
 
 ## Methods
@@ -86,6 +86,7 @@ Custom property | Description | Default
 --dile-confirm-font-size-button | Button font size | 1em
 --dile-confirm-font-weight-button | Button font weight | normal
 --dile-confirm-buttons-text-align | Buttons alignment | right
+--dile-input-message-color | Color of the message under the text field (custom property of `dile-input`, set by this component) | #991010
 
 ## Examples
 

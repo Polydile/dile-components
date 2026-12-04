@@ -149,14 +149,14 @@ The icon button can be customized using CSS custom properties:
 |----------|-------------|---------|
 | `--dile-input-icon-padding` | Button padding | Inherits from `--dile-input-padding` |
 | `--dile-input-icon-margin` | Button margin | 0 5px |
-| `--dile-input-icon-color` | Icon color | Inherits from `--dile-input-color` |
-| `--dile-input-icon-background-color` | Button background color | transparent |
+| `--dile-input-icon-color` | Icon color | `--dile-on-background-color` or #303030 |
+| `--dile-input-icon-background-color` | Button background color | `--dile-input-icon-bg` (legacy name) or transparent |
 | `--dile-input-icon-width` | Button width | auto (min 32px) |
 | `--dile-input-icon-height` | Button height | auto (min 32px) |
 | `--dile-input-icon-border-radius` | Button border radius | Inherits from `--dile-input-border-radius` |
 | `--dile-input-icon-transition` | Button transition | background-color 0.2s |
-| `--dile-input-icon-hover-bg` | Hover background color | rgba(0, 0, 0, 0.05) |
-| `--dile-input-icon-active-bg` | Active background color | rgba(0, 0, 0, 0.1) |
+| `--dile-input-icon-hover-background-color` | Hover background color | `--dile-input-icon-hover-bg` (legacy name) or rgba(0, 0, 0, 0.05) |
+| `--dile-input-icon-active-background-color` | Active background color | `--dile-input-icon-active-bg` (legacy name) or rgba(0, 0, 0, 0.1) |
 | `--dile-input-icon-size` | Icon size | 20px |
 
 Plus all CSS custom properties from [dile-input](/components/dile-input).
@@ -218,8 +218,8 @@ import '@dile/iconlib/lucide-icons/plus.js';
   .styled-icon {
     --dile-input-icon-size: 28px;
     --dile-input-icon-color: #0066cc;
-    --dile-input-icon-hover-bg: #e6f2ff;
-    --dile-input-icon-active-bg: #cce5ff;
+    --dile-input-icon-hover-background-color: #e6f2ff;
+    --dile-input-icon-active-background-color: #cce5ff;
   }
 </style>
 <dile-input-icon 

@@ -29,4 +29,11 @@ describe('dile-web-visor', () => {
 
     expect(el._zoom).toBeCloseTo(1.1);
   });
+
+  it('colors the toolbar icons with --dile-web-visor-icon-color', async () => {
+    const el = await renderWebVisor('<dile-web-visor url="https://example.com" style="--dile-web-visor-icon-color: rgb(255, 0, 0)"></dile-web-visor>');
+    const icon = el.shadowRoot.querySelector('.zoom');
+
+    expect(getComputedStyle(icon).getPropertyValue('--dile-icon-color').trim()).toBe('rgb(255, 0, 0)');
+  });
 });

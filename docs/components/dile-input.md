@@ -186,12 +186,14 @@ inputField.addEventListener('enter-pressed', (e) => {
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-input-width | Input element width | 100%
+--dile-input-section-width | Width of the field (label, input and message) | 100%
 --dile-input-border-width | Input element border width | 1px
 --dile-input-border-color | Input element border color | #888
 --dile-input-border-radius | Input element border radius | 5px
 --dile-input-error-border-color | Input element border on errored property = true | #c00
 --dile-input-focus-border-color | Input element border on focus | --dile-link-color fallback to #6af
+--dile-input-focus-ring-width | Width of the focus outline | 3px
+--dile-input-focus-ring-color | Color of the focus outline | rgba(102, 170, 255, 0.5)
 --dile-input-disabled-border-color | Input element border when disabled | #eee
 --dile-input-font-size | Input element font size | 1em
 --dile-input-line-height | Input element line height | 1.5em

@@ -97,6 +97,12 @@ Custom property | Description | Default
 --dile-wheel-picker-item-justify-content | Horizontal alignment of the items | center
 --dile-wheel-picker-focus-color | Outline of the band when the list has keyboard focus | --dile-focus-border-color or #6af
 
+## CSS parts
+
+- **band**: the central selection band.
+- **item**: each item of the list.
+- **active-item**: added to the centered item (in addition to `item`).
+
 ## Accessibility
 
 The list has `role="listbox"` and is focusable; the items have `role="option"` and `aria-selected`. Use the `label` property to name the list. Keyboard support:

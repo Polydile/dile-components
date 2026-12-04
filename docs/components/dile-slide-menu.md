@@ -56,7 +56,7 @@ You can customize the component styles using this CSS custom properties.
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-slide-menu-font-size | Font size for the open or close labels | 1em
---dile-slide-menu-color | Label text color | #303030
+--dile-slide-menu-color | Label text color | --dile-on-background-color or #303030
 --dile-slide-menu-font-weight | Label font weight | bold
 --dile-slide-menu-text-decoration | Label text decoration | none
 --dile-slide-menu-control-margin | Margin to the controler label | 0 0 0.25rem 0
@@ -64,6 +64,8 @@ Custom property | Description | Default
 --dile-slide-menu-opened-transform | Transformation to the icon on opened state | rotate(0deg)
 --dile-slide-menu-icon-margin | Icon Margin | 0 0.25rem 0 0
 --dile-slide-menu-icon-color | Icon color | --dile-primary-color or #303030
+--dile-primary-color | Icon color fallback and focus outline color | #303030
+--dile-on-background-color | Label text color fallback | #303030
 
 ## Form validation
 

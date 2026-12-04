@@ -62,7 +62,10 @@ html`<dile-icon .icon=${html`<img src="./images/loto.png">`}></dile-icon>`
 ### Properties
 
 - **icon**: The icon
-- **rounded**: Create a icon background rounded
+
+### Styling attributes
+
+- **rounded**: Create a icon background rounded. It is only a styling attribute, not a property.
 
 ### CSS Custom Properties
 
@@ -73,6 +76,7 @@ Custom property | Description | Default
 --dile-icon-size | Icon size | 24px
 --dile-icon-color | Icon color | #888
 --dile-icon-rounded-background-color | Background color when rounded | #eee
+--dile-icon-rounded-padding | Padding around the icon when rounded | 0.5rem
 
 ## dile-icon demos
 

@@ -4,6 +4,8 @@ import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
 /**
  * Previous / next page buttons and page summary of `dile-crud-list`.
+ * Its `crud-pagination-prev` / `crud-pagination-next` events bubble and are composed, so they are
+ * documented as events of `dile-crud-list`.
  * @internal
  */
 export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
@@ -85,10 +87,12 @@ export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
       return result;
   }
 
+  /** @private Dispatches `crud-pagination-prev`. */
   goPrev() {
-    this.dispatchEvent(new CustomEvent('crud-pagination-prev'));
+    this.dispatchEvent(new CustomEvent('crud-pagination-prev', { bubbles: true, composed: true }));
   }
+  /** @private Dispatches `crud-pagination-next`. */
   goNext() {
-    this.dispatchEvent(new CustomEvent('crud-pagination-next'));
+    this.dispatchEvent(new CustomEvent('crud-pagination-next', { bubbles: true, composed: true }));
   }
 }

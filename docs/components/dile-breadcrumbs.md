@@ -48,7 +48,7 @@ You can use the component in two ways:
 ### dile-breadcrumbs
 
 - **separator**: The character or string that separate each item
-- **items**: object array, where each item define the 'href' and the 'text' if you are using the ```items``` array, then the markup of the component with ```<dile-breadcrumbs-item>``` is ignored.
+- **items**: object array, where each item defines the 'text' and, optionally, the 'href' and the 'name' (see `dile-breadcrumbs-item`). If you are using the ```items``` array, then the markup of the component with ```<dile-breadcrumbs-item>``` is ignored.
 
 ### dile-breadcrumbs-item
 
@@ -66,10 +66,10 @@ You can customize it using CSS Custom Properties.
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-breadcrumbs-separator-width | Space between the separator and the text |  0.5rem 
---dile-breadcrumbs-text-decoration | Text decoration for the links | none
---dile-breadcrumbs-text-color | Text color for the separator and items that hasn't got links | --dile-on-background-color or #303030
+--dile-breadcrumbs-text-decoration | Text decoration for the links and named items | none
+--dile-breadcrumbs-text-color | Text color for the separator | --dile-on-background-color or #303030
 --dile-breadcrumbs-font-size | Breadcrumbs text font size | 1rem
---dile-breadcrumbs-link-color | Color for the links | --dile-link-color or #39c
+--dile-breadcrumbs-link-color | Color for the links and named items | --dile-link-color or #39c
 
 ## Breadcrumbs demo
 
