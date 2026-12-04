@@ -145,10 +145,12 @@ tree.addEventListener('dile-tree-view-selection-changed', (e) => {
 
 ## CSS Custom Properties
 
+By default the colors come from the [theme tokens](/colors/) (`--dile-on-background-color`, `--dile-primary-color`, `--dile-on-primary-color`, `--dile-secondary-color`, `--dile-link-color`, `--dile-gray-very-light-color`), so the tree follows the light and dark themes. Without a theme it takes the text color of its container and uses translucent backgrounds, which read well on light and dark pages.
+
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-tree-view-font-size | Font size | 1rem
---dile-tree-view-text-color | Text color | #1e293b
+--dile-tree-view-text-color | Text color | --dile-on-background-color or inherit
 --dile-tree-view-background-color | Background | transparent
 --dile-tree-view-border | Border | none
 --dile-tree-view-border-radius | Border radius | 0
@@ -159,28 +161,29 @@ Custom property | Description | Default
 --dile-tree-view-row-padding-x | Row horizontal padding | 0.5rem
 --dile-tree-view-row-padding-y | Row vertical padding | 0.25rem
 --dile-tree-view-row-border-radius | Row border radius | 6px
---dile-tree-view-hover-background-color | Row background on hover | #f1f5f9
---dile-tree-view-focus-ring-color | Focus outline color | #12c9e9
---dile-tree-view-selected-background-color | Selected row background | #e0f2fe
---dile-tree-view-selected-text-color | Selected row text color | #075985
+--dile-tree-view-hover-background-color | Row background on hover | --dile-on-background-color at 10% (gray at 10% without theme)
+--dile-tree-view-focus-ring-color | Focus outline color | --dile-link-color or #12c9e9
+--dile-tree-view-selected-background-color | Selected row background | --dile-primary-color or rgba(2, 132, 199, 0.18)
+--dile-tree-view-selected-text-color | Selected row text color | --dile-on-primary-color or inherit
 --dile-tree-view-selected-border-radius | Selected row border radius | var(--dile-tree-view-row-border-radius)
---dile-tree-view-selected-indicator-color | Selected row start bar color (only visible when `--dile-tree-view-selected-indicator-width` is set) | #0284c7
+--dile-tree-view-selected-indicator-color | Selected row start bar color (only visible when `--dile-tree-view-selected-indicator-width` is set) | --dile-secondary-color or #0284c7
 --dile-tree-view-selected-indicator-width | Selected row start bar width. Set it (e.g. `3px`) to show the bar | 0px
 --dile-tree-view-selected-font-weight | Selected row font weight | 600
 --dile-tree-view-icon-size | Node icon size | 1.15rem
---dile-tree-view-icon-color | Node icon color | --dile-tree-view-text-color or #475569
---dile-tree-view-selected-icon-color | Node icon color on selected rows | --dile-tree-view-selected-text-color or #075985
+--dile-tree-view-icon-color | Node icon color | currentColor
+--dile-tree-view-selected-icon-color | Node icon color on selected rows | --dile-tree-view-icon-color or currentColor
 --dile-tree-view-toggle-size | Expand/collapse toggle box size | 1.25rem
 --dile-tree-view-toggle-icon-size | Chevron size | 1rem
 --dile-tree-view-toggle-color | Chevron color | currentColor
---dile-tree-view-badge-background-color | Badge background | #e2e8f0
---dile-tree-view-badge-text-color | Badge text color | #334155
+--dile-tree-view-badge-background-color | Badge background | --dile-gray-very-light-color or rgba(128, 128, 128, 0.2)
+--dile-tree-view-badge-text-color | Badge text color | --dile-on-gray-very-light-color or inherit
 --dile-tree-view-badge-font-size | Badge font size | 0.75rem
 --dile-tree-view-badge-padding | Badge padding | 0.2rem 0.45rem
 --dile-tree-view-badge-border-radius | Badge border radius | 999px
 --dile-tree-view-spinner-size | Loading spinner size | 1rem
 --dile-tree-view-spinner-color | Loading spinner color | currentColor
---dile-tree-view-empty-color | Empty texts color | #64748b
+--dile-tree-view-empty-color | Empty texts color | inherit
+--dile-tree-view-empty-opacity | Empty texts opacity | 0.7
 --dile-tree-view-empty-font-size | Empty texts font size | 0.875em
 --dile-tree-view-disabled-node-opacity | Disabled node opacity | 0.5
 --dile-tree-view-disabled-opacity | Disabled tree opacity | 0.6

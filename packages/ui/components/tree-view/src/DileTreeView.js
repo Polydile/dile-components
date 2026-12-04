@@ -46,7 +46,7 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @csspart empty-branch - The text shown inside an expanded branch without children.
  * @csspart empty - The text shown when the tree has no nodes.
  * @cssprop [--dile-tree-view-font-size=1rem] - Font size.
- * @cssprop [--dile-tree-view-text-color=#1e293b] - Text color.
+ * @cssprop --dile-tree-view-text-color - Text color. Defaults to `--dile-on-background-color`, then the inherited color.
  * @cssprop [--dile-tree-view-background-color=transparent] - Background color.
  * @cssprop [--dile-tree-view-border=none] - Border.
  * @cssprop [--dile-tree-view-border-radius=0] - Border radius.
@@ -57,28 +57,29 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @cssprop [--dile-tree-view-row-padding-x=0.5rem] - Horizontal padding of a row.
  * @cssprop [--dile-tree-view-row-padding-y=0.25rem] - Vertical padding of a row.
  * @cssprop [--dile-tree-view-row-border-radius=6px] - Border radius of a row.
- * @cssprop [--dile-tree-view-hover-background-color=#f1f5f9] - Background of a row on hover.
- * @cssprop [--dile-tree-view-focus-ring-color=#12c9e9] - Color of the focus outline.
- * @cssprop [--dile-tree-view-selected-background-color=#e0f2fe] - Background of a selected row.
- * @cssprop [--dile-tree-view-selected-text-color=#075985] - Text color of a selected row.
+ * @cssprop --dile-tree-view-hover-background-color - Background of a row on hover. Defaults to `--dile-on-background-color` at 10% (gray at 10% without a theme).
+ * @cssprop --dile-tree-view-focus-ring-color - Color of the focus outline. Defaults to `--dile-link-color`, then `#12c9e9`.
+ * @cssprop --dile-tree-view-selected-background-color - Background of a selected row. Defaults to `--dile-primary-color`, then `rgba(2, 132, 199, 0.18)`.
+ * @cssprop --dile-tree-view-selected-text-color - Text color of a selected row. Defaults to `--dile-on-primary-color`, then the inherited color.
  * @cssprop --dile-tree-view-selected-border-radius - Border radius of a selected row. Defaults to `--dile-tree-view-row-border-radius`, then `6px`.
- * @cssprop [--dile-tree-view-selected-indicator-color=#0284c7] - Color of the start bar of a selected row (visible only when `--dile-tree-view-selected-indicator-width` is set).
+ * @cssprop --dile-tree-view-selected-indicator-color - Color of the start bar of a selected row (visible only when `--dile-tree-view-selected-indicator-width` is set). Defaults to `--dile-secondary-color`, then `#0284c7`.
  * @cssprop [--dile-tree-view-selected-indicator-width=0px] - Width of the start bar of a selected row. Set it (e.g. `3px`) to show the bar.
  * @cssprop [--dile-tree-view-selected-font-weight=600] - Font weight of a selected row.
  * @cssprop [--dile-tree-view-icon-size=1.15rem] - Size of the node icons.
- * @cssprop --dile-tree-view-icon-color - Color of the node icons. Defaults to `--dile-tree-view-text-color`, then `#475569`.
- * @cssprop --dile-tree-view-selected-icon-color - Color of the node icons on selected rows. Defaults to `--dile-tree-view-selected-text-color`, then `#075985`.
+ * @cssprop [--dile-tree-view-icon-color=currentColor] - Color of the node icons (the text color by default).
+ * @cssprop --dile-tree-view-selected-icon-color - Color of the node icons on selected rows. Defaults to `--dile-tree-view-icon-color`, then the text color of the row.
  * @cssprop [--dile-tree-view-toggle-size=1.25rem] - Size of the expand / collapse toggle box.
  * @cssprop [--dile-tree-view-toggle-icon-size=1rem] - Size of the chevron.
  * @cssprop [--dile-tree-view-toggle-color=currentColor] - Color of the chevron.
- * @cssprop [--dile-tree-view-badge-background-color=#e2e8f0] - Background of the badges.
- * @cssprop [--dile-tree-view-badge-text-color=#334155] - Text color of the badges.
+ * @cssprop --dile-tree-view-badge-background-color - Background of the badges. Defaults to `--dile-gray-very-light-color`, then `rgba(128, 128, 128, 0.2)`.
+ * @cssprop --dile-tree-view-badge-text-color - Text color of the badges. Defaults to `--dile-on-gray-very-light-color`, then the inherited color.
  * @cssprop [--dile-tree-view-badge-font-size=0.75rem] - Font size of the badges.
  * @cssprop [--dile-tree-view-badge-padding=0.2rem 0.45rem] - Padding of the badges.
  * @cssprop [--dile-tree-view-badge-border-radius=999px] - Border radius of the badges.
  * @cssprop [--dile-tree-view-spinner-size=1rem] - Size of the loading spinner.
  * @cssprop [--dile-tree-view-spinner-color=currentColor] - Color of the loading spinner.
- * @cssprop [--dile-tree-view-empty-color=#64748b] - Color of the empty texts.
+ * @cssprop [--dile-tree-view-empty-color=inherit] - Color of the empty texts.
+ * @cssprop [--dile-tree-view-empty-opacity=0.7] - Opacity of the empty texts.
  * @cssprop [--dile-tree-view-empty-font-size=0.875em] - Font size of the empty texts.
  * @cssprop [--dile-tree-view-disabled-node-opacity=0.5] - Opacity of a disabled node.
  * @cssprop [--dile-tree-view-disabled-opacity=0.6] - Opacity of the disabled tree.
@@ -124,7 +125,7 @@ export class DileTreeView extends LitElement {
       :host {
         display: block;
         font-size: var(--dile-tree-view-font-size, 1rem);
-        color: var(--dile-tree-view-text-color, #1e293b);
+        color: var(--dile-tree-view-text-color, var(--dile-on-background-color, inherit));
         background-color: var(--dile-tree-view-background-color, transparent);
         border: var(--dile-tree-view-border, none);
         border-radius: var(--dile-tree-view-border-radius, 0);
@@ -157,23 +158,23 @@ export class DileTreeView extends LitElement {
         cursor: pointer;
         user-select: none;
         --dile-icon-size: var(--dile-tree-view-icon-size, 1.15rem);
-        --dile-icon-color: var(--dile-tree-view-icon-color, var(--dile-tree-view-text-color, #475569));
+        --dile-icon-color: var(--dile-tree-view-icon-color, currentColor);
       }
       .row:hover {
-        background-color: var(--dile-tree-view-hover-background-color, #f1f5f9);
+        background-color: var(--dile-tree-view-hover-background-color, color-mix(in srgb, var(--dile-on-background-color, rgb(128, 128, 128)) 10%, transparent));
       }
       li:focus-visible > .row {
-        outline: 2px solid var(--dile-tree-view-focus-ring-color, #12c9e9);
+        outline: 2px solid var(--dile-tree-view-focus-ring-color, var(--dile-link-color, #12c9e9));
         outline-offset: -2px;
       }
       /* Selection is not shown by color alone: the label is bolder. A start indicator bar is opt-in through --dile-tree-view-selected-indicator-width. */
       .selected > .row {
-        background-color: var(--dile-tree-view-selected-background-color, #e0f2fe);
-        color: var(--dile-tree-view-selected-text-color, #075985);
-        box-shadow: inset var(--dile-tree-view-selected-indicator-width, 0px) 0 0 var(--dile-tree-view-selected-indicator-color, #0284c7);
+        background-color: var(--dile-tree-view-selected-background-color, var(--dile-primary-color, rgba(2, 132, 199, 0.18)));
+        color: var(--dile-tree-view-selected-text-color, var(--dile-on-primary-color, inherit));
+        box-shadow: inset var(--dile-tree-view-selected-indicator-width, 0px) 0 0 var(--dile-tree-view-selected-indicator-color, var(--dile-secondary-color, #0284c7));
         font-weight: var(--dile-tree-view-selected-font-weight, 600);
         border-radius: var(--dile-tree-view-selected-border-radius, var(--dile-tree-view-row-border-radius, 6px));
-        --dile-icon-color: var(--dile-tree-view-selected-icon-color, var(--dile-tree-view-selected-text-color, #075985));
+        --dile-icon-color: var(--dile-tree-view-selected-icon-color, var(--dile-tree-view-icon-color, currentColor));
       }
       .disabled > .row {
         cursor: default;
@@ -217,8 +218,8 @@ export class DileTreeView extends LitElement {
         line-height: 1;
         padding: var(--dile-tree-view-badge-padding, 0.2rem 0.45rem);
         border-radius: var(--dile-tree-view-badge-border-radius, 999px);
-        background-color: var(--dile-tree-view-badge-background-color, #e2e8f0);
-        color: var(--dile-tree-view-badge-text-color, #334155);
+        background-color: var(--dile-tree-view-badge-background-color, var(--dile-gray-very-light-color, rgba(128, 128, 128, 0.2)));
+        color: var(--dile-tree-view-badge-text-color, var(--dile-on-gray-very-light-color, inherit));
       }
       dile-spinner-icon {
         flex: none;
@@ -227,7 +228,8 @@ export class DileTreeView extends LitElement {
       }
       .empty-branch,
       .empty {
-        color: var(--dile-tree-view-empty-color, #64748b);
+        color: var(--dile-tree-view-empty-color, inherit);
+        opacity: var(--dile-tree-view-empty-opacity, 0.7);
         font-size: var(--dile-tree-view-empty-font-size, 0.875em);
         font-style: italic;
       }
