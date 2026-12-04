@@ -563,6 +563,34 @@ export class DileTreeView extends LitElement {
   }
 
   /**
+   * Makes a node visible: expands its collapsed ancestors (dispatching
+   * `dile-tree-view-expanded-changed` for each one, disabled ancestors included),
+   * makes it the tab stop of the tree and scrolls it into view. The keyboard
+   * focus only moves with `{ focus: true }`, so it can be used on page load.
+   * @param {string} value - Value of the node.
+   * @param {{ focus?: boolean }} [options] - `focus`: also move the keyboard focus to the node.
+   * @returns {Promise<boolean>} Resolves after the render, `false` when the node does not exist.
+   */
+  async revealNode(value, { focus = false } = {}) {
+    const entry = this._index.get(String(value));
+    if (!entry) return false;
+    const ancestors = [];
+    for (let parent = entry.parent; parent; parent = parent.parent) ancestors.unshift(parent);
+    const expanded = this._expandedKeys();
+    const toExpand = ancestors.filter((ancestor) => !expanded.includes(ancestor.key));
+    if (toExpand.length) {
+      this.expanded = [...expanded, ...toExpand.map((ancestor) => ancestor.key)];
+      for (const ancestor of toExpand) this._dispatchExpanded(ancestor, true);
+    }
+    this._focusedKey = entry.key;
+    await this.updateComplete;
+    const li = this.shadowRoot.querySelector(`li[data-uid="${entry.uid}"]`);
+    li?.querySelector(':scope > .row')?.scrollIntoView({ block: 'nearest' });
+    if (focus) li?.focus({ preventScroll: true });
+    return true;
+  }
+
+  /**
    * Sets the children of a branch (typically a lazy one that was waiting for
    * them) and clears its loading state. With `items`, a new array is assigned
    * to `items` (the original objects are not mutated); with markup, new

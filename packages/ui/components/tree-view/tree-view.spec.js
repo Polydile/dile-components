@@ -476,6 +476,48 @@ describe('dile-tree-view', () => {
     expect(row(itemByLabel(el, 'Notes.txt')).querySelector('.extra').textContent).toBe('notes');
   });
 
+  describe('revealNode', () => {
+    it('expands the collapsed ancestors, makes the node the tab stop and dispatches the expanded events', async () => {
+      const el = await render('expanded="docs"');
+      const events = [];
+      el.addEventListener('dile-tree-view-expanded-changed', (e) => events.push(e.detail.value));
+      expect(await el.revealNode('old')).toBe(true);
+      expect(el.expanded).toEqual(['docs', 'archive']);
+      expect(events).toEqual(['archive']);
+      const old = itemByLabel(el, 'Old.txt');
+      expect(old.tabIndex).toBe(0);
+      expect(treeItems(el).filter((li) => li.tabIndex === 0).length).toBe(1);
+      // The focus does not move by default.
+      expect(el.shadowRoot.activeElement).toBeNull();
+    });
+
+    it('moves the focus with { focus: true }', async () => {
+      const el = await render();
+      await el.revealNode('old', { focus: true });
+      expect(el.expanded).toEqual(['docs', 'archive']);
+      expect(focused(el)).toBe('Old.txt');
+    });
+
+    it('expands disabled ancestors too', async () => {
+      const el = await render('', [
+        { value: 'locked', label: 'Locked', disabled: true, children: [{ value: 'inner', label: 'Inner' }] },
+      ]);
+      expect(el.expand('locked')).toBe(false);
+      await el.revealNode('inner');
+      expect(itemByLabel(el, 'Inner')).toBeDefined();
+    });
+
+    it('does nothing for a root node or an unknown value', async () => {
+      const el = await render();
+      const events = [];
+      el.addEventListener('dile-tree-view-expanded-changed', (e) => events.push(e.detail.value));
+      expect(await el.revealNode('notes')).toBe(true);
+      expect(el.expanded).toEqual([]);
+      expect(await el.revealNode('missing')).toBe(false);
+      expect(events).toEqual([]);
+    });
+  });
+
   it('expandAll and collapseAll', async () => {
     const el = await render();
     el.expandAll();

@@ -80,6 +80,9 @@
     <div class="demo-block">
       <h2>1. Composed with dile-tree-node</h2>
       <p>Folders with an icon for the expanded state, a disabled node, an empty branch and a badge.</p>
+      <div class="controls">
+        <button class="btn" id="btn-reveal">Reveal "Old notes.txt"</button>
+      </div>
       <dile-tree-view id="markup-tree" class="framed" label="Files" value="cv">
         <dile-tree-node value="docs" label="Documents" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
           <dile-tree-node value="cv" label="CV.pdf" icon="lucide.file-text"></dile-tree-node>
@@ -138,6 +141,9 @@
   </div>
 
   <script type="module">
+    document.getElementById('btn-reveal').addEventListener('click', () => {
+      document.getElementById('markup-tree').revealNode('old', { focus: true });
+    });
     document.getElementById('markup-tree').addEventListener('dile-tree-view-selection-changed', (e) => {
       document.getElementById('markup-log').textContent = `Selected: ${e.detail.value}`;
     });

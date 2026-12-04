@@ -118,6 +118,7 @@ Setting `value`, `expanded` or `items` from outside does not dispatch events. Wh
 - **collapseAll()**: Collapses every branch. Dispatches no event.
 - **select(value)**: Selects a node (single) or toggles its selection (multiple). Returns `false` for disabled nodes or with `selection="none"`.
 - **focusNode(value)**: Moves the keyboard focus to a visible node.
+- **revealNode(value, { focus })**: Makes a node visible: expands its collapsed ancestors (dispatching `dile-tree-view-expanded-changed` for each one, disabled ancestors included), makes it the tab stop of the tree and scrolls it into view. The keyboard focus only moves with `{ focus: true }`, so it is safe to call on page load (e.g. to show the selected node). Returns a promise that resolves after the render, with `false` when the node does not exist.
 - **getNode(value)**: Returns the node object with that value.
 - **setChildren(value, children)**: Sets the children of a branch and clears its loading state. With `items`, a new array is assigned to `items` (your objects are not mutated); with markup, `<dile-tree-node>` elements are appended.
 
