@@ -711,6 +711,155 @@ describe('dile-select', () => {
   });
 });
 
+describe('dile-select options loaded after the value', () => {
+  // MutationObserver callbacks run as microtasks
+  const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderEmptySelect() {
+    document.body.innerHTML = `
+      <dile-select name="category">
+        <select slot="select">
+          <option value="">No category</option>
+        </select>
+      </dile-select>
+    `;
+    const el = document.body.querySelector('dile-select');
+    await el.updateComplete;
+    return el;
+  }
+
+  function addOption(select, value, text) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = text;
+    select.appendChild(option);
+  }
+
+  it('selects the option when it is added after the value was set, keeping the value', async () => {
+    const el = await renderEmptySelect();
+    const select = el.querySelector('select');
+    el.value = 'b';
+    await el.updateComplete;
+    expect(select.value).toBe('');
+    expect(el.value).toBe('b');
+
+    const events = [];
+    el.addEventListener('element-changed', (e) => events.push(e.detail.value));
+    addOption(select, 'a', 'A');
+    addOption(select, 'b', 'B');
+    await flush();
+    await el.updateComplete;
+
+    expect(select.value).toBe('b');
+    expect(el.value).toBe('b');
+    expect(events).toEqual([]);
+  });
+
+  it('does not overwrite the value while the option is still missing', async () => {
+    const el = await renderEmptySelect();
+    const select = el.querySelector('select');
+    el.value = 'b';
+    await el.updateComplete;
+
+    addOption(select, 'a', 'A');
+    await flush();
+    await el.updateComplete;
+
+    expect(el.value).toBe('b');
+    expect(select.value).toBe('');
+  });
+
+  it('selects the option when the options are replaced with innerHTML', async () => {
+    const el = await renderEmptySelect();
+    const select = el.querySelector('select');
+    el.value = 'b';
+    await el.updateComplete;
+
+    select.innerHTML = '<option value="">-</option><option value="a">A</option><option value="b">B</option>';
+    await flush();
+
+    expect(select.value).toBe('b');
+    expect(el.value).toBe('b');
+  });
+
+  it('applies the value when an option value attribute changes to match it', async () => {
+    const el = await renderEmptySelect();
+    const select = el.querySelector('select');
+    addOption(select, 'tmp', 'B');
+    el.value = 'b';
+    await el.updateComplete;
+    await flush();
+    expect(select.value).toBe('');
+
+    select.options[1].setAttribute('value', 'b');
+    await flush();
+
+    expect(select.value).toBe('b');
+  });
+
+  it('still updates the value when the user changes the selection afterwards', async () => {
+    const el = await renderEmptySelect();
+    const select = el.querySelector('select');
+    el.value = 'b';
+    await el.updateComplete;
+    addOption(select, 'a', 'A');
+    addOption(select, 'b', 'B');
+    await flush();
+
+    const events = [];
+    el.addEventListener('element-changed', (e) => events.push(e.detail.value));
+    select.value = 'a';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+
+    expect(el.value).toBe('a');
+    expect(events).toEqual(['a']);
+  });
+
+  it('applies the value and listens to changes when the slotted select is replaced', async () => {
+    const el = await renderEmptySelect();
+    el.value = 'b';
+    el.disabled = true;
+    await el.updateComplete;
+
+    const newSelect = document.createElement('select');
+    newSelect.slot = 'select';
+    newSelect.innerHTML = '<option value="a">A</option><option value="b">B</option>';
+    el.querySelector('select').remove();
+    el.appendChild(newSelect);
+    await flush();
+    await el.updateComplete;
+
+    expect(newSelect.value).toBe('b');
+    expect(el.value).toBe('b');
+    expect(newSelect.disabled).toBe(true);
+    expect(newSelect.id).toBe(el.selectId);
+
+    newSelect.value = 'a';
+    newSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    expect(el.value).toBe('a');
+  });
+
+  it('applies the value to options added while disconnected and reconnected', async () => {
+    const el = await renderEmptySelect();
+    const select = el.querySelector('select');
+    el.value = 'b';
+    await el.updateComplete;
+    el.remove();
+    addOption(select, 'b', 'B');
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await flush();
+
+    expect(select.value).toBe('b');
+  });
+});
+
 describe('dile-select required', () => {
   const indicator = (label) => getComputedStyle(label, '::after').content;
 

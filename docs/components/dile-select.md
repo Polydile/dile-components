@@ -56,7 +56,7 @@ Use the component.
 - **label**: A label
 - **accessibleLabel**: Accessible name of the slotted `<select>` when there is no visible `label` (with `label`, the label text is used). Use it in table-like forms whose labels live in a shared header. An `aria-label` set directly on the `<select>` by the author is kept.
 - **name**: the name of the element.
-- **value**: the value of the option selected
+- **value**: the value of the option selected. It can be set before its option exists (options loaded later, e.g. via ajax): the option is selected as soon as it is added to the slotted select.
 - **message**: Place a message under the select element
 - **hideErrorOnInput**: Hide the error message when the user changes the value of the select element
 - **quietOnStart**: Do not emmit element-changed event on component start.

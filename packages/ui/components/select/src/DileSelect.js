@@ -138,7 +138,7 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
       label: { type: String },
       /** Accessible name of the slotted select when there is no visible label. With label, the label text is used */
       accessibleLabel: { type: String },
-      /** Value of the selected option. Kept in sync with the slotted select in both directions. */
+      /** Value of the selected option. Kept in sync with the slotted select in both directions. It can be set before its option exists: it is applied when the option is added. */
       value: { type: String },
       /** Name of the field, sent in the `element-changed` event and used in form submissions. Reflected. */
       name: { type: String, reflect: true },
@@ -168,7 +168,7 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
           : ""
         }
         <div class="select-wrapper">
-          <slot name="select"></slot>
+          <slot name="select" @slotchange="${this._onSlotChange}"></slot>
           <div class="arrow-icon" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 448" enable-background="new 0 0 256 448">
               <path d="M255.9 168c0-4.2-1.6-7.9-4.8-11.2-3.2-3.2-6.9-4.8-11.2-4.8H16c-4.2 0-7.9 1.6-11.2 4.8S0 163.8 0 168c0 4.4 1.6 8.2 4.8 11.4l112 112c3.1 3.1 6.8 4.6 11.2 4.6 4.4 0 8.2-1.5 11.4-4.6l112-112c3-3.2 4.5-7 4.5-11.4z"></path>
@@ -195,6 +195,10 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     /** @private */
     this.changeHandler = this.onChange.bind(this);
     /** @private */
+    this._optionsObserver = new MutationObserver(() => this._reapplyValue());
+    /** @private */
+    this._boundSelect = null;
+    /** @private */
     this.quiet = false;
     /** @private */
     this.internals = this.attachInternals();
@@ -210,24 +214,87 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
     if (!this.elselect) {
       throw new Error('Use dile-select with a select element in the slot "select"');
     } else {
-      // Assign unique ID for label association (a11y)
-      if (!this.elselect.id) {
-        this.elselect.id = this.selectId;
-      }
-      // aria-label / aria-description set by the author on the slotted select always win
-      if (this._authorAriaLabel === undefined) {
-        this._authorAriaLabel = this.elselect.hasAttribute("aria-label");
-        this._authorAriaDescription = this.elselect.hasAttribute("aria-description");
-      }
-      this.elselect.addEventListener("change", this.changeHandler);
-      this.updateSelectA11y();
+      this._bindSelect();
+      // Options may have changed while disconnected
+      this._reapplyValue();
     }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    if (this.elselect) {
-      this.elselect.removeEventListener("change", this.changeHandler);
+    this._unbindSelect();
+  }
+
+  /**
+   * Listens to the slotted select: its `change` event and the changes of its options, so the
+   * current value is applied again when the matching option appears later (e.g. options
+   * loaded via ajax after the value was set). Does nothing if the select is already bound.
+   * @private
+   */
+  _bindSelect() {
+    const select = this.elselect;
+    if (!select || select === this._boundSelect) return;
+    this._unbindSelect();
+    // Assign unique ID for label association (a11y)
+    if (!select.id) {
+      select.id = this.selectId;
+    }
+    // aria-label / aria-description set by the author on the slotted select always win.
+    // Read them only the first time a given select is seen: later the component sets them itself.
+    if (this._a11ySelect !== select) {
+      this._a11ySelect = select;
+      this._authorAriaLabel = select.hasAttribute("aria-label");
+      this._authorAriaDescription = select.hasAttribute("aria-description");
+    }
+    select.addEventListener("change", this.changeHandler);
+    this._optionsObserver.observe(select, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["value"],
+    });
+    this._boundSelect = select;
+    this.updateSelectA11y();
+  }
+
+  /** @private */
+  _unbindSelect() {
+    if (this._boundSelect) {
+      this._boundSelect.removeEventListener("change", this.changeHandler);
+      this._optionsObserver.disconnect();
+      this._boundSelect = null;
+    }
+  }
+
+  /**
+   * The slotted select may be replaced: bind the new one and sync it with the component state.
+   * @private
+   */
+  _onSlotChange() {
+    const previous = this._boundSelect;
+    this._bindSelect();
+    if (this._boundSelect && this._boundSelect !== previous && previous !== null) {
+      if (this.disabled !== undefined) {
+        this._boundSelect.disabled = this.disabled;
+        this._boundSelect.classList.toggle("disabled", this.disabled);
+        this._boundSelect.setAttribute("aria-disabled", this.disabled);
+      }
+    }
+    this._reapplyValue();
+  }
+
+  /**
+   * Applies the current value to the slotted select again, only when an option with that value
+   * exists. It never changes `value` nor dispatches events: while the option is missing the
+   * native select shows its fallback option and `value` keeps the intended value.
+   * @private
+   */
+  _reapplyValue() {
+    const select = this.elselect;
+    if (!select || !this.hasUpdated) return;
+    const desired = this.value == null ? '' : String(this.value);
+    if (select.value !== desired && this.getOptionByValue(desired)) {
+      select.value = desired;
     }
   }
 

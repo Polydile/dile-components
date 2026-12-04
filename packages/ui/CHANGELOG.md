@@ -27,6 +27,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-avatar`: the default font size was lost because `--dile-avatar-font-size-subtract` defaulted to `14` without a unit. It is `14px` now.
 - `dile-confirm`: the default `cancelLabel` is `"Cancel"` (it was `"Cancell"`).
 - `dile-textarea` no longer binds undefined listeners (`keypress`, `blur`, `focus`).
+- `dile-select`: when `value` was set before its option existed (options loaded later, e.g. via ajax), the native select kept showing its first option. Now the value is applied again whenever the options of the slotted select change (added, removed, replaced or with a new `value`), or the slotted select itself is replaced, without changing `value` or dispatching `element-changed`. A replaced select also gets the `change` listener and the disabled state.
 
 ## 3.26.2 - 2026-11-30
 
