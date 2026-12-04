@@ -77,7 +77,7 @@ export class DileConfirm extends LitElement {
       opened: { type: Boolean },
       /** Text of the accept button. Attribute `acceptlabel`. */
       acceptLabel: { type: String },
-      /** Text of the cancel button. Attribute `cancellabel`. */
+      /** Text of the cancel button. Attribute `cancellabel`. Defaults to `"Cancel"`. */
       cancelLabel: { type: String },
       /** Makes an answer mandatory: a click outside the dialog does not cancel it. */
       blocking: { type: Boolean },
@@ -93,7 +93,7 @@ export class DileConfirm extends LitElement {
   constructor() {
     super();
     this.acceptLabel = "Accept";
-    this.cancelLabel = "Cancell";
+    this.cancelLabel = "Cancel";
     this.opened = false;
     this.blocking = false;
     this.dontCloseOnAccept = false;

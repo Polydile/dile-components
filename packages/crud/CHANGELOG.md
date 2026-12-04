@@ -7,6 +7,15 @@ Notable changes of the package. Older versions are only recorded in the git hist
 ### Added
 
 - `dile-steps-form` shows a feedback message ("Check the highlighted fields", translated with the new `step_invalid` key) when a step is not saved because its form is not valid.
+- `dile-relation-checker`: `--dile-relation-checker-*` custom properties. The old `--relation-checker-*` names still work as fallbacks.
+
+### Fixed
+
+- `dile-relation-checker`: `--relation-checker-title-color` had no effect (invalid CSS).
+- `dile-crud-list`: `--dile-crud-data-grid-margin-top` had no effect (invalid CSS). The documented 0.25rem top margin of the data grid is applied now.
+- `dile-crud-page-size`: the label of the select was always in Spanish. It is translated now (`page_size_label` key).
+- `dile-crud-list`: `setPageSize()` stores the page size as a number (the `page-size-changed` event still sends a string).
+- `components/crud/crud-single.js` imported a file that does not exist. It now loads `dile-crud-single` from `components/single/crud-single.js`.
 
 ## 2.18.0 - 2026-11-29
 

@@ -22,4 +22,16 @@ describe('dile-avatar', () => {
     const el = await renderAvatar('<dile-avatar initial="Miguel"></dile-avatar>');
     expect(el.shadowRoot.querySelector('.initial').textContent.trim()).toBe('M');
   });
+
+  it('computes the default font size as the size minus 14px', async () => {
+    const el = await renderAvatar('<dile-avatar initial="M"></dile-avatar>');
+    const div = el.shadowRoot.querySelector('.initial');
+    expect(getComputedStyle(div).fontSize).toBe('22px');
+  });
+
+  it('subtracts --dile-avatar-font-size-subtract from --dile-avatar-size', async () => {
+    const el = await renderAvatar('<dile-avatar initial="M" style="--dile-avatar-size: 50px; --dile-avatar-font-size-subtract: 20px"></dile-avatar>');
+    const div = el.shadowRoot.querySelector('.initial');
+    expect(getComputedStyle(div).fontSize).toBe('30px');
+  });
 });

@@ -10,6 +10,10 @@ Needs the next version of `@dile/ui` to receive the messages of the form.
 
 - `dile-datepicker` (and `dile-datetimepicker`) use the messages of the form for their own validation (`'date.beforeMin'` in the `validationMessages` of a `DileForm`) before their default texts. The `validationMessages` property of the datepicker still wins.
 
+### Changed
+
+- `dile-datepicker` (centered vertically by default): a positive `moveTop` now moves the calendar down, like in the other overlays, after the change of `DileOverlay` in `@dile/ui`. Before, it moved it up: change the sign of `moveTop` to keep the position.
+
 ## 3.5.1 - 2026-11-29
 
 ### Changed

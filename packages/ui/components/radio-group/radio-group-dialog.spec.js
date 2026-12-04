@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import './radio-group-dialog.js';
 
 describe('dile-radio-group-dialog', () => {
@@ -122,5 +122,57 @@ describe('dile-radio-group-dialog', () => {
     const wrapper = el.shadowRoot.querySelector('.radio-item-wrapper');
     expect(wrapper.getAttribute('aria-disabled')).toBe('true');
     expect(wrapper.getAttribute('tabindex')).toBe('-1');
+  });
+
+  describe('change events', () => {
+    const dialogItems = [
+      { value: 'a', label: 'Option A' },
+      { value: 'b', label: 'Option B' },
+    ];
+
+    async function countEvents(el, action) {
+      const elementChanged = vi.fn();
+      const groupChanged = vi.fn();
+      el.addEventListener('element-changed', elementChanged);
+      el.addEventListener('dile-radio-group-changed', groupChanged);
+      action();
+      await el.updateComplete;
+      return { elementChanged, groupChanged };
+    }
+
+    it('dispatches each change event once when an option is clicked', async () => {
+      const el = await renderRadioGroupDialog('name="opt"', dialogItems);
+      const wrappers = el.shadowRoot.querySelectorAll('.radio-item-wrapper');
+      const { elementChanged, groupChanged } = await countEvents(el, () => wrappers[1].click());
+
+      expect(elementChanged).toHaveBeenCalledTimes(1);
+      expect(elementChanged.mock.calls[0][0].detail).toEqual({ name: 'opt', value: 'b' });
+      expect(groupChanged).toHaveBeenCalledTimes(1);
+      expect(groupChanged.mock.calls[0][0].detail).toEqual({ name: 'opt', value: 'b' });
+    });
+
+    it('dispatches each change event once when an option is selected with the keyboard', async () => {
+      const el = await renderRadioGroupDialog('name="opt"', dialogItems);
+      const wrappers = el.shadowRoot.querySelectorAll('.radio-item-wrapper');
+      wrappers[0].focus();
+      const { elementChanged, groupChanged } = await countEvents(el, () => {
+        wrappers[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, composed: true }));
+      });
+
+      expect(el.value).toBe('b');
+      expect(elementChanged).toHaveBeenCalledTimes(1);
+      expect(groupChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('dispatches nothing when the selected option is clicked again', async () => {
+      const el = await renderRadioGroupDialog('name="opt"', dialogItems);
+      const wrappers = el.shadowRoot.querySelectorAll('.radio-item-wrapper');
+      wrappers[1].click();
+      await el.updateComplete;
+      const { elementChanged, groupChanged } = await countEvents(el, () => wrappers[1].click());
+
+      expect(elementChanged).not.toHaveBeenCalled();
+      expect(groupChanged).not.toHaveBeenCalled();
+    });
   });
 });

@@ -21,15 +21,17 @@ export const DileOverlay = function(superClass) {
           type: Boolean,
         },
         /**
-         * Pixels added to the vertical position of the overlay. Positive values move it
-         * down, negative values up. Attribute `movetop`.
+         * Pixels to shift the vertical position of the overlay: positive values move it down
+         * and negative values up, with every `verticalAlign`. Attribute `movetop`.
          */
         moveTop: {
           type: Number,
         },
         /**
-         * Pixels added to the horizontal distance between the overlay and the trigger
-         * (for `left`, `right` and `center` alignments). Attribute `moveleft`.
+         * Pixels to shift the horizontal position of the overlay. With `horizontalAlign`
+         * `right`, positive values move it right (away from the trigger); with `left` and
+         * `center`, positive values move it left. Ignored with `under_left` and `under_right`.
+         * Attribute `moveleft`.
          */
         moveLeft: {
           type: Number,
@@ -242,7 +244,7 @@ export const DileOverlay = function(superClass) {
           this.setOverlayStyleTop(triggerRect.top - overlayHeight + moveTop, triggerRect, overlayHeight, 'top', moveTop);
           break;
         case 'center':
-          this.setOverlayStyleTop(triggerRect.top - ((overlayHeight - (triggerRect.height / 2)) / 2) - moveTop, triggerRect, overlayHeight, 'center', moveTop);
+          this.setOverlayStyleTop(triggerRect.top - ((overlayHeight - (triggerRect.height / 2)) / 2) + moveTop, triggerRect, overlayHeight, 'center', moveTop);
           break;
         default:
           this.setOverlayStyleTop(triggerRect.bottom + 10 + moveTop, triggerRect, overlayHeight, 'bottom', moveTop);

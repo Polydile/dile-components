@@ -55,6 +55,8 @@ Use the component
 - **message**: Place a message under the textarea element
 - **errored**: to mark the textarea element with a error style
 - **hideErrorOnInput**: Hide the error message when the user changes the value of the textarea element
+- **disableAutocomplete**: on true, the textarea gets `autocomplete="off"` (use `disableautocomplete` as attribute). Default `false`, `autocomplete="on"`
+- **labelRight**: text placed on the right side of the textarea (use `labelright` as attribute)
 
 ## Accessibility
 
@@ -67,9 +69,11 @@ Use the component
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-input-label-color | Label text color | --dile-on-background-color or #59e
+--dile-input-label-color | Label and `labelRight` text color | --dile-on-background-color or #59e
 --dile-input-label-font-size | Label font size | 1em
 --dile-input-label-font-weight | Label font weight | normal
+--dile-input-label-right-margin-left | Space between the textarea and the `labelRight` text | 10px
+--dile-input-label-right-font-size | Font size of the `labelRight` text | 1.2em
 --dile-textarea-border | Textarea box border | 1px solid #888
 --dile-textarea-border-radius | Textarea element border radius | 5px
 --dile-textarea-font-size | Input element font size | 1em

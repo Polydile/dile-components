@@ -38,7 +38,7 @@ Use the component:
 
 ### Properties
 
-- **src**: String, URL to the PDF file to display. Required for the viewer to load.
+- **src**: String, URL to the PDF file to display. Required for the viewer to load. Changing it to a different URL loads the new document and goes back to page `1` (unless `page` changes at the same time).
 - **filename**: String, name of the PDF file for download. Default: `"document.pdf"`
 - **page**: Number, current page to display. Default: `1`. Must be between 1 and `numPages`.
 - **numPages**: Number (read-only), total number of pages in the PDF document.
@@ -56,7 +56,7 @@ Use the component:
 - **zoomIn()**: Increases `scale` by `0.2`, up to `3`.
 - **zoomOut()**: Decreases `scale` by `0.2`, down to `0.5`.
 - **download()**: Downloads the loaded PDF with the name in `filename`. Dispatches `dile-pdf-viewer-download-requested` before and `dile-pdf-viewer-downloaded` after. Returns a promise.
-- **loadDocument()**: Loads the PDF at `src` and renders the current page. It is called automatically on the first render. Returns a promise.
+- **loadDocument()**: Loads the PDF at `src` and renders the current page. It is called automatically on the first render and when `src` changes; call it to reload the same `src`. Returns a promise.
 - **renderPage()**: Renders the current `page` at the current `scale` on the canvas. Returns a promise.
 - **getPageInfoText()**: Returns the text of the page info (e.g. "Page 2 of 5") in the current language.
 

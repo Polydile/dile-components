@@ -67,6 +67,8 @@ Use the component with an `icon` attribute and text content:
 - **icon** (required): String with the name of the imported Phosphor icon, including the weight suffix when it's not `regular`
 - **variant** (optional): Style variant. Available options: `primary`, `secondary`, `success`, `warning`, `error`, `danger`, `soft`. Defaults to primary styling.
 
+Both are also properties: setting `icon` or `variant` from JavaScript re-renders the badge and reflects the value to the attribute.
+
 > To find the specific name of each icon, visit the [Phosphor Icons documentation page](https://phosphoricons.com/) or search it in the [Icon Catalog](../icon-catalog/).
 
 ## Content

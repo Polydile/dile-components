@@ -434,4 +434,59 @@ describe('dile-pdf-viewer', () => {
 
     expect(document.body.querySelector('[aria-live="polite"]')).toBeNull();
   });
+
+  describe('changes of src', () => {
+    it('loads the new document when src changes, from the first page', async () => {
+      mockSuccessfulLoad({ numPages: 5 });
+      const el = await renderViewer();
+      el.page = 3;
+      await el.updateComplete;
+
+      mockSuccessfulLoad({ numPages: 2 });
+      const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+      el.src = 'other.pdf';
+      const e = await opened;
+
+      expect(e.detail).toEqual({ numPages: 2 });
+      expect(mockGetDocument).toHaveBeenCalledTimes(2);
+      expect(mockGetDocument.mock.calls[1][0]).toEqual({ url: 'other.pdf' });
+      expect(el.page).toBe(1);
+      expect(el.numPages).toBe(2);
+    });
+
+    it('does not load the same src twice when loadDocument() is called after changing it', async () => {
+      const el = await renderViewer();
+      el.src = 'other.pdf';
+      await el.loadDocument();
+      await el.updateComplete;
+
+      expect(mockGetDocument).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not reload when src is set to the same value', async () => {
+      const el = await renderViewer();
+      el.setAttribute('src', 'fake.pdf');
+      await el.updateComplete;
+
+      expect(mockGetDocument).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps only the last document when src changes while loading', async () => {
+      const el = await renderViewer();
+      const slow = createDeferred();
+      mockGetDocument.mockReturnValueOnce({ promise: slow.promise });
+      el.src = 'slow.pdf';
+      await el.updateComplete;
+
+      mockSuccessfulLoad({ numPages: 7 });
+      const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+      el.src = 'fast.pdf';
+      await opened;
+      slow.resolve(createFakePdfDocument({ numPages: 9 }));
+      await slow.promise;
+      await el.updateComplete;
+
+      expect(el.numPages).toBe(7);
+    });
+  });
 });

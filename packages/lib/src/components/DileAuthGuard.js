@@ -84,7 +84,7 @@ export const DileAuthGuard = (store) => class extends DileAppNavigate(DileState(
    * @param {object} state - The Redux state.
    * @returns {boolean} Whether the user can see the content.
    */
-  validateAdditionalRules() {
+  validateAdditionalRules(state) {
     return true;
   }
 }

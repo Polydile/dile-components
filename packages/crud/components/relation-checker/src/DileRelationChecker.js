@@ -13,10 +13,16 @@ import '../../ajax/ajax.js';
  * @fires relation-error-get - When loading the items fails. No `detail`. Bubbles and is composed.
  * @fires relation-success-save - When the checked status of an item is saved. No `detail`. Bubbles and is composed.
  * @fires relation-error-save - When saving the checked status of an item fails. No `detail`. Bubbles and is composed.
- * @cssprop [--relation-checker-title-font-size=1.25rem] - Font size of the title (`label`).
- * @cssprop [--relation-checker-title-font-weight=bold] - Font weight of the title (`label`).
- * @cssprop [--relation-checker-checkbox-size=24px] - Size of the checkboxes.
- * @cssprop [--relation-checker-tooltip-icon-size=18px] - Size of the tooltip icon of each item.
+ * @cssprop [--dile-relation-checker-title-font-size=1.25rem] - Font size of the title (`label`).
+ * @cssprop --relation-checker-title-font-size - Old name of `--dile-relation-checker-title-font-size`, still read as its fallback.
+ * @cssprop [--dile-relation-checker-title-font-weight=bold] - Font weight of the title (`label`).
+ * @cssprop --relation-checker-title-font-weight - Old name of `--dile-relation-checker-title-font-weight`, still read as its fallback.
+ * @cssprop [--dile-relation-checker-title-color=#303030] - Color of the title (`label`).
+ * @cssprop --relation-checker-title-color - Old name of `--dile-relation-checker-title-color`, still read as its fallback.
+ * @cssprop [--dile-relation-checker-checkbox-size=24px] - Size of the checkboxes.
+ * @cssprop --relation-checker-checkbox-size - Old name of `--dile-relation-checker-checkbox-size`, still read as its fallback.
+ * @cssprop [--dile-relation-checker-tooltip-icon-size=18px] - Size of the tooltip icon of each item.
+ * @cssprop --relation-checker-tooltip-icon-size - Old name of `--dile-relation-checker-tooltip-icon-size`, still read as its fallback.
  */
 export class DileRelationChecker extends LitElement {
   static styles = [
@@ -28,9 +34,9 @@ export class DileRelationChecker extends LitElement {
         margin-bottom: 1rem;
       }
       h2 {
-        font-size: var(--relation-checker-title-font-size, 1.25rem);
-        font-weight: var(--relation-checker-title-font-weight, bold);
-        color: #303030(--relation-checker-title-color, #303030);
+        font-size: var(--dile-relation-checker-title-font-size, var(--relation-checker-title-font-size, 1.25rem));
+        font-weight: var(--dile-relation-checker-title-font-weight, var(--relation-checker-title-font-weight, bold));
+        color: var(--dile-relation-checker-title-color, var(--relation-checker-title-color, #303030));
       }
     `
   ];

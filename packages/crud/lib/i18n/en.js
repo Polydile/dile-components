@@ -27,6 +27,7 @@ export const translations = {
   filters_label: "Filters",
   sort_label: "Sort",
   page_label: "Page",
+  page_size_label: "Page size",
   actions_label: "Actions",
   element_label: "Element",
   element_plural_label: "Elements",

@@ -71,7 +71,7 @@ Use the component.
 
 ## Events
 
-- **dile-number-picker-value-changed**: Dispatched when the value changes (typing, the arrows or setting `value`), and also once on the first render with the initial value. Bubbles and is composed.
+- **dile-number-picker-value-changed**: Dispatched when the value changes (typing, the arrows or setting `value`), and also once on the first render with the initial value. It is dispatched once per change: input that formats to the same value (for example a letter, which is removed) does not dispatch it again. Bubbles and is composed.
   The event detail is the new formatted value as a `String` (with leading zeros when `leadingZeros` is set), not a `Number`: use `Number(e.detail)` if you need a number.
 
 ```javascript

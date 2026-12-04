@@ -8,8 +8,8 @@ import { LitElement, html, css } from "lit";
  * @cssprop --dile-avatar-background-color - Background color. Defaults to `--dile-secondary-color`, then `#ddd`.
  * @cssprop --dile-avatar-color - Color of the initial letter. Defaults to `--dile-on-secondary-color`, then `#888`.
  * @cssprop --dile-avatar-font-family - Font family of the initial letter. Defaults to `Arial, sans-serif`.
- * @cssprop --dile-avatar-font-size - Font size of the initial letter. Defaults to `calc(var(--dile-avatar-size) - var(--dile-avatar-font-size-subtract))`.
- * @cssprop [--dile-avatar-font-size-subtract=14] - Value subtracted from `--dile-avatar-size` to calculate the default font size. Give it a length unit (e.g. `14px`) for the `calc()` to be valid.
+ * @cssprop --dile-avatar-font-size - Font size of the initial letter. Defaults to `calc(var(--dile-avatar-size) - var(--dile-avatar-font-size-subtract))`, `22px` with the default values.
+ * @cssprop [--dile-avatar-font-size-subtract=14px] - Length subtracted from `--dile-avatar-size` to calculate the default font size. It needs a length unit (e.g. `10px`), as it goes into a `calc()`.
  * @cssprop --dile-secondary-color - Theme color used as the background fallback.
  * @cssprop --dile-on-secondary-color - Theme color used as the letter color fallback.
  */
@@ -32,7 +32,7 @@ export class DileAvatar extends LitElement {
         background-color: var(--dile-avatar-background-color, var(--dile-secondary-color, #ddd));
         color: var(--dile-avatar-color, var(--dile-on-secondary-color, #888));
         text-align: center;
-        font-size: var(--dile-avatar-font-size, calc(var(--dile-avatar-size, 36px) - var(--dile-avatar-font-size-subtract, 14)));
+        font-size: var(--dile-avatar-font-size, calc(var(--dile-avatar-size, 36px) - var(--dile-avatar-font-size-subtract, 14px)));
         font-weight: bold;
         text-transform: uppercase;
       }

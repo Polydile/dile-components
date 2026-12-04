@@ -25,7 +25,9 @@ import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../
  * @cssprop --dile-input-focus-border-color - Border color on focus. Defaults to `--dile-link-color`, then `#6af`.
  * @cssprop [--dile-input-label-margin-bottom=4px] - Space below the label.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
- * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop --dile-input-label-color - Color of the label and the `labelRight` text. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-right-margin-left=10px] - Space between the textarea and the `labelRight` text.
+ * @cssprop [--dile-input-label-right-font-size=1.2em] - Font size of the `labelRight` text.
  * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
  * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
  * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
@@ -82,6 +84,12 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
       .for-input {
         display: flex;
       }
+      .labelright {
+        align-self: center;
+        margin-left: var(--dile-input-label-right-margin-left, 10px);
+        color: var(--dile-input-label-color, var(--dile-on-background-color, #59e));
+        font-size: var(--dile-input-label-right-font-size, 1.2em);
+      }
       
     `];
   }
@@ -113,6 +121,10 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
       rows: { type: Number },
       /** Maximum number of rows the textarea grows to before it scrolls. Attribute: `maxrows`. */
       maxRows: { type: Number },
+      /** Disables the autocomplete of the textarea (`autocomplete="off"`). Attribute `disableautocomplete`. */
+      disableAutocomplete: { type: Boolean },
+      /** Text placed on the right side of the textarea (e.g. a unit). Attribute `labelright`. */
+      labelRight: { type: String },
       /** Makes the textarea read-only. */
       readonly: { type: Boolean },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
@@ -132,6 +144,8 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
     this.value = '';
     this.rows = 3;
     this.maxRows = 10;
+    this.disableAutocomplete = false;
+    this.labelRight = '';
     this._maxHeight = 100;
     /** @private */
     this.internals = this.attachInternals();
@@ -178,10 +192,7 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
             autocomplete="${this.disableAutocomplete ? "off" : "on"}"
             .value="${this.value}"
             class="${this.errored ? 'errored' : ''}"
-            @keypress="${this._lookForEnter}"
             @input="${this.onInput}"
-            @blur="${this.doBlur}"
-            @focus="${this.doFocus}"
           ></textarea> 
           ${this.labelRight 
             ? html`<span class="labelright">${this.labelRight}</span>`

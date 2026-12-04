@@ -67,6 +67,8 @@ Use the component with an `icon` attribute and text content:
 - **icon** (required): String with the name of the imported Material icon. Without it, the badge renders the `circle` icon, the same default as `dile-material-icon`.
 - **variant** (optional): Style variant. Available options: `primary`, `secondary`, `success`, `warning`, `error`, `danger`, `soft`. Defaults to primary styling.
 
+Both are also properties: setting `icon` or `variant` from JavaScript re-renders the badge and reflects the value to the attribute.
+
 > To find the specific name of each icon, visit the [Material Icons documentation page](https://fonts.google.com/icons) and search for the icon you want to integrate. Only the filled ("Material Icons") style is included; use the icon name as shown there, replacing spaces and underscores with dashes.
 
 ## Content

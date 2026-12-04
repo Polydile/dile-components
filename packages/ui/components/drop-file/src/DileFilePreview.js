@@ -3,8 +3,22 @@ import { clearIcon, imageIcon, pdfIcon, videocamIcon, draftIcon, folderZipIcon }
 import '../../icon/icon.js';
 
 /**
- * Preview of a selected file (type icon, name and remove icon) used inside `dile-drop-file`.
- * @internal
+ * Preview of a selected file: an icon for its type (from the extension of `fileName`), the
+ * `selectedFileLabel` and the name, and a remove icon. `dile-drop-file` shows one per selected
+ * file; it can also be used alone. It renders nothing while `fileName` is empty.
+ *
+ * Icons by extension: `png`, `jpg`, `jpeg`, `gif` (image); `pdf`; `mp4`, `avi`, `mkv`, `mov` (video);
+ * `zip`, `gz`, `rar` (compressed); any other, a generic file icon.
+ *
+ * @fires dile-file-clear - When the user clicks the remove icon. `detail`: `{ fileName }`: the name of the file. Bubbles and is composed.
+ * @cssprop [--dile-file-preview-margin-top=7px] - Space above the preview.
+ * @cssprop [--dile-file-preview-background-color=#eee] - Background of the preview.
+ * @cssprop [--dile-file-preview-color=#303030] - Text color of the preview.
+ * @cssprop [--dile-file-preview-padding=0.5rem 1rem] - Padding of the preview.
+ * @cssprop [--dile-file-preview-border-radius=1rem] - Border radius of the preview.
+ * @cssprop [--dile-file-preview-font-size=0.8rem] - Font size of the preview.
+ * @cssprop [--dile-file-preview-clear-icon-color=#39f] - Color of the remove icon.
+ * @cssprop [--dile-file-preview-file-icon-color=#303030] - Color of the file type icon.
  */
 export class DileFilePreview extends LitElement {
   static styles = [
@@ -39,9 +53,13 @@ export class DileFilePreview extends LitElement {
 
   static get properties() {
     return {
+      /** Name of the file. The preview is only rendered when it is set; its extension chooses the icon. Attribute `filename`. */
       fileName: { type: String },
+      /** Extension of `fileName`, in lower case. Calculated when `fileName` changes. */
       fileExtension: { type: String },
+      /** Icon of the file type. Calculated from `fileExtension` when `fileName` changes. */
       fileIcon:  { type: Object },
+      /** Text shown before the name, followed by a colon (e.g. `"Selected file"`). Attribute `selectedfilelabel`. */
       selectedFileLabel: { type: String },
     };
   }

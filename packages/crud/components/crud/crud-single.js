@@ -1,4 +1,3 @@
-import { DileCrudSingle } from "./src/DileCrudSingle.js";
-if (!customElements.get('dile-crud-single')) {
-  customElements.define('dile-crud-single', DileCrudSingle);
-}
+// Kept for compatibility: the entry point of `dile-crud-single` is `components/single/crud-single.js`.
+import '../single/crud-single.js';
+export { DileCrudSingle } from '../single/src/DileCrudSingle.js';

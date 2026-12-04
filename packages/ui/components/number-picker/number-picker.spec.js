@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import './number-picker.js';
 
 describe('dile-number-picker', () => {
@@ -44,6 +44,21 @@ describe('dile-number-picker', () => {
     expect(input.hasAttribute('aria-invalid')).toBe(false);
     expect(input.hasAttribute('aria-description')).toBe(false);
   });
+
+  it('dispatches element-changed once when the user types a new value', async () => {
+    const el = await renderNumberPicker('<dile-number-picker name="qty" value="5"></dile-number-picker>');
+    const inner = el.shadowRoot.querySelector('dile-number-picker-element');
+    await inner.updateComplete;
+    const handler = vi.fn();
+    el.addEventListener('element-changed', handler);
+    inner.elinput.value = '7';
+    inner.elinput.dispatchEvent(new Event('input'));
+    await inner.updateComplete;
+    await el.updateComplete;
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0].detail).toEqual({ name: 'qty', value: '7' });
+  });
+
 });
 
 describe('dile-number-picker required', () => {
@@ -62,5 +77,4 @@ describe('dile-number-picker required', () => {
     expect(indicator(el.shadowRoot.querySelector('label'))).toBe('"*"');
     expect(inner.shadowRoot.getElementById('elinput').getAttribute('aria-required')).toBe('true');
   });
-
 });

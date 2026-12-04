@@ -8,15 +8,25 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - `dile-input-mask`: `minChars` property, the minimum number of characters (letters and digits, without separators) of a complete value. For values of variable length, like IBANs: `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`.
 - `dile-input-mask`: messages of its own validation by reason (`invalid`, `incomplete`), from the `validationMessages` of the form (`'iban.incomplete'`) or its own `validationMessages` property, like the datepicker.
+- `dile-textarea`: `disableAutocomplete` and `labelRight` properties, like `dile-input`.
+- `dile-file-preview` is documented as a public component, in the `dile-drop-file` page.
 
 ### Changed
 
 - `dile-input-mask`: without a `language`, the messages follow the language of the form, the default language set with `setDefaultLanguage()` or the document, like the rest of the fields. Before, they were always in English. `ca` is the code of Catalan (`cat` still works).
 - `dile-input-mask`: the description of the expected format is translated and follows the order of the mask ("2 letters, 2 digits and 27 letters or digits"). Before, it was always in English and grouped by type.
+- `dile-menu-hamburger` does not dispatch `dile-menu-hamburger-closed` on the first render any more: the menu was never opened. It still fires on every close after an opening.
+- `DileOverlay` (`dile-menu-overlay`, `dile-popover`, `dile-time-picker`, `dile-selector-overlay`...): with `verticalAlign="center"`, positive `moveTop` values now move the overlay down, like the other alignments. Before, they moved it up: change the sign of `moveTop` in your centered overlays to keep their position.
 
 ### Fixed
 
 - `dile-input-mask`: `getValidationError()` rejected every value shorter than the mask, so `DileForm.validate()` failed for valid IBANs of most countries (24 characters in Spain, with a 31-character mask). Use `minChars` for masks of variable length.
+- `dile-radio-group-dialog` dispatched `element-changed` and `dile-radio-group-changed` twice per selection, and once when the selected option was clicked again. Now once per change.
+- `dile-number-picker`: `dile-number-picker-value-changed` was dispatched twice per change (three times on the first render). Now once. `clear()` no longer throws.
+- `dile-light-mode-switch` read the initial state from the default `dark-theme` class even with a custom `darkModeClass`.
+- `dile-avatar`: the default font size was lost because `--dile-avatar-font-size-subtract` defaulted to `14` without a unit. It is `14px` now.
+- `dile-confirm`: the default `cancelLabel` is `"Cancel"` (it was `"Cancell"`).
+- `dile-textarea` no longer binds undefined listeners (`keypress`, `blur`, `focus`).
 
 ## 3.26.2 - 2026-11-30
 

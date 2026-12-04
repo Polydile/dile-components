@@ -27,7 +27,6 @@ const NAVIGATION_KEYS = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Hom
  * @cssprop [--dile-radio-group-dialog-item-label-font-weight=500] - Font weight of the label of the options.
  * @cssprop --dile-radio-group-dialog-item-description-color - Color of the description of the options. Defaults to `--dile-gray-dark-color`, then `#555555`.
  * @cssprop [--dile-radio-group-dialog-item-description-font-size=0.875rem] - Font size of the description of the options.
- * @cssprop [--dile-radio-group-dialog-item-description-margin-top=0.5rem] - Declared with this default, but not used by the styles.
  * @cssprop [--dile-radio-group-dialog-item-focus-outline=2px solid #4A90E2] - Outline of an option on keyboard focus.
  * @cssprop --dile-background-color - Theme color used as default of the card background.
  * @cssprop --dile-gray-dark-color - Theme color used as default of the option descriptions.
@@ -52,7 +51,6 @@ export class DileRadioGroupDialog extends DileRadioGroup {
         --dile-radio-group-dialog-item-label-font-weight: 500;
         --dile-radio-group-dialog-item-description-color: var(--dile-gray-dark-color, #555555);
         --dile-radio-group-dialog-item-description-font-size: 0.875rem;
-        --dile-radio-group-dialog-item-description-margin-top: 0.5rem;
       }
 
       dile-card {
@@ -85,7 +83,7 @@ export class DileRadioGroupDialog extends DileRadioGroup {
         display: grid;
         grid-template-columns: auto 1fr;
         grid-template-rows: auto auto;
-        gap: var(--dile-radio-group-dialog-item-gap, 0.5rem 0.75rem);
+        gap: var(--dile-radio-group-dialog-item-gap);
         cursor: pointer;
       }
 
@@ -276,9 +274,8 @@ export class DileRadioGroupDialog extends DileRadioGroup {
         this.message = '';
         this.errored = false;
       }
-      this.emmitChange();
-      this.dispatchChangeEvent();
-      this.internals.setFormValue(this.value);
+      // The change events and the form value are handled by `updated()` of `DileRadioGroup`,
+      // only when the value really changes.
     }
   }
 

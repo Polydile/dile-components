@@ -204,4 +204,15 @@ describe('dile-crud-data-grid', () => {
     expect(el.columns[0].header).toBe('Actions');
     expect(innerGrid(el)).toBeTruthy();
   });
+
+  it('applies a 0.25rem top margin to the inner grid by default', async () => {
+    const el = await createGrid({ grid: { columns: sampleColumns } });
+    expect(getComputedStyle(innerGrid(el)).marginTop).toBe('4px');
+  });
+
+  it('reads the top margin of the inner grid from --dile-crud-data-grid-margin-top', async () => {
+    const el = await createGrid({ grid: { columns: sampleColumns } });
+    el.style.setProperty('--dile-crud-data-grid-margin-top', '20px');
+    expect(getComputedStyle(innerGrid(el)).marginTop).toBe('20px');
+  });
 });

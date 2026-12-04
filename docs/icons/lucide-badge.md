@@ -67,6 +67,8 @@ Use the component with an `icon` attribute and text content:
 - **icon** (required): String with the name of the imported Lucide icon
 - **variant** (optional): Style variant. Available options: `primary`, `secondary`, `success`, `warning`, `error`, `danger`, `soft`. Defaults to primary styling.
 
+Both are also properties: setting `icon` or `variant` from JavaScript re-renders the badge and reflects the value to the attribute.
+
 > To find the specific name of each icon, visit the [Lucide Icons documentation page](https://lucide.dev/icons/) and search for the icon you want to integrate.
 
 ## Content

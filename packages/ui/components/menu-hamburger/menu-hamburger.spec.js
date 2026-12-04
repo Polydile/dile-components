@@ -31,4 +31,28 @@ describe('dile-menu-hamburger', () => {
     expect(el.opened).toBe(true);
     expect(opened).toBe(true);
   });
+
+  it('does not dispatch dile-menu-hamburger-closed on the first render', async () => {
+    let closed = 0;
+    const listener = () => closed++;
+    document.addEventListener('dile-menu-hamburger-closed', listener);
+    try {
+      const el = await renderMenuHamburger('<dile-menu-hamburger><nav slot="menu">Links</nav></dile-menu-hamburger>');
+      await el.updateComplete;
+      expect(closed).toBe(0);
+    } finally {
+      document.removeEventListener('dile-menu-hamburger-closed', listener);
+    }
+  });
+
+  it('dispatches dile-menu-hamburger-closed when it closes after opening', async () => {
+    const el = await renderMenuHamburger('<dile-menu-hamburger><nav slot="menu">Links</nav></dile-menu-hamburger>');
+    let closed = 0;
+    el.addEventListener('dile-menu-hamburger-closed', () => closed++);
+    el.toggle();
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    expect(closed).toBe(1);
+  });
 });

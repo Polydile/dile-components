@@ -64,6 +64,33 @@ describe('dile-menu-overlay', () => {
     expect(rect.left).toBeGreaterThanOrEqual(0);
   });
 
+  describe('moveTop', () => {
+    async function overlayTop(verticalAlign, moveTop) {
+      const el = await renderMenuOverlay(`
+        <div style="padding-top: 250px; padding-left: 200px;">
+          <dile-menu-overlay verticalAlign="${verticalAlign}" horizontalAlign="center" moveTop="${moveTop}">
+            <button slot="trigger">Open</button>
+            <div slot="content" style="height: 40px;">Menu content</div>
+          </dile-menu-overlay>
+        </div>
+      `);
+      el.open();
+      await wait(100);
+      const top = el.shadowRoot.getElementById('overlay').getBoundingClientRect().top;
+      document.body.innerHTML = '';
+      return top;
+    }
+
+    for (const verticalAlign of ['bottom', 'top', 'center']) {
+      it(`moves the overlay down with positive values when verticalAlign is ${verticalAlign}`, async () => {
+        const base = await overlayTop(verticalAlign, 0);
+        // Allow 1.5px for sub-pixel layout differences between renders.
+        expect(Math.abs(await overlayTop(verticalAlign, 20) - (base + 20))).toBeLessThan(1.5);
+        expect(Math.abs(await overlayTop(verticalAlign, -20) - (base - 20))).toBeLessThan(1.5);
+      });
+    }
+  });
+
   describe('keyboard', () => {
     const markup = `
       <dile-menu-overlay>

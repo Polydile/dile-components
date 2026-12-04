@@ -72,11 +72,13 @@ It is possible to use these custom CSS properties in the `dile-relation-checker`
 
 Custom property | Description | Default
 ----------------|-------------|---------
---relation-checker-title-font-size | The font size of the title in the checker component | 1.25rem
---relation-checker-title-font-weight | The font weight of the title in the checker component | bold
---relation-checker-title-color | The color of the title in the checker component | #303030
---relation-checker-checkbox-size | The size of the checkbox in the relation checker item | 24px
---relation-checker-tooltip-icon-size | The size of the tooltip icon in the relation checker item | 18px
+--dile-relation-checker-title-font-size | The font size of the title in the checker component | 1.25rem
+--dile-relation-checker-title-font-weight | The font weight of the title in the checker component | bold
+--dile-relation-checker-title-color | The color of the title in the checker component | #303030
+--dile-relation-checker-checkbox-size | The size of the checkbox in the relation checker item | 24px
+--dile-relation-checker-tooltip-icon-size | The size of the tooltip icon in the relation checker item | 18px
+
+The old names without the `dile-` prefix (`--relation-checker-title-font-size`, `--relation-checker-title-font-weight`, `--relation-checker-title-color`, `--relation-checker-checkbox-size` and `--relation-checker-tooltip-icon-size`) still work as fallbacks of the new ones.
 
 In addition to the CSS custom properties mentioned above, the `dile-relation-checker` component relies on other components from the Dile Components catalog:
 

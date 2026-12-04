@@ -8,7 +8,7 @@ import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
  * The value is the ISO 3166-1 alpha-2 code of the country. Form associated: the value is sent
  * in native form submissions under `name`. It accepts the custom properties of `dile-select`.
  *
- * @fires country-changed - When the user selects a country. `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
+ * @fires country-changed - On every `element-changed` of the inner `dile-select`: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` is set). `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
  * @fires element-changed - Dispatched by the inner `dile-select` when the selection changes; it bubbles out of the shadow DOM, so it is heard on this element. `detail`: `{ name, value }`: the `name` of the field and the ISO code of the selected country.
  */
 export class DileCountrySelect extends DileNativeValidity(LitElement) {

@@ -18,7 +18,8 @@ const SCALE_STEP = 0.2;
  * keyboard navigation (active while the component has focus or the mouse is over it) and live
  * regions that announce the document load and zoom changes. The texts are available in English and Spanish.
  *
- * The PDF at `src` must be on the same origin or served with CORS enabled. It is loaded once, on the first render.
+ * The PDF at `src` must be on the same origin or served with CORS enabled. It is loaded on the first render
+ * and again every time `src` changes to a different URL (the page goes back to `1`, unless `page` changes at the same time).
  *
  * @fires dile-pdf-viewer-opened - When the PDF is loaded and its first page rendered. `detail`: `{ numPages }`: total number of pages. Bubbles and is composed.
  * @fires dile-pdf-viewer-error - When the PDF fails to load. `detail`: `{ error }`: the PDF.js error. Bubbles and is composed.
@@ -102,7 +103,7 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
-      /** URL of the PDF file. Same origin or served with CORS. Read on the first render only. */
+      /** URL of the PDF file. Same origin or served with CORS. Changing it loads the new document. */
       src: { type: String },
       /** File name used when the user downloads the PDF. */
       filename: { type: String },
@@ -269,24 +270,43 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
   }
 
   updated(changedProperties) {
+    // The first load is done in `firstUpdated()`; later changes of `src` load the new document once.
+    if (changedProperties.has('src') && this.src !== this._loadedSrc) {
+      if (!changedProperties.has('page')) {
+        this.page = 1;
+      }
+      this.loadDocument();
+      return;
+    }
     if ((changedProperties.has('page') || changedProperties.has('scale')) && this.pdfDocument) {
       this.renderPage();
     }
   }
 
   /**
-   * Loads the PDF at `src` and renders the current page. Called on the first render;
-   * call it again to load a new `src`.
+   * Loads the PDF at `src` and renders the current page. Called on the first render and when
+   * `src` changes; call it to reload the same `src`.
    * @returns {Promise<void>}
    */
   async loadDocument() {
+    /**
+     * The `src` of the last load started, so a change of `src` does not load it twice.
+     * @private
+     */
+    this._loadedSrc = this.src;
     if (! this.src) {
       return;
     }
+    const src = this.src;
     this.loading = true;
     this.errorMessage = '';
     try {
-      this.pdfDocument = await pdfjsLib.getDocument({ url: this.src }).promise;
+      const pdfDocument = await pdfjsLib.getDocument({ url: src }).promise;
+      // A newer load started while this one was in progress: drop this result.
+      if (src !== this._loadedSrc) {
+        return;
+      }
+      this.pdfDocument = pdfDocument;
       this.numPages = this.pdfDocument.numPages;
       this.loading = false;
       await this.renderPage();
@@ -302,6 +322,9 @@ export class DilePdfViewer extends DileI18nMixin(LitElement) {
         detail: { numPages: this.numPages },
       }));
     } catch (error) {
+      if (src !== this._loadedSrc) {
+        return;
+      }
       console.error('dile-pdf-viewer: fallo al cargar', this.src, error);
       this.loading = false;
       this.errorMessage = this.translations.error_loading;

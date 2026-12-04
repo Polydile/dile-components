@@ -452,6 +452,15 @@ describe('dile-crud-list scope changes and page reset', () => {
     expect(requests.at(-1).url).toBe('https://example.test/api/invoices');
     expect(requests).toHaveLength(2);
   });
+  it('setPageSize() converts a string size, like the detail of page-size-changed, to a number', async () => {
+    const { el, requests } = await createList();
+    el.setPageSize('50');
+    await wait(50);
+
+    expect(el.pageSize).toBe(50);
+    expect(el.elservice.pageSize).toBe(50);
+    expect(requests).toHaveLength(1);
+  });
 });
 
 describe('dile-crud-list initial sort from config', () => {

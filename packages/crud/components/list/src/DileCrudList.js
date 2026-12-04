@@ -54,6 +54,7 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @cssprop [--dile-crud-list-elements-container-template-columns=minmax(0, 1fr)] - `grid-template-columns` of the container of the items.
  * @cssprop [--dile-crud-list-elements-container-gap=0] - Gap between the items.
  * @cssprop [--dile-crud-list-grid-container-margin=0 0 1rem 0] - Margin of the data grid container.
+ * @cssprop [--dile-crud-data-grid-margin-top=0.25rem] - Top margin of the data grid rendered from `config.grid`.
  * @cssprop [--dile-crud-list-pagination-margin-top=1rem] - Top margin of the pagination links.
  * @cssprop --dile-on-secondary-color - Icon color of the pagination buttons. Defaults to `#fff`.
  * @cssprop --dile-secondary-color - Background color of the pagination buttons. Defaults to `#2962FF`.
@@ -587,9 +588,10 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
 
     /**
      * Sets the page size and reloads the list from the first page.
-     * @param {number} size
+     * @param {number|string} size - The page size. A string (like the `detail` of `page-size-changed`) is converted to a number.
      */
     setPageSize(size) {
+        size = Number(size);
         this.loading = true;
         this.pageSize = size;
         this.elservice.setPageSize(size);

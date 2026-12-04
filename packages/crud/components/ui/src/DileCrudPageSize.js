@@ -40,7 +40,7 @@ export class DileCrudPageSize extends DileI18nMixin(LitElement) {
     render() {
         return html`
             <dile-crud-list-options .icon="${descriptionIcon}" label="${this.translations.page_label}">
-                <dile-crud-page-size-select pageSize="${this.pageSize}" .pageSizes=${this.pageSizes}></dile-crud-page-size-select>
+                <dile-crud-page-size-select pageSize="${this.pageSize}" label="${this.translations.page_size_label}" .pageSizes=${this.pageSizes}></dile-crud-page-size-select>
             </dile-crud-list-options>
         `;
     }

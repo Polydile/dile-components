@@ -8,8 +8,9 @@ import '../../icon/icon.js';
  * `darkModeClass` on the `<html>` element and stores the choice in `localStorage`
  * (key `dile_light_mode_switch_state`).
  *
- * On creation, `darkMode` comes from the stored choice; when there is none, from whether
- * `<html>` already has the `darkModeClass` class.
+ * The initial `darkMode` comes from the stored choice; when there is none, from whether
+ * `<html>` already has the `darkModeClass` class (checked when the element is connected, so a
+ * custom `darkmodeclass` attribute is taken into account).
  *
  * @fires dile-ligth-mode-changed - When `darkMode` changes, also on the first render (the name keeps its original spelling). `detail`: `{ darkMode, syncName }`: the new `darkMode` state and the `syncName` of the switch. Bubbles and is composed; other switches with the same `syncName` listen to it on `document` to stay in sync.
  * @cssprop [--dile-light-mode-switch-light-state-color=#303030] - Switch knob color in light mode.
@@ -78,7 +79,12 @@ export class DileLightModeSwitch extends LitElement {
     } else if (storedMode === "light") {
       this.darkMode = false;
     } else {
-      this.darkMode = document.documentElement.classList.contains(this.darkModeClass);
+      /**
+       * Whether the initial `darkMode` still has to be read from the class of `<html>`. It is done in
+       * `connectedCallback()`, once the `darkmodeclass` attribute has been applied.
+       * @private
+       */
+      this._readDarkModeFromClass = true;
     }
     /**
      * Bound `sync()` listener added to `document`.
@@ -89,6 +95,12 @@ export class DileLightModeSwitch extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    if (this._readDarkModeFromClass) {
+      this._readDarkModeFromClass = false;
+      if (this.darkMode === undefined) {
+        this.darkMode = document.documentElement.classList.contains(this.darkModeClass);
+      }
+    }
     document.addEventListener('dile-ligth-mode-changed', this.syncHandler);
   }
 

@@ -21,12 +21,19 @@ export class DileCrudPageSizeSelect extends LitElement {
       return {
         pageSizes: { type: Array },
         pageSize: { type: Number },
+        label: { type: String },
       };
+    }
+
+    constructor() {
+        super();
+        this.pageSizes = [];
+        this.label = 'Page size';
     }
 
     render() {
         return html`
-            <dile-select quietOnStart .value="${this.pageSize}" name="page" label="Tamaño de página" @element-changed=${this.pageChanged}>
+            <dile-select quietOnStart .value="${this.pageSize}" name="page" label="${this.label}" @element-changed=${this.pageChanged}>
                 <select slot="select">
                     ${this.pageSizes.map( size => html`<option value="${size}">${size}</option>`)}
                 </select>

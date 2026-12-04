@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import './file-preview.js';
+import { DileFilePreview } from './index.js';
+import { pdfIcon, draftIcon } from '@dile/icons';
 
 describe('dile-file-preview', () => {
   afterEach(() => {
@@ -31,5 +33,19 @@ describe('dile-file-preview', () => {
     el.shadowRoot.querySelector('a').click();
 
     expect(detail).toEqual({ fileName: 'report.pdf' });
+  });
+
+  it('chooses the icon from the extension of fileName', async () => {
+    const el = await renderFilePreview('<dile-file-preview fileName="Report.PDF"></dile-file-preview>');
+    await el.updateComplete;
+    expect(el.fileExtension).toBe('pdf');
+    expect(el.fileIcon).toBe(pdfIcon);
+    el.fileName = 'notes.txt';
+    await el.updateComplete;
+    expect(el.fileIcon).toBe(draftIcon);
+  });
+
+  it('is exported from the drop-file index', () => {
+    expect(customElements.get('dile-file-preview')).toBe(DileFilePreview);
   });
 });

@@ -55,7 +55,7 @@ The component also provides a set of useful methods to controls the component st
 ## Events
 
 - **dile-menu-hamburger-opened**: Dispatched when the menu opens. The `detail` is `{ opened: true }`.
-- **dile-menu-hamburger-closed**: Dispatched when the menu closes. It is also dispatched on the first render, with the default closed state. The `detail` is `{ opened: false }`.
+- **dile-menu-hamburger-closed**: Dispatched when the menu closes. It is not dispatched on the first render, with the default closed state. The `detail` is `{ opened: false }`.
 
 Both events bubble and are composed.
 

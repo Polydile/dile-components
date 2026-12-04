@@ -36,6 +36,36 @@ describe('dile-textarea', () => {
     const label = el.shadowRoot.querySelector('label');
     expect(label.textContent.trim()).toBe('Bio');
   });
+
+  it('has autocomplete on by default and off with disableAutocomplete', async () => {
+    const el = await renderTextarea('<dile-textarea></dile-textarea>');
+    const textarea = el.shadowRoot.querySelector('textarea');
+    expect(textarea.getAttribute('autocomplete')).toBe('on');
+    el.disableAutocomplete = true;
+    await el.updateComplete;
+    expect(textarea.getAttribute('autocomplete')).toBe('off');
+  });
+
+  it('reads disableautocomplete as an attribute', async () => {
+    const el = await renderTextarea('<dile-textarea disableautocomplete></dile-textarea>');
+    expect(el.shadowRoot.querySelector('textarea').getAttribute('autocomplete')).toBe('off');
+  });
+
+  it('renders the labelRight text only when it is set', async () => {
+    const el = await renderTextarea('<dile-textarea></dile-textarea>');
+    expect(el.shadowRoot.querySelector('.labelright')).toBeNull();
+    el.labelRight = 'words';
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('.labelright').textContent).toBe('words');
+  });
+
+  it('lets Enter go through, as a new line', async () => {
+    const el = await renderTextarea('<dile-textarea></dile-textarea>');
+    const event = new KeyboardEvent('keypress', { key: 'Enter', bubbles: true, cancelable: true });
+    el.shadowRoot.querySelector('textarea').dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
 });
 
 describe('dile-textarea required', () => {

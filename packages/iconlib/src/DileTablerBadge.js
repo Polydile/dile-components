@@ -5,9 +5,8 @@ import '../dile-tabler-icon.js';
  * Badge with a Tabler icon and a text. The icon module must be imported. Same CSS custom properties
  * as `dile-icon-badge`, limited to the Tabler family.
  *
- * @attr {string} icon - Name of the Tabler icon (e.g. `"heart"`).
+ * @attr {string} icon - Name of the Tabler icon (e.g. `"heart"`). Defaults to `"heart"`.
  * @attr {string} variant - Style variant: `primary`, `secondary`, `success`, `warning`, `error`, `danger` or `soft`. When empty, the base colors.
- * @attr {boolean} rounded - Observed, but it has no visual effect on badges.
  * @slot - Text of the badge.
  * @cssprop --dile-badge-color - Background color. Defaults to `--dile-primary-color`, then `#f3f3ae`.
  * @cssprop --dile-badge-on-color - Text and icon color. Defaults to `--dile-on-primary-color`, then `#303030`.
@@ -36,17 +35,46 @@ import '../dile-tabler-icon.js';
  * @cssprop [--dile-badge-on-soft=#ffffff] - Text and icon color of the `soft` variant.
  */
 export class DileTablerBadge extends HTMLElement {
+  #_icon = 'heart';
+  #_variant = null;
+
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
     /** @ignore */
     this.shadowRoot.adoptedStyleSheets = [badgeStyles];
-    /** Name of the icon. Set it with the `icon` attribute: setting the property does not re-render. */
-    this.icon = "heart";
-    /** Style variant. Set it with the `variant` attribute: setting the property does not re-render. */
-    this.variant = null;
-    /** Reflects the `rounded` attribute. No visual effect. */
-    this.rounded = false;
+    this.render();
+  }
+
+  /** Name of the icon. Reflected to the `icon` attribute; setting it re-renders the badge. */
+  get icon() {
+    return this.#_icon;
+  }
+
+  set icon(value) {
+    if (this.#_icon === value) return;
+    this.#_icon = value;
+    if (value === null || value === undefined) {
+      this.removeAttribute('icon');
+    } else {
+      this.setAttribute('icon', value);
+    }
+    this.render();
+  }
+
+  /** Style variant: `primary`, `secondary`, `success`, `warning`, `error`, `danger` or `soft`. When empty, the base colors. Reflected to the `variant` attribute; setting it re-renders the badge. */
+  get variant() {
+    return this.#_variant;
+  }
+
+  set variant(value) {
+    if (this.#_variant === value) return;
+    this.#_variant = value;
+    if (value === null || value === undefined) {
+      this.removeAttribute('variant');
+    } else {
+      this.setAttribute('variant', value);
+    }
     this.render();
   }
 
@@ -65,20 +93,18 @@ export class DileTablerBadge extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['icon', 'variant', 'rounded'];
+    return ['icon', 'variant'];
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
-    if (name === 'icon' && newValue !== null) {
-      this.icon = newValue;
+    // Update the private fields directly to avoid re-triggering the setters
+    if (name === 'icon') {
+      this.#_icon = newValue !== null ? newValue : 'heart';
       this.render();
     }
     if (name === 'variant') {
-      this.variant = newValue !== null ? newValue : null;
+      this.#_variant = newValue;
       this.render();
-    }
-    if (name === 'rounded') {
-      this.rounded = newValue !== null;
     }
   }
 }

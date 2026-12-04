@@ -121,6 +121,43 @@ Custom property | Description | Default
 - **dile-drop-file-changed**: Dispatched when the file input value changes. The detail object contains `file` (the selected file, or the first one in `multiple` mode, `null` if empty) and `files` (array with all the selected files).
 - **element-changed**: This event is dispatched when value on the input changes. In the event detail will send the element name and value properties.
 
+## dile-file-preview
+
+`dile-drop-file` shows each selected file with a `<dile-file-preview>`: an icon for the file type, a label with the name and a remove icon. You can also use it alone.
+
+```javascript
+import "@dile/ui/components/drop-file/file-preview.js"
+```
+
+```html
+<dile-file-preview fileName="report.pdf" selectedFileLabel="Selected file"></dile-file-preview>
+```
+
+It renders nothing while `fileName` is empty. The icon depends on the extension: images (`png`, `jpg`, `jpeg`, `gif`), `pdf`, videos (`mp4`, `avi`, `mkv`, `mov`), compressed files (`zip`, `gz`, `rar`) and a generic file icon for the rest.
+
+### Properties
+
+- **fileName**: String. Name of the file. Its extension chooses the icon.
+- **selectedFileLabel**: String. Text shown before the name, followed by a colon.
+- **fileExtension**: String. Extension of `fileName` in lower case, calculated when `fileName` changes.
+- **fileIcon**: Object. Icon of the file type, calculated when `fileName` changes.
+
+### Custom Events
+
+- **dile-file-clear**: Fired when the user clicks the remove icon. The detail object contains `fileName`. Bubbles and is composed.
+
+### CSS Custom Properties
+
+The `--dile-file-preview-*` custom properties listed above in the `dile-drop-file` table style it (margin, background, text color, padding, border radius, font size and the colors of the two icons).
+
+```html:preview
+<script type="module">
+  import '@dile/ui/components/drop-file/file-preview.js';
+</script>
+<dile-file-preview fileName="report.pdf" selectedFileLabel="Selected file"></dile-file-preview>
+<dile-file-preview fileName="photo.jpg" selectedFileLabel="Selected file"></dile-file-preview>
+```
+
 ## Example
 
 ### Simple File Drop Zone

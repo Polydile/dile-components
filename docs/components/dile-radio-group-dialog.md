@@ -75,7 +75,9 @@ The options are built from `dialogItems`: the default slot of `dile-radio-group`
 
 ## Custom Events
 
-- **element-changed**: Dispatched when the user selects an option (from [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin/)). Detail contains the `name` and the `value` of the element.
+Both events are dispatched once per change, after the first render, whether the value changes by a click, the keyboard or code. Selecting the option that is already selected dispatches nothing.
+
+- **element-changed**: Dispatched when the value changes (from [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin/)). Detail contains the `name` and the `value` of the element.
 - **dile-radio-group-changed**: Dispatched when the value changes. Detail contains:
   ```javascript
   {
@@ -102,7 +104,6 @@ Custom property | Description | Default
 --dile-radio-group-dialog-item-label-font-weight | Item label font weight | 500
 --dile-radio-group-dialog-item-description-color | Item description text color | var(--dile-gray-dark-color, #555555)
 --dile-radio-group-dialog-item-description-font-size | Item description font size | 0.875rem
---dile-radio-group-dialog-item-description-margin-top | Declared with this default, but currently not used by the styles | 0.5rem
 --dile-radio-group-dialog-item-focus-outline | Outline of an option on keyboard focus | 2px solid #4A90E2
 
 Card container styles can be customized through `dile-card` custom properties like `--dile-card-background-color`, `--dile-card-border`, etc.

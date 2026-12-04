@@ -11,7 +11,7 @@ import '../../hamburger/hamburger.js';
  * The look can also be customized with the custom properties of `dile-hamburger` and `dile-app-drawer`.
  *
  * @fires dile-menu-hamburger-opened - When `opened` changes to `true`. `detail`: `{ opened }`: the new state (`true`). Bubbles and is composed.
- * @fires dile-menu-hamburger-closed - When `opened` changes to `false`, including the initial render with the default closed state. `detail`: `{ opened }`: the new state (`false`). Bubbles and is composed.
+ * @fires dile-menu-hamburger-closed - When `opened` changes to `false`. Not dispatched on the first render with the default closed state. `detail`: `{ opened }`: the new state (`false`). Bubbles and is composed.
  * @slot menu - The menu content shown inside the drawer.
  * @cssprop [--dile-hamburger-always-visible-zindex=100] - `z-index` of the hamburger button when `hamburgerAlwaysVisible` is set.
  */
@@ -68,7 +68,8 @@ export class DileMenuHamburger extends LitElement {
   }
 
   updated(changedProperties) {
-    if(changedProperties.has('opened')) {
+    // Skip the first render when the menu starts closed: it was never opened, so it is not "closed".
+    if(changedProperties.has('opened') && !(changedProperties.get('opened') === undefined && !this.opened)) {
       let theEvent = this.opened ? 'dile-menu-hamburger-opened' : 'dile-menu-hamburger-closed';
       this.dispatchEvent(new CustomEvent(theEvent, {
         bubbles: true,

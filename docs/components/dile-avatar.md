@@ -52,7 +52,7 @@ Custom property | Description | Default
 --dile-avatar-color | Color for the initial letter | --dile-on-secondary-color or #888
 --dile-avatar-font-family | Font family for the initial letter | Arial, sans-serif
 --dile-avatar-font-size | Font size for the initial letter | Calculated as size - 14px
---dile-avatar-font-size-subtract | Value to subtract from avatar size to calculate font size | 14
+--dile-avatar-font-size-subtract | Length to subtract from the avatar size to calculate the font size (it needs a unit, e.g. `10px`) | 14px
 
 
 ## dile-avatar demos

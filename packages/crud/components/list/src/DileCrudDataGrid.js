@@ -10,6 +10,8 @@ import '../crud-item-actions.js';
  *
  * The events of the inner `dile-data-grid` (`dile-data-grid-sort`, `item-checkbox-changed`...) and of the
  * item actions (`crud-item-edit`, `crud-item-delete`, `crud-item-restore`) reach the parent list.
+ *
+ * @cssprop [--dile-crud-data-grid-margin-top=0.25rem] - Top margin of the inner `dile-data-grid`.
  */
 export class DileCrudDataGrid extends LitElement {
   static styles = [
@@ -19,7 +21,7 @@ export class DileCrudDataGrid extends LitElement {
       }
 
       dile-data-grid {
-        margin-top: var(--dile-crud-data-grid-margin-top: 0.25rem);
+        margin-top: var(--dile-crud-data-grid-margin-top, 0.25rem);
       }
     `
   ];

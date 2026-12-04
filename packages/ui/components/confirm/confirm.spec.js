@@ -17,7 +17,7 @@ describe('dile-confirm', () => {
     const el = await renderConfirm('<dile-confirm>Are you sure?</dile-confirm>');
     expect(el.shadowRoot.querySelector('dile-modal')).toBeTruthy();
     expect(el.shadowRoot.querySelector('.accept').textContent.trim()).toBe('Accept');
-    expect(el.shadowRoot.querySelector('.cancel').textContent.trim()).toBe('Cancell');
+    expect(el.shadowRoot.querySelector('.cancel').textContent.trim()).toBe('Cancel');
   });
 
   it('dispatches dile-confirm-accepted when accept is clicked', async () => {

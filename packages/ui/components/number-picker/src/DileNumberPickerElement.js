@@ -7,7 +7,7 @@ import '../../icon/icon.js'
  * Minimal integer picker: a text input with increment / decrement arrows, without label or message.
  * It is the base of `dile-number-picker` and can be used alone inside other components.
  *
- * @fires dile-number-picker-value-changed - When the value changes by typing, the arrows or the `value` property, and on the first render. `detail`: the new formatted value, a string (with leading zeros when `leadingZeros` is set). Bubbles and is composed.
+ * @fires dile-number-picker-value-changed - When the value changes by typing, the arrows or the `value` property, and on the first render. Dispatched once per change: a new value that formats to the last dispatched one (e.g. a typed letter, removed by the cleaning) does not dispatch it again. `detail`: the new formatted value, a string (with leading zeros when `leadingZeros` is set). Bubbles and is composed.
  * @cssprop [--dile-number-picker-icon-size=16px] - Size of the increment / decrement icons.
  * @cssprop [--dile-number-picker-icon-color=#888] - Color of the increment / decrement icons.
  * @cssprop [--dile-number-picker-padding=0.15rem 0.25rem] - Padding of the input.
@@ -173,6 +173,11 @@ export class DileNumberPickerElement extends LitElement {
     const formatted = this._formatNumber(cleaned);
     this.elinput.value = formatted;
     this.value = formatted;
+    // `updated()` runs this again when `value` changes: dispatch only once per formatted value.
+    if (formatted === this._lastDispatchedValue) {
+      return;
+    }
+    this._lastDispatchedValue = formatted;
     this.dispatchEvent(new CustomEvent('dile-number-picker-value-changed', { 
       bubbles: true,
       composed: true,
@@ -181,7 +186,7 @@ export class DileNumberPickerElement extends LitElement {
   }
 
   _clean(value) {
-    let cleaned = value.replace(/[^\d]/g, '');
+    let cleaned = String(value ?? '').replace(/[^\d]/g, '');
 
     if (this.leadingZeros && cleaned.length > 1 && cleaned.startsWith('0')) {
       cleaned = cleaned.substring(1);
@@ -249,7 +254,6 @@ export class DileNumberPickerElement extends LitElement {
 
   /** Moves the focus to the input. */
   focus() {
-    console.log(this.elinput);
     this.elinput.focus();
   }
 
