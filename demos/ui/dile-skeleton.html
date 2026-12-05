@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-skeleton component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/skeleton/skeleton.js";
+    import "@dile/ui/components/skeleton/skeleton-loader.js";
+    import "@dile/ui/components/button/button.js";
+    import "@dile/ui/components/avatar/avatar.js";
+
+    const loader = document.getElementById('loader');
+    document.getElementById('reload').addEventListener('click', () => {
+      loader.loading = true;
+      setTimeout(() => loader.loading = false, 2000);
+    });
+  </script>
+  <style>
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .row dile-skeleton[shape="text"] {
+      flex: 1;
+    }
+    .card {
+      width: 280px;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .styled {
+      --dile-skeleton-color: #d7ecf3;
+      --dile-skeleton-highlight-color: rgba(255, 255, 255, 0.8);
+      --dile-skeleton-animation-duration: 0.9s;
+      --dile-skeleton-border-radius: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-skeleton component</h1>
+
+    <h2>Shapes</h2>
+    <dile-skeleton></dile-skeleton>
+    <br>
+    <dile-skeleton lines="3"></dile-skeleton>
+    <br>
+    <div class="row">
+      <dile-skeleton shape="circle"></dile-skeleton>
+      <dile-skeleton shape="rect" width="160px" height="90px"></dile-skeleton>
+      <dile-skeleton shape="rounded" width="160px" height="90px"></dile-skeleton>
+    </div>
+
+    <h2>List rows</h2>
+    <div class="row">
+      <dile-skeleton shape="circle"></dile-skeleton>
+      <dile-skeleton lines="2"></dile-skeleton>
+    </div>
+    <div class="row">
+      <dile-skeleton shape="circle"></dile-skeleton>
+      <dile-skeleton lines="2"></dile-skeleton>
+    </div>
+
+    <h2>Card</h2>
+    <div class="card">
+      <dile-skeleton shape="rect" height="140px"></dile-skeleton>
+      <dile-skeleton width="70%" height="1.3em"></dile-skeleton>
+      <dile-skeleton lines="3"></dile-skeleton>
+    </div>
+
+    <h2>Static</h2>
+    <dile-skeleton lines="2" static></dile-skeleton>
+
+    <h2>Styled</h2>
+    <dile-skeleton class="styled" lines="3"></dile-skeleton>
+
+    <h2>dile-skeleton-loader</h2>
+    <p><dile-button id="reload">Reload</dile-button></p>
+    <dile-skeleton-loader id="loader" label="Loading user profile">
+      <div slot="skeleton" class="row">
+        <dile-skeleton shape="circle" width="56px"></dile-skeleton>
+        <dile-skeleton lines="2"></dile-skeleton>
+      </div>
+      <div class="row">
+        <dile-avatar initial="J" style="--dile-avatar-size: 56px"></dile-avatar>
+        <div>
+          <strong>Jane Doe</strong><br>
+          Frontend developer
+        </div>
+      </div>
+    </dile-skeleton-loader>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>
