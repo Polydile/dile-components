@@ -48,6 +48,7 @@ This is a markdown editor.
 - **disabled**: Boolean, disables the editor: the content cannot be edited or focused, the toolbar is hidden and the view tabs do not respond. A disabled ancestor `<fieldset>` or form disables it too. Disabled editors are not validated, by `DileForm` or by the native form validation.
 - **readonly**: Boolean, the content can be read, selected and copied but not edited. The toolbar is hidden, the view tabs keep working and the rich editor surface stays focusable (`aria-readonly="true"`). Readonly editors are not validated.
 - **placeholder**: String, text shown in both views while the editor is empty. The rich editor surface gets it as `aria-placeholder`.
+- **resizable**: Boolean, the user can change the height of the editing area by dragging its bottom right corner. The height is shared by both views: it starts at `--dile-editor-min-height` and goes from `--dile-editor-resize-min-height` to `--dile-editor-max-height`. Reflected.
 - **disableToolbarItems**: String, to disable some editor options. The format of the string consists of specifying the names of the options to disable, separated by the pipe character "`|`" (something like `h3|h4|italic`). Further down on this documentation page, you'll find a list of the names of each toolbar option that can be disabled. A disabled option also disables its [keyboard shortcut](#keyboard-shortcuts-of-the-rich-editor) and its [Markdown shortcut](#markdown-shortcuts) (for example `h1` disables <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> and `# `). Changes after the first render are applied to the toolbar and the shortcuts.
 - **pasteMarkdown**: Boolean, parses plain text pasted (or dropped) in the rich view as Markdown, so `**bold**` or `- item` are pasted as formatted content. Without it the plain text is pasted as it is. Text pasted inside a code block is never parsed, and rich content copied from web pages (HTML) is not affected.
 - **imageUploader**: Function `(file) => Promise<string | { src, alt }>` that uploads an image file and resolves with its URL. When it is set, the image files pasted or dropped in the rich view are uploaded and inserted, and the image dialog shows a file field. See [Image upload](#image-upload).
@@ -94,6 +95,7 @@ All the events bubble and are composed.
 The editor is a form-associated element: it works with [DileForm](/mixins/dile-form-mixin/) and inside native `<form>` elements, where its `value` is sent with its `name`.
 
 - **Reset**: a native form `reset()` restores the initial value.
+- **Restore**: when the browser restores the form (going back to the page or restoring the tab, if the page was not kept in the back/forward cache), the editor gets back its value.
 - **Disabled fieldset**: a disabled ancestor `<fieldset>` or form disables the editor (see `isDisabled`).
 - **Validation**: with `required` and an empty value it is invalid (`valueMissing`), unless it is `disabled` or `readonly`. It exposes `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()` and `setCustomValidity()`. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 
@@ -107,6 +109,7 @@ Custom property | Description | Default
 --dile-editor-font-family | Font family of the editor | inherit
 --dile-editor-min-height | Minimum height of the editing area, the same in both views (in the rich view it includes the toolbar) | 300px
 --dile-editor-max-height | Maximum height of the editing area. Longer content scrolls inside the editor and the toolbar stays visible | none
+--dile-editor-resize-min-height | With `resizable`, the smallest height the user can drag the editing area to | 120px
 --dile-editor-border | Border of the editor and of the views bar | 2px solid, text color at 25%
 --dile-editor-focus-color | Border color when the editor has the focus, and focus outline of the toolbar buttons | --dile-link-color, then #6af
 --dile-editor-background-color | Editor background color | --dile-background-color, then transparent
@@ -434,6 +437,16 @@ Once the additional commands object is created, we can bind it to the `dile-edit
   placeholder="Describe the issue..."
   style="--dile-editor-min-height: 160px; --dile-editor-max-height: 320px;"
 ></dile-editor>
+```
+
+With `resizable`, drag the bottom right corner of the editing area to change its height:
+
+```html:preview
+<dile-editor
+  label="Resizable editor"
+  resizable
+  style="--dile-editor-min-height: 160px; --dile-editor-max-height: 500px;"
+>Drag the bottom right corner to make me **taller**.</dile-editor>
 ```
 
 ### Readonly and disabled

@@ -4,7 +4,7 @@
 
 `dile-editor` (`packages/editor/`) is a Markdown field with a WYSIWYG view built on ProseMirror and a Markdown textarea. The rich view uses the CommonMark schema, parser and serializer of `prosemirror-markdown` (`schema`, `defaultMarkdownParser`, `defaultMarkdownSerializer`), imported in `src/dile-editor-markdown.js`, `src/prosemirror/markdown-commands.js`, `src/prosemirror/input-rules.js`, `src/prosemirror/link-commands.js`, the dialogs and others. `src/prosemirror/markdown-roundtrip.spec.js` pins the current Markdown output.
 
-This item comes from section 4.5 of the `@dile/editor` review (`backlog/improvements/editor-review.md`).
+This item comes from section 4.5 of the `@dile/editor` review, whose other items are done (see commits 303da36c9 to 7c9999eec).
 
 ## Problem
 

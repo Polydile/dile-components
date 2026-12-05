@@ -38,6 +38,7 @@ import { readSlotMarkdown } from './slot-content.js';
  * @cssprop --dile-editor-font-family - Font family of the editor. Inherited by default.
  * @cssprop [--dile-editor-min-height=300px] - Minimum height of the editing area, the same in both views (in the rich view it includes the toolbar), so the editor does not change its height when switching views.
  * @cssprop [--dile-editor-max-height=none] - Maximum height of the editing area. Longer content scrolls inside the editor (the toolbar stays visible).
+ * @cssprop [--dile-editor-resize-min-height=120px] - With `resizable`, the smallest height the user can drag the editing area to. Its initial height is `--dile-editor-min-height`.
  * @cssprop --dile-editor-border - Border of the editor and of the views bar. Defaults to `2px solid` with the text color at 25%.
  * @cssprop --dile-editor-focus-color - Border color when the editor has the focus, and focus outline of the toolbar buttons. Defaults to `--dile-link-color`, then `#6af`.
  * @cssprop --dile-editor-background-color - Background color of the editor. Defaults to `--dile-background-color`, then `transparent`.
@@ -288,6 +289,21 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
         min-height: var(--dile-editor-min-height, 300px);
         max-height: var(--dile-editor-max-height, none);
       }
+      /* resizable: the user drags the height of the editing area, shared by both views */
+      :host([resizable]) dile-pages {
+        display: flex;
+        flex-direction: column;
+        resize: vertical;
+        overflow: hidden;
+        height: var(--dile-editor-min-height, 300px);
+        min-height: var(--dile-editor-resize-min-height, 120px);
+        max-height: var(--dile-editor-max-height, none);
+      }
+      :host([resizable]) dile-pages > section {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+      }
       dile-editor-markdown {
         display: flex;
         flex-direction: column;
@@ -383,6 +399,13 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
       placeholder: { type: String },
 
       /**
+       * Lets the user change the height of the editing area by dragging its bottom right corner. The height
+       * is shared by both views: it starts at `--dile-editor-min-height` and goes from
+       * `--dile-editor-resize-min-height` to `--dile-editor-max-height`.
+       */
+      resizable: { type: Boolean, reflect: true },
+
+      /**
        * Toolbar items to disable, separated by `|` (e.g. `"italic|h4"`). A disabled option also disables
        * its Markdown input rule (for example `h1` disables `# `).
        */
@@ -439,6 +462,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     this.disabled = false;
     this.readonly = false;
     this.placeholder = '';
+    this.resizable = false;
     this.pasteMarkdown = false;
     this.imageUploader = null;
     this._formDisabled = false;
@@ -514,6 +538,19 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
   formResetCallback() {
     super.formResetCallback?.();
     this.value = this._defaultValue ?? '';
+  }
+
+  /**
+   * Called by the browser when it restores the form state (going back to the page or restoring the tab,
+   * when the page is not kept in the back/forward cache) or autofills it: loads the restored Markdown.
+   * @param {string | File | FormData | null} state - The value saved with `setFormValue()`.
+   * @param {'restore' | 'autocomplete'} mode
+   */
+  formStateRestoreCallback(state, mode) {
+    super.formStateRestoreCallback?.(state, mode);
+    if (typeof state === 'string') {
+      this.value = state;
+    }
   }
 
   /**

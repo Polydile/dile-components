@@ -252,6 +252,27 @@ describe('dile-editor block 1 fixes', () => {
       expect(el.value).toBe('');
       expect(el.editorMarkdown).toBe('');
     });
+
+    it('loads the value restored by the browser', async () => {
+      const el = await renderEditor('<form><dile-editor name="body">Initial</dile-editor></form>');
+      let changes = 0;
+      el.addEventListener('element-changed', () => changes++);
+
+      el.formStateRestoreCallback('## Restored', 'restore');
+      await el.updateComplete;
+      expect(el.value).toBe('## Restored');
+      expect(el.editorMarkdown).toBe('## Restored');
+      expect(el.shadowRoot.getElementById('eltextarea').value).toBe('## Restored');
+      expect(new FormData(document.querySelector('form')).get('body')).toBe('## Restored');
+      expect(changes).toBe(1);
+    });
+
+    it('ignores a restored state that is not text', async () => {
+      const el = await renderEditor('<form><dile-editor name="body">Initial</dile-editor></form>');
+      el.formStateRestoreCallback(null, 'restore');
+      await el.updateComplete;
+      expect(el.value).toBe('Initial');
+    });
   });
 
   describe('label', () => {
@@ -1065,6 +1086,42 @@ describe('dile-editor form field parity', () => {
       expect(design.getBoundingClientRect().height).toBe(150);
       expect(surface.scrollHeight).toBeGreaterThan(surface.clientHeight);
       expect(isHidden(toolbarOf(el))).toBe(false);
+    });
+  });
+
+  describe('resizable', () => {
+    const pagesOf = (el) => el.shadowRoot.querySelector('dile-pages');
+
+    it('is not resizable by default', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      expect(getComputedStyle(pagesOf(el)).resize).toBe('none');
+    });
+
+    it('lets the user resize the editing area, shared by both views', async () => {
+      const el = await renderEditor('<dile-editor resizable style="--dile-editor-min-height: 200px"></dile-editor>');
+      const pages = pagesOf(el);
+      expect(el.hasAttribute('resizable')).toBe(true);
+      expect(getComputedStyle(pages).resize).toBe('vertical');
+      const design = el.shadowRoot.querySelector('section[name="design"]');
+      expect(design.getBoundingClientRect().height).toBe(200);
+
+      // Dragging the resize handle sets an inline height on the resized element
+      pages.style.height = '350px';
+      expect(design.getBoundingClientRect().height).toBe(350);
+
+      el.viewSelected = 'markdown';
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector('section[name="markdown"]').getBoundingClientRect().height).toBe(350);
+      expect(el.textarea.getBoundingClientRect().height).toBe(350);
+    });
+
+    it('keeps the height between the resize minimum and the max height', async () => {
+      const el = await renderEditor('<dile-editor resizable style="--dile-editor-resize-min-height: 150px; --dile-editor-max-height: 400px"></dile-editor>');
+      const pages = pagesOf(el);
+      pages.style.height = '50px';
+      expect(pages.getBoundingClientRect().height).toBe(150);
+      pages.style.height = '900px';
+      expect(pages.getBoundingClientRect().height).toBe(400);
     });
   });
 
