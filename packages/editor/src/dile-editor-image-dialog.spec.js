@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './dile-editor-image-dialog.js';
 
 describe('dile-editor-image-dialog', () => {
@@ -39,5 +40,56 @@ describe('dile-editor-image-dialog', () => {
     el.accept();
 
     expect(detail).toEqual({ src: 'https://example.com/img.png', alt: 'An image' });
+  });
+
+  describe('accessibility', () => {
+    function waitForReady(el) {
+      return new Promise((resolve) => el.menu.addEventListener('overlay-ready', resolve, { once: true }));
+    }
+
+    function fakeView() {
+      const editable = document.createElement('div');
+      editable.tabIndex = 0;
+      document.body.appendChild(editable);
+      return { editable, focus: () => editable.focus(), state: { selection: {} } };
+    }
+
+    it('labels its fields', async () => {
+      const el = await renderDialog();
+      expect(el.srcInput.labels.length).toBe(1);
+      expect(el.altInput.labels.length).toBe(1);
+    });
+
+    it('focuses the URL field when it opens', async () => {
+      const el = await renderDialog();
+      const ready = waitForReady(el);
+      el.open(fakeView());
+      await ready;
+      expect(el.shadowRoot.activeElement).toBe(el.srcInput);
+    });
+
+    it('disables Accept while the URL is empty and does not accept it', async () => {
+      const el = await renderDialog();
+      expect(el.shadowRoot.querySelector('dile-button').disabled).toBe(true);
+      let fired = false;
+      el.addEventListener('accept-image-dialog', () => { fired = true; });
+      el.accept();
+      expect(fired).toBe(false);
+    });
+
+    it('accepts with Enter from any field and gives the focus back to the editor', async () => {
+      const el = await renderDialog();
+      const view = fakeView();
+      const ready = waitForReady(el);
+      el.open(view);
+      await ready;
+      let detail = null;
+      el.addEventListener('accept-image-dialog', (e) => { detail = e.detail; });
+
+      await userEvent.keyboard('https://example.com/a.png{Tab}An image{Enter}');
+
+      expect(detail).toEqual({ src: 'https://example.com/a.png', alt: 'An image' });
+      expect(document.activeElement).toBe(view.editable);
+    });
   });
 });

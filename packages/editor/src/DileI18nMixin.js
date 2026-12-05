@@ -3,9 +3,29 @@ import { translationService } from './translationService.js';
 
 /**
  * The `DileI18nMixin` of `@dile/ui` bound to the translations of `@dile/editor` (`en`, `es`).
- * Adds the `language` property and the `translations` object.
+ * Adds the `language` property and the `translations` object. Unlike the base mixin, a change
+ * of `language` after the element is connected loads the new translations.
  */
 export const DileI18nMixin = (superclass) => 
   class extends OriginalDileI18nMixin(translationService)(superclass) {
-    
+
+    willUpdate(changedProperties) {
+      super.willUpdate?.(changedProperties);
+      if (changedProperties.has('language') && this.hasUpdated) {
+        this.reloadTranslations();
+      }
+    }
+
+    /**
+     * Loads the translations of the current `language`, ignoring a result that arrives after
+     * another language change.
+     * @private
+     */
+    async reloadTranslations() {
+      const language = this.language;
+      const translations = await translationService.loadTranslations(language);
+      if (language === this.language) {
+        this.translations = translations;
+      }
+    }
   };

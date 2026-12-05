@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './dile-editor-toolbar.js';
 import { defaultToolbarConfig } from './defaultToolbarConfig.js';
 
@@ -43,5 +44,75 @@ describe('dile-editor-toolbar', () => {
 
     const items = [...el.shadowRoot.querySelectorAll('dile-editor-toolbar-item')];
     expect(items.some(item => item.item.commandName === 'bold')).toBe(false);
+  });
+
+  describe('toolbar pattern', () => {
+    async function renderSettled() {
+      const el = await renderToolbar();
+      // Translations load asynchronously on connect
+      await vi.waitFor(() => expect(el.translations.toolbar).toBeTruthy());
+      await el.updateComplete;
+      const items = [...el.shadowRoot.querySelectorAll('dile-editor-toolbar-item')];
+      await Promise.all(items.map(item => item.updateComplete));
+      return el;
+    }
+
+    function focusedControl(el) {
+      let active = el.shadowRoot.activeElement;
+      while (active?.shadowRoot?.activeElement) {
+        active = active.shadowRoot.activeElement;
+      }
+      return active;
+    }
+
+    function tabStops(el) {
+      const buttons = [...el.shadowRoot.querySelectorAll('dile-editor-toolbar-item')]
+        .map(item => item.shadowRoot.querySelector('button'));
+      return [...buttons, el.blockselect.querySelector('select')].filter(control => control.tabIndex === 0);
+    }
+
+    it('has the toolbar role and a translated name', async () => {
+      const el = await renderSettled();
+      expect(el.getAttribute('role')).toBe('toolbar');
+      expect(el.getAttribute('aria-label')).toBe('Formatting');
+      expect(el.blockselect.querySelector('select').getAttribute('aria-label')).toBe('Block type');
+    });
+
+    it('is a single Tab stop', async () => {
+      const el = await renderSettled();
+      const stops = tabStops(el);
+      expect(stops.length).toBe(1);
+      expect(stops[0].getAttribute('aria-label')).toBe('Bold');
+    });
+
+    it('moves the focus with the arrow keys, Home and End', async () => {
+      const el = await renderSettled();
+      const items = [...el.shadowRoot.querySelectorAll('dile-editor-toolbar-item')];
+      items[0].focus();
+
+      await userEvent.keyboard('{ArrowRight}');
+      expect(focusedControl(el).getAttribute('aria-label')).toBe('Italic');
+
+      await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+      expect(focusedControl(el).getAttribute('aria-label')).toBe('Redo');
+
+      await userEvent.keyboard('{Home}');
+      expect(focusedControl(el).getAttribute('aria-label')).toBe('Bold');
+
+      await userEvent.keyboard('{End}');
+      expect(focusedControl(el).getAttribute('aria-label')).toBe('Redo');
+      await Promise.all(items.map(item => item.updateComplete));
+      expect(tabStops(el).map(control => control.getAttribute('aria-label'))).toEqual(['Redo']);
+    });
+
+    it('includes the block type select in the arrow navigation', async () => {
+      const el = await renderSettled();
+      const undo = [...el.shadowRoot.querySelectorAll('dile-editor-toolbar-item')].find(item => item.item.commandName === 'undo');
+      undo.focus();
+
+      await userEvent.keyboard('{ArrowLeft}');
+
+      expect(focusedControl(el)).toBe(el.blockselect.querySelector('select'));
+    });
   });
 });

@@ -98,8 +98,53 @@ Do you like it?
        <dile-editor label="Markdown editor" disableToolbarItems="h1|h2|h3|h4|italic|image|link">In this editor you will find less options. 
 
 There are `h1|h2|h3|h4|italic|image|link` disabled items.
+
+> This is a blockquote
       </dile-editor> 
     </p>
+
+    <h2>Placeholder and height</h2>
+    <dile-editor
+      label="Description"
+      placeholder="Describe the issue..."
+      style="--dile-editor-min-height: 160px; --dile-editor-max-height: 320px;"
+    ></dile-editor>
+
+    <h2>Readonly, disabled and disabled fieldset</h2>
+    <dile-editor label="Readonly editor" readonly>## Readonly
+The content can be **read**, selected and copied. The view tabs keep working.
+    </dile-editor>
+    <dile-editor id="disabledEditor" label="Disabled editor" disabled>## Disabled
+The content cannot be edited or focused.
+    </dile-editor>
+    <button id="toggleDisabled">Toggle disabled</button>
+    <form>
+      <fieldset id="demoFieldset" disabled>
+        <legend>Disabled fieldset</legend>
+        <dile-editor name="notes" label="Inside a fieldset" required>The fieldset disables the editor.</dile-editor>
+      </fieldset>
+      <button type="button" id="toggleFieldset">Toggle fieldset</button>
+    </form>
+    <script>
+      document.getElementById('toggleDisabled').addEventListener('click', () => {
+        const editor = document.getElementById('disabledEditor');
+        editor.disabled = !editor.disabled;
+      });
+      document.getElementById('toggleFieldset').addEventListener('click', () => {
+        const fieldset = document.getElementById('demoFieldset');
+        fieldset.disabled = !fieldset.disabled;
+      });
+    </script>
+
+    <h2>Dark theme tokens</h2>
+    <div style="background-color: #303030; padding: 1rem; --dile-background-color: #303030; --dile-on-background-color: #ffffff; --dile-gray-very-light-color: #404040; --dile-on-gray-very-light-color: #ffffff; --dile-link-color: #3399ff;">
+      <dile-editor label="Editor on a dark theme" placeholder="Write something...">## Dark theme
+The colors come from the **theme tokens**, like `--dile-on-background-color`.
+
+- One
+- Two
+      </dile-editor>
+    </div>
 
     <h2>Errored editor</h2>
     <p>
@@ -131,6 +176,8 @@ There are `h1|h2|h3|h4|italic|image|link` disabled items.
             command: boldCommand,
             commandName: 'bold',
             icon: homeIcon,
+            label: 'Bold (custom)',
+            shortcut: 'Mod-b',
           });
           const newImage = new ToolbarImage({
             command: linkCommand,

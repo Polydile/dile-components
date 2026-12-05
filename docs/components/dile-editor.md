@@ -37,17 +37,20 @@ This is a markdown editor.
 
 ### Properties
 
-- **value**: The markdown code of the content editable.
+- **value**: The markdown code of the content editable. When it is not set, the initial value is the markdown written inside the tag (see [Using the slot content](#using-the-slot-content)). A native form `reset()` restores this initial value.
 - **name**: Name for this editor form field 
-- **label**: Label for this editor
+- **label**: Label for this editor. It is the accessible name of the Markdown textarea and the rich editor surface (`aria-labelledby`). Without a label they get a translated default `aria-label`.
 - **required**: Boolean, the label shows the required indicator and the Markdown textarea and the rich editor surface get `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
-- **viewSelected**: Selected view. It can be `"design"` (default) to show the rich editor or `"markdown"` to show the Markdown code in a regular textarea.
-- **errored**: boolean property to show error styles.
-- **message**: Message Displayed
+- **viewSelected**: Selected view. It can be `"design"` (default) to show the rich editor or `"markdown"` to show the Markdown code in a regular textarea. It can be set as an attribute or changed from code at any time: the view tabs follow it.
+- **errored**: boolean property to show error styles. It also sets `aria-invalid="true"` on the Markdown textarea and the rich editor surface.
+- **message**: Message displayed below the editor. The textarea and the rich editor surface point to it with `aria-describedby`.
 - **hideErrorOnInput**: Clean the error state when the user input some content
-- **disableToolbarItems**: String, to disable some editor options. The format of the string consists of specifying the names of the options to disable, separated by the pipe character "`|`" (something like `h3|h4|italic`). Further down on this documentation page, you'll find a list of the names of each toolbar option that can be disabled.
+- **disabled**: Boolean, disables the editor: the content cannot be edited or focused, the toolbar is hidden and the view tabs do not respond. A disabled ancestor `<fieldset>` or form disables it too. Disabled editors are not validated, by `DileForm` or by the native form validation.
+- **readonly**: Boolean, the content can be read, selected and copied but not edited. The toolbar is hidden, the view tabs keep working and the rich editor surface stays focusable (`aria-readonly="true"`). Readonly editors are not validated.
+- **placeholder**: String, text shown in both views while the editor is empty. The rich editor surface gets it as `aria-placeholder`.
+- **disableToolbarItems**: String, to disable some editor options. The format of the string consists of specifying the names of the options to disable, separated by the pipe character "`|`" (something like `h3|h4|italic`). Further down on this documentation page, you'll find a list of the names of each toolbar option that can be disabled. Changes after the first render are applied to the toolbar.
 - **additionalCommands**: Object, to include additional options on the editor toolbar. See configuration instructions bellow.
-- **language**: String, the interface language. Currently, "es" and "en" are supported, with "en" as the default.
+- **language**: String, the interface language. Currently, "es" and "en" are supported, with "en" as the default. It can be changed at any time.
 - **draftKey**: String, enables [draft autosave](#draft-autosave). Identifier of the draft in `localStorage`. Exposed via the `draft-key` attribute.
 - **draft**: Boolean, enables draft autosave with a key generated from the page path and the editor `name` (or `id`). `draftKey` wins when both are set.
 - **draftMaxAge**: Number, minutes a draft is kept. Older drafts are discarded. Default `1440` (one day). `0` means no expiry. Exposed via the `draft-max-age` attribute.
@@ -57,7 +60,7 @@ This is a markdown editor.
 
 - **clearError()**: Remove errored state.
 - **focus()**: Moves the focus to the editor of the selected view.
-- **updateEditorContent(value)**: Loads the Markdown code `value` into both views (rich editor and textarea) without changing the `value` property. If the rich editor is not initialized yet, the content is applied as soon as it is. Setting `value` already calls it.
+- **updateEditorContent(value)**: Loads the Markdown code `value` into both views (rich editor and textarea) without changing the `value` property. If the rich editor is not initialized yet, the content is applied as soon as it is. Setting `value` already calls it. Content loaded from code is not added to the undo history of the rich editor, while the edits made in the Markdown textarea can be undone from the rich editor.
 - **clear()**: Empties the editor. It also deletes the stored draft, except while a recovery offer is pending. [DileForm](/mixins/dile-form-mixin/) calls it from `clearData()` and from `setData()` for `null` values.
 - **clearDraft()**: Deletes the stored draft and the pending recovery offer. Call it after the content is sent.
 - **hasDraft()**: Returns `true` while there is a draft waiting for the user decision.
@@ -73,48 +76,76 @@ This is a markdown editor.
 
 ## CSS Custom Properties
 
-You can customize the editor using these CSS Custom Properties.
+You can customize the editor using these CSS Custom Properties. The colors default to the [theme tokens](/colors/) (`--dile-background-color`, `--dile-on-background-color`, `--dile-link-color`, `--dile-gray-very-light-color`...), so the editor follows your light and dark themes. Without a theme, it uses the inherited text color and translucent lines.
 
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-input-section-width | Editor width | 100%
---dile-editor-border | Border of the editor and of the views bar | 2px solid #ddd
---dile-editor-focus-color | Border color when the editor has the focus | #6af
+--dile-editor-font-family | Font family of the editor | inherit
+--dile-editor-min-height | Minimum height of the editing area, the same in both views (in the rich view it includes the toolbar) | 300px
+--dile-editor-max-height | Maximum height of the editing area. Longer content scrolls inside the editor and the toolbar stays visible | none
+--dile-editor-border | Border of the editor and of the views bar | 2px solid, text color at 25%
+--dile-editor-focus-color | Border color when the editor has the focus, and focus outline of the toolbar buttons | --dile-link-color, then #6af
+--dile-editor-background-color | Editor background color | --dile-background-color, then transparent
+--dile-editor-text-color | Editor text color | --dile-on-background-color, then inherited
+--dile-editor-placeholder-color | Color of the placeholder | Text color at 55%
+--dile-editor-disabled-opacity | Opacity of the disabled editor | 0.6
 --dile-input-error-border-color | Border color of the editor on errored state | #c00
 --dile-input-label-font-size | Font size for the label | 1em
---dile-input-label-color | Color for the label text | #59e
+--dile-input-label-color | Color for the label text | --dile-on-background-color, then #59e
 --dile-input-label-font-weight | Label text font weight | normal
 --dile-input-label-margin-bottom | Label marging bottom | 4px
 --dile-required-indicator | Content of the required indicator after the label | "*"
 --dile-required-indicator-margin | Left margin of the required indicator | 0.2em
 --dile-required-indicator-color | Color of the required indicator | inherit
 --dile-required-indicator-font-weight | Font weight of the required indicator | inherit
---dile-editor-background-color | Editor background color | #ffffff;
---dile-editor-text-color | Editor text color | #303030;
---dile-editor-views-nav-background-color | Editor views selector background color | #f5f5f5
---dile-editor-views-nav-color | Editor views selector text color | #106eda
---dile-editor-views-nav-selected-color | Editor views selected view text color | #0f4e96
---dile-editor-views-nav-selected-line-color | Editor views selected view line color | #0f4e96
+--dile-editor-views-nav-background-color | Editor views selector background color | --dile-gray-very-light-color, then #f5f5f5
+--dile-editor-views-nav-color | Editor views selector text color | --dile-link-color, then #106eda
+--dile-editor-views-nav-selected-color | Editor views selected view text color | --dile-on-background-color, then #0f4e96
+--dile-editor-views-nav-selected-line-color | Editor views selected view line color | --dile-link-color, then #0f4e96
 --dile-editor-toolbar-background-color | Toolbar background color | transparent
---dile-editor-toolbar-color | Toolbar icons color | #303030
+--dile-editor-toolbar-border | Bottom border of the toolbar | 1px solid, text color at 20%
+--dile-editor-toolbar-separator-color | Line between the format buttons and the block selector | Text color at 25%
+--dile-editor-toolbar-color | Toolbar icons color (enabled buttons) | --dile-on-background-color, then the text color
+--dile-editor-toolbar-disabled-color | Icons color of the buttons that do not apply to the selection | Text color at 40%
+--dile-editor-toolbar-pressed-background-color | Background of the pressed toolbar buttons (bold, italic, inline code) | Text color at 15%
+--dile-editor-toolbar-block-background-color | Block type selector background color | --dile-gray-very-light-color, then #eee
+--dile-editor-toolbar-block-color | Block type selector text color | --dile-on-gray-very-light-color, then the text color
 --dile-icon-size | Toolbar icons size | 24px
 --dile-input-message-padding-top | Space from input to message | 4px
 --dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888
 --dile-input-message-error-color | Message text color on errored state | #c00
---dile-editor-toolbar-block-background-color | Block type selector background color | #eee
 --dile-editor-line-height | Editor content line-height | 1.3rem
---dile-editor-code-background-color | The background color of the code block (the misspelled `--dile-editor-code-bakground-color` of earlier versions is still read as a fallback) | #eee
+--dile-editor-code-background-color | The background color of the code block (the misspelled `--dile-editor-code-bakground-color` of earlier versions is still read as a fallback) | --dile-gray-very-light-color, then #eee
 --dile-editor-code-font-family | The font family used for the code block | Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace
 --dile-editor-code-font-size | The font size of the code text | 0.9em
---dile-editor-code-color | The text color of the code block | #657b83
+--dile-editor-code-color | The text color of the code block | --dile-on-gray-very-light-color, then #657b83
 --dile-editor-draft-prompt-color | Text color of the draft recovery prompt | #a14f00
 --dile-editor-draft-prompt-button-color | Border of the Recover / Discard buttons, Discard text and Recover background | --dile-editor-draft-prompt-color or #a14f00
---dile-editor-draft-prompt-button-background-color | Background of the Discard button | #ffffff
+--dile-editor-draft-prompt-button-background-color | Background of the Discard button | --dile-background-color, then #ffffff
 --dile-editor-draft-prompt-recover-text-color | Text color of the Recover button | #ffffff
 --dile-editor-draft-prompt-font-size | Font size of the draft recovery prompt | 0.8em
  
 As this component is based on many other Dile Components, like [dile-select](/components/dile-select/) or [dile-button](/components/dile-button/), you can use their custom properties to change the diferent UI styles.
+
+## CSS Parts
+
+Part | Element
+-----|--------
+label | The label
+field | The box of the editor: views bar and editing area, with the border
+views-nav | The views bar, with the Editor / Markdown tabs (and the draft prompt)
+toolbar | The toolbar of the rich view
+content | The editable surface of the rich view
+textarea | The Markdown textarea
+
+```css
+dile-editor::part(content),
+dile-editor::part(textarea) {
+  font-size: 1rem;
+}
+```
 
 ## Draft autosave
 
@@ -161,6 +192,32 @@ Set `hide-draft-prompt` and listen to `dile-editor-draft-found` to show your own
 
 > **Privacy:** the draft is stored in plain text in the browser and survives closing it. On shared computers the next user could read it. Do not enable the draft autosave for sensitive content.
 
+## Keyboard and accessibility
+
+- The toolbar has `role="toolbar"` and is a single Tab stop: <kbd>Tab</kbd> enters and leaves it, <kbd>←</kbd> / <kbd>→</kbd> move between its buttons and the block type selector, <kbd>Home</kbd> / <kbd>End</kbd> go to the first and last control. <kbd>Enter</kbd> or <kbd>Space</kbd> runs the command and the focus returns to the editor.
+- Every button has a translated name and a tooltip with its shortcut. Bold, italic and inline code are toggle buttons (`aria-pressed`) pressed while the selection has that format. Commands that do not apply to the selection are `aria-disabled` and stay reachable with the keyboard.
+- The link and image dialogs move the focus to the URL field when they open. <kbd>Enter</kbd> accepts, <kbd>Escape</kbd> cancels and the focus returns to the editor. Accept is disabled while the URL is empty.
+- The rich editor surface is a `role="textbox"` with `aria-multiline`, `aria-required`, `aria-invalid` and `aria-describedby` (the message), like the Markdown textarea. With `readonly` it gets `aria-readonly` and stays focusable, with `disabled` it gets `aria-disabled`, and the `placeholder` is its `aria-placeholder`.
+
+### Keyboard shortcuts of the rich editor
+
+<kbd>Mod</kbd> is <kbd>Ctrl</kbd>, or <kbd>⌘</kbd> on macOS.
+
+Shortcut | Action
+---------|-------
+<kbd>Mod</kbd>+<kbd>B</kbd> | Bold
+<kbd>Mod</kbd>+<kbd>I</kbd> | Italic
+<kbd>Mod</kbd>+<kbd>`</kbd> | Inline code
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>8</kbd> | Bulleted list
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>9</kbd> | Numbered list
+<kbd>Mod</kbd>+<kbd>[</kbd> / <kbd>Mod</kbd>+<kbd>]</kbd> | Decrease / increase the indent of a list item
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>0</kbd> | Paragraph
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>6</kbd> | Heading 1 to 6
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>&#92;</kbd> | Code block
+<kbd>Mod</kbd>+<kbd>Enter</kbd> | Line break
+<kbd>Mod</kbd>+<kbd>Z</kbd> | Undo
+<kbd>Shift</kbd>+<kbd>Mod</kbd>+<kbd>Z</kbd> (also <kbd>Ctrl</kbd>+<kbd>Y</kbd> outside macOS) | Redo
+
 ## Toolbar option names for disabling
 
 These are the names of the options available in the toolbar, which can be used to disable the corresponding formatting functionalities in the editor.
@@ -201,6 +258,16 @@ To create new commands, it is necessary to use the mechanisms provided by Prosem
 
 Let’s look at a code example to achieve this.
 
+A `ToolbarItem` is created with these options:
+
+- **command**: the ProseMirror command, `(state, dispatch, view) => boolean`. Called without `dispatch` it tells whether the command applies, which enables or disables the button.
+- **commandName**: name of the command, also used in `disableToolbarItems`.
+- **icon**: icon of the button, like the icons of [@dile/icons](/icons/icon-catalog/).
+- **label** (optional): accessible name and tooltip of the button. A translation key of the editor (`bold`, `italic`...) or any text. Defaults to `commandName`.
+- **shortcut** (optional): keyboard shortcut shown in the tooltip, in ProseMirror notation (`"Mod-b"`). It does not create the key binding.
+- **mark** (optional): ProseMirror mark type that the command toggles. The button becomes a toggle button, pressed while the selection has the mark.
+- **dialogTemplate** (optional): `(language) => TemplateResult` with a dialog that the button opens (see `ToolbarImage`).
+
 ```javascript
 import { ToolbarItem, ToolbarImage } from '@dile/editor/src/prosemirror/toolbar-item.js';
 import { homeIcon, editIcon } from '@dile/icons';
@@ -214,6 +281,8 @@ const newBold = new ToolbarItem({
   command: boldCommand,
   commandName: 'bold',
   icon: homeIcon,
+  label: 'Bold (custom)',
+  shortcut: 'Mod-b',
 });
 const newImage = new ToolbarImage({
   command: linkCommand,
@@ -265,6 +334,33 @@ Once the additional commands object is created, we can bind it to the `dile-edit
 <dile-editor label="Comments:"></dile-editor>
 ```
 
+### Placeholder and height
+
+```html:preview
+<dile-editor
+  label="Description"
+  placeholder="Describe the issue..."
+  style="--dile-editor-min-height: 160px; --dile-editor-max-height: 320px;"
+></dile-editor>
+```
+
+### Readonly and disabled
+
+```html:preview
+<dile-editor label="Readonly editor" readonly>## Readonly
+The content can be **read**, selected and copied. The view tabs keep working.
+</dile-editor>
+<dile-editor label="Disabled editor" disabled>## Disabled
+The content cannot be edited or focused.
+</dile-editor>
+<form>
+  <fieldset disabled>
+    <legend>Disabled fieldset</legend>
+    <dile-editor name="notes" label="Inside a disabled fieldset">The fieldset disables the editor.</dile-editor>
+  </fieldset>
+</form>
+```
+
 ### Initialize editor with some markdown content
     
 The markdown editor has two ways for initializing its content:
@@ -276,6 +372,10 @@ Setting the `value` property of the component's tag, which will set that text as
 #### Using the slot content
 
 Placing any markdown content inside the host tag as a slot. This is a much more convenient way as it easily allows you to introduce any type of content, even content that spans multiple lines, such as paragraphs, lists, headings, etc. The following example demonstrates the markdown initialization by the slot content.
+
+- Characters like `>`, `<` and `&` are kept as written, so blockquotes (`> quote`) work. Inline HTML elements are kept too.
+- The indentation shared by all the lines is removed, so the markdown can follow the indentation of your HTML source without becoming a code block. Blank lines at the start and the end are removed as well.
+- A `value` set from code before the element is connected wins over the slot content.
 
 ```html:preview
 <dile-editor label="Markdown editor" disableToolbarItems="h4|italic"># Dile editor
@@ -303,6 +403,8 @@ Write something, reload the page and come back to this demo: the editor offers t
   --dile-editor-background-color: #ffc;
   --dile-editor-views-nav-background-color: rgb(171, 111, 0);
   --dile-editor-views-nav-color: #ffc;
+  --dile-editor-views-nav-selected-color: #fff;
+  --dile-editor-views-nav-selected-line-color: #fff;
   --dile-editor-toolbar-background-color: #f4f4f4;
   --dile-editor-toolbar-color: rgb(171, 111, 0);
   --dile-input-color: rgb(171, 111, 0);
@@ -346,6 +448,8 @@ Do you like them?
         command: boldCommand,
         commandName: 'bold',
         icon: homeIcon,
+        label: 'Bold (custom)',
+        shortcut: 'Mod-b',
       });
       const newImage = new ToolbarImage({
         command: linkCommand,

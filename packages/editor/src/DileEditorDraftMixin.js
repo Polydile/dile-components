@@ -48,7 +48,7 @@ export const draftPromptStyles = css`
     text-transform: uppercase;
     line-height: inherit;
     color: var(--button-color);
-    background-color: var(--dile-editor-draft-prompt-button-background-color, #ffffff);
+    background-color: var(--dile-editor-draft-prompt-button-background-color, var(--dile-background-color, #ffffff));
     border: 1px solid var(--button-color);
     border-radius: 4px;
     padding: 1px 8px;
@@ -79,7 +79,7 @@ export const draftPromptStyles = css`
  * @fires dile-editor-draft-discarded - When the offered draft is rejected (`discardDraft()` or the Discard button). `detail`: `{ name, draftKey }`. Bubbles and is composed.
  * @cssprop [--dile-editor-draft-prompt-color=#a14f00] - Text color of the draft recovery prompt.
  * @cssprop --dile-editor-draft-prompt-button-color - Border of the Recover / Discard buttons, Discard text and Recover background. Defaults to `--dile-editor-draft-prompt-color`, then `#a14f00`.
- * @cssprop [--dile-editor-draft-prompt-button-background-color=#ffffff] - Background of the Discard button.
+ * @cssprop --dile-editor-draft-prompt-button-background-color - Background of the Discard button. Defaults to `--dile-background-color`, then `#ffffff`.
  * @cssprop [--dile-editor-draft-prompt-recover-text-color=#ffffff] - Text color of the Recover button.
  * @cssprop [--dile-editor-draft-prompt-font-size=0.8em] - Font size of the draft recovery prompt.
  */

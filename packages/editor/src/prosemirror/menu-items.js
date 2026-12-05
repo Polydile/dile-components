@@ -25,22 +25,29 @@ import {
   codeMarkCommand,
   linkCommand,
 } from './markdown-commands.js';
+import { schema } from "prosemirror-markdown";
 import { ToolbarItem, ToolbarLink, ToolbarRemoveLink, ToolbarImage } from "./toolbar-item.js";
 
 export const getToolbarItems = (config, additionalItems) => [
   new ToolbarItem({
     command: boldCommand,
     commandName: 'bold',
+    mark: schema.marks.strong,
+    shortcut: 'Mod-b',
     icon: formatBoldIcon,
   }),
   new ToolbarItem({
     command: italicCommand,
     commandName: 'italic',
+    mark: schema.marks.em,
+    shortcut: 'Mod-i',
     icon: formatItalicIcon,
   }),
   new ToolbarItem({
     command: codeMarkCommand,
     commandName: 'code_mark',
+    mark: schema.marks.code,
+    shortcut: 'Mod-`',
     icon: codeIcon,
   }),
   new ToolbarLink({
@@ -62,16 +69,19 @@ export const getToolbarItems = (config, additionalItems) => [
   new ToolbarItem({
     command: setUnorderedListCommand,
     commandName: 'unordered_list',
+    shortcut: 'Shift-Ctrl-8',
     icon: formatListBulletedIcon,
   }),
   new ToolbarItem({
     command: setOrderedListCommand,
     commandName: 'ordered_list',
+    shortcut: 'Shift-Ctrl-9',
     icon: formatListNumberedIcon,
   }),
   new ToolbarItem({
     command: liftCommand,
     commandName: 'lift',
+    shortcut: 'Mod-[',
     icon: formatIndentDecreaseIcon,
   }),
   ...additionalItems,
@@ -81,11 +91,13 @@ export const getUndoItems = (config, additionalItems) => [
   new ToolbarItem({
     command: undo,
     commandName: 'undo',
+    shortcut: 'Mod-z',
     icon: undoIcon,
   }),
   new ToolbarItem({
     command: redo,
     commandName: 'redo',
+    shortcut: 'Shift-Mod-z',
     icon: redoIcon,
   }),
   ...additionalItems,

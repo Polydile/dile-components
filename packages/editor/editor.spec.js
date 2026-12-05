@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { undo, closeHistory } from 'prosemirror-history';
 import './editor.js';
 
 describe('dile-editor', () => {
@@ -129,6 +130,283 @@ describe('dile-editor', () => {
 
     expect(calls).toEqual(['final draft']);
     expect(el.textarea.value).toBe('final draft');
+  });
+});
+
+describe('dile-editor block 1 fixes', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  function waitFor(fn, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+      const start = Date.now();
+      const check = () => {
+        const result = fn();
+        if (result) return resolve(result);
+        if (Date.now() - start > timeout) return reject(new Error('waitFor timed out'));
+        setTimeout(check, 20);
+      };
+      check();
+    });
+  }
+
+  async function renderEditor(html) {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    await waitFor(() => el.initialized);
+    return el;
+  }
+
+  const markdownOf = (el) => el.shadowRoot.querySelector('dile-editor-markdown');
+  const toolbarOf = (el) => markdownOf(el).querySelector('dile-editor-toolbar');
+
+  describe('content written inside the tag', () => {
+    it('keeps the characters that HTML escapes and removes the common indentation', async () => {
+      const el = await renderEditor(`<dile-editor>
+        > quote
+
+        a < b & c
+      </dile-editor>`);
+
+      expect(el.value).toBe('> quote\n\na < b & c');
+      expect(markdownOf(el).querySelector('.ProseMirror blockquote').textContent).toBe('quote');
+      expect(el.shadowRoot.getElementById('eltextarea').value).toBe('> quote\n\na < b & c');
+    });
+
+    it('keeps inline HTML', async () => {
+      const el = await renderEditor('<dile-editor>text <b>bold</b></dile-editor>');
+      expect(el.value).toBe('text <b>bold</b>');
+    });
+
+    it('lets a value set before connecting win over the content', async () => {
+      const el = document.createElement('dile-editor');
+      el.textContent = 'from content';
+      el.value = 'from property';
+      document.body.appendChild(el);
+      await el.updateComplete;
+      await waitFor(() => el.initialized);
+      expect(el.value).toBe('from property');
+      expect(el.editorMarkdown).toBe('from property');
+    });
+
+    it('does not rewrite a value set from code with the normalized markdown', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      el.value = '- one\n- two';
+      await el.updateComplete;
+      expect(el.editorMarkdown).toBe('* one\n* two');
+      expect(el.value).toBe('- one\n- two');
+    });
+  });
+
+  describe('viewSelected', () => {
+    it('selects the tab of the initial view and keeps it', async () => {
+      const el = await renderEditor('<dile-editor viewSelected="markdown"></dile-editor>');
+      const tabs = el.shadowRoot.querySelector('dile-tabs');
+      expect(tabs.selected).toBe('markdown');
+      expect(el.shadowRoot.querySelector('dile-tab[name="markdown"]').selected).toBe(true);
+
+      // dile-tabs dispatches its initial selection 500ms after the first render
+      await new Promise(resolve => setTimeout(resolve, 600));
+      expect(el.viewSelected).toBe('markdown');
+      expect(el.shadowRoot.querySelector('dile-pages').selected).toBe('markdown');
+    });
+
+    it('moves the tabs when the view is changed from code', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      el.viewSelected = 'markdown';
+      await el.updateComplete;
+      const tabs = el.shadowRoot.querySelector('dile-tabs');
+      await tabs.updateComplete;
+      expect(tabs.selected).toBe('markdown');
+      expect(el.shadowRoot.querySelector('dile-tab[name="markdown"]').selected).toBe(true);
+      expect(el.shadowRoot.querySelector('dile-tab[name="design"]').selected).toBe(false);
+    });
+  });
+
+  describe('native form reset', () => {
+    it('restores the initial content', async () => {
+      const el = await renderEditor('<form><dile-editor name="body">Initial **text**</dile-editor></form>');
+      const form = document.querySelector('form');
+      const view = markdownOf(el).view;
+
+      view.dispatch(view.state.tr.insertText('Changed '));
+      await el.updateComplete;
+      expect(el.value).not.toBe('Initial **text**');
+
+      form.reset();
+      await el.updateComplete;
+      expect(el.value).toBe('Initial **text**');
+      expect(el.editorMarkdown).toBe('Initial **text**');
+      expect(el.shadowRoot.getElementById('eltextarea').value).toBe('Initial **text**');
+      expect(new FormData(form).get('body')).toBe('Initial **text**');
+    });
+
+    it('empties an editor that started empty', async () => {
+      const el = await renderEditor('<form><dile-editor name="body"></dile-editor></form>');
+      el.value = 'Some text';
+      await el.updateComplete;
+      document.querySelector('form').reset();
+      await el.updateComplete;
+      expect(el.value).toBe('');
+      expect(el.editorMarkdown).toBe('');
+    });
+  });
+
+  describe('label', () => {
+    it('labels the textarea and the rich editor surface', async () => {
+      const el = await renderEditor('<dile-editor label="Comments"></dile-editor>');
+      await markdownOf(el).updateComplete;
+      const label = el.shadowRoot.querySelector('label');
+      expect(label.id).toBe('label');
+      expect(label.hasAttribute('for')).toBe(false);
+      expect(el.shadowRoot.getElementById('eltextarea').getAttribute('aria-labelledby')).toBe('label');
+      expect(markdownOf(el).querySelector('.ProseMirror').getAttribute('aria-labelledby')).toBe('label');
+    });
+
+    it('sets no aria-labelledby without a label', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      await markdownOf(el).updateComplete;
+      expect(el.shadowRoot.getElementById('eltextarea').hasAttribute('aria-labelledby')).toBe(false);
+      expect(markdownOf(el).querySelector('.ProseMirror').hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('gives a translated default name without a label', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      await waitFor(() => el.translations.editor_label);
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      expect(el.shadowRoot.getElementById('eltextarea').getAttribute('aria-label')).toBe('Markdown code');
+      expect(markdownOf(el).querySelector('.ProseMirror').getAttribute('aria-label')).toBe('Rich text editor');
+    });
+
+    it('uses only aria-labelledby when there is a label', async () => {
+      const el = await renderEditor('<dile-editor label="Comments"></dile-editor>');
+      await waitFor(() => el.translations.editor_label);
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      expect(el.shadowRoot.getElementById('eltextarea').hasAttribute('aria-label')).toBe(false);
+      expect(markdownOf(el).querySelector('.ProseMirror').hasAttribute('aria-label')).toBe(false);
+    });
+  });
+
+  describe('error state and message', () => {
+    it('sets aria-invalid and aria-describedby on both views, and removes them', async () => {
+      const el = await renderEditor('<dile-editor label="Comments"></dile-editor>');
+      const textarea = el.shadowRoot.getElementById('eltextarea');
+      const surface = markdownOf(el).querySelector('.ProseMirror');
+      expect(textarea.hasAttribute('aria-invalid')).toBe(false);
+      expect(surface.hasAttribute('aria-invalid')).toBe(false);
+      expect(surface.hasAttribute('aria-describedby')).toBe(false);
+
+      el.errored = true;
+      el.message = 'Required field';
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      const message = el.shadowRoot.getElementById('message');
+      expect(message.textContent).toBe('Required field');
+      expect(textarea.getAttribute('aria-invalid')).toBe('true');
+      expect(surface.getAttribute('aria-invalid')).toBe('true');
+      expect(textarea.getAttribute('aria-describedby')).toBe('message');
+      expect(surface.getAttribute('aria-describedby')).toBe('message');
+
+      el.errored = false;
+      el.message = '';
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      expect(textarea.hasAttribute('aria-invalid')).toBe(false);
+      expect(surface.hasAttribute('aria-invalid')).toBe(false);
+      expect(textarea.hasAttribute('aria-describedby')).toBe(false);
+      expect(surface.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('keeps aria-describedby for a message that is not an error', async () => {
+      const el = await renderEditor('<dile-editor message="Markdown is allowed"></dile-editor>');
+      await markdownOf(el).updateComplete;
+      expect(markdownOf(el).querySelector('.ProseMirror').getAttribute('aria-describedby')).toBe('message');
+      expect(markdownOf(el).querySelector('.ProseMirror').hasAttribute('aria-invalid')).toBe(false);
+    });
+  });
+
+  describe('changes after initialization', () => {
+    it('applies disableToolbarItems changes to the toolbar', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      const names = () => [...toolbarOf(el).shadowRoot.querySelectorAll('dile-editor-toolbar-item')].map(i => i.item.commandName);
+      expect(names()).toContain('bold');
+
+      el.disableToolbarItems = 'bold|h1';
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      await toolbarOf(el).updateComplete;
+      expect(names()).not.toContain('bold');
+      expect(names()).toContain('italic');
+      const options = [...toolbarOf(el).shadowRoot.querySelectorAll('option')].map(o => o.value);
+      expect(options).not.toContain('h1');
+
+      el.disableToolbarItems = '';
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      await toolbarOf(el).updateComplete;
+      expect(names()).toContain('bold');
+    });
+
+    it('translates the toolbar when the language changes', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      const option = (value) => toolbarOf(el).shadowRoot.querySelector(`option[value="${value}"]`);
+      await waitFor(() => option('h1')?.textContent === 'Heading 1');
+
+      el.language = 'es';
+      await waitFor(() => option('h1')?.textContent === 'Título 1');
+      expect(toolbarOf(el).language).toBe('es');
+      await waitFor(() => el.shadowRoot.querySelector('dile-tab[name="design"]').textContent === 'Editor');
+    });
+  });
+
+  describe('undo history', () => {
+    it('does not let the user undo values set from code', async () => {
+      const el = await renderEditor('<dile-editor>Initial</dile-editor>');
+      const view = markdownOf(el).view;
+      expect(undo(view.state)).toBe(false);
+
+      el.value = 'From code';
+      await el.updateComplete;
+      expect(undo(view.state)).toBe(false);
+    });
+
+    it('keeps the history when the textarea is edited', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      const view = markdownOf(el).view;
+      view.dispatch(view.state.tr.insertText('one'));
+      // Start a new undo group, as a pause in typing would
+      view.dispatch(closeHistory(view.state.tr));
+      await el.updateComplete;
+
+      const textarea = el.shadowRoot.getElementById('eltextarea');
+      textarea.value = 'one two';
+      textarea.dispatchEvent(new Event('input'));
+      await el.updateComplete;
+      expect(el.editorMarkdown).toBe('one two');
+
+      undo(view.state, view.dispatch);
+      expect(markdownOf(el).editorMarkdown).toBe('one');
+      undo(view.state, view.dispatch);
+      expect(markdownOf(el).editorMarkdown).toBe('');
+    });
+
+    it('keeps the history when switching views without changes', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      const view = markdownOf(el).view;
+      view.dispatch(view.state.tr.insertText('typed'));
+      await el.updateComplete;
+
+      el.viewSelected = 'markdown';
+      await el.updateComplete;
+      el.viewSelected = 'design';
+      await el.updateComplete;
+
+      expect(undo(view.state)).toBe(true);
+    });
   });
 });
 
@@ -471,5 +749,258 @@ describe('dile-editor focus and code styles', () => {
 
     el.style.setProperty('--dile-editor-code-background-color', 'rgb(4, 5, 6)');
     expect(getComputedStyle(code).backgroundColor).toBe('rgb(4, 5, 6)');
+  });
+});
+
+describe('dile-editor form field parity', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  function waitFor(fn, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+      const start = Date.now();
+      const check = () => {
+        const result = fn();
+        if (result) return resolve(result);
+        if (Date.now() - start > timeout) return reject(new Error('waitFor timed out'));
+        setTimeout(check, 20);
+      };
+      check();
+    });
+  }
+
+  async function renderEditor(html = '<dile-editor></dile-editor>') {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    await waitFor(() => el.initialized);
+    await el.updateComplete;
+    return el;
+  }
+
+  const markdownOf = (el) => el.shadowRoot.querySelector('dile-editor-markdown');
+  const surfaceOf = (el) => markdownOf(el).querySelector('.ProseMirror');
+  const toolbarOf = (el) => markdownOf(el).querySelector('dile-editor-toolbar');
+  const isHidden = (element) => getComputedStyle(element).display == 'none';
+
+  describe('disabled', () => {
+    it('blocks both views, hides the toolbar and makes the tabs inert', async () => {
+      const el = await renderEditor('<dile-editor disabled>Some text</dile-editor>');
+      const surface = surfaceOf(el);
+
+      expect(el.isDisabled).toBe(true);
+      expect(surface.getAttribute('contenteditable')).toBe('false');
+      expect(surface.getAttribute('aria-disabled')).toBe('true');
+      expect(surface.hasAttribute('tabindex')).toBe(false);
+      expect(el.textarea.disabled).toBe(true);
+      expect(isHidden(toolbarOf(el))).toBe(true);
+      expect(el.shadowRoot.querySelector('dile-tabs').inert).toBe(true);
+      expect(el.shadowRoot.querySelector('section.for-input').classList.contains('disabled')).toBe(true);
+    });
+
+    it('can be enabled again from code', async () => {
+      const el = await renderEditor('<dile-editor disabled></dile-editor>');
+      el.disabled = false;
+      await el.updateComplete;
+      expect(el.hasAttribute('disabled')).toBe(false);
+      // Removing the attribute calls formDisabledCallback(false), which renders again
+      await waitFor(() => surfaceOf(el).getAttribute('contenteditable') == 'true');
+      await el.updateComplete;
+      const surface = surfaceOf(el);
+
+      expect(surface.getAttribute('contenteditable')).toBe('true');
+      expect(surface.hasAttribute('aria-disabled')).toBe(false);
+      expect(el.textarea.disabled).toBe(false);
+      expect(isHidden(toolbarOf(el))).toBe(false);
+      expect(el.shadowRoot.querySelector('dile-tabs').inert).toBe(false);
+    });
+
+    it('can be disabled from code', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      el.disabled = true;
+      await waitFor(() => surfaceOf(el).getAttribute('contenteditable') == 'false');
+      expect(el.hasAttribute('disabled')).toBe(true);
+      expect(surfaceOf(el).getAttribute('aria-disabled')).toBe('true');
+      expect(el.textarea.disabled).toBe(true);
+    });
+
+    it('is not validated', async () => {
+      const el = await renderEditor('<dile-editor required disabled></dile-editor>');
+      expect(el.checkValidity()).toBe(true);
+
+      el.disabled = false;
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(false);
+    });
+
+    it('is disabled by a disabled ancestor fieldset', async () => {
+      const el = await renderEditor('<form><fieldset disabled><dile-editor name="notes" required></dile-editor></fieldset></form>');
+      await waitFor(() => el.isDisabled);
+      await el.updateComplete;
+
+      expect(el.textarea.disabled).toBe(true);
+      expect(surfaceOf(el).getAttribute('contenteditable')).toBe('false');
+      expect(el.checkValidity()).toBe(true);
+
+      el.closest('fieldset').disabled = false;
+      await waitFor(() => !el.isDisabled);
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      expect(el.textarea.disabled).toBe(false);
+      expect(surfaceOf(el).getAttribute('contenteditable')).toBe('true');
+    });
+  });
+
+  describe('readonly', () => {
+    it('cannot be edited but keeps the tabs and a focusable surface', async () => {
+      const el = await renderEditor('<dile-editor readonly>Some text</dile-editor>');
+      const surface = surfaceOf(el);
+
+      expect(surface.getAttribute('contenteditable')).toBe('false');
+      expect(surface.getAttribute('aria-readonly')).toBe('true');
+      expect(surface.getAttribute('tabindex')).toBe('0');
+      expect(el.textarea.readOnly).toBe(true);
+      expect(el.textarea.disabled).toBe(false);
+      expect(isHidden(toolbarOf(el))).toBe(true);
+      expect(el.shadowRoot.querySelector('dile-tabs').inert).toBe(false);
+
+      el.viewSelected = 'markdown';
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector('section[name="markdown"]').style.display).not.toBe('none');
+    });
+
+    it('does not change with the keyboard, and still accepts values from code', async () => {
+      const el = await renderEditor('<dile-editor readonly>Some text</dile-editor>');
+      surfaceOf(el).focus();
+      await userEvent.keyboard('abc');
+      expect(el.value).toBe('Some text');
+
+      el.value = 'New value';
+      await el.updateComplete;
+      expect(surfaceOf(el).textContent).toBe('New value');
+    });
+
+    it('is not validated', async () => {
+      const el = await renderEditor('<dile-editor required readonly></dile-editor>');
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('removes aria-readonly and the tabindex when it is editable again', async () => {
+      const el = await renderEditor('<dile-editor readonly></dile-editor>');
+      el.readonly = false;
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      const surface = surfaceOf(el);
+      expect(surface.getAttribute('contenteditable')).toBe('true');
+      expect(surface.hasAttribute('aria-readonly')).toBe(false);
+      expect(surface.hasAttribute('tabindex')).toBe(false);
+      expect(el.textarea.readOnly).toBe(false);
+    });
+  });
+
+  describe('placeholder', () => {
+    it('shows the placeholder in both views while the editor is empty', async () => {
+      const el = await renderEditor('<dile-editor placeholder="Write here"></dile-editor>');
+      const surface = surfaceOf(el);
+      const paragraph = surface.querySelector('p');
+
+      expect(paragraph.classList.contains('placeholder')).toBe(true);
+      expect(paragraph.getAttribute('data-placeholder')).toBe('Write here');
+      expect(getComputedStyle(paragraph, '::before').content).toBe('"Write here"');
+      expect(surface.getAttribute('aria-placeholder')).toBe('Write here');
+      expect(el.textarea.placeholder).toBe('Write here');
+    });
+
+    it('hides it when there is content, and shows it again when the editor is emptied', async () => {
+      const el = await renderEditor('<dile-editor placeholder="Write here"></dile-editor>');
+      el.value = 'Hello';
+      await el.updateComplete;
+      expect(surfaceOf(el).querySelector('.placeholder')).toBe(null);
+
+      el.value = '';
+      await el.updateComplete;
+      expect(surfaceOf(el).querySelector('p.placeholder')).toBeTruthy();
+    });
+
+    it('follows changes of the property', async () => {
+      const el = await renderEditor('<dile-editor></dile-editor>');
+      expect(surfaceOf(el).querySelector('.placeholder')).toBe(null);
+      expect(surfaceOf(el).hasAttribute('aria-placeholder')).toBe(false);
+
+      el.placeholder = 'Changed';
+      await el.updateComplete;
+      await markdownOf(el).updateComplete;
+      expect(surfaceOf(el).querySelector('p.placeholder').getAttribute('data-placeholder')).toBe('Changed');
+      expect(surfaceOf(el).getAttribute('aria-placeholder')).toBe('Changed');
+      expect(el.textarea.placeholder).toBe('Changed');
+    });
+
+    it('does not change the value', async () => {
+      const el = await renderEditor('<dile-editor placeholder="Write here"></dile-editor>');
+      expect(el.value).toBe('');
+      expect(el.editorMarkdown).toBe('');
+    });
+  });
+
+  describe('sizing', () => {
+    it('gives both views the same minimum height', async () => {
+      const el = await renderEditor('<dile-editor style="--dile-editor-min-height: 200px"></dile-editor>');
+      const design = el.shadowRoot.querySelector('section[name="design"]');
+      expect(design.getBoundingClientRect().height).toBe(200);
+
+      el.viewSelected = 'markdown';
+      await el.updateComplete;
+      const markdown = el.shadowRoot.querySelector('section[name="markdown"]');
+      expect(markdown.getBoundingClientRect().height).toBe(200);
+      expect(el.textarea.getBoundingClientRect().height).toBe(200);
+    });
+
+    it('scrolls the content inside the max height, keeping the toolbar', async () => {
+      const el = await renderEditor('<dile-editor style="--dile-editor-min-height: 100px; --dile-editor-max-height: 150px"></dile-editor>');
+      el.value = Array.from({ length: 40 }, (_, i) => `Paragraph ${i}`).join('\n\n');
+      await el.updateComplete;
+      const design = el.shadowRoot.querySelector('section[name="design"]');
+      const surface = surfaceOf(el);
+
+      expect(design.getBoundingClientRect().height).toBe(150);
+      expect(surface.scrollHeight).toBeGreaterThan(surface.clientHeight);
+      expect(isHidden(toolbarOf(el))).toBe(false);
+    });
+  });
+
+  describe('styles', () => {
+    it('exposes the main parts', async () => {
+      const el = await renderEditor('<dile-editor label="Label"></dile-editor>');
+      const root = el.shadowRoot;
+      expect(root.querySelector('[part="label"]').tagName).toBe('LABEL');
+      expect(root.querySelector('[part="field"]')).toBeTruthy();
+      expect(root.querySelector('[part="views-nav"]').tagName).toBe('NAV');
+      expect(root.querySelector('[part="toolbar"]').tagName).toBe('DILE-EDITOR-TOOLBAR');
+      expect(root.querySelector('[part="content"]').classList.contains('ProseMirror')).toBe(true);
+      expect(root.querySelector('[part="textarea"]').tagName).toBe('TEXTAREA');
+    });
+
+    it('uses the theme tokens and inherits the font', async () => {
+      document.body.innerHTML = '<div style="font-family: serif; --dile-on-background-color: rgb(250, 250, 250); --dile-background-color: rgb(10, 20, 30); --dile-link-color: rgb(1, 2, 3)"><dile-editor></dile-editor></div>';
+      const el = document.body.querySelector('dile-editor');
+      await el.updateComplete;
+      await waitFor(() => el.initialized);
+      const field = el.shadowRoot.querySelector('section.for-input');
+
+      expect(getComputedStyle(el).fontFamily).toBe('serif');
+      expect(getComputedStyle(field).color).toBe('rgb(250, 250, 250)');
+      expect(getComputedStyle(field).backgroundColor).toBe('rgb(10, 20, 30)');
+
+      el.style.setProperty('--dile-editor-text-color', 'rgb(4, 5, 6)');
+      expect(getComputedStyle(field).color).toBe('rgb(4, 5, 6)');
+    });
+
+    it('reads the custom properties of the toolbar border and separator', async () => {
+      const el = await renderEditor('<dile-editor style="--dile-editor-toolbar-border: 3px solid rgb(1, 2, 3); --dile-editor-toolbar-separator-color: rgb(4, 5, 6)"></dile-editor>');
+      const toolbar = toolbarOf(el);
+      expect(getComputedStyle(toolbar).borderBottom).toBe('3px solid rgb(1, 2, 3)');
+      expect(getComputedStyle(toolbar.shadowRoot.querySelector('.blocks')).borderLeftColor).toBe('rgb(4, 5, 6)');
+    });
   });
 });

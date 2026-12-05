@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import './dile-editor-link-dialog.js';
 
@@ -59,5 +59,98 @@ describe('dile-editor-link-dialog', () => {
     el.accept();
 
     expect(detail).toEqual({ url: 'https://example.com', title: 'Example' });
+  });
+
+  describe('accessibility', () => {
+    function waitForReady(el) {
+      return new Promise((resolve) => el.menu.addEventListener('overlay-ready', resolve, { once: true }));
+    }
+
+    function fakeView() {
+      const editable = document.createElement('div');
+      editable.tabIndex = 0;
+      document.body.appendChild(editable);
+      return { editable, focus: () => editable.focus(), state: { selection: {} } };
+    }
+
+    it('labels its fields', async () => {
+      const el = await renderDialog();
+      expect(el.shadowRoot.querySelector('label[for="url"]')).toBeTruthy();
+      expect(el.shadowRoot.querySelector('label[for="title"]')).toBeTruthy();
+      expect(el.urlInput.labels.length).toBe(1);
+      expect(el.titleInput.labels.length).toBe(1);
+    });
+
+    it('is a labelled dialog', async () => {
+      const el = await renderDialog();
+      await vi.waitFor(() => expect(el.translations.link_dialog).toBeTruthy());
+      await el.updateComplete;
+      await el.menu.updateComplete;
+      const panel = el.menu.shadowRoot.getElementById('overlay');
+      expect(panel.getAttribute('role')).toBe('dialog');
+      expect(panel.getAttribute('aria-label')).toBe('Insert link');
+    });
+
+    it('focuses the URL field when it opens', async () => {
+      const el = await renderDialog();
+      const ready = waitForReady(el);
+      el.open(fakeView());
+      await ready;
+      expect(el.shadowRoot.activeElement).toBe(el.urlInput);
+    });
+
+    it('disables Accept while the URL is empty', async () => {
+      const el = await renderDialog();
+      const acceptButton = el.shadowRoot.querySelector('dile-button');
+      expect(acceptButton.disabled).toBe(true);
+
+      const ready = waitForReady(el);
+      el.open(fakeView());
+      await ready;
+      await userEvent.keyboard('https://example.com');
+      await el.updateComplete;
+      expect(acceptButton.disabled).toBe(false);
+    });
+
+    it('does not accept an empty URL', async () => {
+      const el = await renderDialog();
+      el.urlInput.value = '  ';
+      let fired = false;
+      el.addEventListener('accept-link-dialog', () => { fired = true; });
+      el.accept();
+      expect(fired).toBe(false);
+    });
+
+    it('accepts with Enter and gives the focus back to the editor', async () => {
+      const el = await renderDialog();
+      const view = fakeView();
+      const ready = waitForReady(el);
+      el.open(view);
+      await ready;
+      let detail = null;
+      el.addEventListener('accept-link-dialog', (e) => { detail = e.detail; });
+
+      await userEvent.keyboard('https://example.com{Enter}');
+
+      expect(detail).toEqual({ url: 'https://example.com', title: '' });
+      expect(el.menu.opened).toBe(false);
+      expect(document.activeElement).toBe(view.editable);
+    });
+
+    it('cancels with Escape and gives the focus back to the editor', async () => {
+      const el = await renderDialog();
+      const view = fakeView();
+      const ready = waitForReady(el);
+      el.open(view);
+      await ready;
+      let fired = false;
+      el.addEventListener('accept-link-dialog', () => { fired = true; });
+
+      await userEvent.keyboard('https://example.com{Escape}');
+
+      expect(fired).toBe(false);
+      expect(el.menu.opened).toBe(false);
+      expect(document.activeElement).toBe(view.editable);
+    });
   });
 });

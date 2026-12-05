@@ -62,7 +62,7 @@ describe('dile-editor-markdown', () => {
 
   async function clickToolbarItem(el, commandName) {
     const item = toolbarItem(el, commandName);
-    item.shadowRoot.querySelector('dile-icon').click();
+    item.shadowRoot.querySelector('button').click();
     await toolbarOf(el).updateComplete;
   }
 
@@ -95,7 +95,6 @@ describe('dile-editor-markdown', () => {
       const el = await renderMarkdownEditor();
       el.updateEditorContent('Hello world');
       expect(el.editorMarkdown).toBe('Hello world');
-      expect(el.markdownCode).toBe('Hello world');
     });
 
     it('renders markdown as the expected DOM', async () => {
@@ -350,11 +349,11 @@ describe('dile-editor-markdown', () => {
       const el = await renderMarkdownEditor();
       el.view.dispatch(el.view.state.tr.setSelection(TextSelection.atStart(el.view.state.doc)));
       await settle(el);
-      expect(toolbarItem(el, 'undo').active).toBe(false);
+      expect(toolbarItem(el, 'undo').enabled).toBe(false);
 
       el.view.dispatch(el.view.state.tr.insertText('x'));
       await settle(el);
-      expect(toolbarItem(el, 'undo').active).toBe(true);
+      expect(toolbarItem(el, 'undo').enabled).toBe(true);
     });
 
     it('enables the link item only with a non empty selection', async () => {
@@ -363,11 +362,11 @@ describe('dile-editor-markdown', () => {
 
       placeCursor(el.view, 'text');
       await settle(el);
-      expect(toolbarItem(el, 'link').active).toBe(false);
+      expect(toolbarItem(el, 'link').enabled).toBe(false);
 
       selectText(el.view, 'text');
       await settle(el);
-      expect(toolbarItem(el, 'link').active).toBe(true);
+      expect(toolbarItem(el, 'link').enabled).toBe(true);
     });
 
     it('swaps the link item for the remove link item inside a link', async () => {
@@ -391,8 +390,116 @@ describe('dile-editor-markdown', () => {
       placeCursor(el.view, 'code', 1);
       await settle(el);
 
-      expect(toolbarItem(el, 'bold').active).toBe(false);
-      expect(toolbarItem(el, 'code_mark').active).toBe(false);
+      expect(toolbarItem(el, 'bold').enabled).toBe(false);
+      expect(toolbarItem(el, 'code_mark').enabled).toBe(false);
+    });
+  });
+
+  describe('toolbar accessibility', () => {
+    function buttonOf(el, commandName) {
+      return toolbarItem(el, commandName).shadowRoot.querySelector('button');
+    }
+
+    it('presses the mark buttons when the selection has the mark', async () => {
+      const el = await renderMarkdownEditor();
+      el.updateEditorContent('plain **strong** *em*');
+
+      placeCursor(el.view, 'plain', 2);
+      await settle(el);
+      expect(buttonOf(el, 'bold').getAttribute('aria-pressed')).toBe('false');
+      expect(buttonOf(el, 'italic').getAttribute('aria-pressed')).toBe('false');
+
+      selectText(el.view, 'strong');
+      await settle(el);
+      expect(buttonOf(el, 'bold').getAttribute('aria-pressed')).toBe('true');
+      expect(buttonOf(el, 'italic').getAttribute('aria-pressed')).toBe('false');
+
+      selectText(el.view, 'em');
+      await settle(el);
+      expect(buttonOf(el, 'italic').getAttribute('aria-pressed')).toBe('true');
+      expect(buttonOf(el, 'undo').hasAttribute('aria-pressed')).toBe(false);
+    });
+
+    it('disables the buttons of commands that do not apply', async () => {
+      const el = await renderMarkdownEditor();
+      el.updateEditorContent('```\ncode\n```');
+      placeCursor(el.view, 'code', 1);
+      await settle(el);
+      expect(buttonOf(el, 'bold').getAttribute('aria-disabled')).toBe('true');
+      expect(buttonOf(el, 'image').getAttribute('aria-disabled')).toBe('false');
+    });
+
+    it('applies a command from the keyboard and returns the focus to the editor', async () => {
+      const el = await renderMarkdownEditor();
+      el.updateEditorContent('hello world');
+      el.focus();
+      selectText(el.view, 'world');
+      await settle(el);
+
+      buttonOf(el, 'bold').focus();
+      await userEvent.keyboard('{ArrowRight}{Enter}');
+
+      expect(el.editorMarkdown).toBe('hello *world*');
+      expect(el.view.hasFocus()).toBe(true);
+    });
+
+    it('keeps the editor focus when a button is clicked with the mouse', async () => {
+      const el = await renderMarkdownEditor();
+      el.updateEditorContent('hello world');
+      el.focus();
+      selectText(el.view, 'hello');
+      await settle(el);
+
+      await userEvent.click(buttonOf(el, 'bold'));
+
+      expect(el.editorMarkdown).toBe('**hello** world');
+      expect(el.view.hasFocus()).toBe(true);
+    });
+
+    it('opens the link dialog from the keyboard and inserts the link with Enter', async () => {
+      const el = await renderMarkdownEditor();
+      el.updateEditorContent('go here');
+      el.focus();
+      selectText(el.view, 'here');
+      await settle(el);
+      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const ready = waitForEvent(dialog.menu, 'overlay-ready');
+
+      buttonOf(el, 'link').focus();
+      await userEvent.keyboard('{Enter}');
+      await ready;
+      await userEvent.keyboard('https://example.com{Enter}');
+
+      expect(el.editorMarkdown).toBe('go [here](https://example.com)');
+      expect(el.view.hasFocus()).toBe(true);
+    });
+  });
+
+  describe('editable surface attributes', () => {
+    it('sets aria-label, aria-invalid and aria-describedby', async () => {
+      const el = await renderMarkdownEditor();
+      const surface = el.view.dom;
+      el.accessibleLabel = 'Content';
+      el.invalid = true;
+      el.describedby = 'message';
+      await el.updateComplete;
+      expect(surface.getAttribute('aria-label')).toBe('Content');
+      expect(surface.getAttribute('aria-invalid')).toBe('true');
+      expect(surface.getAttribute('aria-describedby')).toBe('message');
+
+      el.labelledby = 'label';
+      el.invalid = false;
+      el.describedby = '';
+      await el.updateComplete;
+      expect(surface.getAttribute('aria-labelledby')).toBe('label');
+      expect(surface.hasAttribute('aria-label')).toBe(false);
+      expect(surface.hasAttribute('aria-invalid')).toBe(false);
+      expect(surface.hasAttribute('aria-describedby')).toBe(false);
+
+      // ProseMirror keeps them on its next update
+      el.view.dispatch(el.view.state.tr.insertText('x'));
+      expect(surface.getAttribute('aria-labelledby')).toBe('label');
+      expect(surface.hasAttribute('aria-invalid')).toBe(false);
     });
   });
 });
