@@ -9,8 +9,8 @@ import { getImageUpload } from './prosemirror/image-upload-plugin.js';
 import { isSafeUrl } from './url-utils.js';
 
 /**
- * Dialog of the `dile-editor` toolbar to insert an image (URL and alt text). Use it in the
- * `dialogTemplate` of a custom `ToolbarImage` command (see the `additionalCommands` docs of `dile-editor`).
+ * Dialog of the `dile-editor` toolbar to insert an image (URL and alt text). The toolbar renders one,
+ * shared by the `ToolbarImage` items (custom `ToolbarImage` items without a `dialogTemplate` open it too).
  * It is labelled as a dialog, moves the focus to the URL field when it opens, accepts with Enter,
  * cancels with Escape and gives the focus back to the editor when it closes. Accept is disabled while
  * the URL is empty or unsafe (like `javascript:` URLs).
@@ -19,6 +19,7 @@ import { isSafeUrl } from './url-utils.js';
  * uploaded and its URL fills the URL field.
  *
  * @fires accept-image-dialog - When the user accepts the dialog. `detail`: `{ src, alt }`: the image URL and its alternative text. Bubbles and is composed.
+ * @internal
  */
 export class DileEditorImageDialog extends EditorDialogMixin(DileI18nMixin(LitElement)) {
   static styles = [editorDialogStyles];

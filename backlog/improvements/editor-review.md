@@ -26,7 +26,7 @@ Resolved: slot content escaping and indentation, `viewSelected` from code, nativ
 
 ## 2. Toolbar and dialogs accessibility
 
-Resolved: toolbar items are `<button>`s with translated names, shortcut tooltips, `aria-pressed` (marks) and `aria-disabled`; `role="toolbar"` with roving tabindex; `ToolbarItem` `label` / `shortcut` / `mark` options; link and image dialogs with labels, focus on open, Enter / Escape, focus back to the editor and no empty URL; default `aria-label`, `aria-invalid` and `aria-describedby` on both views. Still open from this review: the dialogs are rendered inside their toolbar item (one overlay per item), to revisit with the toolbar refactor (5.2).
+Resolved: toolbar items are `<button>`s with translated names, shortcut tooltips, `aria-pressed` (marks) and `aria-disabled`; `role="toolbar"` with roving tabindex; `ToolbarItem` `label` / `shortcut` / `mark` options; link and image dialogs with labels, focus on open, Enter / Escape, focus back to the editor and no empty URL; default `aria-label`, `aria-invalid` and `aria-describedby` on both views. The dialogs are now one per editor, rendered by the toolbar (5.2).
 
 ---
 
@@ -48,40 +48,20 @@ The parser is plain CommonMark (`defaultMarkdownParser`): strikethrough, tables 
 
 ## 5. Architecture and performance
 
-### 5.1 Markdown serialized on every transaction
-
-`dispatchTransaction` serializes the whole document and dispatches `dile-editor-change` for every transaction, including selection changes; `DileEditor.updateValue` then writes the textarea. On long documents every cursor move costs a full serialization. Serialize only when `transaction.docChanged` (and maybe debounce the textarea sync, which is hidden anyway while in design view). The `editorMarkdown` getter used by `isValueExternalyUpdated` also serializes on every `value` update: cache the last serialized value instead.
-
-### 5.2 Toolbar created outside Lit
-
-`menuPlugin` creates `dile-editor-toolbar` with `document.createElement` and inserts it next to `view.dom`, and recomputes all items in `update()` by reassigning arrays. Render the toolbar from `dile-editor-markdown`'s template (it already renders in light DOM) and pass the `EditorView` to it; the plugin only needs to notify state changes. Today `dile-editor-markdown.updated()` forwards `language`, `_menuConfig` and `additionalCommands` to the toolbar by hand, and `updateToolbarVisibility()` toggles its `hidden` attribute when the editor is disabled / readonly; with the toolbar in the template they are plain bindings, and the `parentElement.querySelector` lookup disappears.
-
-### 5.3 Dependencies
-
-- `prosemirror-inputrules`, `prosemirror-dropcursor`, `prosemirror-gapcursor` and `prosemirror-model` are now direct dependencies (4.x). `prosemirror-example-setup` is only used for `buildKeymap` and pulls `prosemirror-menu`, which we do not use: copy the small keymap into the package and drop the dependency.
-
-### 5.4 Naming and cleanup
-
-- `toolbar-item.js`: `ToolbarImage` is created with `command: linkCommand`, which is never used; commented code in `ToolbarImage.checkActive` and `doLinkCommand`.
-- `README.md`: title says `@dile/dile-editor` and "Docs an demos".
-- `DileEditorImageDialog` is public (documented for custom `ToolbarImage` commands) while `DileEditorLinkDialog` is `@internal`; make both consistent.
-
-### 5.5 Languages
-
-Only `en` and `es`. Other localized components support at least `ca`, `fr` and `de` (see `dile-date-range-picker`). Add them once the new keys of 2.1 exist, and make `translationService.importLanguage` fall back to English for unknown languages instead of throwing.
+Resolved: the Markdown is serialized and `dile-editor-change` dispatched only when the document changes (selection changes still update the toolbar), with the last serialization cached for `editorMarkdown`; `dile-editor-toolbar` is rendered by `dile-editor-markdown`'s template with plain bindings (the plugin only notifies view updates) and renders one shared link dialog and one image dialog, opened next to their button (`dialogTemplate` still opens the item's own dialog); `prosemirror-example-setup` replaced by `src/prosemirror/keymap.js`; cleanup (`ToolbarImage` / `ToolbarLink` without `command`, README, both dialogs `@internal`); `ca`, `fr` and `de` translations, unknown languages fall back to English. Not done: debouncing the hidden textarea sync, as its cost is a string assignment, not a serialization.
 
 ---
 
 ## 6. Tests and docs to add with the changes
 
 - Done with sections 2–4: toolbar keyboard use, dialogs, `disabled` / `readonly`, placeholder, sizing, theme, input rules, new commands, links, paste and image upload tests (`src/dile-editor-markdown-editing.spec.js`, `src/url-utils.test.js`), and their docs.
-- Add tests and docs with each remaining item (4.5, 5.x).
+- Done with section 5: `src/dile-editor-markdown-architecture.spec.js` (change events and serialization cache, toolbar bindings, shared dialogs and custom `dialogTemplate`, keymap, languages) and the docs.
+- Add tests and docs with 4.5 when it is done.
 
 ## Suggested order
 
 1. ~~Toolbar accessibility 2.1–2.3~~ (done).
 2. ~~`disabled` / `readonly` / `placeholder` and theme tokens (3.x)~~ (done).
 3. ~~Input rules, missing commands, link editing and paste/upload (4.1–4.4)~~ (done). New `ToolbarItem`s need a `label` translation key, a `shortcut` when they have one, and `mark` when they toggle a mark.
-4. Performance fix 5.1.
-5. Toolbar refactor 5.2 (also move the link / image dialogs out of the toolbar items).
-6. GFM extensions (4.5) as a separate, versioned decision.
+4. ~~Performance fix 5.1 and toolbar refactor 5.2, dependencies, cleanup and languages (5.x)~~ (done).
+5. GFM extensions (4.5) as a separate, versioned decision.

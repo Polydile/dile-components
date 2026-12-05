@@ -1,4 +1,4 @@
-import { LitElement, css } from 'lit';
+import { LitElement, html, css } from 'lit';
 import {
   schema,
   defaultMarkdownParser,
@@ -10,11 +10,11 @@ import { EditorView } from "prosemirror-view";
 import { keymap } from "prosemirror-keymap";
 import { baseKeymap } from "prosemirror-commands";
 import { history } from "prosemirror-history";
-import { buildKeymap } from "prosemirror-example-setup";
 import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import './dile-editor-toolbar.js';
 import { menuPlugin, toolbarElement } from './prosemirror/menu-plugin.js';
+import { buildKeymap } from './prosemirror/keymap.js';
 import { placeholderPlugin } from './prosemirror/placeholder-plugin.js';
 import { selectionHighlightPlugin } from './prosemirror/selection-highlight-plugin.js';
 import { markdownInputRulesPlugin } from './prosemirror/input-rules.js';
@@ -27,7 +27,8 @@ const EXTERNAL_CONTENT = 'dile-editor-external-content';
 
 /**
  * Rich Markdown editor (ProseMirror view with its toolbar) used inside `dile-editor`.
- * Renders in light DOM. Dispatches `dile-editor-markdown-initialized` and `dile-editor-change` (`detail.content`) for its host,
+ * Renders in light DOM: its template is the toolbar, and the ProseMirror surface goes right after it.
+ * The Markdown is only serialized when the document changes, and the last result is cached. Dispatches `dile-editor-markdown-initialized` and `dile-editor-change` (`detail.content`) for its host,
  * and the image upload events (`dile-editor-image-upload`, `dile-editor-image-upload-error`), that cross the
  * shadow root of the host.
  * @internal
@@ -90,26 +91,39 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     return this;
   }
 
+  render() {
+    return html`
+      <dile-editor-toolbar
+        part="toolbar"
+        ?hidden=${!this.editable}
+        .editorView=${this.view}
+        .menuConfig=${this._menuConfig}
+        .additionalCommands=${this.additionalCommands || {}}
+        .language=${this.language}
+      ></dile-editor-toolbar>
+    `;
+  }
+
   firstUpdated() {
-    const editorElement = this;
-    const dispatchChange = this.dispatchChange.bind(this);
     const state = this.createState('');
-    const view = new EditorView(editorElement, {
+    // Mounted after the template, so the surface goes right after the toolbar
+    const view = new EditorView(this, {
       state,
       attributes: () => this.editableAttributes,
       editable: () => this.editable,
       clipboardTextParser: (text, $context, plain) => this.parseClipboardText(text, $context, plain),
-      dispatchTransaction(transaction) {
-        let newState = view.state.apply(transaction)
+      dispatchTransaction: (transaction) => {
+        const newState = view.state.apply(transaction);
         view.updateState(newState);
-        // Content loaded from the host is not a user change
-        if (!transaction.getMeta(EXTERNAL_CONTENT)) {
-          dispatchChange(newState);
+        // Selection changes do not change the Markdown, and content loaded from the host is not a user change
+        if (transaction.docChanged && !transaction.getMeta(EXTERNAL_CONTENT)) {
+          this.dispatchChange(newState);
         }
       }
-    })
+    });
     this.view = view;
-    this.updateToolbarVisibility();
+    // The template binds it from the next render on
+    this.toolbar.editorView = view;
     this.dispatchEvent(new CustomEvent('dile-editor-markdown-initialized'));
   }
 
@@ -120,7 +134,6 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     if (['disabled', 'readonly', 'placeholder'].some(prop => changedProperties.has(prop))) {
       // Recomputes editable, the attributes and the placeholder decoration
       this.view.setProps({});
-      this.updateToolbarVisibility();
     }
     if (['required', 'labelledby', 'accessibleLabel', 'invalid', 'describedby', 'disabled', 'readonly', 'placeholder'].some(prop => changedProperties.has(prop))) {
       // ProseMirror applies editableAttributes on its next update; set them now as well
@@ -133,40 +146,20 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
         }
       });
     }
-    const toolbar = this.toolbar;
     if (changedProperties.has('_menuConfig') && changedProperties.get('_menuConfig') !== undefined) {
       // The input rules follow the enabled toolbar options
       this.reconfigureInputRules();
     }
-    if (toolbar) {
-      if (changedProperties.has('language')) {
-        toolbar.language = this.language;
-      }
-      if (changedProperties.has('_menuConfig')) {
-        toolbar.menuConfig = this._menuConfig;
-      }
-      if (changedProperties.has('additionalCommands')) {
-        toolbar.additionalCommands = this.additionalCommands || {};
-      }
-    }
   }
 
-  /** The toolbar created by the menu plugin */
+  /** The toolbar, rendered right before the editable surface */
   get toolbar() {
-    return this.querySelector(toolbarElement);
+    return this.querySelector(`:scope > ${toolbarElement}`);
   }
 
   /** Whether the content can be edited: not disabled nor readonly */
   get editable() {
     return !this.disabled && !this.readonly;
-  }
-
-  /**
-   * The toolbar is only shown while the content can be edited.
-   * @private
-   */
-  updateToolbarVisibility() {
-    this.toolbar?.toggleAttribute('hidden', !this.editable);
   }
 
   /** ARIA attributes of the contenteditable surface */
@@ -201,10 +194,23 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     return attributes;
   }
 
+  /** Markdown code of the current document. Cached: only serialized again when the document changes. */
   get editorMarkdown() {
-    if(this.view) {
-      return defaultMarkdownSerializer.serialize(this.view.state.doc);
+    if (this.view) {
+      return this.serialize(this.view.state.doc);
     }
+  }
+
+  /**
+   * Serializes a document to Markdown, reusing the last result while the document is the same
+   * (ProseMirror documents are immutable).
+   * @private
+   */
+  serialize(doc) {
+    if (this._serialized?.doc !== doc) {
+      this._serialized = { doc, markdown: defaultMarkdownSerializer.serialize(doc) };
+    }
+    return this._serialized.markdown;
   }
 
   createState(content) {
@@ -220,7 +226,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
         keymap(baseKeymap),
         dropCursor({ color: false, class: 'dile-editor-dropcursor' }),
         gapCursor(),
-        menuPlugin(this._menuConfig, this.additionalCommands, this.language),
+        menuPlugin(() => this.toolbar?.reviewActiveElements()),
         placeholderPlugin(() => this.placeholder),
         selectionHighlightPlugin(),
         imageUploadPlugin({
@@ -252,9 +258,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     if (!this.view || !this.editable) {
       return false;
     }
-    const toolbar = this.toolbar;
-    const linkItem = [...(toolbar?.shadowRoot?.querySelectorAll('dile-editor-toolbar-item') || [])]
-      .find(item => item.item?.commandName == 'link');
+    const linkItem = this.toolbar?.getItemElement('link');
     if (!linkItem) {
       return false;
     }
@@ -363,7 +367,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
   dispatchChange(newState) {
     this.dispatchEvent(new CustomEvent('dile-editor-change', {
       detail: {
-        content: defaultMarkdownSerializer.serialize(newState.doc)
+        content: this.serialize(newState.doc)
       }
     }));
   }

@@ -287,8 +287,7 @@ describe('dile-editor-markdown', () => {
       selectText(el.view, 'here');
       await settle(el);
 
-      const linkItem = toolbarItem(el, 'link');
-      linkItem.shadowRoot.getElementById('linkDialog').dispatchEvent(new CustomEvent('accept-link-dialog', {
+      toolbarOf(el).getDialog('linkDialog').dispatchEvent(new CustomEvent('accept-link-dialog', {
         bubbles: true,
         composed: true,
         detail: { url: 'https://example.com', title: 'Example' },
@@ -303,8 +302,7 @@ describe('dile-editor-markdown', () => {
       placeCursor(el.view, 'pic here', 4);
       await settle(el);
 
-      const imageItem = toolbarItem(el, 'image');
-      imageItem.shadowRoot.getElementById('imageDialog').dispatchEvent(new CustomEvent('accept-image-dialog', {
+      toolbarOf(el).getDialog('imageDialog').dispatchEvent(new CustomEvent('accept-image-dialog', {
         bubbles: true,
         composed: true,
         detail: { src: 'https://example.com/a.png', alt: 'An image' },
@@ -323,7 +321,7 @@ describe('dile-editor-markdown', () => {
       el.view.dispatch(el.view.state.tr.setSelection(NodeSelection.create(el.view.state.doc, imagePos)));
       await settle(el);
 
-      const dialog = toolbarItem(el, 'image').shadowRoot.getElementById('imageDialog');
+      const dialog = toolbarOf(el).getDialog('imageDialog');
       dialog.open(el.view);
 
       expect(dialog.srcInput.value).toBe('https://example.com/a.png');
@@ -466,7 +464,7 @@ describe('dile-editor-markdown', () => {
       el.focus();
       selectText(el.view, 'here');
       await settle(el);
-      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const dialog = toolbarOf(el).getDialog('linkDialog');
       const ready = waitForEvent(dialog.menu, 'overlay-ready');
 
       buttonOf(el, 'link').focus();

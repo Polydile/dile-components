@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html } from 'lit';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 import '@dile/ui/components/button/button.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
@@ -6,26 +6,17 @@ import { editorDialogStyles, EditorDialogMixin } from './editor-dialog.js';
 import { getLinkDialogContext } from './prosemirror/link-commands.js';
 
 /**
- * Dialog of the `dile-editor` toolbar to insert or edit a link. Dispatches `accept-link-dialog`
- * (`detail`: `{ url, title, text }`). Inside a link it edits it (fields filled with its URL, text and
+ * Dialog of the `dile-editor` toolbar to insert or edit a link. The toolbar renders one, shared by the
+ * `ToolbarLink` items and the `Mod-k` shortcut. Inside a link it edits it (fields filled with its URL, text and
  * title); with selected text it links the selection (no text field); with no selection it inserts a link
  * with the given text (the URL when the text is empty).
  * It moves the focus to the URL field when it opens, accepts with Enter (only with a safe URL: no
  * `javascript:` and similar ones), cancels with Escape and gives the focus back to the editor when it closes.
+ * @fires accept-link-dialog - When the user accepts the dialog. `detail`: `{ url, title, text }`. Bubbles and is composed.
  * @internal
  */
 export class DileEditorLinkDialog extends EditorDialogMixin(DileI18nMixin(LitElement)) {
-  static styles = [
-    editorDialogStyles,
-    css`
-      :host {
-        --dile-menu-overlay-padding: 0.5rem;
-        --dile-button-padding-y: 0.15rem;
-        --dile-button-font-size: 0.8rem;
-        --dile-button-border-width: 2px;
-      }
-    `
-  ];
+  static styles = [editorDialogStyles];
 
   static get properties() {
     return {

@@ -2,6 +2,8 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import './dile-editor-toolbar.js';
 import { defaultToolbarConfig } from './defaultToolbarConfig.js';
+import { EditorState } from 'prosemirror-state';
+import { schema } from 'prosemirror-markdown';
 
 describe('dile-editor-toolbar', () => {
   afterEach(() => {
@@ -10,7 +12,7 @@ describe('dile-editor-toolbar', () => {
 
   function fakeEditorView() {
     return {
-      state: {},
+      state: EditorState.create({ schema }),
       dispatch: () => {},
       focus: () => {},
     };

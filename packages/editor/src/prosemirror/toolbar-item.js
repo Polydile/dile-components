@@ -16,7 +16,10 @@ import { canLink, getLinkRange, linkActive, removeLinkCommand } from './link-com
  *   button (`aria-pressed`) that is pressed while the selection has the mark.
  * - `isPressed` (optional): `(state) => boolean`, for toggle commands that are not marks (like the
  *   blockquote). When set, the button is a toggle button pressed while it returns `true`.
- * - `dialogTemplate` (optional): `(language) => TemplateResult` of a dialog opened by the button.
+ * - `dialogTemplate` (optional): `(language) => TemplateResult` of a dialog opened by the button. The
+ *   dialog needs the `id` of the item `dialog` (`linkDialog` for `ToolbarLink`, `imageDialog` for
+ *   `ToolbarImage`) and an `open(view)` method. Without it, `ToolbarLink` and `ToolbarImage` open the
+ *   link / image dialog of the editor.
  */
 export class ToolbarItem {
   constructor(config) {
@@ -63,7 +66,7 @@ export class ToolbarItem {
 
 /**
  * Toolbar item that opens the link dialog: it inserts a link at the cursor, applies it to the selected
- * text, or edits the link at the cursor (its `label` is then `link_edit`).
+ * text, or edits the link at the cursor (its `label` is then `link_edit`). It does not need a `command`.
  */
 export class ToolbarLink extends ToolbarItem {
   constructor(config) {
@@ -78,13 +81,17 @@ export class ToolbarLink extends ToolbarItem {
   }
 }
 
+/**
+ * Toolbar item that opens the image dialog, to insert an image or edit the selected one. It does not need
+ * a `command`: it is always enabled.
+ */
 export class ToolbarImage extends ToolbarItem {
   constructor(config) {
     super(config);
     this.dialog = 'imageDialog';
   }
-  checkActive(editorView) {
-    this.active = true
+  checkActive() {
+    this.active = true;
   }
 }
 

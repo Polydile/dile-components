@@ -1,7 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
 import '@dile/ui/components/icon/icon.js';
-import './dile-editor-link-dialog.js';
-import './dile-editor-image-dialog.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 import { formatShortcut } from './prosemirror/toolbar-item.js';
 
@@ -9,7 +7,9 @@ import { formatShortcut } from './prosemirror/toolbar-item.js';
  * Button of the `dile-editor` toolbar: a `<button>` with the translated name of the command
  * (`aria-label`), a tooltip with its shortcut, `aria-pressed` for toggle commands and
  * `aria-disabled` when the command does not apply (it stays focusable, as the toolbar pattern recommends).
- * Opens the item dialog or dispatches `dile-toolbar-command` (`detail.item`).
+ * On click it dispatches `dile-toolbar-command` (`detail.item`), or, for items with a `dialog`,
+ * opens the dialog of their `dialogTemplate` or, without one, dispatches `dile-toolbar-open-dialog`
+ * (`detail`: `{ item, dialog }`) so the toolbar opens its shared dialog.
  * @internal
  */
 export class DileEditorToolbarItem extends DileI18nMixin(LitElement) {
@@ -116,7 +116,17 @@ export class DileEditorToolbarItem extends DileI18nMixin(LitElement) {
   doCommand() {
     if(this.enabled) {
       if(this.item.dialog) {
-        this.shadowRoot.getElementById(this.item.dialog).open(this.editorView);
+        const ownDialog = this.item.dialogTemplate && this.shadowRoot.getElementById(this.item.dialog);
+        if (ownDialog) {
+          ownDialog.open(this.editorView);
+        } else {
+          this.dispatchEvent(new CustomEvent('dile-toolbar-open-dialog', {
+            detail: {
+              item: this.item,
+              dialog: this.item.dialog,
+            }
+          }));
+        }
       } else {
         this.dispatchEvent(new CustomEvent('dile-toolbar-command', {
           detail: {

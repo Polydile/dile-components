@@ -1,4 +1,3 @@
-import { html } from "lit";
 import { undo, redo } from "prosemirror-history";
 import {
   formatBoldIcon,
@@ -25,7 +24,6 @@ import {
   setOrderedListCommand,
   liftCommand,
   codeMarkCommand,
-  linkCommand,
   blockquoteCommand,
   inBlockquote,
   horizontalRuleCommand,
@@ -58,21 +56,17 @@ export const getToolbarItems = (config, additionalItems) => [
     icon: codeIcon,
   }),
   new ToolbarLink({
-    command: linkCommand,
     commandName: 'link',
     shortcut: 'Mod-k',
     icon: insertLinkIcon,
-    dialogTemplate:(language) => html`<dile-editor-link-dialog language="${language}" id="linkDialog"></dile-editor-link-dialog> `,
   }),
   new ToolbarRemoveLink({
     commandName: 'removeLink',
     icon: linkOffIcon,
   }),
   new ToolbarImage({
-    command: linkCommand,
     commandName: 'image',
     icon: imageIcon,
-    dialogTemplate:(language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog> `,
   }),
   new ToolbarItem({
     command: blockquoteCommand,

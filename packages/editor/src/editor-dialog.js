@@ -6,6 +6,10 @@ import { setSelectionHighlight } from './prosemirror/selection-highlight-plugin.
 export const editorDialogStyles = css`
   :host {
     display: block;
+    --dile-menu-overlay-padding: 0.5rem;
+    --dile-button-padding-y: 0.15rem;
+    --dile-button-font-size: 0.8rem;
+    --dile-button-border-width: 2px;
   }
   #trigger {
     display: none;

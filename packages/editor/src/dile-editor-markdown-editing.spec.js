@@ -347,7 +347,7 @@ describe('dile-editor-markdown editing features', () => {
       const el = await renderEditor({ content: 'see [docs](https://example.com "Docs")' });
       placeCursor(el.view, 'docs', 2);
       await settle(el);
-      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const dialog = toolbarOf(el).getDialog('linkDialog');
       dialog.open(el.view);
       await dialog.updateComplete;
       expect(dialog.urlInput.value).toBe('https://example.com');
@@ -365,7 +365,7 @@ describe('dile-editor-markdown editing features', () => {
       const el = await renderEditor({ content: 'go here' });
       selectText(el.view, 'here');
       await settle(el);
-      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const dialog = toolbarOf(el).getDialog('linkDialog');
       dialog.open(el.view);
       expect(dialog.textInput.hidden).toBe(true);
       dialog.close();
@@ -376,7 +376,7 @@ describe('dile-editor-markdown editing features', () => {
       el.focus();
       selectText(el.view, 'mundo');
       await clickToolbarItem(el, 'link');
-      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const dialog = toolbarOf(el).getDialog('linkDialog');
       await vi.waitFor(() => expect(dialog.shadowRoot.activeElement).toBe(dialog.urlInput));
 
       const highlighted = el.view.dom.querySelectorAll('.selection-highlight');
@@ -393,7 +393,7 @@ describe('dile-editor-markdown editing features', () => {
       const el = await renderEditor({ content: 'hola mundo' });
       selectText(el.view, 'mundo');
       await settle(el);
-      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const dialog = toolbarOf(el).getDialog('linkDialog');
       dialog.open(el.view);
       expect(el.view.dom.querySelector('.selection-highlight')).not.toBeNull();
 
@@ -410,7 +410,7 @@ describe('dile-editor-markdown editing features', () => {
       const mod = /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? 'Meta' : 'Control';
       await userEvent.keyboard(`{${mod}>}k{/${mod}}`);
 
-      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const dialog = toolbarOf(el).getDialog('linkDialog');
       await vi.waitFor(() => expect(dialog.shadowRoot.activeElement).toBe(dialog.urlInput));
       expect(dialog.textInput.hidden).toBe(true);
       expect(toolbarItem(el, 'link').button.getAttribute('title')).toMatch(/\+K\)$/);
@@ -432,7 +432,7 @@ describe('dile-editor-markdown editing features', () => {
       const el = await renderEditor({ content: 'go' });
       placeCursor(el.view, 'go', 2);
       await settle(el);
-      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      const dialog = toolbarOf(el).getDialog('linkDialog');
       dialog.open(el.view);
       expect(dialog.textInput.hidden).toBe(false);
       dialog.urlInput.value = 'https://example.com';
@@ -574,7 +574,7 @@ describe('dile-editor-markdown editing features', () => {
     it('shows the file field only with an uploader, and fills the URL with the upload', async () => {
       const el = await renderEditor();
       await settle(el);
-      const dialog = toolbarItem(el, 'image').shadowRoot.getElementById('imageDialog');
+      const dialog = toolbarOf(el).getDialog('imageDialog');
       dialog.open(el.view);
       await dialog.updateComplete;
       expect(dialog.fileInput.hidden).toBe(true);

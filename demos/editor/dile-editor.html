@@ -60,6 +60,26 @@
     <p>
       <dile-editor language="es"></dile-editor>
     </p>
+
+    <h2>Other languages</h2>
+    <p>
+      <label>Language
+        <select id="languageselect">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="ca">Català</option>
+          <option value="fr" selected>Français</option>
+          <option value="de">Deutsch</option>
+          <option value="xx">Unknown (falls back to English)</option>
+        </select>
+      </label>
+      <dile-editor id="languageeditor" language="fr" label="Language demo"></dile-editor>
+    </p>
+    <script>
+      document.getElementById('languageselect').addEventListener('change', (e) => {
+        document.getElementById('languageeditor').language = e.target.value;
+      });
+    </script>
     
       <h2>Initialized editor</h2>
     <p>
@@ -208,6 +228,7 @@ The colors come from the **theme tokens**, like `--dile-on-background-color`.
             label: 'Bold (custom)',
             shortcut: 'Mod-b',
           });
+          // With its own dialog (dialogTemplate). Without dialogTemplate it opens the image dialog of the editor.
           const newImage = new ToolbarImage({
             command: linkCommand,
             commandName: 'image',

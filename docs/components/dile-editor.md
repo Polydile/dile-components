@@ -52,7 +52,7 @@ This is a markdown editor.
 - **pasteMarkdown**: Boolean, parses plain text pasted (or dropped) in the rich view as Markdown, so `**bold**` or `- item` are pasted as formatted content. Without it the plain text is pasted as it is. Text pasted inside a code block is never parsed, and rich content copied from web pages (HTML) is not affected.
 - **imageUploader**: Function `(file) => Promise<string | { src, alt }>` that uploads an image file and resolves with its URL. When it is set, the image files pasted or dropped in the rich view are uploaded and inserted, and the image dialog shows a file field. See [Image upload](#image-upload).
 - **additionalCommands**: Object, to include additional options on the editor toolbar. See configuration instructions bellow.
-- **language**: String, the interface language. Currently, "es" and "en" are supported, with "en" as the default. It can be changed at any time.
+- **language**: String, the interface language: "en" (default), "es", "ca", "fr" or "de". Other languages fall back to English. It can be changed at any time.
 - **draftKey**: String, enables [draft autosave](#draft-autosave). Identifier of the draft in `localStorage`. Exposed via the `draft-key` attribute.
 - **draft**: Boolean, enables draft autosave with a key generated from the page path and the editor `name` (or `id`). `draftKey` wins when both are set.
 - **draftMaxAge**: Number, minutes a draft is kept. Older drafts are discarded. Default `1440` (one day). `0` means no expiry. Exposed via the `draft-max-age` attribute.
@@ -339,7 +339,9 @@ A `ToolbarItem` is created with these options:
 - **shortcut** (optional): keyboard shortcut shown in the tooltip, in ProseMirror notation (`"Mod-b"`). It does not create the key binding.
 - **mark** (optional): ProseMirror mark type that the command toggles. The button becomes a toggle button, pressed while the selection has the mark.
 - **isPressed** (optional): `(state) => boolean`, for toggle commands that are not marks. The button becomes a toggle button, pressed while it returns `true`.
-- **dialogTemplate** (optional): `(language) => TemplateResult` with a dialog that the button opens (see `ToolbarImage`).
+- **dialogTemplate** (optional): `(language) => TemplateResult` with your own dialog, opened by the button. It needs the `id` of the item's dialog (`imageDialog` for `ToolbarImage`, `linkDialog` for `ToolbarLink`) and an `open(view)` method that receives the ProseMirror view.
+
+`ToolbarImage` and `ToolbarLink` items open the image and link dialogs of the editor (the same dialogs of the default buttons, one per editor), so they need no `command` nor `dialogTemplate`. Items created with a `dialogTemplate`, like `<dile-editor-image-dialog id="imageDialog">`, keep opening their own dialog.
 
 ```javascript
 import { ToolbarItem, ToolbarImage } from '@dile/editor/src/prosemirror/toolbar-item.js';
@@ -347,7 +349,6 @@ import { homeIcon, editIcon } from '@dile/icons';
 import {
   boldCommand,
   headingCommandCreator,
-  linkCommand,
 } from '@dile/editor/src/prosemirror/markdown-commands.js';
 
 const newBold = new ToolbarItem({
@@ -357,11 +358,10 @@ const newBold = new ToolbarItem({
   label: 'Bold (custom)',
   shortcut: 'Mod-b',
 });
+// Opens the image dialog of the editor
 const newImage = new ToolbarImage({
-  command: linkCommand,
   commandName: 'image',
   icon: editIcon,
-  dialogTemplate: (language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog>`,
 });
 const smallHeading = {
   command: headingCommandCreator(6),
@@ -514,7 +514,6 @@ Do you like them?
   import {
     boldCommand,
     headingCommandCreator,
-    linkCommand,
   } from '@dile/editor/src/prosemirror/markdown-commands.js';
   export class DileEditorCustomized extends LitElement {
     static styles = [
@@ -535,10 +534,8 @@ Do you like them?
         shortcut: 'Mod-b',
       });
       const newImage = new ToolbarImage({
-        command: linkCommand,
         commandName: 'image',
         icon: photoIcon,
-        dialogTemplate: (language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog> `,
       });
       const smallHeading = {
         command: headingCommandCreator(6),

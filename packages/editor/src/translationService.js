@@ -1,24 +1,31 @@
 import { TranslationService as OriginalTranslationService } from '@dile/ui/mixins/i18n/TranslationService.js';
 
+/** Languages with translations in `./i18n/` */
+export const supportedLanguages = ['en', 'es', 'ca', 'fr', 'de'];
+
 class TranslationService extends OriginalTranslationService {
 
+  /**
+   * Imports the translations of a language. Unknown languages get the English translations.
+   * @param {string} language
+   */
   async importLanguage(language) {
     switch (language) {
       case 'es':
         return import('./i18n/es.js');
-      case 'en':
-        return import('./i18n/en.js');
+      case 'ca':
+        return import('./i18n/ca.js');
+      case 'fr':
+        return import('./i18n/fr.js');
+      case 'de':
+        return import('./i18n/de.js');
       default:
-        throw new Error(`Unsupported language: ${language}`);
+        return import('./i18n/en.js');
     }
   }
 
   async importFallback() {
-    try {
-      return import('./i18n/en.js');
-    } catch (error) {
-      throw new Error('Fallback translation file not found.');
-    }
+    return import('./i18n/en.js');
   }
 
 }

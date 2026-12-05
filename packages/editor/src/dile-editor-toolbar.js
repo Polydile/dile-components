@@ -1,6 +1,8 @@
 import { LitElement, html, css } from 'lit';
 import { notesIcon } from '@dile/icons'
 import './dile-editor-toolbar-item.js';
+import './dile-editor-link-dialog.js';
+import './dile-editor-image-dialog.js';
 import '@dile/ui/components/select/select.js';
 import { getToolbarItems, getUndoItems, getBlockItems } from './prosemirror/menu-items.js';
 import { schema } from "prosemirror-markdown";
@@ -12,12 +14,16 @@ import { DileI18nMixin } from './DileI18nMixin.js';
  * Toolbar of the rich editor of `dile-editor`: mark buttons, block type selector and undo/redo.
  * Follows the WAI-ARIA toolbar pattern: `role="toolbar"` with a translated `aria-label` and a roving
  * tabindex, so it is one Tab stop and the arrow keys, Home and End move between its controls.
+ * It renders one link dialog and one image dialog, shared by the items that open them (`ToolbarLink`,
+ * `ToolbarImage`), and opened next to the button that opens them. Items with their own
+ * `dialogTemplate` open their own dialog instead.
  * @internal
  */
 export class DileEditorToolbar extends DileI18nMixin(LitElement) {
   static styles = [
     css`
       :host {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -52,6 +58,13 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
       }
       .blocks dile-icon {
         margin-right: 5px;
+      }
+      .dialog {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 0;
+        height: 0;
       }
     `
   ];
@@ -88,6 +101,9 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
       this.setAttribute('aria-label', this.translations.toolbar || 'Formatting');
     }
     this.applyRovingTabIndex();
+    if (changedProperties.has('blockItems') || changedProperties.has('editorView')) {
+      this.syncBlockSelect();
+    }
   }
 
   /**
@@ -188,8 +204,13 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
   
   willUpdate(changedProperties) {
     super.willUpdate?.(changedProperties);
-    if (changedProperties.has('menuConfig') || changedProperties.has('additionalCommands')) {
+    const rebuilt = changedProperties.has('menuConfig') || changedProperties.has('additionalCommands');
+    if (rebuilt) {
       this.buildItems();
+    }
+    if ((rebuilt || changedProperties.has('editorView')) && this.editorView) {
+      // New items or a new view: compute the state of the items for the current selection
+      this.computeItemsState();
     }
   }
 
@@ -200,11 +221,6 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
     this.toolbarItems = getToolbarItems(menuConfig, additionalCommands.toolbarItems || []);
     this.undoItems = getUndoItems(menuConfig, additionalCommands.undoItems || []);
     this.blockItems = getBlockItems(menuConfig, additionalCommands.blockItems || []);
-    if (this.hasUpdated && this.editorView) {
-      // Items rebuilt after a config change: compute their state for the current selection
-      this.computeActive(this.toolbarItems);
-      this.computeActive(this.undoItems);
-    }
   }
 
   render() {
@@ -217,7 +233,66 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
         `
         : ''
       }
+      <dile-editor-link-dialog
+        id="linkDialog"
+        class="dialog"
+        .language=${this.language}
+        @accept-link-dialog=${this.doLinkCommand}
+      ></dile-editor-link-dialog>
+      <dile-editor-image-dialog
+        id="imageDialog"
+        class="dialog"
+        .language=${this.language}
+        @accept-image-dialog=${this.doImageCommand}
+      ></dile-editor-image-dialog>
     `;
+  }
+
+  /**
+   * The shared dialog with the given id (`linkDialog`, `imageDialog`).
+   * @param {string} id
+   */
+  getDialog(id) {
+    return this.shadowRoot?.getElementById(id) || null;
+  }
+
+  /**
+   * The rendered `dile-editor-toolbar-item` of a command.
+   * @param {string} commandName
+   */
+  getItemElement(commandName) {
+    return [...(this.shadowRoot?.querySelectorAll('dile-editor-toolbar-item') || [])]
+      .find(element => element.item?.commandName == commandName) || null;
+  }
+
+  /**
+   * Opens a shared dialog for the current selection, next to the button that opens it.
+   * @param {string} id - `linkDialog` or `imageDialog`.
+   * @param {HTMLElement} [anchor] - The element the dialog opens next to.
+   * @returns {boolean} Whether there is such a dialog.
+   */
+  openDialog(id, anchor) {
+    const dialog = this.getDialog(id);
+    if (!dialog || !this.editorView) {
+      return false;
+    }
+    if (anchor) {
+      const toolbarRect = this.getBoundingClientRect();
+      const anchorRect = anchor.getBoundingClientRect();
+      dialog.style.left = `${anchorRect.left - toolbarRect.left}px`;
+      dialog.style.top = `${anchorRect.bottom - toolbarRect.top}px`;
+    }
+    dialog.open(this.editorView);
+    return true;
+  }
+
+  /**
+   * An item without a `dialogTemplate` asks for a shared dialog.
+   * @private
+   */
+  onOpenDialog(e) {
+    e.stopPropagation();
+    this.openDialog(e.detail.dialog, e.target);
   }
 
   showItems(items, cssClass) {
@@ -233,10 +308,11 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
                 .itemLabel=${item.label}
                 .item=${item}
                 @dile-toolbar-command=${this.doCommand}
+                @dile-toolbar-open-dialog=${this.onOpenDialog}
                 @accept-link-dialog=${this.doLinkCommand}
                 @accept-image-dialog=${this.doImageCommand}
                 .editorView=${this.editorView}
-                language="${this.language}"
+                .language=${this.language}
               ></dile-editor-toolbar-item>
               `
             : ''
@@ -301,25 +377,40 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
     this.editorView.focus();
   }
 
+  /** Updates the state of the items for the current state of the editor. Called on every view update. */
   reviewActiveElements() {
-    if (!this.toolbarItems) {
+    if (!this.toolbarItems || !this.editorView) {
       return;
     }
-    this.toolbarItems = this.computeActive(this.toolbarItems);
-    this.undoItems = this.computeActive(this.undoItems);
-    let currentBlock = this.blockItems.find(item => !item.command(this.editorView.state, null, this.editorView))
-    if(currentBlock) {
-      this.blockselect?.quietChange(currentBlock.commandName);
-    } else {
-      this.blockselect?.quietChange('-');
-    }
+    this.computeItemsState();
+    this.requestUpdate();
+    this.syncBlockSelect();
+  }
+
+  /**
+   * Computes the enabled, pressed and visible state of the items.
+   * @private
+   */
+  computeItemsState() {
+    this.computeActive(this.toolbarItems);
+    this.computeActive(this.undoItems);
   }
 
   computeActive(items) {
-    return items.map(item => {
-      item.checkActive(this.editorView);
-      return item;
-    });
+    items?.forEach(item => item.checkActive(this.editorView));
+    return items;
+  }
+
+  /**
+   * Shows the block type of the selection in the block selector.
+   * @private
+   */
+  syncBlockSelect() {
+    if (!this.blockItems || !this.editorView) {
+      return;
+    }
+    const currentBlock = this.blockItems.find(item => !item.command(this.editorView.state, null, this.editorView));
+    this.blockselect?.quietChange(currentBlock ? currentBlock.commandName : '-');
   }
 
   blockElementChanged(e) {
