@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-tree-view sortable demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import { LitElement, html, css } from 'lit';
+    import '@dile/ui/components/tree-view/tree-view.js';
+    import { moveTreeNode } from '@dile/ui/components/tree-view/index.js';
+    import '@dile/iconlib/lucide-icons/folder.js';
+    import '@dile/iconlib/lucide-icons/folder-open.js';
+    import '@dile/iconlib/lucide-icons/file.js';
+
+    const folder = (value, label, children, extra = {}) => ({
+      value, label, icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children, ...extra,
+    });
+    const file = (value, label, extra = {}) => ({ value, label, icon: 'lucide.file', ...extra });
+
+    /** Order of the nodes as "a, b (c, d)" text, to see the data change. */
+    const describe = (nodes) => nodes
+      .map((node) => node.children ? `${node.value} (${describe(node.children)})` : node.value)
+      .join(', ');
+
+    /** Data from `items`, reordered with moveTreeNode(). */
+    class TreeSortableItems extends LitElement {
+      static styles = css`
+        :host {
+          display: block;
+        }
+        dile-tree-view {
+          --dile-tree-view-border: 1px solid #e2e8f0;
+          --dile-tree-view-border-radius: 8px;
+          --dile-tree-view-padding: 0.25rem;
+        }
+        .log {
+          margin-top: 0.75rem;
+          font-family: monospace;
+          font-size: 0.85rem;
+          background: #f1f5f9;
+          padding: 0.5rem 0.75rem;
+          border-radius: 6px;
+          color: #334155;
+        }
+      `;
+
+      static properties = {
+        items: { state: true },
+        last: { state: true },
+      };
+
+      constructor() {
+        super();
+        this.items = [
+          folder('src', 'src', [
+            folder('components', 'components', [
+              file('button', 'button.js'),
+              file('card', 'card.js'),
+              file('modal', 'modal.js'),
+            ], { expanded: true }),
+            file('index', 'index.js'),
+            file('utils', 'utils.js'),
+          ], { expanded: true }),
+          folder('docs', 'docs', [
+            file('intro', 'intro.md'),
+            file('install', 'install.md'),
+          ]),
+          file('package', 'package.json'),
+          file('readme', 'README.md', { badge: 'pinned' }),
+        ];
+        this.last = null;
+      }
+
+      _onReorder(e) {
+        const { parentValue, from, to } = e.detail;
+        this.items = moveTreeNode(this.items, parentValue, from, to);
+        this.last = e.detail;
+      }
+
+      render() {
+        return html`
+          <dile-tree-view
+            sortable
+            label="Project files"
+            value="card"
+            .items=${this.items}
+            .canMove=${(node) => node.value !== 'readme'}
+            @dile-tree-view-reorder=${this._onReorder}
+          ></dile-tree-view>
+          <div class="log">
+            ${this.last
+              ? html`Last move: ${this.last.value} in ${this.last.parentValue ?? 'root'}, ${this.last.from} → ${this.last.to}`
+              : 'No moves yet'}
+            <br>Order: ${describe(this.items)}
+          </div>
+        `;
+      }
+    }
+    customElements.define('tree-sortable-items', TreeSortableItems);
+  </script>
+  <style>
+    body {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+    .demo-block {
+      margin-bottom: 2.5rem;
+    }
+    .demo-block p {
+      color: #64748b;
+      margin-top: 0;
+    }
+    #markupTree {
+      --dile-tree-view-border: 1px solid #e2e8f0;
+      --dile-tree-view-border-radius: 8px;
+      --dile-tree-view-padding: 0.25rem;
+      --dile-tree-view-drop-indicator-color: #e11d48;
+      --dile-tree-view-drop-indicator-width: 3px;
+      --dile-tree-view-handle-opacity: 0.3;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-tree-view sortable</h1>
+    <p>With the <code>sortable</code> property the nodes can be reordered among their siblings: drag the handle of a
+      row, or focus a node and press Alt + ↑ / Alt + ↓. The tree dispatches <code>dile-tree-view-reorder</code> and the
+      consumer updates its data.</p>
+
+    <div class="demo-block">
+      <h2>Items, moveTreeNode() and canMove</h2>
+      <p>The data comes from <code>items</code> and is reordered with the <code>moveTreeNode()</code> helper. Expanded
+        branches move with their children, and the selection is kept. "README.md" cannot be moved
+        (<code>canMove</code>).</p>
+      <tree-sortable-items></tree-sortable-items>
+    </div>
+
+    <div class="demo-block">
+      <h2>Markup</h2>
+      <p>With <code>dile-tree-node</code> elements, the event handler moves the element of the node. The drop indicator
+        and the handles are styled with custom properties.</p>
+      <dile-tree-view id="markupTree" sortable label="Tasks">
+        <dile-tree-node value="today" label="Today" expanded>
+          <dile-tree-node value="email" label="Answer emails"></dile-tree-node>
+          <dile-tree-node value="review" label="Review pull requests"></dile-tree-node>
+          <dile-tree-node value="deploy" label="Deploy release"></dile-tree-node>
+        </dile-tree-node>
+        <dile-tree-node value="week" label="This week" expanded>
+          <dile-tree-node value="docs" label="Write docs"></dile-tree-node>
+          <dile-tree-node value="tests" label="Add tests"></dile-tree-node>
+        </dile-tree-node>
+        <dile-tree-node value="someday" label="Someday" branch></dile-tree-node>
+      </dile-tree-view>
+    </div>
+  </div>
+  <script type="module">
+    const tree = document.getElementById('markupTree');
+    tree.addEventListener('dile-tree-view-reorder', (e) => {
+      const element = e.detail.node.element;
+      const siblings = [...element.parentElement.children]
+        .filter((child) => child.localName === 'dile-tree-node' && child !== element);
+      element.parentElement.insertBefore(element, siblings[e.detail.to] ?? null);
+    });
+  </script>
+</body>
+
+</html>

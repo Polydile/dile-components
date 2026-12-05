@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { html } from 'lit';
 import './tree-view.js';
+import { moveTreeNode } from './index.js';
 
 const ITEMS = [
   {
@@ -527,5 +528,168 @@ describe('dile-tree-view', () => {
     el.collapseAll();
     await el.updateComplete;
     expect(treeItems(el).length).toBe(3);
+  });
+
+  describe('sortable', () => {
+    const handle = (li) => row(li).querySelector('.handle');
+    const centerY = (li) => {
+      const rect = row(li).getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+    const pointer = (target, type, clientY) => {
+      target.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, composed: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0, clientY,
+      }));
+    };
+    const listen = (el) => {
+      const events = [];
+      el.addEventListener('dile-tree-view-reorder', (e) => events.push(e.detail));
+      return events;
+    };
+    /** Applies the reorder events to the items, as a consumer does. */
+    const applyReorders = (el) => el.addEventListener('dile-tree-view-reorder', (e) => {
+      el.items = moveTreeNode(el.items, e.detail.parentValue, e.detail.from, e.detail.to);
+    });
+    const altKey = (el, keyName) => {
+      el.shadowRoot.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+        key: keyName, altKey: true, bubbles: true, composed: true, cancelable: true,
+      }));
+      return el.updateComplete;
+    };
+    const labels = (el) => treeItems(el).map((li) => row(li).querySelector('.label').textContent);
+
+    it('renders a drag handle per row only when sortable', async () => {
+      const el = await render();
+      expect(el.shadowRoot.querySelector('[part="handle"]')).toBeNull();
+      el.sortable = true;
+      await el.updateComplete;
+      expect(el.hasAttribute('sortable')).toBe(true);
+      expect(handle(itemByLabel(el, 'Documents')).getAttribute('part')).toBe('handle');
+      expect(handle(itemByLabel(el, 'Documents')).getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('drags a root node to a new position and dispatches dile-tree-view-reorder', async () => {
+      const el = await render('sortable');
+      const events = listen(el);
+      const notes = itemByLabel(el, 'Notes.txt');
+      pointer(handle(notes), 'pointerdown', centerY(notes));
+      pointer(el, 'pointermove', centerY(itemByLabel(el, 'Documents')) - 5);
+      expect(notes.classList.contains('dragging')).toBe(true);
+      expect(el.shadowRoot.querySelector('.drop-indicator').hidden).toBe(false);
+      pointer(el, 'pointerup', centerY(itemByLabel(el, 'Documents')) - 5);
+      expect(events).toEqual([{
+        value: 'notes', node: ITEMS[2], parentValue: null, parentNode: null, from: 2, to: 0,
+      }]);
+      expect(notes.classList.contains('dragging')).toBe(false);
+      expect(el.shadowRoot.querySelector('.drop-indicator').hidden).toBe(true);
+    });
+
+    it('drags a nested node among its siblings and the consumer updates the items', async () => {
+      const el = await render('sortable expanded="docs"');
+      applyReorders(el);
+      const events = listen(el);
+      const cv = itemByLabel(el, 'CV.pdf');
+      pointer(handle(cv), 'pointerdown', centerY(cv));
+      pointer(el, 'pointermove', centerY(itemByLabel(el, 'Archive')) + 5);
+      pointer(el, 'pointerup', centerY(itemByLabel(el, 'Archive')) + 5);
+      await el.updateComplete;
+      expect(events.map(({ value, parentValue, from, to }) => ({ value, parentValue, from, to })))
+        .toEqual([{ value: 'cv', parentValue: 'docs', from: 0, to: 2 }]);
+      expect(labels(el)).toEqual(['Documents', 'Letter.docx', 'Archive', 'CV.pdf', 'Empty folder', 'Notes.txt']);
+    });
+
+    it('does not start a drag, select or reorder on a click on the handle', async () => {
+      const el = await render('sortable');
+      const events = listen(el);
+      const docs = itemByLabel(el, 'Documents');
+      pointer(handle(docs), 'pointerdown', centerY(docs));
+      pointer(el, 'pointermove', centerY(docs) + 2);
+      expect(docs.classList.contains('dragging')).toBe(false);
+      pointer(el, 'pointerup', centerY(docs) + 2);
+      handle(docs).click();
+      await el.updateComplete;
+      expect(events).toEqual([]);
+      expect(el.value).toBeUndefined();
+    });
+
+    it('dispatches nothing when the drag is cancelled or dropped in place', async () => {
+      const el = await render('sortable');
+      const events = listen(el);
+      const docs = itemByLabel(el, 'Documents');
+      pointer(handle(docs), 'pointerdown', centerY(docs));
+      pointer(el, 'pointermove', centerY(itemByLabel(el, 'Notes.txt')) + 5);
+      pointer(el, 'pointercancel', centerY(itemByLabel(el, 'Notes.txt')) + 5);
+      pointer(handle(docs), 'pointerdown', centerY(docs));
+      pointer(el, 'pointermove', centerY(docs) + 8);
+      pointer(el, 'pointerup', centerY(docs) + 8);
+      expect(events).toEqual([]);
+      expect(docs.classList.contains('dragging')).toBe(false);
+    });
+
+    it('moves the focused node with Alt+arrows, keeps the focus on it and announces the move', async () => {
+      const el = await render('sortable expanded="docs" value="cv"');
+      applyReorders(el);
+      const events = listen(el);
+      itemByLabel(el, 'CV.pdf').focus();
+      await altKey(el, 'ArrowDown');
+      await el.updateComplete;
+      expect(events.map(({ value, from, to }) => ({ value, from, to }))).toEqual([{ value: 'cv', from: 0, to: 1 }]);
+      expect(labels(el).slice(0, 4)).toEqual(['Documents', 'Letter.docx', 'CV.pdf', 'Archive']);
+      expect(focused(el)).toBe('CV.pdf');
+      expect(el.value).toBe('cv');
+      expect(el.expanded).toEqual(['docs']);
+      expect(el.shadowRoot.querySelector('[aria-live]').textContent.trim()).toBe('CV.pdf, position 2 of 3 in Documents');
+      await altKey(el, 'ArrowUp');
+      await altKey(el, 'ArrowUp');
+      await el.updateComplete;
+      expect(events.length).toBe(2);
+      expect(labels(el).slice(0, 4)).toEqual(['Documents', 'CV.pdf', 'Letter.docx', 'Archive']);
+    });
+
+    it('uses a custom reorderMessage', async () => {
+      const el = await render('sortable');
+      el.reorderMessage = ({ label, position, size }) => `${label}: ${position}/${size}`;
+      itemByLabel(el, 'Documents').focus();
+      await altKey(el, 'ArrowDown');
+      expect(el.shadowRoot.querySelector('[aria-live]').textContent.trim()).toBe('Documents: 2/3');
+    });
+
+    it('respects canMove and the disabled tree', async () => {
+      const el = await render('sortable');
+      el.canMove = (node, parentNode) => node.value !== 'docs' && parentNode === null;
+      await el.updateComplete;
+      const events = listen(el);
+      expect(handle(itemByLabel(el, 'Documents')).hasAttribute('part')).toBe(false);
+      itemByLabel(el, 'Documents').focus();
+      await altKey(el, 'ArrowDown');
+      expect(events).toEqual([]);
+      el.disabled = true;
+      await el.updateComplete;
+      expect(handle(itemByLabel(el, 'Notes.txt')).hasAttribute('part')).toBe(false);
+    });
+
+    it('keeps Alt+arrows as plain navigation without sortable', async () => {
+      const el = await render();
+      const events = listen(el);
+      itemByLabel(el, 'Documents').focus();
+      await altKey(el, 'ArrowDown');
+      expect(events).toEqual([]);
+      expect(focused(el)).toBe('Empty folder');
+    });
+  });
+});
+
+describe('moveTreeNode', () => {
+  it('moves root nodes and nested nodes, copying only the changed path', () => {
+    const roots = moveTreeNode(ITEMS, null, 2, 0);
+    expect(roots.map((node) => node.value)).toEqual(['notes', 'docs', 'empty']);
+    const nested = moveTreeNode(ITEMS, 'docs', 0, 2);
+    expect(nested[0].children.map((node) => node.value)).toEqual(['letter', 'archive', 'cv']);
+    expect(nested[0]).not.toBe(ITEMS[0]);
+    expect(nested[1]).toBe(ITEMS[1]);
+    expect(ITEMS[0].children[0].value).toBe('cv');
+    const deep = moveTreeNode([{ value: 1, children: [{ value: 2, children: ['a', 'b'] }] }], 2, 0, 1);
+    expect(deep[0].children[0].children).toEqual(['b', 'a']);
+    expect(moveTreeNode(ITEMS, 'missing', 0, 1)).toBe(ITEMS);
   });
 });

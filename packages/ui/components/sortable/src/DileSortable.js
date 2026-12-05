@@ -1,7 +1,5 @@
 import { LitElement, html, css } from 'lit';
-
-const AUTOSCROLL_EDGE = 48;
-const AUTOSCROLL_SPEED = 12;
+import { startPointerDrag, transitionDuration } from '../../../lib/drag/pointerDrag.js';
 
 /**
  * Container that lets the user reorder its children dragging them by a handle, with the mouse,
@@ -48,10 +46,7 @@ export class DileSortable extends LitElement {
     this.dragging = false;
     this._drag = null;
     this._onPointerDown = this._onPointerDown.bind(this);
-    this._onPointerMove = this._onPointerMove.bind(this);
-    this._onPointerUp = this._onPointerUp.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
-    this._autoScroll = this._autoScroll.bind(this);
   }
 
   connectedCallback() {
@@ -64,7 +59,7 @@ export class DileSortable extends LitElement {
     super.disconnectedCallback();
     this.removeEventListener('pointerdown', this._onPointerDown);
     this.removeEventListener('keydown', this._onKeyDown);
-    this._finishDrag(false);
+    this._drag?.session.cancel();
   }
 
   render() {
@@ -105,30 +100,28 @@ export class DileSortable extends LitElement {
         : 0;
 
     this._drag = {
-      pointerId: e.pointerId,
       handle: target.handle,
       item: target.item,
       items,
       rects,
       from,
       to: from,
-      startY: e.clientY,
-      startScrollY: window.scrollY,
-      lastClientY: e.clientY,
       shift: draggedRect.height + gap,
-      rafId: null,
     };
+    this._drag.session = startPointerDrag(this, e, {
+      onStart: () => this._startDrag(),
+      onMove: (dy) => this._updatePositions(dy),
+      onEnd: (commit) => this._finishDrag(commit),
+    });
+  }
 
-    this.setPointerCapture(e.pointerId);
-    this.addEventListener('pointermove', this._onPointerMove);
-    this.addEventListener('pointerup', this._onPointerUp);
-    this.addEventListener('pointercancel', this._onPointerUp);
-
+  _startDrag() {
+    const { item, items } = this._drag;
     this.dragging = true;
     const style = getComputedStyle(this);
-    const duration = this._transitionDuration(style);
-    target.item.setAttribute('data-sortable-dragging', '');
-    Object.assign(target.item.style, {
+    const duration = transitionDuration(this, '--dile-sortable-transition-duration', '150ms', style);
+    item.setAttribute('data-sortable-dragging', '');
+    Object.assign(item.style, {
       position: 'relative',
       zIndex: '2',
       transition: 'none',
@@ -137,32 +130,17 @@ export class DileSortable extends LitElement {
     });
     const background = style.getPropertyValue('--dile-sortable-dragging-background-color').trim();
     if (background) {
-      target.item.style.backgroundColor = background;
+      item.style.backgroundColor = background;
     }
-    items.forEach((item) => {
-      if (item !== target.item) {
-        item.style.transition = `transform ${duration}`;
+    items.forEach((other) => {
+      if (other !== item) {
+        other.style.transition = `transform ${duration}`;
       }
     });
   }
 
-  _transitionDuration(style = getComputedStyle(this)) {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return '0ms';
-    }
-    return style.getPropertyValue('--dile-sortable-transition-duration').trim() || '150ms';
-  }
-
-  _onPointerMove(e) {
-    if (!this._drag || e.pointerId !== this._drag.pointerId) return;
-    this._drag.lastClientY = e.clientY;
-    this._updatePositions();
-    this._scheduleAutoScroll();
-  }
-
-  _updatePositions() {
+  _updatePositions(dy) {
     const drag = this._drag;
-    const dy = drag.lastClientY - drag.startY + (window.scrollY - drag.startScrollY);
     drag.item.style.transform = `translateY(${dy}px)`;
 
     const draggedRect = drag.rects[drag.from];
@@ -182,45 +160,10 @@ export class DileSortable extends LitElement {
     });
   }
 
-  _scheduleAutoScroll() {
-    if (this._drag && this._drag.rafId === null) {
-      this._drag.rafId = requestAnimationFrame(this._autoScroll);
-    }
-  }
-
-  _autoScroll() {
-    const drag = this._drag;
-    if (!drag) return;
-    drag.rafId = null;
-    const y = drag.lastClientY;
-    let delta = 0;
-    if (y < AUTOSCROLL_EDGE) delta = -AUTOSCROLL_SPEED;
-    else if (y > window.innerHeight - AUTOSCROLL_EDGE) delta = AUTOSCROLL_SPEED;
-    if (!delta) return;
-    const before = window.scrollY;
-    window.scrollBy(0, delta);
-    if (window.scrollY !== before) {
-      this._updatePositions();
-      this._scheduleAutoScroll();
-    }
-  }
-
-  _onPointerUp(e) {
-    if (!this._drag || e.pointerId !== this._drag.pointerId) return;
-    this._finishDrag(e.type === 'pointerup');
-  }
-
   _finishDrag(commit) {
     const drag = this._drag;
     if (!drag) return;
     this._drag = null;
-    if (drag.rafId !== null) cancelAnimationFrame(drag.rafId);
-    if (this.hasPointerCapture?.(drag.pointerId)) {
-      this.releasePointerCapture(drag.pointerId);
-    }
-    this.removeEventListener('pointermove', this._onPointerMove);
-    this.removeEventListener('pointerup', this._onPointerUp);
-    this.removeEventListener('pointercancel', this._onPointerUp);
     this.dragging = false;
 
     drag.item.removeAttribute('data-sortable-dragging');

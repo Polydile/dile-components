@@ -13,6 +13,8 @@ Container that lets the user reorder its children dragging them by a handle, wit
 
 The component **does not move the DOM**. It previews the movement with transforms and, when the item is dropped, emits `dile-sortable-change` with the `from` and `to` indexes. You reorder your data and render again. In Lit, use `repeat()` with a stable key so the children keep their state. The `moveItem(array, from, to)` helper returns a reordered copy of an array.
 
+> **Note:** `dile-sortable` sorts flat lists of its direct children. To reorder the nodes of a [dile-tree-view](/components/dile-tree-view/), use its own `sortable` property.
+
 ## Installation
 
 ```bash

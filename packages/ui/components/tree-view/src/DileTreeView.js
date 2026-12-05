@@ -4,10 +4,17 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '@dile/iconlib/dile-iconlib.js';
 import '@dile/iconlib/lucide-icons/chevron-right.js';
+import '@dile/iconlib/lucide-icons/grip-vertical.js';
 import '../../spinner/spinner-icon.js';
+import { startPointerDrag } from '../../../lib/drag/pointerDrag.js';
 
 const NODE_TAG = 'dile-tree-node';
 const TYPEAHEAD_TIMEOUT = 500;
+const DRAG_THRESHOLD = 4;
+
+/** Default text announced to screen readers after a node is moved. */
+const defaultReorderMessage = ({ label, position, size, parentLabel }) =>
+  `${label}, position ${position} of ${size}${parentLabel ? ` in ${parentLabel}` : ''}`;
 
 /** Converts a comma separated attribute into an array of strings. */
 const listConverter = {
@@ -37,6 +44,7 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @fires dile-tree-view-expanded-changed - When a branch is expanded or collapsed by the user, `expand()`, `collapse()` or `toggle()` (not by `expandAll()` / `collapseAll()`). `detail`: `{ value, node, expanded, expandedValues }`: the value and node object of the branch, whether it is now expanded and the values of all the expanded branches. Bubbles and is composed.
  * @fires dile-tree-view-load - When a lazy branch needs its children. `detail`: `{ value, node }`: the value and node object of the branch. Bubbles and is composed.
  * @fires dile-tree-view-load-error - When `loadChildren` rejects (the branch collapses). `detail`: `{ value, node, error }`: the value and node object of the branch and the error. Bubbles and is composed.
+ * @fires dile-tree-view-reorder - When the user moves a node among its siblings in a `sortable` tree, dragging its handle or with Alt+Up / Alt+Down. The tree does not change its data: update `items` (`moveTreeNode()` helper) or move the `dile-tree-node` element. `detail`: `{ value, node, parentValue, parentNode, from, to }`: the value and node object of the moved node, the value and node object of its parent (`null` for root nodes) and its old and new index among its siblings. Bubbles and is composed.
  * @csspart tree - The `role="tree"` list.
  * @csspart row - The row of each node.
  * @csspart row-selected - The row of each selected node (in addition to `row`).
@@ -45,6 +53,8 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @csspart badge - The badge of a node.
  * @csspart empty-branch - The text shown inside an expanded branch without children.
  * @csspart empty - The text shown when the tree has no nodes.
+ * @csspart handle - The drag handle of each row in a `sortable` tree.
+ * @csspart drop-indicator - The line that shows where a dragged node will be dropped.
  * @cssprop [--dile-tree-view-font-size=1rem] - Font size.
  * @cssprop --dile-tree-view-text-color - Text color. Defaults to `--dile-on-background-color`, then the inherited color.
  * @cssprop [--dile-tree-view-background-color=transparent] - Background color.
@@ -83,6 +93,11 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @cssprop [--dile-tree-view-empty-font-size=0.875em] - Font size of the empty texts.
  * @cssprop [--dile-tree-view-disabled-node-opacity=0.5] - Opacity of a disabled node.
  * @cssprop [--dile-tree-view-disabled-opacity=0.6] - Opacity of the disabled tree.
+ * @cssprop [--dile-tree-view-handle-color=currentColor] - Color of the drag handles.
+ * @cssprop [--dile-tree-view-handle-opacity=0.5] - Opacity of the drag handles (1 on hover).
+ * @cssprop --dile-tree-view-drop-indicator-color - Color of the drop indicator line. Defaults to `--dile-tree-view-focus-ring-color`, then `--dile-link-color`, then `#12c9e9`.
+ * @cssprop [--dile-tree-view-drop-indicator-width=2px] - Thickness of the drop indicator line.
+ * @cssprop [--dile-tree-view-dragging-opacity=0.5] - Opacity of the node being dragged.
  */
 export class DileTreeView extends LitElement {
   static get properties() {
@@ -114,6 +129,13 @@ export class DileTreeView extends LitElement {
       loadChildren: { attribute: false },
       /** Optional function `(node) => TemplateResult` to render complementary content after the label. */
       contentRenderer: { attribute: false },
+      /** Lets the user reorder the nodes among their siblings (drag handle, Alt+Up / Alt+Down). Every node needs a `value`. */
+      sortable: { type: Boolean, reflect: true },
+      /** Optional function `(node, parentNode) => boolean`: return `false` to keep a node in place in a sortable tree. `parentNode` is `null` for root nodes. */
+      canMove: { attribute: false },
+      /** Function `({ node, label, position, size, parentNode, parentLabel }) => string` with the text announced to screen readers after a move. The default is in English: "label, position 2 of 3 in parent". */
+      reorderMessage: { attribute: false },
+      _announcement: { state: true },
       _focusedKey: { state: true },
       _loading: { state: true },
       _markupVersion: { state: true },
@@ -240,6 +262,65 @@ export class DileTreeView extends LitElement {
       .empty {
         padding: var(--dile-tree-view-row-padding-y, 0.25rem) var(--dile-tree-view-row-padding-x, 0.5rem);
       }
+      .container {
+        position: relative;
+      }
+      .handle {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--dile-tree-view-toggle-size, 1.25rem);
+        height: var(--dile-tree-view-toggle-size, 1.25rem);
+        margin-inline-start: calc(var(--dile-tree-view-indent, 1.25rem) * var(--level, 0) * -1);
+        margin-inline-end: calc(var(--dile-tree-view-indent, 1.25rem) * var(--level, 0));
+        cursor: grab;
+        touch-action: none;
+        opacity: var(--dile-tree-view-handle-opacity, 0.5);
+        --dile-icon-size: var(--dile-tree-view-toggle-icon-size, 1rem);
+        --dile-icon-color: var(--dile-tree-view-handle-color, currentColor);
+      }
+      .row:hover .handle {
+        opacity: 1;
+      }
+      .handle.fixed {
+        cursor: default;
+      }
+      :host([data-dragging]) {
+        cursor: grabbing;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      :host([data-dragging]) .handle {
+        cursor: grabbing;
+      }
+      li.dragging > .row,
+      li.dragging > ul {
+        opacity: var(--dile-tree-view-dragging-opacity, 0.5);
+      }
+      .drop-indicator {
+        position: absolute;
+        inset-inline-end: 0;
+        height: var(--dile-tree-view-drop-indicator-width, 2px);
+        margin-top: calc(var(--dile-tree-view-drop-indicator-width, 2px) / -2);
+        border-radius: 999px;
+        background-color: var(--dile-tree-view-drop-indicator-color, var(--dile-tree-view-focus-ring-color, var(--dile-link-color, #12c9e9)));
+        pointer-events: none;
+      }
+      .drop-indicator[hidden] {
+        display: none;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
     `;
   }
 
@@ -256,6 +337,12 @@ export class DileTreeView extends LitElement {
     this.emptyText = '';
     this.loadChildren = undefined;
     this.contentRenderer = undefined;
+    this.sortable = false;
+    this.canMove = undefined;
+    this.reorderMessage = defaultReorderMessage;
+    this._announcement = '';
+    this._drag = null;
+    this._refocusKey = null;
     this._focusedKey = null;
     this._loading = new Set();
     this._inFlight = new Set();
@@ -283,6 +370,7 @@ export class DileTreeView extends LitElement {
     super.disconnectedCallback();
     this._observer.disconnect();
     clearTimeout(this._typeaheadTimer);
+    this._drag?.session.cancel();
   }
 
   get _usesItems() {
@@ -650,6 +738,9 @@ export class DileTreeView extends LitElement {
 
   updated(changedProperties) {
     super.updated?.(changedProperties);
+    if (this._refocusKey !== null && (changedProperties.has('items') || changedProperties.has('_markupVersion'))) {
+      this._restoreFocusAfterMove();
+    }
     // Visible expanded branches that wait for their children start loading, whatever
     // expanded them: expand(), the expanded property or attribute, a node's own
     // `expanded` flag, or a data change. Deferred to a microtask so the load (which
@@ -742,6 +833,12 @@ export class DileTreeView extends LitElement {
     if (this.disabled) return;
     const entry = this._entryFromEvent(e);
     if (!entry) return;
+    if (this.sortable && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      e.stopPropagation();
+      this._moveByKeyboard(entry, e.key === 'ArrowUp' ? -1 : 1);
+      return;
+    }
     const visible = this._visibleEntries();
     const index = visible.indexOf(entry);
     let handled = true;
@@ -833,6 +930,144 @@ export class DileTreeView extends LitElement {
   }
 
   // ---------------------------------------------------------------------------
+  // Reordering
+  // ---------------------------------------------------------------------------
+
+  /** Whether the user can move the node of an entry in a sortable tree. */
+  _canMoveEntry(entry) {
+    if (!this.sortable || this.disabled) return false;
+    if (typeof this.canMove === 'function') {
+      return this.canMove(entry.node, entry.parent?.node ?? null) !== false;
+    }
+    return true;
+  }
+
+  _liOf(entry) {
+    return this.shadowRoot.querySelector(`li[data-uid="${entry.uid}"]`);
+  }
+
+  _onHandlePointerDown(e, entry) {
+    if (this._drag || !e.isPrimary || e.button !== 0 || !this._canMoveEntry(entry)) return;
+    const siblings = this._siblings(entry);
+    if (siblings.length < 2) return;
+    // No text selection or touch scrolling from the handle.
+    e.preventDefault();
+    const from = siblings.indexOf(entry);
+    this._drag = { entry, siblings, from, to: from };
+    this._drag.session = startPointerDrag(this, e, {
+      threshold: DRAG_THRESHOLD,
+      onStart: () => this._startDrag(),
+      onMove: (dy, clientY) => this._updateDrop(clientY),
+      onEnd: (commit) => this._finishDrag(commit),
+      onRelease: () => {
+        this._drag = null;
+      },
+    });
+  }
+
+  _startDrag() {
+    const drag = this._drag;
+    const scrollY = window.scrollY;
+    // Positions in document coordinates, so the autoscroll does not invalidate them.
+    drag.others = drag.siblings
+      .filter((sibling) => sibling !== drag.entry)
+      .map((sibling) => {
+        const rect = this._liOf(sibling).getBoundingClientRect();
+        return { top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+      });
+    const container = this.shadowRoot.querySelector('.container').getBoundingClientRect();
+    drag.containerTop = container.top + scrollY;
+    const li = this._liOf(drag.entry);
+    const row = li.querySelector(':scope > .row');
+    const label = row.querySelector('.label').getBoundingClientRect();
+    drag.indicatorStart = Math.max(0, label.left - container.left);
+    drag.li = li;
+    li.classList.add('dragging');
+    this.toggleAttribute('data-dragging', true);
+  }
+
+  _updateDrop(clientY) {
+    const drag = this._drag;
+    if (!drag?.others) return;
+    const y = clientY + window.scrollY;
+    // The new index is the number of the other siblings whose middle is above the pointer.
+    const to = drag.others.filter((rect) => (rect.top + rect.bottom) / 2 < y).length;
+    drag.to = to;
+    const indicator = this.shadowRoot.querySelector('.drop-indicator');
+    if (to === drag.from) {
+      indicator.hidden = true;
+      return;
+    }
+    const lineY = to === 0 ? drag.others[0].top : drag.others[to - 1].bottom;
+    indicator.style.top = `${lineY - drag.containerTop}px`;
+    indicator.style.insetInlineStart = `${drag.indicatorStart}px`;
+    indicator.hidden = false;
+  }
+
+  _finishDrag(commit) {
+    const drag = this._drag;
+    if (!drag) return;
+    this._drag = null;
+    drag.li?.classList.remove('dragging');
+    this.toggleAttribute('data-dragging', false);
+    const indicator = this.shadowRoot?.querySelector('.drop-indicator');
+    if (indicator) indicator.hidden = true;
+    if (commit && drag.to !== drag.from) {
+      this._focusedKey = drag.entry.key;
+      this._reorder(drag.entry, drag.to);
+    }
+  }
+
+  _moveByKeyboard(entry, delta) {
+    if (!this._canMoveEntry(entry)) return;
+    const siblings = this._siblings(entry);
+    const to = siblings.indexOf(entry) + delta;
+    if (to < 0 || to >= siblings.length) return;
+    this._refocusKey = entry.key;
+    this._reorder(entry, to);
+  }
+
+  _reorder(entry, to) {
+    const siblings = this._siblings(entry);
+    const from = siblings.indexOf(entry);
+    const parent = entry.parent;
+    this.dispatchEvent(new CustomEvent('dile-tree-view-reorder', {
+      bubbles: true,
+      composed: true,
+      detail: {
+        value: entry.key,
+        node: entry.node,
+        parentValue: parent ? parent.key : null,
+        parentNode: parent ? parent.node : null,
+        from,
+        to,
+      },
+    }));
+    const message = typeof this.reorderMessage === 'function' ? this.reorderMessage : defaultReorderMessage;
+    this._announcement = message({
+      node: entry.node,
+      label: entry.label,
+      position: to + 1,
+      size: siblings.length,
+      parentNode: parent ? parent.node : null,
+      parentLabel: parent ? parent.label : '',
+    });
+  }
+
+  /** Lit moves the reordered <li>, which can take the focus away: give it back to the moved node. */
+  _restoreFocusAfterMove() {
+    const key = this._refocusKey;
+    this._refocusKey = null;
+    const entry = this._index.get(key);
+    if (!entry) return;
+    const active = document.activeElement;
+    const focusLost = !active || active === document.body || active === this;
+    if (!focusLost && !this._hasFocus()) return;
+    this._focusedKey = key;
+    this._liOf(entry)?.focus();
+  }
+
+  // ---------------------------------------------------------------------------
   // Rendering
   // ---------------------------------------------------------------------------
 
@@ -843,17 +1078,23 @@ export class DileTreeView extends LitElement {
       return this.emptyText ? html`<div class="empty" part="empty">${this.emptyText}</div>` : nothing;
     }
     return html`
-      <ul
-        role="tree"
-        part="tree"
-        aria-label=${ifDefined(this.label || undefined)}
-        aria-multiselectable=${ifDefined(this.selection === 'multiple' ? 'true' : undefined)}
-        aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
-        @keydown=${this._onKeyDown}
-        @focusin=${this._onFocusIn}
-      >
-        ${this._renderEntries(this._roots)}
-      </ul>
+      <div class="container">
+        <ul
+          role="tree"
+          part="tree"
+          aria-label=${ifDefined(this.label || undefined)}
+          aria-multiselectable=${ifDefined(this.selection === 'multiple' ? 'true' : undefined)}
+          aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
+          @keydown=${this._onKeyDown}
+          @focusin=${this._onFocusIn}
+        >
+          ${this._renderEntries(this._roots)}
+        </ul>
+        ${this.sortable ? html`
+          <div class="drop-indicator" part="drop-indicator" hidden></div>
+          <div class="visually-hidden" aria-live="polite">${this._announcement}</div>
+        ` : nothing}
+      </div>
     `;
   }
 
@@ -889,6 +1130,7 @@ export class DileTreeView extends LitElement {
           style="--level: ${entry.level}"
           @click=${(e) => this._onRowClick(e, entry)}
         >
+          ${this.sortable ? this._renderHandle(entry) : nothing}
           <span class="toggle" aria-hidden="true" @click=${isBranch ? (e) => this._onToggleClick(e, entry) : null}>
             ${isBranch ? html`<dile-iconlib icon="lucide.chevron-right"></dile-iconlib>` : nothing}
           </span>
@@ -900,6 +1142,19 @@ export class DileTreeView extends LitElement {
         </div>
         ${expanded && entry.children ? this._renderGroup(entry) : nothing}
       </li>
+    `;
+  }
+
+  _renderHandle(entry) {
+    if (!this._canMoveEntry(entry)) return html`<span class="handle fixed" aria-hidden="true"></span>`;
+    return html`
+      <span
+        class="handle"
+        part="handle"
+        aria-hidden="true"
+        @pointerdown=${(e) => this._onHandlePointerDown(e, entry)}
+        @click=${(e) => e.stopPropagation()}
+      ><dile-iconlib icon="lucide.grip-vertical"></dile-iconlib></span>
     `;
   }
 
