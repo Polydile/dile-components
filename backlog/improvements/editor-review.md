@@ -38,23 +38,7 @@ Resolved: `disabled` (reflected, also from a disabled `<fieldset>` / form throug
 
 ## 4. Editing features
 
-### 4.1 Markdown input rules
-
-`prosemirror-example-setup` is already a dependency, but only `buildKeymap` is used. Typing `# `, `* `, `1. `, `> ` or ```` ``` ```` does nothing in the rich view. Add `buildInputRules(schema)` (or our own rules from `prosemirror-inputrules`), plus mark rules for `**bold**`, `*italic*` and `` `code` ``. Probably the biggest UX gain for a Markdown editor.
-
-### 4.2 Missing toolbar commands for nodes the schema already supports
-
-The `prosemirror-markdown` schema has `blockquote`, `horizontal_rule` and `hard_break`, and `prosemirror-schema-list` exports `sinkListItem` (imported in `markdown-commands.js` but unused). Add toolbar items, all disableable through `disableToolbarItems`: blockquote, horizontal rule, indent list item (sink), and keep `lift`. Also h5/h6 in the block selector (disabled by default if too long?). Add Tab / Shift-Tab in lists (sink / lift) — today only `Mod-[` / `Mod-]`.
-
-### 4.3 Insert a link with no selection, edit an existing link
-
-`ToolbarLink.checkActive` disables the button when the selection is empty, and the dialog `title` field sets the link `title` attribute, not its text. Allow inserting a link at the cursor (add a "Text" field used when the selection is empty) and, when the cursor is inside a link, open the dialog filled with its `href`/`title` to edit it (today only "remove link" is offered). Consider a URL sanitizer (reject `javascript:`) since the Markdown is often rendered elsewhere.
-
-### 4.4 Paste and drop
-
-- Pasting Markdown text in the rich view inserts it as literal text. Add a `clipboardTextParser` that parses plain text as Markdown (maybe behind an option).
-- Pasting/dropping image files does nothing. Add an opt-in upload hook: a cancelable `dile-editor-image-upload` event or an `imageUploader` function property `(file) => Promise<url>`; the editor inserts the image with the returned URL. Same hook could be used by the image dialog (file input).
-- Add `dropCursor()` and `gapCursor()` plugins (from `prosemirror-dropcursor` / `prosemirror-gapcursor`, already transitive deps of `prosemirror-example-setup`) to place the cursor around images and rules.
+Resolved (4.1–4.4): Markdown input rules (`# `…`###### `, `* ` / `- ` / `+ `, `1. `, `> `, three backticks, `**bold**` / `__bold__`, `*italic*` / `_italic_`, `` `code` ``) that follow the enabled toolbar options (`src/prosemirror/input-rules.js`, reconfigured when the config changes); toolbar items `blockquote`, `horizontal_rule`, `sink` and `h5` / `h6` in the block selector, Tab / Shift-Tab in lists only; link dialog that inserts at the cursor (Text field), edits the link at the cursor and rejects unsafe URLs (`src/url-utils.js`, also in the image dialog); `pasteMarkdown`, `imageUploader` with the cancelable `dile-editor-image-upload` and `dile-editor-image-upload-error` events (paste, drop and a file field in the image dialog), `dropCursor()` and `gapCursor()`. Not done: a `Mod-k` shortcut to open the link dialog, and a toggle (pressed state / unwrap) for the blockquote button: it wraps, and "Decrease indent" lifts out of the quote.
 
 ### 4.5 GFM extensions (later)
 
@@ -74,8 +58,7 @@ The parser is plain CommonMark (`defaultMarkdownParser`): strikethrough, tables 
 
 ### 5.3 Dependencies
 
-- Depending on `prosemirror-example-setup` pulls `prosemirror-menu` and other packages we do not use. Depend directly on `prosemirror-inputrules`, `prosemirror-dropcursor`, `prosemirror-gapcursor` and copy the small keymap we need, or keep the package but use more of it (4.1, 4.4). Decide one way.
-- `prosemirror-model` is not imported today; if 4.x needs it, add it as a direct dependency.
+- `prosemirror-inputrules`, `prosemirror-dropcursor`, `prosemirror-gapcursor` and `prosemirror-model` are now direct dependencies (4.x). `prosemirror-example-setup` is only used for `buildKeymap` and pulls `prosemirror-menu`, which we do not use: copy the small keymap into the package and drop the dependency.
 
 ### 5.4 Naming and cleanup
 
@@ -91,13 +74,14 @@ Only `en` and `es`. Other localized components support at least `ca`, `fr` and `
 
 ## 6. Tests and docs to add with the changes
 
-- Component tests for: input rules (4.1). (Toolbar keyboard use, dialogs, `disabled` / `readonly`, placeholder, sizing and theme tests were added with sections 2 and 3.)
-- Docs page: document the new toolbar option names and the image upload hook. Add the input rules (4.1) and new commands (4.2) to the "Keyboard and accessibility" section, which already has the shortcuts table.
+- Done with sections 2–4: toolbar keyboard use, dialogs, `disabled` / `readonly`, placeholder, sizing, theme, input rules, new commands, links, paste and image upload tests (`src/dile-editor-markdown-editing.spec.js`, `src/url-utils.test.js`), and their docs.
+- Add tests and docs with each remaining item (4.5, 5.x).
 
 ## Suggested order
 
 1. ~~Toolbar accessibility 2.1–2.3~~ (done).
 2. ~~`disabled` / `readonly` / `placeholder` and theme tokens (3.x)~~ (done).
-3. Input rules and missing commands (4.1, 4.2), performance fix 5.1. New `ToolbarItem`s need a `label` translation key, a `shortcut` when they have one, and `mark` when they toggle a mark.
-4. Toolbar refactor 5.2 (also move the link / image dialogs out of the toolbar items), link editing and paste/upload (4.3, 4.4).
-5. GFM extensions (4.5) as a separate, versioned decision.
+3. ~~Input rules, missing commands, link editing and paste/upload (4.1–4.4)~~ (done). New `ToolbarItem`s need a `label` translation key, a `shortcut` when they have one, and `mark` when they toggle a mark.
+4. Performance fix 5.1.
+5. Toolbar refactor 5.2 (also move the link / image dialogs out of the toolbar items).
+6. GFM extensions (4.5) as a separate, versioned decision.

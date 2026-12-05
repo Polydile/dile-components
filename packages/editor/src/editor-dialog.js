@@ -1,4 +1,6 @@
 import { html, css } from 'lit';
+import { isSafeUrl } from './url-utils.js';
+import { setSelectionHighlight } from './prosemirror/selection-highlight-plugin.js';
 
 /** Shared styles of the link and image dialogs of the toolbar. */
 export const editorDialogStyles = css`
@@ -19,13 +21,35 @@ export const editorDialogStyles = css`
   input {
     min-width: 0;
   }
+  input[type="file"] {
+    width: 100%;
+    font-size: 0.8rem;
+  }
+  .grid [hidden] {
+    display: none;
+  }
+  .error {
+    margin: 0 0 0.5rem;
+    color: var(--dile-input-message-error-color, #c00);
+    font-size: 0.8rem;
+  }
+  .status {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.8rem;
+  }
+  .status:empty {
+    display: none;
+  }
 `;
 
 /**
  * Behaviour shared by the link and image dialogs of the toolbar: an accessible `dile-menu-overlay`
  * (`role="dialog"`, focus on the first field when it opens), Enter accepts, Escape cancels, the
- * focus returns to the editor when the dialog closes, and Accept is disabled while the first field
- * (the URL) is empty. The class needs `accept()`, `close()` and a first field with `@input=${this.onUrlInput}`.
+ * focus returns to the editor when the dialog closes, the editor selection stays highlighted while the
+ * dialog is open (the focus is in the dialog, so the browser does not paint it), and Accept is disabled while the first field
+ * (the URL) is empty or has an unsafe URL (see `isUrlAllowed()`), or while `_busy`.
+ * The class needs `accept()`, `close()` and a first field with `@input=${this.onUrlInput}`.
  * @private
  */
 export const EditorDialogMixin = (superclass) => class extends superclass {
@@ -33,12 +57,36 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
     return {
       /** Whether the URL field is empty (Accept is disabled) */
       _urlEmpty: { state: true },
+      /** Whether the URL field has an unsafe URL (Accept is disabled and an error is shown) */
+      _urlInvalid: { state: true },
+      /** Whether the dialog is working, like uploading a file (Accept is disabled) */
+      _busy: { state: true },
     };
   }
 
   constructor() {
     super();
     this._urlEmpty = true;
+    this._urlInvalid = false;
+    this._busy = false;
+  }
+
+  /**
+   * Whether the URL can be used. Links reject `javascript:` and other unsafe schemes (see `isSafeUrl()`).
+   * @param {string} url
+   * @protected
+   */
+  isUrlAllowed(url) {
+    return isSafeUrl(url);
+  }
+
+  /**
+   * Whether the URL field has a value that can be accepted.
+   * @protected
+   */
+  get urlAcceptable() {
+    const url = this.firstInput?.value.trim();
+    return !!url && this.isUrlAllowed(url);
   }
 
   /**
@@ -60,7 +108,11 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
           <section class="grid">
             ${fields}
           </section>
-          <dile-button ?disabled=${this._urlEmpty} @click=${this.accept}>${this.translations.accept}</dile-button>
+          ${this._urlInvalid
+            ? html`<p id="urlError" class="error" role="alert">${this.translations.unsafe_url || 'This URL is not allowed'}</p>`
+            : ''
+          }
+          <dile-button ?disabled=${this._urlEmpty || this._urlInvalid || this._busy} @click=${this.accept}>${this.translations.accept}</dile-button>
           <dile-button @click=${this.close}>${this.translations.cancel}</dile-button>
         </div>
       </dile-menu-overlay>
@@ -89,6 +141,7 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
    */
   openDialog(view) {
     this._view = view;
+    setSelectionHighlight(view, true);
     this.onUrlInput();
     this.menu.open();
   }
@@ -105,7 +158,19 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
    * @private
    */
   onUrlInput() {
-    this._urlEmpty = !this.firstInput?.value.trim();
+    const url = this.firstInput?.value.trim();
+    this._urlEmpty = !url;
+    this._urlInvalid = !!url && !this.isUrlAllowed(url);
+    const input = this.firstInput;
+    if (input) {
+      if (this._urlInvalid) {
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', 'urlError');
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
+    }
   }
 
   /**
@@ -125,6 +190,7 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
    * @private
    */
   onOverlayClosed() {
+    setSelectionHighlight(this._view, false);
     if (this._view && this.shadowRoot.activeElement) {
       this._view.focus();
     }

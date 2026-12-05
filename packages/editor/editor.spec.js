@@ -1004,3 +1004,66 @@ describe('dile-editor form field parity', () => {
     });
   });
 });
+
+describe('dile-editor editing features', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderEditor(html = '<dile-editor></dile-editor>') {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    await vi.waitFor(() => expect(el.initialized).toBe(true));
+    await el.updateComplete;
+    return el;
+  }
+
+  const markdownOf = (el) => el.shadowRoot.querySelector('dile-editor-markdown');
+  const toolbarOf = (el) => markdownOf(el).querySelector('dile-editor-toolbar');
+  const itemNames = (el) => [...toolbarOf(el).shadowRoot.querySelectorAll('dile-editor-toolbar-item')].map(i => i.item.commandName);
+
+  it('converts Markdown typed in the rich view and updates value', async () => {
+    const el = await renderEditor();
+    el.focus();
+    await userEvent.keyboard('## Title');
+    expect(el.value).toBe('## Title');
+  });
+
+  it('disables the new toolbar options and their input rules with disableToolbarItems', async () => {
+    const el = await renderEditor('<dile-editor disableToolbarItems="blockquote|horizontal_rule|sink|h1"></dile-editor>');
+    await toolbarOf(el).updateComplete;
+    expect(itemNames(el)).not.toContain('blockquote');
+    expect(itemNames(el)).not.toContain('horizontal_rule');
+    expect(itemNames(el)).not.toContain('sink');
+    el.focus();
+    await userEvent.keyboard('# a');
+    expect(el.value).toBe('\\# a');
+  });
+
+  it('forwards pasteMarkdown and imageUploader to the rich editor', async () => {
+    const uploader = async () => 'https://cdn.example.com/a.png';
+    const el = await renderEditor('<dile-editor pasteMarkdown></dile-editor>');
+    el.imageUploader = uploader;
+    await el.updateComplete;
+    expect(markdownOf(el).pasteMarkdown).toBe(true);
+    expect(markdownOf(el).imageUploader).toBe(uploader);
+
+    markdownOf(el).view.pasteText('**bold**');
+    expect(el.value).toBe('**bold**');
+  });
+
+  it('dispatches the image upload events from the host element', async () => {
+    const el = await renderEditor('<dile-editor>text</dile-editor>');
+    el.imageUploader = async () => { throw new Error('Failed'); };
+    await el.updateComplete;
+    const events = [];
+    el.addEventListener('dile-editor-image-upload', (e) => events.push(e.type));
+    el.addEventListener('dile-editor-image-upload-error', (e) => events.push(e.type));
+    const data = new DataTransfer();
+    data.items.add(new File(['x'], 'a.png', { type: 'image/png' }));
+    markdownOf(el).view.dom.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(events).toEqual(['dile-editor-image-upload', 'dile-editor-image-upload-error']));
+    expect(el.value).toBe('text');
+  });
+});

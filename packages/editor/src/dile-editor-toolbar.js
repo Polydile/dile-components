@@ -3,8 +3,9 @@ import { notesIcon } from '@dile/icons'
 import './dile-editor-toolbar-item.js';
 import '@dile/ui/components/select/select.js';
 import { getToolbarItems, getUndoItems, getBlockItems } from './prosemirror/menu-items.js';
-import { linkCommand } from './prosemirror/markdown-commands.js';
 import { schema } from "prosemirror-markdown";
+import { setLinkCommand } from './prosemirror/link-commands.js';
+import { isSafeUrl } from './url-utils.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
 /**
@@ -229,6 +230,7 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
               <dile-editor-toolbar-item 
                 .enabled=${!!item.active}
                 .pressed=${item.pressed}
+                .itemLabel=${item.label}
                 .item=${item}
                 @dile-toolbar-command=${this.doCommand}
                 @accept-link-dialog=${this.doLinkCommand}
@@ -275,19 +277,28 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
     this.editorView.focus();
   }
 
+  /**
+   * Inserts, applies or edits the link of the link dialog (`detail`: `{ url, title, text }`).
+   * @private
+   */
   doLinkCommand(e) {
-    let attrs = { title: e.detail.title, href: e.detail.url }
-    let currentLinkCommand = linkCommand(attrs);
-    currentLinkCommand(this.editorView.state, this.editorView.dispatch);
-    // let node = schema.text(attrs.title, [schema.marks.link.create(attrs)])
-    // this.editorView.dispatch(this.editorView.state.tr.replaceSelectionWith(node, false))
+    const { url, title, text } = e.detail;
+    setLinkCommand({ href: url, title, text })(this.editorView.state, this.editorView.dispatch);
   }
 
+  /**
+   * Inserts the image of the image dialog (`detail`: `{ src, alt }`). Unsafe URLs are ignored.
+   * @private
+   */
   doImageCommand(e) {
-    let nodeType = schema.nodes.image
+    const { src, alt } = e.detail;
+    if (!isSafeUrl(src, { image: true })) {
+      return;
+    }
+    const nodeType = schema.nodes.image;
     this.editorView.dispatch(
-      this.editorView.state.tr.replaceSelectionWith(nodeType.createAndFill(e.detail)))
-    this.editorView.focus()
+      this.editorView.state.tr.replaceSelectionWith(nodeType.createAndFill({ src, alt: alt || null })));
+    this.editorView.focus();
   }
 
   reviewActiveElements() {

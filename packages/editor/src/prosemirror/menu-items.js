@@ -7,6 +7,8 @@ import {
   redoIcon,
   undoIcon,
   formatIndentDecreaseIcon,
+  formatIndentIncreaseIcon,
+  formatQuoteIcon,
   formatListBulletedIcon,
   formatListNumberedIcon,
   insertLinkIcon,
@@ -24,7 +26,11 @@ import {
   liftCommand,
   codeMarkCommand,
   linkCommand,
+  blockquoteCommand,
+  horizontalRuleCommand,
+  sinkCommand,
 } from './markdown-commands.js';
+import { horizontalRuleIcon } from '../icons.js';
 import { schema } from "prosemirror-markdown";
 import { ToolbarItem, ToolbarLink, ToolbarRemoveLink, ToolbarImage } from "./toolbar-item.js";
 
@@ -67,6 +73,18 @@ export const getToolbarItems = (config, additionalItems) => [
     dialogTemplate:(language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog> `,
   }),
   new ToolbarItem({
+    command: blockquoteCommand,
+    commandName: 'blockquote',
+    shortcut: 'Ctrl->',
+    icon: formatQuoteIcon,
+  }),
+  new ToolbarItem({
+    command: horizontalRuleCommand,
+    commandName: 'horizontal_rule',
+    shortcut: 'Mod-_',
+    icon: horizontalRuleIcon,
+  }),
+  new ToolbarItem({
     command: setUnorderedListCommand,
     commandName: 'unordered_list',
     shortcut: 'Shift-Ctrl-8',
@@ -83,6 +101,12 @@ export const getToolbarItems = (config, additionalItems) => [
     commandName: 'lift',
     shortcut: 'Mod-[',
     icon: formatIndentDecreaseIcon,
+  }),
+  new ToolbarItem({
+    command: sinkCommand,
+    commandName: 'sink',
+    shortcut: 'Mod-]',
+    icon: formatIndentIncreaseIcon,
   }),
   ...additionalItems,
 ].filter(item => config[item.commandName] !== false);
@@ -127,6 +151,14 @@ export const getBlockItems = (config, additionalItems) => [
   {
     command: headingCommandCreator(4),
     commandName: 'h4',
+  },
+  {
+    command: headingCommandCreator(5),
+    commandName: 'h5',
+  },
+  {
+    command: headingCommandCreator(6),
+    commandName: 'h6',
   },
   ...additionalItems,
 ].filter(item => config[item.commandName] !== false);

@@ -58,7 +58,7 @@ describe('dile-editor-link-dialog', () => {
     el.addEventListener('accept-link-dialog', (e) => { detail = e.detail; });
     el.accept();
 
-    expect(detail).toEqual({ url: 'https://example.com', title: 'Example' });
+    expect(detail).toEqual({ url: 'https://example.com', title: 'Example', text: '' });
   });
 
   describe('accessibility', () => {
@@ -132,7 +132,7 @@ describe('dile-editor-link-dialog', () => {
 
       await userEvent.keyboard('https://example.com{Enter}');
 
-      expect(detail).toEqual({ url: 'https://example.com', title: '' });
+      expect(detail).toEqual({ url: 'https://example.com', title: '', text: '' });
       expect(el.menu.opened).toBe(false);
       expect(document.activeElement).toBe(view.editable);
     });
@@ -151,6 +151,45 @@ describe('dile-editor-link-dialog', () => {
       expect(fired).toBe(false);
       expect(el.menu.opened).toBe(false);
       expect(document.activeElement).toBe(view.editable);
+    });
+  });
+
+  describe('URL validation and text field', () => {
+    it('rejects javascript: URLs with an error message and Accept disabled', async () => {
+      const el = await renderDialog();
+      el.urlInput.value = 'javascript:alert(1)';
+      el.onUrlInput();
+      await el.updateComplete;
+      const acceptButton = el.shadowRoot.querySelector('dile-button');
+      expect(acceptButton.disabled).toBe(true);
+      const error = el.shadowRoot.getElementById('urlError');
+      expect(error.textContent).toBe('This URL is not allowed');
+      expect(error.getAttribute('role')).toBe('alert');
+      expect(el.urlInput.getAttribute('aria-invalid')).toBe('true');
+      expect(el.urlInput.getAttribute('aria-describedby')).toBe('urlError');
+
+      let fired = false;
+      el.addEventListener('accept-link-dialog', () => { fired = true; });
+      el.accept();
+      expect(fired).toBe(false);
+
+      el.urlInput.value = 'https://example.com';
+      el.onUrlInput();
+      await el.updateComplete;
+      expect(el.shadowRoot.getElementById('urlError')).toBeNull();
+      expect(el.urlInput.hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it('sends the text of the link', async () => {
+      const el = await renderDialog();
+      expect(el.shadowRoot.querySelector('label[for="text"]')).toBeTruthy();
+      el.urlInput.value = 'https://example.com';
+      el.textInput.value = 'Example';
+      let detail = null;
+      el.addEventListener('accept-link-dialog', (e) => { detail = e.detail; });
+      el.accept();
+      expect(detail).toEqual({ url: 'https://example.com', title: '', text: 'Example' });
+      expect(el.textInput.value).toBe('');
     });
   });
 });

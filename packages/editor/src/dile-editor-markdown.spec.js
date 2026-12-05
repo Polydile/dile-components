@@ -356,31 +356,35 @@ describe('dile-editor-markdown', () => {
       expect(toolbarItem(el, 'undo').enabled).toBe(true);
     });
 
-    it('enables the link item only with a non empty selection', async () => {
+    it('enables the link item in text, also with an empty selection, and not in code', async () => {
       const el = await renderMarkdownEditor();
-      el.updateEditorContent('some text');
+      el.updateEditorContent('some text\n\n```\ncode\n```');
 
       placeCursor(el.view, 'text');
       await settle(el);
-      expect(toolbarItem(el, 'link').enabled).toBe(false);
+      expect(toolbarItem(el, 'link').enabled).toBe(true);
 
       selectText(el.view, 'text');
       await settle(el);
       expect(toolbarItem(el, 'link').enabled).toBe(true);
+
+      placeCursor(el.view, 'code', 1);
+      await settle(el);
+      expect(toolbarItem(el, 'link').enabled).toBe(false);
     });
 
-    it('swaps the link item for the remove link item inside a link', async () => {
+    it('shows the remove link item and the edit link name inside a link', async () => {
       const el = await renderMarkdownEditor();
       el.updateEditorContent('plain [linked](https://example.com)');
 
       placeCursor(el.view, 'plain', 2);
       await settle(el);
-      expect(toolbarItem(el, 'link')).toBeTruthy();
+      expect(toolbarItem(el, 'link').button.getAttribute('aria-label')).toBe('Insert link');
       expect(toolbarItem(el, 'removeLink')).toBeFalsy();
 
       placeCursor(el.view, 'linked', 2);
       await settle(el);
-      expect(toolbarItem(el, 'link')).toBeFalsy();
+      expect(toolbarItem(el, 'link').button.getAttribute('aria-label')).toBe('Edit link');
       expect(toolbarItem(el, 'removeLink')).toBeTruthy();
     });
 

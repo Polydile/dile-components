@@ -5,21 +5,31 @@ import {
   defaultMarkdownSerializer,
 } from "prosemirror-markdown";
 import { EditorState } from "prosemirror-state";
+import { Slice } from "prosemirror-model";
 import { EditorView } from "prosemirror-view";
 import { keymap } from "prosemirror-keymap";
 import { baseKeymap } from "prosemirror-commands";
 import { history } from "prosemirror-history";
 import { buildKeymap } from "prosemirror-example-setup";
+import { dropCursor } from "prosemirror-dropcursor";
+import { gapCursor } from "prosemirror-gapcursor";
 import './dile-editor-toolbar.js';
 import { menuPlugin, toolbarElement } from './prosemirror/menu-plugin.js';
 import { placeholderPlugin } from './prosemirror/placeholder-plugin.js';
+import { selectionHighlightPlugin } from './prosemirror/selection-highlight-plugin.js';
+import { markdownInputRulesPlugin } from './prosemirror/input-rules.js';
+import { listKeymap } from './prosemirror/markdown-commands.js';
+import { imageUploadPlugin } from './prosemirror/image-upload-plugin.js';
+import { isSafeUrl } from './url-utils.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 
 const EXTERNAL_CONTENT = 'dile-editor-external-content';
 
 /**
  * Rich Markdown editor (ProseMirror view with its toolbar) used inside `dile-editor`.
- * Renders in light DOM. Dispatches `dile-editor-markdown-initialized` and `dile-editor-change` (`detail.content`) for its host.
+ * Renders in light DOM. Dispatches `dile-editor-markdown-initialized` and `dile-editor-change` (`detail.content`) for its host,
+ * and the image upload events (`dile-editor-image-upload`, `dile-editor-image-upload-error`), that cross the
+ * shadow root of the host.
  * @internal
  */
 export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
@@ -55,6 +65,10 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
       readonly: { type: Boolean },
       /** Text shown while the document is empty (aria-placeholder) */
       placeholder: { type: String },
+      /** Parses pasted plain text as Markdown */
+      pasteMarkdown: { type: Boolean },
+      /** Uploads image files: `(file) => Promise<string | { src, alt? }>` */
+      imageUploader: { attribute: false },
     };
   }
   constructor() {
@@ -68,6 +82,8 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
     this.disabled = false;
     this.readonly = false;
     this.placeholder = '';
+    this.pasteMarkdown = false;
+    this.imageUploader = null;
   }
 
   createRenderRoot() {
@@ -82,6 +98,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
       state,
       attributes: () => this.editableAttributes,
       editable: () => this.editable,
+      clipboardTextParser: (text, $context, plain) => this.parseClipboardText(text, $context, plain),
       dispatchTransaction(transaction) {
         let newState = view.state.apply(transaction)
         view.updateState(newState);
@@ -117,6 +134,10 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
       });
     }
     const toolbar = this.toolbar;
+    if (changedProperties.has('_menuConfig') && changedProperties.get('_menuConfig') !== undefined) {
+      // The input rules follow the enabled toolbar options
+      this.reconfigureInputRules();
+    }
     if (toolbar) {
       if (changedProperties.has('language')) {
         toolbar.language = this.language;
@@ -187,16 +208,90 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
   }
 
   createState(content) {
+    this._inputRules = markdownInputRulesPlugin(this._menuConfig);
     return EditorState.create({
       doc: defaultMarkdownParser.parse(content),
       plugins: [
+        this._inputRules,
         history(),
+        keymap(listKeymap),
         keymap(buildKeymap(schema)),
         keymap(baseKeymap),
+        dropCursor({ color: false, class: 'dile-editor-dropcursor' }),
+        gapCursor(),
         menuPlugin(this._menuConfig, this.additionalCommands, this.language),
         placeholderPlugin(() => this.placeholder),
+        selectionHighlightPlugin(),
+        imageUploadPlugin({
+          uploadImage: (file) => this.uploadImage(file),
+          enabled: () => !!this.imageUploader && this.editable,
+          uploadingText: () => this.translations?.uploading || 'Uploading...',
+        }),
       ]
     })
+  }
+
+  /**
+   * Replaces the input rules plugin with one built from the current toolbar config.
+   * @private
+   */
+  reconfigureInputRules() {
+    const inputRules = markdownInputRulesPlugin(this._menuConfig);
+    const plugins = this.view.state.plugins.map(plugin => plugin == this._inputRules ? inputRules : plugin);
+    this._inputRules = inputRules;
+    this.view.updateState(this.view.state.reconfigure({ plugins }));
+  }
+
+  /**
+   * Parses pasted plain text as Markdown when `pasteMarkdown` is set. Inside code the text is
+   * always pasted as it is.
+   * @private
+   */
+  parseClipboardText(text, $context) {
+    if (!this.pasteMarkdown || $context.parent.type.spec.code) {
+      return null;
+    }
+    const doc = defaultMarkdownParser.parse(text);
+    return Slice.maxOpen(doc.content);
+  }
+
+  /**
+   * Uploads an image file with `imageUploader`. Dispatches the cancelable `dile-editor-image-upload`
+   * event first, and `dile-editor-image-upload-error` when the upload fails or returns an unsafe URL.
+   * @param {File} file
+   * @returns {Promise<{ src: string, alt: string } | null>} The image, or `null` when there is no
+   *   uploader, the event was cancelled or the upload failed.
+   */
+  async uploadImage(file) {
+    const uploader = this.imageUploader;
+    if (typeof uploader != 'function') {
+      return null;
+    }
+    const allowed = this.dispatchEvent(new CustomEvent('dile-editor-image-upload', {
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+      detail: { file },
+    }));
+    if (!allowed) {
+      return null;
+    }
+    try {
+      const result = await uploader(file);
+      const image = typeof result == 'string' ? { src: result } : (result || {});
+      const src = (image.src || '').trim();
+      if (!src || !isSafeUrl(src, { image: true })) {
+        throw new Error(`The image uploader returned an invalid URL: ${src}`);
+      }
+      return { src, alt: image.alt || '' };
+    } catch (error) {
+      this.dispatchEvent(new CustomEvent('dile-editor-image-upload-error', {
+        bubbles: true,
+        composed: true,
+        detail: { file, error },
+      }));
+      return null;
+    }
   }
 
   /**

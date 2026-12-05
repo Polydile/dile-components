@@ -1,8 +1,5 @@
 import { markActive } from './markdown-commands.js';
-import { toggleMark } from 'prosemirror-commands';
-import {
-  schema,
-} from "prosemirror-markdown";
+import { canLink, getLinkRange, linkActive, removeLinkCommand } from './link-commands.js';
 
 /**
  * Command of the `dile-editor` toolbar. Used for the default items and for the `toolbarItems` /
@@ -59,14 +56,20 @@ export class ToolbarItem {
   }
 }
 
+/**
+ * Toolbar item that opens the link dialog: it inserts a link at the cursor, applies it to the selected
+ * text, or edits the link at the cursor (its `label` is then `link_edit`).
+ */
 export class ToolbarLink extends ToolbarItem {
   constructor(config) {
     super(config);
     this.dialog = 'linkDialog';
+    this.defaultLabel = config.label;
   }
   checkActive(editorView) {
-    this.visible = !markActive(editorView.state, schema.marks.link);
-    this.active = ! editorView.state.selection.empty;
+    const state = editorView.state;
+    this.active = canLink(state);
+    this.label = getLinkRange(state) ? 'link_edit' : this.defaultLabel;
   }
 }
 
@@ -86,12 +89,10 @@ export class ToolbarRemoveLink extends ToolbarItem {
     this.visible = false;
   }
   checkActive(editorView) {
-    this.visible = markActive(editorView.state, schema.marks.link);
+    this.visible = linkActive(editorView.state);
   }
   doCommand(editorView) {
-    if (markActive(editorView.state, schema.marks.link)) {
-      toggleMark(schema.marks.link)(editorView.state, editorView.dispatch)
-    }
+    removeLinkCommand(editorView.state, editorView.dispatch);
   }
 }
 

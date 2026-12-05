@@ -58,6 +58,8 @@ export class DileEditorToolbarItem extends DileI18nMixin(LitElement) {
       pressed: { type: Boolean },
       /** Tab index of the button, managed by the toolbar (roving tabindex): `0` or `-1`. */
       rovingTabIndex: { type: Number },
+      /** Current `label` of the item, that can change with the selection (like the link item: insert / edit). */
+      itemLabel: { type: String },
       item: { type: Object },
       editorView: { type: Object },
     };
@@ -72,7 +74,7 @@ export class DileEditorToolbarItem extends DileI18nMixin(LitElement) {
 
   /** Accessible name of the item: its translated `label` or `commandName`. */
   get label() {
-    const key = this.item?.label || this.item?.commandName || '';
+    const key = this.itemLabel || this.item?.label || this.item?.commandName || '';
     return this.translations?.[key] || key;
   }
 

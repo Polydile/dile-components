@@ -24,7 +24,14 @@ import { readSlotMarkdown } from './slot-content.js';
  * `readonly` and `placeholder`, and its colors default to the theme tokens (`--dile-on-background-color`,
  * `--dile-background-color`, `--dile-link-color`...), so it works on light and dark themes.
  *
+ * The rich view converts Markdown typed at the start of a block (`# `, `- `, `1. `, `> `, three backticks) and
+ * around text (`**bold**`, `*italic*`, `` `code` ``) as you type, for the enabled toolbar options. It can
+ * also parse pasted plain text as Markdown (`pasteMarkdown`) and upload pasted, dropped or chosen image
+ * files with an `imageUploader` function.
+ *
  * @fires element-changed - When `value` changes, from user input or set from code. `detail`: `{ name, value }`: the `name` of the field and the new Markdown `value`. Bubbles and is composed.
+ * @fires dile-editor-image-upload - Before an image file is uploaded with `imageUploader` (pasted, dropped or chosen in the image dialog). Cancelable: `preventDefault()` skips the upload of that file. `detail`: `{ file }`: the `File`. Bubbles and is composed.
+ * @fires dile-editor-image-upload-error - When `imageUploader` rejects or returns no valid URL. `detail`: `{ file, error }`. Bubbles and is composed.
  * @prop {string} language - Interface language: `"en"` (default) or `"es"`.
  * @cssprop [--dile-input-section-width=100%] - Width of the editor.
  * @cssprop --dile-editor-font-family - Font family of the editor. Inherited by default.
@@ -35,6 +42,7 @@ import { readSlotMarkdown } from './slot-content.js';
  * @cssprop --dile-editor-background-color - Background color of the editor. Defaults to `--dile-background-color`, then `transparent`.
  * @cssprop --dile-editor-text-color - Text color of the editor. Defaults to `--dile-on-background-color`, then the inherited color.
  * @cssprop [--dile-editor-line-height=1.3rem] - Line height of the rich editor content.
+ * @cssprop --dile-editor-selection-highlight-color - Color that keeps the selected text visible while a toolbar dialog (link, image) has the focus. Defaults to the system `Highlight` color at 45%.
  * @cssprop --dile-editor-placeholder-color - Color of the placeholder. Defaults to the text color at 55%.
  * @cssprop [--dile-editor-disabled-opacity=0.6] - Opacity of the editor when it is disabled.
  * @cssprop --dile-editor-views-nav-background-color - Background color of the views bar (Editor / Markdown tabs). Defaults to `--dile-gray-very-light-color`, then `#f5f5f5`.
@@ -53,6 +61,8 @@ import { readSlotMarkdown } from './slot-content.js';
  * @cssprop --dile-editor-code-background-color - Background color of code blocks and inline code. Defaults to `--dile-gray-very-light-color`, then `#eee`. The misspelled `--dile-editor-code-bakground-color` of earlier versions is still read as a fallback.
  * @cssprop --dile-editor-code-font-family - Font family of code. Defaults to `Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace`.
  * @cssprop [--dile-editor-code-font-size=0.9em] - Font size of code.
+ * @cssprop --dile-editor-blockquote-border-color - Left border of blockquotes, and color of horizontal rules. Defaults to the text color at 30%.
+ * @cssprop --dile-editor-cursor-color - Color of the drop cursor (where dropped content goes) and the gap cursor (the cursor next to images or rules). Defaults to `--dile-editor-focus-color`, then `--dile-link-color`, then `#6af`.
  * @cssprop --dile-editor-code-color - Text color of code. Defaults to `--dile-on-gray-very-light-color`, then `#657b83`.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
  * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
@@ -154,6 +164,13 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
         min-height: 0;
       }
 
+      .ProseMirror .selection-highlight {
+        background-color: var(--dile-editor-selection-highlight-color, color-mix(in srgb, Highlight 45%, transparent));
+      }
+      .ProseMirror img.selection-highlight {
+        outline: 2px solid var(--dile-editor-selection-highlight-color, Highlight);
+      }
+
       .ProseMirror .placeholder::before {
         content: attr(data-placeholder);
         float: left;
@@ -214,6 +231,50 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
 
       .ProseMirror p code {
         padding: 2px;
+      }
+
+      .ProseMirror blockquote {
+        margin: 0.6rem 0;
+        padding-left: 1rem;
+        border-left: 3px solid var(--dile-editor-blockquote-border-color, color-mix(in srgb, currentColor 30%, transparent));
+      }
+      .ProseMirror hr {
+        border: none;
+        border-top: 2px solid var(--dile-editor-blockquote-border-color, color-mix(in srgb, currentColor 30%, transparent));
+        margin: 1rem 0;
+      }
+      .ProseMirror .ProseMirror-selectednode {
+        outline: 2px solid var(--dile-editor-focus-color, var(--dile-link-color, #6af));
+      }
+      .ProseMirror .dile-editor-uploading {
+        font-size: 0.8em;
+        opacity: 0.7;
+        font-style: italic;
+      }
+      .dile-editor-dropcursor {
+        background-color: var(--dile-editor-cursor-color, var(--dile-editor-focus-color, var(--dile-link-color, #6af)));
+      }
+      .ProseMirror-gapcursor {
+        display: none;
+        pointer-events: none;
+        position: absolute;
+      }
+      .ProseMirror-gapcursor:after {
+        content: "";
+        display: block;
+        position: absolute;
+        top: -2px;
+        width: 20px;
+        border-top: 2px solid var(--dile-editor-cursor-color, var(--dile-editor-focus-color, var(--dile-link-color, #6af)));
+        animation: dile-editor-cursor-blink 1.1s steps(2, start) infinite;
+      }
+      @keyframes dile-editor-cursor-blink {
+        to {
+          visibility: hidden;
+        }
+      }
+      .ProseMirror-focused .ProseMirror-gapcursor {
+        display: block;
       }
 
       dile-tabs {
@@ -320,8 +381,27 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
       /** Text shown in both views while the editor is empty. */
       placeholder: { type: String },
 
-      /** Toolbar items to disable, separated by `|` (e.g. `"italic|h4"`). */
+      /**
+       * Toolbar items to disable, separated by `|` (e.g. `"italic|h4"`). A disabled option also disables
+       * its Markdown input rule (for example `h1` disables `# `).
+       */
       disableToolbarItems: { type: String },
+
+      /**
+       * Parses plain text pasted (or dropped) in the rich view as Markdown, so `**bold**` or `- item` are
+       * pasted as formatted content. Without it the text is pasted as it is. Inside code blocks the text
+       * is never parsed. Rich content copied from web pages (HTML) is not affected.
+       */
+      pasteMarkdown: { type: Boolean },
+
+      /**
+       * Function that uploads an image file and returns a promise with its URL:
+       * `(file) => Promise<string | { src, alt? }>`. When it is set, image files pasted or dropped in the
+       * rich view are uploaded and inserted (a placeholder marks their place meanwhile), and the image
+       * dialog shows a file field. The URL must be safe (`http(s):`, relative, `blob:` or a raster
+       * `data:image/...`). Errors dispatch `dile-editor-image-upload-error`.
+       */
+      imageUploader: { attribute: false },
     
       /**
        * Extra toolbar commands: `{ toolbarItems, undoItems, blockItems }`, each an array of commands
@@ -358,6 +438,8 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     this.disabled = false;
     this.readonly = false;
     this.placeholder = '';
+    this.pasteMarkdown = false;
+    this.imageUploader = null;
     this._formDisabled = false;
     /**
      * The `ElementInternals` of the form-associated element.
@@ -512,6 +594,8 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
         ?disabled=${this.isDisabled}
         ?readonly=${this.readonly}
         placeholder=${this.placeholder || ''}
+        .pasteMarkdown=${this.pasteMarkdown}
+        .imageUploader=${this.imageUploader}
       ></dile-editor-markdown>
     `
   }

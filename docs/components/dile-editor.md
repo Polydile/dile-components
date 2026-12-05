@@ -48,7 +48,9 @@ This is a markdown editor.
 - **disabled**: Boolean, disables the editor: the content cannot be edited or focused, the toolbar is hidden and the view tabs do not respond. A disabled ancestor `<fieldset>` or form disables it too. Disabled editors are not validated, by `DileForm` or by the native form validation.
 - **readonly**: Boolean, the content can be read, selected and copied but not edited. The toolbar is hidden, the view tabs keep working and the rich editor surface stays focusable (`aria-readonly="true"`). Readonly editors are not validated.
 - **placeholder**: String, text shown in both views while the editor is empty. The rich editor surface gets it as `aria-placeholder`.
-- **disableToolbarItems**: String, to disable some editor options. The format of the string consists of specifying the names of the options to disable, separated by the pipe character "`|`" (something like `h3|h4|italic`). Further down on this documentation page, you'll find a list of the names of each toolbar option that can be disabled. Changes after the first render are applied to the toolbar.
+- **disableToolbarItems**: String, to disable some editor options. The format of the string consists of specifying the names of the options to disable, separated by the pipe character "`|`" (something like `h3|h4|italic`). Further down on this documentation page, you'll find a list of the names of each toolbar option that can be disabled. A disabled option also disables its [Markdown shortcut](#markdown-shortcuts) (for example `h1` disables `# `). Changes after the first render are applied to the toolbar and the shortcuts.
+- **pasteMarkdown**: Boolean, parses plain text pasted (or dropped) in the rich view as Markdown, so `**bold**` or `- item` are pasted as formatted content. Without it the plain text is pasted as it is. Text pasted inside a code block is never parsed, and rich content copied from web pages (HTML) is not affected.
+- **imageUploader**: Function `(file) => Promise<string | { src, alt }>` that uploads an image file and resolves with its URL. When it is set, the image files pasted or dropped in the rich view are uploaded and inserted, and the image dialog shows a file field. See [Image upload](#image-upload).
 - **additionalCommands**: Object, to include additional options on the editor toolbar. See configuration instructions bellow.
 - **language**: String, the interface language. Currently, "es" and "en" are supported, with "en" as the default. It can be changed at any time.
 - **draftKey**: String, enables [draft autosave](#draft-autosave). Identifier of the draft in `localStorage`. Exposed via the `draft-key` attribute.
@@ -73,6 +75,8 @@ This is a markdown editor.
 - **dile-editor-draft-found**: Dispatched when the editor finds a stored draft on initialization. `detail` contains `{ name, draftKey, value, savedAt }` (`savedAt` is a timestamp in milliseconds).
 - **dile-editor-draft-restored**: Dispatched when the offered draft is loaded into the editor. Same `detail` as `dile-editor-draft-found`.
 - **dile-editor-draft-discarded**: Dispatched when the user discards the offered draft. `detail` contains `{ name, draftKey }`.
+- **dile-editor-image-upload**: Dispatched before an image file is uploaded with `imageUploader`. It is cancelable: call `preventDefault()` to skip that file (too big, wrong type...). `detail` contains `{ file }`.
+- **dile-editor-image-upload-error**: Dispatched when `imageUploader` rejects or resolves with no valid URL. `detail` contains `{ file, error }`.
 
 ## CSS Custom Properties
 
@@ -89,6 +93,7 @@ Custom property | Description | Default
 --dile-editor-background-color | Editor background color | --dile-background-color, then transparent
 --dile-editor-text-color | Editor text color | --dile-on-background-color, then inherited
 --dile-editor-placeholder-color | Color of the placeholder | Text color at 55%
+--dile-editor-selection-highlight-color | Keeps the selected text visible while the link or image dialog has the focus | System `Highlight` color at 45%
 --dile-editor-disabled-opacity | Opacity of the disabled editor | 0.6
 --dile-input-error-border-color | Border color of the editor on errored state | #c00
 --dile-input-label-font-size | Font size for the label | 1em
@@ -121,6 +126,8 @@ Custom property | Description | Default
 --dile-editor-code-font-family | The font family used for the code block | Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace
 --dile-editor-code-font-size | The font size of the code text | 0.9em
 --dile-editor-code-color | The text color of the code block | --dile-on-gray-very-light-color, then #657b83
+--dile-editor-blockquote-border-color | Left border of blockquotes and color of horizontal rules | Text color at 30%
+--dile-editor-cursor-color | Color of the drop cursor (where dropped content goes) and of the gap cursor (the cursor next to images and rules) | --dile-editor-focus-color, then --dile-link-color, then #6af
 --dile-editor-draft-prompt-color | Text color of the draft recovery prompt | #a14f00
 --dile-editor-draft-prompt-button-color | Border of the Recover / Discard buttons, Discard text and Recover background | --dile-editor-draft-prompt-color or #a14f00
 --dile-editor-draft-prompt-button-background-color | Background of the Discard button | --dile-background-color, then #ffffff
@@ -196,7 +203,9 @@ Set `hide-draft-prompt` and listen to `dile-editor-draft-found` to show your own
 
 - The toolbar has `role="toolbar"` and is a single Tab stop: <kbd>Tab</kbd> enters and leaves it, <kbd>←</kbd> / <kbd>→</kbd> move between its buttons and the block type selector, <kbd>Home</kbd> / <kbd>End</kbd> go to the first and last control. <kbd>Enter</kbd> or <kbd>Space</kbd> runs the command and the focus returns to the editor.
 - Every button has a translated name and a tooltip with its shortcut. Bold, italic and inline code are toggle buttons (`aria-pressed`) pressed while the selection has that format. Commands that do not apply to the selection are `aria-disabled` and stay reachable with the keyboard.
-- The link and image dialogs move the focus to the URL field when they open. <kbd>Enter</kbd> accepts, <kbd>Escape</kbd> cancels and the focus returns to the editor. Accept is disabled while the URL is empty.
+- The link and image dialogs move the focus to the URL field when they open. <kbd>Enter</kbd> accepts, <kbd>Escape</kbd> cancels and the focus returns to the editor. Accept is disabled while the URL is empty or not allowed: `javascript:`, `data:` and other unsafe URLs are rejected with an error message, because the Markdown is often rendered elsewhere.
+- The link button inserts a link at the cursor (with the text of its "Text" field, or the URL when it is empty), links the selected text, or edits the link at the cursor: then its name is "Edit link" and the dialog opens with the URL, text and title of the link. The remove link button removes the whole link at the cursor.
+- <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> indent and outdent list items. Outside a list, or when the item cannot be indented, <kbd>Tab</kbd> moves the focus out of the editor as usual.
 - The rich editor surface is a `role="textbox"` with `aria-multiline`, `aria-required`, `aria-invalid` and `aria-describedby` (the message), like the Markdown textarea. With `readonly` it gets `aria-readonly` and stays focusable, with `disabled` it gets `aria-disabled`, and the `placeholder` is its `aria-placeholder`.
 
 ### Keyboard shortcuts of the rich editor
@@ -211,12 +220,30 @@ Shortcut | Action
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>8</kbd> | Bulleted list
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>9</kbd> | Numbered list
 <kbd>Mod</kbd>+<kbd>[</kbd> / <kbd>Mod</kbd>+<kbd>]</kbd> | Decrease / increase the indent of a list item
+<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Indent / outdent a list item (only inside lists)
+<kbd>Ctrl</kbd>+<kbd>&gt;</kbd> | Quote
+<kbd>Mod</kbd>+<kbd>_</kbd> | Horizontal rule
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>0</kbd> | Paragraph
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>6</kbd> | Heading 1 to 6
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>&#92;</kbd> | Code block
 <kbd>Mod</kbd>+<kbd>Enter</kbd> | Line break
 <kbd>Mod</kbd>+<kbd>Z</kbd> | Undo
 <kbd>Shift</kbd>+<kbd>Mod</kbd>+<kbd>Z</kbd> (also <kbd>Ctrl</kbd>+<kbd>Y</kbd> outside macOS) | Redo
+
+### Markdown shortcuts
+
+The rich editor converts some Markdown as you type it. <kbd>Backspace</kbd> right after a conversion undoes it and keeps the typed text. They do not apply inside code blocks or inline code, and each one is disabled with its toolbar option.
+
+Type | Result | Toolbar option
+-----|--------|---------------
+`# ` … `###### ` at the start of a block | Heading 1 to 6 | `h1` … `h6`
+`* `, `- ` or `+ ` at the start of a block | Bulleted list | `unordered_list`
+`1. ` at the start of a block | Numbered list | `ordered_list`
+`> ` at the start of a block | Quote | `blockquote`
+```` ``` ```` at the start of a block | Code block | `code`
+`**text**` or `__text__` | Bold | `bold`
+`*text*` or `_text_` (not inside words) | Italic | `italic`
+`` `text` `` | Inline code | `code_mark`
 
 ## Toolbar option names for disabling
 
@@ -228,9 +255,12 @@ These are the names of the options available in the toolbar, which can be used t
 - link
 - removeLink
 - image
+- blockquote
+- horizontal_rule
 - unordered_list
 - ordered_list
 - lift
+- sink
 - undo
 - redo
 - paragraph
@@ -238,7 +268,48 @@ These are the names of the options available in the toolbar, which can be used t
 - h2
 - h3
 - h4
+- h5
+- h6
 - code
+
+## Image upload
+
+By default the editor only inserts images by URL, with the image dialog. Set `imageUploader` to upload image files to your server: a function that receives the `File` and returns a promise with the URL of the uploaded image (or an object `{ src, alt }`).
+
+```javascript
+const editor = document.querySelector('dile-editor');
+editor.imageUploader = async (file) => {
+  const body = new FormData();
+  body.append('image', file);
+  const response = await fetch('/api/images', { method: 'POST', body });
+  if (!response.ok) {
+    throw new Error('Upload failed');
+  }
+  const { url } = await response.json();
+  return url;
+};
+```
+
+With an uploader:
+
+- Image files pasted or dropped in the rich view are uploaded and inserted where they were pasted or dropped. While the upload is in progress, an "Uploading image..." placeholder marks the place of the image, and it follows the edits made meanwhile.
+- The image dialog shows a file field: the chosen file is uploaded and its URL fills the URL field.
+- Before each upload the editor dispatches the cancelable `dile-editor-image-upload` event. Call `preventDefault()` to reject a file, for example because it is too big.
+- When the uploader rejects, or resolves with an empty or unsafe URL, the placeholder is removed and the editor dispatches `dile-editor-image-upload-error` with the `file` and the `error`. Show the error to the user from your listener.
+- The URL must be `http(s):`, relative, `blob:` or a raster `data:image/...` URL.
+- Uploads are not available while the editor is `disabled` or `readonly`.
+
+```javascript
+editor.addEventListener('dile-editor-image-upload', (e) => {
+  if (e.detail.file.size > 2 * 1024 * 1024) {
+    e.preventDefault();
+    alert('Images up to 2 MB');
+  }
+});
+editor.addEventListener('dile-editor-image-upload-error', (e) => {
+  alert(`The image ${e.detail.file.name} could not be uploaded`);
+});
+```
 
 ## Adding Additional Options to the Editor Toolbar
 
@@ -250,7 +321,7 @@ The object to be added consists of three properties, all optional, where you can
 
 - **toolbarItems**: This property allows placing options among the main buttons.
 - **undoItems**: To place options next to the undo/redo buttons.
-- **blockItems**: To add new options in the block type selector (paragraphs, headings, etc.)
+- **blockItems**: To add new options in the block type selector (paragraphs, headings, etc.). Objects with the `command` and the `commandName` (also its option text, or a translation key).
 
 ### How to Create New Commands
 
@@ -290,18 +361,14 @@ const newImage = new ToolbarImage({
   icon: editIcon,
   dialogTemplate: (language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog>`,
 });
-const heading5 = {
-  command: headingCommandCreator(5),
-  commandName: 'h5',
-};
-const heading6 = {
+const smallHeading = {
   command: headingCommandCreator(6),
-  commandName: 'h6',
+  commandName: 'Small heading',
 };
 
 this.additionalCommands = {
   toolbarItems: [newBold, newImage],
-  blockItems: [heading5, heading6],
+  blockItems: [smallHeading],
 };
 ```
 
@@ -359,6 +426,20 @@ The content cannot be edited or focused.
     <dile-editor name="notes" label="Inside a disabled fieldset">The fieldset disables the editor.</dile-editor>
   </fieldset>
 </form>
+```
+
+### Markdown shortcuts, Markdown paste and image upload
+
+Type `## `, `- `, `> ` or `**bold**` in the editor. Paste Markdown code as plain text, or paste or drop an image file: this demo "uploads" it as a local `blob:` URL.
+
+```html:preview
+<dile-editor id="uploadEditor" pasteMarkdown label="Write some Markdown"></dile-editor>
+<script type="module">
+  const editor = document.getElementById('uploadEditor');
+  editor.imageUploader = (file) => new Promise((resolve) => {
+    setTimeout(() => resolve({ src: URL.createObjectURL(file), alt: file.name }), 1000);
+  });
+</script>
 ```
 
 ### Initialize editor with some markdown content
@@ -457,18 +538,14 @@ Do you like them?
         icon: photoIcon,
         dialogTemplate: (language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog> `,
       });
-      const heading5 = {
-        command: headingCommandCreator(5),
-        commandName: 'h5',
-      };
-      const heading6 = {
+      const smallHeading = {
         command: headingCommandCreator(6),
-        commandName: 'h6',
+        commandName: 'Small heading',
       };
 
       this.additionalCommands = {
         toolbarItems: [newBold, newImage],
-        blockItems: [heading5, heading6],
+        blockItems: [smallHeading],
       }
     }
     render() {

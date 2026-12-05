@@ -103,6 +103,35 @@ There are `h1|h2|h3|h4|italic|image|link` disabled items.
       </dile-editor> 
     </p>
 
+    <h2>Markdown shortcuts, Markdown paste and image upload</h2>
+    <p>Type <code>## </code>, <code>- </code>, <code>1. </code>, <code>&gt; </code>, <code>```</code>, <code>**bold**</code>, <code>*italic*</code> or <code>`code`</code>. Paste Markdown as plain text, or paste / drop an image file (fake upload with a <code>blob:</code> URL, files over 2 MB are rejected).</p>
+    <dile-editor id="uploadEditor" pasteMarkdown label="Markdown shortcuts and uploads">- Press Tab in this item
+- To indent it, Shift+Tab to outdent
+
+> Quotes and horizontal rules have their toolbar buttons
+    </dile-editor>
+    <p id="uploadLog"></p>
+    <script type="module">
+      const editor = document.getElementById('uploadEditor');
+      const log = document.getElementById('uploadLog');
+      editor.imageUploader = (file) => new Promise((resolve) => {
+        log.textContent = `Uploading ${file.name}...`;
+        setTimeout(() => {
+          log.textContent = `${file.name} uploaded`;
+          resolve({ src: URL.createObjectURL(file), alt: file.name });
+        }, 1500);
+      });
+      editor.addEventListener('dile-editor-image-upload', (e) => {
+        if (e.detail.file.size > 2 * 1024 * 1024) {
+          e.preventDefault();
+          log.textContent = `${e.detail.file.name} is over 2 MB`;
+        }
+      });
+      editor.addEventListener('dile-editor-image-upload-error', (e) => {
+        log.textContent = `Error uploading ${e.detail.file.name}: ${e.detail.error.message}`;
+      });
+    </script>
+
     <h2>Placeholder and height</h2>
     <dile-editor
       label="Description"
@@ -185,18 +214,14 @@ The colors come from the **theme tokens**, like `--dile-on-background-color`.
             icon: editIcon,
             dialogTemplate:(language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog>`,
           });
-          const heading5 = {
-            command: headingCommandCreator(5),
-            commandName: 'h5',
-          };
-          const heading6 = {
+          const smallHeading = {
             command: headingCommandCreator(6),
-            commandName: 'h6',
+            commandName: 'Small heading',
           };
 
           this.additionalCommands = {
             toolbarItems: [newBold, newImage],
-            blockItems: [heading5, heading6],
+            blockItems: [smallHeading],
           }
         }
         render() {

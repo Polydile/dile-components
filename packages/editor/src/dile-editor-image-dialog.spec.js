@@ -92,4 +92,29 @@ describe('dile-editor-image-dialog', () => {
       expect(document.activeElement).toBe(view.editable);
     });
   });
+
+  it('rejects unsafe image URLs and allows raster data URLs', async () => {
+    const el = await renderDialog();
+    let fired = 0;
+    el.addEventListener('accept-image-dialog', () => { fired++; });
+    el.srcInput.value = 'javascript:alert(1)';
+    el.onUrlInput();
+    await el.updateComplete;
+    expect(el.shadowRoot.getElementById('urlError')).toBeTruthy();
+    el.accept();
+    expect(fired).toBe(0);
+
+    el.srcInput.value = 'data:image/png;base64,AAAA';
+    el.onUrlInput();
+    el.accept();
+    expect(fired).toBe(1);
+  });
+
+  it('hides the file field without an editor that can upload images', async () => {
+    const el = await renderDialog();
+    el.open({ state: { selection: {} } });
+    await el.updateComplete;
+    expect(el.fileInput.hidden).toBe(true);
+    el.close();
+  });
 });
