@@ -28,7 +28,11 @@ npm install @dile/utils
 ```javascript
 import { DileSmoothScrollElement } from "@dile/utils/mixins/smooth-scroll";
 
-class NewComponent  extends DileSmoothScrollElemen(LitElement) {
+class NewComponent  extends DileSmoothScrollElement(LitElement) {
 
 }
 ```
+
+## Reduced motion
+
+When the user has enabled the **reduce motion** system setting (`prefers-reduced-motion: reduce`), the methods scroll instantly (`behavior: "auto"`) instead of animating.

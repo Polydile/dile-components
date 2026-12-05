@@ -1,5 +1,8 @@
+import { smoothScrollBehavior } from "./smoothScrollBehavior.js";
+
 /**
  * Mixin with methods to smoothly scroll elements that have their own scrolling area.
+ * When the user prefers reduced motion (`prefers-reduced-motion: reduce`) the scroll is instant.
  */
 export const DileSmoothScrollElement = (Superclass) =>
   class extends Superclass {
@@ -27,7 +30,7 @@ export const DileSmoothScrollElement = (Superclass) =>
      */
     smoothElementScroll(element, top, left) {
       if (element) {
-        element.scroll({ top, left, behavior: "smooth" });
+        element.scroll({ top, left, behavior: smoothScrollBehavior() });
       }
     }
 
@@ -39,7 +42,7 @@ export const DileSmoothScrollElement = (Superclass) =>
      */
     smoothElementScrollBy(element, top, left) {
       if (element) {
-        element.scrollBy({ top, left, behavior: "smooth" });
+        element.scrollBy({ top, left, behavior: smoothScrollBehavior() });
       }
     }
   };

@@ -55,6 +55,20 @@ document.getElementById('scrollComponent').smoothScrollToBottom();
 document.getElementById('scrollComponent').smoothScrollToTop();
 ```
 
+The component also has an `index.js` entry point that exports the component class and the mixins, in case you want to extend or register it yourself:
+
+```javascript
+import {
+  DileSmoothScroll,              // the component class
+  DileSmoothScrollMixin,         // document scrolling mixin
+  DileSmoothScrollElementMixin,  // element scrolling mixin
+} from '@dile/utils/components/smooth-scroll/index.js';
+```
+
+### Reduced motion
+
+All the methods respect the user's **reduce motion** system setting. When `prefers-reduced-motion: reduce` matches, the scroll jumps instantly (`behavior: "auto"`) instead of animating. The `smoothScrollBehavior()` helper, exported by `@dile/utils/mixins/smooth-scroll`, returns the behavior in use (`"smooth"` or `"auto"`) if you need it in your own scroll calls.
+
 > It is important to note that the component uses the Javascript native scroll API. If you need to run this component in browsers that do not support it, you will need to use a polyfill. You can find the information about [compatibility of the scroll API in Caniuse](https://caniuse.com/#feat=element-scroll-methods).
 
 ## API methods
@@ -78,7 +92,7 @@ document.getElementById('scrollComponent').smoothScrollToTop();
 In this package you will find two mixins to implement the scrolling API into any component. We separate the scrolling API into two mixins because usually you only need one or other.
 
 - [DileSmoothScrollMixin](/mixins/dile-smooth-scroll-mixin)
-- [DileSmoothScrollElementMixin](/mixins/dile-smooth-scroll-element-mixin))
+- [DileSmoothScrollElementMixin](/mixins/dile-smooth-scroll-element-mixin)
 
 ## dile-smooth-scroll demos
 

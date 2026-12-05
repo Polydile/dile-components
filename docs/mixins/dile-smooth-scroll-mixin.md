@@ -43,6 +43,10 @@ class MyOwnComponent extends DileSmoothScroll(LitElement) {
 }
 ```
 
+## Reduced motion
+
+When the user has enabled the **reduce motion** system setting (`prefers-reduced-motion: reduce`), the methods scroll instantly (`behavior: "auto"`) instead of animating.
+
 ## Methods
 
 ### smoothScrollToTop()

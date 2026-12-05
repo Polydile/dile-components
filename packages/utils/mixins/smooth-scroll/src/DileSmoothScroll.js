@@ -1,5 +1,8 @@
+import { smoothScrollBehavior } from "./smoothScrollBehavior.js";
+
 /**
  * Mixin with methods to smoothly scroll the whole document.
+ * When the user prefers reduced motion (`prefers-reduced-motion: reduce`) the scroll is instant.
  */
 export const DileSmoothScroll = (Superclass) =>
   class extends Superclass {
@@ -19,7 +22,7 @@ export const DileSmoothScroll = (Superclass) =>
      * @param {number} left - Horizontal position, in pixels.
      */
     smoothScroll(top, left) {
-      window.scroll({ top, left, behavior: "smooth" });
+      window.scroll({ top, left, behavior: smoothScrollBehavior() });
     }
 
     /**
@@ -28,7 +31,7 @@ export const DileSmoothScroll = (Superclass) =>
      * @param {number} left - Horizontal amount, in pixels.
      */
     smoothScrollBy(top, left) {
-      window.scrollBy({ top, left, behavior: "smooth" });
+      window.scrollBy({ top, left, behavior: smoothScrollBehavior() });
     }
 
     /**
@@ -37,7 +40,7 @@ export const DileSmoothScroll = (Superclass) =>
      */
     smoothScrollElementIntoView(element) {
       if (element && element.scrollIntoView) {
-        element.scrollIntoView({ behavior: "smooth" });
+        element.scrollIntoView({ behavior: smoothScrollBehavior() });
       }
     }
   };
