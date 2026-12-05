@@ -47,6 +47,7 @@
     "prosemirror-model": "^1.25.0",
     "prosemirror-schema-list": "^1.6.1",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.7",
     "prosemirror-view": "^1.44.0"
   },
   "gitHead": "63290ee41360dbeb54ac9515347274b9aef653b0"

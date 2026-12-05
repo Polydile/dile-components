@@ -14,6 +14,8 @@ import { canLink, getLinkRange, linkActive, removeLinkCommand } from './link-com
  * - `shortcut` (optional): keyboard shortcut shown in the tooltip, in ProseMirror keymap notation (`"Mod-b"`).
  * - `mark` (optional): ProseMirror mark type toggled by the command. When set, the button is a toggle
  *   button (`aria-pressed`) that is pressed while the selection has the mark.
+ * - `isPressed` (optional): `(state) => boolean`, for toggle commands that are not marks (like the
+ *   blockquote). When set, the button is a toggle button pressed while it returns `true`.
  * - `dialogTemplate` (optional): `(language) => TemplateResult` of a dialog opened by the button.
  */
 export class ToolbarItem {
@@ -21,13 +23,14 @@ export class ToolbarItem {
     /** Whether the command can be applied to the current selection (the button is enabled). */
     this.active = true;
     /** `true` / `false` for toggle buttons (pressed state), `undefined` for plain buttons. */
-    this.pressed = config.mark ? false : undefined;
+    this.pressed = config.mark || config.isPressed ? false : undefined;
     this.visible = true;
     this.command = config.command;
     this.commandName = config.commandName;
     this.label = config.label;
     this.shortcut = config.shortcut;
     this.mark = config.mark;
+    this.isPressed = config.isPressed;
     this.icon = config.icon;
     this.dialogTemplate = config.dialogTemplate;
   }
@@ -42,7 +45,9 @@ export class ToolbarItem {
 
   checkActive(editorView) {
     this.active = this.command(editorView.state, null, editorView);
-    if (this.mark) {
+    if (this.isPressed) {
+      this.pressed = !!this.isPressed(editorView.state);
+    } else if (this.mark) {
       this.pressed = markActive(editorView.state, this.mark);
     }
   }

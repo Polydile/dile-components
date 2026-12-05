@@ -27,6 +27,7 @@ import {
   codeMarkCommand,
   linkCommand,
   blockquoteCommand,
+  inBlockquote,
   horizontalRuleCommand,
   sinkCommand,
 } from './markdown-commands.js';
@@ -59,6 +60,7 @@ export const getToolbarItems = (config, additionalItems) => [
   new ToolbarLink({
     command: linkCommand,
     commandName: 'link',
+    shortcut: 'Mod-k',
     icon: insertLinkIcon,
     dialogTemplate:(language) => html`<dile-editor-link-dialog language="${language}" id="linkDialog"></dile-editor-link-dialog> `,
   }),
@@ -76,6 +78,7 @@ export const getToolbarItems = (config, additionalItems) => [
     command: blockquoteCommand,
     commandName: 'blockquote',
     shortcut: 'Ctrl->',
+    isPressed: inBlockquote,
     icon: formatQuoteIcon,
   }),
   new ToolbarItem({

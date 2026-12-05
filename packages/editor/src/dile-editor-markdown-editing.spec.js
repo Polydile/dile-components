@@ -222,6 +222,38 @@ describe('dile-editor-markdown editing features', () => {
       expect(el.editorMarkdown).toBe('> quote me');
     });
 
+    it('toggles the blockquote: the pressed button moves the paragraph out of it', async () => {
+      const el = await renderEditor({ content: 'quote me' });
+      placeCursor(el.view, 'quote', 1);
+      await settle(el);
+      expect(toolbarItem(el, 'blockquote').button.getAttribute('aria-pressed')).toBe('false');
+
+      await clickToolbarItem(el, 'blockquote');
+      expect(el.editorMarkdown).toBe('> quote me');
+      expect(toolbarItem(el, 'blockquote').button.getAttribute('aria-pressed')).toBe('true');
+
+      await clickToolbarItem(el, 'blockquote');
+      expect(el.editorMarkdown).toBe('quote me');
+      expect(toolbarItem(el, 'blockquote').button.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('moves only the selected paragraph out of a longer blockquote', async () => {
+      const el = await renderEditor({ content: '> one\n>\n> two\n>\n> three' });
+      placeCursor(el.view, 'two', 1);
+      await clickToolbarItem(el, 'blockquote');
+      expect(el.editorMarkdown).toBe('> one\n\ntwo\n\n> three');
+    });
+
+    it('toggles the blockquote with Ctrl->', async () => {
+      const el = await renderEditor({ content: 'quote me' });
+      el.focus();
+      placeCursor(el.view, 'quote', 1);
+      await userEvent.keyboard('{Control>}{Shift>}>{/Shift}{/Control}');
+      expect(el.editorMarkdown).toBe('> quote me');
+      await userEvent.keyboard('{Control>}{Shift>}>{/Shift}{/Control}');
+      expect(el.editorMarkdown).toBe('quote me');
+    });
+
     it('inserts a horizontal rule', async () => {
       const el = await renderEditor({ content: 'before' });
       placeCursor(el.view, 'before', 6);
@@ -368,6 +400,32 @@ describe('dile-editor-markdown editing features', () => {
       dialog.close();
       await vi.waitFor(() => expect(el.view.dom.querySelector('.selection-highlight')).toBeNull());
       expect(el.editorMarkdown).toBe('hola mundo');
+    });
+
+    it('opens the link dialog with Mod-k', async () => {
+      const el = await renderEditor({ content: 'hola mundo' });
+      el.focus();
+      selectText(el.view, 'mundo');
+      await settle(el);
+      const mod = /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? 'Meta' : 'Control';
+      await userEvent.keyboard(`{${mod}>}k{/${mod}}`);
+
+      const dialog = toolbarItem(el, 'link').shadowRoot.getElementById('linkDialog');
+      await vi.waitFor(() => expect(dialog.shadowRoot.activeElement).toBe(dialog.urlInput));
+      expect(dialog.textInput.hidden).toBe(true);
+      expect(toolbarItem(el, 'link').button.getAttribute('title')).toMatch(/\+K\)$/);
+
+      dialog.urlInput.value = 'https://example.com';
+      dialog.accept();
+      expect(el.editorMarkdown).toBe('hola [mundo](https://example.com)');
+    });
+
+    it('does not open the link dialog with Mod-k when links are disabled or the editor is readonly', async () => {
+      const el = await renderEditor({ content: 'hola', menuConfig: { link: false } });
+      expect(el.openLinkDialog()).toBe(false);
+
+      const readonly = await renderEditor({ content: 'hola', readonly: true });
+      expect(readonly.openLinkDialog()).toBe(false);
     });
 
     it('inserts a link with the text of the dialog when nothing is selected', async () => {

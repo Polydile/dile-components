@@ -18,7 +18,7 @@ import { menuPlugin, toolbarElement } from './prosemirror/menu-plugin.js';
 import { placeholderPlugin } from './prosemirror/placeholder-plugin.js';
 import { selectionHighlightPlugin } from './prosemirror/selection-highlight-plugin.js';
 import { markdownInputRulesPlugin } from './prosemirror/input-rules.js';
-import { listKeymap } from './prosemirror/markdown-commands.js';
+import { listKeymap, blockquoteCommand } from './prosemirror/markdown-commands.js';
 import { imageUploadPlugin } from './prosemirror/image-upload-plugin.js';
 import { isSafeUrl } from './url-utils.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
@@ -215,6 +215,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
         this._inputRules,
         history(),
         keymap(listKeymap),
+        keymap(this.editorKeymap),
         keymap(buildKeymap(schema)),
         keymap(baseKeymap),
         dropCursor({ color: false, class: 'dile-editor-dropcursor' }),
@@ -229,6 +230,42 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
         }),
       ]
     })
+  }
+
+  /**
+   * Key bindings of the editor that run before the default ones: `Mod-k` opens the link dialog and
+   * `Ctrl->` toggles the blockquote (the default binding only wraps). Both only for enabled toolbar items.
+   * @private
+   */
+  get editorKeymap() {
+    return {
+      'Mod-k': () => this.openLinkDialog(),
+      'Ctrl->': (state, dispatch) => this._menuConfig?.blockquote !== false && blockquoteCommand(state, dispatch),
+    };
+  }
+
+  /**
+   * Opens the link dialog of the toolbar, as its button does: inserts, applies or edits a link.
+   * @returns {boolean} `true` when the dialog was opened (the link item is enabled and the editor is editable).
+   */
+  openLinkDialog() {
+    if (!this.view || !this.editable) {
+      return false;
+    }
+    const toolbar = this.toolbar;
+    const linkItem = [...(toolbar?.shadowRoot?.querySelectorAll('dile-editor-toolbar-item') || [])]
+      .find(item => item.item?.commandName == 'link');
+    if (!linkItem) {
+      return false;
+    }
+    // The item state is computed on every view update: refresh it for the current selection
+    linkItem.item.checkActive(this.view);
+    if (!linkItem.item.enabled) {
+      return false;
+    }
+    linkItem.enabled = true;
+    linkItem.doCommand();
+    return true;
   }
 
   /**

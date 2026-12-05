@@ -202,9 +202,9 @@ Set `hide-draft-prompt` and listen to `dile-editor-draft-found` to show your own
 ## Keyboard and accessibility
 
 - The toolbar has `role="toolbar"` and is a single Tab stop: <kbd>Tab</kbd> enters and leaves it, <kbd>←</kbd> / <kbd>→</kbd> move between its buttons and the block type selector, <kbd>Home</kbd> / <kbd>End</kbd> go to the first and last control. <kbd>Enter</kbd> or <kbd>Space</kbd> runs the command and the focus returns to the editor.
-- Every button has a translated name and a tooltip with its shortcut. Bold, italic and inline code are toggle buttons (`aria-pressed`) pressed while the selection has that format. Commands that do not apply to the selection are `aria-disabled` and stay reachable with the keyboard.
-- The link and image dialogs move the focus to the URL field when they open. <kbd>Enter</kbd> accepts, <kbd>Escape</kbd> cancels and the focus returns to the editor. Accept is disabled while the URL is empty or not allowed: `javascript:`, `data:` and other unsafe URLs are rejected with an error message, because the Markdown is often rendered elsewhere.
-- The link button inserts a link at the cursor (with the text of its "Text" field, or the URL when it is empty), links the selected text, or edits the link at the cursor: then its name is "Edit link" and the dialog opens with the URL, text and title of the link. The remove link button removes the whole link at the cursor.
+- Every button has a translated name and a tooltip with its shortcut. Bold, italic and inline code are toggle buttons (`aria-pressed`) pressed while the selection has that format. The quote button is a toggle button too: pressed inside a quote, where it moves the selected paragraphs out of it (the rest of the quote stays quoted). Commands that do not apply to the selection are `aria-disabled` and stay reachable with the keyboard.
+- The link and image dialogs move the focus to the URL field when they open. While they are open, the selected text of the editor stays highlighted. <kbd>Enter</kbd> accepts, <kbd>Escape</kbd> cancels and the focus returns to the editor. Accept is disabled while the URL is empty or not allowed: `javascript:`, `data:` and other unsafe URLs are rejected with an error message, because the Markdown is often rendered elsewhere.
+- The link button (also <kbd>Mod</kbd>+<kbd>K</kbd>) inserts a link at the cursor (with the text of its "Text" field, or the URL when it is empty), links the selected text, or edits the link at the cursor: then its name is "Edit link" and the dialog opens with the URL, text and title of the link. The remove link button removes the whole link at the cursor.
 - <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> indent and outdent list items. Outside a list, or when the item cannot be indented, <kbd>Tab</kbd> moves the focus out of the editor as usual.
 - The rich editor surface is a `role="textbox"` with `aria-multiline`, `aria-required`, `aria-invalid` and `aria-describedby` (the message), like the Markdown textarea. With `readonly` it gets `aria-readonly` and stays focusable, with `disabled` it gets `aria-disabled`, and the `placeholder` is its `aria-placeholder`.
 
@@ -221,7 +221,8 @@ Shortcut | Action
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>9</kbd> | Numbered list
 <kbd>Mod</kbd>+<kbd>[</kbd> / <kbd>Mod</kbd>+<kbd>]</kbd> | Decrease / increase the indent of a list item
 <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Indent / outdent a list item (only inside lists)
-<kbd>Ctrl</kbd>+<kbd>&gt;</kbd> | Quote
+<kbd>Mod</kbd>+<kbd>K</kbd> | Insert or edit a link (opens the link dialog)
+<kbd>Ctrl</kbd>+<kbd>&gt;</kbd> | Quote, or move the selection out of the quote
 <kbd>Mod</kbd>+<kbd>_</kbd> | Horizontal rule
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>0</kbd> | Paragraph
 <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>6</kbd> | Heading 1 to 6
@@ -337,6 +338,7 @@ A `ToolbarItem` is created with these options:
 - **label** (optional): accessible name and tooltip of the button. A translation key of the editor (`bold`, `italic`...) or any text. Defaults to `commandName`.
 - **shortcut** (optional): keyboard shortcut shown in the tooltip, in ProseMirror notation (`"Mod-b"`). It does not create the key binding.
 - **mark** (optional): ProseMirror mark type that the command toggles. The button becomes a toggle button, pressed while the selection has the mark.
+- **isPressed** (optional): `(state) => boolean`, for toggle commands that are not marks. The button becomes a toggle button, pressed while it returns `true`.
 - **dialogTemplate** (optional): `(language) => TemplateResult` with a dialog that the button opens (see `ToolbarImage`).
 
 ```javascript
