@@ -11,6 +11,7 @@ import { startPointerDrag } from '../../../lib/drag/pointerDrag.js';
 const NODE_TAG = 'dile-tree-node';
 const TYPEAHEAD_TIMEOUT = 500;
 const DRAG_THRESHOLD = 4;
+const AUTO_EXPAND_DELAY = 700;
 
 /** Default text announced to screen readers after a node is moved. */
 const defaultReorderMessage = ({ label, position, size, parentLabel }) =>
@@ -44,7 +45,8 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @fires dile-tree-view-expanded-changed - When a branch is expanded or collapsed by the user, `expand()`, `collapse()` or `toggle()` (not by `expandAll()` / `collapseAll()`). `detail`: `{ value, node, expanded, expandedValues }`: the value and node object of the branch, whether it is now expanded and the values of all the expanded branches. Bubbles and is composed.
  * @fires dile-tree-view-load - When a lazy branch needs its children. `detail`: `{ value, node }`: the value and node object of the branch. Bubbles and is composed.
  * @fires dile-tree-view-load-error - When `loadChildren` rejects (the branch collapses). `detail`: `{ value, node, error }`: the value and node object of the branch and the error. Bubbles and is composed.
- * @fires dile-tree-view-reorder - When the user moves a node among its siblings in a `sortable` tree, dragging its handle or with Alt+Up / Alt+Down. The tree does not change its data: update `items` (`moveTreeNode()` helper) or move the `dile-tree-node` element. `detail`: `{ value, node, parentValue, parentNode, from, to }`: the value and node object of the moved node, the value and node object of its parent (`null` for root nodes) and its old and new index among its siblings. Bubbles and is composed.
+ * @fires dile-tree-view-move - With `sortable-mode="tree"`, when the user moves a node, to another position, branch or level, dragging its handle or with Alt + arrows. The tree does not change its data: update `items` (`moveTreeNodeTo()` helper) or move the `dile-tree-node` element. `detail`: `{ value, node, fromParentValue, fromParentNode, fromIndex, toParentValue, toParentNode, toIndex }`: the moved node, its old parent (`null` values for the root level) and index, and its new parent and index (counted without the node). Bubbles and is composed.
+ * @fires dile-tree-view-reorder - With `sortable-mode="siblings"` (default), when the user moves a node among its siblings in a `sortable` tree, dragging its handle or with Alt+Up / Alt+Down. The tree does not change its data: update `items` (`moveTreeNode()` helper) or move the `dile-tree-node` element. `detail`: `{ value, node, parentValue, parentNode, from, to }`: the value and node object of the moved node, the value and node object of its parent (`null` for root nodes) and its old and new index among its siblings. Bubbles and is composed.
  * @csspart tree - The `role="tree"` list.
  * @csspart row - The row of each node.
  * @csspart row-selected - The row of each selected node (in addition to `row`).
@@ -131,8 +133,12 @@ export class DileTreeView extends LitElement {
       contentRenderer: { attribute: false },
       /** Lets the user reorder the nodes among their siblings (drag handle, Alt+Up / Alt+Down). Every node needs a `value`. */
       sortable: { type: Boolean, reflect: true },
+      /** What a sortable tree allows: `"siblings"` (default) reorders the nodes among their siblings and dispatches `dile-tree-view-reorder`; `"tree"` also moves them to other branches and levels and dispatches `dile-tree-view-move`. */
+      sortableMode: { type: String, attribute: 'sortable-mode', reflect: true },
       /** Optional function `(node, parentNode) => boolean`: return `false` to keep a node in place in a sortable tree. `parentNode` is `null` for root nodes. */
       canMove: { attribute: false },
+      /** Optional function `(node, parentNode, index) => boolean` for `sortable-mode="tree"`: return `false` to forbid dropping `node` in `parentNode` (`null` for the root level) at `index`. A node can never go inside its own subtree, nor inside a leaf or a lazy branch that is not loaded. */
+      canDrop: { attribute: false },
       /** Function `({ node, label, position, size, parentNode, parentLabel }) => string` with the text announced to screen readers after a move. The default is in English: "label, position 2 of 3 in parent". */
       reorderMessage: { attribute: false },
       _announcement: { state: true },
@@ -307,6 +313,13 @@ export class DileTreeView extends LitElement {
         background-color: var(--dile-tree-view-drop-indicator-color, var(--dile-tree-view-focus-ring-color, var(--dile-link-color, #12c9e9)));
         pointer-events: none;
       }
+      li.drop-target > .row {
+        outline: var(--dile-tree-view-drop-indicator-width, 2px) dashed var(--dile-tree-view-drop-indicator-color, var(--dile-tree-view-focus-ring-color, var(--dile-link-color, #12c9e9)));
+        outline-offset: calc(var(--dile-tree-view-drop-indicator-width, 2px) * -1);
+      }
+      :host([data-dragging][data-no-drop]) {
+        cursor: no-drop;
+      }
       .drop-indicator[hidden] {
         display: none;
       }
@@ -338,7 +351,9 @@ export class DileTreeView extends LitElement {
     this.loadChildren = undefined;
     this.contentRenderer = undefined;
     this.sortable = false;
+    this.sortableMode = 'siblings';
     this.canMove = undefined;
+    this.canDrop = undefined;
     this.reorderMessage = defaultReorderMessage;
     this._announcement = '';
     this._drag = null;
@@ -836,7 +851,14 @@ export class DileTreeView extends LitElement {
     if (this.sortable && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
       e.stopPropagation();
-      this._moveByKeyboard(entry, e.key === 'ArrowUp' ? -1 : 1);
+      if (this._isTreeMode()) this._moveTreeByKeyboard(entry, e.key);
+      else this._moveByKeyboard(entry, e.key === 'ArrowUp' ? -1 : 1);
+      return;
+    }
+    if (this.sortable && this._isTreeMode() && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      e.stopPropagation();
+      this._moveTreeByKeyboard(entry, e.key);
       return;
     }
     const visible = this._visibleEntries();
@@ -949,15 +971,17 @@ export class DileTreeView extends LitElement {
   _onHandlePointerDown(e, entry) {
     if (this._drag || !e.isPrimary || e.button !== 0 || !this._canMoveEntry(entry)) return;
     const siblings = this._siblings(entry);
-    if (siblings.length < 2) return;
+    if (this._isTreeMode() ? this._index.size < 2 : siblings.length < 2) return;
     // No text selection or touch scrolling from the handle.
     e.preventDefault();
     const from = siblings.indexOf(entry);
-    this._drag = { entry, siblings, from, to: from };
+    this._drag = { entry, siblings, from, to: from, target: null };
     this._drag.session = startPointerDrag(this, e, {
       threshold: DRAG_THRESHOLD,
       onStart: () => this._startDrag(),
-      onMove: (dy, clientY) => this._updateDrop(clientY),
+      onMove: (dy, clientY, clientX) => (this._isTreeMode()
+        ? this._updateTreeDrop(clientX, clientY)
+        : this._updateDrop(clientY)),
       onEnd: (commit) => this._finishDrag(commit),
       onRelease: () => {
         this._drag = null;
@@ -1008,14 +1032,222 @@ export class DileTreeView extends LitElement {
     const drag = this._drag;
     if (!drag) return;
     this._drag = null;
+    clearTimeout(drag.expandTimer);
     drag.li?.classList.remove('dragging');
+    this._setDropTarget(drag, null);
     this.toggleAttribute('data-dragging', false);
+    this.toggleAttribute('data-no-drop', false);
     const indicator = this.shadowRoot?.querySelector('.drop-indicator');
     if (indicator) indicator.hidden = true;
-    if (commit && drag.to !== drag.from) {
+    if (!commit) return;
+    if (this._isTreeMode()) {
+      if (drag.target) {
+        this._focusedKey = drag.entry.key;
+        this._move(drag.entry, drag.target.parent, drag.target.index);
+      }
+    } else if (drag.to !== drag.from) {
       this._focusedKey = drag.entry.key;
       this._reorder(drag.entry, drag.to);
     }
+  }
+
+  // --- Moves between parents (sortable-mode="tree") ---
+
+  _isTreeMode() {
+    return this.sortableMode === 'tree';
+  }
+
+  /** Index of `target` among `list` once `entry` is taken out of it. */
+  _indexWithout(list, entry, target) {
+    return list.filter((item) => item !== entry).indexOf(target);
+  }
+
+  /**
+   * Whether `entry` can be dropped in `parent` (null for the root level) at `index`.
+   * A node never goes inside itself or its own subtree, and only loaded branches
+   * (with a `children` array) take children.
+   */
+  _canDrop(entry, parent, index) {
+    if (parent) {
+      if (parent === entry || this._isDescendant(parent, entry.key)) return false;
+      if (parent.children === null) return false;
+    }
+    if (typeof this.canDrop === 'function') {
+      return this.canDrop(entry.node, parent ? parent.node : null, index) !== false;
+    }
+    return true;
+  }
+
+  _isSamePlace(entry, parent, index) {
+    return entry.parent === parent && this._siblings(entry).indexOf(entry) === index;
+  }
+
+  _measureRow(entry) {
+    const row = this._liOf(entry)?.querySelector(':scope > .row');
+    if (!row) return null;
+    const rect = row.getBoundingClientRect();
+    return { entry, top: rect.top, bottom: rect.bottom, height: rect.height, start: row.querySelector('.toggle').getBoundingClientRect().left };
+  }
+
+  /**
+   * Drop target for the pointer position: `{ parent, index, line, highlight }`, where
+   * `line` is `{ y, start }` (viewport coordinates) for a position between rows and
+   * `highlight` the branch that takes the node as its last child.
+   */
+  _treeTarget(clientX, clientY) {
+    const dragged = this._drag.entry;
+    const rows = this._visibleEntries()
+      .filter((entry) => entry !== dragged && !this._isDescendant(entry, dragged.key))
+      .map((entry) => this._measureRow(entry))
+      .filter(Boolean);
+    if (!rows.length) return null;
+    const hit = rows.find((row) => clientY < row.bottom) || rows[rows.length - 1];
+    const entry = hit.entry;
+    const relative = (clientY - hit.top) / hit.height;
+    const takesChildren = entry.children !== null;
+    const visibleChildren = takesChildren && this._isExpanded(entry)
+      ? entry.children.filter((child) => child !== dragged)
+      : [];
+
+    const before = () => ({
+      parent: entry.parent,
+      index: this._indexWithout(this._siblings(entry), dragged, entry),
+      line: { y: hit.top, start: hit.start },
+    });
+
+    if (relative < (takesChildren ? 0.25 : 0.5)) return before();
+    if (visibleChildren.length) {
+      // Between an expanded branch and its first child: first child of the branch.
+      const first = rows.find((row) => row.entry === visibleChildren[0]);
+      return { parent: entry, index: 0, line: { y: hit.bottom, start: first ? first.start : hit.start } };
+    }
+    if (takesChildren && relative < 0.75) {
+      return { parent: entry, index: entry.children.filter((child) => child !== dragged).length, highlight: entry };
+    }
+    // After the row: at its level, or at the level of an ancestor when the row closes
+    // its branches. The horizontal position of the pointer chooses the level.
+    const candidates = [hit];
+    let current = entry;
+    while (current.parent) {
+      const siblings = this._siblings(current).filter((sibling) => sibling !== dragged);
+      if (siblings[siblings.length - 1] !== current) break;
+      current = current.parent;
+      const measured = rows.find((row) => row.entry === current) || this._measureRow(current);
+      if (!measured) break;
+      candidates.push(measured);
+    }
+    const chosen = candidates.find((candidate) => candidate.start <= clientX) || candidates[candidates.length - 1];
+    return {
+      parent: chosen.entry.parent,
+      index: this._indexWithout(this._siblings(chosen.entry), dragged, chosen.entry) + 1,
+      line: { y: hit.bottom, start: chosen.start },
+    };
+  }
+
+  _updateTreeDrop(clientX, clientY) {
+    const drag = this._drag;
+    if (!drag?.li) return;
+    drag.lastX = clientX;
+    drag.lastY = clientY;
+    let target = this._treeTarget(clientX, clientY);
+    if (target && (!this._canDrop(drag.entry, target.parent, target.index) || this._isSamePlace(drag.entry, target.parent, target.index))) {
+      target = null;
+    }
+    drag.target = target;
+    this.toggleAttribute('data-no-drop', !target);
+    this._setDropTarget(drag, target?.highlight || null);
+    this._scheduleAutoExpand(drag, target?.highlight || null);
+    const indicator = this.shadowRoot.querySelector('.drop-indicator');
+    if (!target?.line) {
+      indicator.hidden = true;
+      return;
+    }
+    const container = this.shadowRoot.querySelector('.container').getBoundingClientRect();
+    indicator.style.top = `${target.line.y - container.top}px`;
+    indicator.style.insetInlineStart = `${Math.max(0, target.line.start - container.left)}px`;
+    indicator.hidden = false;
+  }
+
+  _setDropTarget(drag, entry) {
+    if (drag.highlighted === entry) return;
+    if (drag.highlighted) this._liOf(drag.highlighted)?.classList.remove('drop-target');
+    drag.highlighted = entry;
+    if (entry) this._liOf(entry)?.classList.add('drop-target');
+  }
+
+  /** A collapsed branch that stays under the pointer opens, so the node can go deeper. */
+  _scheduleAutoExpand(drag, entry) {
+    const key = entry && entry.children?.length && !this._isExpanded(entry) ? entry.key : null;
+    if (drag.expandKey === key) return;
+    clearTimeout(drag.expandTimer);
+    drag.expandKey = key;
+    if (key === null) return;
+    drag.expandTimer = setTimeout(async () => {
+      if (this._drag !== drag) return;
+      this.expand(key);
+      await this.updateComplete;
+      if (this._drag === drag) this._updateTreeDrop(drag.lastX, drag.lastY);
+    }, AUTO_EXPAND_DELAY);
+  }
+
+  _moveTreeByKeyboard(entry, key) {
+    if (!this._canMoveEntry(entry)) return;
+    const siblings = this._siblings(entry);
+    const index = siblings.indexOf(entry);
+    let parent = entry.parent;
+    let to;
+    if (key === 'ArrowUp' || key === 'ArrowDown') {
+      to = index + (key === 'ArrowUp' ? -1 : 1);
+      if (to < 0 || to >= siblings.length) return;
+    } else if (key === 'ArrowRight') {
+      // Into the previous sibling, as its last child.
+      parent = siblings[index - 1];
+      if (!parent || parent.children === null) return;
+      to = parent.children.length;
+    } else {
+      // Out of the parent, right after it.
+      if (!entry.parent) return;
+      parent = entry.parent.parent;
+      to = this._siblings(entry.parent).indexOf(entry.parent) + 1;
+    }
+    if (!this._canDrop(entry, parent, to)) return;
+    this._refocusKey = entry.key;
+    this._move(entry, parent, to);
+  }
+
+  _move(entry, parent, to) {
+    const fromParent = entry.parent;
+    const from = this._siblings(entry).indexOf(entry);
+    this.dispatchEvent(new CustomEvent('dile-tree-view-move', {
+      bubbles: true,
+      composed: true,
+      detail: {
+        value: entry.key,
+        node: entry.node,
+        fromParentValue: fromParent ? fromParent.key : null,
+        fromParentNode: fromParent ? fromParent.node : null,
+        fromIndex: from,
+        toParentValue: parent ? parent.key : null,
+        toParentNode: parent ? parent.node : null,
+        toIndex: to,
+      },
+    }));
+    // The moved node stays visible in its new branch.
+    if (parent && !this._isExpanded(parent)) this.expand(parent.key);
+    const targetSiblings = parent ? parent.children : this._roots;
+    this._announce(entry, parent, to, targetSiblings.filter((sibling) => sibling !== entry).length + 1);
+  }
+
+  _announce(entry, parent, to, size) {
+    const message = typeof this.reorderMessage === 'function' ? this.reorderMessage : defaultReorderMessage;
+    this._announcement = message({
+      node: entry.node,
+      label: entry.label,
+      position: to + 1,
+      size,
+      parentNode: parent ? parent.node : null,
+      parentLabel: parent ? parent.label : '',
+    });
   }
 
   _moveByKeyboard(entry, delta) {
@@ -1043,15 +1275,7 @@ export class DileTreeView extends LitElement {
         to,
       },
     }));
-    const message = typeof this.reorderMessage === 'function' ? this.reorderMessage : defaultReorderMessage;
-    this._announcement = message({
-      node: entry.node,
-      label: entry.label,
-      position: to + 1,
-      size: siblings.length,
-      parentNode: parent ? parent.node : null,
-      parentLabel: parent ? parent.label : '',
-    });
+    this._announce(entry, parent, to, siblings.length);
   }
 
   /** Lit moves the reordered <li>, which can take the focus away: give it back to the moved node. */

@@ -30,8 +30,8 @@ export function transitionDuration(element, property, fallback = '150ms', style 
  *
  * Callbacks:
  * - `onStart()`: the drag starts (after the threshold).
- * - `onMove(dy, clientY)`: vertical distance from the `pointerdown` position, scroll of the
- *   window included, and the current `clientY` of the pointer.
+ * - `onMove(dy, clientY, clientX)`: vertical distance from the `pointerdown` position, scroll of
+ *   the window included, and the current `clientY` / `clientX` of the pointer.
  * - `onEnd(commit)`: the drag of a started session ends. `commit` is `true` on
  *   `pointerup`, `false` on `pointercancel` or `cancel()`.
  * - `onRelease()`: optional, the pointer was released before reaching the threshold.
@@ -46,6 +46,7 @@ export function startPointerDrag(host, e, { threshold = 0, onStart, onMove, onEn
   const startY = e.clientY;
   const startScrollY = window.scrollY;
   let lastClientY = e.clientY;
+  let lastClientX = e.clientX;
   let started = false;
   let finished = false;
   let rafId = null;
@@ -67,7 +68,7 @@ export function startPointerDrag(host, e, { threshold = 0, onStart, onMove, onEn
     const before = window.scrollY;
     window.scrollBy(0, step);
     if (window.scrollY !== before) {
-      onMove?.(delta(), lastClientY);
+      onMove?.(delta(), lastClientY, lastClientX);
       scheduleAutoScroll();
     }
   };
@@ -79,11 +80,12 @@ export function startPointerDrag(host, e, { threshold = 0, onStart, onMove, onEn
   const onPointerMove = (event) => {
     if (event.pointerId !== pointerId) return;
     lastClientY = event.clientY;
+    lastClientX = event.clientX;
     if (!started) {
       if (Math.abs(lastClientY - startY) < threshold) return;
       start();
     }
-    onMove?.(delta(), lastClientY);
+    onMove?.(delta(), lastClientY, lastClientX);
     scheduleAutoScroll();
   };
 

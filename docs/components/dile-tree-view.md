@@ -3,7 +3,7 @@ title: Tree View
 package: '@dile/ui'
 element: '&lt;dile-tree-view&gt;'
 status: experimental
-summary: Accessible tree for hierarchical data with expandable branches, single or multiple selection, lazy-loaded branches, drag and drop reordering, icons, badges and full APG keyboard navigation.
+summary: Accessible tree for hierarchical data with expandable branches, single or multiple selection, lazy-loaded branches, drag and drop reordering (also between branches), icons, badges and full APG keyboard navigation.
 tags: layout
 ---
 
@@ -92,7 +92,7 @@ There is only one request per branch while it loads. With `loadChildren`, collap
 
 ## Sortable nodes
 
-With the `sortable` property, each row gets a drag handle and the user can reorder the nodes **among their siblings**, dragging the handle or pressing Alt + ↑ / Alt + ↓ on the focused node. A line shows where the node will be dropped. An expanded branch moves with all its children. Moving a node to another parent is not supported.
+With the `sortable` property, each row gets a drag handle and the user can reorder the nodes **among their siblings**, dragging the handle or pressing Alt + ↑ / Alt + ↓ on the focused node. A line shows where the node will be dropped. An expanded branch moves with all its children. To also move nodes to other branches and levels, see [Moving nodes between branches](#moving-nodes-between-branches).
 
 The tree does not change its data: like [dile-sortable](/components/dile-sortable/), it dispatches `dile-tree-view-reorder` and you reorder your data. With `items`, use the `moveTreeNode(items, parentValue, from, to)` helper, which returns a new array:
 
@@ -120,6 +120,44 @@ tree.addEventListener('dile-tree-view-reorder', (e) => {
 - `canMove(node, parentNode)` returns `false` for the nodes that must stay in place (they show no handle). `parentNode` is `null` for root nodes. A disabled tree cannot be sorted; disabled nodes can be moved unless `canMove` says otherwise.
 - After each move, a polite live region announces the new position to screen readers ("CV.pdf, position 2 of 3 in Documents"). Change the text, for example to translate it, with `reorderMessage`.
 
+### Moving nodes between branches
+
+With `sortable-mode="tree"`, a dragged node can also go to another branch or level:
+
+- Over the top of a row, the node goes before it; over the bottom, after it. After the last row of nested branches, the horizontal position of the pointer chooses the level (move it to the left to go out of the branches).
+- Over the middle of a branch row, the branch is highlighted and the node goes inside it, as its last child. A collapsed branch that stays under the pointer expands after a moment, so the node can go deeper. Between an expanded branch and its first child, the node becomes the first child.
+- Keyboard: Alt + → moves the focused node into its previous sibling branch (as its last child) and Alt + ← moves it out of its parent, right after it. Alt + ↑ / Alt + ↓ still move it among its siblings.
+
+Some moves are never possible, and the tree shows no drop position for them (with a `no-drop` cursor): a node never goes inside itself or inside its own subtree, and only branches take children (not leaves, nor lazy branches that are not loaded yet). Use `canDrop(node, parentNode, index)` to forbid other targets.
+
+In this mode the tree dispatches `dile-tree-view-move` (instead of `dile-tree-view-reorder`) for every move, and expands the new parent so the node stays visible. With `items`, the `moveTreeNodeTo(items, value, toParentValue, toIndex)` helper returns the new array:
+
+```javascript
+import { moveTreeNodeTo } from '@dile/ui/components/tree-view/index.js';
+
+tree.addEventListener('dile-tree-view-move', (e) => {
+  const { value, toParentValue, toIndex } = e.detail;
+  tree.items = moveTreeNodeTo(tree.items, value, toParentValue, toIndex);
+});
+```
+
+With markup, move the element into the element of the new parent (the tree itself for the root level). Keep the old parent as a branch with the `branch` attribute if it runs out of children:
+
+```javascript
+tree.addEventListener('dile-tree-view-move', (e) => {
+  const { node, toParentNode, toIndex } = e.detail;
+  const element = node.element;
+  const oldParent = element.parentElement;
+  const newParent = toParentNode ? toParentNode.element : tree;
+  const siblings = [...newParent.children]
+    .filter((child) => child.localName === 'dile-tree-node' && child !== element);
+  newParent.insertBefore(element, siblings[toIndex] ?? null);
+  if (oldParent !== tree && !oldParent.querySelector(':scope > dile-tree-node')) {
+    oldParent.setAttribute('branch', '');
+  }
+});
+```
+
 ## Properties
 
 | Property | Type | Default | Description |
@@ -136,7 +174,9 @@ tree.addEventListener('dile-tree-view-reorder', (e) => {
 | `loadChildren` | `Function` | `undefined` | Async `(node) => children[]` to load lazy branches. |
 | `contentRenderer` | `Function` | `undefined` | `(node) => TemplateResult` to render complementary content after the label. |
 | `sortable` | `Boolean` | `false` | Lets the user reorder the nodes among their siblings with a drag handle or Alt + ↑ / Alt + ↓. See [Sortable nodes](#sortable-nodes). |
+| `sortableMode` | `String` | `"siblings"` | `"siblings"` reorders among siblings (`dile-tree-view-reorder`); `"tree"` also moves nodes to other branches and levels (`dile-tree-view-move`). Exposed via `sortable-mode`. |
 | `canMove` | `Function` | `undefined` | `(node, parentNode) => boolean`. Return `false` to keep a node in place in a sortable tree. |
+| `canDrop` | `Function` | `undefined` | `(node, parentNode, index) => boolean`, for `sortable-mode="tree"`. Return `false` to forbid dropping `node` in `parentNode` (`null` for the root level) at `index`. |
 | `reorderMessage` | `Function` | English text | `({ node, label, position, size, parentNode, parentLabel }) => string`: text announced to screen readers after a move. |
 | `selectedNodes` | `Array` | | Read only. Node objects of the selected nodes. |
 
@@ -163,7 +203,8 @@ All events bubble and are composed. `node` is the node object (from `items`, or 
 - **dile-tree-view-expanded-changed**: A branch was expanded or collapsed by the user, `expand()`, `collapse()` or `toggle()`. `detail`: `{ value, node, expanded, expandedValues }`.
 - **dile-tree-view-load**: A lazy branch needs its children. `detail`: `{ value, node }`.
 - **dile-tree-view-load-error**: `loadChildren` failed. `detail`: `{ value, node, error }`.
-- **dile-tree-view-reorder**: The user moved a node among its siblings in a `sortable` tree. `detail`: `{ value, node, parentValue, parentNode, from, to }`, where `parentValue` and `parentNode` are `null` for root nodes and `from` / `to` are the old and new index among the siblings. The tree does not reorder its data: see [Sortable nodes](#sortable-nodes).
+- **dile-tree-view-move**: With `sortable-mode="tree"`, the user moved a node (to another position, branch or level). `detail`: `{ value, node, fromParentValue, fromParentNode, fromIndex, toParentValue, toParentNode, toIndex }`. Parent values and nodes are `null` for the root level; `toIndex` is the new index among the children of the new parent, counted without the moved node. The tree does not change its data: see [Moving nodes between branches](#moving-nodes-between-branches).
+- **dile-tree-view-reorder**: The user moved a node among its siblings in a `sortable` tree (default `sortable-mode="siblings"`). `detail`: `{ value, node, parentValue, parentNode, from, to }`, where `parentValue` and `parentNode` are `null` for root nodes and `from` / `to` are the old and new index among the siblings. The tree does not reorder its data: see [Sortable nodes](#sortable-nodes).
 
 ```javascript
 tree.addEventListener('dile-tree-view-selection-changed', (e) => {
@@ -226,8 +267,8 @@ Custom property | Description | Default
 --dile-tree-view-disabled-opacity | Disabled tree opacity | 0.6
 --dile-tree-view-handle-color | Drag handle color | currentColor
 --dile-tree-view-handle-opacity | Drag handle opacity (1 on row hover) | 0.5
---dile-tree-view-drop-indicator-color | Drop indicator line color | --dile-tree-view-focus-ring-color, --dile-link-color or #12c9e9
---dile-tree-view-drop-indicator-width | Drop indicator line thickness | 2px
+--dile-tree-view-drop-indicator-color | Drop indicator line color, and outline of the branch that takes a dropped node | --dile-tree-view-focus-ring-color, --dile-link-color or #12c9e9
+--dile-tree-view-drop-indicator-width | Drop indicator line and branch outline thickness | 2px
 --dile-tree-view-dragging-opacity | Opacity of the node being dragged | 0.5
 
 ## Accessibility
@@ -249,6 +290,7 @@ Enter / Space | Selects the node (toggles it in multiple mode); with `selection=
 `*` | Expands all sibling branches of the focused node
 Letters | Type-ahead: moves to the next node whose label starts with the typed text
 Alt + Down / Alt + Up | With `sortable`, moves the focused node one position among its siblings
+Alt + Right / Alt + Left | With `sortable-mode="tree"`, moves the focused node into its previous sibling branch / out of its parent
 
 With `sortable`, the drag handles are hidden from assistive technologies and are not focusable, so the tree keeps a single tab stop; the keyboard alternative is Alt + arrows on the focused node.
 
@@ -396,6 +438,50 @@ Drag the handles, or focus a node and press Alt + ↑ / Alt + ↓. "README.md" c
   customElements.define('tree-sortable-demo', TreeSortableDemo);
 </script>
 <tree-sortable-demo></tree-sortable-demo>
+```
+
+### Sortable between branches
+
+Drag files between folders, or use Alt + → / Alt + ← on the focused node. The "Trash" folder accepts no folders (`canDrop`).
+
+```html:preview
+<script type="module">
+  import { LitElement, html } from 'lit';
+  import { moveTreeNodeTo } from '@dile/ui/components/tree-view/index.js';
+
+  class TreeMoveDemo extends LitElement {
+    static properties = { items: { state: true } };
+    constructor() {
+      super();
+      this.items = [
+        { value: 'work', label: 'Work', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', expanded: true, children: [
+          { value: 'report', label: 'report.pdf', icon: 'lucide.file' },
+          { value: 'clients', label: 'Clients', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children: [
+            { value: 'acme', label: 'acme.docx', icon: 'lucide.file' },
+          ] },
+        ] },
+        { value: 'personal', label: 'Personal', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children: [
+          { value: 'photo', label: 'photo.jpg', icon: 'lucide.file' },
+        ] },
+        { value: 'trash', label: 'Trash', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children: [] },
+      ];
+    }
+    render() {
+      return html`
+        <dile-tree-view
+          sortable
+          sortable-mode="tree"
+          label="Files"
+          .items=${this.items}
+          .canDrop=${(node, parentNode) => !(parentNode?.value === 'trash' && node.children)}
+          @dile-tree-view-move=${(e) => (this.items = moveTreeNodeTo(this.items, e.detail.value, e.detail.toParentValue, e.detail.toIndex))}
+        ></dile-tree-view>
+      `;
+    }
+  }
+  customElements.define('tree-move-demo', TreeMoveDemo);
+</script>
+<tree-move-demo></tree-move-demo>
 ```
 
 ### Styled

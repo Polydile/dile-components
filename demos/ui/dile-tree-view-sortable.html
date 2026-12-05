@@ -10,7 +10,7 @@
   <script type="module">
     import { LitElement, html, css } from 'lit';
     import '@dile/ui/components/tree-view/tree-view.js';
-    import { moveTreeNode } from '@dile/ui/components/tree-view/index.js';
+    import { moveTreeNode, moveTreeNodeTo } from '@dile/ui/components/tree-view/index.js';
     import '@dile/iconlib/lucide-icons/folder.js';
     import '@dile/iconlib/lucide-icons/folder-open.js';
     import '@dile/iconlib/lucide-icons/file.js';
@@ -100,6 +100,56 @@
       }
     }
     customElements.define('tree-sortable-items', TreeSortableItems);
+
+    /** sortable-mode="tree": nodes move between branches, reordered with moveTreeNodeTo(). */
+    class TreeSortableMove extends TreeSortableItems {
+      constructor() {
+        super();
+        this.items = [
+          folder('work', 'Work', [
+            file('report', 'report.pdf'),
+            folder('clients', 'Clients', [
+              file('acme', 'acme.docx'),
+              file('globex', 'globex.docx'),
+            ]),
+            folder('lazy', 'Archive (lazy, not loaded)', undefined, { lazy: true }),
+          ], { expanded: true }),
+          folder('personal', 'Personal', [
+            file('photo', 'photo.jpg'),
+            file('cv', 'cv.pdf'),
+          ]),
+          folder('trash', 'Trash (files only)', []),
+        ];
+      }
+
+      _onMove(e) {
+        const { value, toParentValue, toIndex } = e.detail;
+        // The tree's own items: they include the children loaded in lazy branches.
+        this.items = moveTreeNodeTo(e.currentTarget.items, value, toParentValue, toIndex);
+        this.last = e.detail;
+      }
+
+      render() {
+        return html`
+          <dile-tree-view
+            sortable
+            sortable-mode="tree"
+            label="Files"
+            .items=${this.items}
+            .loadChildren=${async () => [file('old', 'old.txt')]}
+            .canDrop=${(node, parentNode) => !(parentNode?.value === 'trash' && node.children)}
+            @dile-tree-view-move=${this._onMove}
+          ></dile-tree-view>
+          <div class="log">
+            ${this.last
+              ? html`Last move: ${this.last.value} from ${this.last.fromParentValue ?? 'root'} [${this.last.fromIndex}] to ${this.last.toParentValue ?? 'root'} [${this.last.toIndex}]`
+              : 'No moves yet'}
+            <br>Order: ${describe(this.items)}
+          </div>
+        `;
+      }
+    }
+    customElements.define('tree-sortable-move', TreeSortableMove);
   </script>
   <style>
     body {
@@ -133,7 +183,7 @@
       consumer updates its data.</p>
 
     <div class="demo-block">
-      <h2>Items, moveTreeNode() and canMove</h2>
+      <h2>Among siblings: items, moveTreeNode() and canMove</h2>
       <p>The data comes from <code>items</code> and is reordered with the <code>moveTreeNode()</code> helper. Expanded
         branches move with their children, and the selection is kept. "README.md" cannot be moved
         (<code>canMove</code>).</p>
@@ -141,10 +191,20 @@
     </div>
 
     <div class="demo-block">
-      <h2>Markup</h2>
-      <p>With <code>dile-tree-node</code> elements, the event handler moves the element of the node. The drop indicator
-        and the handles are styled with custom properties.</p>
-      <dile-tree-view id="markupTree" sortable label="Tasks">
+      <h2>Between branches: sortable-mode="tree"</h2>
+      <p>Nodes can also go to other branches and levels: over the middle of a folder the node goes inside it; after the
+        last row of nested folders, move the pointer to the left to choose a shallower level. A collapsed folder opens
+        when the pointer stays over it. Keyboard: Alt + → into the previous folder, Alt + ← out of the parent.
+        A node never goes inside its own subtree, files are not targets, the lazy folder takes nodes only once loaded,
+        and "Trash" accepts no folders (<code>canDrop</code>).</p>
+      <tree-sortable-move></tree-sortable-move>
+    </div>
+
+    <div class="demo-block">
+      <h2>Markup between branches</h2>
+      <p>With <code>dile-tree-node</code> elements, the event handler moves the element of the node into the element of
+        its new parent. The drop indicator and the handles are styled with custom properties.</p>
+      <dile-tree-view id="markupTree" sortable sortable-mode="tree" label="Tasks">
         <dile-tree-node value="today" label="Today" expanded>
           <dile-tree-node value="email" label="Answer emails"></dile-tree-node>
           <dile-tree-node value="review" label="Review pull requests"></dile-tree-node>
@@ -160,11 +220,18 @@
   </div>
   <script type="module">
     const tree = document.getElementById('markupTree');
-    tree.addEventListener('dile-tree-view-reorder', (e) => {
-      const element = e.detail.node.element;
-      const siblings = [...element.parentElement.children]
+    tree.addEventListener('dile-tree-view-move', (e) => {
+      const { node, toParentNode, toIndex } = e.detail;
+      const element = node.element;
+      const oldParent = element.parentElement;
+      const newParent = toParentNode ? toParentNode.element : tree;
+      const siblings = [...newParent.children]
         .filter((child) => child.localName === 'dile-tree-node' && child !== element);
-      element.parentElement.insertBefore(element, siblings[e.detail.to] ?? null);
+      newParent.insertBefore(element, siblings[toIndex] ?? null);
+      // Keep the old parent as a branch when it runs out of children.
+      if (oldParent !== tree && !oldParent.querySelector(':scope > dile-tree-node')) {
+        oldParent.setAttribute('branch', '');
+      }
     });
   </script>
 </body>

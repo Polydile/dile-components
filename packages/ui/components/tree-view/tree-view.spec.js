@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { html } from 'lit';
 import './tree-view.js';
-import { moveTreeNode } from './index.js';
+import { moveTreeNode, moveTreeNodeTo } from './index.js';
 
 const ITEMS = [
   {
@@ -668,6 +668,153 @@ describe('dile-tree-view', () => {
       expect(handle(itemByLabel(el, 'Notes.txt')).hasAttribute('part')).toBe(false);
     });
 
+    describe('sortable-mode="tree"', () => {
+      const rowRect = (li) => row(li).getBoundingClientRect();
+      const toggleLeft = (li) => row(li).querySelector('.toggle').getBoundingClientRect().left;
+      const pointerXY = (target, type, clientX, clientY) => {
+        target.dispatchEvent(new PointerEvent(type, {
+          bubbles: true, composed: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0, clientX, clientY,
+        }));
+      };
+      /** Drags the node with `label` and drops it at (x, y), given as functions of the tree after the drag starts. */
+      const drag = async (el, label, at, { drop = true } = {}) => {
+        const li = itemByLabel(el, label);
+        const start = rowRect(li);
+        pointerXY(handle(li), 'pointerdown', start.left + 5, centerY(li));
+        pointerXY(el, 'pointermove', start.left + 5, centerY(li) + 10);
+        const { x, y } = at();
+        pointerXY(el, 'pointermove', x, y);
+        if (drop) pointerXY(el, 'pointerup', x, y);
+        await el.updateComplete;
+      };
+      const listenMoves = (el) => {
+        const events = [];
+        el.addEventListener('dile-tree-view-move', (e) => events.push(e.detail));
+        return events;
+      };
+      const applyMoves = (el) => el.addEventListener('dile-tree-view-move', (e) => {
+        el.items = moveTreeNodeTo(el.items, e.detail.value, e.detail.toParentValue, e.detail.toIndex);
+      });
+      const short = ({ value, fromParentValue, fromIndex, toParentValue, toIndex }) =>
+        ({ value, fromParentValue, fromIndex, toParentValue, toIndex });
+      const middleOf = (el, label) => () => {
+        const rect = rowRect(itemByLabel(el, label));
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      };
+      const topOf = (el, label) => () => {
+        const rect = rowRect(itemByLabel(el, label));
+        return { x: rect.left + rect.width / 2, y: rect.top + 2 };
+      };
+      const bottomOf = (el, label, x) => () => {
+        const rect = rowRect(itemByLabel(el, label));
+        return { x: x(), y: rect.bottom - 2 };
+      };
+
+      it('drops a node inside a branch, highlighting it, and expands the branch', async () => {
+        const el = await render('sortable sortable-mode="tree"');
+        const events = listenMoves(el);
+        const reorders = listen(el);
+        await drag(el, 'Notes.txt', middleOf(el, 'Empty folder'), { drop: false });
+        expect(itemByLabel(el, 'Empty folder').classList.contains('drop-target')).toBe(true);
+        pointerXY(el, 'pointerup', 0, middleOf(el, 'Empty folder')().y);
+        await el.updateComplete;
+        expect(events.map(short)).toEqual([
+          { value: 'notes', fromParentValue: null, fromIndex: 2, toParentValue: 'empty', toIndex: 0 },
+        ]);
+        expect(events[0].toParentNode).toBe(ITEMS[1]);
+        expect(reorders).toEqual([]);
+        expect(el.expanded).toContain('empty');
+        expect(itemByLabel(el, 'Empty folder').classList.contains('drop-target')).toBe(false);
+      });
+
+      it('moves a nested node to the root level, before a node', async () => {
+        const el = await render('sortable sortable-mode="tree" expanded="docs"');
+        applyMoves(el);
+        const events = listenMoves(el);
+        await drag(el, 'CV.pdf', topOf(el, 'Notes.txt'));
+        expect(events.map(short)).toEqual([
+          { value: 'cv', fromParentValue: 'docs', fromIndex: 0, toParentValue: null, toIndex: 2 },
+        ]);
+        expect(labels(el)).toEqual(['Documents', 'Letter.docx', 'Archive', 'Empty folder', 'CV.pdf', 'Notes.txt']);
+      });
+
+      it('chooses the level with the pointer x after the last row of nested branches', async () => {
+        const el = await render('sortable sortable-mode="tree" expanded="docs,archive"');
+        const events = listenMoves(el);
+        const docsLeft = () => toggleLeft(itemByLabel(el, 'Documents')) + 2;
+        const oldLeft = () => toggleLeft(itemByLabel(el, 'Old.txt')) + 2;
+        const archiveLeft = () => toggleLeft(itemByLabel(el, 'Archive')) + 2;
+        await drag(el, 'Notes.txt', bottomOf(el, 'Old.txt', oldLeft));
+        await drag(el, 'Notes.txt', bottomOf(el, 'Old.txt', archiveLeft));
+        await drag(el, 'Notes.txt', bottomOf(el, 'Old.txt', docsLeft));
+        expect(events.map(({ toParentValue, toIndex }) => ({ toParentValue, toIndex }))).toEqual([
+          { toParentValue: 'archive', toIndex: 1 },
+          { toParentValue: 'docs', toIndex: 3 },
+          { toParentValue: null, toIndex: 1 },
+        ]);
+      });
+
+      it('never drops a node inside its own subtree', async () => {
+        const el = await render('sortable sortable-mode="tree" expanded="docs,archive"');
+        const events = listenMoves(el);
+        await drag(el, 'Documents', middleOf(el, 'Archive'), { drop: false });
+        expect(itemByLabel(el, 'Archive').classList.contains('drop-target')).toBe(false);
+        expect(el.shadowRoot.querySelector('.drop-indicator').hidden).toBe(true);
+        expect(el.hasAttribute('data-no-drop')).toBe(true);
+        pointerXY(el, 'pointerup', 0, middleOf(el, 'Archive')().y);
+        await drag(el, 'Documents', middleOf(el, 'Old.txt'));
+        expect(events).toEqual([]);
+        expect(el.hasAttribute('data-no-drop')).toBe(false);
+      });
+
+      it('does not drop inside leaves and respects canDrop', async () => {
+        const el = await render('sortable sortable-mode="tree" expanded="docs"');
+        const events = listenMoves(el);
+        el.canDrop = (node, parentNode) => parentNode?.value !== 'empty';
+        await drag(el, 'CV.pdf', middleOf(el, 'Empty folder'));
+        await drag(el, 'Archive', middleOf(el, 'Notes.txt'), { drop: false });
+        expect(itemByLabel(el, 'Notes.txt').classList.contains('drop-target')).toBe(false);
+        pointerXY(el, 'pointerup', 0, 0);
+        expect(events.map(({ toParentValue }) => toParentValue)).toEqual([null]);
+      });
+
+      it('expands a collapsed branch that stays under the pointer', async () => {
+        const el = await render('sortable sortable-mode="tree"');
+        await drag(el, 'Notes.txt', middleOf(el, 'Documents'), { drop: false });
+        expect(el.expanded).toEqual([]);
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        expect(el.expanded).toEqual(['docs']);
+        pointerXY(el, 'pointercancel', 0, 0);
+      });
+
+      it('moves with Alt+arrows into the previous branch and out of the parent', async () => {
+        const el = await render('sortable sortable-mode="tree" expanded="docs"');
+        applyMoves(el);
+        const events = listenMoves(el);
+        itemByLabel(el, 'Empty folder').focus();
+        await altKey(el, 'ArrowRight');
+        await el.updateComplete;
+        expect(events.map(short)).toEqual([
+          { value: 'empty', fromParentValue: null, fromIndex: 1, toParentValue: 'docs', toIndex: 3 },
+        ]);
+        expect(focused(el)).toBe('Empty folder');
+        expect(el.shadowRoot.querySelector('[aria-live]').textContent.trim()).toBe('Empty folder, position 4 of 4 in Documents');
+        itemByLabel(el, 'CV.pdf').focus();
+        await altKey(el, 'ArrowLeft');
+        await el.updateComplete;
+        expect(events.map(short)[1]).toEqual({ value: 'cv', fromParentValue: 'docs', fromIndex: 0, toParentValue: null, toIndex: 1 });
+        expect(labels(el)).toEqual(['Documents', 'Letter.docx', 'Archive', 'Empty folder', 'CV.pdf', 'Notes.txt']);
+        expect(focused(el)).toBe('CV.pdf');
+        // Alt+Up / Alt+Down move among the siblings, with the move event.
+        await altKey(el, 'ArrowDown');
+        expect(events.map(short)[2]).toEqual({ value: 'cv', fromParentValue: null, fromIndex: 1, toParentValue: null, toIndex: 2 });
+        // Alt+Right does nothing after a leaf, Alt+Left nothing at the root.
+        itemByLabel(el, 'Documents').focus();
+        await altKey(el, 'ArrowLeft');
+        expect(events.length).toBe(3);
+      });
+    });
+
     it('keeps Alt+arrows as plain navigation without sortable', async () => {
       const el = await render();
       const events = listen(el);
@@ -676,6 +823,28 @@ describe('dile-tree-view', () => {
       expect(events).toEqual([]);
       expect(focused(el)).toBe('Empty folder');
     });
+  });
+});
+
+describe('moveTreeNodeTo', () => {
+  it('moves a node to another parent and level, copying only the changed paths', () => {
+    const intoEmpty = moveTreeNodeTo(ITEMS, 'cv', 'empty', 0);
+    expect(intoEmpty[0].children.map((node) => node.value)).toEqual(['letter', 'archive']);
+    expect(intoEmpty[1].children.map((node) => node.value)).toEqual(['cv']);
+    expect(intoEmpty[2]).toBe(ITEMS[2]);
+    expect(ITEMS[0].children.length).toBe(3);
+    const toRoot = moveTreeNodeTo(ITEMS, 'old', null, 1);
+    expect(toRoot.map((node) => node.value)).toEqual(['docs', 'old', 'empty', 'notes']);
+    expect(toRoot[0].children[2].children).toEqual([]);
+    const sameParent = moveTreeNodeTo(ITEMS, 'cv', 'docs', 2);
+    expect(sameParent[0].children.map((node) => node.value)).toEqual(['letter', 'archive', 'cv']);
+  });
+
+  it('returns the same items for impossible moves', () => {
+    expect(moveTreeNodeTo(ITEMS, 'docs', 'archive', 0)).toBe(ITEMS);
+    expect(moveTreeNodeTo(ITEMS, 'docs', 'docs', 0)).toBe(ITEMS);
+    expect(moveTreeNodeTo(ITEMS, 'cv', 'notes', 0)).toBe(ITEMS);
+    expect(moveTreeNodeTo(ITEMS, 'missing', null, 0)).toBe(ITEMS);
   });
 });
 
