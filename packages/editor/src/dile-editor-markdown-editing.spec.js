@@ -254,6 +254,81 @@ describe('dile-editor-markdown editing features', () => {
       expect(el.editorMarkdown).toBe('quote me');
     });
 
+    it('does not quote with Ctrl-> when the blockquote option is disabled', async () => {
+      const el = await renderEditor({ content: 'quote me', menuConfig: { blockquote: false } });
+      el.focus();
+      placeCursor(el.view, 'quote', 1);
+      await userEvent.keyboard('{Control>}{Shift>}>{/Shift}{/Control}');
+      expect(el.editorMarkdown).toBe('quote me');
+    });
+
+    describe('shortcuts of disabled toolbar options', () => {
+      const mod = /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? 'Meta' : 'Control';
+
+      async function press(el, keys) {
+        el.focus();
+        await userEvent.keyboard(keys);
+      }
+
+      it('does not apply bold or italic with Mod-b / Mod-i when they are disabled', async () => {
+        const el = await renderEditor({ content: 'hello world', menuConfig: { bold: false, italic: false } });
+        el.focus();
+        selectText(el.view, 'world');
+        await press(el, `{${mod}>}b{/${mod}}`);
+        await press(el, `{${mod}>}i{/${mod}}`);
+        expect(el.editorMarkdown).toBe('hello world');
+        expect(el.view.dom.querySelector('b, strong, i, em')).toBeNull();
+      });
+
+      it('does not change the block type with the shortcuts of disabled options', async () => {
+        const el = await renderEditor({ content: 'Title', menuConfig: { h1: false, code: false, unordered_list: false } });
+        el.focus();
+        placeCursor(el.view, 'Title', 1);
+        await press(el, '{Control>}{Shift>}1{/Shift}{/Control}');
+        await press(el, '{Control>}{Shift>}8{/Shift}{/Control}');
+        expect(el.editorMarkdown).toBe('Title');
+
+        await press(el, '{Control>}{Shift>}2{/Shift}{/Control}');
+        expect(el.editorMarkdown).toBe('## Title');
+      });
+
+      it('does not indent list items with Tab or Mod-] when sink is disabled', async () => {
+        const el = await renderEditor({ content: '* one\n* two', menuConfig: { sink: false } });
+        el.focus();
+        placeCursor(el.view, 'two', 1);
+        await press(el, `{${mod}>}]{/${mod}}`);
+        expect(el.editorMarkdown).toBe('* one\n* two');
+        el.focus();
+        placeCursor(el.view, 'two', 1);
+        await press(el, '{Tab}');
+        expect(el.editorMarkdown).toBe('* one\n* two');
+      });
+
+      it('keeps undo and redo shortcuts when their buttons are disabled', async () => {
+        const el = await renderEditor({ menuConfig: { undo: false, redo: false } });
+        await typeIn(el, 'typed');
+        await press(el, `{${mod}>}z{/${mod}}`);
+        expect(el.editorMarkdown).toBe('');
+      });
+
+      it('applies config changes after initialization to the shortcuts', async () => {
+        const el = await renderEditor({ content: 'hello world' });
+        el._menuConfig = { ...defaultToolbarConfig, bold: false };
+        await el.updateComplete;
+        el.focus();
+        selectText(el.view, 'world');
+        await press(el, `{${mod}>}b{/${mod}}`);
+        expect(el.editorMarkdown).toBe('hello world');
+
+        el._menuConfig = { ...defaultToolbarConfig };
+        await el.updateComplete;
+        el.focus();
+        selectText(el.view, 'world');
+        await press(el, `{${mod}>}b{/${mod}}`);
+        expect(el.editorMarkdown).toBe('hello **world**');
+      });
+    });
+
     it('inserts a horizontal rule', async () => {
       const el = await renderEditor({ content: 'before' });
       placeCursor(el.view, 'before', 6);

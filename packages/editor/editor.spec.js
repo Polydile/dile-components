@@ -321,6 +321,40 @@ describe('dile-editor block 1 fixes', () => {
       expect(surface.hasAttribute('aria-describedby')).toBe(false);
     });
 
+    it('clears the error and the message on user input with hideErrorOnInput', async () => {
+      const el = await renderEditor('<dile-editor errored message="Required" hideErrorOnInput></dile-editor>');
+      const view = markdownOf(el).view;
+      view.dispatch(view.state.tr.insertText('Typed'));
+      await el.updateComplete;
+      expect(el.errored).toBe(false);
+      expect(el.message).toBe('');
+
+      el.errored = true;
+      el.message = 'Required';
+      await el.updateComplete;
+      const textarea = el.shadowRoot.getElementById('eltextarea');
+      textarea.value = 'From the textarea';
+      textarea.dispatchEvent(new Event('input'));
+      await el.updateComplete;
+      expect(el.errored).toBe(false);
+      expect(el.message).toBe('');
+    });
+
+    it('keeps the error on user input without hideErrorOnInput, and clearError() does nothing', async () => {
+      const el = await renderEditor('<dile-editor errored message="Required"></dile-editor>');
+      const view = markdownOf(el).view;
+      view.dispatch(view.state.tr.insertText('Typed'));
+      await el.updateComplete;
+      el.clearError();
+      expect(el.errored).toBe(true);
+      expect(el.message).toBe('Required');
+
+      el.hideErrorOnInput = true;
+      el.clearError();
+      expect(el.errored).toBe(false);
+      expect(el.message).toBe('');
+    });
+
     it('keeps aria-describedby for a message that is not an error', async () => {
       const el = await renderEditor('<dile-editor message="Markdown is allowed"></dile-editor>');
       await markdownOf(el).updateComplete;
@@ -360,6 +394,39 @@ describe('dile-editor block 1 fixes', () => {
       await waitFor(() => option('h1')?.textContent === 'Título 1');
       expect(toolbarOf(el).language).toBe('es');
       await waitFor(() => el.shadowRoot.querySelector('dile-tab[name="design"]').textContent === 'Editor');
+    });
+  });
+
+  describe('public contract', () => {
+    it('dispatches element-changed with the name and the value, from user input and from code', async () => {
+      const el = await renderEditor('<dile-editor name="body"></dile-editor>');
+      const changes = [];
+      el.addEventListener('element-changed', (e) => changes.push(e.detail));
+      markdownOf(el).view.dispatch(markdownOf(el).view.state.tr.insertText('Typed'));
+      await el.updateComplete;
+      el.value = '**Code**';
+      await el.updateComplete;
+      expect(changes).toEqual([{ name: 'body', value: 'Typed' }, { name: 'body', value: '**Code**' }]);
+    });
+
+    it('reads the language attribute', async () => {
+      const el = await renderEditor('<dile-editor language="es"></dile-editor>');
+      expect(el.language).toBe('es');
+      await waitFor(() => el.shadowRoot.querySelector('dile-tab[name="design"]').textContent === 'Editor');
+      expect(toolbarOf(el).language).toBe('es');
+    });
+
+    it('accepts every documented toolbar option name in disableToolbarItems', async () => {
+      const names = ['bold', 'italic', 'code_mark', 'link', 'removeLink', 'image', 'blockquote', 'horizontal_rule',
+        'unordered_list', 'ordered_list', 'lift', 'sink', 'undo', 'redo', 'paragraph', 'h1', 'h2', 'h3', 'h4',
+        'h5', 'h6', 'code'];
+      const el = await renderEditor(`<dile-editor disableToolbarItems="${names.join('|')}"></dile-editor>`);
+      await markdownOf(el).updateComplete;
+      await toolbarOf(el).updateComplete;
+      expect(Object.values(el._menuConfig).every(enabled => enabled === false)).toBe(true);
+      expect(Object.keys(el._menuConfig).sort()).toEqual([...names].sort());
+      expect(toolbarOf(el).shadowRoot.querySelectorAll('dile-editor-toolbar-item').length).toBe(0);
+      expect(toolbarOf(el).shadowRoot.querySelectorAll('option').length).toBe(0);
     });
   });
 
@@ -685,6 +752,38 @@ describe('dile-editor drafts', () => {
     expect(prompt(el)).toBeNull();
     expect(el.hasDraft()).toBe(true);
     expect(found.mock.calls[0][0].detail).toMatchObject({ draftKey: 'post', value: 'Lost text' });
+  });
+
+  it('looks for the draft of the new key when draft-key changes after initialization', async () => {
+    storeDraft('other', 'Other text');
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    expect(el.hasDraft()).toBe(false);
+    const found = vi.fn();
+    el.addEventListener('dile-editor-draft-found', found);
+
+    el.draftKey = 'other';
+    await el.updateComplete;
+
+    expect(el.resolvedDraftKey).toBe('other');
+    expect(el.hasDraft()).toBe(true);
+    expect(found.mock.calls[0][0].detail).toMatchObject({ draftKey: 'other', value: 'Other text' });
+  });
+
+  it('findDraft() offers a draft stored after initialization', async () => {
+    const el = await renderEditor('<dile-editor draft-key="post"></dile-editor>');
+    expect(el.hasDraft()).toBe(false);
+    storeDraft('post', 'Stored later');
+    el.findDraft();
+    await el.updateComplete;
+    expect(el.hasDraft()).toBe(true);
+    await waitForPrompt(el);
+  });
+
+  it('keeps drafts of any age with draft-max-age="0"', async () => {
+    storeDraft('post', 'Very old text', Date.now() - 365 * 24 * 60 * 60 * 1000);
+    const el = await renderEditor('<dile-editor draft-key="post" draft-max-age="0"></dile-editor>');
+    expect(el.draftMaxAge).toBe(0);
+    expect(el.hasDraft()).toBe(true);
   });
 
   it('keeps working when localStorage throws', async () => {

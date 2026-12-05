@@ -115,3 +115,59 @@ export function buildKeymap(schema, mapKeys) {
   }
   return keys;
 }
+
+/** Swallows a key: used for shortcuts that the browser would apply on its own (like bold) */
+const ignoreKey = () => true;
+
+/**
+ * Key bindings of `buildKeymap()` that belong to each toolbar option of `dile-editor`. Undo and redo
+ * are not here: their shortcuts stay available when their buttons are disabled.
+ */
+const OPTION_SHORTCUTS = {
+  bold: ['Mod-b', 'Mod-B'],
+  italic: ['Mod-i', 'Mod-I'],
+  code_mark: ['Mod-`'],
+  unordered_list: ['Shift-Ctrl-8'],
+  ordered_list: ['Shift-Ctrl-9'],
+  blockquote: ['Ctrl->'],
+  horizontal_rule: ['Mod-_'],
+  lift: ['Mod-BracketLeft', 'Mod-['],
+  sink: ['Mod-]'],
+  paragraph: ['Shift-Ctrl-0'],
+  code: ['Shift-Ctrl-\\'],
+  h1: ['Shift-Ctrl-1'],
+  h2: ['Shift-Ctrl-2'],
+  h3: ['Shift-Ctrl-3'],
+  h4: ['Shift-Ctrl-4'],
+  h5: ['Shift-Ctrl-5'],
+  h6: ['Shift-Ctrl-6'],
+};
+
+/**
+ * Options whose shortcut the browser would apply by itself in a contenteditable when nobody handles
+ * the key: their keys are swallowed instead of removed.
+ */
+const SWALLOWED_OPTIONS = ['bold', 'italic'];
+
+/**
+ * Key bindings of the editor for a toolbar config: `buildKeymap()` without the shortcuts of the
+ * disabled options (`config[option] === false`).
+ * @param {import('prosemirror-model').Schema} schema
+ * @param {Object<string, boolean>} [config] - Toolbar config of `dile-editor`.
+ * @returns {Object<string, import('prosemirror-state').Command>}
+ */
+export function buildEditorKeymap(schema, config = {}) {
+  const mapKeys = {};
+  const swallowed = {};
+  for (const [option, keys] of Object.entries(OPTION_SHORTCUTS)) {
+    if (config[option] === false) {
+      keys.forEach(key => {
+        mapKeys[key] = false;
+        if (SWALLOWED_OPTIONS.includes(option)) {
+          swallowed[key] = ignoreKey;
+        }
+      });
+    }
+  }
+  return { ...buildKeymap(schema, mapKeys), ...swallowed };
+}

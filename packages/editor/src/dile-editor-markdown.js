@@ -14,11 +14,11 @@ import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import './dile-editor-toolbar.js';
 import { menuPlugin, toolbarElement } from './prosemirror/menu-plugin.js';
-import { buildKeymap } from './prosemirror/keymap.js';
+import { buildEditorKeymap } from './prosemirror/keymap.js';
 import { placeholderPlugin } from './prosemirror/placeholder-plugin.js';
 import { selectionHighlightPlugin } from './prosemirror/selection-highlight-plugin.js';
 import { markdownInputRulesPlugin } from './prosemirror/input-rules.js';
-import { listKeymap, blockquoteCommand } from './prosemirror/markdown-commands.js';
+import { buildListKeymap, blockquoteCommand } from './prosemirror/markdown-commands.js';
 import { imageUploadPlugin } from './prosemirror/image-upload-plugin.js';
 import { isSafeUrl } from './url-utils.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
@@ -147,7 +147,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
       });
     }
     if (changedProperties.has('_menuConfig') && changedProperties.get('_menuConfig') !== undefined) {
-      // The input rules follow the enabled toolbar options
+      // The input rules and the keyboard shortcuts follow the enabled toolbar options
       this.reconfigureInputRules();
     }
   }
@@ -215,14 +215,16 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
 
   createState(content) {
     this._inputRules = markdownInputRulesPlugin(this._menuConfig);
+    this._listKeys = keymap(buildListKeymap(this._menuConfig));
+    this._schemaKeys = keymap(buildEditorKeymap(schema, this._menuConfig));
     return EditorState.create({
       doc: defaultMarkdownParser.parse(content),
       plugins: [
         this._inputRules,
         history(),
-        keymap(listKeymap),
+        this._listKeys,
         keymap(this.editorKeymap),
-        keymap(buildKeymap(schema)),
+        this._schemaKeys,
         keymap(baseKeymap),
         dropCursor({ color: false, class: 'dile-editor-dropcursor' }),
         gapCursor(),
@@ -246,7 +248,8 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
   get editorKeymap() {
     return {
       'Mod-k': () => this.openLinkDialog(),
-      'Ctrl->': (state, dispatch) => this._menuConfig?.blockquote !== false && blockquoteCommand(state, dispatch),
+      // With the blockquote disabled the key is handled (returns true), so the default `Ctrl->` binding does not wrap
+      'Ctrl->': (state, dispatch) => this._menuConfig?.blockquote === false || blockquoteCommand(state, dispatch),
     };
   }
 
@@ -273,13 +276,18 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
   }
 
   /**
-   * Replaces the input rules plugin with one built from the current toolbar config.
+   * Replaces the plugins that depend on the toolbar config (input rules and keyboard shortcuts) with
+   * ones built from the current config.
    * @private
    */
   reconfigureInputRules() {
-    const inputRules = markdownInputRulesPlugin(this._menuConfig);
-    const plugins = this.view.state.plugins.map(plugin => plugin == this._inputRules ? inputRules : plugin);
-    this._inputRules = inputRules;
+    const replacements = new Map([
+      [this._inputRules, markdownInputRulesPlugin(this._menuConfig)],
+      [this._listKeys, keymap(buildListKeymap(this._menuConfig))],
+      [this._schemaKeys, keymap(buildEditorKeymap(schema, this._menuConfig))],
+    ]);
+    const plugins = this.view.state.plugins.map(plugin => replacements.get(plugin) || plugin);
+    [this._inputRules, this._listKeys, this._schemaKeys] = [...replacements.values()];
     this.view.updateState(this.view.state.reconfigure({ plugins }));
   }
 

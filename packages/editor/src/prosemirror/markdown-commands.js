@@ -96,6 +96,22 @@ export const listKeymap = {
   'Shift-Tab': liftListItemCommand,
 };
 
+/**
+ * `listKeymap` for a toolbar config: without `Tab` when `sink` is disabled and without `Shift-Tab`
+ * when `lift` is disabled, so the keys move the focus as usual.
+ * @param {Object<string, boolean>} [config] - Toolbar config of `dile-editor`.
+ */
+export function buildListKeymap(config = {}) {
+  const keys = {};
+  if (config.sink !== false) {
+    keys['Tab'] = sinkCommand;
+  }
+  if (config.lift !== false) {
+    keys['Shift-Tab'] = liftListItemCommand;
+  }
+  return keys;
+}
+
 export function markActive(state, type) {
   let { from, $from, to, empty } = state.selection
   if (empty) {

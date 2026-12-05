@@ -40,9 +40,9 @@ Resolved: `disabled` (reflected, also from a disabled `<fieldset>` / form throug
 
 Resolved (4.1–4.4): Markdown input rules (`# `…`###### `, `* ` / `- ` / `+ `, `1. `, `> `, three backticks, `**bold**` / `__bold__`, `*italic*` / `_italic_`, `` `code` ``) that follow the enabled toolbar options (`src/prosemirror/input-rules.js`, reconfigured when the config changes); toolbar items `blockquote`, `horizontal_rule`, `sink` and `h5` / `h6` in the block selector, Tab / Shift-Tab in lists only; link dialog that inserts at the cursor (Text field), edits the link at the cursor and rejects unsafe URLs (`src/url-utils.js`, also in the image dialog); `pasteMarkdown`, `imageUploader` with the cancelable `dile-editor-image-upload` and `dile-editor-image-upload-error` events (paste, drop and a file field in the image dialog), `dropCursor()` and `gapCursor()`. Also `Mod-k` opens the link dialog, the blockquote button (and `Ctrl->`) is a toggle that lifts the selection out of the quote, and the selection stays highlighted while a toolbar dialog is open.
 
-### 4.5 GFM extensions (later)
+### 4.5 GFM extensions
 
-The parser is plain CommonMark (`defaultMarkdownParser`): strikethrough, tables and task lists are lost or escaped. Evaluate a custom schema + `MarkdownParser` with markdown-it plugins, starting with strikethrough (small) and leaving tables for a separate item. This changes the round trip contract tested in `src/prosemirror/markdown-roundtrip.spec.js`, so it must be opt-in or a major version.
+Moved to its own item, with the decision that it is opt-in through a property: `backlog/improvements/editor-gfm-extensions.md`.
 
 ---
 
@@ -52,16 +52,10 @@ Resolved: the Markdown is serialized and `dile-editor-change` dispatched only wh
 
 ---
 
-## 6. Tests and docs to add with the changes
-
-- Done with sections 2–4: toolbar keyboard use, dialogs, `disabled` / `readonly`, placeholder, sizing, theme, input rules, new commands, links, paste and image upload tests (`src/dile-editor-markdown-editing.spec.js`, `src/url-utils.test.js`), and their docs.
-- Done with section 5: `src/dile-editor-markdown-architecture.spec.js` (change events and serialization cache, toolbar bindings, shared dialogs and custom `dialogTemplate`, keymap, languages) and the docs.
-- Add tests and docs with 4.5 when it is done.
-
 ## Suggested order
 
 1. ~~Toolbar accessibility 2.1–2.3~~ (done).
 2. ~~`disabled` / `readonly` / `placeholder` and theme tokens (3.x)~~ (done).
 3. ~~Input rules, missing commands, link editing and paste/upload (4.1–4.4)~~ (done). New `ToolbarItem`s need a `label` translation key, a `shortcut` when they have one, and `mark` when they toggle a mark.
 4. ~~Performance fix 5.1 and toolbar refactor 5.2, dependencies, cleanup and languages (5.x)~~ (done).
-5. GFM extensions (4.5) as a separate, versioned decision.
+5. GFM extensions: see `editor-gfm-extensions.md` (opt-in property).
