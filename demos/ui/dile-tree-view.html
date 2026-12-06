@@ -83,7 +83,7 @@
       <div class="controls">
         <button class="btn" id="btn-reveal">Reveal "Old notes.txt"</button>
       </div>
-      <dile-tree-view id="markup-tree" class="framed" label="Files" value="cv">
+      <dile-tree-view id="markup-tree" class="framed" accessibleLabel="Files" value="cv">
         <dile-tree-node value="docs" label="Documents" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
           <dile-tree-node value="cv" label="CV.pdf" icon="lucide.file-text"></dile-tree-node>
           <dile-tree-node value="letter" label="Letter.docx (disabled)" icon="lucide.file" disabled></dile-tree-node>
@@ -104,7 +104,7 @@
         <button class="btn" id="btn-collapse-all">Collapse all</button>
         <button class="btn" id="btn-add">Add category</button>
       </div>
-      <dile-tree-view id="data-tree" class="framed" label="Categories" selection="multiple"></dile-tree-view>
+      <dile-tree-view id="data-tree" class="framed" accessibleLabel="Categories" selection="multiple"></dile-tree-view>
       <div id="data-log" class="log-panel">Selected: []</div>
       <div id="expanded-log" class="log-panel">Expanded: []</div>
     </div>
@@ -112,13 +112,13 @@
     <div class="demo-block">
       <h2>3. Lazy branches</h2>
       <p>Children load after one second. "Failing folder" rejects, so the branch closes again.</p>
-      <dile-tree-view id="lazy-tree" class="framed" label="Remote files"></dile-tree-view>
+      <dile-tree-view id="lazy-tree" class="framed" accessibleLabel="Remote files"></dile-tree-view>
       <div id="lazy-log" class="log-panel">Load events will appear here</div>
     </div>
 
     <div class="demo-block">
       <h2>4. Without selection, expand on click</h2>
-      <dile-tree-view class="framed" label="Menu" selection="none">
+      <dile-tree-view class="framed" accessibleLabel="Menu" selection="none">
         <dile-tree-node label="Settings" expanded>
           <dile-tree-node label="Profile"></dile-tree-node>
           <dile-tree-node label="Security"></dile-tree-node>
@@ -131,7 +131,7 @@
 
     <div class="demo-block">
       <h2>5. Styled</h2>
-      <dile-tree-view class="styled" label="Projects" value="api">
+      <dile-tree-view class="styled" accessibleLabel="Projects" value="api">
         <dile-tree-node value="apps" label="Apps" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
           <dile-tree-node value="api" label="API" icon="lucide.file" badge="3"></dile-tree-node>
           <dile-tree-node value="web" label="Web" icon="lucide.file"></dile-tree-node>
@@ -143,15 +143,15 @@
       <h2>6. Inside a native form</h2>
       <p>Single selection sends one entry; multiple selection one entry per value. Both trees are required. Disable the fieldset or reset the form to check the other form callbacks.</p>
       <form id="native-form">
-        <fieldset id="native-fieldset">
-          <dile-tree-view class="framed" name="category" label="Category" value="frontend" required hide-error-on-input>
+        <fieldset id="native-fieldset" style="display: grid; gap: 1rem;">
+          <dile-tree-view class="framed" name="category" label="Category" value="frontend" required hideErrorOnInput>
             <dile-tree-node value="web" label="Web development" expanded>
               <dile-tree-node value="frontend" label="Frontend"></dile-tree-node>
               <dile-tree-node value="backend" label="Backend"></dile-tree-node>
             </dile-tree-node>
             <dile-tree-node value="design" label="Design"></dile-tree-node>
           </dile-tree-view>
-          <dile-tree-view class="framed" name="tags" label="Tags" selection="multiple" required hide-error-on-input message="Choose one or more tags">
+          <dile-tree-view class="framed" name="tags" label="Tags" selection="multiple" required hideErrorOnInput message="Choose one or more tags">
             <dile-tree-node value="lit" label="Lit"></dile-tree-node>
             <dile-tree-node value="css" label="CSS"></dile-tree-node>
             <dile-tree-node value="a11y" label="Accessibility"></dile-tree-node>
@@ -177,6 +177,7 @@
       </p>
       <div id="dile-form-log" class="log-panel">getData() will appear here</div>
     </div>
+
   </div>
 
   <script type="module">
@@ -204,7 +205,7 @@
     class TreeDemoForm extends DileForm(LitElement) {
       render() {
         return html`
-          <dile-tree-view class="framed" name="folder" label="Folder" required hide-error-on-input
+          <dile-tree-view class="framed" name="folder" label="Folder" required hideErrorOnInput
             .items=${[
               { value: 'docs', label: 'Documents', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', expanded: true, children: [
                 { value: 'invoices', label: 'Invoices', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children: [] },

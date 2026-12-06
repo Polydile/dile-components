@@ -9,6 +9,7 @@ import '../../spinner/spinner-icon.js';
 import { startPointerDrag } from '../../../lib/drag/pointerDrag.js';
 import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
 import '../../input/input-message.js';
+import { labelStyles } from '../../input/index.js';
 
 const NODE_TAG = 'dile-tree-node';
 const TYPEAHEAD_TIMEOUT = 500;
@@ -55,6 +56,7 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @fires dile-tree-view-move - With `sortable-mode="tree"`, when the user moves a node, to another position, branch or level, dragging its handle or with Alt + arrows. The tree does not change its data: update `items` (`moveTreeNodeTo()` helper) or move the `dile-tree-node` element. `detail`: `{ value, node, fromParentValue, fromParentNode, fromIndex, toParentValue, toParentNode, toIndex }`: the moved node, its old parent (`null` values for the root level) and index, and its new parent and index (counted without the node). Bubbles and is composed.
  * @fires dile-tree-view-reorder - With `sortable-mode="siblings"` (default), when the user moves a node among its siblings in a `sortable` tree, dragging its handle or with Alt+Up / Alt+Down. The tree does not change its data: update `items` (`moveTreeNode()` helper) or move the `dile-tree-node` element. `detail`: `{ value, node, parentValue, parentNode, from, to }`: the value and node object of the moved node, the value and node object of its parent (`null` for root nodes) and its old and new index among its siblings. Bubbles and is composed.
  * @csspart tree - The `role="tree"` list.
+ * @csspart field-label - The visible label shown above the tree.
  * @csspart row - The row of each node.
  * @csspart row-selected - The row of each selected node (in addition to `row`).
  * @csspart icon - The icon of a node.
@@ -64,13 +66,13 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @csspart empty - The text shown when the tree has no nodes.
  * @csspart handle - The drag handle of each row in a `sortable` tree.
  * @csspart drop-indicator - The line that shows where a dragged node will be dropped.
- * @csspart container - The box around the tree, outlined when `errored`.
+ * @csspart container - The box of the tree (border, background and padding), outlined when `errored`.
  * @cssprop [--dile-tree-view-font-size=1rem] - Font size.
  * @cssprop --dile-tree-view-text-color - Text color. Defaults to `--dile-on-background-color`, then the inherited color.
- * @cssprop [--dile-tree-view-background-color=transparent] - Background color.
- * @cssprop [--dile-tree-view-border=none] - Border.
- * @cssprop [--dile-tree-view-border-radius=0] - Border radius.
- * @cssprop [--dile-tree-view-padding=0] - Padding.
+ * @cssprop [--dile-tree-view-background-color=transparent] - Background color of the box of the tree (the `container` part: the label and the message are outside it).
+ * @cssprop [--dile-tree-view-border=none] - Border of the box of the tree.
+ * @cssprop [--dile-tree-view-border-radius=0] - Border radius of the box of the tree.
+ * @cssprop [--dile-tree-view-padding=0] - Padding of the box of the tree.
  * @cssprop [--dile-tree-view-indent=1.25rem] - Indentation per level.
  * @cssprop [--dile-tree-view-row-gap=0.4rem] - Gap between the parts of a row.
  * @cssprop [--dile-tree-view-row-min-height=2rem] - Minimum height of a row.
@@ -110,6 +112,14 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @cssprop [--dile-tree-view-dragging-opacity=0.5] - Opacity of the node being dragged.
  * @cssprop --dile-tree-view-error-border-color - Color of the outline of the tree when `errored`. Defaults to `--dile-input-error-border-color`, then `#c00`.
  * @cssprop [--dile-tree-view-error-border-width=1px] - Width of the outline of the tree when `errored`.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the tree.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-required-indicator="*"] - Content of the required indicator added after the label.
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Left margin of the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
  * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
  * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
@@ -136,8 +146,10 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
       },
       /** Values of the expanded branches. As an attribute, a comma separated list. */
       expanded: { converter: listConverter },
-      /** Accessible name of the tree. Also the `{label}` of the validation messages of `DileForm`. */
+      /** Text of the visible label shown above the tree, which names the tree (`aria-labelledby`). Also the `{label}` of the validation messages of `DileForm`. */
       label: { type: String },
+      /** Accessible name of the tree (`aria-label`) when there is no visible label. With `label`, the label text is used. */
+      accessibleLabel: { type: String },
       /** Disables the whole tree. A disabled tree is not sent with its form nor validated. */
       disabled: { type: Boolean, reflect: true },
       /** Name of the field, used in form submissions (one entry per selected value in multiple mode) and in `DileForm`. Reflected. */
@@ -149,7 +161,7 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
       /** Message shown under the tree (an error message when `errored`), linked with `aria-describedby`. */
       message: { type: String },
       /** Clears `errored` and `message` when the user selects a node. */
-      hideErrorOnInput: { type: Boolean, attribute: 'hide-error-on-input' },
+      hideErrorOnInput: { type: Boolean },
       /** Clicking a branch row also expands or collapses it (always on when selection is "none"). */
       expandOnClick: { type: Boolean, attribute: 'expand-on-click' },
       /** Text shown inside an expanded branch without children. Empty string to show nothing. */
@@ -179,15 +191,11 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
   }
 
   static get styles() {
-    return css`
+    return [labelStyles, css`
       :host {
         display: block;
         font-size: var(--dile-tree-view-font-size, 1rem);
         color: var(--dile-tree-view-text-color, var(--dile-on-background-color, inherit));
-        background-color: var(--dile-tree-view-background-color, transparent);
-        border: var(--dile-tree-view-border, none);
-        border-radius: var(--dile-tree-view-border-radius, 0);
-        padding: var(--dile-tree-view-padding, 0);
       }
       :host([disabled]),
       :host(:disabled) {
@@ -263,7 +271,7 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
         flex: none;
         display: inline-flex;
       }
-      .label {
+      .node-label {
         flex: 1;
         min-width: 0;
         overflow: hidden;
@@ -299,9 +307,13 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
       .empty {
         padding: var(--dile-tree-view-row-padding-y, 0.25rem) var(--dile-tree-view-row-padding-x, 0.5rem);
       }
+      /* The box is the container, not the host, so the label and the message stay outside it. */
       .container {
         position: relative;
+        background-color: var(--dile-tree-view-background-color, transparent);
+        border: var(--dile-tree-view-border, none);
         border-radius: var(--dile-tree-view-border-radius, 0);
+        padding: var(--dile-tree-view-padding, 0);
       }
       .container.errored {
         outline: var(--dile-tree-view-error-border-width, 1px) solid var(--dile-tree-view-error-border-color, var(--dile-input-error-border-color, #c00));
@@ -369,7 +381,7 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
         white-space: nowrap;
         border: 0;
       }
-    `;
+    `];
   }
 
   constructor() {
@@ -379,6 +391,7 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
     this.value = undefined;
     this.expanded = [];
     this.label = '';
+    this.accessibleLabel = '';
     this.disabled = false;
     this.name = undefined;
     this.required = false;
@@ -1064,7 +1077,7 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
     drag.containerTop = container.top + scrollY;
     const li = this._liOf(drag.entry);
     const row = li.querySelector(':scope > .row');
-    const label = row.querySelector('.label').getBoundingClientRect();
+    const label = row.querySelector('.node-label').getBoundingClientRect();
     drag.indicatorStart = Math.max(0, label.left - container.left);
     drag.li = li;
     li.classList.add('dragging');
@@ -1443,12 +1456,16 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
   render() {
     const visible = this._visibleEntries();
     this._tabbable = this._tabbableKey(visible);
+    const labelTemplate = this.label
+      ? html`<label id="field-label" class="field-label" part="field-label" @click=${this._focusTree}>${this.label}</label>`
+      : nothing;
     const messageTemplate = this.message
       ? html`<dile-input-message id="message" message=${this.message} ?errored=${this.errored}></dile-input-message>`
       : nothing;
     if (!this._roots.length) {
-      if (!this.emptyText) return messageTemplate;
+      if (!this.emptyText) return html`${labelTemplate}${messageTemplate}`;
       return html`
+        ${labelTemplate}
         <div class="container ${this.errored ? 'errored' : ''}" part="container">
           <div class="empty" part="empty">${this.emptyText}</div>
         </div>
@@ -1456,11 +1473,13 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
       `;
     }
     return html`
+      ${labelTemplate}
       <div class="container ${this.errored ? 'errored' : ''}" part="container">
         <ul
           role="tree"
           part="tree"
-          aria-label=${ifDefined(this.label || undefined)}
+          aria-labelledby=${ifDefined(this.label ? 'field-label' : undefined)}
+          aria-label=${ifDefined(!this.label && this.accessibleLabel ? this.accessibleLabel : undefined)}
           aria-multiselectable=${ifDefined(this.selection === 'multiple' ? 'true' : undefined)}
           aria-disabled=${ifDefined(this.isDisabled ? 'true' : undefined)}
           aria-required=${ifDefined(this.required ? 'true' : undefined)}
@@ -1478,6 +1497,12 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
       </div>
       ${messageTemplate}
     `;
+  }
+
+  /** A click on the label moves the focus to the tree, like a native label. */
+  _focusTree() {
+    if (this.isDisabled) return;
+    this.shadowRoot.querySelector('li[role="treeitem"][tabindex="0"]')?.focus();
   }
 
   _renderEntries(entries) {
@@ -1517,7 +1542,7 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
             ${isBranch ? html`<dile-iconlib icon="lucide.chevron-right"></dile-iconlib>` : nothing}
           </span>
           ${icon ? html`<dile-iconlib class="node-icon" part="icon" icon=${icon} aria-hidden="true"></dile-iconlib>` : nothing}
-          <span class="label" part="label">${entry.label}</span>
+          <span class="node-label" part="label">${entry.label}</span>
           ${entry.badge ? html`<span class="badge" part="badge">${entry.badge}</span>` : nothing}
           ${typeof this.contentRenderer === 'function' ? this.contentRenderer(entry.node) : nothing}
           ${loading ? html`<dile-spinner-icon active aria-hidden="true"></dile-spinner-icon>` : nothing}

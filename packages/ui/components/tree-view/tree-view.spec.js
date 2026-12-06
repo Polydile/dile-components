@@ -45,7 +45,7 @@ describe('dile-tree-view', () => {
   }
 
   const treeItems = (el) => [...el.shadowRoot.querySelectorAll('[role="treeitem"]')];
-  const itemByLabel = (el, label) => treeItems(el).find((li) => li.querySelector(':scope > .row .label').textContent === label);
+  const itemByLabel = (el, label) => treeItems(el).find((li) => li.querySelector(':scope > .row .node-label').textContent === label);
   const row = (li) => li.querySelector(':scope > .row');
 
   function key(el, keyName) {
@@ -55,13 +55,14 @@ describe('dile-tree-view', () => {
   }
 
   function focused(el) {
-    return el.shadowRoot.activeElement?.querySelector(':scope > .row .label').textContent;
+    return el.shadowRoot.activeElement?.querySelector(':scope > .row .node-label').textContent;
   }
 
   it('renders the tree semantics with levels, set sizes and positions', async () => {
-    const el = await render('label="Files" expanded="docs"');
+    const el = await render('accessibleLabel="Files" expanded="docs"');
     const tree = el.shadowRoot.querySelector('[role="tree"]');
     expect(tree.getAttribute('aria-label')).toBe('Files');
+    expect(el.shadowRoot.querySelector('.field-label')).toBeNull();
     const docs = itemByLabel(el, 'Documents');
     expect(docs.getAttribute('aria-level')).toBe('1');
     expect(docs.getAttribute('aria-setsize')).toBe('3');
@@ -73,6 +74,19 @@ describe('dile-tree-view', () => {
     expect(cv.hasAttribute('aria-expanded')).toBe(false);
     expect(itemByLabel(el, 'Letter.docx').getAttribute('aria-disabled')).toBe('true');
     expect(itemByLabel(el, 'Notes.txt').querySelector('.badge').textContent).toBe('new');
+  });
+
+  it('shows a visible label that names the tree, with the required indicator', async () => {
+    const el = await render('label="Files" accessibleLabel="Ignored" required');
+    const label = el.shadowRoot.querySelector('label.field-label');
+    expect(label.textContent).toBe('Files');
+    const tree = el.shadowRoot.querySelector('[role="tree"]');
+    expect(tree.getAttribute('aria-labelledby')).toBe(label.id);
+    expect(tree.hasAttribute('aria-label')).toBe(false);
+    expect(getComputedStyle(label, '::after').content).toBe('"*"');
+    label.click();
+    await el.updateComplete;
+    expect(el.shadowRoot.activeElement?.getAttribute('role')).toBe('treeitem');
   });
 
   it('distinguishes leaves from branches and shows collapsed branches closed', async () => {
@@ -569,7 +583,7 @@ describe('dile-tree-view', () => {
       }));
       return el.updateComplete;
     };
-    const labels = (el) => treeItems(el).map((li) => row(li).querySelector('.label').textContent);
+    const labels = (el) => treeItems(el).map((li) => row(li).querySelector('.node-label').textContent);
 
     it('renders a drag handle per row only when sortable', async () => {
       const el = await render();
@@ -854,7 +868,7 @@ describe('dile-tree-view as a form field', () => {
   }
 
   const rowOf = (el, label) => [...el.shadowRoot.querySelectorAll('[role="treeitem"]')]
-    .find((li) => li.querySelector(':scope > .row .label').textContent === label)
+    .find((li) => li.querySelector(':scope > .row .node-label').textContent === label)
     .querySelector(':scope > .row');
 
   it('sends the selected value in single mode', async () => {
@@ -959,8 +973,8 @@ describe('dile-tree-view as a form field', () => {
     expect(el.shadowRoot.querySelector('.container').classList.contains('errored')).toBe(true);
   });
 
-  it('clears the error when the user selects a node with hide-error-on-input', async () => {
-    const { el } = await renderInForm('name="file" hide-error-on-input');
+  it('clears the error when the user selects a node with hideErrorOnInput', async () => {
+    const { el } = await renderInForm('name="file" hideErrorOnInput');
     el.errored = true;
     el.message = 'Pick a file';
     await el.updateComplete;

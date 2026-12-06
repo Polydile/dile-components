@@ -46,7 +46,7 @@ tree.items = [
 Or compose the nodes with `<dile-tree-node>` child elements:
 
 ```html
-<dile-tree-view label="Files">
+<dile-tree-view accessibleLabel="Files">
   <dile-tree-node value="docs" label="Documents" icon="lucide.folder" expanded>
     <dile-tree-node value="cv" label="CV.pdf" icon="lucide.file"></dile-tree-node>
   </dile-tree-node>
@@ -174,6 +174,8 @@ tree.addEventListener('dile-tree-view-move', (e) => {
 </form>
 ```
 
+As in the other fields, `label` shows a visible label above the tree, with the required indicator when the tree is `required`. Outside forms, name the tree with `accessibleLabel` instead.
+
 With `required`, the tree gets `aria-required` and the native `valueMissing` validity, so the browser blocks the submission while no node is selected (see [DileNativeValidity](/validation/dile-native-validity-mixin/)).
 
 It also works inside a [DileForm](/mixins/dile-form-mixin/) like the other Dile fields: `getData()` / `setData()` read and set its `value` (an array in multiple mode), it dispatches `element-changed` when its value changes, `required` is checked with its `isEmpty()` method (no value or an empty array is empty) and the form shows the errors, client or server side, with its `errored` and `message` properties: an outline around the tree and the message under it.
@@ -186,13 +188,14 @@ It also works inside a [DileForm](/mixins/dile-form-mixin/) like the other Dile 
 | `selection` | `String` | `"single"` | `"single"`, `"multiple"` or `"none"`. With `"none"`, clicking a branch or pressing Enter toggles it. |
 | `value` | `String \| Array` | `undefined` | Selected value (single) or array of values (multiple). As an attribute in multiple mode, a comma separated list. |
 | `expanded` | `Array` | `[]` | Values of the expanded branches. As an attribute, a comma separated list. |
-| `label` | `String` | `""` | Accessible name of the tree. |
+| `label` | `String` | `""` | Visible label shown above the tree, only when it has a value. It names the tree (`aria-labelledby`), shows the required indicator with `required` and is the `{label}` of the `DileForm` validation messages. |
+| `accessibleLabel` | `String` | `""` | Accessible name of the tree (`aria-label`) when there is no visible `label`, e.g. a file explorer or a navigation tree outside a form. Exposed via `accessiblelabel`. |
 | `disabled` | `Boolean` | `false` | Disables the whole tree. A disabled tree is not sent with its form nor validated. |
 | `name` | `String` | `undefined` | Name of the field in form submissions and in `DileForm`. Reflected. |
 | `required` | `Boolean` | `false` | A node must be selected. Sets `aria-required` and the native `valueMissing` validity. Reflected. |
 | `errored` | `Boolean` | `false` | Error state: outline around the tree, `aria-invalid="true"` and the error color in the message. Set by `DileForm` when it shows errors. |
 | `message` | `String` | `""` | Message shown under the tree (an error message when `errored`), linked with `aria-describedby`. |
-| `hideErrorOnInput` | `Boolean` | `false` | Clears `errored` and `message` when the user selects a node. Exposed via `hide-error-on-input`. |
+| `hideErrorOnInput` | `Boolean` | `false` | Clears `errored` and `message` when the user selects a node. Exposed via `hideerroroninput`. |
 | `expandOnClick` | `Boolean` | `false` | Clicking a branch row selects it and also toggles it. Exposed via `expand-on-click`. |
 | `emptyBranchText` | `String` | `"Empty"` | Text shown inside an expanded branch without children. Empty string to show nothing. Exposed via `empty-branch-text`. |
 | `emptyText` | `String` | `""` | Text shown when the tree has no nodes. Exposed via `empty-text`. |
@@ -246,12 +249,13 @@ tree.addEventListener('dile-tree-view-selection-changed', (e) => {
 ## CSS Shadow Parts
 
 - **tree**: the `role="tree"` list.
+- **field-label**: the visible label above the tree.
 - **row**: the row of each node (also `row-selected` on selected rows).
 - **icon**, **label**, **badge**: parts of a row.
 - **empty-branch**, **empty**: empty texts.
 - **handle**: the drag handle of each row in a `sortable` tree.
 - **drop-indicator**: the line that shows where a dragged node will be dropped.
-- **container**: the box around the tree, outlined when `errored`.
+- **container**: the box of the tree (border, background and padding), outlined when `errored`.
 
 ## CSS Custom Properties
 
@@ -261,10 +265,10 @@ Custom property | Description | Default
 ----------------|-------------|---------
 --dile-tree-view-font-size | Font size | 1rem
 --dile-tree-view-text-color | Text color | --dile-on-background-color or inherit
---dile-tree-view-background-color | Background | transparent
---dile-tree-view-border | Border | none
---dile-tree-view-border-radius | Border radius | 0
---dile-tree-view-padding | Padding | 0
+--dile-tree-view-background-color | Background of the box of the tree (the label and the message are outside it) | transparent
+--dile-tree-view-border | Border of the box of the tree | none
+--dile-tree-view-border-radius | Border radius of the box of the tree | 0
+--dile-tree-view-padding | Padding of the box of the tree | 0
 --dile-tree-view-indent | Indentation per level | 1.25rem
 --dile-tree-view-row-gap | Gap between the parts of a row | 0.4rem
 --dile-tree-view-row-min-height | Row minimum height | 2rem
@@ -305,6 +309,8 @@ Custom property | Description | Default
 --dile-tree-view-error-border-color | Outline color of the tree when `errored` | --dile-input-error-border-color or #c00
 --dile-tree-view-error-border-width | Outline width of the tree when `errored` | 1px
 
+The visible label uses the label styles of the other Dile fields: `--dile-input-label-margin-bottom` (4px), `--dile-input-label-font-size` (1em), `--dile-input-label-color` (`--dile-on-background-color` or #59e) and `--dile-input-label-font-weight` (normal), and the required indicator `--dile-required-indicator` ("*"), `--dile-required-indicator-margin` (0.2em), `--dile-required-indicator-color` and `--dile-required-indicator-font-weight` (inherit).
+
 The message under the tree is a [dile-input-message](/components/dile-input-message/), styled with `--dile-input-message-padding-top` (4px), `--dile-input-message-font-size` (0.875rem), `--dile-input-message-color` (#888) and `--dile-input-message-error-color` (#c00).
 
 ## Accessibility
@@ -314,7 +320,7 @@ The component follows the [WAI-ARIA tree view pattern](https://www.w3.org/WAI/AR
 - `role="tree"` (with `aria-multiselectable` in multiple mode), `role="treeitem"` nodes and `role="group"` for the children of each branch. Each node exposes `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` (branches only), `aria-selected` (unless `selection="none"`), `aria-disabled` and `aria-busy` while loading.
 - A single tab stop (roving tabindex): the focused node, else the first selected node, else the first node.
 - Selection is shown with a bolder label, not only with color. A start bar can be added with `--dile-tree-view-selected-indicator-width`.
-- Give the tree a name with the `label` property.
+- Give the tree a name: `label` shows a visible label (clicking it moves the focus to the tree); without a visible label, use `accessibleLabel`.
 - As a form field, the tree exposes `aria-required` when `required`, `aria-invalid="true"` when `errored`, and `aria-describedby` pointing to the message.
 
 Key | Action
@@ -342,7 +348,7 @@ With `sortable`, the drag handles are hidden from assistive technologies and are
   import '@dile/iconlib/lucide-icons/folder-open.js';
   import '@dile/iconlib/lucide-icons/file.js';
 </script>
-<dile-tree-view label="Files" value="cv">
+<dile-tree-view accessibleLabel="Files" value="cv">
   <dile-tree-node value="docs" label="Documents" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
     <dile-tree-node value="cv" label="CV.pdf" icon="lucide.file"></dile-tree-node>
     <dile-tree-node value="letter" label="Letter.docx" icon="lucide.file" disabled></dile-tree-node>
@@ -380,7 +386,7 @@ With `sortable`, the drag handles are hidden from assistive technologies and are
     render() {
       return html`
         <dile-tree-view
-          label="Categories"
+          accessibleLabel="Categories"
           selection="multiple"
           .items=${this.items}
           .value=${this.selected}
@@ -401,7 +407,7 @@ The tree is sent with the form. Submit it with no node selected to see the requi
 
 ```html:preview
 <form id="tree-view-form-demo">
-  <dile-tree-view name="topics" label="Topics" selection="multiple" value="frontend" required hide-error-on-input message="Pick one or more topics">
+  <dile-tree-view name="topics" label="Topics" selection="multiple" value="frontend" required hideErrorOnInput message="Pick one or more topics">
     <dile-tree-node value="web" label="Web development" expanded>
       <dile-tree-node value="frontend" label="Frontend"></dile-tree-node>
       <dile-tree-node value="backend" label="Backend"></dile-tree-node>
@@ -452,7 +458,7 @@ The tree is sent with the form. Submit it with no node selected to see the requi
     }, 1000);
   });
 </script>
-<dile-tree-view id="lazyTree" label="Remote files"></dile-tree-view>
+<dile-tree-view id="lazyTree" accessibleLabel="Remote files"></dile-tree-view>
 ```
 
 ### Without selection
@@ -460,7 +466,7 @@ The tree is sent with the form. Submit it with no node selected to see the requi
 With `selection="none"` the tree is only for browsing: clicking a branch toggles it.
 
 ```html:preview
-<dile-tree-view label="Menu" selection="none">
+<dile-tree-view accessibleLabel="Menu" selection="none">
   <dile-tree-node label="Settings" expanded>
     <dile-tree-node label="Profile"></dile-tree-node>
     <dile-tree-node label="Security"></dile-tree-node>
@@ -500,7 +506,7 @@ Drag the handles, or focus a node and press Alt + ↑ / Alt + ↓. "README.md" c
       return html`
         <dile-tree-view
           sortable
-          label="Project files"
+          accessibleLabel="Project files"
           .items=${this.items}
           .canMove=${(node) => node.value !== 'readme'}
           @dile-tree-view-reorder=${(e) => (this.items = moveTreeNode(this.items, e.detail.parentValue, e.detail.from, e.detail.to))}
@@ -544,7 +550,7 @@ Drag files between folders, or use Alt + → / Alt + ← on the focused node. Th
         <dile-tree-view
           sortable
           sortable-mode="tree"
-          label="Files"
+          accessibleLabel="Files"
           .items=${this.items}
           .canDrop=${(node, parentNode) => !(parentNode?.value === 'trash' && node.children)}
           @dile-tree-view-move=${(e) => (this.items = moveTreeNodeTo(this.items, e.detail.value, e.detail.toParentValue, e.detail.toIndex))}
@@ -574,7 +580,7 @@ Drag files between folders, or use Alt + → / Alt + ← on the focused node. Th
     --dile-tree-view-padding: 0.5rem;
   }
 </style>
-<dile-tree-view class="styled-tree" label="Projects" value="api">
+<dile-tree-view class="styled-tree" accessibleLabel="Projects" value="api">
   <dile-tree-node value="apps" label="Apps" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
     <dile-tree-node value="api" label="API" icon="lucide.file" badge="3"></dile-tree-node>
     <dile-tree-node value="web" label="Web" icon="lucide.file"></dile-tree-node>
