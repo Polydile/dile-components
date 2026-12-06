@@ -55,6 +55,17 @@ export const translations = {
   text_keyboard_shortcuts:
     'Atajos de teclado: flechas, Re Pág, Av Pág, Inicio y Fin para desplazar el texto cuando no cabe.',
 
+  // dile-web-viewer
+  web_viewer_label: 'Visor de páginas web',
+  web_loading: 'Cargando página…',
+  web_loaded: 'Página cargada.',
+  web_url_not_allowed: 'No se puede mostrar esta URL. Solo se admiten URL http, https y blob.',
+  web_copy: 'Copiar URL',
+  web_shortcuts_copy: 'C para copiar la URL.',
+  web_open_new_tab: 'Abrir en una pestaña nueva',
+  web_local_content: 'Contenido local',
+  web_keyboard_shortcuts: 'Los atajos no funcionan mientras el foco está dentro de la página.',
+
   // dile-viewer
   viewer_label: 'Visor de archivos',
   unsupported_file: 'No se puede mostrar este tipo de archivo.',

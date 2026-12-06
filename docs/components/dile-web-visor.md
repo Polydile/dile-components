@@ -2,67 +2,23 @@
 title: Web visor
 package: '@dile/ui'
 element: '&lt;dile-web-visor&gt;'
-status: experimental
-summary: iframe viewer component with zoom controls and full screen functionality. Customizable toolbar with zoom in, out, full screen options.
+status: deprecated
+summary: Deprecated experimental iframe viewer, to be removed in the next major version of @dile/ui. Use dile-web-viewer from @dile/viewer instead.
 tags: media
 ---
 
 # dile-web-visor
 
-Web Component to create an iframe with zoom in, zoom out and full screen.
+The dile-web-visor web component was an experimental iframe viewer with zoom and full screen. It is deprecated and will be removed in the next major version of `@dile/ui`. It logs a warning in the console the first time it is used.
 
-## Installation
+It shows the page without any isolation (no `sandbox`) and does not validate the URL, so a `javascript:` URL coming from user data would run code in your app.
 
-```bash
-npm i @dile/ui
-```
-
-## Usage
-
-Import the dile-button component.
-
-```javascript
-import '@dile/ui/components/web-visor/web-visor.js';
-```
-
-Use the component.
+Use [dile-web-viewer](/components/dile-web-viewer/) from `@dile/viewer` instead. It is secure by default (sandboxed iframe, only `http:`, `https:` and `blob:` URLs) and has the same toolbar and interface as the other viewers:
 
 ```html
-<dile-web-visor
-    title="Example"
-    url="www.example.com"
-></dile-web-visor>
-```
+<!-- Before -->
+<dile-web-visor title="Example" url="https://example.com"></dile-web-visor>
 
-### Properties
-
-- **title**: The title of the iframe
-- **url**: Url of website to render`
-
-### CSS Custom Properties
-
-You can customize it using CSS Custom Properties.
-
-Custom property | Description | Default
-----------------|-------------|---------
---dile-web-visor-icon-color | Color of the toolbar icons | #000000
---dile-primary-color | Background color of toolbar buttons | #7BB93D
---dile-on-primary-color | Text/icon color inside buttons | #fff
---dile-primary-dark-color | Border color of toolbar buttons | #12354d
---dile-button-border-radius | Border radius of toolbar buttons | 2rem
---dile-button-padding-y | Vertical padding of toolbar buttons | 0.5rem
---dile-button-padding-x | Horizontal padding of toolbar buttons | 0.8rem
-
-## dile-web-visor demos
-
-### Web visor
-
-```html:preview
-<script type="module">
-  import '@dile/ui/components/web-visor/web-visor.js';
-</script>
-<dile-web-visor
-    title="Example"
-    url="https://www.wikipedia.org"
-></dile-web-visor>
+<!-- After -->
+<dile-web-viewer label="Example" src="https://example.com"></dile-web-viewer>
 ```

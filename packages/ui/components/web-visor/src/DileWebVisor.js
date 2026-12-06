@@ -3,6 +3,8 @@ import "../../button/button.js";
 import '../../icon/icon.js';
 import { zoomInIcon, zoomOutIcon, cropIcon } from "@dile/icons/index.js";
 
+let deprecationWarned = false;
+
 /**
  * Shows a website in an iframe, with a toolbar to zoom in, zoom out and toggle full screen.
  *
@@ -13,6 +15,10 @@ import { zoomInIcon, zoomOutIcon, cropIcon } from "@dile/icons/index.js";
  * @cssprop [--dile-button-border-radius=2rem] - Border radius of the toolbar buttons.
  * @cssprop [--dile-button-padding-y=0.5rem] - Vertical padding of the toolbar buttons.
  * @cssprop [--dile-button-padding-x=0.8rem] - Horizontal padding of the toolbar buttons.
+ *
+ * @deprecated Experimental and not maintained: it shows the page in an iframe without `sandbox` and
+ * without validating `url`. It will be removed in a future major version. Use `dile-web-viewer`
+ * (from `@dile/viewer`), which is secure by default and shares the interface of the other viewers.
  */
 export class DileWebVisor extends LitElement {
 
@@ -65,6 +71,14 @@ export class DileWebVisor extends LitElement {
         this.url = "";
         this.title = "";
         this._zoom = 1;
+    }
+
+    connectedCallback() {
+        super.connectedCallback();
+        if (!deprecationWarned) {
+            deprecationWarned = true;
+            console.warn('dile-web-visor is deprecated and will be removed in a future major version. Use dile-web-viewer (@dile/viewer) instead.');
+        }
     }
 
     render() {

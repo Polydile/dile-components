@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-web-viewer component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/viewer/web-viewer.js";
+  </script>
+  <style>
+    .demo-section { margin: 2rem 0; }
+    .styled {
+      --dile-web-viewer-height: 20rem;
+      --dile-viewer-toolbar-background: #12354d;
+      --dile-viewer-color: #fff;
+      --dile-viewer-icon-color: #fff;
+      --dile-viewer-border-color: #12354d;
+      --dile-viewer-toolbar-border-radius: 0.5rem;
+    }
+    .event-log { min-height: 1.5em; margin: 0.5rem 0; padding: 0.5rem; background: #f4f4f4; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>dile-web-viewer component</h1>
+
+    <div class="demo-section">
+      <h2>HTML file with the default sandbox</h2>
+      <p>The page is shown, but its script does not run.</p>
+      <dile-web-viewer src="./sample.html" label="Monthly report"></dile-web-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Interactive content: sandbox="allow-scripts"</h2>
+      <p>The script runs with a unique origin, without access to this page.</p>
+      <dile-web-viewer src="./sample.html" label="Monthly report" sandbox="allow-scripts" style="--dile-web-viewer-height: 22rem;"></dile-web-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>External site</h2>
+      <p>The toolbar shows the host of the page and the button to open it in a new tab.</p>
+      <dile-web-viewer src="https://en.wikipedia.org/wiki/Web_Components" label="Web Components on Wikipedia"></dile-web-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Site that does not allow being embedded</h2>
+      <p>The browser shows an error page and the component cannot detect it: use the open in a new tab button.</p>
+      <dile-web-viewer src="https://github.com/" style="--dile-web-viewer-height: 16rem;"></dile-web-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>URL not allowed</h2>
+      <dile-web-viewer id="rejected" src="javascript:alert('XSS')"></dile-web-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Styled, in Spanish</h2>
+      <dile-web-viewer class="styled" src="./sample.html" label="Informe mensual" language="es"></dile-web-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Events</h2>
+      <dile-web-viewer id="events" src="https://en.wikipedia.org/wiki/Iframe" style="--dile-web-viewer-height: 16rem;"></dile-web-viewer>
+      <pre id="events-log" class="event-log"></pre>
+      <script type="module">
+        const log = document.getElementById('events-log');
+        ['events', 'rejected'].forEach((id) => {
+          const viewer = document.getElementById(id);
+          ['opened', 'error', 'copied', 'copy-error', 'shared', 'share-error', 'new-tab-opened', 'fullscreen-changed'].forEach((name) => {
+            viewer.addEventListener(`dile-web-viewer-${name}`, (e) => {
+              const detail = e.detail?.error ? e.detail.error.message : JSON.stringify(e.detail);
+              log.textContent = `#${id} ${e.type}: ${detail}\n` + log.textContent;
+            });
+          });
+        });
+      </script>
+    </div>
+  </div>
+</body>
+</html>

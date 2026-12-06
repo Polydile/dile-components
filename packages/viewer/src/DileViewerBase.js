@@ -89,16 +89,16 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
      */
     this._copiedTimer = null;
     /**
-     * Promise of the `File` to share, prepared after the load so `share()` can call `navigator.share()`
-     * while the click is still a user gesture.
+     * Promise of the data to share (`_getShareData()`), prepared after the load so `share()` can call
+     * `navigator.share()` while the click is still a user gesture.
      * @private
      */
     this._sharePromise = null;
     /**
-     * The `File` to share, once `_sharePromise` resolves.
+     * The data to share, once `_sharePromise` resolves.
      * @private
      */
-    this._shareFile = null;
+    this._shareData = null;
     this._pannable = false;
     this._panning = false;
     this._fullscreen = false;
@@ -432,13 +432,13 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
       if (!shareSupported()) {
         throw new Error('The Web Share API is not available');
       }
-      // The file is usually ready: then `navigator.share()` is called during the gesture.
-      const file = this._shareFile || await (this._sharePromise || this._prepareShare());
-      if (!file) {
-        throw new Error('There is no file to share');
+      // The data is usually ready: then `navigator.share()` is called during the gesture.
+      const data = this._shareData || await (this._sharePromise || this._prepareShare());
+      if (!data) {
+        throw new Error('There is nothing to share');
       }
-      await navigator.share({ files: [file], title: file.name });
-      this._dispatch('shared', { file });
+      await navigator.share(data);
+      this._dispatch('shared', this._sharedDetail(data));
       return true;
     } catch (error) {
       if (error?.name === 'AbortError') {
@@ -454,14 +454,14 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   /** @private */
   _resetShare() {
     this._sharePromise = null;
-    this._shareFile = null;
+    this._shareData = null;
     this._canShare = false;
   }
 
   /**
-   * Builds the `File` to share and checks whether the browser can share it.
+   * Builds the data to share (`_getShareData()`) and checks whether the browser can share it.
    * @private
-   * @returns {Promise<File|null>}
+   * @returns {Promise<ShareData|null>}
    */
   _prepareShare() {
     const src = this.src;
@@ -470,20 +470,16 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
       if (!shareSupported() || !this._isLoaded()) {
         return null;
       }
-      const blob = await this._getDownloadBlob();
-      if (!blob) {
-        return null;
-      }
-      return new File([blob], this._getDownloadName(), { type: blob.type });
+      return this._getShareData();
     })().catch(() => null);
     this._sharePromise = promise;
-    promise.then((file) => {
+    promise.then((data) => {
       if (this._sharePromise !== promise || src !== this.src) {
         return;
       }
-      this._shareFile = file;
+      this._shareData = data;
       try {
-        this._canShare = !!file && !!navigator.canShare({ files: [file] });
+        this._canShare = !!data && !!navigator.canShare(data);
       } catch (_) {
         this._canShare = false;
       }
@@ -685,6 +681,39 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
    */
   async _getDownloadBlob() {
     return null;
+  }
+
+  /**
+   * Data passed to `navigator.share()`, or `null` when there is nothing to share. The default implementation
+   * shares the file of `_getDownloadBlob()` with the name of `download()`.
+   * @protected
+   * @returns {Promise<ShareData|null>}
+   */
+  async _getShareData() {
+    const blob = await this._getDownloadBlob();
+    if (!blob) {
+      return null;
+    }
+    const file = new File([blob], this._getDownloadName(), { type: blob.type });
+    return { files: [file], title: file.name };
+  }
+
+  /**
+   * `detail` of the `<prefix>-shared` event, from the data shared. The default implementation is `{ file }`.
+   * @protected
+   * @param {ShareData} data
+   */
+  _sharedDetail(data) {
+    return { file: data.files?.[0] };
+  }
+
+  /**
+   * Whether the toolbar renders the download button. The default implementation is `!hideDownload`.
+   * @protected
+   * @returns {boolean}
+   */
+  _showDownloadButton() {
+    return !this.hideDownload;
   }
 
   /**
@@ -941,7 +970,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
             <dile-lucide-icon-share-2></dile-lucide-icon-share-2>
           </button>
         ` : ''}
-        ${this.hideDownload ? '' : html`
+        ${!this._showDownloadButton() ? '' : html`
           <button @click="${this.download}" aria-label="${t.download}">
             <dile-lucide-icon-download></dile-lucide-icon-download>
           </button>

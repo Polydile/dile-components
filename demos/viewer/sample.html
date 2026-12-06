@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly report</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; color: #222; background: #fff; }
+    header { padding: 1.5rem 2rem; background: #12354d; color: #fff; }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    main { padding: 1.5rem 2rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
+    .card { padding: 1rem; border: 1px solid #ddd; border-radius: 0.5rem; }
+    .card strong { display: block; font-size: 1.75rem; color: #0c57a2; }
+    table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; }
+    th, td { padding: 0.5rem; border-bottom: 1px solid #eee; text-align: left; }
+    #script-status { margin-top: 1.5rem; padding: 0.75rem 1rem; background: #fff3cd; border-radius: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Monthly report</h1>
+    <p>An HTML file shown by dile-web-viewer</p>
+  </header>
+  <main>
+    <div class="cards">
+      <div class="card"><strong>1,284</strong> New users</div>
+      <div class="card"><strong>96.4%</strong> Uptime</div>
+      <div class="card"><strong>312</strong> Orders</div>
+    </div>
+    <table>
+      <thead><tr><th>Week</th><th>Users</th><th>Orders</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>301</td><td>72</td></tr>
+        <tr><td>2</td><td>287</td><td>80</td></tr>
+        <tr><td>3</td><td>345</td><td>77</td></tr>
+        <tr><td>4</td><td>351</td><td>83</td></tr>
+      </tbody>
+    </table>
+    <p id="script-status">Scripts are blocked: this page is shown without <code>allow-scripts</code>.</p>
+  </main>
+  <script>
+    document.getElementById('script-status').textContent = 'Scripts are running: the sandbox has allow-scripts.';
+  </script>
+</body>
+</html>

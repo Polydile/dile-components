@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import './web-visor.js';
 
 describe('dile-web-visor', () => {
@@ -12,6 +12,16 @@ describe('dile-web-visor', () => {
     await el.updateComplete;
     return el;
   }
+
+  // First test of the file: the warning is only logged for the first instance of the page.
+  it('warns once that it is deprecated', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await renderWebVisor('<dile-web-visor url="https://example.com"></dile-web-visor>');
+    await renderWebVisor('<dile-web-visor url="https://example.com"></dile-web-visor>');
+
+    expect(warn.mock.calls.filter(([message]) => String(message).includes('dile-web-visor is deprecated'))).toHaveLength(1);
+    warn.mockRestore();
+  });
 
   it('renders an iframe pointing at the url', async () => {
     const el = await renderWebVisor('<dile-web-visor url="https://example.com" title="Example"></dile-web-visor>');

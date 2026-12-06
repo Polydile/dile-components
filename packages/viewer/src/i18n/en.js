@@ -55,6 +55,17 @@ export const translations = {
   text_keyboard_shortcuts:
     'Keyboard shortcuts: arrow keys, Page Up, Page Down, Home and End to scroll the text when it does not fit.',
 
+  // dile-web-viewer
+  web_viewer_label: 'Web page viewer',
+  web_loading: 'Loading page…',
+  web_loaded: 'Page loaded.',
+  web_url_not_allowed: 'This URL cannot be shown. Only http, https and blob URLs are allowed.',
+  web_copy: 'Copy URL',
+  web_shortcuts_copy: 'C to copy the URL.',
+  web_open_new_tab: 'Open in a new tab',
+  web_local_content: 'Local content',
+  web_keyboard_shortcuts: 'The shortcuts do not work while the focus is inside the page.',
+
   // dile-viewer
   viewer_label: 'File viewer',
   unsupported_file: 'This type of file cannot be displayed.',

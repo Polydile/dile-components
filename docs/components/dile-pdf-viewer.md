@@ -13,7 +13,7 @@ Lightweight PDF viewer developed under the Web Components standard and compatibl
 
 Custom Element for viewing PDF documents with zoom controls, page navigation, full screen and download functionality. Built with PDF.js, it provides an accessible and responsive PDF viewing experience.
 
-The same package has viewers with the same interface and look for other files: [dile-image-viewer](/components/dile-image-viewer/), [dile-text-viewer](/components/dile-text-viewer/) and [dile-viewer](/components/dile-viewer/), which detects the type of the file and uses the matching viewer.
+The same package has viewers with the same interface and look for other files: [dile-image-viewer](/components/dile-image-viewer/), [dile-text-viewer](/components/dile-text-viewer/) and [dile-viewer](/components/dile-viewer/), which detects the type of the file and uses the matching viewer. For web pages and HTML files rendered in an isolated iframe, use [dile-web-viewer](/components/dile-web-viewer/).
 
 ## Installation
 
