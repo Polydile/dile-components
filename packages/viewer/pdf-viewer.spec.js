@@ -418,7 +418,7 @@ describe('dile-pdf-viewer', () => {
 
       expect(el.hideDownload).toBe(false);
       expect(downloadButton(el)).toBeTruthy();
-      expect(toolbarButtons(el)).toHaveLength(6);
+      expect(toolbarButtons(el)).toHaveLength(7);
     });
 
     it('does not render the download button with the hide-download attribute and keeps the rest of the toolbar', async () => {
@@ -427,7 +427,7 @@ describe('dile-pdf-viewer', () => {
       expect(el.hideDownload).toBe(true);
       expect(downloadButton(el)).toBeNull();
       expect(toolbarButtons(el).map((b) => b.getAttribute('aria-label'))).toEqual([
-        'Previous page', 'Next page', 'Zoom out', 'Zoom in', 'Full screen',
+        'Previous page', 'Next page', 'Zoom out', 'Zoom in', 'Full screen', 'Copy page as image',
       ]);
       expect(el.shadowRoot.querySelector('.Toolbar-spacer')).toBeTruthy();
       expect(el.shadowRoot.querySelector('[role="region"]').getAttribute('aria-description')).toContain('Home');
@@ -906,6 +906,181 @@ describe('dile-pdf-viewer', () => {
       await el.updateComplete;
 
       expect(el.numPages).toBe(7);
+    });
+  });
+  describe('copy and share', () => {
+    const stubs = [];
+
+    /** Defines a property of `navigator` for the test (restored in afterEach). */
+    function stubNavigator(name, value) {
+      const own = Object.getOwnPropertyDescriptor(navigator, name);
+      stubs.push(() => (own ? Object.defineProperty(navigator, name, own) : delete navigator[name]));
+      Object.defineProperty(navigator, name, { value, configurable: true, writable: true });
+    }
+
+    /** A clipboard whose `write()` reads every item, like the browser does. */
+    function mockClipboard() {
+      const clipboard = {
+        items: [],
+        write: vi.fn(async (items) => {
+          for (const item of items) {
+            for (const type of item.types) {
+              clipboard.items.push(await item.getType(type));
+            }
+          }
+        }),
+        writeText: vi.fn(async () => {}),
+      };
+      stubNavigator('clipboard', clipboard);
+      return clipboard;
+    }
+
+    function mockShare({ canShare = true, share = async () => {} } = {}) {
+      const mocks = { share: vi.fn(share), canShare: vi.fn(() => canShare) };
+      stubNavigator('share', mocks.share);
+      stubNavigator('canShare', mocks.canShare);
+      return mocks;
+    }
+
+    function copyButton(el) { return el.shadowRoot.querySelector('.Copy-button'); }
+    function shareButton(el) { return el.shadowRoot.querySelector('.Share-button'); }
+
+    afterEach(() => {
+      stubs.splice(0).reverse().forEach((restore) => restore());
+    });
+
+    it('copies the current page as a PNG at twice its size, whatever the zoom', async () => {
+      const clipboard = mockClipboard();
+      const fakeDoc = mockSuccessfulLoad();
+      const el = await renderViewer('src="fake.pdf" page="2" scale="0.5"');
+      const copied = waitForEvent(el, 'dile-pdf-viewer-copied');
+
+      copyButton(el).click();
+
+      expect((await copied).detail).toEqual({ type: 'image/png' });
+      expect(fakeDoc.getPage).toHaveBeenLastCalledWith(2);
+      expect(clipboard.items[0].type).toBe('image/png');
+      const bitmap = await createImageBitmap(clipboard.items[0]);
+      expect([bitmap.width, bitmap.height]).toEqual([400, 600]);
+      expect(el.announcer.textContent).toBe('Copied to the clipboard.');
+    });
+
+    it('copies with the C key, labels the button and mentions the key in the shortcuts', async () => {
+      const clipboard = mockClipboard();
+      const el = await renderViewer();
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+      const copied = waitForEvent(el, 'dile-pdf-viewer-copied');
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'C', shiftKey: true, bubbles: true }));
+      await copied;
+
+      expect(clipboard.write).toHaveBeenCalledTimes(1);
+      expect(copyButton(el).getAttribute('aria-label')).toBe('Copy page as image');
+      expect(el.shadowRoot.querySelector('[role="region"]').getAttribute('aria-description'))
+        .toContain('C to copy the current page as an image.');
+    });
+
+    it('does not copy with Ctrl+C or Cmd+C', async () => {
+      const clipboard = mockClipboard();
+      const el = await renderViewer();
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', metaKey: true, bubbles: true }));
+
+      expect(clipboard.write).not.toHaveBeenCalled();
+    });
+
+    it('dispatches dile-pdf-viewer-copy-error when the clipboard rejects', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const clipboard = mockClipboard();
+      clipboard.write.mockRejectedValue(new DOMException('Document is not focused', 'NotAllowedError'));
+      const el = await renderViewer();
+      const failed = waitForEvent(el, 'dile-pdf-viewer-copy-error');
+
+      expect(await el.copy()).toBe(false);
+
+      expect((await failed).detail.error.name).toBe('NotAllowedError');
+      expect(el.announcer.textContent).toBe('Could not copy to the clipboard.');
+    });
+
+    it('hides the copy button with hide-copy and when the clipboard cannot be written', async () => {
+      mockClipboard();
+      let el = await renderViewer('src="fake.pdf" hide-copy');
+      expect(copyButton(el)).toBeNull();
+
+      stubNavigator('clipboard', {});
+      el = await renderViewer();
+      expect(copyButton(el)).toBeNull();
+    });
+
+    it('disables the copy button while there is no document', async () => {
+      mockClipboard();
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      mockFailedLoad();
+      const el = await renderViewerWithError();
+
+      expect(copyButton(el).disabled).toBe(true);
+    });
+
+    it('shares the PDF file with its file name', async () => {
+      const mocks = mockShare();
+      const el = await renderViewer('src="fake.pdf" filename="report.pdf"');
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+      const shared = waitForEvent(el, 'dile-pdf-viewer-shared');
+
+      shareButton(el).click();
+
+      const { file } = (await shared).detail;
+      expect(file.name).toBe('report.pdf');
+      expect(file.type).toBe('application/pdf');
+      expect(new Uint8Array(await file.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3, 4]));
+      expect(mocks.share).toHaveBeenCalledWith({ files: [file], title: 'report.pdf' });
+      expect(shareButton(el).getAttribute('aria-label')).toBe('Share');
+    });
+
+    it('does not render the share button when the browser cannot share PDF files, or with hide-share', async () => {
+      mockShare({ canShare: false });
+      let el = await renderViewer();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(shareButton(el)).toBeNull();
+
+      stubs.splice(0).reverse().forEach((restore) => restore());
+      mockShare();
+      el = await renderViewer('src="fake.pdf" hide-share');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(shareButton(el)).toBeNull();
+    });
+
+    it('does not report an error when the user cancels the share sheet', async () => {
+      mockShare({ share: async () => { throw new DOMException('Share canceled', 'AbortError'); } });
+      const el = await renderViewer();
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+      const onError = vi.fn();
+      el.addEventListener('dile-pdf-viewer-share-error', onError);
+
+      expect(await el.share()).toBe(false);
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('shares the new file after src changes', async () => {
+      mockShare();
+      const el = await renderViewer('src="fake.pdf" filename="one.pdf"');
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+
+      const fakeDoc = createFakePdfDocument();
+      fakeDoc.getData = vi.fn(async () => new Uint8Array([9]));
+      mockGetDocument.mockReturnValue({ promise: Promise.resolve(fakeDoc) });
+      const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+      el.src = 'other.pdf';
+      el.filename = 'two.pdf';
+      await opened;
+      const shared = waitForEvent(el, 'dile-pdf-viewer-shared');
+      await el.share();
+
+      const { file } = (await shared).detail;
+      expect(file.name).toBe('two.pdf');
+      expect(new Uint8Array(await file.arrayBuffer())).toEqual(new Uint8Array([9]));
     });
   });
 });

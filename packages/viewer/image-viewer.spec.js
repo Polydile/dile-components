@@ -246,4 +246,226 @@ describe('dile-image-viewer', () => {
     expect(el.shadowRoot.querySelector('[role="region"]').getAttribute('aria-label')).toBe('Visor de imágenes');
     expect(button(el, 'shrink').getAttribute('aria-label')).toBe('Ajustar a la vista');
   });
+  describe('copy and share', () => {
+    const stubs = [];
+
+    /** Defines a property of `navigator` for the test (restored in afterEach). */
+    function stubNavigator(name, value) {
+      const own = Object.getOwnPropertyDescriptor(navigator, name);
+      stubs.push(() => (own ? Object.defineProperty(navigator, name, own) : delete navigator[name]));
+      Object.defineProperty(navigator, name, { value, configurable: true, writable: true });
+    }
+
+    /** A clipboard whose `write()` reads every item, like the browser does. */
+    function mockClipboard() {
+      const clipboard = {
+        items: [],
+        write: vi.fn(async (items) => {
+          for (const item of items) {
+            for (const type of item.types) {
+              clipboard.items.push(await item.getType(type));
+            }
+          }
+        }),
+        writeText: vi.fn(async () => {}),
+      };
+      stubNavigator('clipboard', clipboard);
+      return clipboard;
+    }
+
+    function mockShare({ canShare = true, share = async () => {} } = {}) {
+      const mocks = { share: vi.fn(share), canShare: vi.fn(() => canShare) };
+      stubNavigator('share', mocks.share);
+      stubNavigator('canShare', mocks.canShare);
+      return mocks;
+    }
+
+    /** A PNG data URL, red on the left half and blue on the right half. */
+    function twoColorImage(width = 400, height = 200, type = 'image/png') {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f00';
+      ctx.fillRect(0, 0, width / 2, height);
+      ctx.fillStyle = '#00f';
+      ctx.fillRect(width / 2, 0, width / 2, height);
+      return canvas.toDataURL(type);
+    }
+
+    async function pixel(bitmap, x, y) {
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0);
+      return [...ctx.getImageData(x, y, 1, 1).data.slice(0, 3)];
+    }
+
+    function copyButton(el) { return el.shadowRoot.querySelector('.Copy-button'); }
+    function shareButton(el) { return el.shadowRoot.querySelector('.Share-button'); }
+
+    afterEach(() => {
+      stubs.splice(0).reverse().forEach((restore) => restore());
+    });
+
+    it('copies the image as PNG at its natural size, whatever the zoom', async () => {
+      const clipboard = mockClipboard();
+      const { el } = await renderViewer('', twoColorImage());
+      el.scale = 2;
+      await el.updateComplete;
+      const copied = waitForEvent(el, 'dile-image-viewer-copied');
+
+      copyButton(el).click();
+
+      expect((await copied).detail).toEqual({ type: 'image/png' });
+      expect(clipboard.write).toHaveBeenCalledTimes(1);
+      expect(clipboard.items[0].type).toBe('image/png');
+      const bitmap = await createImageBitmap(clipboard.items[0]);
+      expect([bitmap.width, bitmap.height]).toEqual([400, 200]);
+    });
+
+    it('copies the image with the current rotation applied', async () => {
+      const clipboard = mockClipboard();
+      const { el } = await renderViewer('rotation="90"', twoColorImage());
+
+      expect(await el.copy()).toBe(true);
+
+      const bitmap = await createImageBitmap(clipboard.items[0]);
+      expect([bitmap.width, bitmap.height]).toEqual([200, 400]);
+      // Rotated clockwise: the left (red) half is now on top.
+      expect(await pixel(bitmap, 100, 50)).toEqual([255, 0, 0]);
+      expect(await pixel(bitmap, 100, 350)).toEqual([0, 0, 255]);
+    });
+
+    it('converts other formats to PNG', async () => {
+      const clipboard = mockClipboard();
+      const { el } = await renderViewer('', twoColorImage(300, 100, 'image/jpeg'));
+
+      expect(await el.copy()).toBe(true);
+
+      expect(clipboard.items[0].type).toBe('image/png');
+      const bitmap = await createImageBitmap(clipboard.items[0]);
+      expect([bitmap.width, bitmap.height]).toEqual([300, 100]);
+    });
+
+    it('reports an error when the image cannot be read (cross-origin without CORS)', async () => {
+      mockClipboard();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { el } = await renderViewer();
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+      const failed = waitForEvent(el, 'dile-image-viewer-copy-error');
+
+      expect(await el.copy()).toBe(false);
+
+      expect((await failed).detail.error.message).toContain('CORS');
+      expect(el.announcer.textContent).toBe('Could not copy to the clipboard.');
+    });
+
+    it('copies with the C key and shows a check in the button for a moment', async () => {
+      const clipboard = mockClipboard();
+      const { el } = await renderViewer();
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+      const copied = waitForEvent(el, 'dile-image-viewer-copied');
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+      await copied;
+      await el.updateComplete;
+
+      expect(clipboard.write).toHaveBeenCalledTimes(1);
+      expect(copyButton(el).querySelector('dile-lucide-icon-check')).toBeTruthy();
+      expect(el.announcer.textContent).toBe('Copied to the clipboard.');
+      await vi.waitFor(() => expect(copyButton(el).querySelector('dile-lucide-icon-copy')).toBeTruthy(), { timeout: 3000 });
+    });
+
+    it('labels the copy button and mentions the C key in the shortcuts', async () => {
+      mockClipboard();
+      const { el } = await renderViewer();
+
+      expect(copyButton(el).getAttribute('aria-label')).toBe('Copy image');
+      expect(el.shadowRoot.querySelector('[role="region"]').getAttribute('aria-description')).toContain('C to copy the image.');
+    });
+
+    it('hides the copy button and ignores the C key with hide-copy', async () => {
+      const clipboard = mockClipboard();
+      const { el } = await renderViewer('hide-copy');
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+
+      expect(copyButton(el)).toBeNull();
+      expect(clipboard.write).not.toHaveBeenCalled();
+      expect(el.shadowRoot.querySelector('[role="region"]').getAttribute('aria-description')).not.toContain('C to copy');
+    });
+
+    it('hides the copy button when the clipboard API is not available', async () => {
+      stubNavigator('clipboard', undefined);
+      const { el } = await renderViewer();
+
+      expect(copyButton(el)).toBeNull();
+    });
+
+    it('shares the image file when the browser can share it', async () => {
+      const mocks = mockShare();
+      const { el } = await renderViewer('filename="red.png"');
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+      expect(mocks.canShare.mock.calls[0][0].files[0].type).toBe('image/png');
+      const shared = waitForEvent(el, 'dile-image-viewer-shared');
+
+      shareButton(el).click();
+
+      const { file } = (await shared).detail;
+      expect(file.name).toBe('red.png');
+      expect(mocks.share).toHaveBeenCalledWith({ files: [file], title: 'red.png' });
+    });
+
+    it('does not render the share button when the browser cannot share the file, or with hide-share', async () => {
+      mockShare({ canShare: false });
+      let { el } = await renderViewer();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(shareButton(el)).toBeNull();
+
+      stubs.splice(0).reverse().forEach((restore) => restore());
+      mockShare();
+      ({ el } = await renderViewer('hide-share'));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(shareButton(el)).toBeNull();
+      el.hideShare = false;
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+    });
+
+    it('does not render the share button without the Web Share API, nor fetch the image again', async () => {
+      stubNavigator('share', undefined);
+      stubNavigator('canShare', undefined);
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      const { el } = await renderViewer();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(shareButton(el)).toBeNull();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not report an error when the user cancels the share sheet', async () => {
+      mockShare({ share: async () => { throw new DOMException('Share canceled', 'AbortError'); } });
+      const { el } = await renderViewer();
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+      const onError = vi.fn();
+      el.addEventListener('dile-image-viewer-share-error', onError);
+
+      expect(await el.share()).toBe(false);
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('dispatches dile-image-viewer-share-error when sharing fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      mockShare({ share: async () => { throw new DOMException('Not allowed', 'NotAllowedError'); } });
+      const { el } = await renderViewer();
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+      const failed = waitForEvent(el, 'dile-image-viewer-share-error');
+
+      expect(await el.share()).toBe(false);
+      expect((await failed).detail.error.name).toBe('NotAllowedError');
+      expect(el.announcer.textContent).toBe('Could not share the file.');
+    });
+  });
 });

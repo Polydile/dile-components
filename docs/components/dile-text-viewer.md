@@ -89,7 +89,21 @@ The loader is only called the first time a file of that language is shown. The e
 | `language` | `String` | `"en"` | Interface language: `"en"` or `"es"`. |
 | `hideDownload` | `Boolean` | `false` | Does not render the download button. Exposed via `hide-download`. |
 | `hideFullscreen` | `Boolean` | `false` | Does not render the full screen button. Exposed via `hide-fullscreen`. |
+| `hideCopy` | `Boolean` | `false` | Does not render the copy button and disables the **C** key. Exposed via `hide-copy`. The `copy()` method still works. |
+| `hideShare` | `Boolean` | `false` | Does not render the share button. Exposed via `hide-share`. The `share()` method still works. |
 | `disablePan` | `Boolean` | `false` | Disables dragging the text with the mouse when it does not fit. Exposed via `disable-pan`. |
+
+### Copy and share
+
+The toolbar has a copy button and a share button, to send the file to a chat, a mail or another app:
+
+- **Copy** (or the **C** key) puts the loaded text on the clipboard as plain text, without the highlighting.
+- **Share** opens the share sheet of the system with the text file (the name in `filename` or `src`).
+
+Browser support:
+
+- Copying needs the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), only available in secure pages (HTTPS or `localhost`) and, inside an iframe, with `allow="clipboard-write"`. The copy button is not rendered when it is not available.
+- Sharing files needs the [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share): mobile browsers and Safari support it, desktop Chrome and Edge depend on the operating system and desktop Firefox does not. The share button is only rendered after the load, when the browser can share the file.
 
 ## Methods
 
@@ -97,6 +111,8 @@ The loader is only called the first time a file of that language is shown. The e
 - **zoomOut()**: Decreases `scale` by `0.1`, down to `0.5`.
 - **toggleFullscreen()**: Enters full screen with the component, or leaves it. Returns a promise.
 - **download()**: Downloads the loaded text. Dispatches `dile-text-viewer-download-requested` before and `dile-text-viewer-downloaded` after. Returns a promise.
+- **copy()**: Copies the text to the clipboard. Call it from a click or a key press. Returns a promise that resolves with `true` when copied and `false` when it failed.
+- **share()**: Shares the file through the Web Share API. Call it from a click or a key press. Returns a promise that resolves with `true` when shared and `false` when it was cancelled or failed.
 - **loadDocument()**: Loads the file at `src`. Called automatically on the first render and when `src` changes; call it to reload the same `src`. Returns a promise.
 - **getZoomText()**: Returns the text of the zoom level in the current language.
 
@@ -104,6 +120,10 @@ The loader is only called the first time a file of that language is shown. The e
 
 - **dile-text-viewer-opened**: The file is loaded. `detail`: `{ length }`, the number of characters.
 - **dile-text-viewer-error**: The file failed to load (also with an HTTP error status). `detail`: `{ error }`.
+- **dile-text-viewer-copied**: The text was copied to the clipboard. `detail`: `{ type: "text/plain" }`.
+- **dile-text-viewer-copy-error**: Copying failed. `detail`: `{ error }`.
+- **dile-text-viewer-shared**: The file was shared. `detail`: `{ file }`.
+- **dile-text-viewer-share-error**: Sharing failed (not when the user cancels the share sheet). `detail`: `{ error }`.
 - **dile-text-viewer-download-requested**: A download starts.
 - **dile-text-viewer-downloaded**: The download link was clicked.
 - **dile-text-viewer-fullscreen-changed**: The component entered or left full screen. `detail`: `{ fullscreen }`.
@@ -121,6 +141,7 @@ All the events bubble and are composed.
 | **Page Up** / **Page Down**, **Shift + Space** / **Space** | Scroll one page |
 | **Home** / **End** | Go to the start / end of the text |
 | **F** | Enter or leave full screen |
+| **C** | Copy the text |
 
 The scroll shortcuts only apply when the text does not fit in the canvas area (set `--dile-text-viewer-canvas-max-height`); otherwise the keys scroll the page as usual. The shortcuts are active only when the component has focus or the mouse is over it.
 

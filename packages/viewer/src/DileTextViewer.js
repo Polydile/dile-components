@@ -6,8 +6,9 @@ import { detectSyntax, highlightCode } from './syntax.js';
 
 /**
  * Viewer of text files (plain text, Markdown, CSV, JSON, logs, source code...) with the same interface as
- * `dile-pdf-viewer`: the text is shown as is, on a page, with a toolbar to zoom (the font size), switch to full screen
- * and download the file (the download and full screen buttons can be hidden with `hide-download` and `hide-fullscreen`),
+ * `dile-pdf-viewer`: the text is shown as is, on a page, with a toolbar to zoom (the font size), switch to full screen,
+ * copy the text, share the file and download it (the download, full screen, copy and share buttons can be hidden with
+ * `hide-download`, `hide-fullscreen`, `hide-copy` and `hide-share`),
  * keyboard shortcuts (active while the component has focus or the mouse is over it) and live regions that announce
  * the load and zoom changes. The texts are available in English and Spanish.
  *
@@ -23,6 +24,10 @@ import { detectSyntax, highlightCode } from './syntax.js';
  *
  * @fires dile-text-viewer-opened - When the file is loaded. `detail`: `{ length }`: number of characters of the text. Bubbles and is composed.
  * @fires dile-text-viewer-error - When the file fails to load. `detail`: `{ error }`. Bubbles and is composed.
+ * @fires dile-text-viewer-copied - When the text has been copied to the clipboard (as plain text, without the highlighting). `detail`: `{ type }`: `"text/plain"`. Bubbles and is composed.
+ * @fires dile-text-viewer-copy-error - When copying fails (no clipboard permission, nothing loaded...). `detail`: `{ error }`. Bubbles and is composed.
+ * @fires dile-text-viewer-shared - When the file has been shared through the Web Share API. `detail`: `{ file }`: the shared `File`. Bubbles and is composed.
+ * @fires dile-text-viewer-share-error - When sharing fails. Not dispatched when the user cancels the share sheet. `detail`: `{ error }`. Bubbles and is composed.
  * @fires dile-text-viewer-download-requested - When a download starts, before the file is generated. No `detail`. Bubbles and is composed.
  * @fires dile-text-viewer-downloaded - After the download link has been clicked. No `detail`. Bubbles and is composed.
  * @fires dile-text-viewer-fullscreen-changed - When the component enters or leaves full screen. `detail`: `{ fullscreen }`. Bubbles and is composed.
@@ -228,6 +233,29 @@ export class DileTextViewer extends DileViewerBase {
   /** @protected */
   async _getDownloadBlob() {
     return new Blob([this.text ?? ''], { type: 'text/plain' });
+  }
+
+  /**
+   * The loaded text, as plain text (without the highlighting).
+   * @protected
+   */
+  _getCopyContent() {
+    return { text: this.text ?? '' };
+  }
+
+  /** @protected */
+  _copySupported() {
+    return typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText;
+  }
+
+  /** @protected */
+  _copyLabel() {
+    return this.translations.text_copy;
+  }
+
+  /** @protected */
+  _copyShortcutText() {
+    return this.translations.text_shortcuts_copy;
   }
 
   /** @protected */

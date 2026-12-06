@@ -187,4 +187,98 @@ describe('dile-text-viewer', () => {
       expect(loader).toHaveBeenCalledTimes(1);
     });
   });
+  describe('copy and share', () => {
+    const stubs = [];
+
+    /** Defines a property of `navigator` for the test (restored in afterEach). */
+    function stubNavigator(name, value) {
+      const own = Object.getOwnPropertyDescriptor(navigator, name);
+      stubs.push(() => (own ? Object.defineProperty(navigator, name, own) : delete navigator[name]));
+      Object.defineProperty(navigator, name, { value, configurable: true, writable: true });
+    }
+
+    /** A clipboard whose `write()` reads every item, like the browser does. */
+    function mockClipboard() {
+      const clipboard = {
+        items: [],
+        write: vi.fn(async (items) => {
+          for (const item of items) {
+            for (const type of item.types) {
+              clipboard.items.push(await item.getType(type));
+            }
+          }
+        }),
+        writeText: vi.fn(async () => {}),
+      };
+      stubNavigator('clipboard', clipboard);
+      return clipboard;
+    }
+
+    function mockShare({ canShare = true, share = async () => {} } = {}) {
+      const mocks = { share: vi.fn(share), canShare: vi.fn(() => canShare) };
+      stubNavigator('share', mocks.share);
+      stubNavigator('canShare', mocks.canShare);
+      return mocks;
+    }
+
+    function copyButton(el) { return el.shadowRoot.querySelector('.Copy-button'); }
+    function shareButton(el) { return el.shadowRoot.querySelector('.Share-button'); }
+
+    afterEach(() => {
+      stubs.splice(0).reverse().forEach((restore) => restore());
+    });
+
+    it('copies the loaded text as plain text, without the highlighting', async () => {
+      const clipboard = mockClipboard();
+      mockFetch('const a = "<b>";\n');
+      const { el } = await renderViewer('src="code.js"');
+      await vi.waitFor(() => expect(el.resolvedSyntax).toBe('javascript'));
+      const copied = waitForEvent(el, 'dile-text-viewer-copied');
+
+      copyButton(el).click();
+
+      expect((await copied).detail).toEqual({ type: 'text/plain' });
+      expect(clipboard.writeText).toHaveBeenCalledWith('const a = "<b>";\n');
+      expect(clipboard.write).not.toHaveBeenCalled();
+      expect(copyButton(el).getAttribute('aria-label')).toBe('Copy text');
+    });
+
+    it('copies with the C key', async () => {
+      const clipboard = mockClipboard();
+      mockFetch('Hello');
+      const { el } = await renderViewer();
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+
+      expect(clipboard.writeText).toHaveBeenCalledWith('Hello');
+    });
+
+    it('hides the copy button when writeText is not available, or with hide-copy', async () => {
+      stubNavigator('clipboard', undefined);
+      mockFetch('Hello');
+      let { el } = await renderViewer();
+      expect(copyButton(el)).toBeNull();
+
+      mockClipboard();
+      ({ el } = await renderViewer('src="notes.txt" hide-copy'));
+      expect(copyButton(el)).toBeNull();
+    });
+
+    it('shares the text file', async () => {
+      const mocks = mockShare();
+      mockFetch('Hello');
+      const { el } = await renderViewer('src="files/notes.txt"');
+      await vi.waitFor(() => expect(shareButton(el)).toBeTruthy());
+      const shared = waitForEvent(el, 'dile-text-viewer-shared');
+
+      shareButton(el).click();
+
+      const { file } = (await shared).detail;
+      expect(file.name).toBe('notes.txt');
+      expect(file.type).toBe('text/plain');
+      expect(await file.text()).toBe('Hello');
+      expect(mocks.share).toHaveBeenCalledTimes(1);
+    });
+  });
 });

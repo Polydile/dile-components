@@ -73,6 +73,18 @@ describe('dile-viewer', () => {
     expect(el.viewer.language).toBe('es');
   });
 
+  it('passes hide-copy and hide-share to the inner viewer', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('Hello'));
+    document.body.innerHTML = '<dile-viewer src="readme.txt" hide-copy hide-share></dile-viewer>';
+    const el = document.body.querySelector('dile-viewer');
+    await waitForEvent(el, 'dile-text-viewer-opened');
+    await el.updateComplete;
+
+    expect(el.viewer.hideCopy).toBe(true);
+    expect(el.viewer.hideShare).toBe(true);
+    expect(el.viewer.shadowRoot.querySelector('.Copy-button')).toBeNull();
+  });
+
   it('shows a text file with dile-text-viewer, and re-dispatches nothing: inner events bubble out', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('Hello'));
     document.body.innerHTML = '<dile-viewer src="readme.txt"></dile-viewer>';

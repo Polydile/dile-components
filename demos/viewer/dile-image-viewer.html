@@ -19,6 +19,9 @@
       --dile-viewer-color: #0c57a2;
       --dile-viewer-canvas-background: #34495e;
     }
+    .event-log { min-height: 1.5em; margin: 0.5rem 0; padding: 0.5rem; background: #f4f4f4; font-size: 0.85rem; }
+    .paste-box { min-height: 4rem; padding: 0.5rem; border: 1px dashed #999; }
+    .paste-box img { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -44,6 +47,24 @@
     <div class="demo-section">
       <h2>Image that fails to load</h2>
       <dile-image-viewer src="./missing.png"></dile-image-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Copy and share</h2>
+      <p>The copy button (or <kbd>C</kbd>) copies the image as PNG, rotated as shown: rotate it and copy it. Share sends the original file. The share button only appears when the browser can share the file (mobile, Safari...). The events are logged below; paste in the box to check the clipboard.</p>
+      <dile-image-viewer id="copy-share" src="./croco-cool.png" filename="croco-cool.png" alt="Dile crocodile" style="--dile-image-viewer-canvas-max-height: 300px;"></dile-image-viewer>
+      <pre id="copy-share-log" class="event-log"></pre>
+      <div class="paste-box" contenteditable="true" aria-label="Paste here">Paste here (Ctrl+V / Cmd+V)</div>
+      <script type="module">
+        const viewer = document.getElementById('copy-share');
+        const log = document.getElementById('copy-share-log');
+        ['copied', 'copy-error', 'shared', 'share-error'].forEach((name) => {
+          viewer.addEventListener(`dile-image-viewer-${name}`, (e) => {
+            const detail = e.detail?.error ? e.detail.error.message : e.detail?.file ? e.detail.file.name : JSON.stringify(e.detail);
+            log.textContent = `${e.type}: ${detail}\n` + log.textContent;
+          });
+        });
+      </script>
     </div>
   </div>
 </body>

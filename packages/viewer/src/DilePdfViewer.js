@@ -9,14 +9,21 @@ import { viewerStyles } from './viewerStyles.js';
 /** Smallest `scale` that `fit` sets, for very narrow containers. */
 const MIN_FIT_SCALE = 0.1;
 
+/** Scale (over the size in PDF points) of the page image that `copy()` puts on the clipboard. */
+const COPY_SCALE = 2;
+
+/** Maximum width and height of the page image that `copy()` puts on the clipboard, in pixels. */
+const COPY_MAX_SIZE = 4096;
+
 /** Values of `fit` that fit the page. */
 const FIT_MODES = ['width', 'page'];
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
 
 /**
- * PDF viewer built on PDF.js, with a toolbar to change the page, zoom, switch to full screen and download the file
- * (the download and full screen buttons can be hidden with `hide-download` and `hide-fullscreen`),
+ * PDF viewer built on PDF.js, with a toolbar to change the page, zoom, switch to full screen, copy the current page
+ * to the clipboard as an image, share the file and download it (the download, full screen, copy and share buttons
+ * can be hidden with `hide-download`, `hide-fullscreen`, `hide-copy` and `hide-share`),
  * keyboard navigation (active while the component has focus or the mouse is over it) and live
  * regions that announce the document load and zoom changes. The texts are available in English and Spanish.
  *
@@ -37,6 +44,10 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mi
  * @fires dile-pdf-viewer-opened - When the PDF is loaded and its first page rendered. `detail`: `{ numPages }`: total number of pages. Bubbles and is composed.
  * @fires dile-pdf-viewer-error - When the PDF fails to load. `detail`: `{ error }`: the PDF.js error. Bubbles and is composed.
  * @fires dile-pdf-viewer-page-changed - When the page changes through the toolbar, the keyboard or the navigation methods (not when `page` is set directly). `detail`: `{ page, numPages }`: the new page and the total. Bubbles and is composed.
+ * @fires dile-pdf-viewer-copied - When the current page has been copied to the clipboard as a PNG image. `detail`: `{ type }`: `"image/png"`. Bubbles and is composed.
+ * @fires dile-pdf-viewer-copy-error - When copying fails (no clipboard permission...). `detail`: `{ error }`. Bubbles and is composed.
+ * @fires dile-pdf-viewer-shared - When the PDF file has been shared through the Web Share API. `detail`: `{ file }`: the shared `File`. Bubbles and is composed.
+ * @fires dile-pdf-viewer-share-error - When sharing fails. Not dispatched when the user cancels the share sheet. `detail`: `{ error }`. Bubbles and is composed.
  * @fires dile-pdf-viewer-download-requested - When a download starts, before the file is generated. No `detail`. Bubbles and is composed.
  * @fires dile-pdf-viewer-downloaded - After the download link has been clicked. No `detail`. Bubbles and is composed.
  * @fires dile-pdf-viewer-fullscreen-changed - When the component enters or leaves full screen. `detail`: `{ fullscreen }`. Bubbles and is composed.
@@ -201,6 +212,51 @@ export class DilePdfViewer extends DileViewerBase {
   async _getDownloadBlob() {
     const bytes = await this.pdfDocument.getData();
     return new Blob([bytes], { type: 'application/pdf' });
+  }
+
+  /**
+   * The current page as a PNG image.
+   * @protected
+   */
+  _getCopyContent() {
+    return { type: 'image/png', blob: this.getPagePngBlob() };
+  }
+
+  /**
+   * The current page rendered as a PNG Blob, at twice its size in PDF points (up to 4096 pixels on its longest
+   * side), whatever the zoom: what `copy()` puts on the clipboard.
+   * @param {number} [pageNumber] Page to render. The current `page` by default.
+   * @returns {Promise<Blob>}
+   */
+  async getPagePngBlob(pageNumber = this.page) {
+    if (!this.pdfDocument) {
+      throw new Error('There is no document loaded');
+    }
+    const pdfPage = await this.pdfDocument.getPage(pageNumber);
+    const size = pdfPage.getViewport({ scale: 1 });
+    const scale = Math.min(COPY_SCALE, COPY_MAX_SIZE / Math.max(size.width, size.height));
+    const viewport = pdfPage.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext('2d');
+    // A white page, as on screen: PDF pages have no background of their own.
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await pdfPage.render({ canvasContext: ctx, viewport }).promise;
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The page could not be converted to PNG'))), 'image/png');
+    });
+  }
+
+  /** @protected */
+  _copyLabel() {
+    return this.translations.pdf_copy;
+  }
+
+  /** @protected */
+  _copyShortcutText() {
+    return this.translations.pdf_shortcuts_copy;
   }
 
   /** @protected */

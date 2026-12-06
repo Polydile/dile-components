@@ -31,6 +31,9 @@
       --dile-text-viewer-syntax-attribute: #89dceb;
       --dile-text-viewer-syntax-tag: #f38ba8;
     }
+    .event-log { min-height: 1.5em; margin: 0.5rem 0; padding: 0.5rem; background: #f4f4f4; font-size: 0.85rem; }
+    .paste-box { min-height: 4rem; padding: 0.5rem; border: 1px dashed #999; }
+    .paste-box img { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -59,6 +62,24 @@
     <div class="demo-section">
       <h2>Limited height, styled</h2>
       <dile-text-viewer class="styled" src="./sample.md" style="--dile-text-viewer-canvas-max-height: 250px; --dile-text-viewer-font-family: Georgia, serif;"></dile-text-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Copy and share</h2>
+      <p>The copy button (or <kbd>C</kbd>) copies the text, without the highlighting. Share sends the file. The share button only appears when the browser can share the file (mobile, Safari...). The events are logged below; paste in the box to check the clipboard.</p>
+      <dile-text-viewer id="copy-share" src="./sample.py" style="--dile-text-viewer-canvas-max-height: 250px;"></dile-text-viewer>
+      <pre id="copy-share-log" class="event-log"></pre>
+      <div class="paste-box" contenteditable="true" aria-label="Paste here">Paste here (Ctrl+V / Cmd+V)</div>
+      <script type="module">
+        const viewer = document.getElementById('copy-share');
+        const log = document.getElementById('copy-share-log');
+        ['copied', 'copy-error', 'shared', 'share-error'].forEach((name) => {
+          viewer.addEventListener(`dile-text-viewer-${name}`, (e) => {
+            const detail = e.detail?.error ? e.detail.error.message : e.detail?.file ? e.detail.file.name : JSON.stringify(e.detail);
+            log.textContent = `${e.type}: ${detail}\n` + log.textContent;
+          });
+        });
+      </script>
     </div>
   </div>
 </body>
