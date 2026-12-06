@@ -25,6 +25,36 @@
     import '@dile/utils/components/country-select/country-select.js';
     import '@dile/ui/components/rating-scale-question/rating-scale-question.js';
     import '@dile/ui/components/button/button.js';
+    import { LitElement, html } from 'lit';
+    import { DileFieldWrapper, fieldProps, DileEmmitChange } from '@dile/ui/mixins/form';
+
+    // A form-associated field wrapper: it works in plain forms like the Dile fields
+    class MyVatSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
+      static formAssociated = true;
+      static properties = {
+        label: { type: String },
+        value: { type: String },
+      };
+      render() {
+        return html`
+          <dile-select ${fieldProps(this)} label=${this.label} .value=${this.value ?? ''}
+            @element-changed=${(e) => this.value = e.detail.value}>
+            <select slot="select">
+              <option value="">Choose a rate</option>
+              <option value="21">21%</option>
+              <option value="10">10%</option>
+              <option value="4">4%</option>
+            </select>
+          </dile-select>
+        `;
+      }
+      updated(changed) {
+        if (changed.has('value')) {
+          this.emmitChange();
+        }
+      }
+    }
+    customElements.define('my-vat-select', MyVatSelect);
 
     for (const form of document.querySelectorAll('form')) {
       const result = form.querySelector('.result');
@@ -65,6 +95,16 @@
       <dile-country-select name="country_iso" required></dile-country-select>
       <dile-rating-scale-question name="satisfaction" label="How satisfied are you?" scale_point="5" required></dile-rating-scale-question>
       <p><dile-checkbox name="terms" required>I accept the terms</dile-checkbox></p>
+      <p>
+        <dile-button type="submit">Send</dile-button>
+        <dile-button type="reset">Reset</dile-button>
+      </p>
+      <p class="result"></p>
+    </form>
+
+    <h2>Field wrapper (DileFieldWrapper with formAssociated)</h2>
+    <form>
+      <my-vat-select name="vat" label="VAT" required></my-vat-select>
       <p>
         <dile-button type="submit">Send</dile-button>
         <dile-button type="reset">Reset</dile-button>

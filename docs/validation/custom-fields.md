@@ -50,11 +50,11 @@ The full details are in [DileForm: field validation contract](/mixins/dile-form-
 
 ## Wrapping a Dile field
 
-When your field only wraps a Dile field, like a `my-vat-select` that renders a `dile-select` with the VAT options, use the `DileFieldWrapper` mixin and the `fieldProps()` directive. They forward `required`, `errored`, `message` and the rest of the contract to the inner field, and delegate `isEmpty()`, `getValidationError()` and `focus()` on it. See [Wrapping a field](/mixins/dile-form-mixin/#wrapping-a-field).
+When your field only wraps a Dile field, like a `my-vat-select` that renders a `dile-select` with the VAT options, use the `DileFieldWrapper` mixin and the `fieldProps()` directive. They forward `required`, `errored`, `message` and the rest of the contract to the inner field, and delegate `isEmpty()`, `getValidationError()` and `focus()` on it. See [Wrapping a field](/mixins/dile-form-mixin/#wrapping-a-field). Add `static formAssociated = true` to the wrapper to make it work in plain `<form>` elements too ([Wrappers in native forms](/mixins/dile-form-mixin/#wrappers-in-native-forms)).
 
 ## Native HTML forms
 
-Apply the [DileNativeValidity](/validation/dile-native-validity-mixin/) mixin to a form-associated field to make the same contract work in a plain `<form>`, with `checkValidity()`, `reportValidity()`, `:invalid` and the `user-invalid` attribute. The Dile fields already apply it.
+Apply the [DileNativeValidity](/validation/dile-native-validity-mixin/) mixin to a form-associated field to make the same contract work in a plain `<form>`, with `checkValidity()`, `reportValidity()`, `:invalid` and the `user-invalid` attribute. The Dile fields already apply it, and so do the `DileFieldWrapper` wrappers with `static formAssociated = true`.
 
 ## Fields inside collapsed containers
 

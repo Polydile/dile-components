@@ -1,6 +1,7 @@
 import { noChange } from 'lit';
 import { Directive, directive, PartType } from 'lit/directive.js';
 import { isEmptyValue, findFocusable } from './DileForm.js';
+import { DileNativeValidity } from './DileNativeValidity.js';
 
 /** Properties of the field contract that the wrapper forwards to its inner field */
 export const FIELD_WRAPPER_PROPS = ['required', 'errored', 'message', 'disabled', 'readonly', 'hideErrorOnInput'];
@@ -38,8 +39,14 @@ function firstError(fields, options) {
  * ```
  *
  * Override the delegated methods to combine several inner fields.
+ *
+ * A wrapper that declares `static formAssociated = true` also works in a plain `<form>`: the mixin
+ * attaches its `ElementInternals` (`this.internals`, don't call `attachInternals()` yourself), keeps
+ * its native validity up to date with `DileNativeValidity` (`required`, `isEmpty()` and
+ * `getValidationError()` of the inner field), submits its `value` (see `formValue`) and restores it
+ * when the form is reset. Without `formAssociated`, the native validity API is inert.
  */
-export const DileFieldWrapper = (superclass) => class extends superclass {
+export const DileFieldWrapper = (superclass) => class extends DileNativeValidity(superclass) {
 
   static get properties() {
     return {
@@ -70,6 +77,84 @@ export const DileFieldWrapper = (superclass) => class extends superclass {
     // Last value of each contract property known to be in each inner field
     this._innerFieldState = new WeakMap();
     this.addEventListener('element-changed', (e) => this._syncFromInnerFields(e));
+    if (this.constructor.formAssociated && !this.internals) {
+      /** `ElementInternals` of a form-associated wrapper (`static formAssociated = true`) */
+      this.internals = this.attachInternals();
+      this._formValueInitialized = false;
+      // A controller runs after every update, even when a subclass does not call super.updated()
+      this.addController({
+        hostUpdated: () => this._updateFormAssociation(),
+      });
+      // An inner field can change its own error (e.g. a date being typed) without a wrapper update
+      this.addEventListener('element-changed', () => this._updateValidityAfterInnerFields());
+    }
+  }
+
+  /**
+   * Value submitted with the native form when the wrapper is form-associated: `null` for
+   * `undefined` / `null`, a `FormData` with one entry per item for arrays, strings, `File` and
+   * `FormData` as they are, and `String(value)` for the rest. Override it to submit another value.
+   * @returns {string|File|FormData|null}
+   */
+  get formValue() {
+    const value = this.value;
+    if (value === undefined || value === null) {
+      return null;
+    }
+    if (typeof value === 'string' || value instanceof File || value instanceof FormData) {
+      return value;
+    }
+    if (Array.isArray(value)) {
+      const data = new FormData();
+      const name = this.getAttribute('name') ?? '';
+      for (const item of value) {
+        data.append(name, item instanceof File ? item : String(item));
+      }
+      return data;
+    }
+    return String(value);
+  }
+
+  /** Form-associated wrappers: sets the form value when the value changes and revalidates */
+  _updateFormAssociation() {
+    if (!this._formValueInitialized) {
+      this._formValueInitialized = true;
+      this._defaultValue = this.value;
+      this._lastFormValue = this.value;
+      this.internals.setFormValue(this.formValue);
+    } else if (this.value !== this._lastFormValue) {
+      this._lastFormValue = this.value;
+      this.internals.setFormValue(this.formValue);
+    }
+    this._updateValidityAfterInnerFields();
+  }
+
+  /** The validity depends on the inner fields, which render after the wrapper */
+  _updateValidityAfterInnerFields() {
+    const pending = this.innerFields.map(field => field.updateComplete).filter(Boolean);
+    Promise.all(pending).then(() => this.updateValidity());
+  }
+
+  /**
+   * Called by the browser when the owner form of a form-associated wrapper is reset: restores
+   * the first value of the wrapper and clears its error. Overrides must call super.
+   */
+  formResetCallback() {
+    super.formResetCallback?.();
+    if (this._formValueInitialized) {
+      this.value = this._defaultValue;
+    }
+    this.clearError();
+  }
+
+  /** Element the browser points to when it reports the error: the control of the inner field */
+  get validityAnchor() {
+    const field = this.innerField;
+    if (!field) {
+      return super.validityAnchor;
+    }
+    const anchor = field.validityAnchor ?? findFocusable(field);
+    return anchor instanceof HTMLElement ? anchor : field;
   }
 
   /** Inner fields registered with `fieldProps(this)`, in render order */

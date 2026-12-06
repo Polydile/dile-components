@@ -10,6 +10,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-input-mask`: messages of its own validation by reason (`invalid`, `incomplete`), from the `validationMessages` of the form (`'iban.incomplete'`) or its own `validationMessages` property, like the datepicker.
 - `dile-textarea`: `disableAutocomplete` and `labelRight` properties, like `dile-input`.
 - `dile-file-preview` is documented as a public component, in the `dile-drop-file` page.
+- `DileFieldWrapper`: wrappers that declare `static formAssociated = true` work in plain `<form>` elements. The mixin attaches their `ElementInternals` (`this.internals`), applies `DileNativeValidity` (required and the own error of the inner field block the native submit, the error points to the inner control), submits their `value` (`formValue` getter) and restores it on form reset. Wrappers without `formAssociated` behave as before.
 
 ### Changed
 

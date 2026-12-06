@@ -9,7 +9,7 @@ summary: Keeps the native validity of form-associated fields up to date (require
 
 # DileNativeValidity
 
-This mixin makes form-associated fields take part in the constraint validation of native HTML forms. It is applied to the Dile form fields (`dile-input` and all its variants, `dile-textarea`, `dile-select`, `dile-checkbox`, `dile-radio-group`, `dile-select-boolean`, `dile-select-overlay`, `dile-select-ajax`, `dile-select-search`, `dile-number-picker`, `dile-otp-input`, `dile-input-suggestions`, `dile-drop-file`, `dile-editor`, `dile-datepicker`, `dile-time-picker`, `dile-rating-scale-question`, `dile-wheel-picker`, `dile-order-switch`, `dile-country-select`, `dile-select-ajax-simple`, `dile-tree-view`...), so you only need it for your own fields.
+This mixin makes form-associated fields take part in the constraint validation of native HTML forms. It is applied to the Dile form fields (`dile-input` and all its variants, `dile-textarea`, `dile-select`, `dile-checkbox`, `dile-radio-group`, `dile-select-boolean`, `dile-select-overlay`, `dile-select-ajax`, `dile-select-search`, `dile-number-picker`, `dile-otp-input`, `dile-input-suggestions`, `dile-drop-file`, `dile-editor`, `dile-datepicker`, `dile-time-picker`, `dile-rating-scale-question`, `dile-wheel-picker`, `dile-order-switch`, `dile-country-select`, `dile-select-ajax-simple`, `dile-tree-view`...), so you only need it for your own fields. Field wrappers made with [DileFieldWrapper](/mixins/dile-form-mixin/#wrappers-in-native-forms) apply it too when they declare `static formAssociated = true`.
 
 Inside a plain `<form>`, without [DileForm](/mixins/dile-form-mixin/):
 

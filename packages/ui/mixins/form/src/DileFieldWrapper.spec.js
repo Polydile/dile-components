@@ -219,3 +219,121 @@ describe('DileFieldWrapper', () => {
     expect(select.message).toBe(error);
   });
 });
+
+class NativeWrappedSelect extends WrappedSelect {
+  static formAssociated = true;
+}
+if (!customElements.get('native-wrapped-test-select')) {
+  customElements.define('native-wrapped-test-select', NativeWrappedSelect);
+}
+
+class NativeWrappedDate extends WrappedDate {
+  static formAssociated = true;
+}
+if (!customElements.get('native-wrapped-test-date')) {
+  customElements.define('native-wrapped-test-date', NativeWrappedDate);
+}
+
+describe('DileFieldWrapper in a native form (formAssociated)', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderNativeForm(markup) {
+    const form = document.createElement('form');
+    form.innerHTML = markup;
+    document.body.appendChild(form);
+    const wrappers = [...form.querySelectorAll('[name]')];
+    await Promise.all(wrappers.map(el => el.updateComplete));
+    await Promise.all(wrappers.flatMap(el => el.innerFields.map(field => field.updateComplete)));
+    return form;
+  }
+
+  const inner = (el) => el.shadowRoot.querySelector('#elselect, #date');
+
+  it('a required empty wrapper is valueMissing and blocks the native submit', async () => {
+    const form = await renderNativeForm('<native-wrapped-test-select name="vat" label="VAT" required></native-wrapped-test-select>');
+    const vat = form.querySelector('[name="vat"]');
+    expect(vat.internals).toBeInstanceOf(ElementInternals);
+    expect(vat.willValidate).toBe(true);
+    expect(vat.validity.valueMissing).toBe(true);
+    expect(vat.validationMessage).toBe('This field is required.');
+    expect(form.checkValidity()).toBe(false);
+    expect(vat.matches(':invalid')).toBe(true);
+    let submitted = false;
+    form.addEventListener('submit', (e) => { e.preventDefault(); submitted = true; });
+    form.requestSubmit();
+    expect(submitted).toBe(false);
+    expect(vat.hasAttribute('user-invalid')).toBe(true);
+  });
+
+  it('submits its value and becomes valid when the user picks an option', async () => {
+    const form = await renderNativeForm('<native-wrapped-test-select name="vat" label="VAT" required></native-wrapped-test-select>');
+    const vat = form.querySelector('[name="vat"]');
+    const select = inner(vat);
+    select.elselect.value = '21';
+    select.elselect.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(vat.validity.valid).toBe(true));
+    expect(form.checkValidity()).toBe(true);
+    expect([...new FormData(form)]).toEqual([['vat', '21']]);
+  });
+
+  it('the inner field is not a second control of the form', async () => {
+    const form = await renderNativeForm('<native-wrapped-test-select name="vat" label="VAT" required></native-wrapped-test-select>');
+    const vat = form.querySelector('[name="vat"]');
+    expect([...form.elements]).toEqual([vat]);
+    expect(inner(vat).internals.form).toBe(null);
+  });
+
+  it('points the error to the control of the inner field', async () => {
+    const form = await renderNativeForm('<native-wrapped-test-select name="vat" label="VAT" required></native-wrapped-test-select>');
+    const vat = form.querySelector('[name="vat"]');
+    expect(vat.validityAnchor).toBe(inner(vat).elselect);
+  });
+
+  it('reports the own error of a wrapped datepicker as customError', async () => {
+    const form = await renderNativeForm('<native-wrapped-test-date name="date"></native-wrapped-test-date>');
+    const date = form.querySelector('[name="date"]');
+    expect(date.validity.valid).toBe(true);
+    date.value = '2031-05-05';
+    await vi.waitFor(() => expect(date.validity.customError).toBe(true));
+    expect(date.validationMessage).toBe(inner(date).getValidationError());
+    expect(form.checkValidity()).toBe(false);
+  });
+
+  it('skips disabled wrappers and supports setCustomValidity()', async () => {
+    const form = await renderNativeForm(`
+      <native-wrapped-test-select name="a" required disabled></native-wrapped-test-select>
+      <native-wrapped-test-select name="b" value="21"></native-wrapped-test-select>
+    `);
+    expect(form.checkValidity()).toBe(true);
+    const b = form.querySelector('[name="b"]');
+    b.setCustomValidity('Not available');
+    expect(b.validity.customError).toBe(true);
+    expect(form.checkValidity()).toBe(false);
+  });
+
+  it('restores the first value and clears the error on form reset', async () => {
+    const form = await renderNativeForm('<native-wrapped-test-select name="vat" value="10" required></native-wrapped-test-select>');
+    const vat = form.querySelector('[name="vat"]');
+    vat.value = '';
+    vat.errored = true;
+    vat.message = 'Error';
+    await vi.waitFor(() => expect(vat.validity.valueMissing).toBe(true));
+    form.reset();
+    await vat.updateComplete;
+    expect(vat.value).toBe('10');
+    expect(vat.errored).toBe(false);
+    await vi.waitFor(() => expect(vat.validity.valid).toBe(true));
+    expect([...new FormData(form)]).toEqual([['vat', '10']]);
+  });
+
+  it('wrappers without formAssociated are not part of the native form', async () => {
+    const form = await renderNativeForm('<wrapped-test-select name="vat" required></wrapped-test-select>');
+    const vat = form.querySelector('[name="vat"]');
+    expect(vat.internals).toBeUndefined();
+    expect(vat.willValidate).toBe(false);
+    expect(form.checkValidity()).toBe(true);
+    expect([...new FormData(form)]).toEqual([]);
+  });
+});

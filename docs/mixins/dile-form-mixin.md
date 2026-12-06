@@ -256,7 +256,25 @@ customElements.define('my-vat-select', MyVatSelect);
 
 The wrapper still owns its `value` and dispatches `element-changed` (with `DileEmmitChange`) for the form.
 
-Wrappers are not form-associated, so they work with `DileForm` but not with the native validation of a plain `<form>`. Support for [DileNativeValidity](/validation/dile-native-validity-mixin/) in wrappers (`static formAssociated = true`) is a planned improvement.
+##### Wrappers in native forms
+
+By default a wrapper is not form-associated: it works with `DileForm`, but inside a plain `<form>` it is not validated and its value is not sent. Declare `static formAssociated = true` to make it work like the Dile fields there:
+
+```javascript
+class MyVatSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
+  static formAssociated = true;
+  // ...the same properties, render() and updated() as above
+}
+```
+
+- The mixin attaches the `ElementInternals` in `this.internals`. Don't call `attachInternals()` yourself: an element can only attach them once.
+- It applies [DileNativeValidity](/validation/dile-native-validity-mixin/): a `required` wrapper without value is `valueMissing` and the own error of the inner field (`getValidationError()`) is a `customError`, so they block the native submit. `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `:invalid` and the `user-invalid` attribute work as in the Dile fields.
+- The browser shows its error message next to the control of the inner field (`validityAnchor`).
+- The form sends the `value` of the wrapper, through its `formValue` getter: strings as they are, arrays as one entry per item, `null` / `undefined` as no entry and `String(value)` for the rest. Override `formValue` to send something else.
+- A form reset restores the first value of the wrapper and clears its error.
+- The inner field lives in the shadow DOM of the wrapper, so it is not a control of the form: only the wrapper is validated and sent.
+
+Without `formAssociated`, the native validation API of the mixin is inert: `willValidate` is `false` and `checkValidity()` returns `true`.
 
 #### Language of the messages
 
