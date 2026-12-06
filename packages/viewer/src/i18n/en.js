@@ -21,6 +21,9 @@ export const translations = {
   keyboard_shortcuts:
     'Keyboard shortcuts: Left or Up Arrow, Page Up or Shift+Space for the previous page; ' +
     'Right or Down Arrow, Page Down or Space for the next page; Home for the first page; End for the last page.',
+  pdf_shortcuts_fit: '0 to fit the page to the view again.',
+  fit_width: 'Fit to width',
+  fit_page: 'Fit the whole page',
 
   // dile-image-viewer
   image_viewer_label: 'Image viewer',

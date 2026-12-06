@@ -655,6 +655,205 @@ describe('dile-pdf-viewer', () => {
     });
   });
 
+  describe('fit and HiDPI rendering', () => {
+    function wrapper(el) { return el.shadowRoot.querySelector('.Canvas-wrapper'); }
+    function canvas(el) { return el.shadowRoot.querySelector('canvas'); }
+    function fitButton(el) { return el.shadowRoot.querySelector('button:has(dile-lucide-icon-shrink)'); }
+    const MARGIN = 16;
+
+    function cssWidth(el) { return canvas(el).getBoundingClientRect().width; }
+    function cssHeight(el) { return canvas(el).getBoundingClientRect().height; }
+
+    async function waitForFitWidth(el) {
+      await vi.waitFor(() => expect(cssWidth(el)).toBeCloseTo(wrapper(el).clientWidth - 2 * MARGIN, 0));
+      await el.updateComplete;
+    }
+
+    it('keeps the fixed scale and renders no fit button by default', async () => {
+      const el = await renderViewer('src="fake.pdf" style="width: 400px;"');
+
+      expect(el.fit).toBe('');
+      expect(el.scale).toBe(1.2);
+      expect(cssWidth(el)).toBe(240);
+      expect(fitButton(el)).toBeNull();
+    });
+
+    it('fills the width of the canvas area with fit="width"', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="width" style="width: 400px;"');
+      await waitForFitWidth(el);
+
+      // 400px - 2px of borders - 2 * 16px of margin, for a page 200 points wide
+      expect(el.scale).toBeCloseTo(366 / 200, 3);
+      expect(wrapper(el).scrollWidth).toBe(wrapper(el).clientWidth);
+      expect(fitButton(el).getAttribute('aria-label')).toBe('Fit to width');
+      expect(fitButton(el).disabled).toBe(true);
+    });
+
+    it('fits the whole page in the max height of the canvas area with fit="page"', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="page" style="width: 600px; --dile-pdf-viewer-canvas-max-height: 300px;"');
+      await vi.waitFor(() => expect(cssHeight(el)).toBeCloseTo(300 - 2 * MARGIN, 0));
+
+      expect(el.scale).toBeCloseTo(268 / 300, 3);
+      expect(wrapper(el).scrollHeight).toBe(wrapper(el).clientHeight);
+      expect(wrapper(el).scrollWidth).toBe(wrapper(el).clientWidth);
+      expect(fitButton(el).getAttribute('aria-label')).toBe('Fit the whole page');
+    });
+
+    it('fits the width with fit="page" when the canvas area has no max height', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="page" style="width: 400px;"');
+      await waitForFitWidth(el);
+    });
+
+    it('fits again when the viewer changes size', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="width" style="width: 400px;"');
+      await waitForFitWidth(el);
+
+      el.style.width = '300px';
+      await vi.waitFor(() => expect(el.scale).toBeCloseTo(266 / 200, 3));
+      await waitForFitWidth(el);
+    });
+
+    it('fits each page when the pages have different sizes', async () => {
+      const fakeDoc = mockSuccessfulLoad({ numPages: 2 });
+      fakeDoc.getPage.mockImplementation(async (number) => ({
+        getViewport: ({ scale }) => ({ width: (number === 1 ? 200 : 400) * scale, height: 300 * scale }),
+        render: () => ({ promise: Promise.resolve() }),
+      }));
+      const el = await renderViewer('src="fake.pdf" fit="width" style="width: 400px;"');
+      await waitForFitWidth(el);
+      expect(el.scale).toBeCloseTo(366 / 200, 3);
+
+      el.nextPage();
+      await vi.waitFor(() => expect(el.scale).toBeCloseTo(366 / 400, 3));
+      await waitForFitWidth(el);
+    });
+
+    it('keeps the zoom of the user until the page is fitted again with the button', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="width" style="width: 400px;"');
+      await waitForFitWidth(el);
+      const fitted = el.scale;
+
+      zoomInButton(el).click();
+      await el.updateComplete;
+      expect(el.scale).toBeCloseTo(fitted + 0.2, 2);
+      expect(el.fit).toBe('width');
+      expect(fitButton(el).disabled).toBe(false);
+
+      el.style.width = '300px';
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await el.updateComplete;
+      expect(el.scale).toBeCloseTo(fitted + 0.2, 2);
+
+      fitButton(el).click();
+      await el.updateComplete;
+      expect(el.scale).toBeCloseTo(266 / 200, 3);
+      expect(fitButton(el).disabled).toBe(true);
+      await waitForFitWidth(el);
+    });
+
+    it('stops fitting when scale is set from outside', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="width" style="width: 400px;"');
+      await waitForFitWidth(el);
+
+      el.scale = 1;
+      await el.updateComplete;
+      el.style.width = '300px';
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      expect(el.scale).toBe(1);
+    });
+
+    it('fits the page again with the 0 key, only when fit is set', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="width" style="width: 400px;"');
+      await waitForFitWidth(el);
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '-' }));
+      expect(el.scale).toBeCloseTo(366 / 200 - 0.2, 2);
+      const event = new KeyboardEvent('keydown', { key: '0', cancelable: true });
+      document.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(el.scale).toBeCloseTo(366 / 200, 3);
+
+      const plain = await renderViewer('src="fake.pdf"');
+      plain.dispatchEvent(new MouseEvent('mouseenter'));
+      const ignored = new KeyboardEvent('keydown', { key: '0', cancelable: true });
+      document.dispatchEvent(ignored);
+      expect(ignored.defaultPrevented).toBe(false);
+      expect(plain.scale).toBe(1.2);
+    });
+
+    it('starts fitting when fit is set after the load', async () => {
+      const el = await renderViewer('src="fake.pdf" style="width: 400px;"');
+      expect(el.scale).toBe(1.2);
+
+      el.fit = 'width';
+      await el.updateComplete;
+      await waitForFitWidth(el);
+      expect(el.scale).toBeCloseTo(366 / 200, 3);
+    });
+
+    it('mentions the 0 key in the keyboard shortcuts only with fit', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="page"');
+      expect(el.shadowRoot.querySelector('.Toolbar').getAttribute('aria-description')).toContain('0 to fit the page');
+
+      const plain = await renderViewer('src="fake.pdf"');
+      expect(plain.shadowRoot.querySelector('.Toolbar').getAttribute('aria-description')).not.toContain('0 to fit');
+    });
+
+    it('translates the fit button', async () => {
+      const el = await renderViewer('src="fake.pdf" fit="width" language="es"');
+      expect(fitButton(el).getAttribute('aria-label')).toBe('Ajustar al ancho');
+    });
+
+    describe('with a devicePixelRatio of 2', () => {
+      let descriptor;
+      beforeEach(() => {
+        descriptor = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+        Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 });
+      });
+      afterEach(() => {
+        if (descriptor) {
+          Object.defineProperty(window, 'devicePixelRatio', descriptor);
+        } else {
+          delete window.devicePixelRatio;
+        }
+      });
+
+      it('renders the canvas at the pixels of the screen and shows it at the CSS size of the page', async () => {
+        const render = vi.fn(() => ({ promise: Promise.resolve() }));
+        const fakeDoc = mockSuccessfulLoad();
+        fakeDoc.getPage.mockImplementation(async () => ({
+          getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale }),
+          render,
+        }));
+        const el = await renderViewer('src="fake.pdf" style="width: 600px;"');
+
+        expect(canvas(el).width).toBe(480);
+        expect(canvas(el).height).toBe(720);
+        expect(cssWidth(el)).toBe(240);
+        expect(cssHeight(el)).toBe(360);
+        expect(render.mock.calls.at(-1)[0].transform).toEqual([2, 0, 0, 2, 0, 0]);
+      });
+
+      it('keeps the backing size at the CSS size times the ratio when fitting', async () => {
+        const el = await renderViewer('src="fake.pdf" fit="width" style="width: 400px;"');
+        await waitForFitWidth(el);
+
+        expect(canvas(el).width).toBe(Math.round(cssWidth(el) * 2));
+        expect(canvas(el).height).toBe(Math.round(cssHeight(el) * 2));
+      });
+    });
+
+    it('is passed by dile-viewer to dile-pdf-viewer', async () => {
+      await import('./viewer.js');
+      document.body.innerHTML = '<dile-viewer src="fake.pdf" fit="page"></dile-viewer>';
+      const el = document.body.querySelector('dile-viewer');
+      await vi.waitFor(() => expect(el.viewer).toBeTruthy());
+      await el.viewer.updateComplete;
+      expect(el.viewer.fit).toBe('page');
+    });
+  });
+
   describe('changes of src', () => {
     it('loads the new document when src changes, from the first page', async () => {
       mockSuccessfulLoad({ numPages: 5 });

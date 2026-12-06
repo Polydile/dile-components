@@ -18,6 +18,8 @@ Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). O
 - `dile-pdf-viewer`: every CSS custom property falls back to the generic `--dile-viewer-*` one.
 - `dile-pdf-viewer`: the live region messages (load, zoom) are translated.
 - `hideDownload` property (attribute `hide-download`), to not render the download button of the toolbar when the app has its own. The `download()` method still works.
+- `dile-pdf-viewer`: `fit` property (`"width"` or `"page"`) to fit the page to the canvas area, kept when the viewer changes size, enters full screen or changes the page, until the user zooms. Fit button and `0` key (only with `fit`), `fitToView()` method. `dile-viewer` passes `fit` to `dile-pdf-viewer`.
+- `dile-pdf-viewer`: the page is drawn at the resolution of the screen (`devicePixelRatio`), so it is sharp on HiDPI screens.
 - Error notices (and the unsupported file notice of `dile-viewer`) are centered in the canvas area, in a box styled with `--dile-viewer-error-color`, `--dile-viewer-error-border-color` and `--dile-viewer-error-background` (or the ones of each viewer, like `--dile-pdf-viewer-error-color`).
 
 ### Fixed

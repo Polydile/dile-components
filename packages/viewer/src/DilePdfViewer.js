@@ -2,8 +2,15 @@ import { html, css } from 'lit';
 import * as pdfjsLib from 'pdfjs-dist';
 import '@dile/iconlib/lucide-icons/chevron-left.js';
 import '@dile/iconlib/lucide-icons/chevron-right.js';
+import '@dile/iconlib/lucide-icons/shrink.js';
 import { DileViewerBase } from './DileViewerBase.js';
 import { viewerStyles } from './viewerStyles.js';
+
+/** Smallest `scale` that `fit` sets, for very narrow containers. */
+const MIN_FIT_SCALE = 0.1;
+
+/** Values of `fit` that fit the page. */
+const FIT_MODES = ['width', 'page'];
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
 
@@ -16,6 +23,13 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mi
  * When the page does not fit in the canvas area (for example after zooming in), the visible part can be moved by
  * dragging it with the mouse, like a hand tool (disabled with `disable-pan`). Zooming keeps the point at the center
  * of the visible area in place.
+ *
+ * By default each page is drawn at a fixed `scale`. With `fit="width"` the page fills the width of the canvas area,
+ * and with `fit="page"` the whole page is visible (its height is limited by `--dile-pdf-viewer-canvas-max-height`,
+ * or by the screen in full screen). The fit is computed again when the viewer changes size, enters or leaves
+ * full screen and changes the page, until the user zooms: then the zoom is kept, and the fit button of the toolbar
+ * (or the `0` key) fits the page again. The page is drawn at the resolution of the screen (`devicePixelRatio`),
+ * so it looks sharp on HiDPI screens.
  *
  * The PDF at `src` must be on the same origin or served with CORS enabled. It is loaded on the first render
  * and again every time `src` changes to a different URL (the page goes back to `1`, unless `page` changes at the same time).
@@ -34,7 +48,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mi
  * @cssprop --dile-pdf-viewer-color - Page info text color. Defaults to `--dile-viewer-color`, then `--dile-on-gray-very-light-color`, then `#303030`.
  * @cssprop --dile-pdf-viewer-icon-color - Color of the toolbar icons. Defaults to `--dile-viewer-icon-color`, then `--dile-on-gray-very-light-color`, then `#303030`.
  * @cssprop --dile-pdf-viewer-canvas-background - Background of the canvas area. Defaults to `--dile-viewer-canvas-background`, then `#525659`.
- * @cssprop --dile-pdf-viewer-canvas-max-height - Maximum height of the canvas area. With a value, a taller page scrolls (and can be dragged) vertically inside the viewer. Defaults to `--dile-viewer-canvas-max-height`, then `none`.
+ * @cssprop --dile-pdf-viewer-canvas-max-height - Maximum height of the canvas area. With a value, a taller page scrolls (and can be dragged) vertically inside the viewer, and `fit="page"` fits the page to that height. Defaults to `--dile-viewer-canvas-max-height`, then `none`.
  * @cssprop --dile-pdf-viewer-error-color - Text color of the error notice, centered in the canvas area. Defaults to `--dile-viewer-error-color`, then `#fff`.
  * @cssprop --dile-pdf-viewer-error-border-color - Border color of the error notice box. Defaults to `--dile-viewer-error-border-color`, then `#ff8a80`.
  * @cssprop --dile-pdf-viewer-error-background - Background of the error notice box. Defaults to `--dile-viewer-error-background`, then `rgba(0, 0, 0, 0.25)`.
@@ -50,6 +64,7 @@ export class DilePdfViewer extends DileViewerBase {
       ...viewerStyles('dile-pdf-viewer'),
       css`
         canvas {
+          display: block;
           margin: 1rem auto;
           box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
         }
@@ -63,8 +78,21 @@ export class DilePdfViewer extends DileViewerBase {
       page: { type: Number },
       /** Total number of pages of the loaded document. Set by the component (read only in practice). */
       numPages: { type: Number },
-      /** Zoom level, from `0.5` to `3`. The zoom buttons change it in steps of `0.2`. */
+      /**
+       * Zoom level: `1` draws the page at its size in PDF points (1/72 inch) as CSS pixels. From `0.5` to `3`;
+       * the zoom buttons change it in steps of `0.2`. With `fit`, the component sets it to the scale that fits
+       * the page (which can be below `0.5` in a narrow viewer).
+       */
       scale: { type: Number },
+      /**
+       * Fits the page to the canvas area: `"width"` (the page fills the width), `"page"` (the whole page is
+       * visible, in width and height) or empty (default: the page is drawn at `scale`). The fit is kept when the
+       * viewer changes size, enters or leaves full screen or changes the page, until the user zooms. The value
+       * of `fit` does not change when the user zooms: it is the fit applied by `fitToView()`, the fit button and the `0` key.
+       */
+      fit: { type: String },
+      /** Whether `scale` follows the fit (until the user zooms). */
+      _fitting: { state: true },
     };
   }
 
@@ -74,8 +102,61 @@ export class DilePdfViewer extends DileViewerBase {
     this.page = 1;
     this.numPages = 0;
     this.scale = 1.2;
+    this.fit = '';
+    this._fitting = false;
     /** The loaded PDF.js document, or `null` before it loads. */
     this.pdfDocument = null;
+    /**
+     * Size of the current page at scale 1, in CSS pixels, to compute the fit.
+     * @private
+     */
+    this._pageSize = null;
+    /**
+     * Last `scale` set by the fit, to tell it apart from a zoom of the user.
+     * @private
+     */
+    this._fittedScale = null;
+    /**
+     * Number of the last call to `renderPage()`, to drop older calls.
+     * @private
+     */
+    this._renderId = 0;
+    /**
+     * Promise of the last call to `renderPage()`.
+     * @private
+     */
+    this._renderPromise = null;
+    /**
+     * PDF.js render task in progress, cancelled when a new render starts.
+     * @private
+     */
+    this._renderTask = null;
+    /**
+     * `devicePixelRatio` of the last render, to render again when it changes.
+     * @private
+     */
+    this._renderedRatio = 0;
+  }
+
+  willUpdate(changedProperties) {
+    if (changedProperties.has('fit')) {
+      this._fitting = isFitMode(this.fit);
+      if (this._fitting) {
+        this._applyFit();
+      }
+    } else if (this._fitting && changedProperties.has('scale') && changedProperties.get('scale') !== undefined
+      && this.scale !== this._fittedScale) {
+      // The user zoomed (buttons, keys or a new `scale`): keep that zoom.
+      this._fitting = false;
+    }
+    super.willUpdate(changedProperties);
+  }
+
+  updated(changedProperties) {
+    super.updated(changedProperties);
+    if (changedProperties.has('_fullscreen') && this._fitting) {
+      this._applyFit();
+    }
   }
 
   /** @protected */
@@ -149,7 +230,18 @@ export class DilePdfViewer extends DileViewerBase {
 
   /** @protected */
   _keyboardShortcutsText() {
-    return this.translations.keyboard_shortcuts;
+    const t = this.translations;
+    return [t.keyboard_shortcuts, isFitMode(this.fit) ? t.pdf_shortcuts_fit : ''].filter(Boolean).join(' ');
+  }
+
+  /** @protected */
+  _onResize() {
+    const refitted = this._fitting && this._applyFit();
+    if (!refitted && this._isLoaded() && this._renderedRatio && currentPixelRatio() !== this._renderedRatio) {
+      // The page moved to a screen with another pixel density (or the browser zoom changed).
+      this.renderPage();
+    }
+    super._onResize();
   }
 
   /** @protected */
@@ -177,25 +269,149 @@ export class DilePdfViewer extends DileViewerBase {
       this.lastPage();
       return true;
     }
+    if (e.key === '0' && isFitMode(this.fit)) {
+      this.fitToView();
+      return true;
+    }
     return false;
   }
 
   /**
-   * Renders the current `page` at the current `scale` on the canvas.
+   * Renders the current `page` at the current `scale` on the canvas (at the resolution of the screen). With `fit`,
+   * it first sets `scale` to fit the page. A new call cancels the render in progress.
    * @returns {Promise<void>}
    */
-  async renderPage() {
+  renderPage() {
+    this._renderPromise = this._renderPage();
+    return this._renderPromise;
+  }
+
+  /** @private */
+  async _renderPage() {
     const canvas = this._contentElement;
     if (!canvas || !this.pdfDocument) {
       return;
     }
+    const renderId = ++this._renderId;
     const pdfPage = await this.pdfDocument.getPage(this.page);
+    if (renderId !== this._renderId) {
+      return;
+    }
+    const pageSize = pdfPage.getViewport({ scale: 1 });
+    this._pageSize = { width: pageSize.width, height: pageSize.height };
+    if (this._fitting && this._applyFit()) {
+      // The new scale renders the page again (from `updated()`): wait for that render.
+      await this.updateComplete;
+      return this._renderPromise;
+    }
     const viewport = pdfPage.getViewport({ scale: this.scale });
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    const ratio = currentPixelRatio();
+    if (this._renderTask) {
+      this._renderTask.cancel?.();
+      this._renderTask = null;
+    }
+    // The backing store has the pixels of the screen; the CSS size is the size of the viewport.
+    canvas.width = Math.round(viewport.width * ratio);
+    canvas.height = Math.round(viewport.height * ratio);
+    canvas.style.width = `${viewport.width}px`;
+    canvas.style.height = `${viewport.height}px`;
+    this._renderedRatio = ratio;
     this._applyZoomAnchor();
     this._updatePannable();
-    await pdfPage.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    const renderTask = pdfPage.render({
+      canvasContext: canvas.getContext('2d'),
+      viewport,
+      transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : undefined,
+    });
+    this._renderTask = renderTask;
+    try {
+      await renderTask.promise;
+    } catch (error) {
+      if (error?.name !== 'RenderingCancelledException') {
+        throw error;
+      }
+    } finally {
+      if (this._renderTask === renderTask) {
+        this._renderTask = null;
+      }
+    }
+  }
+
+  /**
+   * Fits the page to the canvas area again with the mode in `fit`, and keeps fitting it when the viewer changes
+   * size, until the next zoom. Does nothing when `fit` is empty.
+   */
+  fitToView() {
+    if (!isFitMode(this.fit)) {
+      return;
+    }
+    this._fitting = true;
+    if (this._applyFit()) {
+      this.announce(this.getZoomText());
+    }
+  }
+
+  /**
+   * Sets `scale` to the fit of the current page. Returns `true` when `scale` changed.
+   * @private
+   * @returns {boolean}
+   */
+  _applyFit() {
+    const scale = this._computeFitScale();
+    if (!scale || Math.abs(scale - this.scale) < 0.0001) {
+      return false;
+    }
+    this._fittedScale = scale;
+    this.scale = scale;
+    return true;
+  }
+
+  /**
+   * Scale that fits the current page in the canvas area with the mode in `fit`, or `null` when it cannot be measured.
+   * @private
+   * @returns {number|null}
+   */
+  _computeFitScale() {
+    const wrapper = this._wrapper;
+    const canvas = this._contentElement;
+    if (!wrapper || !canvas || !this._pageSize) {
+      return null;
+    }
+    const style = getComputedStyle(wrapper);
+    const margin = parseFloat(getComputedStyle(canvas).marginTop) || 0;
+    const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
+    const innerWidth = Math.floor(wrapper.getBoundingClientRect().width - borders);
+    let fit;
+    if (this.fit === 'page') {
+      fit = (innerWidth - 2 * margin) / this._pageSize.width;
+      const height = this._availableHeight(wrapper, style);
+      if (height !== Infinity) {
+        fit = Math.min(fit, (height - 2 * margin) / this._pageSize.height);
+      }
+    } else {
+      // The page can be taller than the canvas area: leave room for its vertical scrollbar.
+      const scrollbar = Math.max(0, wrapper.offsetWidth - wrapper.clientWidth - Math.round(borders));
+      fit = (innerWidth - scrollbar - 2 * margin) / this._pageSize.width;
+    }
+    if (!(fit > 0)) {
+      return null;
+    }
+    return Math.min(this.maxScale, Math.max(MIN_FIT_SCALE, fit));
+  }
+
+  /**
+   * Height available for the page in the canvas area: its max height, the screen in full screen, or `Infinity`.
+   * @private
+   */
+  _availableHeight(wrapper, style) {
+    const verticalBorders = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+    if (style.maxHeight && style.maxHeight.endsWith('px')) {
+      return parseFloat(style.maxHeight) - (style.boxSizing === 'border-box' ? verticalBorders : 0);
+    }
+    if (document.fullscreenElement === this) {
+      return Math.floor(wrapper.getBoundingClientRect().height - verticalBorders);
+    }
+    return Infinity;
   }
 
   /**
@@ -217,6 +433,19 @@ export class DilePdfViewer extends DileViewerBase {
       <span class="Toolbar-info Toolbar-pageInfo" role="status" aria-live="polite">${this.numPages ? this.getPageInfoText() : ''}</span>
       <button @click="${this.nextPage}" ?disabled=${this.page >= this.numPages} aria-label="${this.translations.next_page}">
         <dile-lucide-icon-chevron-right></dile-lucide-icon-chevron-right>
+      </button>
+    `;
+  }
+
+  /** @protected */
+  renderToolbarEnd() {
+    if (!isFitMode(this.fit)) {
+      return '';
+    }
+    const label = this.fit === 'page' ? this.translations.fit_page : this.translations.fit_width;
+    return html`
+      <button @click="${this.fitToView}" ?disabled=${this._fitting} aria-label="${label}">
+        <dile-lucide-icon-shrink></dile-lucide-icon-shrink>
       </button>
     `;
   }
@@ -272,4 +501,14 @@ export class DilePdfViewer extends DileViewerBase {
   zoomOut() {
     super.zoomOut();
   }
+}
+
+/** Whether `value` is a value of `fit` that fits the page. */
+function isFitMode(value) {
+  return FIT_MODES.includes(value);
+}
+
+/** Pixels of the screen per CSS pixel. */
+function currentPixelRatio() {
+  return (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
 }

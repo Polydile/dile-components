@@ -54,6 +54,30 @@
     </div>
 
     <div class="demo-section">
+      <h2>Fit to the width</h2>
+      <p>With <code>fit="width"</code> the page fills the width of the viewer and adapts when it changes size (resize the window). Zoom in and press the fit button or <code>0</code> to fit it again.</p>
+      <dile-pdf-viewer 
+        src="./crud-docs.pdf"
+        filename="crud-docs.pdf"
+        fit="width"
+        style="--dile-pdf-viewer-canvas-max-height: 500px;"
+        >
+      </dile-pdf-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Fit the whole page</h2>
+      <p>With <code>fit="page"</code> the whole page is visible in the 500px of <code>--dile-pdf-viewer-canvas-max-height</code> (or in the screen in full screen).</p>
+      <dile-pdf-viewer 
+        src="./crud-docs.pdf"
+        filename="crud-docs.pdf"
+        fit="page"
+        style="--dile-pdf-viewer-canvas-max-height: 500px;"
+        >
+      </dile-pdf-viewer>
+    </div>
+
+    <div class="demo-section">
       <h2>Move the page with the mouse</h2>
       <p>Zoom in and drag the page to move the visible part. The canvas area is limited to 400px high with <code>--dile-pdf-viewer-canvas-max-height</code>.</p>
       <dile-pdf-viewer 

@@ -62,6 +62,8 @@ export class DileViewer extends DileI18nMixin(LitElement) {
       page: { type: Number },
       /** Zoom level, passed to the inner viewer. When not set, each viewer uses its own default. */
       scale: { type: Number },
+      /** Fit of a PDF page to the viewer: `"width"`, `"page"` or empty (default, the page is drawn at `scale`). Passed to `dile-pdf-viewer`. */
+      fit: { type: String },
       /** Alternative text of an image. Passed to `dile-image-viewer`. */
       alt: { type: String },
       /** Interface language: `"en"` or `"es"`. Passed to the inner viewer. */
@@ -86,6 +88,7 @@ export class DileViewer extends DileI18nMixin(LitElement) {
     this.filename = '';
     this.page = undefined;
     this.scale = undefined;
+    this.fit = undefined;
     this.alt = '';
     this.hideDownload = false;
     this.hideFullscreen = false;
@@ -191,6 +194,7 @@ export class DileViewer extends DileI18nMixin(LitElement) {
             filename="${this.filename || 'document.pdf'}"
             page="${ifDefined(this.page)}"
             scale="${ifDefined(this.scale)}"
+            fit="${ifDefined(this.fit)}"
             language="${ifDefined(this.language)}"
             ?hide-download=${this.hideDownload}
             ?hide-fullscreen=${this.hideFullscreen}

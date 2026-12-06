@@ -61,6 +61,7 @@ The functions `detectViewerType(url)`, `viewerTypeFromMime(mime)` and `fileExten
 | `filename` | `String` | `""` | File name used to download the file. Its extension is also used to detect the type. |
 | `page` | `Number` | `undefined` | Page of a PDF, passed to `dile-pdf-viewer`. |
 | `scale` | `Number` | `undefined` | Zoom level, passed to the inner viewer. When not set, each viewer uses its own default. |
+| `fit` | `String` | `undefined` | Fit of a PDF page: `"width"`, `"page"` or empty. Passed to `dile-pdf-viewer`. |
 | `alt` | `String` | `""` | Alternative text of an image, passed to `dile-image-viewer`. |
 | `language` | `String` | `"en"` | Interface language: `"en"` or `"es"`. |
 | `hideDownload` | `Boolean` | `false` | Does not render the download button. Exposed via `hide-download`. |
@@ -121,6 +122,12 @@ Custom property | Description | Default
     button.addEventListener('click', () => { viewer.src = button.dataset.src; });
   });
 </script>
+```
+
+### PDF Fitted to the Width
+
+```html:preview
+<dile-viewer src="/pdf/crud-docs.pdf" fit="width"></dile-viewer>
 ```
 
 ### Styled
