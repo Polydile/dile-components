@@ -6,6 +6,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ### Added
 
+- `dile-steps-form`: `validatePreviousSteps` property. The last step is only saved (not with the alternative exit) when the forms of the previous steps are valid; otherwise the first invalid step is shown with its errors. Off by default. `dile-step-form` gets the `endValidator` property it relies on.
 - `dile-steps-form` shows a feedback message ("Check the highlighted fields", translated with the new `step_invalid` key) when a step is not saved because its form is not valid.
 - `dile-relation-checker`: `--dile-relation-checker-*` custom properties. The old `--relation-checker-*` names still work as fallbacks.
 

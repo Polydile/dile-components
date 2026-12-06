@@ -14,6 +14,9 @@ import { DileI18nMixin } from "../../../lib/DileI18nMixin.js";
  * The events of the steps (`dile-step-form-loading`, `dile-step-form-success`, `dile-step-form-invalid`,
  * `dile-step-form-error`) bubble and are composed, so they can be heard on this element too.
  *
+ * With `validatePreviousSteps`, the last step (with the next button, not with the alternative exit) is only
+ * saved when the forms of the previous steps are valid too. Otherwise the first invalid step is shown with its errors.
+ *
  * @fires dile-steps-form-loading - When the load request of `endpoint` starts and ends. Bubbles and is composed. `detail`: `{ loading }`: `true` when it starts, `false` when it ends.
  * @fires dile-steps-form-loaded - When the resource is loaded and set in the forms. Bubbles and is composed. `detail`: `{ data }`: the data read with the response adapter.
  * @fires dile-steps-form-error - When the resource can't be loaded. Bubbles and is composed. `detail`: `{ message, data, errors, status }`: the `ajax-error` detail of `dile-ajax`, with the HTTP `status`.
@@ -80,6 +83,12 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
       reached: { type: Number },
       /** Every step can be selected in the steps indicator, regardless of `reached`. */
       freeNavigation: { type: Boolean },
+      /**
+       * Before saving the last step with the next button (not with the alternative exit), validates the forms
+       * of the previous steps. If one is not valid, the last step is not saved: the first invalid step is shown,
+       * its form shows the errors and it dispatches `dile-step-form-invalid`. Useful with `freeNavigation`.
+       */
+      validatePreviousSteps: { type: Boolean },
       /** Shows the steps indicator in a vertical layout. */
       vertical: { type: Boolean },
       /** Default label of the previous button of every step. */
@@ -101,6 +110,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     this.current = 0;
     this.reached = 0;
     this.freeNavigation = false;
+    this.validatePreviousSteps = false;
     this.vertical = false;
     this.hideFeedback = false;
     /** @private */
@@ -136,7 +146,7 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
 
   updated(changedProperties) {
     if (
-      ["steps", "current", "prevLabel", "nextLabel", "endLabel", "responseAdapter", "language"].some(
+      ["steps", "current", "prevLabel", "nextLabel", "endLabel", "responseAdapter", "language", "validatePreviousSteps"].some(
         (property) => changedProperties.has(property),
       )
     ) {
@@ -247,6 +257,8 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
       if (this.responseAdapter) {
         form.responseAdapter = this.responseAdapter;
       }
+      form.endValidator =
+        this.validatePreviousSteps && index === forms.length - 1 ? () => this.validatePreviousStepForms() : undefined;
     });
     if (this.steps.length && forms.length && forms.length !== this.steps.length) {
       console.warn(
@@ -353,6 +365,34 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
       this.translations?.step_invalid || "Check the highlighted fields",
       5000,
     );
+  }
+
+  /**
+   * Validates the forms of the steps before the last one, without showing errors. Steps with
+   * `skipValidation` and forms without a `validate()` method are skipped. When one is not valid, shows
+   * that step, validates it again showing the errors (the step dispatches `dile-step-form-invalid`)
+   * and resolves to `false`. It is the end validator of the last step when `validatePreviousSteps` is on.
+   * @returns {Promise<boolean>} true when every previous step is valid
+   */
+  async validatePreviousStepForms() {
+    const previousSteps = this.stepForms.slice(0, -1);
+    for (const [index, stepForm] of previousSteps.entries()) {
+      const form = stepForm.form;
+      if (stepForm.skipValidation || typeof form?.validate !== "function") {
+        continue;
+      }
+      stepForm.shareLanguageWithForm(form);
+      const { valid } = await form.validate({ showErrors: false, focus: false });
+      if (!valid) {
+        this.feedback?.clear();
+        this.navigateTo(index);
+        await this.updateComplete;
+        await stepForm.updateComplete;
+        await stepForm.validateForm();
+        return false;
+      }
+    }
+    return true;
   }
 
   /** @private Moves to the next step or dispatches `dile-steps-form-complete`. */

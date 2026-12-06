@@ -66,6 +66,20 @@ Every form receives the whole resource in `setData()`, so each one picks the fie
 
 Before saving a step, its form is validated with its `validate()` method, if it has one (see [DileForm validation](/mixins/dile-form-mixin/#validation)). If it is not valid, the step is not saved, `dile-step-form-invalid` is dispatched and the container shows a feedback message ("Check the highlighted fields", translated; hidden with `hideFeedback`) while the form shows the errors and focuses the first one. The alternative exit (e.g. "Save as draft") saves without validating, unless the step has `validateAlternativeExit`.
 
+### Validating the previous steps
+
+Each step validates only its own form when it is saved. With `freeNavigation` the user can jump to the last step and finish without validating (or saving) the previous ones. That is the default, useful when the server validates the whole resource at the end (for example, an invoice draft that can stay incomplete).
+
+Set `validatePreviousSteps` to check the previous steps when the last step is saved with the next button. After the form of the last step is valid, the forms of the previous steps are validated without showing errors. If one is not valid, the last step is not saved: the first invalid step is shown, its form shows the errors and focuses the first one, and that step dispatches `dile-step-form-invalid`.
+
+```html
+<dile-steps-form endpoint="/api/invoices/1" freeNavigation validatePreviousSteps>
+  ...
+</dile-steps-form>
+```
+
+Steps with `skipValidation` and forms without a `validate()` method are not checked. The alternative exit never checks the previous steps. The previous steps are only validated, not saved: each step is still saved to its own endpoint when the user submits it.
+
 ### Alternative exit
 
 A step can show a secondary action with the `alternativeExit` and `alternativeExitLabel` properties, for example "Save as draft". It saves the step and finishes the wizard, dispatching `dile-steps-form-complete` with `alternativeExit: true`, even if it is not the last step.
@@ -96,6 +110,7 @@ You can also call the `reload()` and `setData()` methods of the container.
 - **current**: Number, zero-based index of the current step.
 - **reached**: Number, highest step index reached.
 - **freeNavigation**: Boolean, every step can be selected in the steps indicator, regardless of `reached`.
+- **validatePreviousSteps**: Boolean, the last step is only saved (with the next button, not with the alternative exit) when the forms of the previous steps are valid. See [Validating the previous steps](#validating-the-previous-steps).
 - **vertical**: Boolean, displays the steps indicator in a vertical layout.
 - **prevLabel**, **nextLabel**, **endLabel**: String, default labels for the navigation buttons of every step.
 - **responseAdapter**: Object, a [response adapter](/crud/response-adapter/) for the load request. If set, it is also used by every step.
@@ -108,6 +123,7 @@ You can also call the `reload()` and `setData()` methods of the container.
 - **next()** / **prev()**: Shows the next or the previous step, without saving.
 - **reload()**: Loads the resource again from `endpoint`.
 - **setData(data)**: Sets the same data in the form of every step.
+- **validatePreviousStepForms()**: Validates the forms of the steps before the last one. When one is not valid, shows that step with its errors. Returns a promise of `true` when every previous step is valid. It is called by the last step when `validatePreviousSteps` is set.
 
 ### Custom Events
 
@@ -132,6 +148,7 @@ You can also call the `reload()` and `setData()` methods of the container.
 - **responseAdapter**: Object, a [response adapter](/crud/response-adapter/) for the save request.
 - **skipValidation**: Boolean, saves the step without calling the `validate()` method of its form.
 - **validateAlternativeExit**: Boolean, also validates the form when the alternative exit is used. By default a draft is saved without validation.
+- **endValidator**: Function, called before saving the step with the next button, after its own form is valid. The step is not saved when it resolves to `false`. The container sets it on the last step when it has `validatePreviousSteps`.
 
 The container sets `active`, `step`, `steps` and `language` on every step, so you don't need to set them.
 

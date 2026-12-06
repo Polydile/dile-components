@@ -70,6 +70,12 @@ export class DileStepForm extends LitElement {
       validateAlternativeExit: { type: Boolean },
       /** Response adapter of the save request. */
       responseAdapter: { type: Object },
+      /**
+       * Function called before saving the step with the next button (not with the alternative exit),
+       * after its own form is valid. The step is not saved when it resolves to `false`.
+       * `dile-steps-form` sets it on its last step when `validatePreviousSteps` is on.
+       */
+      endValidator: { attribute: false },
       /** Language of the default texts (`en`, `es`). Set by `dile-steps-form`. It is handed to the form for its validation messages, except the default `en`. */
       language: { type: String },
       /** Whether the save request is in progress. The navigation buttons are disabled meanwhile. */
@@ -201,6 +207,9 @@ export class DileStepForm extends LitElement {
       );
     }
     if (!(await this.validateForm(alternativeExit))) {
+      return;
+    }
+    if (!alternativeExit && typeof this.endValidator === 'function' && !(await this.endValidator())) {
       return;
     }
     const data = form.getData();

@@ -275,6 +275,128 @@ describe('dile-steps-form', () => {
       expect(patch).toHaveBeenCalledTimes(1);
     });
 
+    describe('validatePreviousSteps', () => {
+      function recordValidate(form, result) {
+        form.validateCalls = [];
+        form.validate = async (options) => {
+          form.validateCalls.push(options);
+          return result;
+        };
+      }
+
+      it('completes from the last step without validating the previous steps by default', async () => {
+        const el = await renderStepsForm('freeNavigation');
+        recordValidate(forms(el)[0], { valid: false, errors: { name: 'Required' } });
+        let completed = false;
+        el.addEventListener('dile-steps-form-complete', () => { completed = true; });
+
+        el.navigateTo(2);
+        await stepForms(el)[2].submit(false);
+        await flush();
+
+        expect(forms(el)[0].validateCalls).toEqual([]);
+        expect(patch).toHaveBeenCalledWith('/api/resource/third', { name: '' }, undefined);
+        expect(completed).toBe(true);
+      });
+
+      it('does not save the last step and shows the first invalid previous step', async () => {
+        const el = await renderStepsForm('freeNavigation validatePreviousSteps');
+        recordValidate(forms(el)[0], { valid: true, errors: {} });
+        recordValidate(forms(el)[1], { valid: false, errors: { name: 'Required' } });
+        let completed = false;
+        let invalidDetail;
+        el.addEventListener('dile-steps-form-complete', () => { completed = true; });
+        el.addEventListener('dile-step-form-invalid', e => { invalidDetail = e.detail; });
+
+        el.navigateTo(2);
+        await el.updateComplete;
+        await stepForms(el)[2].submit(false);
+        await flush();
+
+        expect(patch).not.toHaveBeenCalled();
+        expect(completed).toBe(false);
+        expect(el.current).toBe(1);
+        expect(stepForms(el).map(step => step.active)).toEqual([false, true, false]);
+        expect(forms(el)[0].validateCalls).toEqual([{ showErrors: false, focus: false }]);
+        // First a silent check, then the validation that shows the errors.
+        expect(forms(el)[1].validateCalls).toEqual([{ showErrors: false, focus: false }, undefined]);
+        expect(invalidDetail).toEqual({ step: 1, errors: { name: 'Required' } });
+      });
+
+      it('saves the last step when the previous steps are valid', async () => {
+        const el = await renderStepsForm('freeNavigation validatePreviousSteps');
+        recordValidate(forms(el)[0], { valid: true, errors: {} });
+        recordValidate(forms(el)[1], { valid: true, errors: {} });
+        let completed = false;
+        el.addEventListener('dile-steps-form-complete', () => { completed = true; });
+
+        el.navigateTo(2);
+        await el.updateComplete;
+        await stepForms(el)[2].submit(false);
+        await flush();
+
+        expect(patch).toHaveBeenCalledWith('/api/resource/third', { name: '' }, undefined);
+        expect(completed).toBe(true);
+      });
+
+      it('does not validate the previous steps when the last step itself is not valid', async () => {
+        const el = await renderStepsForm('freeNavigation validatePreviousSteps');
+        recordValidate(forms(el)[0], { valid: false, errors: { name: 'Required' } });
+        invalidate(forms(el)[2]);
+
+        el.navigateTo(2);
+        await el.updateComplete;
+        await stepForms(el)[2].submit(false);
+        await flush();
+
+        expect(forms(el)[0].validateCalls).toEqual([]);
+        expect(el.current).toBe(2);
+        expect(patch).not.toHaveBeenCalled();
+      });
+
+      it('skips the previous steps with skipValidation', async () => {
+        const el = await renderStepsForm('freeNavigation validatePreviousSteps');
+        recordValidate(forms(el)[0], { valid: false, errors: { name: 'Required' } });
+        stepForms(el)[0].skipValidation = true;
+
+        el.navigateTo(2);
+        await el.updateComplete;
+        await stepForms(el)[2].submit(false);
+        await flush();
+
+        expect(forms(el)[0].validateCalls).toEqual([]);
+        expect(patch).toHaveBeenCalledWith('/api/resource/third', { name: '' }, undefined);
+      });
+
+      it('does not validate the previous steps with the alternative exit', async () => {
+        const el = await renderStepsForm('freeNavigation validatePreviousSteps');
+        recordValidate(forms(el)[0], { valid: false, errors: { name: 'Required' } });
+        let completeDetail;
+        el.addEventListener('dile-steps-form-complete', e => { completeDetail = e.detail; });
+
+        el.navigateTo(1);
+        await el.updateComplete;
+        await stepForms(el)[1].submit(true);
+        await flush();
+
+        expect(forms(el)[0].validateCalls).toEqual([]);
+        expect(completeDetail.alternativeExit).toBe(true);
+      });
+
+      it('does not validate the previous steps when saving a step that is not the last one', async () => {
+        const el = await renderStepsForm('freeNavigation validatePreviousSteps');
+        recordValidate(forms(el)[0], { valid: false, errors: { name: 'Required' } });
+
+        el.navigateTo(1);
+        await el.updateComplete;
+        await stepForms(el)[1].submit(false);
+        await flush();
+
+        expect(forms(el)[0].validateCalls).toEqual([]);
+        expect(el.current).toBe(2);
+      });
+    });
+
     it('saves without validating with skipValidation', async () => {
       const el = await renderStepsForm();
       invalidate(forms(el)[0]);

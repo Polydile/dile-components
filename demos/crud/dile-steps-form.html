@@ -22,6 +22,15 @@
       The forms are validated before saving each step: leave a required field empty or write an invalid email to see the errors (the customer form uses <code>DileFormValidation</code>).
       "Save as draft" in the second step finishes with the alternative exit, which skips the client validation.
     </p>
+    <p>
+      With <code>freeNavigation</code> you can jump to the last step and place the order without validating the previous steps.
+      Turn on <code>validatePreviousSteps</code> too, empty a field of the first step, jump to "Summary" and place the order:
+      the first step is shown with its errors.
+    </p>
+    <p>
+      <label><input type="checkbox" id="freenavigation"> freeNavigation</label>
+      <label><input type="checkbox" id="validateprevious"> validatePreviousSteps</label>
+    </p>
 
     <dile-steps-form
       id="stepsform"
@@ -61,12 +70,19 @@
         'dile-steps-form-error',
         'dile-step-form-success',
         'dile-step-form-error',
+        'dile-step-form-invalid',
         'dile-steps-form-complete',
       ].forEach(eventName => {
         stepsForm.addEventListener(eventName, (e) => {
           const { data, ...detail } = e.detail;
           write(`${eventName} ${JSON.stringify(detail)}`);
         });
+      });
+      document.getElementById('freenavigation').addEventListener('change', (e) => {
+        stepsForm.freeNavigation = e.target.checked;
+      });
+      document.getElementById('validateprevious').addEventListener('change', (e) => {
+        stepsForm.validatePreviousSteps = e.target.checked;
       });
     </script>
   </div>
