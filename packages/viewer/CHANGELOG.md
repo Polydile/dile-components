@@ -6,7 +6,7 @@ Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). O
 
 ### Changed
 
-- The package was renamed from `@dile/pdf-viewer` to `@dile/viewer`, as it now has several viewers. `@dile/pdf-viewer` is kept as a deprecated package that re-exports this one.
+- The package was renamed from `@dile/pdf-viewer` to `@dile/viewer`, as it now has several viewers. `@dile/pdf-viewer` is deprecated on npm: its last version (0.3.1) only re-exports this one, and it is no longer in the repository.
 
 ### Added
 
