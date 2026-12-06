@@ -46,7 +46,8 @@ Use the component:
 - **filename**: String, name of the PDF file for download. Default: `"document.pdf"`
 - **page**: Number, current page to display. Default: `1`. Must be between 1 and `numPages`.
 - **numPages**: Number (read-only), total number of pages in the PDF document.
-- **scale**: Number, zoom level. Default: `1.2`. Range: 0.5 to 3. Increments of 0.2.
+- **scale**: Number, zoom level: at `1` the page is drawn at its size in PDF points as CSS pixels. Default: `1.2`. Range: 0.5 to 3. Increments of 0.2. With `fit`, the component sets it to the scale that fits the page (see [Fitting the page](#fitting-the-page)).
+- **fit**: String, fits the page to the canvas area: `"width"` (the page fills the width), `"page"` (the whole page is visible) or empty (default: the page is drawn at `scale`). Its value does not change when the user zooms.
 - **loading**: Boolean (read-only), indicates if the PDF is being loaded.
 - **errorMessage**: String (read-only), error message if PDF loading failed.
 - **language**: String, interface language. Supported: `"en"` (default), `"es"`.
@@ -62,10 +63,11 @@ Use the component:
 - **lastPage()**: Goes to the last page and dispatches `dile-pdf-viewer-page-changed`, unless it is already there.
 - **zoomIn()**: Increases `scale` by `0.2`, up to `3`.
 - **zoomOut()**: Decreases `scale` by `0.2`, down to `0.5`.
+- **fitToView()**: Fits the page again with the mode in `fit` and keeps it fitted until the next zoom. Does nothing when `fit` is empty.
 - **toggleFullscreen()**: Enters full screen with the component, or leaves it. Returns a promise.
 - **download()**: Downloads the loaded PDF with the name in `filename`. Dispatches `dile-pdf-viewer-download-requested` before and `dile-pdf-viewer-downloaded` after. Returns a promise.
 - **loadDocument()**: Loads the PDF at `src` and renders the current page. It is called automatically on the first render and when `src` changes; call it to reload the same `src`. Returns a promise.
-- **renderPage()**: Renders the current `page` at the current `scale` on the canvas. Returns a promise.
+- **renderPage()**: Renders the current `page` at the current `scale` on the canvas, at the resolution of the screen. With `fit`, it first sets `scale` to fit the page. Returns a promise.
 - **getPageInfoText()**: Returns the text of the page info (e.g. "Page 2 / 5") in the current language.
 - **getZoomText()**: Returns the text of the zoom level (e.g. "Zoom level: 120%") in the current language.
 
@@ -78,6 +80,17 @@ Use the component:
 - **dile-pdf-viewer-downloaded**: Fired after download completes.
 - **dile-pdf-viewer-fullscreen-changed**: Fired when the component enters or leaves full screen. Detail: `{ fullscreen: boolean }`
 - **dile-pdf-viewer-scrolled**: Fired when user scrolls the canvas area.
+
+### Fitting the page
+
+By default the page is drawn at a fixed `scale`, so in a narrow container it overflows and scrolls horizontally. Set `fit` to adapt it to the viewer:
+
+- `fit="width"`: the page fills the width of the canvas area. A taller page scrolls vertically.
+- `fit="page"`: the whole page is visible. Its height is limited by `--dile-pdf-viewer-canvas-max-height` (or by the screen in full screen); without a max height it fits the width.
+
+The page is fitted again when the viewer changes size, enters or leaves full screen and changes the page (pages can have different sizes). When the user zooms, the zoom is kept: the fit button of the toolbar, the **0** key or `fitToView()` fit the page again. The fit button is only rendered with `fit`, and it is disabled while the page is fitted.
+
+The page is always drawn at the resolution of the screen (`devicePixelRatio`), so it looks sharp on HiDPI and mobile screens.
 
 ### Moving the page
 
@@ -99,6 +112,7 @@ When the page does not fit in the canvas area, for example after zooming in, you
 | **End** | Go to last page |
 | **+** or **=** | Zoom in |
 | **-** | Zoom out |
+| **0** | Fit the page again (only with `fit`) |
 | **F** | Enter or leave full screen |
 
 - Handled keys call `preventDefault()` so the host page does not scroll (especially with **Space**).
@@ -128,7 +142,7 @@ You can customize the viewer using these CSS Custom Properties. The component us
 | `--dile-pdf-viewer-color` | Page info text color | `--dile-on-gray-very-light-color` → `#303030` |
 | `--dile-pdf-viewer-icon-color` | Icon color | `--dile-on-gray-very-light-color` → `#303030` |
 | `--dile-pdf-viewer-canvas-background` | PDF canvas background color | `#525659` |
-| `--dile-pdf-viewer-canvas-max-height` | Maximum height of the canvas area. With a value, a taller page scrolls and can be dragged vertically | `none` |
+| `--dile-pdf-viewer-canvas-max-height` | Maximum height of the canvas area. With a value, a taller page scrolls and can be dragged vertically, and `fit="page"` fits the page to that height | `none` |
 | `--dile-pdf-viewer-error-color` | Text color of the error notice, centered in the canvas area | `#fff` |
 | `--dile-pdf-viewer-error-border-color` | Border color of the error notice box | `#ff8a80` |
 | `--dile-pdf-viewer-error-background` | Background of the error notice box | `rgba(0, 0, 0, 0.25)` |
@@ -172,6 +186,30 @@ External PDFs without proper CORS headers (like many public PDF services) will f
   class="custom-styled"
   src="/pdf/spinner-icon-docs.pdf"
   filename="spinner-icon-docs.pdf">
+</dile-pdf-viewer>
+```
+
+### Fit to the Width
+
+The page fills the width of the viewer and adapts when it changes size. Zoom in and press the fit button (or **0**) to fit it again.
+
+```html:preview
+<dile-pdf-viewer 
+  src="/pdf/crud-docs.pdf"
+  filename="crud-docs.pdf"
+  fit="width"
+  style="--dile-pdf-viewer-canvas-max-height: 500px;">
+</dile-pdf-viewer>
+```
+
+### Fit the Whole Page
+
+```html:preview
+<dile-pdf-viewer 
+  src="/pdf/crud-docs.pdf"
+  filename="crud-docs.pdf"
+  fit="page"
+  style="--dile-pdf-viewer-canvas-max-height: 500px;">
 </dile-pdf-viewer>
 ```
 

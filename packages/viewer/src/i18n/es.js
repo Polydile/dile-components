@@ -21,6 +21,9 @@ export const translations = {
   keyboard_shortcuts:
     'Atajos de teclado: flecha izquierda o arriba, Re Pág o Mayús+Espacio para la página anterior; ' +
     'flecha derecha o abajo, Av Pág o Espacio para la página siguiente; Inicio para la primera página; Fin para la última.',
+  pdf_shortcuts_fit: '0 para volver a ajustar la página a la vista.',
+  fit_width: 'Ajustar al ancho',
+  fit_page: 'Ajustar la página completa',
 
   // dile-image-viewer
   image_viewer_label: 'Visor de imágenes',
