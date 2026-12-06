@@ -117,7 +117,7 @@
     </dile-popover>
 
     <h2>Several popovers opened at once</h2>
-    <p>With <code>allowMultiple</code> and <code>disableCloseOnClickOutside</code>.</p>
+    <p>With <code>allowMultiple</code> and <code>disableCloseOnClickOutside</code>. The arrow of each popover points to its own trigger.</p>
     <div class="row notes">
       <dile-popover allowMultiple disableCloseOnClickOutside>
         <button slot="trigger" type="button">Note 1</button>
@@ -173,6 +173,16 @@
       <button type="button" id="closeControlled">Set opened = false</button>
       <span>opened: <strong id="controlledState">false</strong></span>
     </div>
+
+    <h2>Without arrow</h2>
+    <p>The arrow is on by default. Set the <code>arrow</code> property to <code>false</code> to remove it.</p>
+    <dile-popover id="noArrowPopover">
+      <button slot="trigger" type="button">No arrow</button>
+      <div slot="content">A popover without the arrow.</div>
+    </dile-popover>
+    <script type="module">
+      document.getElementById('noArrowPopover').arrow = false;
+    </script>
 
     <h2>Styled</h2>
     <dile-popover class="styled" verticalAlign="top">

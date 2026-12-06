@@ -161,4 +161,28 @@ describe('dile-popover', () => {
     el.close();
     expect(events).toEqual(['overlay-opened:true', 'overlay-ready:true', 'overlay-closed:false']);
   });
+
+  it('shows the arrow by default, and it can be turned off', async () => {
+    const el = await renderPopover(`
+      <dile-popover style="position: fixed; top: 50px; left: 200px;" horizontalAlign="center">
+        <button slot="trigger">Open</button>
+        <div slot="content">Content</div>
+      </dile-popover>
+    `);
+    expect(el.arrow).toBe(true);
+    el.open();
+    await wait(100);
+    const arrow = el.shadowRoot.getElementById('arrow');
+    const arrowRect = arrow.getBoundingClientRect();
+    const trigger = el.querySelector('button').getBoundingClientRect();
+    expect(arrow.dataset.placement).toBe('bottom');
+    expect(Math.abs(arrowRect.left + arrowRect.width / 2 - (trigger.left + trigger.width / 2))).toBeLessThan(1);
+    // Takes the popover background color.
+    el.style.setProperty('--dile-popover-background-color', 'rgb(1, 2, 3)');
+    expect(getComputedStyle(arrow.firstElementChild).backgroundColor).toBe('rgb(1, 2, 3)');
+
+    el.arrow = false;
+    await el.updateComplete;
+    expect(el.shadowRoot.getElementById('arrow')).toBe(null);
+  });
 });

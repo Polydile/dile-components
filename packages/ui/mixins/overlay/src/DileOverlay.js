@@ -69,6 +69,15 @@ export const DileOverlay = function(superClass) {
       this.moveTop = 0;
       this.moveLeft = 0;
       this._overlayClass = '';
+      /**
+       * Final position of the overlay, written by `updatePosition()` after flipping and clamping:
+       * `placement` is the side of the trigger where it ended up (`bottom`, `top`, `left`, `right`,
+       * or `''` when it overlaps the trigger); `top`, `left`, `width` and `height` are the overlay
+       * box in viewport pixels; `triggerX` and `triggerY` are the centre of the trigger relative to
+       * the top left corner of the overlay. Not reactive.
+       * @protected
+       */
+      this._overlayPosition = null;
       this.horizontalAlign = 'under_left';
       this.verticalAlign = 'bottom';
       /**
@@ -226,6 +235,7 @@ export const DileOverlay = function(superClass) {
     updatePosition() {
       let moveTop = parseInt(this.moveTop);
       let moveLeft = parseInt(this.moveLeft);
+      const gap = this._triggerGap();
 
       let triggerRect = this.trigger.getBoundingClientRect();
 
@@ -241,7 +251,7 @@ export const DileOverlay = function(superClass) {
 
       switch(this.verticalAlign) {
         case 'top':
-          this.setOverlayStyleTop(triggerRect.top - overlayHeight + moveTop, triggerRect, overlayHeight, 'top', moveTop);
+          this.setOverlayStyleTop(triggerRect.top - overlayHeight - gap + moveTop, triggerRect, overlayHeight, 'top', moveTop);
           break;
         case 'center':
           this.setOverlayStyleTop(triggerRect.top - ((overlayHeight - (triggerRect.height / 2)) / 2) + moveTop, triggerRect, overlayHeight, 'center', moveTop);
@@ -258,16 +268,59 @@ export const DileOverlay = function(superClass) {
           this.setOverlayStyleLeft(triggerRect.right - overlayWidth);
           break;
         case 'left':
-          this.setOverlayStyleLeft(triggerRect.left - overlayWidth - moveLeft);
+          this.setOverlayStyleLeft(triggerRect.left - overlayWidth - gap - moveLeft);
           break;
         case 'right':
-          this.setOverlayStyleLeft(triggerRect.right + moveLeft);
+          this.setOverlayStyleLeft(triggerRect.right + gap + moveLeft);
           break;
         default:
           this.setOverlayStyleLeft(triggerRect.left - ((overlayWidth - triggerRect.width) / 2) - moveLeft);
       }
 
+      this._setPlacement(triggerRect, overlayWidth, overlayHeight);
       this.overlay.style.display = lastDisplay;
+    }
+
+    /**
+     * Extra distance between the trigger and the overlay, in pixels, for `verticalAlign="top"`
+     * and `horizontalAlign` `left` / `right`, where the overlay touches the trigger by default.
+     * `0` in the mixin: a component that draws something in that space (like the arrow of
+     * `dile-menu-overlay`) returns the room it needs.
+     * @protected
+     */
+    _triggerGap() {
+      return 0;
+    }
+
+    /**
+     * Records the side of the trigger where the overlay ended up and the trigger centre
+     * relative to the overlay, from the final position (after flipping and clamping).
+     * @private
+     */
+    _setPlacement(triggerRect, overlayWidth, overlayHeight) {
+      const top = parseFloat(this.overlay.style.top);
+      const left = parseFloat(this.overlay.style.left);
+      // Half a pixel of tolerance for fractional trigger coordinates.
+      const tolerance = 0.5;
+      let placement = '';
+      if (top >= triggerRect.bottom - tolerance) {
+        placement = 'bottom';
+      } else if (top + overlayHeight <= triggerRect.top + tolerance) {
+        placement = 'top';
+      } else if (left >= triggerRect.right - tolerance) {
+        placement = 'right';
+      } else if (left + overlayWidth <= triggerRect.left + tolerance) {
+        placement = 'left';
+      }
+      this._overlayPosition = {
+        placement,
+        top,
+        left,
+        width: overlayWidth,
+        height: overlayHeight,
+        triggerX: triggerRect.left + triggerRect.width / 2 - left,
+        triggerY: triggerRect.top + triggerRect.height / 2 - top,
+      };
     }
 
     /**

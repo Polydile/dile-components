@@ -44,16 +44,18 @@ Compared with `dile-menu-overlay`, `dile-popover`:
 
 - Has a wider panel with padding, a maximum height with scroll, and its own `--dile-popover-*` custom properties.
 - Sets `triggerAria` by default, so the trigger gets `aria-expanded` (and `aria-controls` when the content has an `id`).
+- Sets `arrow` by default: the panel shows an arrow pointing to its trigger, also when it flips above it or is moved to fit in the viewport.
 - Adds the `interactive` flag for content with controls.
 
 ## Properties
 
-The popover adds one property. All the [dile-menu-overlay properties](/components/dile-menu-overlay/#properties) are available too: `opened`, `horizontalAlign`, `verticalAlign`, `moveTop`, `moveLeft`, `closeOnClickInside`, `disableCloseOnClickOutside`, `allowMultiple`, `triggerAria`, `panelRole`, `panelLabel`, `focusOnOpen` and `closeOnFocusOut`.
+The popover adds one property. All the [dile-menu-overlay properties](/components/dile-menu-overlay/#properties) are available too: `opened`, `horizontalAlign`, `verticalAlign`, `moveTop`, `moveLeft`, `closeOnClickInside`, `disableCloseOnClickOutside`, `allowMultiple`, `triggerAria`, `panelRole`, `panelLabel`, `focusOnOpen`, `closeOnFocusOut` and `arrow`.
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `interactive` | `Boolean` | `false` | For content with controls (forms, buttons). Sets `panelRole="dialog"` and `focusOnOpen="first"`, unless you give those properties other values. The trigger then gets `aria-haspopup="dialog"`. |
 | `triggerAria` | `Boolean` | `true` | Inherited from `dile-menu-overlay`, enabled by default in the popover. |
+| `arrow` | `Boolean` | `true` | Inherited from `dile-menu-overlay`, enabled by default in the popover: an arrow on the panel edge points to the trigger. With `verticalAlign="top"` it adds 10px between the trigger and the panel. Being a default `true`, an attribute can't turn it off: set the property, `popover.arrow = false` (or `.arrow=${false}` in a Lit template). |
 
 ## Methods
 
@@ -92,6 +94,9 @@ Custom property | Description | Default
 --dile-menu-overlay-padding | Fallback of `--dile-popover-padding` (popover default) | 1rem
 --dile-menu-overlay-border-radius | Fallback of `--dile-popover-border-radius` (popover default) | 8px
 --dile-menu-overlay-box-shadow | Fallback of `--dile-popover-box-shadow` (popover default) | 0 4px 20px rgba(0, 0, 0, 0.25)
+--dile-menu-overlay-arrow-color | Arrow color | --dile-popover-background-color, --dile-menu-overlay-background-color or #fff
+--dile-menu-overlay-arrow-size | Height of the arrow; its base is twice as wide | 8px
+--dile-menu-overlay-arrow-filter | CSS `filter` of the arrow. Set `none` to remove its thin shadow | A 1px `drop-shadow()` cast away from the panel
 
 The transition is configured with `--dile-menu-overlay-transition`.
 
@@ -138,7 +143,7 @@ With `interactive`, the panel is a dialog and the focus moves to the first field
 
 ### Click outside disabled and several popovers opened
 
-`disableCloseOnClickOutside` and `allowMultiple` keep these popovers opened until the user closes them with Escape or their trigger.
+`disableCloseOnClickOutside` and `allowMultiple` keep these popovers opened until the user closes them with Escape or their trigger. Each arrow points to the button that opened its popover.
 
 ```html:preview
 <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
@@ -197,6 +202,6 @@ The app opens and closes the popover by setting its `opened` property. The butto
 </style>
 <dile-popover class="styled-popover" verticalAlign="top">
   <button slot="trigger" type="button">Styled popover</button>
-  <div slot="content">A dark popover opened above its trigger.</div>
+  <div slot="content">A dark popover opened above its trigger. The arrow takes its background color.</div>
 </dile-popover>
 ```

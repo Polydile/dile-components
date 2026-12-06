@@ -72,6 +72,7 @@ The component offers several properties to configure the way it works.
 - **panelLabel**: String. Accessible name of the panel (`aria-label`). Default `""`.
 - **focusOnOpen**: String. Where the focus goes when the overlay is ready: `none` (it stays where it was), `first` (first focusable element of the content, entering shadow roots, or the panel if there is none) or `panel` (the panel itself). With `first` or `panel` the panel gets `tabindex="-1"`. Default `"none"`.
 - **closeOnFocusOut**: Boolean. Closes the overlay when the focus moves to an element outside the component (the trigger is inside). By default, leaving the panel with Tab keeps it opened. Default `false`.
+- **arrow**: Boolean. Shows an arrow on the edge of the panel, pointing to the centre of the trigger, so it is clear which trigger the panel belongs to when several triggers sit close together. It follows the panel when it flips to the other side of the trigger (no room below) and when it is moved to fit in the viewport, and it never leaves the straight part of the panel edge. With `verticalAlign="top"` and `horizontalAlign` `left` / `right`, where the panel touches the trigger by default, it adds 10px between them to make room for the arrow (with `bottom` there are 10px already). It is hidden when the panel is not in front of the trigger, like a panel placed diagonally (`horizontalAlign="right"` with `verticalAlign="bottom"`). A negative `moveTop` / `moveLeft` that brings the panel closer than the arrow size makes it overlap the trigger. Default `false`.
 
 
 ## Methods
@@ -103,6 +104,11 @@ Custom property | Description | Default
 --dile-menu-overlay-box-shadow | Menu overlay box shadow | 0 0 20px rgba(102, 102, 102, 0.5)
 --dile-menu-overlay-padding | Menu layer padding | 1px
 --dile-menu-overlay-transition | Open / Close transition coniguration | ease 0.5s
+--dile-menu-overlay-arrow-size | Height of the arrow (`arrow`); its base is twice as wide | 8px
+--dile-menu-overlay-arrow-color | Arrow color | --dile-menu-overlay-background-color or #fff
+--dile-menu-overlay-arrow-filter | CSS `filter` of the arrow, to outline it on backgrounds of its own color. Set `none` to remove it | A 1px `drop-shadow()` cast away from the panel
+
+The arrow is also exposed as the `arrow` CSS part (`dile-menu-overlay::part(arrow)`).
 
 ## Accessibility
 
@@ -206,6 +212,53 @@ dile-menu-overlay .content2 {
     </ul>
   </div>
 </dile-menu-overlay>
+```
+
+### Arrow pointing to the trigger
+
+With `arrow`, each panel shows which button opened it. The last menu is next to the right edge: its panel is moved to fit in the page and the arrow stays in front of the trigger.
+
+```html:preview
+<style>
+  .arrow-menus {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    --dile-menu-overlay-width: 200px;
+  }
+  .arrow-menus .arrow-content {
+    padding: 0.75rem 1rem;
+  }
+  .dark-arrow {
+    --dile-menu-overlay-background-color: #303030;
+    --dile-menu-overlay-color: #fff;
+    --dile-menu-overlay-arrow-size: 12px;
+  }
+</style>
+<div class="arrow-menus">
+  <dile-menu-overlay arrow horizontalAlign="center">
+    <button slot="trigger" type="button">Edit</button>
+    <div slot="content" class="arrow-content">Actions of the Edit button.</div>
+  </dile-menu-overlay>
+  <dile-menu-overlay arrow horizontalAlign="center">
+    <button slot="trigger" type="button">View</button>
+    <div slot="content" class="arrow-content">Actions of the View button.</div>
+  </dile-menu-overlay>
+  <dile-menu-overlay arrow horizontalAlign="center" verticalAlign="top">
+    <button slot="trigger" type="button">Above</button>
+    <div slot="content" class="arrow-content">Opened above its trigger.</div>
+  </dile-menu-overlay>
+  <dile-menu-overlay arrow class="dark-arrow">
+    <button slot="trigger" type="button">Styled arrow</button>
+    <div slot="content" class="arrow-content">Dark panel and a bigger arrow.</div>
+  </dile-menu-overlay>
+</div>
+<div style="display: flex; justify-content: flex-end; margin-top: 1rem; --dile-menu-overlay-width: 200px;">
+  <dile-menu-overlay arrow horizontalAlign="center">
+    <button slot="trigger" type="button">Near the edge</button>
+    <div slot="content" style="padding: 0.75rem 1rem;">The panel fits in the page.</div>
+  </dile-menu-overlay>
+</div>
 ```
 
 ### Declarative state and options

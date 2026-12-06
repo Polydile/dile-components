@@ -5,7 +5,7 @@ import { DileMenuOverlay } from '../../menu-overlay/src/DileMenuOverlay.js';
  * A preset of `dile-menu-overlay` for rich content: text, forms, actions...
  *
  * It only changes defaults: a wider panel with padding and a maximum height with scroll,
- * `triggerAria` enabled, and the `interactive` flag. All the behaviour (positioning, opened,
+ * `triggerAria` and `arrow` enabled, and the `interactive` flag. All the behaviour (positioning, opened,
  * events, Escape, click outside, exclusivity, focus...) is `dile-menu-overlay`'s: if the popover
  * needs something new, add it to `dile-menu-overlay` as an option.
  *
@@ -18,6 +18,9 @@ import { DileMenuOverlay } from '../../menu-overlay/src/DileMenuOverlay.js';
  * @cssprop --dile-popover-border-radius - Border radius of the panel. Defaults to `--dile-menu-overlay-border-radius`, then `8px`.
  * @cssprop --dile-popover-box-shadow - Box shadow of the panel. Defaults to `--dile-menu-overlay-box-shadow`, then `0 4px 20px rgba(0, 0, 0, 0.25)`.
  * @cssprop --dile-popover-z-index - `z-index` of the panel. Defaults to `--dile-menu-overlay-z-index`, then `999`.
+ * @cssprop --dile-menu-overlay-arrow-color - Color of the arrow. Defaults to `--dile-popover-background-color`, then `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop [--dile-menu-overlay-arrow-size=8px] - Height of the arrow (its base is twice as wide).
+ * @cssprop --dile-menu-overlay-arrow-filter - CSS `filter` of the arrow. Defaults to a thin `drop-shadow()`; `none` removes it.
  * @cssprop [--dile-menu-overlay-width=340px] - Fallback of `--dile-popover-width`.
  * @cssprop [--dile-menu-overlay-max-width=calc(100vw - 25px)] - Fallback of `--dile-popover-max-width`.
  * @cssprop [--dile-menu-overlay-padding=1rem] - Fallback of `--dile-popover-padding`.
@@ -41,6 +44,12 @@ export class DilePopover extends DileMenuOverlay {
           padding: var(--dile-popover-padding, var(--dile-menu-overlay-padding, 1rem));
           z-index: var(--dile-popover-z-index, var(--dile-menu-overlay-z-index, 999));
         }
+        #arrow {
+          z-index: var(--dile-popover-z-index, var(--dile-menu-overlay-z-index, 999));
+        }
+        #arrow span {
+          background-color: var(--dile-menu-overlay-arrow-color, var(--dile-popover-background-color, var(--dile-menu-overlay-background-color, #fff)));
+        }
       `,
     ];
   }
@@ -59,6 +68,7 @@ export class DilePopover extends DileMenuOverlay {
     super();
     this.interactive = false;
     this.triggerAria = true;
+    this.arrow = true;
   }
 
   willUpdate(changedProperties) {

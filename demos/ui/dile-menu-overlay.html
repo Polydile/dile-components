@@ -33,6 +33,26 @@
       --dile-menu-overlay-transition: ease 1s;
     }
 
+    .arrow-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      --dile-menu-overlay-width: 200px;
+    }
+    .arrow-row .content {
+      padding: 0.75rem 1rem;
+    }
+    .arrow-end {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .styled-arrow {
+      --dile-menu-overlay-background-color: #303030;
+      --dile-menu-overlay-color: #fff;
+      --dile-menu-overlay-arrow-size: 12px;
+    }
+
     .underright {
       border: 4px solid red;
       --dile-menu-overlay-width: 400px;
@@ -121,6 +141,42 @@
       </dile-menu-overlay>
     </div>
     
+    <h2>Arrow pointing to the trigger</h2>
+    <p>With <code>arrow</code>, the panel shows which trigger it belongs to, also when the triggers sit close together.</p>
+    <div class="arrow-row">
+      <dile-menu-overlay arrow horizontalAlign="center">
+        <button slot="trigger" type="button">Edit</button>
+        <div slot="content" class="content">Actions of the Edit button.</div>
+      </dile-menu-overlay>
+      <dile-menu-overlay arrow horizontalAlign="center">
+        <button slot="trigger" type="button">View</button>
+        <div slot="content" class="content">Actions of the View button.</div>
+      </dile-menu-overlay>
+      <dile-menu-overlay arrow horizontalAlign="center">
+        <button slot="trigger" type="button">Share</button>
+        <div slot="content" class="content">Actions of the Share button.</div>
+      </dile-menu-overlay>
+      <dile-menu-overlay arrow verticalAlign="top" horizontalAlign="center">
+        <button slot="trigger" type="button">Above</button>
+        <div slot="content" class="content">Opened above its trigger.</div>
+      </dile-menu-overlay>
+      <dile-menu-overlay arrow horizontalAlign="right" verticalAlign="center">
+        <button slot="trigger" type="button">Right side</button>
+        <div slot="content" class="content">Opened on the right of its trigger.</div>
+      </dile-menu-overlay>
+      <dile-menu-overlay arrow class="styled-arrow">
+        <button slot="trigger" type="button">Styled arrow</button>
+        <div slot="content" class="content">Dark panel and a bigger arrow.</div>
+      </dile-menu-overlay>
+    </div>
+    <p>Next to the right edge of the page, the panel is moved to fit in the viewport and the arrow stays in front of the trigger. Scroll until this button is at the bottom of the window: the panel flips above it, and so does the arrow.</p>
+    <div class="arrow-end">
+      <dile-menu-overlay arrow horizontalAlign="center">
+        <button slot="trigger" type="button">Near the edge</button>
+        <div slot="content" class="content">The panel is clamped to the viewport.</div>
+      </dile-menu-overlay>
+    </div>
+
     <h2>Using under_right position</h2>
     <div style="text-align: center;">
       <dile-menu-overlay class="underright" horizontalAlign="under_right" moveTop="-10" verticalAlign="bottom">
