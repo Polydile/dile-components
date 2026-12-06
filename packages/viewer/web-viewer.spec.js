@@ -115,6 +115,19 @@ describe('dile-web-viewer', () => {
     expect(() => resolveWebViewerUrl('file:///etc/passwd')).toThrow();
   });
 
+  it('reloads the page when the sandbox changes, so the new tokens apply', async () => {
+    const { el } = await renderLoaded(`src="${htmlBlobUrl()}"`);
+    const first = iframe(el);
+
+    const reloaded = waitForEvent(el, 'dile-web-viewer-opened');
+    el.sandbox = 'allow-scripts';
+    await reloaded;
+    await el.updateComplete;
+
+    expect(iframe(el)).not.toBe(first);
+    expect(iframe(el).getAttribute('sandbox')).toBe('allow-scripts');
+  });
+
   it('warns when allow-scripts and allow-same-origin are used with a page of the same origin', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     await renderLoaded(`src="${htmlBlobUrl()}" sandbox="allow-scripts allow-same-origin"`);
@@ -162,7 +175,27 @@ describe('dile-web-viewer', () => {
     expect(iframe(el).style.width).toBe('125%');
   });
 
-  it('has no download button and copies the URL', async () => {
+  it('downloads HTML files of blob: URLs and of the same origin', async () => {
+    const src = htmlBlobUrl();
+    const { el } = await renderLoaded(`src="${src}" filename="report.html"`);
+    let clicked = null;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { clicked = this; });
+    const downloaded = waitForEvent(el, 'dile-web-viewer-downloaded');
+
+    el.shadowRoot.querySelector('button:has(dile-lucide-icon-download)').click();
+    await downloaded;
+
+    expect(clicked.href).toBe(src);
+    expect(clicked.download).toBe('report.html');
+  });
+
+  it('hides the download button with hide-download', async () => {
+    const { el } = await renderLoaded(`src="${htmlBlobUrl()}" hide-download`);
+
+    expect(el.shadowRoot.querySelector('button:has(dile-lucide-icon-download)')).toBeNull();
+  });
+
+  it('does not download pages of another origin, and copies the URL', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     vi.spyOn(navigator, 'clipboard', 'get').mockReturnValue({ writeText, write: vi.fn() });
     const el = await renderRemote('src="https://example.com/page"');
@@ -170,6 +203,10 @@ describe('dile-web-viewer', () => {
     const copied = waitForEvent(el, 'dile-web-viewer-copied');
 
     expect(el.shadowRoot.querySelector('button:has(dile-lucide-icon-download)')).toBeNull();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click');
+    await el.download();
+    expect(click).not.toHaveBeenCalled();
     el.shadowRoot.querySelector('.Copy-button').click();
 
     await copied;

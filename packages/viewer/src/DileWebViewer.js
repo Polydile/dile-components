@@ -33,7 +33,8 @@ export function resolveWebViewerUrl(src, base = document.baseURI) {
  * Viewer of web pages with the same interface as the other viewers of `@dile/viewer`: the page at `src` is shown in
  * an isolated iframe, with a toolbar that shows the host of the page and has buttons to zoom, switch to full screen,
  * copy the URL, share it and open the page in a new tab (they can be hidden with `hide-fullscreen`, `hide-copy`,
- * `hide-share` and `hide-open`). The texts are available in English and Spanish.
+ * `hide-share` and `hide-open`). HTML files of the same origin and `blob:` URLs also have a download button
+ * (hidden with `hide-download`). The texts are available in English and Spanish.
  *
  * It is secure by default:
  * - Only `http:`, `https:` and `blob:` URLs are loaded (relative URLs are resolved against the page). Any other one,
@@ -58,6 +59,8 @@ export function resolveWebViewerUrl(src, base = document.baseURI) {
  * @fires dile-web-viewer-shared - When the URL has been shared through the Web Share API. `detail`: `{ url }`. Bubbles and is composed.
  * @fires dile-web-viewer-share-error - When sharing fails. Not dispatched when the user cancels the share sheet. `detail`: `{ error }`. Bubbles and is composed.
  * @fires dile-web-viewer-new-tab-opened - When the page has been opened in a new tab. `detail`: `{ url }`. Bubbles and is composed.
+ * @fires dile-web-viewer-download-requested - When a download starts (only HTML files of the same origin and `blob:` URLs). No `detail`. Bubbles and is composed.
+ * @fires dile-web-viewer-downloaded - After the download link has been clicked. No `detail`. Bubbles and is composed.
  * @fires dile-web-viewer-fullscreen-changed - When the component enters or leaves full screen. `detail`: `{ fullscreen }`. Bubbles and is composed.
  * @cssprop --dile-web-viewer-toolbar-background - Toolbar background. Defaults to `--dile-viewer-toolbar-background`, then `--dile-gray-very-light-color`, then `#f4f4f4`.
  * @cssprop --dile-web-viewer-toolbar-padding - Toolbar padding. Defaults to `--dile-viewer-toolbar-padding`, then `0`.
@@ -131,7 +134,7 @@ export class DileWebViewer extends DileViewerBase {
        * Tokens of the `sandbox` attribute of the iframe, separated by spaces: `"allow-scripts"`, `"allow-forms"`,
        * `"allow-popups"`, `"allow-same-origin"`... Empty (the default) is the most restrictive sandbox. The attribute is
        * always set. Never combine `allow-scripts` and `allow-same-origin` with pages of your own origin: the page could
-       * remove its sandbox and access your app (the component warns in the console).
+       * remove its sandbox and access your app (the component warns in the console). Changing it reloads the page.
        */
       sandbox: { type: String },
       /** Permissions policy of the iframe (`allow` attribute), e.g. `"fullscreen; clipboard-write"`. Empty by default: no feature is delegated. */
@@ -201,11 +204,29 @@ export class DileWebViewer extends DileViewerBase {
   }
 
   /**
-   * Not available in this viewer: a web page is not a file. Use `openInNewTab()`.
+   * Downloads the HTML file with the name in `filename` (or the name in `src`). Only for files of the same origin and
+   * `blob:` URLs: the browsers do not download files of another origin from a link, they navigate to them (use
+   * `openInNewTab()`). Dispatches `dile-web-viewer-download-requested` before and `dile-web-viewer-downloaded` after.
    * @returns {Promise<void>}
    */
   async download() {
-    console.warn(`${this.localName}: download() is not available, use openInNewTab()`);
+    if (!this._canDownload()) {
+      console.warn(`${this.localName}: only HTML files of the same origin or blob: URLs can be downloaded, use openInNewTab()`);
+      return;
+    }
+    return super.download();
+  }
+
+  /**
+   * Whether the loaded page is a file of the same origin or a `blob:` URL, which a link can download.
+   * @private
+   */
+  _canDownload() {
+    if (!this._isLoaded()) {
+      return false;
+    }
+    const url = new URL(this.resolvedUrl);
+    return url.protocol === 'blob:' || url.origin === window.location.origin;
   }
 
   /** @protected */
@@ -225,6 +246,16 @@ export class DileWebViewer extends DileViewerBase {
       this.resolvedUrl = url.href;
       this._frameKey += 1;
     });
+  }
+
+  updated(changedProperties) {
+    super.updated(changedProperties);
+    // The browsers apply the sandbox, the permissions and the referrer policy on navigation: reload the page.
+    const frameChanged = ['sandbox', 'allow', 'referrerPolicy']
+      .some((name) => changedProperties.has(name) && changedProperties.get(name) !== undefined);
+    if (frameChanged && this.src && this.src === this._loadedSrc && this.resolvedUrl && !this._urlRejected) {
+      this.loadDocument();
+    }
   }
 
   /** @protected */
@@ -281,7 +312,7 @@ export class DileWebViewer extends DileViewerBase {
 
   /** @protected */
   _showDownloadButton() {
-    return false;
+    return !this.hideDownload && this._canDownload();
   }
 
   /** @protected */

@@ -11,7 +11,7 @@ tags: media
 
 Web Component to show a web page or an HTML file (a report, a mail template...) inside your app. The page is shown in an iframe that is **isolated by default**, with a toolbar that shows the host of the page and has buttons to zoom, switch to full screen, copy the URL, share it and open the page in a new tab. It has the same interface and look as [dile-pdf-viewer](/components/dile-pdf-viewer/), [dile-image-viewer](/components/dile-image-viewer/) and [dile-text-viewer](/components/dile-text-viewer/).
 
-It replaces the deprecated [dile-web-visor](/components/dile-web-visor/) of `@dile/ui`.
+It replaces the deprecated [dile-web-visor](/components/dile-web-visor/) of `@dile/ui`. [dile-viewer](/components/dile-viewer/) uses it to render HTML files when `render-html` is set.
 
 ## Installation
 
@@ -68,7 +68,7 @@ Your own app may also need to allow the site in its Content Security Policy (`fr
 | :--- | :--- | :--- | :--- |
 | `src` | `String` | `""` | URL of the page: `http:`, `https:` or `blob:`, absolute or relative to the page. Changing it loads the new page. |
 | `label` | `String` | `""` | Accessible name of the iframe. For `blob:` URLs it is also the text of the toolbar (otherwise the toolbar shows the host of the page). |
-| `sandbox` | `String` | `""` | Tokens of the `sandbox` attribute of the iframe, separated by spaces. See [Sandbox tokens](#sandbox-tokens). |
+| `sandbox` | `String` | `""` | Tokens of the `sandbox` attribute of the iframe, separated by spaces. See [Sandbox tokens](#sandbox-tokens). Changing it (or `allow`, or `referrerPolicy`) reloads the page, as the browsers only apply them on navigation. |
 | `allow` | `String` | `""` | Permissions policy of the iframe (`allow` attribute), e.g. `"fullscreen; clipboard-write"`. |
 | `referrerPolicy` | `String` | `"no-referrer"` | Referrer policy of the iframe. Exposed via `referrer-policy`. |
 | `scale` | `Number` | `1` | Zoom of the page, as the browser zoom. Range: `0.5` to `2`, in steps of `0.1`. |
@@ -76,12 +76,14 @@ Your own app may also need to allow the site in its Content Security Policy (`fr
 | `loading` | `Boolean` | `true` | Whether the page is being loaded (read only). |
 | `errorMessage` | `String` | `""` | Error message when `src` is not allowed (read only). |
 | `language` | `String` | `"en"` | Interface language: `"en"` or `"es"`. |
+| `filename` | `String` | `""` | File name used to download an HTML file. When empty, the name in `src` is used. |
+| `hideDownload` | `Boolean` | `false` | Does not render the download button. Exposed via `hide-download`. |
 | `hideOpen` | `Boolean` | `false` | Does not render the open in a new tab button. Exposed via `hide-open`. The `openInNewTab()` method still works. |
 | `hideFullscreen` | `Boolean` | `false` | Does not render the full screen button. Exposed via `hide-fullscreen`. |
 | `hideCopy` | `Boolean` | `false` | Does not render the copy URL button and disables the **C** key. Exposed via `hide-copy`. The `copy()` method still works. |
 | `hideShare` | `Boolean` | `false` | Does not render the share button. Exposed via `hide-share`. The `share()` method still works. |
 
-A web page is not a file, so this viewer has no download button.
+The download button is only rendered for HTML files of the same origin and `blob:` URLs: the browsers do not download files of another origin from a link, they navigate to them.
 
 ### Copy and share
 
@@ -94,6 +96,7 @@ A web page is not a file, so this viewer has no download button.
 - **zoomOut()**: Decreases `scale` by `0.1`, down to `0.5`.
 - **toggleFullscreen()**: Enters full screen with the component, or leaves it. Returns a promise.
 - **openInNewTab()**: Opens the page in a new tab, without `opener` and referrer. Only for pages of another origin. Returns `true` when the page was opened.
+- **download()**: Downloads the HTML file, only for files of the same origin and `blob:` URLs. Dispatches `dile-web-viewer-download-requested` before and `dile-web-viewer-downloaded` after. Returns a promise.
 - **copy()**: Copies the URL to the clipboard. Call it from a click or a key press. Returns a promise that resolves with `true` when copied and `false` when it failed.
 - **share()**: Shares the URL through the Web Share API. Call it from a click or a key press. Returns a promise that resolves with `true` when shared and `false` when it was cancelled or failed.
 - **loadDocument()**: Loads the page at `src`. Called automatically on the first render and when `src` changes; call it to reload the page. Returns a promise.
@@ -108,6 +111,8 @@ A web page is not a file, so this viewer has no download button.
 - **dile-web-viewer-shared**: The URL was shared. `detail`: `{ url }`.
 - **dile-web-viewer-share-error**: Sharing failed (not when the user cancels the share sheet). `detail`: `{ error }`.
 - **dile-web-viewer-new-tab-opened**: The page was opened in a new tab. `detail`: `{ url }`.
+- **dile-web-viewer-download-requested**: A download starts (HTML files of the same origin and `blob:` URLs).
+- **dile-web-viewer-downloaded**: The download link was clicked.
 - **dile-web-viewer-fullscreen-changed**: The component entered or left full screen. `detail`: `{ fullscreen }`.
 
 All the events bubble and are composed.

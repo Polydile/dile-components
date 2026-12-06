@@ -76,3 +76,26 @@ export function detectViewerType(url) {
   }
   return Object.keys(VIEWER_EXTENSIONS).find((type) => VIEWER_EXTENSIONS[type].includes(extension)) || '';
 }
+
+/** Extensions of the HTML files `dile-viewer` renders with `dile-web-viewer` when `render-html` is set. */
+export const HTML_EXTENSIONS = ['html', 'htm', 'xhtml'];
+
+/**
+ * Whether a MIME type is HTML (`text/html` or `application/xhtml+xml`).
+ * @param {string} mime
+ * @returns {boolean}
+ */
+export function isHtmlMime(mime) {
+  const value = String(mime || '').split(';')[0].trim().toLowerCase();
+  return value === 'text/html' || value === 'application/xhtml+xml';
+}
+
+/**
+ * Whether a URL or a file name is an HTML file, from its extension. `data:` and `blob:` URLs and names without
+ * extension return `false`: their type can only be known from their MIME type.
+ * @param {string} url
+ * @returns {boolean}
+ */
+export function isHtmlFile(url) {
+  return HTML_EXTENSIONS.includes(fileExtension(url));
+}

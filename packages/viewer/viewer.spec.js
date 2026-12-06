@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { detectViewerType, viewerTypeFromMime } from './src/viewerType.js';
+import { detectViewerType, viewerTypeFromMime, isHtmlFile, isHtmlMime } from './src/viewerType.js';
 import './viewer.js';
 
 describe('detectViewerType', () => {
@@ -25,6 +25,17 @@ describe('detectViewerType', () => {
     expect(viewerTypeFromMime('application/ld+json')).toBe('text');
     expect(viewerTypeFromMime('application/zip')).toBe('');
     expect(viewerTypeFromMime(null)).toBe('');
+  });
+
+  it('detects HTML files from their extension or MIME type', () => {
+    expect(isHtmlFile('/reports/may.HTML?v=1')).toBe(true);
+    expect(isHtmlFile('page.htm')).toBe(true);
+    expect(isHtmlFile('page.xhtml')).toBe(true);
+    expect(isHtmlFile('notes.md')).toBe(false);
+    expect(isHtmlFile('data:text/html,<p>hi</p>')).toBe(false);
+    expect(isHtmlMime('text/html; charset=utf-8')).toBe(true);
+    expect(isHtmlMime('application/xhtml+xml')).toBe(true);
+    expect(isHtmlMime('text/plain')).toBe(false);
   });
 });
 
@@ -167,5 +178,75 @@ describe('dile-viewer', () => {
 
     expect(el.viewer.localName).toBe('dile-image-viewer');
     expect(el.viewer.src).toBe(PNG);
+  });
+
+  describe('HTML files', () => {
+    const blobUrls = [];
+
+    function htmlBlobUrl() {
+      const url = URL.createObjectURL(new Blob(['<p>Report</p>'], { type: 'text/html' }));
+      blobUrls.push(url);
+      return url;
+    }
+
+    afterEach(() => {
+      blobUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
+    });
+
+    it('shows the source code of HTML files with dile-text-viewer by default', async () => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('<p>Report</p>'));
+      const { el, event } = await renderViewer('src="/reports/may.html"');
+
+      expect(event.detail.type).toBe('text');
+      expect(el.viewer.localName).toBe('dile-text-viewer');
+    });
+
+    it('renders HTML files with dile-web-viewer with render-html, passing sandbox and the file name', async () => {
+      const src = htmlBlobUrl();
+      const { el, event } = await renderViewer(`src="${src}" filename="may.html" render-html sandbox="allow-scripts" language="es"`);
+
+      expect(event.detail.type).toBe('web');
+      expect(el.resolvedType).toBe('web');
+      expect(el.viewer.localName).toBe('dile-web-viewer');
+      expect(el.viewer.src).toBe(src);
+      expect(el.viewer.sandbox).toBe('allow-scripts');
+      expect(el.viewer.label).toBe('may.html');
+      expect(el.viewer.filename).toBe('may.html');
+      expect(el.viewer.language).toBe('es');
+    });
+
+    it('detects HTML from the Content-Type when the file has no extension', async () => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () => (
+        new Response(null, { headers: { 'content-type': 'text/html; charset=utf-8' } })
+      ));
+      const { event } = await renderViewer('src="/download/42" render-html');
+
+      expect(event.detail.type).toBe('web');
+    });
+
+    it('keeps showing the source of data: HTML files, which dile-web-viewer does not load', async () => {
+      const { event } = await renderViewer('src="data:text/html,<p>hi</p>" render-html');
+
+      expect(event.detail.type).toBe('text');
+    });
+
+    it('renders any URL with dile-web-viewer with type="web"', async () => {
+      const { el, event } = await renderViewer(`src="${htmlBlobUrl()}" type="web"`);
+
+      expect(event.detail.type).toBe('web');
+      expect(el.viewer.localName).toBe('dile-web-viewer');
+    });
+
+    it('detects the type again when render-html changes', async () => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('<p>Report</p>'));
+      const { el } = await renderViewer('src="/reports/may.html"');
+      expect(el.viewer.localName).toBe('dile-text-viewer');
+
+      const detected = waitForEvent(el, 'dile-viewer-type-detected');
+      el.renderHtml = true;
+      expect((await detected).detail.type).toBe('web');
+      await el.updateComplete;
+      expect(el.viewer.localName).toBe('dile-web-viewer');
+    });
   });
 });

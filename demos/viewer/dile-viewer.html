@@ -49,6 +49,25 @@
     </div>
 
     <div class="demo-section">
+      <h2>HTML files: source code or rendered with render-html</h2>
+      <p>By default an HTML file shows its source code. With <code>render-html</code> it is rendered with <code>dile-web-viewer</code>, in a sandboxed iframe (its script does not run unless <code>sandbox</code> has <code>allow-scripts</code>).</p>
+      <p>
+        <label><input type="checkbox" id="render-html-toggle" checked> render-html</label>
+        <label><input type="checkbox" id="allow-scripts-toggle"> sandbox="allow-scripts"</label>
+        Detected type: <b id="html-type">-</b>
+      </p>
+      <dile-viewer id="html-viewer" src="./sample.html" render-html style="--dile-viewer-canvas-max-height: 400px; --dile-web-viewer-height: 24rem;"></dile-viewer>
+      <script type="module">
+        const viewer = document.getElementById('html-viewer');
+        viewer.addEventListener('dile-viewer-type-detected', (e) => {
+          document.getElementById('html-type').textContent = e.detail.type || 'unsupported';
+        });
+        document.getElementById('render-html-toggle').addEventListener('change', (e) => { viewer.renderHtml = e.target.checked; });
+        document.getElementById('allow-scripts-toggle').addEventListener('change', (e) => { viewer.sandbox = e.target.checked ? 'allow-scripts' : ''; });
+      </script>
+    </div>
+
+    <div class="demo-section">
       <h2>Styled with --dile-viewer-* properties</h2>
       <dile-viewer class="styled" src="./landscape.svg" alt="Mountains and a lake"></dile-viewer>
     </div>
