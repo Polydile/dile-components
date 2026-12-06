@@ -1,6 +1,6 @@
 {
   "name": "@dile/crud",
-  "version": "2.19.4",
+  "version": "2.19.5",
   "description": "Components to create a generic crud system based on Web Components and Lit",
   "main": "index.js",
   "customElements": "custom-elements.json",
@@ -29,7 +29,7 @@
   "homepage": "https://dile-components.com/",
   "dependencies": {
     "@dile/image-cropper": "^0.2.1",
-    "@dile/ui": "^3.30.0",
+    "@dile/ui": "^3.31.0",
     "axios": "^1.21.1",
     "lit": "^2.7.0 || ^3.0.0"
   },

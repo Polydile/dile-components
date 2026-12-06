@@ -1,6 +1,6 @@
 {
   "name": "@dile/pdf-viewer",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Deprecated: renamed to @dile/viewer. This package re-exports @dile/viewer so existing imports keep working",
   "keywords": [
     "pdf",
@@ -28,6 +28,6 @@
     "url": "https://github.com/Polydile/dile-components/issues"
   },
   "dependencies": {
-    "@dile/viewer": "^0.3.0"
+    "@dile/viewer": "^0.3.1"
   }
 }
