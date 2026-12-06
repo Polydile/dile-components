@@ -24,9 +24,11 @@ const baseStyles = css`
   :host {
     display: block;
   }
+  /* In full screen the canvas area fills the screen below the toolbar. !important, because the styles of the page
+     (like dile-pdf-viewer { display: block }) win over :host; in full screen the layout must be this one. */
   :host(:fullscreen) {
-    display: flex;
-    flex-direction: column;
+    display: flex !important;
+    flex-direction: column !important;
     background: var(--_viewer-canvas-background);
   }
   .Toolbar {
@@ -76,8 +78,12 @@ const baseStyles = css`
     outline: 2px solid var(--_viewer-icon-color);
     outline-offset: -3px;
   }
+  :host(:fullscreen) .Toolbar {
+    flex: none;
+  }
   :host(:fullscreen) .Canvas-wrapper {
     flex: 1;
+    min-height: 0;
     max-height: none;
     border-radius: 0;
   }

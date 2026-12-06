@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './image-viewer.js';
 
 describe('dile-image-viewer', () => {
@@ -467,5 +468,28 @@ describe('dile-image-viewer', () => {
       expect((await failed).detail.error.name).toBe('NotAllowedError');
       expect(el.announcer.textContent).toBe('Could not share the file.');
     });
+  });
+
+  it('fills the screen in full screen, even with display: block and a max height set from outside', async () => {
+    const style = document.createElement('style');
+    style.textContent = 'dile-image-viewer { display: block; --dile-image-viewer-canvas-max-height: 150px; }';
+    document.head.append(style);
+    try {
+      const { el } = await renderViewer();
+      const fullscreenButton = el.shadowRoot.querySelector('button[aria-pressed]');
+      const changed = waitForEvent(el, 'dile-image-viewer-fullscreen-changed');
+      await userEvent.click(fullscreenButton);
+      await changed;
+      await el.updateComplete;
+
+      expect(document.fullscreenElement).toBe(el);
+      const toolbar = el.shadowRoot.querySelector('.Toolbar').getBoundingClientRect();
+      const area = wrapper(el).getBoundingClientRect();
+      expect(Math.round(toolbar.height + area.height)).toBe(window.innerHeight);
+
+      await document.exitFullscreen();
+    } finally {
+      style.remove();
+    }
   });
 });

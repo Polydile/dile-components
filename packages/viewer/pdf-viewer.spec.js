@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 const { mockGetDocument } = vi.hoisted(() => {
   return { mockGetDocument: vi.fn() };
@@ -697,6 +698,36 @@ describe('dile-pdf-viewer', () => {
       expect(wrapper(el).scrollHeight).toBe(wrapper(el).clientHeight);
       expect(wrapper(el).scrollWidth).toBe(wrapper(el).clientWidth);
       expect(fitButton(el).getAttribute('aria-label')).toBe('Fit the whole page');
+    });
+
+    it('fits the whole page to the screen in full screen, ignoring the max height and display set from outside', async () => {
+      const style = document.createElement('style');
+      style.textContent = 'dile-pdf-viewer { display: block; --dile-pdf-viewer-canvas-max-height: 300px; }';
+      document.head.append(style);
+      try {
+        const el = await renderViewer('src="fake.pdf" fit="page"');
+        await vi.waitFor(() => expect(cssHeight(el)).toBeCloseTo(300 - 2 * MARGIN, 0));
+
+        const changed = waitForEvent(el, 'dile-pdf-viewer-fullscreen-changed');
+        await userEvent.click(el.shadowRoot.querySelector('button[aria-pressed]'));
+        await changed;
+
+        expect(document.fullscreenElement).toBe(el);
+        const toolbar = el.shadowRoot.querySelector('.Toolbar').getBoundingClientRect();
+        expect(Math.round(toolbar.height + wrapper(el).getBoundingClientRect().height)).toBe(window.innerHeight);
+        // The page (200 x 300 points) fits the width and the height of the screen, not the 300px max height.
+        const fullscreenFit = () => Math.min(
+          (wrapper(el).clientWidth - 2 * MARGIN) / 200,
+          (wrapper(el).clientHeight - 2 * MARGIN) / 300,
+        );
+        await vi.waitFor(() => expect(cssHeight(el)).toBeCloseTo(300 * fullscreenFit(), 0));
+        expect(cssHeight(el)).toBeGreaterThan(300);
+
+        await document.exitFullscreen();
+        await vi.waitFor(() => expect(cssHeight(el)).toBeCloseTo(300 - 2 * MARGIN, 0));
+      } finally {
+        style.remove();
+      }
     });
 
     it('fits the width with fit="page" when the canvas area has no max height', async () => {

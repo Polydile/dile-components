@@ -26,4 +26,5 @@ Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). O
 
 ### Fixed
 
+- In full screen, the canvas area did not fill the screen when the page styled the viewer with `display: block` (styles of the page win over `:host`), so a `--dile-*-viewer-canvas-max-height` still seemed to apply. The full screen layout now always applies.
 - When a file failed to load before the translations were imported, `errorMessage` was `undefined` and no notice was shown. Now there is always a message, translated when the translations arrive or the language changes.
