@@ -54,6 +54,10 @@ function findFirstFocusable(nodes) {
  * @cssprop [--dile-menu-overlay-box-shadow=0 0 20px rgba(102, 102, 102, 0.5)] - Box shadow of the panel.
  * @cssprop [--dile-menu-overlay-padding=1px] - Padding of the panel.
  * @cssprop [--dile-menu-overlay-transition=ease 0.5s] - Transition of the open / close animation.
+ * @cssprop [--dile-menu-overlay-arrow-size=8px] - Height of the arrow shown with `arrow` (its base is twice as wide).
+ * @cssprop --dile-menu-overlay-arrow-color - Color of the arrow. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop --dile-menu-overlay-arrow-filter - CSS `filter` of the arrow. Defaults to a thin `drop-shadow()` cast away from the panel, like `drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.15))` when the arrow points up, so it shows on backgrounds of its own color. `none` removes it.
+ * @csspart arrow - The arrow shown with `arrow`, pointing to the trigger.
  */
 export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitElement)) {
   static get styles() {
@@ -89,6 +93,75 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
       #trigger {
         display: flex;
       }
+      /* The arrow is a sibling of the panel, not a child: a panel with overflow (like the
+         popover's) would clip it. It is positioned in viewport pixels by _positionArrow(). */
+      #arrow {
+        --_arrow-size: var(--dile-menu-overlay-arrow-size, 8px);
+        display: none;
+        position: fixed;
+        z-index: var(--dile-menu-overlay-z-index, 999);
+        pointer-events: none;
+        opacity: 0;
+        transition: var(--dile-menu-overlay-transition, ease 0.5s);
+        transition-property: transform, opacity;
+        transform: translateY(-10px);
+      }
+      #arrow.opened {
+        opacity: 1;
+        transform: none;
+      }
+      /* The triangle is the inner element: a filter (like a drop-shadow) on the clipped element
+         itself would be clipped away, so the filter goes on #arrow. */
+      #arrow span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background-color: var(--dile-menu-overlay-arrow-color, var(--dile-menu-overlay-background-color, #fff));
+      }
+      /* left / top is the point of the panel edge in front of the trigger centre; the margins
+         move the arrow out of the panel, overlapping its edge by 1px to avoid a seam. */
+      #arrow[data-placement="bottom"],
+      #arrow[data-placement="top"] {
+        display: block;
+        width: calc(var(--_arrow-size) * 2);
+        height: var(--_arrow-size);
+        margin-left: calc(var(--_arrow-size) * -1);
+      }
+      #arrow[data-placement="left"],
+      #arrow[data-placement="right"] {
+        display: block;
+        width: var(--_arrow-size);
+        height: calc(var(--_arrow-size) * 2);
+        margin-top: calc(var(--_arrow-size) * -1);
+      }
+      #arrow[data-placement="bottom"] {
+        margin-top: calc(1px - var(--_arrow-size));
+        filter: var(--dile-menu-overlay-arrow-filter, drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.15)));
+      }
+      #arrow[data-placement="bottom"] span {
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+      #arrow[data-placement="top"] {
+        margin-top: -1px;
+        filter: var(--dile-menu-overlay-arrow-filter, drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15)));
+      }
+      #arrow[data-placement="top"] span {
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+      }
+      #arrow[data-placement="right"] {
+        margin-left: calc(1px - var(--_arrow-size));
+        filter: var(--dile-menu-overlay-arrow-filter, drop-shadow(-1px 0 1px rgba(0, 0, 0, 0.15)));
+      }
+      #arrow[data-placement="right"] span {
+        clip-path: polygon(0 50%, 100% 0, 100% 100%);
+      }
+      #arrow[data-placement="left"] {
+        margin-left: -1px;
+        filter: var(--dile-menu-overlay-arrow-filter, drop-shadow(1px 0 1px rgba(0, 0, 0, 0.15)));
+      }
+      #arrow[data-placement="left"] span {
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
     `;
   }
 
@@ -112,6 +185,13 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
       focusOnOpen: { type: String },
       /** Closes the overlay when the focus moves to an element outside of it. */
       closeOnFocusOut: { type: Boolean },
+      /**
+       * Shows an arrow on the edge of the panel, pointing to the trigger. It follows the panel when it
+       * flips to the other side of the trigger or is moved to fit in the viewport, and is hidden when
+       * the panel is not next to the trigger. Adds 10px between the trigger and the panel with
+       * `verticalAlign="top"` and `horizontalAlign` `left` / `right`, where they touch by default.
+       */
+      arrow: { type: Boolean },
     };
   }
 
@@ -126,6 +206,7 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
     this.panelLabel = '';
     this.focusOnOpen = 'none';
     this.closeOnFocusOut = false;
+    this.arrow = false;
     this._escKeydownHandler = this._onEscKeydown.bind(this);
   }
 
@@ -174,6 +255,10 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
     if (['opened', 'triggerAria', 'panelRole'].some((prop) => changedProperties.has(prop))) {
       this._syncTriggerAria();
     }
+    if (changedProperties.has('arrow') && changedProperties.get('arrow') !== undefined && this._isOpen()) {
+      // The arrow changes the gap with the trigger, and a new arrow element needs its position.
+      this.updatePosition();
+    }
   }
 
   render() {
@@ -194,6 +279,9 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
       >
         <slot name="content" @slotchange="${this._syncTriggerAria}"></slot>
       </div>
+      ${this.arrow
+        ? html`<div id="arrow" part="arrow" class="${this._overlayClass}" aria-hidden="true"><span></span></div>`
+        : ''}
     `;
   }
 
@@ -221,6 +309,50 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
     super.close();
     if (wasOpen) {
       this._returnFocus();
+    }
+  }
+
+  /**
+   * Computes the position of the overlay (see `DileOverlay`) and places the arrow, if any.
+   */
+  updatePosition() {
+    super.updatePosition();
+    this._positionArrow();
+  }
+
+  _triggerGap() {
+    return this.arrow ? 10 : 0;
+  }
+
+  _positionArrow() {
+    const arrow = this.shadowRoot?.getElementById('arrow');
+    const position = this._overlayPosition;
+    if (!arrow || !position) {
+      return;
+    }
+    const { placement, top, left, width, height, triggerX, triggerY } = position;
+    const vertical = placement === 'top' || placement === 'bottom';
+    const edgeLength = vertical ? width : height;
+    const triggerOffset = vertical ? triggerX : triggerY;
+    // Without a side, or with the trigger centre beyond the panel edge (a panel placed diagonally,
+    // like horizontalAlign="right" with verticalAlign="bottom"), the arrow would point to nothing.
+    if (!placement || triggerOffset < 0 || triggerOffset > edgeLength) {
+      arrow.removeAttribute('data-placement');
+      return;
+    }
+    arrow.dataset.placement = placement;
+    // Keep the base of the arrow inside the straight part of the edge, out of the rounded corners.
+    const halfBase = (vertical ? arrow.offsetWidth : arrow.offsetHeight) / 2;
+    const radius = parseFloat(getComputedStyle(this.overlay).borderTopLeftRadius) || 0;
+    const min = halfBase + radius;
+    const max = edgeLength - halfBase - radius;
+    const offset = min > max ? edgeLength / 2 : Math.min(Math.max(triggerOffset, min), max);
+    if (vertical) {
+      arrow.style.left = `${left + offset}px`;
+      arrow.style.top = `${placement === 'bottom' ? top : top + height}px`;
+    } else {
+      arrow.style.top = `${top + offset}px`;
+      arrow.style.left = `${placement === 'right' ? left : left + width}px`;
     }
   }
 

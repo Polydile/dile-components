@@ -91,6 +91,122 @@ describe('dile-menu-overlay', () => {
     }
   });
 
+  describe('arrow', () => {
+    // Triggers are placed with position: fixed, so their place in the viewport does not depend
+    // on the size of the test runner window. Without the transition, the rects are the final
+    // ones (the opening animation moves the panel and the arrow 10px).
+    async function openWithArrow(triggerStyle, attrs = 'arrow', triggerWidth = 60) {
+      const el = await renderMenuOverlay(`
+        <dile-menu-overlay ${attrs} style="position: fixed; --dile-menu-overlay-transition: none; --dile-menu-overlay-width: 150px; ${triggerStyle}">
+          <button slot="trigger" style="width: ${triggerWidth}px; height: 24px; padding: 0;">Open</button>
+          <div slot="content" style="height: 60px;">Menu content</div>
+        </dile-menu-overlay>
+      `);
+      el.open();
+      await wait(100);
+      return el;
+    }
+
+    function rects(el) {
+      const arrow = el.shadowRoot.getElementById('arrow');
+      return {
+        arrow,
+        arrowRect: arrow?.getBoundingClientRect(),
+        panel: el.shadowRoot.getElementById('overlay').getBoundingClientRect(),
+        trigger: el.querySelector('button').getBoundingClientRect(),
+      };
+    }
+
+    const centerX = (rect) => rect.left + rect.width / 2;
+    const centerY = (rect) => rect.top + rect.height / 2;
+
+    it('is off by default and does not change the position of the panel', async () => {
+      const el = await openWithArrow('top: 200px; left: 200px;', 'verticalAlign="top"');
+      const { arrow, panel, trigger } = rects(el);
+      expect(el.arrow).toBe(false);
+      expect(arrow).toBe(null);
+      // Without the arrow, verticalAlign="top" keeps the panel touching the trigger.
+      expect(Math.abs(panel.bottom - trigger.top)).toBeLessThan(1);
+    });
+
+    it('points up to the trigger centre when the panel is below it', async () => {
+      const el = await openWithArrow('top: 50px; left: 200px;', 'arrow horizontalAlign="center"');
+      const { arrow, arrowRect, panel, trigger } = rects(el);
+      expect(arrow.dataset.placement).toBe('bottom');
+      expect(arrow.getAttribute('aria-hidden')).toBe('true');
+      expect(Math.abs(centerX(arrowRect) - centerX(trigger))).toBeLessThan(1);
+      // Between the trigger and the panel, overlapping the panel edge by 1px.
+      expect(arrowRect.top).toBeGreaterThanOrEqual(trigger.bottom);
+      expect(Math.abs(arrowRect.bottom - (panel.top + 1))).toBeLessThan(1);
+    });
+
+    it('follows the panel when it flips above the trigger', async () => {
+      const el = await openWithArrow('bottom: 10px; left: 200px;', 'arrow horizontalAlign="center"');
+      const { arrow, arrowRect, panel, trigger } = rects(el);
+      expect(panel.bottom).toBeLessThanOrEqual(trigger.top);
+      expect(arrow.dataset.placement).toBe('top');
+      expect(Math.abs(centerX(arrowRect) - centerX(trigger))).toBeLessThan(1);
+      expect(Math.abs(arrowRect.top - (panel.bottom - 1))).toBeLessThan(1);
+      expect(arrowRect.bottom).toBeLessThanOrEqual(trigger.top);
+    });
+
+    it('stays in front of the trigger when the panel is clamped to the viewport', async () => {
+      const el = await openWithArrow('top: 50px; right: 30px;', 'arrow horizontalAlign="center"');
+      const { arrowRect, panel, trigger } = rects(el);
+      // The centered panel would overflow the right edge, so it was moved to the left.
+      expect(centerX(panel)).toBeLessThan(centerX(trigger) - 1);
+      expect(Math.abs(centerX(arrowRect) - centerX(trigger))).toBeLessThan(1);
+    });
+
+    it('stays inside the straight part of the panel edge', async () => {
+      // The trigger centre is 8px from the panel edge, inside its rounded corner.
+      const el = await openWithArrow('top: 50px; left: 10px;', 'arrow', 16);
+      const { arrowRect, panel, trigger } = rects(el);
+      expect(centerX(trigger) - panel.left).toBeLessThan(10);
+      const radius = parseFloat(getComputedStyle(el.shadowRoot.getElementById('overlay')).borderTopLeftRadius);
+      expect(arrowRect.left).toBeGreaterThanOrEqual(panel.left + radius - 0.5);
+      expect(arrowRect.right).toBeLessThanOrEqual(panel.right);
+    });
+
+    it('leaves room for the arrow with verticalAlign="top"', async () => {
+      const el = await openWithArrow('top: 200px; left: 200px;', 'arrow verticalAlign="top"');
+      const { arrow, arrowRect, panel, trigger } = rects(el);
+      expect(arrow.dataset.placement).toBe('top');
+      expect(Math.abs(trigger.top - panel.bottom - 10)).toBeLessThan(1);
+      expect(arrowRect.bottom).toBeLessThanOrEqual(trigger.top);
+    });
+
+    it('points left to the trigger when the panel is on its right', async () => {
+      const el = await openWithArrow('top: 200px; left: 50px;', 'arrow horizontalAlign="right" verticalAlign="center"');
+      const { arrow, arrowRect, panel, trigger } = rects(el);
+      expect(arrow.dataset.placement).toBe('right');
+      expect(Math.abs(panel.left - trigger.right - 10)).toBeLessThan(1);
+      expect(Math.abs(centerY(arrowRect) - centerY(trigger))).toBeLessThan(1);
+      expect(arrowRect.left).toBeGreaterThanOrEqual(trigger.right);
+    });
+
+    it('is hidden when the panel is not in front of the trigger', async () => {
+      // Below and to the right of the trigger: the trigger centre is beyond the panel edge.
+      const el = await openWithArrow('top: 50px; left: 50px;', 'arrow horizontalAlign="right"');
+      const { arrow } = rects(el);
+      expect(arrow.hasAttribute('data-placement')).toBe(false);
+      expect(getComputedStyle(arrow).display).toBe('none');
+    });
+
+    it('fades with the panel and can be turned on while it is opened', async () => {
+      const el = await openWithArrow('top: 50px; left: 200px;', 'horizontalAlign="center"');
+      el.arrow = true;
+      await el.updateComplete;
+      const { arrow, arrowRect, trigger } = rects(el);
+      expect(arrow.classList.contains('opened')).toBe(true);
+      expect(Math.abs(centerX(arrowRect) - centerX(trigger))).toBeLessThan(1);
+
+      el.close();
+      await el.updateComplete;
+      expect(arrow.classList.contains('opened')).toBe(false);
+    });
+  });
+
   describe('keyboard', () => {
     const markup = `
       <dile-menu-overlay>
