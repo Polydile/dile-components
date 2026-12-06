@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-viewer component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/viewer/viewer.js";
+  </script>
+  <style>
+    .demo-section { margin: 2rem 0; }
+    .styled {
+      --dile-viewer-toolbar-background: #c7fad5;
+      --dile-viewer-toolbar-border-radius: 0.5rem;
+      --dile-viewer-border-color: #2c3e50;
+      --dile-viewer-icon-color: #0c57a2;
+      --dile-viewer-color: #0c57a2;
+      --dile-viewer-canvas-background: #34495e;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>dile-viewer component</h1>
+    <script type="module">
+      const viewer = document.getElementById('switcher');
+      document.querySelectorAll('[data-src]').forEach((button) => {
+        button.addEventListener('click', () => { viewer.src = button.dataset.src; });
+      });
+      viewer.addEventListener('dile-viewer-type-detected', (e) => {
+        document.getElementById('type').textContent = e.detail.type || 'unsupported';
+      });
+    </script>
+    <div class="demo-section">
+      <h2>One viewer for several types of files</h2>
+      <p>
+        <button data-src="./crud-docs.pdf">PDF</button>
+        <button data-src="./landscape.svg">SVG image</button>
+        <button data-src="./croco-cool.png">PNG image</button>
+        <button data-src="./sample.md">Markdown</button>
+        <button data-src="../index.html">HTML</button>
+        <button data-src="./missing.zip">Unsupported</button>
+        Detected type: <b id="type">-</b>
+      </p>
+      <dile-viewer id="switcher" src="./crud-docs.pdf" style="--dile-viewer-canvas-max-height: 500px;"></dile-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Styled with --dile-viewer-* properties</h2>
+      <dile-viewer class="styled" src="./landscape.svg" alt="Mountains and a lake"></dile-viewer>
+    </div>
+  </div>
+</body>
+</html>

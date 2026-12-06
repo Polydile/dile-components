@@ -1,6 +1,6 @@
 ---
 title: PDF Viewer
-package: '@dile/pdf-viewer'
+package: '@dile/viewer'
 element: '&lt;dile-pdf-viewer&gt;'
 status: experimental
 summary: PDF viewer component with zoom, navigation, and download controls. Built with PDF.js for responsive accessible viewing.
@@ -11,20 +11,24 @@ tags: media, pdf
 
 Lightweight PDF viewer developed under the Web Components standard and compatible with all frontend stacks.
 
-Custom Element for viewing PDF documents with zoom controls, page navigation, and download functionality. Built with PDF.js, it provides an accessible and responsive PDF viewing experience.
+Custom Element for viewing PDF documents with zoom controls, page navigation, full screen and download functionality. Built with PDF.js, it provides an accessible and responsive PDF viewing experience.
+
+The same package has viewers with the same interface and look for other files: [dile-image-viewer](/components/dile-image-viewer/), [dile-text-viewer](/components/dile-text-viewer/) and [dile-viewer](/components/dile-viewer/), which detects the type of the file and uses the matching viewer.
 
 ## Installation
 
 ```bash
-npm i @dile/pdf-viewer
+npm i @dile/viewer
 ```
+
+> **Note:** Up to version 0.3.0 the package was named `@dile/pdf-viewer`. That package is deprecated and only re-exports `@dile/viewer`, so `import '@dile/pdf-viewer/pdf-viewer.js'` keeps working, but new projects should install `@dile/viewer`.
 
 ## Usage
 
 Import the component:
 
 ```javascript
-import '@dile/pdf-viewer/pdf-viewer.js';
+import '@dile/viewer/pdf-viewer.js';
 ```
 
 Use the component:
@@ -47,6 +51,7 @@ Use the component:
 - **errorMessage**: String (read-only), error message if PDF loading failed.
 - **language**: String, interface language. Supported: `"en"` (default), `"es"`.
 - **hideDownload**: Boolean, attribute `hide-download`. Does not render the download button of the toolbar, for apps that already have their own. The `download()` method still works. Default: `false`.
+- **hideFullscreen**: Boolean, attribute `hide-fullscreen`. Does not render the full screen button of the toolbar. It is not rendered either when the browser does not allow full screen. Default: `false`.
 - **disablePan**: Boolean, attribute `disable-pan`. Disables moving the page by dragging it with the mouse (see [Moving the page](#moving-the-page)). Default: `false`.
 
 ### Methods
@@ -57,10 +62,12 @@ Use the component:
 - **lastPage()**: Goes to the last page and dispatches `dile-pdf-viewer-page-changed`, unless it is already there.
 - **zoomIn()**: Increases `scale` by `0.2`, up to `3`.
 - **zoomOut()**: Decreases `scale` by `0.2`, down to `0.5`.
+- **toggleFullscreen()**: Enters full screen with the component, or leaves it. Returns a promise.
 - **download()**: Downloads the loaded PDF with the name in `filename`. Dispatches `dile-pdf-viewer-download-requested` before and `dile-pdf-viewer-downloaded` after. Returns a promise.
 - **loadDocument()**: Loads the PDF at `src` and renders the current page. It is called automatically on the first render and when `src` changes; call it to reload the same `src`. Returns a promise.
 - **renderPage()**: Renders the current `page` at the current `scale` on the canvas. Returns a promise.
-- **getPageInfoText()**: Returns the text of the page info (e.g. "Page 2 of 5") in the current language.
+- **getPageInfoText()**: Returns the text of the page info (e.g. "Page 2 / 5") in the current language.
+- **getZoomText()**: Returns the text of the zoom level (e.g. "Zoom level: 120%") in the current language.
 
 ### Events
 
@@ -69,6 +76,7 @@ Use the component:
 - **dile-pdf-viewer-page-changed**: Fired when page changes. Detail: `{ page: number, numPages: number }`
 - **dile-pdf-viewer-download-requested**: Fired before download begins.
 - **dile-pdf-viewer-downloaded**: Fired after download completes.
+- **dile-pdf-viewer-fullscreen-changed**: Fired when the component enters or leaves full screen. Detail: `{ fullscreen: boolean }`
 - **dile-pdf-viewer-scrolled**: Fired when user scrolls the canvas area.
 
 ### Moving the page
@@ -89,10 +97,14 @@ When the page does not fit in the canvas area, for example after zooming in, you
 | **Arrow Right**, **Arrow Down**, **Page Down**, **Space** | Go to next page |
 | **Home** | Go to first page |
 | **End** | Go to last page |
+| **+** or **=** | Zoom in |
+| **-** | Zoom out |
+| **F** | Enter or leave full screen |
 
 - Handled keys call `preventDefault()` so the host page does not scroll (especially with **Space**).
 - Keyboard shortcuts are active only when the component has focus or the mouse is over it.
-- Shortcuts are ignored when the event originates from an `input`, `textarea` or `select`.
+- Shortcuts are ignored when the event originates from an `input`, `textarea` or `select`, and when **Ctrl**, **Cmd** or **Alt** are pressed (so **Ctrl + +** is still the zoom of the browser).
+- The canvas area can be focused with the **Tab** key, to use the shortcuts without the mouse.
 
 ### Accessibility Features
 
@@ -105,7 +117,7 @@ When the page does not fit in the canvas area, for example after zooming in, you
 
 ## CSS Custom Properties
 
-You can customize the viewer using these CSS Custom Properties. The component uses a cascade of fallbacks to design system variables.
+You can customize the viewer using these CSS Custom Properties. The component uses a cascade of fallbacks: each property falls back to the generic `--dile-viewer-*` property of the same name (for example `--dile-viewer-border-color`), shared by all the viewers of the package, and then to the design system variables.
 
 | Custom property | Description | Fallback chain |
 |---|---|---|
@@ -132,7 +144,7 @@ External PDFs without proper CORS headers (like many public PDF services) will f
 
 ```html:preview
 <script type="module">
-  import '@dile/pdf-viewer/pdf-viewer.js';
+  import '@dile/viewer/pdf-viewer.js';
 </script>
 <dile-pdf-viewer 
   src="/pdf/crud-docs.pdf"
@@ -207,7 +219,7 @@ Zoom in and drag the page with the mouse to move the visible part.
 
 ```html:preview
 <script type="module">
-  import '@dile/pdf-viewer/pdf-viewer.js';
+  import '@dile/viewer/pdf-viewer.js';
   
   document.addEventListener('DOMContentLoaded', function() {
     const viewer = document.querySelector('#fdf-events');

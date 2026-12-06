@@ -1,6 +1,6 @@
 ---
 name: dile-components
-description: Use when building or modifying UI with the Dile Components library (@dile/ui, @dile/crud, @dile/validation, @dile/editor, @dile/utils, @dile/lib, @dile/iconlib, @dile/icons, @dile/pdf-viewer, @dile/scanner, @dile/image-cropper) — a framework-agnostic, Lit-based web component catalog. Trigger when installing/importing dile-* custom elements, using tags like <dile-input>, <dile-modal>, <dile-crud>, building CRUD screens against a REST API, validating Dile forms, adding a WYSIWYG/Markdown editor, using icon components, or theming with Dile's CSS custom properties.
+description: Use when building or modifying UI with the Dile Components library (@dile/ui, @dile/crud, @dile/validation, @dile/editor, @dile/utils, @dile/lib, @dile/iconlib, @dile/icons, @dile/viewer, @dile/scanner, @dile/image-cropper) — a framework-agnostic, Lit-based web component catalog. Trigger when installing/importing dile-* custom elements, using tags like <dile-input>, <dile-modal>, <dile-crud>, building CRUD screens against a REST API, validating Dile forms, adding a WYSIWYG/Markdown editor, using icon components, or theming with Dile's CSS custom properties.
 ---
 
 # Dile Components
@@ -21,7 +21,7 @@ Pick only the package(s) that contain what you need — don't install all of the
 | `@dile/lib` | App building blocks: Redux Toolkit state, routing, feedback (toasts, loading) |
 | `@dile/iconlib` | Icon catalogs (Lucide, Material, Font Awesome, Phosphor, Tabler, Remix Icon) as custom elements |
 | `@dile/icons` | Legacy subset of Material Icons as Lit templates |
-| `@dile/pdf-viewer`, `@dile/scanner`, `@dile/image-cropper` | Standalone heavy components: PDF viewer, document scanner, image cropper |
+| `@dile/viewer`, `@dile/scanner`, `@dile/image-cropper` | Standalone heavy components: file viewers (PDF, image, text, `dile-viewer` for any of them), document scanner, image cropper |
 
 `llms.txt` lists the package of every component: several components with a generic name live in `@dile/utils` or a standalone package, not in `@dile/ui`.
 

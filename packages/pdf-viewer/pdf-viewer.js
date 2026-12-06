@@ -1,5 +1,2 @@
-import { DilePdfViewer } from "./src/DilePdfViewer.js";
-
-if (!customElements.get("dile-pdf-viewer")) {
-  window.customElements.define("dile-pdf-viewer", DilePdfViewer);
-}
+// @dile/pdf-viewer was renamed to @dile/viewer. Import '@dile/viewer/pdf-viewer.js' instead.
+import '@dile/viewer/pdf-viewer.js';

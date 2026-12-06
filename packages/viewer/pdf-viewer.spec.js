@@ -418,7 +418,7 @@ describe('dile-pdf-viewer', () => {
 
       expect(el.hideDownload).toBe(false);
       expect(downloadButton(el)).toBeTruthy();
-      expect(toolbarButtons(el)).toHaveLength(5);
+      expect(toolbarButtons(el)).toHaveLength(6);
     });
 
     it('does not render the download button with the hide-download attribute and keeps the rest of the toolbar', async () => {
@@ -427,7 +427,7 @@ describe('dile-pdf-viewer', () => {
       expect(el.hideDownload).toBe(true);
       expect(downloadButton(el)).toBeNull();
       expect(toolbarButtons(el).map((b) => b.getAttribute('aria-label'))).toEqual([
-        'Previous page', 'Next page', 'Zoom out', 'Zoom in',
+        'Previous page', 'Next page', 'Zoom out', 'Zoom in', 'Full screen',
       ]);
       expect(el.shadowRoot.querySelector('.Toolbar-spacer')).toBeTruthy();
       expect(el.shadowRoot.querySelector('[role="region"]').getAttribute('aria-description')).toContain('Home');
@@ -473,6 +473,43 @@ describe('dile-pdf-viewer', () => {
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
       expect(el.page).toBe(3);
+    });
+  });
+
+  describe('full screen and zoom shortcuts', () => {
+    function fullscreenButton(el) { return el.shadowRoot.querySelector('button:has(dile-lucide-icon-maximize), button:has(dile-lucide-icon-minimize)'); }
+
+    it('renders the full screen button, unless hide-fullscreen is set', async () => {
+      const el = await renderViewer();
+      expect(fullscreenButton(el).getAttribute('aria-label')).toBe('Full screen');
+      expect(fullscreenButton(el).getAttribute('aria-pressed')).toBe('false');
+
+      const hidden = await renderViewer('src="fake.pdf" hide-fullscreen');
+      expect(fullscreenButton(hidden)).toBeNull();
+    });
+
+    it('requests full screen for the component when clicking the button', async () => {
+      const el = await renderViewer();
+      const request = vi.spyOn(el, 'requestFullscreen').mockResolvedValue();
+
+      fullscreenButton(el).click();
+
+      expect(request).toHaveBeenCalled();
+    });
+
+    it('zooms with the plus and minus keys', async () => {
+      const el = await renderViewer();
+      el.dispatchEvent(new MouseEvent('mouseenter'));
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '+' }));
+      expect(el.scale).toBe(1.4);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '-' }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '-' }));
+      expect(el.scale).toBe(1);
+
+      // Ctrl + key is left to the browser zoom
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: '+', ctrlKey: true }));
+      expect(el.scale).toBe(1);
     });
   });
 

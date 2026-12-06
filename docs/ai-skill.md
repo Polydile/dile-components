@@ -19,7 +19,7 @@ This adds the skill to your project so your agent can use it automatically whene
 
 ## What the skill does
 
-- Maps each `@dile/*` package (`ui`, `utils`, `crud`, `validation`, `editor`, `lib`, `iconlib`, `icons` and the standalone `pdf-viewer`, `scanner` and `image-cropper`) to what it's for, so the agent installs only what it actually needs.
+- Maps each `@dile/*` package (`ui`, `utils`, `crud`, `validation`, `editor`, `lib`, `iconlib`, `icons` and the standalone `viewer`, `scanner` and `image-cropper`) to what it's for, so the agent installs only what it actually needs.
 - Shows the install → import → use flow for a Dile Components web component.
 - Points the agent to [llms.txt](/llms.txt) and the matching Markdown doc page before writing any component-specific code, so props, events and slots come from the real docs instead of being guessed. When the package is installed, it also tells the agent to check the API in its `custom-elements.json`, which matches the installed version (see below).
 - Lists the conventions that apply to every component: event names, properties vs attributes in frameworks, icons in `family.name` format and theming.

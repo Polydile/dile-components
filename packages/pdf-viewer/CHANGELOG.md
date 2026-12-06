@@ -1,9 +1,7 @@
 # Changelog of @dile/pdf-viewer
 
-Notable changes of the package. Older versions are only recorded in the git history.
-
 ## Unreleased
 
-### Added
+### Changed
 
-- `hideDownload` property (attribute `hide-download`), to not render the download button of the toolbar when the app has its own. The `download()` method still works.
+- The package was renamed to `@dile/viewer`. `@dile/pdf-viewer` is deprecated and only re-exports `@dile/viewer` (`index.js`, `pdf-viewer.js` and `src/DilePdfViewer.js`), so the existing imports keep working. Older changes are in the changelog of `@dile/viewer`.

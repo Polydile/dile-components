@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-image-viewer component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/viewer/image-viewer.js";
+  </script>
+  <style>
+    .demo-section { margin: 2rem 0; }
+    .styled {
+      --dile-viewer-toolbar-background: #c7fad5;
+      --dile-viewer-toolbar-border-radius: 0.5rem;
+      --dile-viewer-border-color: #2c3e50;
+      --dile-viewer-icon-color: #0c57a2;
+      --dile-viewer-color: #0c57a2;
+      --dile-viewer-canvas-background: #34495e;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>dile-image-viewer component</h1>
+    <div class="demo-section">
+      <h2>Basic image viewer</h2>
+      <p>At zoom 100% the image fits in the viewer. Zoom in and drag the image, rotate it or fit it again. Keyboard: + / -, 0, R, Shift+R, arrows, F.</p>
+      <dile-image-viewer src="./landscape.svg" alt="Mountains and a lake at sunset"></dile-image-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Limited height</h2>
+      <p>With <code>--dile-image-viewer-canvas-max-height</code> the image fits that height too.</p>
+      <dile-image-viewer src="./croco-cool.png" alt="Dile crocodile" style="--dile-image-viewer-canvas-max-height: 300px;"></dile-image-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Styled, in Spanish, without download</h2>
+      <dile-image-viewer class="styled" language="es" hide-download src="./landscape.svg" alt="Montañas y un lago al atardecer"></dile-image-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Image that fails to load</h2>
+      <dile-image-viewer src="./missing.png"></dile-image-viewer>
+    </div>
+  </div>
+</body>
+</html>

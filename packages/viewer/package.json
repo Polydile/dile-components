@@ -1,0 +1,42 @@
+{
+  "name": "@dile/viewer",
+  "version": "0.3.0",
+  "description": "Web Components to view PDFs (powered by PDF.js), images and text files with zoom, full screen and download, plus dile-viewer to show any of them",
+  "keywords": [
+    "viewer",
+    "file-viewer",
+    "pdf",
+    "pdf-viewer",
+    "image-viewer",
+    "text-viewer",
+    "pdf.js",
+    "Lit",
+    "Web Component"
+  ],
+  "type": "module",
+  "author": "midesweb <miguel@desarrolloweb.com>",
+  "homepage": "https://dile-components.com/",
+  "license": "MIT",
+  "main": "index.js",
+  "customElements": "custom-elements.json",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Polydile/dile-components.git"
+  },
+  "scripts": {
+    "test": "echo \"Error: run tests from root\" && exit 1",
+    "analyze": "cem analyze --quiet --config ../../custom-elements-manifest.config.mjs",
+    "prepublishOnly": "npm run analyze"
+  },
+  "bugs": {
+    "url": "https://github.com/Polydile/dile-components/issues"
+  },
+  "dependencies": {
+    "@dile/iconlib": "^2.1.1",
+    "lit": "^2.7.0 || ^3.0.0",
+    "pdfjs-dist": "^4.0.0"
+  }
+}

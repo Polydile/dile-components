@@ -1,15 +1,22 @@
-# @dile/pdf-viewer
+# @dile/pdf-viewer (deprecated)
 
-Web Component for PDF viewing with zoom and navigation controls, powered by PDF.js
+This package was renamed to [`@dile/viewer`](https://www.npmjs.com/package/@dile/viewer), which also includes `dile-image-viewer`, `dile-text-viewer` and `dile-viewer`.
 
-## Docs and demos
+`@dile/pdf-viewer` only re-exports `@dile/viewer`, so the existing imports keep working:
 
-Read the docs and find demos on the [dile-components site](https://dile-components.com/components/dile-pdf-viewer/)
+- `@dile/pdf-viewer` → `@dile/viewer`
+- `@dile/pdf-viewer/pdf-viewer.js` → `@dile/viewer/pdf-viewer.js`
+- `@dile/pdf-viewer/src/DilePdfViewer.js` → `@dile/viewer/src/DilePdfViewer.js`
 
-## Docs for AI agents
+To migrate, install the new package and change the imports:
 
-- [llms.txt](https://dile-components.com/llms.txt): index of the whole documentation, with the element, the package and a summary of every page.
-- [dile-pdf-viewer](https://dile-components.com/md/components/dile-pdf-viewer.md): this package's docs as Markdown.
-- Every docs page has a Markdown version at `https://dile-components.com/md/<section>/<page>.md`.
-- `custom-elements.json` ([Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)), included in this package: the API of every element in the installed version (attributes, properties, events, slots, CSS custom properties), for agents and editor tooling.
-- Agent Skill for coding agents: `npx skills add Polydile/dile-components` ([more information](https://dile-components.com/ai-skill/)).
+```bash
+npm uninstall @dile/pdf-viewer
+npm i @dile/viewer
+```
+
+```javascript
+import '@dile/viewer/pdf-viewer.js';
+```
+
+The element, its attributes, events and CSS custom properties do not change. Docs: [dile-pdf-viewer](https://dile-components.com/components/dile-pdf-viewer/).

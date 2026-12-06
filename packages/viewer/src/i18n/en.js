@@ -1,0 +1,46 @@
+export const translations = {
+  // Shared by every viewer
+  zoom_out: 'Zoom out',
+  zoom_in: 'Zoom in',
+  download: 'Download',
+  full_screen: 'Full screen',
+  zoom_level: 'Zoom level: {zoom}%',
+  loading_file: 'Loading file…',
+  error_loading_file: 'Could not load the file.',
+  shortcuts_zoom: 'Plus or Equals to zoom in, Minus to zoom out; F to switch to full screen and back.',
+  shortcuts_note: 'Shortcuts are active only while the component has focus or the pointer is over it.',
+
+  // dile-pdf-viewer
+  pdf_viewer_label: 'PDF viewer',
+  previous_page: 'Previous page',
+  next_page: 'Next page',
+  loading: 'Loading PDF…',
+  error_loading: 'Could not load document.',
+  pdf_loaded: 'PDF loaded. Document has {total} pages.',
+  page_info: 'Page {page} / {total}',
+  keyboard_shortcuts:
+    'Keyboard shortcuts: Left or Up Arrow, Page Up or Shift+Space for the previous page; ' +
+    'Right or Down Arrow, Page Down or Space for the next page; Home for the first page; End for the last page.',
+
+  // dile-image-viewer
+  image_viewer_label: 'Image viewer',
+  image_loading: 'Loading image…',
+  image_error_loading: 'Could not load the image.',
+  image_loaded: 'Image loaded.',
+  rotate_left: 'Rotate left',
+  rotate_right: 'Rotate right',
+  fit_to_view: 'Fit to view',
+  image_keyboard_shortcuts:
+    'Keyboard shortcuts: R to rotate right, Shift+R to rotate left; 0 to fit the image to the view; ' +
+    'arrow keys to move the image when it does not fit.',
+
+  // dile-text-viewer
+  text_viewer_label: 'Text viewer',
+  text_loaded: 'File loaded.',
+  text_keyboard_shortcuts:
+    'Keyboard shortcuts: arrow keys, Page Up, Page Down, Home and End to scroll the text when it does not fit.',
+
+  // dile-viewer
+  viewer_label: 'File viewer',
+  unsupported_file: 'This type of file cannot be displayed.',
+};

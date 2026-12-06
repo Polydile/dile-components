@@ -1,0 +1,24 @@
+# Changelog of @dile/viewer
+
+Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). Older versions are only recorded in the git history.
+
+## Unreleased
+
+### Changed
+
+- The package was renamed from `@dile/pdf-viewer` to `@dile/viewer`, as it now has several viewers. `@dile/pdf-viewer` is kept as a deprecated package that re-exports this one.
+
+### Added
+
+- `dile-image-viewer`: image viewer with zoom (relative to fit to view), rotation, drag to pan, full screen and download.
+- `dile-text-viewer`: viewer of text files with font zoom, full screen and download.
+- `dile-viewer`: detects the type of a file (extension, `data:` MIME type or `Content-Type`) and shows it with the matching viewer, imported on demand.
+- `DileViewerBase`: base class shared by the viewers, exported in `index.js`, with the helpers `detectViewerType()`, `viewerTypeFromMime()` and `fileExtension()`.
+- `dile-pdf-viewer`: full screen button (hidden with `hide-fullscreen`), `toggleFullscreen()`, `dile-pdf-viewer-fullscreen-changed` event, `+`/`-` and `F` keyboard shortcuts, focusable canvas area, `getZoomText()`.
+- `dile-pdf-viewer`: every CSS custom property falls back to the generic `--dile-viewer-*` one.
+- `dile-pdf-viewer`: the live region messages (load, zoom) are translated.
+- `hideDownload` property (attribute `hide-download`), to not render the download button of the toolbar when the app has its own. The `download()` method still works.
+
+### Fixed
+
+- When a file failed to load before the translations were imported, `errorMessage` was `undefined` and no notice was shown. Now there is always a message, translated when the translations arrive or the language changes.

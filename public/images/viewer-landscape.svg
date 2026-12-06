@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b5876"/>
+      <stop offset="0.6" stop-color="#f6a96b"/>
+      <stop offset="1" stop-color="#fbd786"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7c97"/>
+      <stop offset="1" stop-color="#1d3c4f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="1180" cy="520" r="90" fill="#fff3c4" opacity="0.9"/>
+  <path d="M0 640 L220 380 L400 560 L620 300 L860 600 L1060 420 L1300 620 L1460 470 L1600 590 L1600 1000 L0 1000Z" fill="#41506b"/>
+  <path d="M560 360 L620 300 L680 372 L650 360 L620 380 L590 356Z" fill="#f4f4f4"/>
+  <path d="M175 432 L220 380 L262 430 L240 420 L220 436 L200 424Z" fill="#f4f4f4"/>
+  <path d="M0 720 L300 560 L520 690 L760 580 L1000 700 L1240 600 L1600 720 L1600 1000 L0 1000Z" fill="#2f3d52"/>
+  <rect y="760" width="1600" height="240" fill="url(#lake)"/>
+  <g fill="#1b2a1f">
+    <path d="M90 820 L130 700 L170 820Z"/><path d="M150 840 L200 660 L250 840Z"/><path d="M1380 830 L1430 680 L1480 830Z"/>
+    <path d="M1460 850 L1500 720 L1540 850Z"/><path d="M40 850 L70 760 L100 850Z"/>
+  </g>
+  <g stroke="#fff3c4" stroke-width="4" opacity="0.6">
+    <line x1="1110" y1="800" x2="1250" y2="800"/><line x1="1130" y1="830" x2="1230" y2="830"/><line x1="1150" y1="860" x2="1210" y2="860"/>
+  </g>
+  <text x="800" y="960" font-family="sans-serif" font-size="28" fill="#fff" text-anchor="middle" opacity="0.8">Zoom in to read this small caption — dile-image-viewer</text>
+</svg>
