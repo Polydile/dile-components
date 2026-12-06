@@ -7,6 +7,8 @@ import '@dile/iconlib/lucide-icons/chevron-right.js';
 import '@dile/iconlib/lucide-icons/grip-vertical.js';
 import '../../spinner/spinner-icon.js';
 import { startPointerDrag } from '../../../lib/drag/pointerDrag.js';
+import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import '../../input/input-message.js';
 
 const NODE_TAG = 'dile-tree-node';
 const TYPEAHEAD_TIMEOUT = 500;
@@ -41,8 +43,13 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * Node object: `{ value, label, icon, expandedIcon, badge, disabled, expanded,
  * lazy, children }`.
  *
+ * It is a form field: with a `name`, the selected value is sent by native forms
+ * (one entry per value in multiple mode) and works with `DileForm` (`required`,
+ * `errored`, `message`, `element-changed`).
+ *
  * @fires dile-tree-view-selection-changed - When the selection changes, by the user or `select()`. `detail`: `{ value, node, selected, selectedNodes }`: the new `value` of the tree, the node object, whether `node` is now selected and the node objects of all the selected nodes. Bubbles and is composed.
  * @fires dile-tree-view-expanded-changed - When a branch is expanded or collapsed by the user, `expand()`, `collapse()` or `toggle()` (not by `expandAll()` / `collapseAll()`). `detail`: `{ value, node, expanded, expandedValues }`: the value and node object of the branch, whether it is now expanded and the values of all the expanded branches. Bubbles and is composed.
+ * @fires element-changed - When the value changes after the first render: by the user, `select()`, a form reset or setting `value`. `detail`: `{ name, value }`. Bubbles and is composed. Used by `DileForm`.
  * @fires dile-tree-view-load - When a lazy branch needs its children. `detail`: `{ value, node }`: the value and node object of the branch. Bubbles and is composed.
  * @fires dile-tree-view-load-error - When `loadChildren` rejects (the branch collapses). `detail`: `{ value, node, error }`: the value and node object of the branch and the error. Bubbles and is composed.
  * @fires dile-tree-view-move - With `sortable-mode="tree"`, when the user moves a node, to another position, branch or level, dragging its handle or with Alt + arrows. The tree does not change its data: update `items` (`moveTreeNodeTo()` helper) or move the `dile-tree-node` element. `detail`: `{ value, node, fromParentValue, fromParentNode, fromIndex, toParentValue, toParentNode, toIndex }`: the moved node, its old parent (`null` values for the root level) and index, and its new parent and index (counted without the node). Bubbles and is composed.
@@ -57,6 +64,7 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @csspart empty - The text shown when the tree has no nodes.
  * @csspart handle - The drag handle of each row in a `sortable` tree.
  * @csspart drop-indicator - The line that shows where a dragged node will be dropped.
+ * @csspart container - The box around the tree, outlined when `errored`.
  * @cssprop [--dile-tree-view-font-size=1rem] - Font size.
  * @cssprop --dile-tree-view-text-color - Text color. Defaults to `--dile-on-background-color`, then the inherited color.
  * @cssprop [--dile-tree-view-background-color=transparent] - Background color.
@@ -100,8 +108,19 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @cssprop --dile-tree-view-drop-indicator-color - Color of the drop indicator line. Defaults to `--dile-tree-view-focus-ring-color`, then `--dile-link-color`, then `#12c9e9`.
  * @cssprop [--dile-tree-view-drop-indicator-width=2px] - Thickness of the drop indicator line.
  * @cssprop [--dile-tree-view-dragging-opacity=0.5] - Opacity of the node being dragged.
+ * @cssprop --dile-tree-view-error-border-color - Color of the outline of the tree when `errored`. Defaults to `--dile-input-error-border-color`, then `#c00`.
+ * @cssprop [--dile-tree-view-error-border-width=1px] - Width of the outline of the tree when `errored`.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
-export class DileTreeView extends LitElement {
+export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)) {
+  static get formAssociated() {
+    return true;
+  }
+
+
   static get properties() {
     return {
       /** Array of node objects. When set, child `dile-tree-node` elements are ignored. */
@@ -117,10 +136,20 @@ export class DileTreeView extends LitElement {
       },
       /** Values of the expanded branches. As an attribute, a comma separated list. */
       expanded: { converter: listConverter },
-      /** Accessible name of the tree. */
+      /** Accessible name of the tree. Also the `{label}` of the validation messages of `DileForm`. */
       label: { type: String },
-      /** Disables the whole tree. */
+      /** Disables the whole tree. A disabled tree is not sent with its form nor validated. */
       disabled: { type: Boolean, reflect: true },
+      /** Name of the field, used in form submissions (one entry per selected value in multiple mode) and in `DileForm`. Reflected. */
+      name: { type: String, reflect: true },
+      /** Requires a selected node: sets `aria-required` and the native `valueMissing` validity, and `DileForm` checks it with `isEmpty()`. Reflected. */
+      required: { type: Boolean, reflect: true },
+      /** Shows the error state: `aria-invalid="true"`, the error outline and the error color in the message. Set by `DileForm` when it shows errors. */
+      errored: { type: Boolean },
+      /** Message shown under the tree (an error message when `errored`), linked with `aria-describedby`. */
+      message: { type: String },
+      /** Clears `errored` and `message` when the user selects a node. */
+      hideErrorOnInput: { type: Boolean, attribute: 'hide-error-on-input' },
       /** Clicking a branch row also expands or collapses it (always on when selection is "none"). */
       expandOnClick: { type: Boolean, attribute: 'expand-on-click' },
       /** Text shown inside an expanded branch without children. Empty string to show nothing. */
@@ -145,6 +174,7 @@ export class DileTreeView extends LitElement {
       _focusedKey: { state: true },
       _loading: { state: true },
       _markupVersion: { state: true },
+      _formDisabled: { state: true },
     };
   }
 
@@ -159,7 +189,8 @@ export class DileTreeView extends LitElement {
         border-radius: var(--dile-tree-view-border-radius, 0);
         padding: var(--dile-tree-view-padding, 0);
       }
-      :host([disabled]) {
+      :host([disabled]),
+      :host(:disabled) {
         opacity: var(--dile-tree-view-disabled-opacity, 0.6);
         pointer-events: none;
       }
@@ -270,6 +301,10 @@ export class DileTreeView extends LitElement {
       }
       .container {
         position: relative;
+        border-radius: var(--dile-tree-view-border-radius, 0);
+      }
+      .container.errored {
+        outline: var(--dile-tree-view-error-border-width, 1px) solid var(--dile-tree-view-error-border-color, var(--dile-input-error-border-color, #c00));
       }
       .handle {
         flex: none;
@@ -345,6 +380,15 @@ export class DileTreeView extends LitElement {
     this.expanded = [];
     this.label = '';
     this.disabled = false;
+    this.name = undefined;
+    this.required = false;
+    this.errored = false;
+    this.message = '';
+    this.hideErrorOnInput = false;
+    this._formDisabled = false;
+    this._valueInitialized = false;
+    /** @private */
+    this.internals = this.attachInternals();
     this.expandOnClick = false;
     this.emptyBranchText = 'Empty';
     this.emptyText = '';
@@ -751,8 +795,21 @@ export class DileTreeView extends LitElement {
   // Lazy loading
   // ---------------------------------------------------------------------------
 
+  firstUpdated(changedProperties) {
+    super.firstUpdated?.(changedProperties);
+    this._defaultValue = this._copyValue(this.value);
+  }
+
   updated(changedProperties) {
     super.updated?.(changedProperties);
+    if (changedProperties.has('value') || changedProperties.has('name') || changedProperties.has('selection')) {
+      this._updateFormValue();
+    }
+    // element-changed is for changes after the first render, as in the other fields.
+    if (changedProperties.has('value') && this._valueInitialized) {
+      this.emmitChange();
+    }
+    this._valueInitialized = true;
     if (this._refocusKey !== null && (changedProperties.has('items') || changedProperties.has('_markupVersion'))) {
       this._restoreFocusAfterMove();
     }
@@ -845,7 +902,7 @@ export class DileTreeView extends LitElement {
   }
 
   _onKeyDown(e) {
-    if (this.disabled) return;
+    if (this.isDisabled) return;
     const entry = this._entryFromEvent(e);
     if (!entry) return;
     if (this.sortable && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -934,19 +991,23 @@ export class DileTreeView extends LitElement {
       if (isBranch) this.toggle(entry.key);
       return;
     }
+    if (this.hideErrorOnInput && this.errored) {
+      this.errored = false;
+      this.message = '';
+    }
     this.select(entry.key);
     if (fromClick && isBranch && this.expandOnClick) this.toggle(entry.key);
   }
 
   _onRowClick(e, entry) {
-    if (this.disabled) return;
+    if (this.isDisabled) return;
     this._focusEntry(entry, true);
     this._activate(entry, true);
   }
 
   _onToggleClick(e, entry) {
     e.stopPropagation();
-    if (this.disabled) return;
+    if (this.isDisabled) return;
     this._focusEntry(entry, true);
     if (!entry.disabled) this.toggle(entry.key);
   }
@@ -957,7 +1018,7 @@ export class DileTreeView extends LitElement {
 
   /** Whether the user can move the node of an entry in a sortable tree. */
   _canMoveEntry(entry) {
-    if (!this.sortable || this.disabled) return false;
+    if (!this.sortable || this.isDisabled) return false;
     if (typeof this.canMove === 'function') {
       return this.canMove(entry.node, entry.parent?.node ?? null) !== false;
     }
@@ -1292,23 +1353,119 @@ export class DileTreeView extends LitElement {
   }
 
   // ---------------------------------------------------------------------------
+  // Form field
+  // ---------------------------------------------------------------------------
+
+  /** True when the tree is disabled by its own `disabled` property or by a disabled ancestor fieldset or form. Read only. */
+  get isDisabled() {
+    return Boolean(this.disabled || this._formDisabled);
+  }
+
+  /**
+   * True when no node is selected (no value, an empty array, or `selection="none"`).
+   * Used by the `required` check of `DileForm` and of the native validity.
+   * @returns {boolean}
+   */
+  isEmpty() {
+    return this._selectedKeys().length === 0;
+  }
+
+  /** Unselects every node: `[]` in multiple mode, `''` otherwise. Used by `DileForm` to clear the field. */
+  clear() {
+    this.value = this.selection === 'multiple' ? [] : '';
+  }
+
+  /** Clears the error state: `errored` and `message`. */
+  clearError() {
+    this.errored = false;
+    this.message = '';
+  }
+
+  _copyValue(value) {
+    return Array.isArray(value) ? [...value] : value;
+  }
+
+  /** Sends the selected values to the form: one entry, or one entry per value in multiple mode. */
+  _updateFormValue() {
+    const keys = this._selectedKeys();
+    if (!keys.length || !this.name) {
+      this.internals.setFormValue(null);
+      return;
+    }
+    if (this.selection === 'multiple') {
+      const data = new FormData();
+      for (const key of keys) data.append(this.name, key);
+      this.internals.setFormValue(data, data);
+      return;
+    }
+    this.internals.setFormValue(keys[0]);
+  }
+
+  /** Called by the browser when the owner form is reset: restores the initial value. */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this.value = this._copyValue(this._defaultValue);
+  }
+
+  /**
+   * Called by the browser when it restores the form state (going back to the page or restoring the tab,
+   * when the page is not kept in the back/forward cache): selects the restored values.
+   * @param {string | File | FormData | null} state - The state saved with `setFormValue()`.
+   * @param {'restore' | 'autocomplete'} mode
+   */
+  formStateRestoreCallback(state, mode) {
+    super.formStateRestoreCallback?.(state, mode);
+    if (state instanceof FormData) {
+      this.value = [...state.values()].map(String);
+    } else if (typeof state === 'string') {
+      this.value = this.selection === 'multiple' ? [state] : state;
+    }
+  }
+
+  /**
+   * Called by the browser when an ancestor fieldset or form is disabled or enabled.
+   * @param {boolean} disabled
+   */
+  formDisabledCallback(disabled) {
+    super.formDisabledCallback?.(disabled);
+    const duringUpdate = this.isUpdatePending;
+    this._formDisabled = disabled;
+    if (duringUpdate) {
+      // Reflecting `disabled` calls it while updating, after render(): that change would be lost
+      this.updateComplete.then(() => this.requestUpdate());
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Rendering
   // ---------------------------------------------------------------------------
 
   render() {
     const visible = this._visibleEntries();
     this._tabbable = this._tabbableKey(visible);
+    const messageTemplate = this.message
+      ? html`<dile-input-message id="message" message=${this.message} ?errored=${this.errored}></dile-input-message>`
+      : nothing;
     if (!this._roots.length) {
-      return this.emptyText ? html`<div class="empty" part="empty">${this.emptyText}</div>` : nothing;
+      if (!this.emptyText) return messageTemplate;
+      return html`
+        <div class="container ${this.errored ? 'errored' : ''}" part="container">
+          <div class="empty" part="empty">${this.emptyText}</div>
+        </div>
+        ${messageTemplate}
+      `;
     }
     return html`
-      <div class="container">
+      <div class="container ${this.errored ? 'errored' : ''}" part="container">
         <ul
           role="tree"
           part="tree"
           aria-label=${ifDefined(this.label || undefined)}
           aria-multiselectable=${ifDefined(this.selection === 'multiple' ? 'true' : undefined)}
-          aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
+          aria-disabled=${ifDefined(this.isDisabled ? 'true' : undefined)}
+          aria-required=${ifDefined(this.required ? 'true' : undefined)}
+          aria-invalid=${ifDefined(this.errored ? 'true' : undefined)}
+          aria-describedby=${ifDefined(this.message ? 'message' : undefined)}
           @keydown=${this._onKeyDown}
           @focusin=${this._onFocusIn}
         >
@@ -1319,6 +1476,7 @@ export class DileTreeView extends LitElement {
           <div class="visually-hidden" aria-live="polite">${this._announcement}</div>
         ` : nothing}
       </div>
+      ${messageTemplate}
     `;
   }
 

@@ -1,7 +1,20 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { html } from 'lit';
+import { html, LitElement } from 'lit';
 import './tree-view.js';
 import { moveTreeNode, moveTreeNodeTo } from './index.js';
+import { DileForm } from '../../mixins/form/index.js';
+
+class TreeTestForm extends DileForm(LitElement) {
+  render() {
+    return html`
+      <dile-tree-view name="category" label="Category" required expanded="docs" .items=${ITEMS}></dile-tree-view>
+      <dile-tree-view name="tags" label="Tags" selection="multiple" .items=${ITEMS}></dile-tree-view>
+    `;
+  }
+}
+if (!customElements.get('tree-test-form')) {
+  customElements.define('tree-test-form', TreeTestForm);
+}
 
 const ITEMS = [
   {
@@ -822,6 +835,194 @@ describe('dile-tree-view', () => {
       await altKey(el, 'ArrowDown');
       expect(events).toEqual([]);
       expect(focused(el)).toBe('Empty folder');
+    });
+  });
+});
+
+describe('dile-tree-view as a form field', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderInForm(attrs = '') {
+    document.body.innerHTML = `<form><fieldset><dile-tree-view ${attrs}></dile-tree-view></fieldset><button type="reset">Reset</button></form>`;
+    const form = document.body.querySelector('form');
+    const el = form.querySelector('dile-tree-view');
+    el.items = ITEMS;
+    await el.updateComplete;
+    return { form, el };
+  }
+
+  const rowOf = (el, label) => [...el.shadowRoot.querySelectorAll('[role="treeitem"]')]
+    .find((li) => li.querySelector(':scope > .row .label').textContent === label)
+    .querySelector(':scope > .row');
+
+  it('sends the selected value in single mode', async () => {
+    const { form, el } = await renderInForm('name="file" value="notes"');
+    expect(new FormData(form).getAll('file')).toEqual(['notes']);
+    rowOf(el, 'Documents').click();
+    await el.updateComplete;
+    expect(new FormData(form).getAll('file')).toEqual(['docs']);
+  });
+
+  it('sends one entry per selected value in multiple mode', async () => {
+    const { form, el } = await renderInForm('name="files" selection="multiple" value="cv,notes" expanded="docs"');
+    expect(new FormData(form).getAll('files')).toEqual(['cv', 'notes']);
+    el.select('docs');
+    await el.updateComplete;
+    expect(new FormData(form).getAll('files')).toEqual(['cv', 'notes', 'docs']);
+    el.value = [];
+    await el.updateComplete;
+    expect(new FormData(form).has('files')).toBe(false);
+  });
+
+  it('sends nothing without a value, without a name or with selection="none"', async () => {
+    const { form, el } = await renderInForm('name="file"');
+    expect(new FormData(form).has('file')).toBe(false);
+    el.value = 'notes';
+    el.selection = 'none';
+    await el.updateComplete;
+    expect(new FormData(form).has('file')).toBe(false);
+    el.selection = 'single';
+    el.name = undefined;
+    await el.updateComplete;
+    expect([...new FormData(form).keys()]).toEqual([]);
+  });
+
+  it('dispatches element-changed with the name and value when the value changes after the first render', async () => {
+    const { el } = await renderInForm('name="file" value="notes"');
+    const events = [];
+    el.addEventListener('element-changed', (e) => events.push(e.detail));
+    rowOf(el, 'Documents').click();
+    await el.updateComplete;
+    el.value = 'notes';
+    await el.updateComplete;
+    expect(events).toEqual([{ name: 'file', value: 'docs' }, { name: 'file', value: 'notes' }]);
+  });
+
+  it('restores the initial value on form reset', async () => {
+    const { form, el } = await renderInForm('name="files" selection="multiple" value="notes"');
+    el.select('docs');
+    await el.updateComplete;
+    form.reset();
+    await el.updateComplete;
+    expect(el.value).toBe('notes');
+    expect(new FormData(form).getAll('files')).toEqual(['notes']);
+  });
+
+  it('is disabled by a disabled fieldset: not sent, not interactive', async () => {
+    const { form, el } = await renderInForm('name="file" value="notes"');
+    form.querySelector('fieldset').disabled = true;
+    await el.updateComplete;
+    expect(el.isDisabled).toBe(true);
+    expect(el.matches(':disabled')).toBe(true);
+    expect(new FormData(form).has('file')).toBe(false);
+    rowOf(el, 'Documents').click();
+    await el.updateComplete;
+    expect(el.value).toBe('notes');
+    expect(el.shadowRoot.querySelector('[role="tree"]').getAttribute('aria-disabled')).toBe('true');
+    form.querySelector('fieldset').disabled = false;
+    await el.updateComplete;
+    expect(el.isDisabled).toBe(false);
+    expect(new FormData(form).getAll('file')).toEqual(['notes']);
+  });
+
+  it('isEmpty() is true without a selected node and required sets valueMissing', async () => {
+    const { form, el } = await renderInForm('name="file" required selection="multiple"');
+    expect(el.isEmpty()).toBe(true);
+    expect(el.shadowRoot.querySelector('[role="tree"]').getAttribute('aria-required')).toBe('true');
+    expect(el.validity.valueMissing).toBe(true);
+    expect(form.checkValidity()).toBe(false);
+    el.value = ['notes'];
+    await el.updateComplete;
+    expect(el.isEmpty()).toBe(false);
+    expect(el.validity.valid).toBe(true);
+    el.value = [];
+    await el.updateComplete;
+    expect(el.isEmpty()).toBe(true);
+    // Fields report, the form shows: the tree does not set its own error
+    expect(el.errored).toBe(false);
+    expect(el.message).toBe('');
+  });
+
+  it('shows the message and the error state', async () => {
+    const { el } = await renderInForm('name="file"');
+    el.message = 'Pick a file';
+    el.errored = true;
+    await el.updateComplete;
+    const tree = el.shadowRoot.querySelector('[role="tree"]');
+    const message = el.shadowRoot.querySelector('dile-input-message');
+    expect(message.message).toBe('Pick a file');
+    expect(message.errored).toBe(true);
+    expect(tree.getAttribute('aria-invalid')).toBe('true');
+    expect(tree.getAttribute('aria-describedby')).toBe(message.id);
+    expect(el.shadowRoot.querySelector('.container').classList.contains('errored')).toBe(true);
+  });
+
+  it('clears the error when the user selects a node with hide-error-on-input', async () => {
+    const { el } = await renderInForm('name="file" hide-error-on-input');
+    el.errored = true;
+    el.message = 'Pick a file';
+    await el.updateComplete;
+    rowOf(el, 'Notes.txt').click();
+    await el.updateComplete;
+    expect(el.errored).toBe(false);
+    expect(el.message).toBe('');
+    expect(el.shadowRoot.querySelector('dile-input-message')).toBeNull();
+  });
+
+  describe('inside a DileForm', () => {
+    async function renderDileForm() {
+      document.body.innerHTML = '<tree-test-form></tree-test-form>';
+      const form = document.body.querySelector('tree-test-form');
+      await form.updateComplete;
+      const [category, tags] = form.shadowRoot.querySelectorAll('dile-tree-view');
+      await category.updateComplete;
+      await tags.updateComplete;
+      return { form, category, tags };
+    }
+
+    it('gets and sets the data of the trees', async () => {
+      const { form, category, tags } = await renderDileForm();
+      await form.setData({ category: 'cv', tags: ['notes', 'empty'] });
+      await category.updateComplete;
+      expect(category.selectedNodes.map((node) => node.value)).toEqual(['cv']);
+      expect(form.getData()).toEqual({ category: 'cv', tags: ['notes', 'empty'] });
+      await form.setData({ category: null, tags: null });
+      await tags.updateComplete;
+      expect(category.isEmpty()).toBe(true);
+      expect(tags.value).toEqual([]);
+    });
+
+    it('validates required and the form shows the error in the tree', async () => {
+      const { form, category } = await renderDileForm();
+      let result = await form.validate({ focus: false });
+      expect(result.valid).toBe(false);
+      expect(Object.keys(result.errors)).toEqual(['category']);
+      await category.updateComplete;
+      expect(category.errored).toBe(true);
+      expect(category.message).toBe(result.errors.category);
+      expect(category.shadowRoot.querySelector('dile-input-message').errored).toBe(true);
+      category.select('notes');
+      await category.updateComplete;
+      result = await form.validate({ focus: false });
+      expect(result.valid).toBe(true);
+      await category.updateComplete;
+      expect(category.errored).toBe(false);
+    });
+
+    it('focuses the tree when it is the first invalid field', async () => {
+      const { form, category } = await renderDileForm();
+      await form.validate();
+      expect(category.shadowRoot.activeElement?.getAttribute('role')).toBe('treeitem');
+    });
+
+    it('shows server errors with showErrors()', async () => {
+      const { form, tags } = await renderDileForm();
+      form.showErrors({ tags: ['Too many tags'] });
+      await tags.updateComplete;
+      expect(tags.errored).toBe(true);
+      expect(tags.message).toBe('Too many tags');
     });
   });
 });

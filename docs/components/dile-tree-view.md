@@ -158,6 +158,26 @@ tree.addEventListener('dile-tree-view-move', (e) => {
 });
 ```
 
+## Form integration
+
+`dile-tree-view` is a form-associated custom element: give it a `name` and a native `<form>` sends the selected value, like a `<select>`.
+
+- Single selection sends one entry: `category=frontend`.
+- Multiple selection sends one entry per selected value, with the same name, so read it with `formData.getAll('tags')`.
+- With no selected node, or with `selection="none"`, nothing is sent. A disabled tree (its own `disabled`, or a disabled ancestor `<fieldset>` or form) is not sent either.
+- Resetting the form restores the value the tree had after its first render.
+
+```html
+<form>
+  <dile-tree-view name="tags" label="Tags" selection="multiple" required></dile-tree-view>
+  <button>Send</button>
+</form>
+```
+
+With `required`, the tree gets `aria-required` and the native `valueMissing` validity, so the browser blocks the submission while no node is selected (see [DileNativeValidity](/validation/dile-native-validity-mixin/)).
+
+It also works inside a [DileForm](/mixins/dile-form-mixin/) like the other Dile fields: `getData()` / `setData()` read and set its `value` (an array in multiple mode), it dispatches `element-changed` when its value changes, `required` is checked with its `isEmpty()` method (no value or an empty array is empty) and the form shows the errors, client or server side, with its `errored` and `message` properties: an outline around the tree and the message under it.
+
 ## Properties
 
 | Property | Type | Default | Description |
@@ -167,7 +187,12 @@ tree.addEventListener('dile-tree-view-move', (e) => {
 | `value` | `String \| Array` | `undefined` | Selected value (single) or array of values (multiple). As an attribute in multiple mode, a comma separated list. |
 | `expanded` | `Array` | `[]` | Values of the expanded branches. As an attribute, a comma separated list. |
 | `label` | `String` | `""` | Accessible name of the tree. |
-| `disabled` | `Boolean` | `false` | Disables the whole tree. |
+| `disabled` | `Boolean` | `false` | Disables the whole tree. A disabled tree is not sent with its form nor validated. |
+| `name` | `String` | `undefined` | Name of the field in form submissions and in `DileForm`. Reflected. |
+| `required` | `Boolean` | `false` | A node must be selected. Sets `aria-required` and the native `valueMissing` validity. Reflected. |
+| `errored` | `Boolean` | `false` | Error state: outline around the tree, `aria-invalid="true"` and the error color in the message. Set by `DileForm` when it shows errors. |
+| `message` | `String` | `""` | Message shown under the tree (an error message when `errored`), linked with `aria-describedby`. |
+| `hideErrorOnInput` | `Boolean` | `false` | Clears `errored` and `message` when the user selects a node. Exposed via `hide-error-on-input`. |
 | `expandOnClick` | `Boolean` | `false` | Clicking a branch row selects it and also toggles it. Exposed via `expand-on-click`. |
 | `emptyBranchText` | `String` | `"Empty"` | Text shown inside an expanded branch without children. Empty string to show nothing. Exposed via `empty-branch-text`. |
 | `emptyText` | `String` | `""` | Text shown when the tree has no nodes. Exposed via `empty-text`. |
@@ -179,6 +204,7 @@ tree.addEventListener('dile-tree-view-move', (e) => {
 | `canDrop` | `Function` | `undefined` | `(node, parentNode, index) => boolean`, for `sortable-mode="tree"`. Return `false` to forbid dropping `node` in `parentNode` (`null` for the root level) at `index`. |
 | `reorderMessage` | `Function` | English text | `({ node, label, position, size, parentNode, parentLabel }) => string`: text announced to screen readers after a move. |
 | `selectedNodes` | `Array` | | Read only. Node objects of the selected nodes. |
+| `isDisabled` | `Boolean` | | Read only. `true` when the tree is disabled by `disabled` or by a disabled ancestor fieldset or form. |
 
 Setting `value`, `expanded` or `items` from outside does not dispatch events. When the data changes, the selection is kept as it is, and if the focused node disappears the focus goes back to the first node.
 
@@ -193,6 +219,10 @@ Setting `value`, `expanded` or `items` from outside does not dispatch events. Wh
 - **focusNode(value)**: Moves the keyboard focus to a visible node.
 - **revealNode(value, { focus })**: Makes a node visible: expands its collapsed ancestors (dispatching `dile-tree-view-expanded-changed` for each one, disabled ancestors included), makes it the tab stop of the tree and scrolls it into view. The keyboard focus only moves with `{ focus: true }`, so it is safe to call on page load (e.g. to show the selected node). Returns a promise that resolves after the render, with `false` when the node does not exist.
 - **getNode(value)**: Returns the node object with that value.
+- **isEmpty()**: Returns `true` when no node is selected. Used by the `required` check of `DileForm` and of the native validity.
+- **clear()**: Unselects every node (`[]` in multiple mode, `''` otherwise).
+- **clearError()**: Sets `errored` to `false` and `message` to `''`.
+- **checkValidity()**, **reportValidity()**, **setCustomValidity(message)**: The native constraint validation API, from [DileNativeValidity](/validation/dile-native-validity-mixin/).
 - **setChildren(value, children)**: Sets the children of a branch and clears its loading state. With `items`, a new array is assigned to `items` (your objects are not mutated); with markup, `<dile-tree-node>` elements are appended.
 
 ## Events
@@ -200,6 +230,7 @@ Setting `value`, `expanded` or `items` from outside does not dispatch events. Wh
 All events bubble and are composed. `node` is the node object (from `items`, or built from the markup).
 
 - **dile-tree-view-selection-changed**: The selection changed by the user or `select()`. `detail`: `{ value, node, selected, selectedNodes }`, where `value` is the new tree value and `selected` whether `node` is now selected.
+- **element-changed**: The value changed after the first render (by the user, `select()`, a form reset or setting `value`). `detail`: `{ name, value }`. Used by `DileForm` and live validation.
 - **dile-tree-view-expanded-changed**: A branch was expanded or collapsed by the user, `expand()`, `collapse()` or `toggle()`. `detail`: `{ value, node, expanded, expandedValues }`.
 - **dile-tree-view-load**: A lazy branch needs its children. `detail`: `{ value, node }`.
 - **dile-tree-view-load-error**: `loadChildren` failed. `detail`: `{ value, node, error }`.
@@ -220,6 +251,7 @@ tree.addEventListener('dile-tree-view-selection-changed', (e) => {
 - **empty-branch**, **empty**: empty texts.
 - **handle**: the drag handle of each row in a `sortable` tree.
 - **drop-indicator**: the line that shows where a dragged node will be dropped.
+- **container**: the box around the tree, outlined when `errored`.
 
 ## CSS Custom Properties
 
@@ -270,6 +302,10 @@ Custom property | Description | Default
 --dile-tree-view-drop-indicator-color | Drop indicator line color, and outline of the branch that takes a dropped node | --dile-tree-view-focus-ring-color, --dile-link-color or #12c9e9
 --dile-tree-view-drop-indicator-width | Drop indicator line and branch outline thickness | 2px
 --dile-tree-view-dragging-opacity | Opacity of the node being dragged | 0.5
+--dile-tree-view-error-border-color | Outline color of the tree when `errored` | --dile-input-error-border-color or #c00
+--dile-tree-view-error-border-width | Outline width of the tree when `errored` | 1px
+
+The message under the tree is a [dile-input-message](/components/dile-input-message/), styled with `--dile-input-message-padding-top` (4px), `--dile-input-message-font-size` (0.875rem), `--dile-input-message-color` (#888) and `--dile-input-message-error-color` (#c00).
 
 ## Accessibility
 
@@ -279,6 +315,7 @@ The component follows the [WAI-ARIA tree view pattern](https://www.w3.org/WAI/AR
 - A single tab stop (roving tabindex): the focused node, else the first selected node, else the first node.
 - Selection is shown with a bolder label, not only with color. A start bar can be added with `--dile-tree-view-selected-indicator-width`.
 - Give the tree a name with the `label` property.
+- As a form field, the tree exposes `aria-required` when `required`, `aria-invalid="true"` when `errored`, and `aria-describedby` pointing to the message.
 
 Key | Action
 ----|-------
@@ -356,6 +393,42 @@ With `sortable`, the drag handles are hidden from assistive technologies and are
   customElements.define('tree-view-selection-demo', TreeViewSelectionDemo);
 </script>
 <tree-view-selection-demo></tree-view-selection-demo>
+```
+
+### Inside a form
+
+The tree is sent with the form. Submit it with no node selected to see the required error, and reset it to go back to the initial value.
+
+```html:preview
+<form id="tree-view-form-demo">
+  <dile-tree-view name="topics" label="Topics" selection="multiple" value="frontend" required hide-error-on-input message="Pick one or more topics">
+    <dile-tree-node value="web" label="Web development" expanded>
+      <dile-tree-node value="frontend" label="Frontend"></dile-tree-node>
+      <dile-tree-node value="backend" label="Backend"></dile-tree-node>
+    </dile-tree-node>
+    <dile-tree-node value="design" label="Design">
+      <dile-tree-node value="ux" label="UX"></dile-tree-node>
+      <dile-tree-node value="ui" label="UI"></dile-tree-node>
+    </dile-tree-node>
+  </dile-tree-view>
+  <p style="display: flex; gap: 0.5rem;">
+    <button type="submit">Send</button>
+    <button type="reset">Reset</button>
+  </p>
+  <p class="output">Submit the form to see its data.</p>
+</form>
+<script>
+  const form = document.getElementById('tree-view-form-demo');
+  const tree = form.querySelector('dile-tree-view');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.querySelector('.output').textContent = `topics: ${new FormData(form).getAll('topics').join(', ')}`;
+  });
+  tree.addEventListener('invalid', () => {
+    tree.errored = true;
+    tree.message = tree.validationMessage;
+  });
+</script>
 ```
 
 ### Lazy branches

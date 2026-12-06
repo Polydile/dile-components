@@ -138,9 +138,102 @@
         </dile-tree-node>
       </dile-tree-view>
     </div>
+
+    <div class="demo-block">
+      <h2>6. Inside a native form</h2>
+      <p>Single selection sends one entry; multiple selection one entry per value. Both trees are required. Disable the fieldset or reset the form to check the other form callbacks.</p>
+      <form id="native-form">
+        <fieldset id="native-fieldset">
+          <dile-tree-view class="framed" name="category" label="Category" value="frontend" required hide-error-on-input>
+            <dile-tree-node value="web" label="Web development" expanded>
+              <dile-tree-node value="frontend" label="Frontend"></dile-tree-node>
+              <dile-tree-node value="backend" label="Backend"></dile-tree-node>
+            </dile-tree-node>
+            <dile-tree-node value="design" label="Design"></dile-tree-node>
+          </dile-tree-view>
+          <dile-tree-view class="framed" name="tags" label="Tags" selection="multiple" required hide-error-on-input message="Choose one or more tags">
+            <dile-tree-node value="lit" label="Lit"></dile-tree-node>
+            <dile-tree-node value="css" label="CSS"></dile-tree-node>
+            <dile-tree-node value="a11y" label="Accessibility"></dile-tree-node>
+          </dile-tree-view>
+        </fieldset>
+        <p style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="submit">Send</button>
+          <button type="reset">Reset</button>
+          <button type="button" id="btn-toggle-fieldset">Toggle fieldset disabled</button>
+        </p>
+      </form>
+      <div id="native-log" class="log-panel">Submit the form to see the FormData</div>
+    </div>
+
+    <div class="demo-block">
+      <h2>7. Inside a DileForm</h2>
+      <p>The form validates the required tree and shows the error in it.</p>
+      <tree-demo-form id="dile-form"></tree-demo-form>
+      <p style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button type="button" id="btn-validate">Validate</button>
+        <button type="button" id="btn-server-error">Show a server error</button>
+        <button type="button" id="btn-reset-data">Reset data</button>
+      </p>
+      <div id="dile-form-log" class="log-panel">getData() will appear here</div>
+    </div>
   </div>
 
   <script type="module">
+    import { LitElement, html } from 'lit';
+    import { DileForm } from '@dile/ui/mixins/form/index.js';
+
+    const nativeForm = document.getElementById('native-form');
+    nativeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(nativeForm);
+      document.getElementById('native-log').textContent =
+        `category: ${JSON.stringify(data.getAll('category'))} · tags: ${JSON.stringify(data.getAll('tags'))}`;
+    });
+    nativeForm.querySelectorAll('dile-tree-view').forEach((tree) => {
+      tree.addEventListener('invalid', () => {
+        tree.errored = true;
+        tree.message = tree.validationMessage;
+      });
+    });
+    document.getElementById('btn-toggle-fieldset').addEventListener('click', () => {
+      const fieldset = document.getElementById('native-fieldset');
+      fieldset.disabled = !fieldset.disabled;
+    });
+
+    class TreeDemoForm extends DileForm(LitElement) {
+      render() {
+        return html`
+          <dile-tree-view class="framed" name="folder" label="Folder" required hide-error-on-input
+            .items=${[
+              { value: 'docs', label: 'Documents', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', expanded: true, children: [
+                { value: 'invoices', label: 'Invoices', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children: [] },
+                { value: 'contracts', label: 'Contracts', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children: [] },
+              ] },
+              { value: 'photos', label: 'Photos', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', children: [] },
+            ]}
+            @element-changed=${() => document.getElementById('dile-form-log').textContent = `getData(): ${JSON.stringify(this.getData())}`}
+          ></dile-tree-view>
+        `;
+      }
+    }
+    customElements.define('tree-demo-form', TreeDemoForm);
+    const dileForm = document.getElementById('dile-form');
+    document.getElementById('btn-validate').addEventListener('click', async () => {
+      const { valid, errors } = await dileForm.validate();
+      document.getElementById('dile-form-log').textContent = valid
+        ? `Valid: ${JSON.stringify(dileForm.getData())}`
+        : `Errors: ${JSON.stringify(errors)}`;
+    });
+    document.getElementById('btn-server-error').addEventListener('click', () => {
+      dileForm.showErrors({ folder: ['You cannot save files in this folder'] });
+    });
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      dileForm.clearErrors();
+      dileForm.resetData();
+    });
+
+
     document.getElementById('btn-reveal').addEventListener('click', () => {
       document.getElementById('markup-tree').revealNode('old', { focus: true });
     });
