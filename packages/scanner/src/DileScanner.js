@@ -374,7 +374,12 @@ export class DileScanner extends LitElement {
       maxSide: { type: Number, attribute: "max-side" },
       /** JPEG quality of each page, from 0 to 1. */
       quality: { type: Number },
-      /** File name without extension. Empty: `labels.filenamePrefix` plus date and time (`scan-2026-10-19-1530.pdf`). */
+      /**
+       * File name without extension. Empty: `labels.filenamePrefix` plus date
+       * and time (`scan-2026-10-19-1530.pdf`); in that case, with
+       * `output="images"`, each page that comes from a chosen image (not a
+       * camera photo) keeps the name of that image, with the `.jpg` extension.
+       */
       filename: { type: String },
       /** Partial object merged with the default texts (`DEFAULT_LABELS`): pass only the texts to change. */
       labels: { type: Object },
@@ -457,12 +462,23 @@ export class DileScanner extends LitElement {
     return this.shadowRoot.getElementById("modal");
   }
 
-  /** Opens the scanner with an empty document. */
-  open() {
+  /**
+   * Opens the scanner with an empty document. With `files` (an array or
+   * `FileList` of images), it skips the capture step and goes straight to
+   * the corner adjustment of each image, one after another, as if the user
+   * had chosen them with "Choose image" (only the first one without
+   * `multipage`).
+   * @param {File[]|FileList} [files]
+   */
+  open(files) {
     this._reset();
     this._saved = false;
     preloadEngine(this._engineOptions);
     this._modal.open();
+    const images = [...(files ?? [])];
+    if (images.length > 0) {
+      this._enqueue(images, { keepNames: true });
+    }
   }
 
   /** Closes the scanner, discarding the pages (dispatches the cancel event). */
@@ -720,15 +736,24 @@ export class DileScanner extends LitElement {
     if (files.length === 0) {
       return;
     }
+    // A camera photo gets a meaningless name ("image.jpg" on iOS), so only
+    // the chosen images keep theirs.
+    this._enqueue(files, { keepNames: input.id !== "camerainput" });
+  }
+
+  _enqueue(files, { keepNames }) {
     this._message = "";
-    this._queue = this.multipage ? files : files.slice(0, 1);
+    this._queue = (this.multipage ? files : files.slice(0, 1)).map((file) => ({
+      file,
+      sourceName: keepNames ? file.name : "",
+    }));
     this._processNextFile();
   }
 
   // The selected images are processed one by one: each one goes through the
   // corner adjustment before the next one.
   async _processNextFile() {
-    const file = this._queue.shift();
+    const { file, sourceName } = this._queue.shift() ?? {};
     if (!file) {
       this._step = this._pages.length ? "pages" : "capture";
       return;
@@ -765,6 +790,7 @@ export class DileScanner extends LitElement {
         sourceBlob,
         corners,
         rotation: 0,
+        sourceName,
         // Without multipage the new image replaces the current page.
         index: this.multipage || this._pages.length === 0 ? null : 0,
       });
@@ -857,6 +883,7 @@ export class DileScanner extends LitElement {
     const { blob, width, height } = await encodeJpeg(rotated, settings);
     return {
       sourceBlob: page.sourceBlob,
+      sourceName: page.sourceName,
       corners: page.corners,
       rotation: page.rotation,
       blob,
@@ -918,6 +945,7 @@ export class DileScanner extends LitElement {
       await this._startAdjust({
         canvas,
         sourceBlob: page.sourceBlob,
+        sourceName: page.sourceName,
         corners: page.corners,
         rotation: page.rotation,
         index,
@@ -1017,13 +1045,13 @@ export class DileScanner extends LitElement {
 
   async _buildResult(pages) {
     const name = this._baseFilename();
+    const names = this._pageFilenames(pages, name);
     const pageFiles = pages.map(
       (page, index) =>
-        new File(
-          [page.blob],
-          pages.length === 1 ? `${name}.jpg` : `${name}-${index + 1}.jpg`,
-          { type: "image/jpeg", lastModified: Date.now() },
-        ),
+        new File([page.blob], names[index], {
+          type: "image/jpeg",
+          lastModified: Date.now(),
+        }),
     );
     if (this.output === "images") {
       return {
@@ -1033,6 +1061,31 @@ export class DileScanner extends LitElement {
     }
     const file = await buildPdf(pages, `${name}.pdf`);
     return { size: file.size, detail: { file, pages: pageFiles } };
+  }
+
+  // Each page is "<name>.jpg" (one page) or "<name>-<n>.jpg". With
+  // output="images" and no filename, a page that comes from a chosen image
+  // keeps the name of that image (with .jpg), with "-2", "-3"... when two
+  // pages would get the same one.
+  _pageFilenames(pages, name) {
+    const numbered = (index) =>
+      pages.length === 1 ? `${name}.jpg` : `${name}-${index + 1}.jpg`;
+    if (this.output !== "images" || this.filename) {
+      return pages.map((_, index) => numbered(index));
+    }
+    const used = new Set();
+    return pages.map((page, index) => {
+      const base = page.sourceName?.replace(/\.[^.]*$/, "").trim();
+      if (!base) {
+        return numbered(index);
+      }
+      let candidate = `${base}.jpg`;
+      for (let n = 2; used.has(candidate); n++) {
+        candidate = `${base}-${n}.jpg`;
+      }
+      used.add(candidate);
+      return candidate;
+    });
   }
 
   _baseFilename() {

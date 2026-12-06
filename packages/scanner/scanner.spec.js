@@ -113,6 +113,82 @@ describe('dile-scanner', () => {
     expect(detail.pages).toEqual(detail.files);
   });
 
+  it('goes straight to the corner adjustment of the images given to open()', async () => {
+    const el = await renderScanner('multipage output="images"');
+    const files = [
+      await canvasToFile(documentCanvas(), 'electricity bill.png', 'image/png'),
+      await canvasToFile(documentCanvas(), 'ticket.jpeg'),
+    ];
+    el.open(files);
+    await el.updateComplete;
+
+    expect(query(el, 'dile-modal').opened).toBe(true);
+    for (let i = 0; i < files.length; i++) {
+      await acceptAdjust(el);
+      await waitForIdle(el);
+    }
+    await waitForPages(el, 2);
+    const detail = await save(el);
+
+    expect(detail.files.map((file) => file.name)).toEqual(['electricity bill.jpg', 'ticket.jpg']);
+  });
+
+  it('takes only the first image given to open() when it is not multipage', async () => {
+    const el = await renderScanner('output="images"');
+    el.open([await documentFile(), await documentFile()]);
+    await acceptAdjust(el);
+    await waitForPages(el, 1);
+    const detail = await save(el);
+
+    expect(detail.files.map((file) => file.name)).toEqual(['photo.jpg']);
+  });
+
+  it('skips an image given to open() when its adjustment is cancelled', async () => {
+    const el = await renderScanner('multipage output="images"');
+    el.open([
+      await canvasToFile(documentCanvas(), 'first.jpg'),
+      await canvasToFile(documentCanvas(), 'second.jpg'),
+    ]);
+    await waitForEditor(el);
+    button(el, 'x').click();
+    await acceptAdjust(el);
+    await waitForPages(el, 1);
+    const detail = await save(el);
+
+    expect(detail.files.map((file) => file.name)).toEqual(['second.jpg']);
+  });
+
+  it('keeps the names of the chosen images, numbering repeated ones and not camera photos', async () => {
+    const el = await openScanner('multipage output="images"');
+    await scanFiles(el, [
+      await canvasToFile(documentCanvas(), 'invoice.jpg'),
+      await canvasToFile(documentCanvas(), 'invoice.jpg'),
+    ]);
+    selectFiles(el, [await canvasToFile(documentCanvas(), 'image.jpg')], 'camerainput');
+    await acceptAdjust(el);
+    await waitForPages(el, 3);
+
+    const rotate = pageButtons(el, 'rotate-cw');
+    rotate[0].click();
+    await waitForIdle(el);
+    const detail = await save(el);
+
+    expect(detail.files.map((file) => file.name)).toEqual([
+      'invoice.jpg',
+      'invoice-2.jpg',
+      expect.stringMatching(/^scan-\d{4}-\d{2}-\d{2}-\d{4}-3\.jpg$/),
+    ]);
+  });
+
+  it('does not use the names of the chosen images in a PDF', async () => {
+    const el = await openScanner('multipage');
+    await scanFiles(el, [await canvasToFile(documentCanvas(), 'invoice.jpg')]);
+    const detail = await save(el);
+
+    expect(detail.file.name).toMatch(/^scan-.*\.pdf$/);
+    expect(detail.pages[0].name).toMatch(/^scan-.*\.jpg$/);
+  });
+
   it('returns an array of images even with a single page', async () => {
     const el = await openScanner('output="images"');
     await scanFiles(el, [await documentFile()]);

@@ -65,7 +65,7 @@ Photos are reduced to 3000 px on their longest side when read (iOS limits the ar
 | `maxBytes` | `Number` | `0` | Maximum size in bytes of the result; `0` means no limit. Exposed via `max-bytes`. |
 | `maxSide` | `Number` | `2000` | Longest side in pixels of each scanned page. Exposed via `max-side`. |
 | `quality` | `Number` | `0.8` | JPEG quality of each page, from `0` to `1`. |
-| `filename` | `String` | `""` | File name without extension. Empty: `labels.filenamePrefix` plus date and time (`scan-2026-10-19-1530.pdf`). |
+| `filename` | `String` | `""` | File name without extension. Empty: `labels.filenamePrefix` plus date and time (`scan-2026-10-19-1530.pdf`), and with `output="images"` each page that comes from a chosen image keeps its name (see [File names](#file-names)). |
 | `labels` | `Object` | `{}` | Partial object merged with the default texts (see [Labels](#labels)). Usually set as a property; the `labels` attribute also accepts a JSON string. |
 | `mlDetector` | `Boolean` | `false` | Detects the edges with scanic's neural detector (see [ML detector](#ml-detector)). Exposed via `ml-detector`. |
 | `mlAssetsUrl` | `String` | `""` | Base URL of a self-hosted copy of the `scanic-ml` files. Empty: they are downloaded from jsDelivr. Exposed via `ml-assets-url`. |
@@ -80,9 +80,15 @@ When `max-bytes` is set, the pages step shows the current size ("1.2 MB of 5 MB"
 
 Each PDF page takes the proportions of its image at 170 ppi: a full-width A4 scanned at 2000 px prints at roughly A4 size, while a receipt stays narrow. jsPDF embeds the JPEG files as they are (DCTDecode), without compressing them again, so the PDF weighs about the same as the sum of its pages.
 
+### File names {#file-names}
+
+With one page the file is `<name>.jpg` / `<name>.pdf`; with several, the pages are `<name>-1.jpg`, `<name>-2.jpg`... where `<name>` is `filename` or, when it is empty, the prefix and the date.
+
+With `output="images"` and no `filename`, each page that comes from a chosen image (with "Choose image" or passed to `open(files)`) keeps the name of that image with the `.jpg` extension: `electricity bill.png` gives `electricity bill.jpg`. Repeated names get `-2`, `-3`... Camera photos have no useful name (`image.jpg` on iOS), so they keep the numbered name. The PDF output always uses `filename` or the prefix and the date.
+
 ## Methods
 
-- **open()**: Opens the scanner with an empty document.
+- **open(files)**: Opens the scanner with an empty document. `files` is optional: an array or `FileList` of images. With it, the capture step is skipped and each image goes through the corner adjustment, one after another, as if the user had chosen them with "Choose image" (only the first one without `multipage`). Cancelling the adjustment of an image skips it. Useful to straighten images the user already selected somewhere else, such as a file input or a drop zone.
 - **close()**: Closes the scanner discarding the pages. Dispatches `dile-document-scan-cancelled`.
 
 ## Events
@@ -376,6 +382,28 @@ Returns one JPEG file per page instead of a PDF.
 
 ```html:preview
 <scanner-demo multipage output="images"></scanner-demo>
+```
+
+### Images chosen outside the scanner
+
+`open(files)` takes images selected somewhere else (here, a file input) straight to the corner adjustment. With `output="images"` each result keeps the name of its image.
+
+```html:preview
+<input type="file" id="outsideImages" accept="image/*" multiple>
+<dile-scanner id="outsideScanner" multipage output="images"></dile-scanner>
+<ul id="outsideResult"></ul>
+<script type="module">
+  const scanner = document.getElementById('outsideScanner');
+  document.getElementById('outsideImages').addEventListener('change', (e) => {
+    scanner.open(e.target.files);
+    e.target.value = '';
+  });
+  scanner.addEventListener('dile-document-scanned', (e) => {
+    document.getElementById('outsideResult').innerHTML = e.detail.files
+      .map((file) => `<li>${file.name} (${Math.round(file.size / 1024)} KB)</li>`)
+      .join('');
+  });
+</script>
 ```
 
 ### ML detector

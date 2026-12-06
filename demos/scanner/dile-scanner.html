@@ -44,6 +44,13 @@
       });
     });
 
+    const outsideScanner = document.getElementById('scannerOutside');
+    document.getElementById('outsideImages').addEventListener('change', (e) => {
+      outsideScanner.open(e.target.files);
+      e.target.value = '';
+    });
+    outsideScanner.addEventListener('dile-document-scanned', (e) => showResult('resultOutside', e.detail));
+
     document.getElementById('scannerMl').mlAssetsUrl = mlAssetsUrl;
 
     document.getElementById('scannerEs').labels = {
@@ -140,6 +147,14 @@
       <dile-button data-scanner="scannerImages" data-result="resultImages">Scan pages</dile-button>
       <dile-scanner id="scannerImages" multipage output="images" max-side="1600" quality="0.7"></dile-scanner>
       <div id="resultImages" class="result"></div>
+    </div>
+
+    <div class="demo-section">
+      <h2>Images chosen outside the scanner</h2>
+      <p><code>open(files)</code> takes the images of this input straight to the corner adjustment. Each result keeps the name of its image.</p>
+      <input type="file" id="outsideImages" accept="image/*" multiple>
+      <dile-scanner id="scannerOutside" multipage output="images"></dile-scanner>
+      <div id="resultOutside" class="result"></div>
     </div>
 
     <div class="demo-section">
