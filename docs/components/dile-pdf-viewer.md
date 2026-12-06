@@ -53,6 +53,8 @@ Use the component:
 - **language**: String, interface language. Supported: `"en"` (default), `"es"`.
 - **hideDownload**: Boolean, attribute `hide-download`. Does not render the download button of the toolbar, for apps that already have their own. The `download()` method still works. Default: `false`.
 - **hideFullscreen**: Boolean, attribute `hide-fullscreen`. Does not render the full screen button of the toolbar. It is not rendered either when the browser does not allow full screen. Default: `false`.
+- **hideCopy**: Boolean, attribute `hide-copy`. Does not render the copy button and disables the **C** key. The `copy()` method still works. Default: `false`.
+- **hideShare**: Boolean, attribute `hide-share`. Does not render the share button. The `share()` method still works. Default: `false`.
 - **disablePan**: Boolean, attribute `disable-pan`. Disables moving the page by dragging it with the mouse (see [Moving the page](#moving-the-page)). Default: `false`.
 
 ### Methods
@@ -66,6 +68,9 @@ Use the component:
 - **fitToView()**: Fits the page again with the mode in `fit` and keeps it fitted until the next zoom. Does nothing when `fit` is empty.
 - **toggleFullscreen()**: Enters full screen with the component, or leaves it. Returns a promise.
 - **download()**: Downloads the loaded PDF with the name in `filename`. Dispatches `dile-pdf-viewer-download-requested` before and `dile-pdf-viewer-downloaded` after. Returns a promise.
+- **copy()**: Copies the current page to the clipboard as a PNG image (see [Copy and share](#copy-and-share)). Call it from a click or a key press. Returns a promise that resolves with `true` when copied and `false` when it failed.
+- **share()**: Shares the PDF file through the Web Share API. Call it from a click or a key press. Returns a promise that resolves with `true` when shared and `false` when it was cancelled or failed.
+- **getPagePngBlob(pageNumber)**: Returns a promise of the page (the current `page` by default) rendered as a PNG `Blob`, at twice its size in PDF points: what `copy()` puts on the clipboard.
 - **loadDocument()**: Loads the PDF at `src` and renders the current page. It is called automatically on the first render and when `src` changes; call it to reload the same `src`. Returns a promise.
 - **renderPage()**: Renders the current `page` at the current `scale` on the canvas, at the resolution of the screen. With `fit`, it first sets `scale` to fit the page. Returns a promise.
 - **getPageInfoText()**: Returns the text of the page info (e.g. "Page 2 / 5") in the current language.
@@ -76,6 +81,10 @@ Use the component:
 - **dile-pdf-viewer-opened**: Fired when PDF is successfully loaded. Detail: `{ numPages: number }`
 - **dile-pdf-viewer-error**: Fired when PDF fails to load. Detail: `{ error: Error }`
 - **dile-pdf-viewer-page-changed**: Fired when page changes. Detail: `{ page: number, numPages: number }`
+- **dile-pdf-viewer-copied**: Fired when the current page has been copied to the clipboard. Detail: `{ type: "image/png" }`
+- **dile-pdf-viewer-copy-error**: Fired when copying fails. Detail: `{ error }`
+- **dile-pdf-viewer-shared**: Fired when the file has been shared. Detail: `{ file: File }`
+- **dile-pdf-viewer-share-error**: Fired when sharing fails (not when the user cancels the share sheet). Detail: `{ error }`
 - **dile-pdf-viewer-download-requested**: Fired before download begins.
 - **dile-pdf-viewer-downloaded**: Fired after download completes.
 - **dile-pdf-viewer-fullscreen-changed**: Fired when the component enters or leaves full screen. Detail: `{ fullscreen: boolean }`
@@ -91,6 +100,18 @@ By default the page is drawn at a fixed `scale`, so in a narrow container it ove
 The page is fitted again when the viewer changes size, enters or leaves full screen and changes the page (pages can have different sizes). When the user zooms, the zoom is kept: the fit button of the toolbar, the **0** key or `fitToView()` fit the page again. The fit button is only rendered with `fit`, and it is disabled while the page is fitted.
 
 The page is always drawn at the resolution of the screen (`devicePixelRatio`), so it looks sharp on HiDPI and mobile screens.
+
+### Copy and share
+
+The toolbar has a copy button and a share button, to send what you are seeing to a chat, a mail or another app:
+
+- **Copy** (or the **C** key) puts the current page on the clipboard as a PNG image, at twice its size in PDF points whatever the zoom, so you can paste it in a chat. The clipboard of the browsers only accepts text and images: a PDF file cannot be copied.
+- **Share** opens the share sheet of the system with the PDF file (the name in `filename`), to send the real document.
+
+Browser support:
+
+- Copying needs the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), only available in secure pages (HTTPS or `localhost`) and, inside an iframe, with `allow="clipboard-write"`. The copy button is not rendered when it is not available.
+- Sharing files needs the [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share): mobile browsers and Safari support it, desktop Chrome and Edge depend on the operating system and desktop Firefox does not. The share button is only rendered after the load, when the browser can share the file.
 
 ### Moving the page
 
@@ -114,6 +135,7 @@ When the page does not fit in the canvas area, for example after zooming in, you
 | **-** | Zoom out |
 | **0** | Fit the page again (only with `fit`) |
 | **F** | Enter or leave full screen |
+| **C** | Copy the current page as an image |
 
 - Handled keys call `preventDefault()` so the host page does not scroll (especially with **Space**).
 - Keyboard shortcuts are active only when the component has focus or the mouse is over it.

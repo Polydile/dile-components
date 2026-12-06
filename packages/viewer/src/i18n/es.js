@@ -8,6 +8,12 @@ export const translations = {
   loading_file: 'Cargando archivo…',
   error_loading_file: 'No se ha podido cargar el archivo.',
   shortcuts_zoom: 'Más o Igual para acercar, Menos para alejar; F para entrar y salir de pantalla completa.',
+  copy: 'Copiar',
+  share: 'Compartir',
+  copied: 'Copiado al portapapeles.',
+  copy_error: 'No se ha podido copiar al portapapeles.',
+  share_error: 'No se ha podido compartir el archivo.',
+  shortcuts_copy: 'C para copiar.',
   shortcuts_note: 'Los atajos solo están activos cuando el componente tiene el foco o el puntero está encima.',
 
   // dile-pdf-viewer
@@ -24,6 +30,8 @@ export const translations = {
   pdf_shortcuts_fit: '0 para volver a ajustar la página a la vista.',
   fit_width: 'Ajustar al ancho',
   fit_page: 'Ajustar la página completa',
+  pdf_copy: 'Copiar la página como imagen',
+  pdf_shortcuts_copy: 'C para copiar la página actual como imagen.',
 
   // dile-image-viewer
   image_viewer_label: 'Visor de imágenes',
@@ -33,6 +41,8 @@ export const translations = {
   rotate_left: 'Girar a la izquierda',
   rotate_right: 'Girar a la derecha',
   fit_to_view: 'Ajustar a la vista',
+  image_copy: 'Copiar la imagen',
+  image_shortcuts_copy: 'C para copiar la imagen.',
   image_keyboard_shortcuts:
     'Atajos de teclado: R para girar a la derecha, Mayús+R para girar a la izquierda; 0 para ajustar la imagen a la vista; ' +
     'flechas para mover la imagen cuando no cabe.',
@@ -40,6 +50,8 @@ export const translations = {
   // dile-text-viewer
   text_viewer_label: 'Visor de texto',
   text_loaded: 'Archivo cargado.',
+  text_copy: 'Copiar el texto',
+  text_shortcuts_copy: 'C para copiar el texto.',
   text_keyboard_shortcuts:
     'Atajos de teclado: flechas, Re Pág, Av Pág, Inicio y Fin para desplazar el texto cuando no cabe.',
 

@@ -51,11 +51,27 @@ Any image format the browser can show is supported (PNG, JPG, GIF, WebP, AVIF, S
 | `language` | `String` | `"en"` | Interface language: `"en"` or `"es"`. |
 | `hideDownload` | `Boolean` | `false` | Does not render the download button. Exposed via `hide-download`. The `download()` method still works. |
 | `hideFullscreen` | `Boolean` | `false` | Does not render the full screen button. Exposed via `hide-fullscreen`. |
+| `hideCopy` | `Boolean` | `false` | Does not render the copy button and disables the **C** key. Exposed via `hide-copy`. The `copy()` method still works. |
+| `hideShare` | `Boolean` | `false` | Does not render the share button. Exposed via `hide-share`. The `share()` method still works. |
 | `disablePan` | `Boolean` | `false` | Disables dragging the image with the mouse. Exposed via `disable-pan`. |
 
 ### Fit to view
 
 At `scale` `1` the image fits the width of the viewer, never bigger than its natural size, so small images are not enlarged. When the canvas area has a maximum height (`--dile-image-viewer-canvas-max-height`), or in full screen, the image fits that height too. The image is fitted again when the viewer changes its size or the image is rotated.
+
+### Copy and share
+
+The toolbar has a copy button and a share button, to send the image to a chat, a mail or another app:
+
+- **Copy** (or the **C** key) puts the image on the clipboard as PNG, at its natural size (not the zoom) and with the current rotation. Any format is converted to PNG, the only image format the clipboard accepts.
+- **Share** opens the share sheet of the system with the original image file (the name in `filename` or `src`), without the rotation.
+
+Both fetch the image again, so a cross-origin image needs CORS: without it, copying dispatches `dile-image-viewer-copy-error` and the share button is not rendered.
+
+Browser support:
+
+- Copying needs the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/write), only available in secure pages (HTTPS or `localhost`) and, inside an iframe, with `allow="clipboard-write"`. The copy button is not rendered when it is not available.
+- Sharing files needs the [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share): mobile browsers and Safari support it, desktop Chrome and Edge depend on the operating system and desktop Firefox does not. The share button is only rendered after the load, when the browser can share the file.
 
 ## Methods
 
@@ -66,6 +82,9 @@ At `scale` `1` the image fits the width of the viewer, never bigger than its nat
 - **rotateRight()**: Rotates the image 90 degrees clockwise and dispatches `dile-image-viewer-rotated`.
 - **toggleFullscreen()**: Enters full screen with the component, or leaves it. Returns a promise.
 - **download()**: Downloads the image. Dispatches `dile-image-viewer-download-requested` before and `dile-image-viewer-downloaded` after. Returns a promise. The image is fetched again: when that fails (a cross-origin image without CORS), the browser opens the image instead.
+- **copy()**: Copies the image to the clipboard as PNG, rotated as shown. Call it from a click or a key press. Returns a promise that resolves with `true` when copied and `false` when it failed.
+- **share()**: Shares the image file through the Web Share API. Call it from a click or a key press. Returns a promise that resolves with `true` when shared and `false` when it was cancelled or failed.
+- **getPngBlob()**: Returns a promise of the image as a PNG `Blob`, at its natural size and rotated: what `copy()` puts on the clipboard. Rejects when the image cannot be read (cross-origin without CORS).
 - **loadDocument()**: Loads the image at `src`. Called automatically on the first render and when `src` changes; call it to reload the same `src`. Returns a promise.
 - **getZoomText()**: Returns the text of the zoom level ("Zoom level: 125%") in the current language.
 
@@ -74,6 +93,10 @@ At `scale` `1` the image fits the width of the viewer, never bigger than its nat
 - **dile-image-viewer-opened**: The image is loaded. `detail`: `{ naturalWidth, naturalHeight }`.
 - **dile-image-viewer-error**: The image failed to load. `detail`: `{ error }`.
 - **dile-image-viewer-rotated**: The image was rotated through the toolbar, the keyboard or the rotation methods. `detail`: `{ rotation }`.
+- **dile-image-viewer-copied**: The image was copied to the clipboard. `detail`: `{ type: "image/png" }`.
+- **dile-image-viewer-copy-error**: Copying failed. `detail`: `{ error }`.
+- **dile-image-viewer-shared**: The file was shared. `detail`: `{ file }`.
+- **dile-image-viewer-share-error**: Sharing failed (not when the user cancels the share sheet). `detail`: `{ error }`.
 - **dile-image-viewer-download-requested**: A download starts.
 - **dile-image-viewer-downloaded**: The download link was clicked.
 - **dile-image-viewer-fullscreen-changed**: The component entered or left full screen. `detail`: `{ fullscreen }`.
@@ -92,6 +115,7 @@ All the events bubble and are composed.
 | **Shift + R** | Rotate left |
 | **Arrow keys** | Move the image when it does not fit |
 | **F** | Enter or leave full screen |
+| **C** | Copy the image |
 
 The shortcuts are active only when the component has focus or the mouse is over it, and they are ignored in `input`, `textarea` and `select` elements and with **Ctrl**, **Cmd** or **Alt** pressed (so **Ctrl + +** is still the zoom of the browser).
 

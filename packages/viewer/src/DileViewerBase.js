@@ -4,22 +4,28 @@ import '@dile/iconlib/lucide-icons/zoom-out.js';
 import '@dile/iconlib/lucide-icons/download.js';
 import '@dile/iconlib/lucide-icons/maximize.js';
 import '@dile/iconlib/lucide-icons/minimize.js';
+import '@dile/iconlib/lucide-icons/copy.js';
+import '@dile/iconlib/lucide-icons/check.js';
+import '@dile/iconlib/lucide-icons/share-2.js';
 import { DileI18nMixin } from './DileI18nMixin.js';
 import { translations as defaultTranslations } from './i18n/en.js';
+
+/** Time the copy button shows the check icon after copying, in milliseconds. */
+const COPIED_FEEDBACK_TIME = 1500;
 
 /**
  * Base class of the viewers of `@dile/viewer` (`dile-pdf-viewer`, `dile-image-viewer`, `dile-text-viewer`).
  * It is not a custom element: extend it to create a viewer with the same interface.
  *
- * It renders the toolbar (with zoom, full screen and download buttons) and the canvas area, and implements:
+ * It renders the toolbar (with zoom, full screen, copy, share and download buttons) and the canvas area, and implements:
  * the load of `src` (dropping the results of old loads when `src` changes while loading), zoom keeping the point
  * at the center of the visible area in place, moving the content by dragging it with the mouse, contextual
- * keyboard shortcuts (active while the component has focus or the mouse is over it), full screen, download
- * and a live region that announces the load and the zoom changes.
+ * keyboard shortcuts (active while the component has focus or the mouse is over it), full screen, copy to the
+ * clipboard, share through the Web Share API, download and a live region that announces the load and the zoom changes.
  *
  * A viewer sets `static eventPrefix` (its events are `<eventPrefix>-opened`, `<eventPrefix>-error`...) and
- * implements `_loadSource(src)`, `_applyLoaded(result)`, `_isLoaded()`, `renderViewerContent()` and `_contentElement`.
- * The other `_` methods are hooks with a default implementation.
+ * implements `_loadSource(src)`, `_applyLoaded(result)`, `_isLoaded()`, `renderViewerContent()`, `_contentElement`
+ * and `_getCopyContent()`. The other `_` methods are hooks with a default implementation.
  */
 export class DileViewerBase extends DileI18nMixin(LitElement) {
 
@@ -46,6 +52,14 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
       hideFullscreen: { type: Boolean, attribute: 'hide-fullscreen' },
       /** Disables moving the visible part of the content by dragging it with the mouse when it does not fit in the canvas area. Attribute `disable-pan`. */
       disablePan: { type: Boolean, attribute: 'disable-pan' },
+      /** Does not render the copy button of the toolbar and disables the `C` key. The `copy()` method still works. The button is not rendered either when the browser cannot write to the clipboard. Attribute `hide-copy`. */
+      hideCopy: { type: Boolean, attribute: 'hide-copy' },
+      /** Does not render the share button of the toolbar. The `share()` method still works. The button is only rendered when the browser can share the loaded file (Web Share API). Attribute `hide-share`. */
+      hideShare: { type: Boolean, attribute: 'hide-share' },
+      /** Whether the copy button shows the check icon, after copying. */
+      _copied: { state: true },
+      /** Whether the browser can share the loaded file. */
+      _canShare: { state: true },
       /** Whether the content overflows the canvas area and can be dragged. */
       _pannable: { state: true },
       /** Whether the user is dragging the content. */
@@ -65,6 +79,26 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
     this.hideDownload = false;
     this.hideFullscreen = false;
     this.disablePan = false;
+    this.hideCopy = false;
+    this.hideShare = false;
+    this._copied = false;
+    this._canShare = false;
+    /**
+     * Timer that hides the check icon of the copy button.
+     * @private
+     */
+    this._copiedTimer = null;
+    /**
+     * Promise of the `File` to share, prepared after the load so `share()` can call `navigator.share()`
+     * while the click is still a user gesture.
+     * @private
+     */
+    this._sharePromise = null;
+    /**
+     * The `File` to share, once `_sharePromise` resolves.
+     * @private
+     */
+    this._shareFile = null;
     this._pannable = false;
     this._panning = false;
     this._fullscreen = false;
@@ -133,6 +167,8 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
       this.announcer.parentNode.removeChild(this.announcer);
     }
     this.announcer = null;
+    clearTimeout(this._copiedTimer);
+    this._copied = false;
   }
 
   firstUpdated() {
@@ -167,6 +203,9 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
     if (changedProperties.has('disablePan') || changedProperties.has('loading') || changedProperties.has('errorMessage')) {
       this._updatePannable();
     }
+    if (changedProperties.has('hideShare') && !this.hideShare && this._isLoaded() && !this.loading && !this._sharePromise) {
+      this._prepareShare();
+    }
   }
 
   /**
@@ -191,6 +230,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
      * @private
      */
     this._loadFailed = false;
+    this._resetShare();
     try {
       const result = await this._loadSource(src);
       // A newer load started while this one was in progress: drop this result.
@@ -202,6 +242,9 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
       await this._renderView();
       this.announce(this._loadedAnnouncement());
       this._dispatch('opened', this._openedDetail());
+      if (!this.hideShare) {
+        this._prepareShare();
+      }
     } catch (error) {
       if (src !== this._loadedSrc) {
         return;
@@ -301,6 +344,153 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
     this._dispatch('downloaded');
   }
 
+  /**
+   * Copies what the viewer shows to the clipboard: the text in `dile-text-viewer`, the image (rotated, as PNG)
+   * in `dile-image-viewer` and the current page (as a PNG image) in `dile-pdf-viewer`. Dispatches
+   * `<prefix>-copied` or `<prefix>-copy-error`, and announces the result.
+   *
+   * Call it from a user gesture (a click or a key press), and synchronously: the browsers only allow
+   * writing to the clipboard there. It needs `navigator.clipboard` (secure pages; in an iframe, the
+   * `clipboard-write` permission).
+   * @returns {Promise<boolean>} Resolves with `true` when copied, `false` when it failed. Never rejects.
+   */
+  copy() {
+    let write;
+    let contentError = null;
+    let type = 'text/plain';
+    try {
+      const content = this._isLoaded() && !this.loading && !this.errorMessage ? this._getCopyContent() : null;
+      if (!content) {
+        throw new Error('There is nothing loaded to copy');
+      }
+      const clipboard = navigator.clipboard;
+      if (!clipboard) {
+        throw new Error('The clipboard is not available');
+      }
+      if (typeof content.text === 'string') {
+        write = clipboard.writeText(content.text);
+      } else {
+        type = content.type;
+        // Remember the error of the content: the clipboard reports a generic one.
+        const blob = Promise.resolve(content.blob);
+        blob.catch((error) => { contentError = error; });
+        // Safari needs the ClipboardItem created during the gesture, with a promise of the content.
+        write = clipboard.write([new ClipboardItem({ [type]: blob })]);
+      }
+    } catch (error) {
+      write = Promise.reject(error);
+    }
+    return write.then(() => {
+      this._showCopied();
+      this.announce(this.translations.copied || defaultTranslations.copied);
+      this._dispatch('copied', { type });
+      return true;
+    }, (error) => {
+      const reported = contentError || error;
+      console.warn(`${this.localName}: copy failed`, reported);
+      this.announce(this.translations.copy_error || defaultTranslations.copy_error);
+      this._dispatch('copy-error', { error: reported });
+      return false;
+    });
+  }
+
+  /** @private */
+  _showCopied() {
+    clearTimeout(this._copiedTimer);
+    this._copied = true;
+    this._copiedTimer = setTimeout(() => { this._copied = false; }, COPIED_FEEDBACK_TIME);
+  }
+
+  /**
+   * Whether the browser can copy the content of this viewer to the clipboard.
+   * @protected
+   * @returns {boolean}
+   */
+  _copySupported() {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+      return false;
+    }
+    return typeof ClipboardItem.supports !== 'function' || ClipboardItem.supports('image/png');
+  }
+
+  /** @private */
+  _showCopyButton() {
+    return !this.hideCopy && this._copySupported();
+  }
+
+  /**
+   * Shares the loaded file (the same file and name as `download()`) through the Web Share API, so the user can send
+   * it to another app (a chat, the mail...). Dispatches `<prefix>-shared`, or `<prefix>-share-error` when it fails;
+   * cancelling the share sheet is not an error. Call it from a user gesture.
+   *
+   * The share button is only rendered when the browser can share the file (`navigator.canShare()`): mobile browsers
+   * and Safari can; desktop Chrome depends on the system, and desktop Firefox cannot.
+   * @returns {Promise<boolean>} Resolves with `true` when shared, `false` when it was cancelled or failed. Never rejects.
+   */
+  async share() {
+    try {
+      if (!shareSupported()) {
+        throw new Error('The Web Share API is not available');
+      }
+      // The file is usually ready: then `navigator.share()` is called during the gesture.
+      const file = this._shareFile || await (this._sharePromise || this._prepareShare());
+      if (!file) {
+        throw new Error('There is no file to share');
+      }
+      await navigator.share({ files: [file], title: file.name });
+      this._dispatch('shared', { file });
+      return true;
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        return false;
+      }
+      console.warn(`${this.localName}: share failed`, error);
+      this.announce(this.translations.share_error || defaultTranslations.share_error);
+      this._dispatch('share-error', { error });
+      return false;
+    }
+  }
+
+  /** @private */
+  _resetShare() {
+    this._sharePromise = null;
+    this._shareFile = null;
+    this._canShare = false;
+  }
+
+  /**
+   * Builds the `File` to share and checks whether the browser can share it.
+   * @private
+   * @returns {Promise<File|null>}
+   */
+  _prepareShare() {
+    const src = this.src;
+    const promise = (async () => {
+      // Without the Web Share API there is nothing to prepare (and no need to fetch an image again).
+      if (!shareSupported() || !this._isLoaded()) {
+        return null;
+      }
+      const blob = await this._getDownloadBlob();
+      if (!blob) {
+        return null;
+      }
+      return new File([blob], this._getDownloadName(), { type: blob.type });
+    })().catch(() => null);
+    this._sharePromise = promise;
+    promise.then((file) => {
+      if (this._sharePromise !== promise || src !== this.src) {
+        return;
+      }
+      this._shareFile = file;
+      try {
+        this._canShare = !!file && !!navigator.canShare({ files: [file] });
+      } catch (_) {
+        this._canShare = false;
+      }
+    });
+    return promise;
+  }
+
   /** @private */
   _getDownloadName() {
     if (this.filename) {
@@ -361,6 +551,11 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
     if ((e.key === 'f' || e.key === 'F') && this._canFullscreen()) {
       e.preventDefault();
       this.toggleFullscreen();
+      return;
+    }
+    if ((e.key === 'c' || e.key === 'C') && this._showCopyButton() && this._isLoaded()) {
+      e.preventDefault();
+      this.copy();
       return;
     }
     if (this._handleKey(e, isSpace)) {
@@ -490,6 +685,33 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
    */
   async _getDownloadBlob() {
     return null;
+  }
+
+  /**
+   * What `copy()` puts on the clipboard: `{ text }` for text, or `{ type, blob }` with a MIME type the clipboard
+   * accepts (`"image/png"`) and the Blob or a promise of it. Called synchronously during the user gesture,
+   * only while a file is loaded: return a promise in `blob` for content that takes time to generate.
+   * @protected
+   * @returns {{ text: string } | { type: string, blob: Blob|Promise<Blob> } | null}
+   */
+  _getCopyContent() {
+    return null;
+  }
+
+  /**
+   * Label of the copy button.
+   * @protected
+   */
+  _copyLabel() {
+    return this.translations.copy || '';
+  }
+
+  /**
+   * Description of the `C` key, for the keyboard shortcuts of the toolbar.
+   * @protected
+   */
+  _copyShortcutText() {
+    return this.translations.shortcuts_copy || '';
   }
 
   /** @protected */
@@ -667,6 +889,16 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   }
 
   /** @private */
+  _onCopyClick() {
+    this.copy();
+  }
+
+  /** @private */
+  _onShareClick() {
+    this.share();
+  }
+
+  /** @private */
   _onScroll() {
     this._dispatch('scrolled');
   }
@@ -675,7 +907,10 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
 
   render() {
     const t = this.translations;
-    const shortcuts = [this._keyboardShortcutsText(), t.shortcuts_zoom, t.shortcuts_note].filter(Boolean).join(' ');
+    const showCopy = this._showCopyButton();
+    const shortcuts = [this._keyboardShortcutsText(), t.shortcuts_zoom, showCopy ? this._copyShortcutText() : '', t.shortcuts_note]
+      .filter(Boolean).join(' ');
+    const ready = this._isLoaded() && !this.loading && !this.errorMessage;
     return html`
       <div role="region" aria-label="${this._viewerLabel()}" aria-description="${shortcuts}" class="Toolbar">
         ${this.renderToolbarStart()}
@@ -692,6 +927,18 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
             ${this._fullscreen
               ? html`<dile-lucide-icon-minimize></dile-lucide-icon-minimize>`
               : html`<dile-lucide-icon-maximize></dile-lucide-icon-maximize>`}
+          </button>
+        ` : ''}
+        ${showCopy ? html`
+          <button class="Copy-button" @click="${this._onCopyClick}" ?disabled=${!ready} aria-label="${this._copyLabel()}">
+            ${this._copied
+              ? html`<dile-lucide-icon-check></dile-lucide-icon-check>`
+              : html`<dile-lucide-icon-copy></dile-lucide-icon-copy>`}
+          </button>
+        ` : ''}
+        ${!this.hideShare && this._canShare ? html`
+          <button class="Share-button" @click="${this._onShareClick}" ?disabled=${!ready} aria-label="${t.share}">
+            <dile-lucide-icon-share-2></dile-lucide-icon-share-2>
           </button>
         ` : ''}
         ${this.hideDownload ? '' : html`
@@ -740,4 +987,9 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   renderViewerContent() {
     return '';
   }
+}
+
+/** Whether the browser has the Web Share API with files (`navigator.share()` and `navigator.canShare()`). */
+function shareSupported() {
+  return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
 }

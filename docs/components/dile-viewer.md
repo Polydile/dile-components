@@ -67,9 +67,23 @@ The functions `detectViewerType(url)`, `viewerTypeFromMime(mime)` and `fileExten
 | `language` | `String` | `"en"` | Interface language: `"en"` or `"es"`. |
 | `hideDownload` | `Boolean` | `false` | Does not render the download button. Exposed via `hide-download`. |
 | `hideFullscreen` | `Boolean` | `false` | Does not render the full screen button. Exposed via `hide-fullscreen`. |
+| `hideCopy` | `Boolean` | `false` | Does not render the copy button (and disables the **C** key). Exposed via `hide-copy`. |
+| `hideShare` | `Boolean` | `false` | Does not render the share button. Exposed via `hide-share`. |
 | `disablePan` | `Boolean` | `false` | Disables dragging the content with the mouse. Exposed via `disable-pan`. |
 | `resolvedType` | `String` | `null` | Type of the file shown: `"pdf"`, `"image"`, `"text"`, `""` when it is not supported, or `null` before the first detection ends (read only). |
-| `viewer` | `HTMLElement` | `null` | The inner viewer element (read only getter). Use it to call its methods: `el.viewer.zoomIn()`, `el.viewer.download()`... |
+| `viewer` | `HTMLElement` | `null` | The inner viewer element (read only getter). Use it to call its methods: `el.viewer.zoomIn()`, `el.viewer.download()`, `el.viewer.copy()`... |
+
+## Copy and share
+
+Every inner viewer has a copy button (also the **C** key) and a share button, to send what is shown to a chat, a mail or another app. The clipboard of the browsers only accepts text and images, so each viewer copies what it can:
+
+| Viewer | Copy | Share |
+|---|---|---|
+| PDF | The current page, as a PNG image | The PDF file |
+| Image | The image as PNG, rotated as shown, at its natural size | The image file |
+| Text | The text, as plain text | The text file |
+
+The copy button is only rendered when the browser can write to the clipboard (secure pages; in an iframe, with `allow="clipboard-write"`), and the share button when it can share the file with the [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share) (mobile browsers and Safari; desktop Chrome and Edge depending on the operating system; not desktop Firefox). See [Copy and share in dile-pdf-viewer](/components/dile-pdf-viewer/#copy-and-share) for the details.
 
 ## Methods
 

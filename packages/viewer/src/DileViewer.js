@@ -74,6 +74,10 @@ export class DileViewer extends DileI18nMixin(LitElement) {
       hideDownload: { type: Boolean, attribute: 'hide-download' },
       /** Does not render the full screen button. Attribute `hide-fullscreen`. */
       hideFullscreen: { type: Boolean, attribute: 'hide-fullscreen' },
+      /** Does not render the copy button (and disables the `C` key). Passed to the inner viewer. Attribute `hide-copy`. */
+      hideCopy: { type: Boolean, attribute: 'hide-copy' },
+      /** Does not render the share button. Passed to the inner viewer. Attribute `hide-share`. */
+      hideShare: { type: Boolean, attribute: 'hide-share' },
       /** Disables moving the content by dragging it with the mouse. Attribute `disable-pan`. */
       disablePan: { type: Boolean, attribute: 'disable-pan' },
       /** Type of the file being shown: `"pdf"`, `"image"`, `"text"`, `""` when it is not supported, or `null` before the first detection ends. While the type of a new `src` is detected, the previous file stays visible. Set by the component (read only in practice). */
@@ -95,6 +99,8 @@ export class DileViewer extends DileI18nMixin(LitElement) {
     this.syntax = '';
     this.hideDownload = false;
     this.hideFullscreen = false;
+    this.hideCopy = false;
+    this.hideShare = false;
     this.disablePan = false;
     this.resolvedType = null;
     this._shownSrc = '';
@@ -201,6 +207,8 @@ export class DileViewer extends DileI18nMixin(LitElement) {
             language="${ifDefined(this.language)}"
             ?hide-download=${this.hideDownload}
             ?hide-fullscreen=${this.hideFullscreen}
+            ?hide-copy=${this.hideCopy}
+            ?hide-share=${this.hideShare}
             ?disable-pan=${this.disablePan}
           ></dile-pdf-viewer>
         `;
@@ -214,6 +222,8 @@ export class DileViewer extends DileI18nMixin(LitElement) {
             language="${ifDefined(this.language)}"
             ?hide-download=${this.hideDownload}
             ?hide-fullscreen=${this.hideFullscreen}
+            ?hide-copy=${this.hideCopy}
+            ?hide-share=${this.hideShare}
             ?disable-pan=${this.disablePan}
           ></dile-image-viewer>
         `;
@@ -227,6 +237,8 @@ export class DileViewer extends DileI18nMixin(LitElement) {
             language="${ifDefined(this.language)}"
             ?hide-download=${this.hideDownload}
             ?hide-fullscreen=${this.hideFullscreen}
+            ?hide-copy=${this.hideCopy}
+            ?hide-share=${this.hideShare}
             ?disable-pan=${this.disablePan}
           ></dile-text-viewer>
         `;

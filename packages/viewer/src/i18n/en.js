@@ -8,6 +8,12 @@ export const translations = {
   loading_file: 'Loading file…',
   error_loading_file: 'Could not load the file.',
   shortcuts_zoom: 'Plus or Equals to zoom in, Minus to zoom out; F to switch to full screen and back.',
+  copy: 'Copy',
+  share: 'Share',
+  copied: 'Copied to the clipboard.',
+  copy_error: 'Could not copy to the clipboard.',
+  share_error: 'Could not share the file.',
+  shortcuts_copy: 'C to copy.',
   shortcuts_note: 'Shortcuts are active only while the component has focus or the pointer is over it.',
 
   // dile-pdf-viewer
@@ -24,6 +30,8 @@ export const translations = {
   pdf_shortcuts_fit: '0 to fit the page to the view again.',
   fit_width: 'Fit to width',
   fit_page: 'Fit the whole page',
+  pdf_copy: 'Copy page as image',
+  pdf_shortcuts_copy: 'C to copy the current page as an image.',
 
   // dile-image-viewer
   image_viewer_label: 'Image viewer',
@@ -33,6 +41,8 @@ export const translations = {
   rotate_left: 'Rotate left',
   rotate_right: 'Rotate right',
   fit_to_view: 'Fit to view',
+  image_copy: 'Copy image',
+  image_shortcuts_copy: 'C to copy the image.',
   image_keyboard_shortcuts:
     'Keyboard shortcuts: R to rotate right, Shift+R to rotate left; 0 to fit the image to the view; ' +
     'arrow keys to move the image when it does not fit.',
@@ -40,6 +50,8 @@ export const translations = {
   // dile-text-viewer
   text_viewer_label: 'Text viewer',
   text_loaded: 'File loaded.',
+  text_copy: 'Copy text',
+  text_shortcuts_copy: 'C to copy the text.',
   text_keyboard_shortcuts:
     'Keyboard shortcuts: arrow keys, Page Up, Page Down, Home and End to scroll the text when it does not fit.',
 

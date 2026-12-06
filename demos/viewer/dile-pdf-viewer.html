@@ -36,6 +36,9 @@
       margin: 1rem 0;
       border-radius: 4px;
     }
+    .event-log { min-height: 1.5em; margin: 0.5rem 0; padding: 0.5rem; background: #f4f4f4; font-size: 0.85rem; }
+    .paste-box { min-height: 4rem; padding: 0.5rem; border: 1px dashed #999; }
+    .paste-box img { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -99,6 +102,24 @@
       </dile-pdf-viewer>
     </div>
 
+
+    <div class="demo-section">
+      <h2>Copy and share</h2>
+      <p>The copy button (or <kbd>C</kbd>) copies the current page as a PNG image. Share sends the PDF file. The share button only appears when the browser can share the file (mobile, Safari...). The events are logged below; paste in the box to check the clipboard.</p>
+      <dile-pdf-viewer id="copy-share" src="./crud-docs.pdf" filename="crud-docs.pdf" fit="width" style="--dile-pdf-viewer-canvas-max-height: 400px;"></dile-pdf-viewer>
+      <pre id="copy-share-log" class="event-log"></pre>
+      <div class="paste-box" contenteditable="true" aria-label="Paste here">Paste here (Ctrl+V / Cmd+V)</div>
+      <script type="module">
+        const viewer = document.getElementById('copy-share');
+        const log = document.getElementById('copy-share-log');
+        ['copied', 'copy-error', 'shared', 'share-error'].forEach((name) => {
+          viewer.addEventListener(`dile-pdf-viewer-${name}`, (e) => {
+            const detail = e.detail?.error ? e.detail.error.message : e.detail?.file ? e.detail.file.name : JSON.stringify(e.detail);
+            log.textContent = `${e.type}: ${detail}\n` + log.textContent;
+          });
+        });
+      </script>
+    </div>
   </div>
 </body>
 </html>

@@ -11,8 +11,9 @@ const STAGE_MARGIN = 16;
 
 /**
  * Image viewer with the same interface as `dile-pdf-viewer`: a toolbar to rotate, zoom, fit the image to the view,
- * switch to full screen and download the file (the download and full screen buttons can be hidden with `hide-download`
- * and `hide-fullscreen`), keyboard shortcuts (active while the component has focus or the mouse is over it) and live
+ * switch to full screen, copy the image (as PNG, rotated as shown), share the file and download it (the download,
+ * full screen, copy and share buttons can be hidden with `hide-download`, `hide-fullscreen`, `hide-copy` and
+ * `hide-share`), keyboard shortcuts (active while the component has focus or the mouse is over it) and live
  * regions that announce the load and zoom changes. The texts are available in English and Spanish.
  *
  * `scale` is relative to the size that fits the image in the canvas area: at `1` the whole image is visible (never
@@ -21,12 +22,16 @@ const STAGE_MARGIN = 16;
  * point at the center of the visible area in place.
  *
  * Any image format the browser can show is supported. The image is loaded on the first render and again every time
- * `src` changes. To download it, the image is fetched again: when that fails (a cross-origin image without CORS),
- * the browser opens the image instead.
+ * `src` changes. To download, share or copy it, the image is fetched again: when that fails (a cross-origin image
+ * without CORS), the download opens the image instead, the share button is not rendered and copying reports an error.
  *
  * @fires dile-image-viewer-opened - When the image is loaded. `detail`: `{ naturalWidth, naturalHeight }`: size of the image in pixels. Bubbles and is composed.
  * @fires dile-image-viewer-error - When the image fails to load. `detail`: `{ error }`. Bubbles and is composed.
  * @fires dile-image-viewer-rotated - When the image is rotated through the toolbar, the keyboard or the rotation methods. `detail`: `{ rotation }`: the new rotation in degrees. Bubbles and is composed.
+ * @fires dile-image-viewer-copied - When the image has been copied to the clipboard as PNG, rotated as shown, at its natural size. `detail`: `{ type }`: `"image/png"`. Bubbles and is composed.
+ * @fires dile-image-viewer-copy-error - When copying fails (a cross-origin image without CORS, no clipboard permission...). `detail`: `{ error }`. Bubbles and is composed.
+ * @fires dile-image-viewer-shared - When the image file has been shared through the Web Share API. `detail`: `{ file }`: the shared `File`. Bubbles and is composed.
+ * @fires dile-image-viewer-share-error - When sharing fails. Not dispatched when the user cancels the share sheet. `detail`: `{ error }`. Bubbles and is composed.
  * @fires dile-image-viewer-download-requested - When a download starts, before the file is fetched. No `detail`. Bubbles and is composed.
  * @fires dile-image-viewer-downloaded - After the download link has been clicked. No `detail`. Bubbles and is composed.
  * @fires dile-image-viewer-fullscreen-changed - When the component enters or leaves full screen. `detail`: `{ fullscreen }`. Bubbles and is composed.
@@ -204,6 +209,60 @@ export class DileImageViewer extends DileViewerBase {
     }
   }
 
+  /**
+   * The image as PNG, with the current rotation, at its natural size.
+   * @protected
+   */
+  _getCopyContent() {
+    return { type: 'image/png', blob: this.getPngBlob() };
+  }
+
+  /**
+   * The loaded image as a PNG Blob, at its natural size and with the current `rotation` applied: what `copy()`
+   * puts on the clipboard. Any format the browser shows (JPG, WebP, SVG...) is converted. Rejects when the image
+   * cannot be read: a cross-origin image served without CORS.
+   * @returns {Promise<Blob>}
+   */
+  async getPngBlob() {
+    const rotation = normalizeRotation(this.rotation);
+    const blob = await this._getDownloadBlob();
+    if (!blob) {
+      throw new Error('The image cannot be read: a cross-origin image needs CORS to be copied');
+    }
+    if (blob.type === 'image/png' && rotation === 0) {
+      return blob;
+    }
+    const url = URL.createObjectURL(blob);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const width = image.naturalWidth || this.naturalWidth;
+      const height = image.naturalHeight || this.naturalHeight;
+      const rotated = rotation % 180 !== 0;
+      const canvas = document.createElement('canvas');
+      canvas.width = rotated ? height : width;
+      canvas.height = rotated ? width : height;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.drawImage(image, -width / 2, -height / 2, width, height);
+      return await canvasToPng(canvas);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  /** @protected */
+  _copyLabel() {
+    return this.translations.image_copy;
+  }
+
+  /** @protected */
+  _copyShortcutText() {
+    return this.translations.image_shortcuts_copy;
+  }
+
   /** @protected */
   _openedDetail() {
     return { naturalWidth: this.naturalWidth, naturalHeight: this.naturalHeight };
@@ -339,6 +398,13 @@ export class DileImageViewer extends DileViewerBase {
       </div>
     `;
   }
+}
+
+/** PNG Blob of the content of a canvas. */
+function canvasToPng(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The image could not be converted to PNG'))), 'image/png');
+  });
 }
 
 /** Rotation between `0` and `270`. */
