@@ -3,13 +3,13 @@ title: Text Viewer
 package: '@dile/viewer'
 element: '&lt;dile-text-viewer&gt;'
 status: experimental
-summary: Viewer of text files (plain text, Markdown, CSV, JSON, logs, code) with font zoom, full screen and download, with the same look as dile-pdf-viewer.
+summary: Viewer of text files (plain text, Markdown, CSV, JSON, logs, source code) with syntax highlighting, font zoom, full screen and download, with the same look as dile-pdf-viewer.
 tags: media
 ---
 
 # dile-text-viewer
 
-Web Component to view text files as they are: plain text, Markdown, CSV, JSON, logs, configuration files or source code. It does not render Markdown or HTML. It has the same interface and look as [dile-pdf-viewer](/components/dile-pdf-viewer/) and [dile-image-viewer](/components/dile-image-viewer/). To show several types of files with a single element, use [dile-viewer](/components/dile-viewer/).
+Web Component to view text files as they are: plain text, Markdown, CSV, JSON, logs, configuration files or source code, with syntax highlighting. It does not render Markdown or HTML. It has the same interface and look as [dile-pdf-viewer](/components/dile-pdf-viewer/) and [dile-image-viewer](/components/dile-image-viewer/). To show several types of files with a single element, use [dile-viewer](/components/dile-viewer/).
 
 ## Installation
 
@@ -33,6 +33,47 @@ Use the component:
 
 The file at `src` must be on the same origin or served with CORS enabled. Long lines wrap.
 
+## Syntax highlighting {#syntax-highlighting}
+
+Source code is highlighted with [highlight.js](https://highlightjs.org/). The language is the `syntax` property or, when it is empty, the one of the extension of `filename` or `src`:
+
+| `syntax` | Extensions |
+|---|---|
+| `bash` | `sh`, `bash`, `zsh` |
+| `css` | `css` |
+| `javascript` | `js`, `mjs`, `cjs`, `jsx` |
+| `json` | `json`, `jsonl` |
+| `markdown` | `md`, `markdown` |
+| `php` | `php` |
+| `python` | `py` |
+| `sql` | `sql` |
+| `typescript` | `ts`, `tsx`, `mts`, `cts` |
+| `xml` | `xml`, `html`, `htm`, `svg`, `xhtml` (with the CSS and JavaScript inside) |
+| `yaml` | `yml`, `yaml` |
+
+```html
+<dile-text-viewer src="/api/files/42" filename="script.py"></dile-text-viewer>
+<dile-text-viewer src="query.txt" syntax="sql"></dile-text-viewer>
+<dile-text-viewer src="app.js" syntax="none"></dile-text-viewer>
+```
+
+highlight.js and each language are imported the first time they are needed, with an `import()` written in full for each language, so bundlers like Vite or webpack emit every language as a separate file. A plain text file downloads nothing more, and a Python file only downloads the core of highlight.js and Python (about 10 KB gzipped). The text is shown at once and highlighted when the language is ready. Texts longer than `DileTextViewer.maxHighlightLength` characters (500,000) are not highlighted.
+
+### Other languages
+
+Register any other [language of highlight.js](https://github.com/highlightjs/highlight.js/blob/main/SUPPORTED_LANGUAGES.md), or a language of your own, with `registerSyntax(name, loader, { extensions })`. Import it from `@dile/viewer/syntax.js`, which does not import any viewer:
+
+```javascript
+import { registerSyntax } from '@dile/viewer/syntax.js';
+
+registerSyntax('rust', () => import('highlight.js/lib/languages/rust'), { extensions: ['rs'] });
+registerSyntax('dart', () => import('highlight.js/lib/languages/dart'), { extensions: ['dart'] });
+```
+
+The loader is only called the first time a file of that language is shown. The extensions detect the language, and they are also text files for [dile-viewer](/components/dile-viewer/). Registering a built-in name replaces its loader.
+
+`@dile/viewer/syntax.js` also exports `detectSyntax(url)` (the language of a file name), `availableSyntaxes()` (the names of the built-in and registered languages) and `highlightCode(code, syntax)` (a promise of the highlighted HTML, or `null` when the language is not available).
+
 ## Properties
 
 | Property | Type | Default | Description |
@@ -41,6 +82,8 @@ The file at `src` must be on the same origin or served with CORS enabled. Long l
 | `filename` | `String` | `""` | File name used to download the file. When empty, the name in `src` is used. |
 | `scale` | `Number` | `1` | Zoom of the font size. Range: `0.5` to `3`, in steps of `0.1`. |
 | `text` | `String` | `null` | Text of the loaded file (read only). |
+| `syntax` | `String` | `""` | Language to highlight the text (`"javascript"`, `"python"`...). Empty to detect it from the extension of `filename` or `src`, `"none"` to show plain text. |
+| `resolvedSyntax` | `String` | `""` | Language the text is highlighted with, `""` while it is shown as plain text (read only). |
 | `loading` | `Boolean` | `true` | Whether the file is being loaded (read only). |
 | `errorMessage` | `String` | `""` | Error message when the file fails to load (read only). |
 | `language` | `String` | `"en"` | Interface language: `"en"` or `"es"`. |
@@ -103,6 +146,14 @@ Custom property | Description | Default
 --dile-text-viewer-page-max-width | Maximum width of the page | 60rem
 --dile-text-viewer-font-family | Font of the text | monospace
 --dile-text-viewer-font-size | Font size at `scale` `1` | 0.875rem
+--dile-text-viewer-syntax-keyword | Keywords | #cf222e
+--dile-text-viewer-syntax-type | Types, built-in names, meta (decorators, preprocessor) | #953800
+--dile-text-viewer-syntax-string | Strings and regular expressions | #0a3069
+--dile-text-viewer-syntax-number | Numbers and literals (`true`, `null`...) | #0550ae
+--dile-text-viewer-syntax-comment | Comments | #6e7781
+--dile-text-viewer-syntax-title | Function and class names, Markdown headings | #8250df
+--dile-text-viewer-syntax-attribute | Attributes, properties, keys and variables | #0550ae
+--dile-text-viewer-syntax-tag | HTML/XML tag names and CSS selectors | #116329
 
 ## dile-text-viewer demos
 
@@ -113,6 +164,35 @@ Custom property | Description | Default
   import '@dile/viewer/text-viewer.js';
 </script>
 <dile-text-viewer src="/files/viewer-sample.md"></dile-text-viewer>
+```
+
+### Source Code
+
+The language is detected from the extension of `src`.
+
+```html:preview
+<dile-text-viewer src="/files/viewer-sample.py"></dile-text-viewer>
+```
+
+### Dark Syntax Theme
+
+```html:preview
+<style>
+  .dark-code-viewer {
+    --dile-text-viewer-canvas-max-height: 300px;
+    --dile-text-viewer-page-background: #1e1e2e;
+    --dile-text-viewer-page-color: #cdd6f4;
+    --dile-text-viewer-syntax-keyword: #cba6f7;
+    --dile-text-viewer-syntax-type: #fab387;
+    --dile-text-viewer-syntax-string: #a6e3a1;
+    --dile-text-viewer-syntax-number: #fab387;
+    --dile-text-viewer-syntax-comment: #7f849c;
+    --dile-text-viewer-syntax-title: #89b4fa;
+    --dile-text-viewer-syntax-attribute: #89dceb;
+    --dile-text-viewer-syntax-tag: #f38ba8;
+  }
+</style>
+<dile-text-viewer class="dark-code-viewer" src="/files/viewer-sample.py"></dile-text-viewer>
 ```
 
 ### Limited Height and Custom Font

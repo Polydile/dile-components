@@ -64,6 +64,8 @@ export class DileViewer extends DileI18nMixin(LitElement) {
       scale: { type: Number },
       /** Alternative text of an image. Passed to `dile-image-viewer`. */
       alt: { type: String },
+      /** Language to highlight a text file (`"javascript"`, `"none"`...). Passed to `dile-text-viewer`, which detects it from the extension when it is empty. */
+      syntax: { type: String },
       /** Interface language: `"en"` or `"es"`. Passed to the inner viewer. */
       language: { type: String },
       /** Does not render the download button. Attribute `hide-download`. */
@@ -87,6 +89,7 @@ export class DileViewer extends DileI18nMixin(LitElement) {
     this.page = undefined;
     this.scale = undefined;
     this.alt = '';
+    this.syntax = '';
     this.hideDownload = false;
     this.hideFullscreen = false;
     this.disablePan = false;
@@ -215,6 +218,7 @@ export class DileViewer extends DileI18nMixin(LitElement) {
           <dile-text-viewer
             src="${this._shownSrc}"
             filename="${this.filename}"
+            syntax="${this.syntax}"
             scale="${ifDefined(this.scale)}"
             language="${ifDefined(this.language)}"
             ?hide-download=${this.hideDownload}

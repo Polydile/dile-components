@@ -19,6 +19,18 @@
       --dile-viewer-color: #0c57a2;
       --dile-viewer-canvas-background: #34495e;
     }
+    .dark-code {
+      --dile-text-viewer-page-background: #1e1e2e;
+      --dile-text-viewer-page-color: #cdd6f4;
+      --dile-text-viewer-syntax-keyword: #cba6f7;
+      --dile-text-viewer-syntax-type: #fab387;
+      --dile-text-viewer-syntax-string: #a6e3a1;
+      --dile-text-viewer-syntax-number: #fab387;
+      --dile-text-viewer-syntax-comment: #7f849c;
+      --dile-text-viewer-syntax-title: #89b4fa;
+      --dile-text-viewer-syntax-attribute: #89dceb;
+      --dile-text-viewer-syntax-tag: #f38ba8;
+    }
   </style>
 </head>
 <body>
@@ -27,6 +39,21 @@
     <div class="demo-section">
       <h2>Basic text viewer</h2>
       <dile-text-viewer src="./sample.md"></dile-text-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Python code, highlighted from the extension</h2>
+      <dile-text-viewer src="./sample.py"></dile-text-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Dark syntax theme with custom properties</h2>
+      <dile-text-viewer class="dark-code" src="./sample.py" style="--dile-text-viewer-canvas-max-height: 300px;"></dile-text-viewer>
+    </div>
+
+    <div class="demo-section">
+      <h2>Plain text with syntax="none"</h2>
+      <dile-text-viewer src="./sample.py" syntax="none" style="--dile-text-viewer-canvas-max-height: 200px;"></dile-text-viewer>
     </div>
 
     <div class="demo-section">

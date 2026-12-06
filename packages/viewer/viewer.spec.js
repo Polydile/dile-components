@@ -92,6 +92,14 @@ describe('dile-viewer', () => {
     expect(el.viewer.localName).toBe('dile-text-viewer');
   });
 
+  it('passes syntax to dile-text-viewer, which highlights the code', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('SELECT 1'));
+    const { el } = await renderViewer('src="query.txt" syntax="sql"');
+
+    expect(el.viewer.syntax).toBe('sql');
+    await vi.waitFor(() => expect(el.viewer.resolvedSyntax).toBe('sql'));
+  });
+
   it('uses the extension of filename when src has none', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('x'));
     const { event } = await renderViewer('src="/download/42" filename="notes.md"');

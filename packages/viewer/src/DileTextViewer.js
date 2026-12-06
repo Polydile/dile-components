@@ -1,6 +1,8 @@
 import { html, css } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { DileViewerBase } from './DileViewerBase.js';
 import { viewerStyles } from './viewerStyles.js';
+import { detectSyntax, highlightCode } from './syntax.js';
 
 /**
  * Viewer of text files (plain text, Markdown, CSV, JSON, logs, source code...) with the same interface as
@@ -8,6 +10,10 @@ import { viewerStyles } from './viewerStyles.js';
  * and download the file (the download and full screen buttons can be hidden with `hide-download` and `hide-fullscreen`),
  * keyboard shortcuts (active while the component has focus or the mouse is over it) and live regions that announce
  * the load and zoom changes. The texts are available in English and Spanish.
+ *
+ * Source code is highlighted with highlight.js. The language is `syntax` or, when it is empty, the one of the
+ * extension of `filename` or `src`. highlight.js and each language are imported the first time they are needed,
+ * so a plain text file downloads nothing more. Use `registerSyntax()` to add other languages.
  *
  * Long lines wrap. Set `--dile-text-viewer-canvas-max-height` to limit the height of the viewer: a longer text
  * scrolls inside it, and can be dragged with the mouse (disabled with `disable-pan`).
@@ -37,6 +43,14 @@ import { viewerStyles } from './viewerStyles.js';
  * @cssprop [--dile-text-viewer-page-max-width=60rem] - Maximum width of the page.
  * @cssprop [--dile-text-viewer-font-family=monospace] - Font of the text.
  * @cssprop [--dile-text-viewer-font-size=0.875rem] - Font size of the text at `scale` `1`.
+ * @cssprop [--dile-text-viewer-syntax-keyword=#cf222e] - Color of keywords in highlighted code.
+ * @cssprop [--dile-text-viewer-syntax-type=#953800] - Color of types, built-in names and meta (preprocessor, decorators).
+ * @cssprop [--dile-text-viewer-syntax-string=#0a3069] - Color of strings and regular expressions.
+ * @cssprop [--dile-text-viewer-syntax-number=#0550ae] - Color of numbers and literals (`true`, `null`...).
+ * @cssprop [--dile-text-viewer-syntax-comment=#6e7781] - Color of comments.
+ * @cssprop [--dile-text-viewer-syntax-title=#8250df] - Color of function and class names, and Markdown headings.
+ * @cssprop [--dile-text-viewer-syntax-attribute=#0550ae] - Color of attributes, properties, keys and variables.
+ * @cssprop [--dile-text-viewer-syntax-tag=#116329] - Color of HTML/XML tag names and CSS selectors.
  * @cssprop [--dile-gray-very-light-color=#f4f4f4] - Theme color, fallback of the toolbar background.
  * @cssprop [--dile-on-gray-very-light-color=#303030] - Theme color, fallback of the toolbar text and icons.
  */
@@ -66,6 +80,38 @@ export class DileTextViewer extends DileViewerBase {
         .Canvas-wrapper {
           padding: 0 1rem;
         }
+        .hljs-keyword, .hljs-doctag, .hljs-template-tag, .hljs-meta .hljs-keyword {
+          color: var(--dile-text-viewer-syntax-keyword, #cf222e);
+        }
+        .hljs-type, .hljs-built_in, .hljs-meta, .hljs-symbol {
+          color: var(--dile-text-viewer-syntax-type, #953800);
+        }
+        .hljs-string, .hljs-regexp, .hljs-link, .hljs-meta .hljs-string {
+          color: var(--dile-text-viewer-syntax-string, #0a3069);
+        }
+        .hljs-number, .hljs-literal, .hljs-bullet {
+          color: var(--dile-text-viewer-syntax-number, #0550ae);
+        }
+        .hljs-comment, .hljs-quote {
+          color: var(--dile-text-viewer-syntax-comment, #6e7781);
+          font-style: italic;
+        }
+        .hljs-title, .hljs-section {
+          color: var(--dile-text-viewer-syntax-title, #8250df);
+        }
+        .hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable,
+        .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id, .hljs-selector-pseudo {
+          color: var(--dile-text-viewer-syntax-attribute, #0550ae);
+        }
+        .hljs-name, .hljs-selector-tag {
+          color: var(--dile-text-viewer-syntax-tag, #116329);
+        }
+        .hljs-section, .hljs-strong {
+          font-weight: bold;
+        }
+        .hljs-emphasis {
+          font-style: italic;
+        }
       `,
     ];
   }
@@ -76,6 +122,15 @@ export class DileTextViewer extends DileViewerBase {
       scale: { type: Number },
       /** Text of the loaded file, or `null` before it loads. Set by the component (read only in practice). */
       text: { type: String },
+      /**
+       * Language to highlight the text: `"javascript"`, `"python"`... (see `availableSyntaxes()`). Empty (the default)
+       * to detect it from the extension of `filename` or `src`; `"none"` to show the text without highlighting.
+       */
+      syntax: { type: String },
+      /** Language the text is highlighted with, or `""` when it is shown as plain text. Set by the component (read only in practice). */
+      resolvedSyntax: { type: String, attribute: false },
+      /** HTML of the highlighted text. */
+      _highlighted: { state: true },
     };
   }
 
@@ -83,7 +138,16 @@ export class DileTextViewer extends DileViewerBase {
     super();
     this.scale = 1;
     this.text = null;
+    this.syntax = '';
+    this.resolvedSyntax = '';
+    this._highlighted = null;
   }
+
+  /**
+   * Texts longer than this number of characters are not highlighted, as highlighting them would block the page.
+   * Change it in the class: `DileTextViewer.maxHighlightLength = 1000000`.
+   */
+  static maxHighlightLength = 500000;
 
   get minScale() { return 0.5; }
   get maxScale() { return 3; }
@@ -101,6 +165,59 @@ export class DileTextViewer extends DileViewerBase {
   /** @protected */
   _applyLoaded(text) {
     this.text = text;
+  }
+
+  updated(changedProperties) {
+    super.updated(changedProperties);
+    if (['text', 'syntax', 'filename', 'src'].some((name) => changedProperties.has(name))) {
+      this._highlight();
+    }
+  }
+
+  /**
+   * Language to highlight the text with: `syntax`, or the one of the extension of `filename` or `src`.
+   * @private
+   */
+  _syntaxToUse() {
+    const syntax = String(this.syntax || '').toLowerCase();
+    if (syntax === 'none') {
+      return '';
+    }
+    return syntax || detectSyntax(this.filename) || detectSyntax(this.src);
+  }
+
+  /**
+   * Highlights `text`. The plain text is shown until the highlighted one is ready.
+   * @private
+   */
+  async _highlight() {
+    const text = this.text;
+    const syntax = this._syntaxToUse();
+    const key = `${syntax}|${text}`;
+    if (key === this._highlightKey) {
+      return;
+    }
+    /**
+     * Language and text of the last highlight started, to drop the results of old ones.
+     * @private
+     */
+    this._highlightKey = key;
+    this._highlighted = null;
+    this.resolvedSyntax = '';
+    if (!syntax || !text || text.length > this.constructor.maxHighlightLength) {
+      return;
+    }
+    let highlighted = null;
+    try {
+      highlighted = await highlightCode(text, syntax);
+    } catch (error) {
+      console.error(`${this.localName}: error highlighting ${syntax}`, error);
+    }
+    if (key !== this._highlightKey || highlighted === null) {
+      return;
+    }
+    this._highlighted = highlighted;
+    this.resolvedSyntax = syntax;
   }
 
   /** @protected */
@@ -166,6 +283,7 @@ export class DileTextViewer extends DileViewerBase {
   /** @protected */
   renderViewerContent() {
     const hidden = this.loading || !!this.errorMessage || !this._isLoaded();
-    return html`<pre class="Page" style="--_text-viewer-scale: ${this.scale}" ?hidden=${hidden}>${this.text ?? ''}</pre>`;
+    const content = this._highlighted !== null ? unsafeHTML(this._highlighted) : (this.text ?? '');
+    return html`<pre class="Page ${this.resolvedSyntax ? 'hljs' : ''}" style="--_text-viewer-scale: ${this.scale}" ?hidden=${hidden}>${content}</pre>`;
   }
 }

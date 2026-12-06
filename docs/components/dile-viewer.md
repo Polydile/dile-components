@@ -15,7 +15,7 @@ Web Component to show files of several types with a single element. It detects t
 |---|---|---|
 | `pdf` | [dile-pdf-viewer](/components/dile-pdf-viewer/) | PDF |
 | `image` | [dile-image-viewer](/components/dile-image-viewer/) | PNG, JPG, GIF, WebP, AVIF, SVG, BMP, ICO |
-| `text` | [dile-text-viewer](/components/dile-text-viewer/) | TXT, MD, CSV, JSON, XML, YAML, logs, source code... |
+| `text` | [dile-text-viewer](/components/dile-text-viewer/) | TXT, MD, CSV, JSON, XML, YAML, logs, source code (highlighted)... |
 
 Each viewer is imported the first time it is needed, so PDF.js is only downloaded when a PDF is shown.
 
@@ -62,6 +62,7 @@ The functions `detectViewerType(url)`, `viewerTypeFromMime(mime)` and `fileExten
 | `page` | `Number` | `undefined` | Page of a PDF, passed to `dile-pdf-viewer`. |
 | `scale` | `Number` | `undefined` | Zoom level, passed to the inner viewer. When not set, each viewer uses its own default. |
 | `alt` | `String` | `""` | Alternative text of an image, passed to `dile-image-viewer`. |
+| `syntax` | `String` | `""` | Language to highlight a text file, passed to `dile-text-viewer`, which detects it from the extension when it is empty. See [syntax highlighting](/components/dile-text-viewer/#syntax-highlighting). |
 | `language` | `String` | `"en"` | Interface language: `"en"` or `"es"`. |
 | `hideDownload` | `Boolean` | `false` | Does not render the download button. Exposed via `hide-download`. |
 | `hideFullscreen` | `Boolean` | `false` | Does not render the full screen button. Exposed via `hide-fullscreen`. |
@@ -109,6 +110,7 @@ Custom property | Description | Default
   <dile-button data-src="/pdf/crud-docs.pdf">PDF</dile-button>
   <dile-button data-src="/images/viewer-landscape.svg">Image</dile-button>
   <dile-button data-src="/files/viewer-sample.md">Text</dile-button>
+  <dile-button data-src="/files/viewer-sample.py">Python</dile-button>
 </div>
 <dile-viewer
   id="viewer-switch"

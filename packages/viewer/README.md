@@ -4,7 +4,7 @@ Web Components to view files, all with the same interface (toolbar, zoom, drag t
 
 - `dile-pdf-viewer` (`@dile/viewer/pdf-viewer.js`): PDF viewer powered by PDF.js.
 - `dile-image-viewer` (`@dile/viewer/image-viewer.js`): image viewer with fit to view and rotation.
-- `dile-text-viewer` (`@dile/viewer/text-viewer.js`): viewer of text files (plain text, Markdown, CSV, JSON, code...).
+- `dile-text-viewer` (`@dile/viewer/text-viewer.js`): viewer of text files (plain text, Markdown, CSV, JSON, code...), with syntax highlighting (highlight.js, loaded on demand). Add languages with `registerSyntax()` from `@dile/viewer/syntax.js`.
 - `dile-viewer` (`@dile/viewer/viewer.js`): detects the type of the file and shows it with the matching viewer, imported only when needed.
 
 ## Docs and demos

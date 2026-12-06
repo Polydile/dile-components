@@ -12,6 +12,7 @@ Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). O
 
 - `dile-image-viewer`: image viewer with zoom (relative to fit to view), rotation, drag to pan, full screen and download.
 - `dile-text-viewer`: viewer of text files with font zoom, full screen and download.
+- `dile-text-viewer`: syntax highlighting with highlight.js, imported on demand with each language. `syntax` property (detected from the extension when empty, `"none"` for plain text), `resolvedSyntax`, `--dile-text-viewer-syntax-*` colors and `registerSyntax()` (in `@dile/viewer/syntax.js`) to add languages. `dile-viewer` passes `syntax` to it.
 - `dile-viewer`: detects the type of a file (extension, `data:` MIME type or `Content-Type`) and shows it with the matching viewer, imported on demand.
 - `DileViewerBase`: base class shared by the viewers, exported in `index.js`, with the helpers `detectViewerType()`, `viewerTypeFromMime()` and `fileExtension()`.
 - `dile-pdf-viewer`: full screen button (hidden with `hide-fullscreen`), `toggleFullscreen()`, `dile-pdf-viewer-fullscreen-changed` event, `+`/`-` and `F` keyboard shortcuts, focusable canvas area, `getZoomText()`.

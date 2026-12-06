@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import './text-viewer.js';
+import { registerSyntax, detectSyntax, availableSyntaxes, highlightCode } from './syntax.js';
+import { detectViewerType } from './src/viewerType.js';
 
 describe('dile-text-viewer', () => {
   function waitForEvent(el, eventName) {
@@ -100,5 +102,89 @@ describe('dile-text-viewer', () => {
     const down = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
     document.dispatchEvent(down);
     expect(down.defaultPrevented).toBe(false);
+  });
+
+  describe('syntax highlighting', () => {
+    function waitForHighlight(el) {
+      return vi.waitFor(() => expect(el.resolvedSyntax).toBeTruthy(), { timeout: 5000 });
+    }
+
+    it('detects the language from the extension of filename or src', () => {
+      expect(detectSyntax('/src/app.mjs?v=1')).toBe('javascript');
+      expect(detectSyntax('main.py')).toBe('python');
+      expect(detectSyntax('index.html')).toBe('xml');
+      expect(detectSyntax('notes.txt')).toBe('');
+      expect(availableSyntaxes()).toContain('typescript');
+    });
+
+    it('highlights code detected from the extension, escaping the HTML of the text', async () => {
+      mockFetch('const greeting = "<b>hi</b>"; // say hi');
+      const { el } = await renderViewer('src="app.js"');
+      await waitForHighlight(el);
+      await el.updateComplete;
+
+      expect(el.resolvedSyntax).toBe('javascript');
+      expect(page(el).querySelector('.hljs-keyword').textContent).toBe('const');
+      expect(page(el).querySelector('.hljs-string').textContent).toBe('"<b>hi</b>"');
+      expect(page(el).querySelector('b')).toBeNull();
+      expect(page(el).textContent).toBe('const greeting = "<b>hi</b>"; // say hi');
+    });
+
+    it('colors the tokens with the syntax custom properties', async () => {
+      mockFetch('# comment\nx = 1');
+      const { el } = await renderViewer('src="script.py" style="--dile-text-viewer-syntax-comment: rgb(1, 2, 3);"');
+      await waitForHighlight(el);
+      await el.updateComplete;
+
+      expect(getComputedStyle(page(el).querySelector('.hljs-comment')).color).toBe('rgb(1, 2, 3)');
+    });
+
+    it('uses the syntax property over the extension, and "none" shows plain text', async () => {
+      mockFetch('SELECT name FROM users');
+      const { el } = await renderViewer('src="query.txt" syntax="sql"');
+      await waitForHighlight(el);
+      expect(el.resolvedSyntax).toBe('sql');
+
+      el.syntax = 'none';
+      await el.updateComplete;
+      await el.updateComplete;
+      expect(el.resolvedSyntax).toBe('');
+      expect(page(el).querySelector('[class^="hljs-"]')).toBeNull();
+      expect(page(el).textContent).toBe('SELECT name FROM users');
+    });
+
+    it('shows plain text for unknown languages and texts over maxHighlightLength', async () => {
+      mockFetch('let a = 1;');
+      const { el } = await renderViewer('src="a.js" syntax="cobol"');
+      await el.updateComplete;
+      expect(el.resolvedSyntax).toBe('');
+      expect(page(el).textContent).toBe('let a = 1;');
+
+      const { DileTextViewer } = await import('./src/DileTextViewer.js');
+      const limit = DileTextViewer.maxHighlightLength;
+      DileTextViewer.maxHighlightLength = 5;
+      try {
+        el.syntax = 'javascript';
+        await el.updateComplete;
+        await el.updateComplete;
+        expect(el.resolvedSyntax).toBe('');
+      } finally {
+        DileTextViewer.maxHighlightLength = limit;
+      }
+    });
+
+    it('registers other languages, also as text files for dile-viewer', async () => {
+      const loader = vi.fn(async () => (hljs) => ({
+        name: 'Greeting',
+        contains: [{ className: 'keyword', begin: /\bhello\b/ }],
+      }));
+      registerSyntax('greeting', loader, { extensions: ['.greet'] });
+
+      expect(detectSyntax('file.greet')).toBe('greeting');
+      expect(detectViewerType('file.greet')).toBe('text');
+      expect(await highlightCode('hello world', 'greeting')).toBe('<span class="hljs-keyword">hello</span> world');
+      await highlightCode('hello again', 'greeting');
+      expect(loader).toHaveBeenCalledTimes(1);
+    });
   });
 });

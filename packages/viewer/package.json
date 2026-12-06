@@ -1,7 +1,7 @@
 {
   "name": "@dile/viewer",
   "version": "0.3.0",
-  "description": "Web Components to view PDFs (powered by PDF.js), images and text files with zoom, full screen and download, plus dile-viewer to show any of them",
+  "description": "Web Components to view PDFs (powered by PDF.js), images and text files (with syntax highlighting) with zoom, full screen and download, plus dile-viewer to show any of them",
   "keywords": [
     "viewer",
     "file-viewer",
@@ -11,7 +11,8 @@
     "text-viewer",
     "pdf.js",
     "Lit",
-    "Web Component"
+    "Web Component",
+    "syntax-highlighting"
   ],
   "type": "module",
   "author": "midesweb <miguel@desarrolloweb.com>",
@@ -36,6 +37,7 @@
   },
   "dependencies": {
     "@dile/iconlib": "^2.1.1",
+    "highlight.js": "^11.12.0",
     "lit": "^2.7.0 || ^3.0.0",
     "pdfjs-dist": "^4.0.0"
   }
