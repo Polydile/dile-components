@@ -109,6 +109,9 @@ Custom property | Description | Default
 --dile-image-viewer-icon-color | Icon color | --dile-on-gray-very-light-color or #303030
 --dile-image-viewer-canvas-background | Background of the canvas area | #525659
 --dile-image-viewer-canvas-max-height | Maximum height of the canvas area. With a value, the image fits that height too | none
+--dile-image-viewer-error-color | Text color of the error notice, centered in the canvas area | #fff
+--dile-image-viewer-error-border-color | Border color of the error notice box | #ff8a80
+--dile-image-viewer-error-background | Background of the error notice box | rgba(0, 0, 0, 0.25)
 --dile-image-viewer-image-background | Background behind the image, visible in transparent images | light gray checkerboard
 
 ## dile-image-viewer demos

@@ -93,6 +93,9 @@ Custom property | Description | Default
 --dile-viewer-icon-color | Icon color | --dile-on-gray-very-light-color or #303030
 --dile-viewer-canvas-background | Background of the canvas area | #525659
 --dile-viewer-canvas-max-height | Maximum height of the canvas area | none
+--dile-viewer-error-color | Text color of the error notice (also the notice of an unsupported file), centered in the canvas area | #fff
+--dile-viewer-error-border-color | Border color of the error notice box | #ff8a80
+--dile-viewer-error-background | Background of the error notice box | rgba(0, 0, 0, 0.25)
 
 ## dile-viewer demos
 

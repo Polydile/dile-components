@@ -39,6 +39,9 @@ const STAGE_MARGIN = 16;
  * @cssprop --dile-image-viewer-icon-color - Color of the toolbar icons. Defaults to `--dile-viewer-icon-color`, then `--dile-on-gray-very-light-color`, then `#303030`.
  * @cssprop --dile-image-viewer-canvas-background - Background of the canvas area. Defaults to `--dile-viewer-canvas-background`, then `#525659`.
  * @cssprop --dile-image-viewer-canvas-max-height - Maximum height of the canvas area. With a value, the image is fitted to that height too, and a bigger image can be dragged vertically. Defaults to `--dile-viewer-canvas-max-height`, then `none`.
+ * @cssprop --dile-image-viewer-error-color - Text color of the error notice, centered in the canvas area. Defaults to `--dile-viewer-error-color`, then `#fff`.
+ * @cssprop --dile-image-viewer-error-border-color - Border color of the error notice box. Defaults to `--dile-viewer-error-border-color`, then `#ff8a80`.
+ * @cssprop --dile-image-viewer-error-background - Background of the error notice box. Defaults to `--dile-viewer-error-background`, then `rgba(0, 0, 0, 0.25)`.
  * @cssprop [--dile-image-viewer-image-background=checkerboard] - Background behind the image, visible in transparent images. A light gray checkerboard by default.
  * @cssprop [--dile-gray-very-light-color=#f4f4f4] - Theme color, fallback of the toolbar background.
  * @cssprop [--dile-on-gray-very-light-color=#303030] - Theme color, fallback of the zoom info text and icons.

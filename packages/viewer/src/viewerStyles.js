@@ -15,6 +15,9 @@ const SHARED_PROPERTIES = {
   'icon-color': 'var(--dile-on-gray-very-light-color, #303030)',
   'canvas-background': '#525659',
   'canvas-max-height': 'none',
+  'error-color': '#fff',
+  'error-border-color': '#ff8a80',
+  'error-background': 'rgba(0, 0, 0, 0.25)',
 };
 
 const baseStyles = css`
@@ -91,10 +94,23 @@ const baseStyles = css`
   [hidden] {
     display: none !important;
   }
+  .Canvas-wrapper.has-notice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   .Notice {
-    padding: 2rem;
+    margin: 1rem;
+    padding: 1rem 1.5rem;
     text-align: center;
     color: #fff;
+  }
+  .Notice--error {
+    max-width: 40rem;
+    color: var(--_viewer-error-color);
+    background: var(--_viewer-error-background);
+    border: 1px solid var(--_viewer-error-border-color);
+    border-radius: 0.5rem;
   }
 `;
 

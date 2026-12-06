@@ -65,6 +65,24 @@ describe('dile-image-viewer', () => {
     expect(el.shadowRoot.querySelector('.Stage').hidden).toBe(true);
   });
 
+  it('centers the error notice in a box styled with the error custom properties', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    document.body.innerHTML = `<dile-image-viewer
+      style="--dile-viewer-error-color: rgb(1, 2, 3); --dile-image-viewer-error-border-color: rgb(4, 5, 6);"
+      src="data:image/png;base64,broken"></dile-image-viewer>`;
+    const el = document.body.querySelector('dile-image-viewer');
+    await waitForEvent(el, 'dile-image-viewer-error');
+    await el.updateComplete;
+
+    const notice = el.shadowRoot.querySelector('.Notice--error');
+    const box = notice.getBoundingClientRect();
+    const area = wrapper(el).getBoundingClientRect();
+    expect(Math.abs((box.top + box.height / 2) - (area.top + area.height / 2))).toBeLessThan(2);
+    expect(Math.abs((box.left + box.width / 2) - (area.left + area.width / 2))).toBeLessThan(2);
+    expect(getComputedStyle(notice).color).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(notice).borderTopColor).toBe('rgb(4, 5, 6)');
+  });
+
   it('has an error message even when the load fails before the translations arrive, and translates it later', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     document.body.innerHTML = '<dile-image-viewer language="es"></dile-image-viewer>';

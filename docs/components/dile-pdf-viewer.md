@@ -129,6 +129,9 @@ You can customize the viewer using these CSS Custom Properties. The component us
 | `--dile-pdf-viewer-icon-color` | Icon color | `--dile-on-gray-very-light-color` → `#303030` |
 | `--dile-pdf-viewer-canvas-background` | PDF canvas background color | `#525659` |
 | `--dile-pdf-viewer-canvas-max-height` | Maximum height of the canvas area. With a value, a taller page scrolls and can be dragged vertically | `none` |
+| `--dile-pdf-viewer-error-color` | Text color of the error notice, centered in the canvas area | `#fff` |
+| `--dile-pdf-viewer-error-border-color` | Border color of the error notice box | `#ff8a80` |
+| `--dile-pdf-viewer-error-background` | Background of the error notice box | `rgba(0, 0, 0, 0.25)` |
 
 ## Important: PDF Accessibility Requirements
 

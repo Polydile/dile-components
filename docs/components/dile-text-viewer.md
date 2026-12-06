@@ -95,6 +95,9 @@ Custom property | Description | Default
 --dile-text-viewer-icon-color | Icon color | --dile-on-gray-very-light-color or #303030
 --dile-text-viewer-canvas-background | Background of the canvas area | #525659
 --dile-text-viewer-canvas-max-height | Maximum height of the canvas area | none
+--dile-text-viewer-error-color | Text color of the error notice, centered in the canvas area | #fff
+--dile-text-viewer-error-border-color | Border color of the error notice box | #ff8a80
+--dile-text-viewer-error-background | Background of the error notice box | rgba(0, 0, 0, 0.25)
 --dile-text-viewer-page-background | Background of the page | #fff
 --dile-text-viewer-page-color | Text color | #222
 --dile-text-viewer-page-max-width | Maximum width of the page | 60rem

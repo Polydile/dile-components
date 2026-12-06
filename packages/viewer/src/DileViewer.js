@@ -33,6 +33,9 @@ const VIEWER_LOADERS = {
  * @cssprop [--dile-viewer-icon-color=--dile-on-gray-very-light-color] - Color of the toolbar icons of every inner viewer. Falls back to `#303030`.
  * @cssprop [--dile-viewer-canvas-background=#525659] - Background of the canvas area of every inner viewer.
  * @cssprop [--dile-viewer-canvas-max-height=none] - Maximum height of the canvas area of every inner viewer.
+ * @cssprop [--dile-viewer-error-color=#fff] - Text color of the error notice of every inner viewer, and of the unsupported file notice.
+ * @cssprop [--dile-viewer-error-border-color=#ff8a80] - Border color of the error notice box.
+ * @cssprop [--dile-viewer-error-background=rgba(0,0,0,0.25)] - Background of the error notice box.
  */
 export class DileViewer extends DileI18nMixin(LitElement) {
 
@@ -239,9 +242,9 @@ export class DileViewer extends DileI18nMixin(LitElement) {
           </button>
         ` : ''}
       </div>
-      <div class="Canvas-wrapper">
+      <div class="Canvas-wrapper ${this.src ? 'has-notice' : ''}">
         ${this.src ? html`
-          <p class="Notice" role="status" aria-live="polite" aria-atomic="true">${unsupported ? t.unsupported_file : t.loading_file}</p>
+          <p class="Notice ${unsupported ? 'Notice--error' : ''}" role="status" aria-live="polite" aria-atomic="true">${unsupported ? t.unsupported_file : t.loading_file}</p>
         ` : ''}
       </div>
     `;

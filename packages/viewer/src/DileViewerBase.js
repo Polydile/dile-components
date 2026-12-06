@@ -701,7 +701,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
         `}
       </div>
       <div
-        class="Canvas-wrapper ${this._pannable ? 'is-pannable' : ''} ${this._panning ? 'is-panning' : ''}"
+        class="Canvas-wrapper ${this._pannable ? 'is-pannable' : ''} ${this._panning ? 'is-panning' : ''} ${this.loading || this.errorMessage ? 'has-notice' : ''}"
         tabindex="0"
         @pointerdown=${this._onPanStart}
         @pointermove=${this._onPanMove}
@@ -711,7 +711,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
         @scroll=${this._onScroll}
       >
         ${this.loading ? html`<p class="Notice" role="status" aria-live="polite" aria-atomic="true">${this._loadingText()}</p>` : ''}
-        ${this.errorMessage ? html`<p class="Notice" role="status" aria-live="polite" aria-atomic="true">${this.errorMessage}</p>` : ''}
+        ${this.errorMessage ? html`<p class="Notice Notice--error" role="status" aria-live="polite" aria-atomic="true">${this.errorMessage}</p>` : ''}
         ${this.renderViewerContent()}
       </div>
     `;

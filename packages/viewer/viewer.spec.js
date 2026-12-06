@@ -127,7 +127,7 @@ describe('dile-viewer', () => {
 
     expect(event.detail.type).toBe('');
     expect(el.viewer).toBeNull();
-    expect(el.shadowRoot.querySelector('.Notice').textContent).toContain('cannot be displayed');
+    expect(el.shadowRoot.querySelector('.Notice--error').textContent).toContain('cannot be displayed');
 
     let clicked = null;
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { clicked = this; });

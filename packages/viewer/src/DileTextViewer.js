@@ -29,6 +29,9 @@ import { viewerStyles } from './viewerStyles.js';
  * @cssprop --dile-text-viewer-icon-color - Color of the toolbar icons. Defaults to `--dile-viewer-icon-color`, then `--dile-on-gray-very-light-color`, then `#303030`.
  * @cssprop --dile-text-viewer-canvas-background - Background of the canvas area. Defaults to `--dile-viewer-canvas-background`, then `#525659`.
  * @cssprop --dile-text-viewer-canvas-max-height - Maximum height of the canvas area. With a value, a longer text scrolls (and can be dragged) inside the viewer. Defaults to `--dile-viewer-canvas-max-height`, then `none`.
+ * @cssprop --dile-text-viewer-error-color - Text color of the error notice, centered in the canvas area. Defaults to `--dile-viewer-error-color`, then `#fff`.
+ * @cssprop --dile-text-viewer-error-border-color - Border color of the error notice box. Defaults to `--dile-viewer-error-border-color`, then `#ff8a80`.
+ * @cssprop --dile-text-viewer-error-background - Background of the error notice box. Defaults to `--dile-viewer-error-background`, then `rgba(0, 0, 0, 0.25)`.
  * @cssprop [--dile-text-viewer-page-background=#fff] - Background of the page with the text.
  * @cssprop [--dile-text-viewer-page-color=#222] - Color of the text.
  * @cssprop [--dile-text-viewer-page-max-width=60rem] - Maximum width of the page.
