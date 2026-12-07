@@ -56,7 +56,7 @@ In addition, the selected value will have the format `"YYYY-MM-DD HH:mm:ss"`.
 | `timeLabel` | `String` | `'Time'` | Accessible label and title of the time button and the time layer |
 | `timeAcceptLabel` | `String` | `'OK'` | Accessible label of the check button that closes the time layer |
 
-The wheels are labelled with the names of the hour, minute and second fields in the `locale` language (or the page language).
+The wheels are labelled with the names of the hour, minute and second fields in the `locale` language (or the language of the page, resolved like in `dile-datepicker`).
 
 ## Methods
 

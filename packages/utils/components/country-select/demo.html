@@ -72,14 +72,14 @@
     // Spanish demo
     const selectEs = document.querySelector('#countrySelectEs');
     const resultEs = document.querySelector('#resultEs');
-    selectEs.addEventListener('country-changed', (e) => {
+    selectEs.addEventListener('dile-country-changed', (e) => {
       resultEs.textContent = `Selected: ${e.detail.value}`;
     });
 
     // English demo
     const selectEn = document.querySelector('#countrySelectEn');
     const resultEn = document.querySelector('#resultEn');
-    selectEn.addEventListener('country-changed', (e) => {
+    selectEn.addEventListener('dile-country-changed', (e) => {
       resultEn.textContent = `Selected: ${e.detail.value}`;
     });
 
@@ -87,7 +87,7 @@
     const selectDefault = document.querySelector('#countrySelectDefault');
     const resultDefault = document.querySelector('#resultDefault');
     resultDefault.textContent = `Selected: ${selectDefault.value}`;
-    selectDefault.addEventListener('country-changed', (e) => {
+    selectDefault.addEventListener('dile-country-changed', (e) => {
       resultDefault.textContent = `Selected: ${e.detail.value}`;
     });
   </script>

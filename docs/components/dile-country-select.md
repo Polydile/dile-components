@@ -71,7 +71,7 @@ The component is a form-associated element: inside a native `<form>` the ISO cod
 
 ## Events
 
-- **country-changed**: Fired when the country selection changes: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` is set)
+- **dile-country-changed**: Fired when the country selection changes: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` is set). Up to version 3 it was `country-changed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
   - `event.detail.value`: The ISO code of the selected country
 - **element-changed**: Dispatched by the inner `dile-select` when its value changes. It bubbles and is composed, so it is heard on `dile-country-select`.
   - `event.detail.name`: The `name` of the field
@@ -147,7 +147,7 @@ In this example, United States (US), United Kingdom (GB), and France (FR) appear
 const countrySelect = document.querySelector('dile-country-select');
 
 // Listen for country changes
-countrySelect.addEventListener('country-changed', (e) => {
+countrySelect.addEventListener('dile-country-changed', (e) => {
   console.log('Selected country:', e.detail.value);
 });
 

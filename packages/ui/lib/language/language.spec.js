@@ -71,6 +71,11 @@ describe('resolveLanguage', () => {
     const el = await mount('<div></div>');
     expect(resolveLanguage(el)).toBe('en');
   });
+
+  it('accepts another fallback', async () => {
+    const el = await mount('<div></div>');
+    expect(resolveLanguage(el, undefined, 'en-GB')).toBe('en-GB');
+  });
 });
 
 describe('validation messages in the language of the form', () => {

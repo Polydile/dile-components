@@ -41,7 +41,7 @@ async function openAndWait(el) {
 }
 
 function selectInCalendar(el, start, end) {
-  el.shadowRoot.querySelector('dile-calendar').dispatchEvent(new CustomEvent('user-selected-range-changed', {
+  el.shadowRoot.querySelector('dile-calendar').dispatchEvent(new CustomEvent('dile-calendar-range-selected', {
     detail: { start, end },
   }));
 }

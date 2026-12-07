@@ -22,7 +22,6 @@
   },
   "homepage": "https://dile-components.com/",
   "dependencies": {
-    "@dile/icons": "^2.5.3",
     "linkify-string": "^4.1.3",
     "linkifyjs": "^4.1.3",
     "lit": "^2.7.0 || ^3.0.0",

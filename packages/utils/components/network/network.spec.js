@@ -30,4 +30,15 @@ describe('dile-network', () => {
 
     expect(el.shadowRoot.querySelector('#eltoast')).toBeTruthy();
   });
+
+  it('uses iconlib icons for the warning and the close button', async () => {
+    const el = await renderNetwork('<dile-network showOffLineStatus showCloseIcon></dile-network>');
+    el.onLine = false;
+    await el.updateComplete;
+
+    const icons = [...el.shadowRoot.querySelectorAll('dile-icon')].map(icon => icon.icon);
+    expect(icons).toEqual(['material.warning', 'material.highlight-off']);
+    expect(customElements.get('dile-material-icon-warning')).toBeTruthy();
+    expect(customElements.get('dile-material-icon-highlight-off')).toBeTruthy();
+  });
 });

@@ -20,6 +20,26 @@ npm i @dile/ui @dile/iconlib
 
 `dile-country-select`, `dile-phone-prefix-select`, `dile-input-phone` and `dile-time-duration` have no default `language` any more (it was `"en"`). When it is not set, the language is resolved from the page, like the components of `@dile/ui`: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. **On a page with `<html lang="es">`, their country names and texts are now in Spanish.** Set `language="en"` to keep them in English. Reading `language` returns `undefined` until you set it; the language in use is in the new `resolvedLanguage` getter.
 
+#### Events with the `dile-` prefix (old names deprecated)
+
+Like in `@dile/ui` 4, every event now starts with `dile-`. The old names are still dispatched during 4.x, right after the new ones, with the same `detail`, bubbling and composition: your listeners keep working, but move them to the new names before the next major version, which removes the old ones. Listen to only one of the two names, or your handler runs twice.
+
+| Component | Before (deprecated) | Now |
+|---|---|---|
+| `dile-country-select` | `country-changed` | `dile-country-changed` |
+| `dile-calendar` | `user-selected-date-changed` | `dile-calendar-date-selected` |
+| `dile-calendar` | `user-selected-range-changed` | `dile-calendar-range-selected` |
+
+`dile-datepicker`, `dile-datetimepicker` and `dile-date-range-picker` already listen to the new names of their calendar.
+
+#### Locale of the date pickers
+
+`dile-datepicker`, `dile-datetimepicker`, `dile-date-range-picker` and `dile-calendar` keep their `locale` property (a full locale like `es-ES`, because it sets the order of the dates, not only the texts). What changes is the default when `locale` is empty: before, they only read the `lang` of the document; now they resolve it like their texts: the closest `lang` attribute (or a `DileForm` with `language`), `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then `en-GB`. **A datepicker inside `<div lang="en-US">` now writes and reads `MM/DD/YYYY`.** Set `locale` to keep a fixed format. The locale in use is in the new `resolvedLocale` getter, which replaces `effectiveLocale` of `dile-calendar`. The labels of the time wheels of `dile-datetimepicker` follow the same locale (before they fell back to the language of the browser).
+
+#### `dile-country-select`: only `country-select.js` registers the element
+
+Importing the class (`country-select/index.js` or `src/DileCountrySelect.js`) used to register `dile-country-select` too, so the class could not be extended and registered with another tag without registering the original first. Now, like in the rest of the components, only `@dile/utils/components/country-select/country-select.js` registers it. If you imported the class and used the `<dile-country-select>` tag, import `country-select.js` too.
+
 #### Import paths: always the full file
 
 `package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/utils'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/utils/mixins/smooth-scroll`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, and a future `exports` map would stop accepting the short ones:
@@ -35,7 +55,7 @@ npm i @dile/ui @dile/iconlib
 
 ### Changed
 
-- `@dile/icons` is declared as a dependency: some components import it, and it only resolved because `@dile/ui` installed it.
+- `@dile/icons` is no longer used: the accept icon of `dile-datetimepicker` and the warning and close icons of `dile-network` are `@dile/iconlib` strings (`material.done`, `material.warning`, `material.highlight-off`), the same Material glyphs. Their SVGs now use `currentColor` instead of `fill`: the `--dile-datetimepicker-accept-icon-*` and `--dile-network-*-icon-color` custom properties work as before, but CSS of your own that targeted the `path` or `svg` of these icons may need a change.
 - Needs `@dile/ui` 4: the fields use `DileEmitChange` / `emitChange()`, the new names of `DileEmmitChange` / `emmitChange()`.
 - `dile-datepicker`, `dile-datetimepicker` and `dile-date-range-picker` listen to the `dile-overlay-*` events of `@dile/ui` 4. `dile-datepicker` and `dile-input-phone` dispatch `dile-enter-pressed`, inherited from `dile-input` (the old `enter-pressed` is still dispatched during 4.x, deprecated). Their overlays dispatch `dile-overlay-opened` / `dile-overlay-closed` too, with `overlay-opened` / `overlay-closed` deprecated.
 - `dile-datepicker` (and `dile-datetimepicker`): the trigger button no longer reads the legacy `--dile-input-icon-hover-bg` custom property. Use `--dile-datepicker-trigger-hover-background-color`.

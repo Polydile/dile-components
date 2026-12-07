@@ -116,7 +116,7 @@ describe('dile-calendar', () => {
     await el.updateComplete;
     let selectionEvents = 0;
     let wheelEventsOutside = 0;
-    el.addEventListener('user-selected-date-changed', () => selectionEvents++);
+    el.addEventListener('dile-calendar-date-selected', () => selectionEvents++);
     el.addEventListener('dile-wheel-picker-changed', () => wheelEventsOutside++);
     el.addEventListener('element-changed', () => wheelEventsOutside++);
 
@@ -317,7 +317,7 @@ describe('dile-calendar', () => {
     el.centralDate = new Date(2024, 0, 15);
     await el.updateComplete;
     const selected = [];
-    el.addEventListener('user-selected-date-changed', e => selected.push(ymd(e.detail.selectedDate)));
+    el.addEventListener('dile-calendar-date-selected', e => selected.push(ymd(e.detail.selectedDate)));
 
     await pressOnDay(el, 'Enter');
     await pressOnDay(el, 'ArrowRight');
@@ -423,8 +423,8 @@ describe('dile-calendar', () => {
       const el = await renderRange();
       const events = [];
       let singleEvents = 0;
-      el.addEventListener('user-selected-range-changed', e => events.push(e.detail));
-      el.addEventListener('user-selected-date-changed', () => singleEvents++);
+      el.addEventListener('dile-calendar-range-selected', e => events.push(e.detail));
+      el.addEventListener('dile-calendar-date-selected', () => singleEvents++);
 
       dayButton(el, 2024, 2, 3).click();
       await el.updateComplete;
@@ -518,7 +518,7 @@ describe('dile-calendar', () => {
       expect(dayButton(el, 2024, 2, 12).hasAttribute('range-end')).toBe(true);
 
       let events = 0;
-      el.addEventListener('user-selected-range-changed', () => events++);
+      el.addEventListener('dile-calendar-range-selected', () => events++);
       dayButton(el, 2024, 2, 25).click();
       await el.updateComplete;
       expect(events).toBe(0);
@@ -530,7 +530,7 @@ describe('dile-calendar', () => {
     await el.updateComplete;
 
     let selectedDate = null;
-    el.addEventListener('user-selected-date-changed', (e) => {
+    el.addEventListener('dile-calendar-date-selected', (e) => {
       selectedDate = e.detail.selectedDate;
     });
 
@@ -561,7 +561,7 @@ describe('dile-calendar', () => {
     const afterMaxButton = findDayButton(21);
     const disabledButton = findDayButton(16);
     let selectionEvents = 0;
-    el.addEventListener('user-selected-date-changed', () => selectionEvents++);
+    el.addEventListener('dile-calendar-date-selected', () => selectionEvents++);
 
     expect(selectedButton.hasAttribute('selected')).toBe(true);
     expect(selectedButton.getAttribute('aria-pressed')).toBe('true');
@@ -753,6 +753,43 @@ describe('dile-calendar', () => {
       expect(findDay(el, 2024, 3, 1).hasAttribute('in-range')).toBe(true);
       expect(el.shadowRoot.querySelectorAll('[range-start]')).toHaveLength(1);
       expect(el.shadowRoot.querySelectorAll('[range-end]')).toHaveLength(1);
+    });
+  });
+
+  describe('event names', () => {
+    function dayButton(el, year, month, day) {
+      return [...el.shadowRoot.querySelectorAll('.calendar__day-button')]
+        .find(button => button.date.getFullYear() === year
+          && button.date.getMonth() === month
+          && button.date.getDate() === day);
+    }
+
+    function listen(el, names) {
+      const events = [];
+      names.forEach(name => el.addEventListener(name, () => events.push(name)));
+      return events;
+    }
+
+    it('dispatches dile-calendar-date-selected and the deprecated user-selected-date-changed', async () => {
+      const el = await renderCalendar('<dile-calendar></dile-calendar>');
+      el.centralDate = new Date(2024, 2, 15);
+      await el.updateComplete;
+      const events = listen(el, ['dile-calendar-date-selected', 'user-selected-date-changed']);
+
+      dayButton(el, 2024, 2, 3).click();
+
+      expect(events).toEqual(['dile-calendar-date-selected', 'user-selected-date-changed']);
+    });
+
+    it('dispatches dile-calendar-range-selected and the deprecated user-selected-range-changed', async () => {
+      const el = await renderCalendar('<dile-calendar selection="range"></dile-calendar>');
+      el.centralDate = new Date(2024, 2, 15);
+      await el.updateComplete;
+      const events = listen(el, ['dile-calendar-range-selected', 'user-selected-range-changed']);
+
+      dayButton(el, 2024, 2, 3).click();
+
+      expect(events).toEqual(['dile-calendar-range-selected', 'user-selected-range-changed']);
     });
   });
 });

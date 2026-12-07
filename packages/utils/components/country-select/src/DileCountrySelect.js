@@ -9,7 +9,8 @@ import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
  * The value is the ISO 3166-1 alpha-2 code of the country. Form associated: the value is sent
  * in native form submissions under `name`. It accepts the custom properties of `dile-select`.
  *
- * @fires country-changed - On every `element-changed` of the inner `dile-select`: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` is set). `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
+ * @fires dile-country-changed - On every `element-changed` of the inner `dile-select`: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` is set). `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
+ * @fires country-changed - Deprecated: same as `dile-country-changed`, dispatched too during 4.x. Removed in the next major version.
  * @fires element-changed - Dispatched by the inner `dile-select` when the selection changes; it bubbles out of the shadow DOM, so it is heard on this element. `detail`: `{ name, value }`: the `name` of the field and the ISO code of the selected country.
  */
 export class DileCountrySelect extends DileNativeValidity(LitElement) {
@@ -182,14 +183,13 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
   /** @private Handles the change of the inner select. */
   selectChanged(e) {
     this.value = e.detail.value;
-    this.dispatchEvent(new CustomEvent('country-changed', {
-      detail: { value: this.value },
-      bubbles: true,
-      composed: true
-    }));
+    for (const name of ['dile-country-changed', 'country-changed']) {
+      // 'country-changed' is the deprecated name, dispatched too during 4.x.
+      this.dispatchEvent(new CustomEvent(name, {
+        detail: { value: this.value },
+        bubbles: true,
+        composed: true
+      }));
+    }
   }
-}
-
-if (!customElements.get('dile-country-select')) {
-  customElements.define('dile-country-select', DileCountrySelect);
 }

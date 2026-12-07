@@ -205,6 +205,7 @@ The old mixin and method names log a warning once. The components of the library
 
 ### Added
 
+- `resolveLanguage()` (`@dile/ui/lib/language/language.js`) accepts a third argument, the language returned when nothing else is found (`'en'` by default). The date pickers of `@dile/utils` use it to fall back to `en-GB`.
 - `dile-input-mask`: `minChars` property, the minimum number of characters (letters and digits, without separators) of a complete value. For values of variable length, like IBANs: `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`.
 - `dile-input-mask`: messages of its own validation by reason (`invalid`, `incomplete`), from the `validationMessages` of the form (`'iban.incomplete'`) or its own `validationMessages` property, like the datepicker.
 - `dile-textarea`: `disableAutocomplete` and `labelRight` properties, like `dile-input`.

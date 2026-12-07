@@ -1,11 +1,13 @@
 /**
- * Framework-agnostic date helpers used by dile-calendar, dile-datepicker and dile-datetimepicker.
+ * Date helpers used by dile-calendar, dile-datepicker, dile-datetimepicker and dile-date-range-picker.
  *
  * All the dates are local dates at midnight. They are always created with
  * `setFullYear(year, month, day)`, because `new Date(year, month, day)` reads the years
  * 0-99 as 1900-1999. Days are compared with a numeric key (see dayKey()), never with
  * the time of the Date objects.
  */
+
+import { resolveLanguage } from '@dile/ui/lib/language/language.js';
 
 /** First date the calendar can show: January 1st of year 1 */
 export const EARLIEST_DATE = createDate(1, 0, 1);
@@ -420,13 +422,17 @@ export function getWeekdayNames(locale, style = 'long', firstDayOfWeek = 0) {
 }
 
 /**
- * Locale of the dates of the calendar and the datepickers: the given locale,
- * or the `lang` attribute of the document, or 'en-GB' when the document has none.
+ * Locale of the dates of the calendar and the datepickers. The first one found wins:
+ * the given locale, the language of the element (the closest `lang` attribute or DileForm
+ * with a `language`, crossing shadow roots, then `setDefaultLanguage()` of `@dile/ui`,
+ * then the `lang` of the document), or 'en-GB'.
+ * The same resolution as the texts of the components, so dates and texts share the language.
  * @param {string} [locale]
+ * @param {Node} [element] - Without it, only the default language and the document are read.
  * @returns {string}
  */
-export function resolveDateLocale(locale) {
-  return locale || globalThis.document?.documentElement?.lang || 'en-GB';
+export function resolveDateLocale(locale, element) {
+  return resolveLanguage(element, locale, 'en-GB');
 }
 
 /**

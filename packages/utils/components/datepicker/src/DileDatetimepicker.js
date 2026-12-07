@@ -3,7 +3,7 @@ import { DileDatepicker } from './DileDatepicker.js';
 import '@dile/iconlib/lucide-icons/calendar-clock.js';
 import '@dile/ui/components/wheel-picker/wheel-picker.js';
 import '@dile/ui/components/icon/icon.js';
-import { doneIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/done.js';
 import { toIsoDate } from './date-utils.js';
 
 const checkIcon = svg`<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>`;
@@ -265,7 +265,7 @@ export class DileDatetimepicker extends DileDatepicker {
             class="demo-calendar"
             .firstDayOfWeek="${this.firstDayOfWeek}"
             .weekdayHeaderNotation="${this.weekdayHeaderNotation}"
-            .locale="${this.locale}"
+            .locale="${this.resolvedLocale}"
             .minYear="${this.minYear}"
             .maxYear="${this.maxYear}"
             .minDate="${this._calendarMinDate}"
@@ -292,7 +292,7 @@ export class DileDatetimepicker extends DileDatepicker {
             title="${this.acceptLabel}"
             @click=${this.acceptTime}
           >
-            <dile-icon rounded .icon=${doneIcon}></dile-icon>
+            <dile-icon rounded icon="material.done"></dile-icon>
           </button>
         </div>
       </div>
@@ -479,8 +479,7 @@ export class DileDatetimepicker extends DileDatepicker {
   fieldLabel(field) {
     const fallback = { hour: 'Hour', minute: 'Minute', second: 'Second' }[field];
     try {
-      const locale = this.locale || document.documentElement.lang || navigator.language || 'en';
-      return new Intl.DisplayNames([locale], { type: 'dateTimeField' }).of(field) || fallback;
+      return new Intl.DisplayNames([this.resolvedLocale], { type: 'dateTimeField' }).of(field) || fallback;
     } catch (e) {
       return fallback;
     }

@@ -131,7 +131,7 @@ In addition, the datepicker has this extra properties:
 - **minYear**: first year of the year column in the month and year selection. It doesn't limit the selectable dates (use `minDate`). Default: current year - 100.
 - **maxYear**: last year of the year column in the month and year selection. It doesn't limit the selectable dates (use `maxDate`). Default: current year + 100.
 - **weekdayHeaderNotation**: notation of the weekday names in the calendar header: `"long"` (Thursday), `"short"` (Thu) or `"narrow"` (T). `"narrow"` is useful on narrow screens. Default: `"short"`.
-- **locale**: language of this datepicker (for example `"es-ES"`), used by the calendar and to write and read the text value. Default: the language of the page (`<html lang>`), or `en-GB` when the page has none.
+- **locale**: language of this datepicker (for example `"es-ES"`), used by the calendar and to write and read the text value. Default: the language of the page: the closest `lang` attribute (or a `DileForm` with `language`), [`setDefaultLanguage()`](/validation/messages/#language-of-the-messages) of `@dile/ui`, the `lang` of the document, or `en-GB` when there is none. The language in use is in the `resolvedLocale` getter. Up to version 3 only the `lang` of the document was read.
 - **minDate**: first selectable date. Accepts a `Date` object or a `"YYYY-MM-DD"` string (read as a local date). Default: no limit (internally January 1 of year 1).
 - **maxDate**: last selectable date. Same formats as `minDate`. Default: no limit.
 - **validateDate**: when present, validates the typed date on blur, shows an error message and rewrites valid dates in the format of the locale. Default: `false`.

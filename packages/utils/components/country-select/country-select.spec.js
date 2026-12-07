@@ -1,10 +1,21 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
+import { DileCountrySelect } from './index.js';
 import './country-select.js';
 
 describe('dile-country-select', () => {
   afterEach(() => {
     document.body.innerHTML = '';
+  });
+
+  it('is registered by country-select.js, and the class can be registered with another tag', async () => {
+    expect(customElements.get('dile-country-select')).toBe(DileCountrySelect);
+    class MyCountrySelect extends DileCountrySelect {}
+    customElements.define('my-country-select', MyCountrySelect);
+    document.body.innerHTML = '<my-country-select></my-country-select>';
+    const el = document.body.querySelector('my-country-select');
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('dile-select')).toBeTruthy();
   });
 
   async function renderCountrySelect(html) {
@@ -21,10 +32,10 @@ describe('dile-country-select', () => {
     expect(el.shadowRoot.querySelectorAll('option').length).toBeGreaterThan(1);
   });
 
-  it('updates value and dispatches country-changed on selection change', async () => {
+  it('updates value and dispatches dile-country-changed on selection change', async () => {
     const el = await renderCountrySelect('<dile-country-select name="country"></dile-country-select>');
     let detail = null;
-    el.addEventListener('country-changed', (e) => { detail = e.detail; });
+    el.addEventListener('dile-country-changed', (e) => { detail = e.detail; });
 
     el.shadowRoot.querySelector('dile-select').dispatchEvent(
       new CustomEvent('element-changed', { detail: { value: 'ES' } })
@@ -32,6 +43,19 @@ describe('dile-country-select', () => {
 
     expect(el.value).toBe('ES');
     expect(detail).toEqual({ value: 'ES' });
+  });
+
+  it('dispatches the deprecated country-changed too, after dile-country-changed', async () => {
+    const el = await renderCountrySelect('<dile-country-select name="country"></dile-country-select>');
+    const events = [];
+    el.addEventListener('dile-country-changed', (e) => events.push(['dile-country-changed', e.detail.value]));
+    el.addEventListener('country-changed', (e) => events.push(['country-changed', e.detail.value]));
+
+    el.shadowRoot.querySelector('dile-select').dispatchEvent(
+      new CustomEvent('element-changed', { detail: { value: 'FR' } })
+    );
+
+    expect(events).toEqual([['dile-country-changed', 'FR'], ['country-changed', 'FR']]);
   });
 });
 

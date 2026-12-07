@@ -32,7 +32,7 @@ npm install @dile/utils
 
 ## Events
 
-- **country-changed**: Emitted when the country selection changes
+- **dile-country-changed**: Emitted when the country selection changes (`country-changed`, its name up to version 3, is still dispatched during 4.x, deprecated)
   - detail: `{ value: 'US' }`
 
 ## Supported Languages
@@ -53,7 +53,7 @@ npm install @dile/utils
 
 <script>
   const select = document.querySelector('#countrySelect');
-  select.addEventListener('country-changed', (e) => {
+  select.addEventListener('dile-country-changed', (e) => {
     console.log('Selected country:', e.detail.value);
   });
 </script>

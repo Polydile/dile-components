@@ -140,7 +140,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
       firstDayOfWeek: { type: Number },
       /** Notation of the weekday names in the calendar: `"long"`, `"short"` or `"narrow"`. */
       weekdayHeaderNotation: { type: String },
-      /** Language of this datepicker (e.g. `"es-ES"`), used by the calendar and to write and read the text value. When empty, the `lang` of the page, or `en-GB`. */
+      /** Language of this datepicker (e.g. `"es-ES"`), used by the calendar and to write and read the text value. When empty, the language of the page (see `resolvedLocale`). */
       locale: { type: String },
       /** Horizontal position of the overlay (see `dile-menu-overlay`), e.g. `"under_right"`. */
       horizontalAlign: { type: String },
@@ -225,6 +225,11 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     `;
   }
 
+  /** Locale in use: `locale` or, when it is empty, the language of the page (closest `lang` attribute or `DileForm` with a `language`, `setDefaultLanguage()` of `@dile/ui`, `lang` of the document), or `en-GB`. It sets the calendar and the format of the dates. */
+  get resolvedLocale() {
+    return resolveDateLocale(this.locale, this);
+  }
+
   /** The inner `dile-calendar` element. */
   get calendar() {
     return this.shadowRoot.querySelector('dile-calendar');
@@ -278,7 +283,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     if (!calendar) {
       return;
     }
-    const date = valueToDate(this.value, this.locale);
+    const date = valueToDate(this.value, this.resolvedLocale);
     calendar.selectedDate = date;
     calendar.goToDate(date);
   }
@@ -304,7 +309,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
    * @returns {string}
    */
   dateToValue(date) {
-    return formatDate(date, resolveDateLocale(this.locale));
+    return formatDate(date, this.resolvedLocale);
   }
 
   /**
@@ -335,7 +340,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     if (value === undefined || value === null || String(value).trim() === '') {
       return { valid: true };
     }
-    const date = valueToDate(value, this.locale);
+    const date = valueToDate(value, this.resolvedLocale);
     if (!date) {
       return { valid: false, reason: 'invalid' };
     }
@@ -438,14 +443,14 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
         class="demo-calendar"
         .firstDayOfWeek="${this.firstDayOfWeek}"
         .weekdayHeaderNotation="${this.weekdayHeaderNotation}"
-        .locale="${this.locale}"
+        .locale="${this.resolvedLocale}"
         .minYear="${this.minYear}"
         .maxYear="${this.maxYear}"
         .minDate="${this._calendarMinDate}"
         .maxDate="${this._calendarMaxDate}"
         .disableDates="${this.disableDates}"
         .messages="${this.calendarMessages}"
-        @user-selected-date-changed=${this.showDate} 
+        @dile-calendar-date-selected=${this.showDate} 
       ></dile-calendar>
     `;
   }

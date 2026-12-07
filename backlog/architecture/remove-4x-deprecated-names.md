@@ -2,13 +2,13 @@
 
 ## Context
 
-In @dile/ui 4.0 (December 2026) some public names were renamed, and the old names were kept as deprecated aliases so apps don't break silently while they migrate. They must be removed in the **next major version of @dile/ui (5.0)**. This file is the checklist; don't rely on memory.
+In @dile/ui 4.0 (December 2026) some public names were renamed, and the old names were kept as deprecated aliases so apps don't break silently while they migrate. They must be removed in the **next major version of @dile/ui (5.0)**. The same applies to the events renamed in `@dile/utils` 4.0, removed in `@dile/utils` 5.0, which goes out with `@dile/ui` 5.0. This file is the checklist; don't rely on memory.
 
 Every place in the code is marked, so a search finds them all:
 
 ```bash
 grep -rn -i -E "dispatched too during 4\.x|deprecated name|emmitChange|DileEmmitChange|this\.locale" packages --include='*.js' --exclude-dir=node_modules
-grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|password|dile-file-clear|locale)|DileEmmitChange|emmitChange" docs
+grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|password|dile-file-clear|locale|country-changed|user-selected)|DileEmmitChange|emmitChange" docs
 ```
 
 ### Events dispatched twice (new name first, then the deprecated one)
@@ -22,6 +22,8 @@ grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|pass
 | `accordion-item-opened` | `dile-accordion-item-opened` | `packages/ui/components/accordion/src/DileAccordionItem.js` |
 | `password-visibility-changed` | `dile-password-visibility-changed` | `packages/ui/components/password/src/DilePassword.js` |
 | `dile-file-clear` | `dile-file-preview-clear` | `packages/ui/components/drop-file/src/DileFilePreview.js` |
+| `country-changed` | `dile-country-changed` | `packages/utils/components/country-select/src/DileCountrySelect.js` (`@dile/utils`) |
+| `user-selected-date-changed`, `user-selected-range-changed` | `dile-calendar-date-selected`, `dile-calendar-range-selected` | `packages/utils/components/datepicker/src/DileCalendar.js` (`@dile/utils`) |
 
 ### Mixin and method aliases
 
@@ -34,7 +36,7 @@ grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|pass
 
 ### Property aliases
 
-- `locale` of `dile-time-picker` (`packages/ui/components/time-picker/src/DileTimePicker.js`, marked `@deprecated`): renamed to `language`. It is still read when `language` is not set (`this.language || this.locale`). The `locale` of `dile-datepicker` in `@dile/utils` is not deprecated yet: decide whether to rename it too, for consistency.
+- `locale` of `dile-time-picker` (`packages/ui/components/time-picker/src/DileTimePicker.js`, marked `@deprecated`): renamed to `language`. It is still read when `language` is not set (`this.language || this.locale`). The `locale` of the date pickers of `@dile/utils` is not renamed on purpose: it is a full locale (`es-ES`) that sets the order of the dates, and since `@dile/utils` 4.0 it resolves its default like `language` (closest `lang`, `setDefaultLanguage()`, document).
 
 ## What to do
 
@@ -45,7 +47,7 @@ In the next major version of `@dile/ui`:
 3. Delete `packages/ui/mixins/form/src/DileEmmitChange.js`, its export in `packages/ui/mixins/form/index.js`, and the `emmitChange()` method of `DileEmitChange.js`.
 4. Delete `dile-button-icon` (class, registration file, export, spec, docs page `docs/components/dile-button-icon.md` and its demo), after checking nothing in the repository uses it.
 5. Remove the `locale` property of `dile-time-picker` and every `this.language || this.locale` (use `this.language`), and its test in `time-picker.spec.js` ("still reads the deprecated locale").
-6. Update the tests that check the deprecated names: the "event names" describes in the specs of `input`, `otp-input`, `password`, `accordion`, `drop-file/file-preview`, `menu-overlay`, `toast/toast-persistent`, and the legacy test of `packages/ui/mixins/form/src/DileEmitChange.spec.js`. They should check that only the new name is dispatched.
+6. Update the tests that check the deprecated names (in `@dile/utils`: the deprecated-name tests of `country-select.spec.js` and the "event names" describe of `datepicker/calendar.spec.js`): the "event names" describes in the specs of `input`, `otp-input`, `password`, `accordion`, `drop-file/file-preview`, `menu-overlay`, `toast/toast-persistent`, and the legacy test of `packages/ui/mixins/form/src/DileEmitChange.spec.js`. They should check that only the new name is dispatched.
 7. Remove the "Up to version 3 it was ..." notes about these events in `docs/` (see the grep above), the note about `DileEmmitChange` in `docs/mixins/dile-emit-change-mixin.md` and the note about `locale` in `docs/components/dile-time-picker.md`.
 8. In the CHANGELOG of `@dile/ui` (and of `@dile/utils`, whose components inherit `enter-pressed` and the overlay events), list the removal under the upgrade guide of the new major.
 9. Regenerate `custom-elements.json` (`npm run analyze`) and check the old names are gone.

@@ -550,6 +550,11 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     return this.value === undefined || this.value === null || String(this.value).trim() === '';
   }
 
+  /** Locale in use: `locale` or, when it is empty, the language of the page (closest `lang` attribute or `DileForm` with a `language`, `setDefaultLanguage()` of `@dile/ui`, `lang` of the document), or `en-GB`. It sets the calendar and the format of the dates. */
+  get resolvedLocale() {
+    return resolveDateLocale(this.locale, this);
+  }
+
   /** Text of the range written in the field, in the numeric format of the locale */
   get displayValue() {
     const range = this.range;
@@ -567,7 +572,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
    * @returns {string}
    */
   formatRangeText(start, end) {
-    const locale = resolveDateLocale(this.locale);
+    const locale = this.resolvedLocale;
     if (dayKey(start) === dayKey(end)) {
       return formatDate(start, locale);
     }
@@ -643,7 +648,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     };
     const limit = reason === 'beforeMin' ? toCalendarDate(this.minDate) : toCalendarDate(this.maxDate);
     return String(messages[reason] || '')
-      .replace('{date}', limit ? formatDate(limit, resolveDateLocale(this.locale)) : '');
+      .replace('{date}', limit ? formatDate(limit, this.resolvedLocale) : '');
   }
 
   // ---------- Quick ranges ----------
@@ -964,14 +969,14 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
         .visibleMonths="${this.effectiveVisibleMonths}"
         .firstDayOfWeek="${this.firstDayOfWeek}"
         .weekdayHeaderNotation="${this.weekdayHeaderNotation}"
-        .locale="${this.locale}"
+        .locale="${this.resolvedLocale}"
         .minYear="${this.minYear}"
         .maxYear="${this.maxYear}"
         .minDate="${this._calendarMinDate}"
         .maxDate="${this._calendarMaxDate}"
         .disableDates="${this.disableDates}"
         .messages="${this.calendarMessages}"
-        @user-selected-range-changed="${this._onRangeSelected}"
+        @dile-calendar-range-selected="${this._onRangeSelected}"
       ></dile-calendar>
     `;
   }
@@ -984,7 +989,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     const messages = this.pickerMessages;
     let summary = '';
     if (this._pendingStart) {
-      summary = `${formatDate(this._pendingStart, resolveDateLocale(this.locale))} – …`;
+      summary = `${formatDate(this._pendingStart, this.resolvedLocale)} – …`;
     } else if (this.range) {
       summary = this.displayValue;
     }

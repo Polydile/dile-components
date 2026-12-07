@@ -38,12 +38,13 @@ function composedParent(node) {
  *    or that has a `lang` attribute (the document element aside).
  * 3. The default language set with setDefaultLanguage().
  * 4. The `lang` attribute of the document.
- * 5. `'en'`.
+ * 5. `fallback`, `'en'` by default.
  * @param {Node} [element]
  * @param {string} [explicit]
+ * @param {string} [fallback='en']
  * @returns {string}
  */
-export function resolveLanguage(element, explicit) {
+export function resolveLanguage(element, explicit, fallback = 'en') {
   if (explicit) {
     return String(explicit);
   }
@@ -61,7 +62,7 @@ export function resolveLanguage(element, explicit) {
     }
     node = composedParent(node);
   }
-  return getDefaultLanguage() || documentElement?.lang || 'en';
+  return getDefaultLanguage() || documentElement?.lang || fallback;
 }
 
 /** Two-letter, lowercase code of a language tag: 'es-ES' → 'es' */

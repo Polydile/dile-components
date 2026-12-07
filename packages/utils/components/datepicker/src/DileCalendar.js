@@ -51,8 +51,10 @@ const dayButtonOf = (e) => e.composedPath().find(node => node.classList?.contain
  *
  * Subclasses can override `renderDayContent(day)` or `renderDay(day)` to add marks to the days.
  *
- * @fires user-selected-date-changed - Single mode: when the user selects a day (not when `selectedDate` is set from code). `detail`: `{ selectedDate }`, the selected `Date`.
- * @fires user-selected-range-changed - Range mode: when the user selects the start or the end of the range. `detail`: `{ start, end }`, both `Date` objects; `end` is `null` after the first day.
+ * @fires dile-calendar-date-selected - Single mode: when the user selects a day (not when `selectedDate` is set from code). `detail`: `{ selectedDate }`, the selected `Date`.
+ * @fires dile-calendar-range-selected - Range mode: when the user selects the start or the end of the range. `detail`: `{ start, end }`, both `Date` objects; `end` is `null` after the first day.
+ * @fires user-selected-date-changed - Deprecated: same as `dile-calendar-date-selected`, dispatched too during 4.x. Removed in the next major version.
+ * @fires user-selected-range-changed - Deprecated: same as `dile-calendar-range-selected`, dispatched too during 4.x. Removed in the next major version.
  * @cssprop --dile-calendar-day-background-color - Background of the days. Also the default background of the selection band of the month and year columns. Defaults to `rgba(90, 90, 90, 0.08)`.
  * @cssprop [--dile-calendar-day-text-color=#303030] - Text color of the days, the month titles and the month and year toggles.
  * @cssprop [--dile-calendar-day-border-radius=2px] - Border radius of the days.
@@ -97,7 +99,7 @@ export class DileCalendar extends LitElement {
             firstDayOfWeek: { type: Number },
             /** Notation of the weekday names in the header: `"long"`, `"short"` or `"narrow"`. */
             weekdayHeaderNotation: { type: String },
-            /** Language of the calendar, for example `"es-ES"`. When empty, the `lang` of the page, or `en-GB`. */
+            /** Language of the calendar, for example `"es-ES"`. When empty, the language of the page (see `resolvedLocale`). */
             locale: { type: String },
             /** First year of the year column of the month and year selection. Defaults to the current year - 100. It doesn't limit the selectable dates (use `minDate`). */
             minYear: { type: Number },
@@ -535,14 +537,14 @@ export class DileCalendar extends LitElement {
         return this.selection === 'range';
     }
 
-    /** Locale used for the names of the months and days and the dates read by assistive technologies */
-    get effectiveLocale() {
-        return resolveDateLocale(this.locale);
+    /** Locale in use: `locale` or, when it is empty, the language of the page (closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, `lang` of the document), or `en-GB`. It sets the names of the months and days and the dates read by assistive technologies. */
+    get resolvedLocale() {
+        return resolveDateLocale(this.locale, this);
     }
 
     /** Texts of the calendar in its language, with the `messages` property over the built-in ones */
     get calendarMessages() {
-        const language = this.effectiveLocale.slice(0, 2).toLowerCase();
+        const language = this.resolvedLocale.slice(0, 2).toLowerCase();
         return { ...CALENDAR_MESSAGES.en, ...CALENDAR_MESSAGES[language], ...this.messages };
     }
 
@@ -701,7 +703,7 @@ export class DileCalendar extends LitElement {
      * @protected
      */
     renderNavigation() {
-        const monthNames = getMonthNames(this.effectiveLocale);
+        const monthNames = getMonthNames(this.resolvedLocale);
         const firstMonth = this.visibleMonthDates[0];
         const month = monthNames[firstMonth.getMonth()];
         const year = firstMonth.getFullYear();
@@ -757,7 +759,7 @@ export class DileCalendar extends LitElement {
             this.minDate,
             this.maxDate,
         );
-        const monthName = getMonthNames(this.effectiveLocale)[target.getMonth()];
+        const monthName = getMonthNames(this.resolvedLocale)[target.getMonth()];
         const label = `${this.calendarMessages[`${direction}${type}`]}, ${monthName} ${target.getFullYear()}`;
         const action = () => {
             if (type === 'Month') {
@@ -821,7 +823,7 @@ export class DileCalendar extends LitElement {
      * @param {boolean} withTitle - true to show the name of the month above the grid (several visible months)
      */
     renderMonthGrid(monthDate, index, withTitle) {
-        const locale = this.effectiveLocale;
+        const locale = this.resolvedLocale;
         const notation = WEEKDAY_NOTATIONS.includes(this.weekdayHeaderNotation) ? this.weekdayHeaderNotation : 'short';
         const headers = getWeekdayNames(locale, notation, this.firstDayOfWeek);
         const longNames = getWeekdayNames(locale, 'long', this.firstDayOfWeek);
@@ -953,7 +955,7 @@ export class DileCalendar extends LitElement {
 
     __dayDescription(day) {
         const messages = this.calendarMessages;
-        const parts = [formatWithIntl(day.date, this.effectiveLocale, FULL_DATE)];
+        const parts = [formatWithIntl(day.date, this.resolvedLocale, FULL_DATE)];
         if (day.selectedRangeStart) {
             parts.push(messages.rangeStart);
         }
@@ -982,14 +984,14 @@ export class DileCalendar extends LitElement {
     }
 
     __longDate(date) {
-        return formatWithIntl(date, this.effectiveLocale, LONG_DATE);
+        return formatWithIntl(date, this.resolvedLocale, LONG_DATE);
     }
 
     __formatRange(start, end) {
         if (isSameDay(start, end)) {
             return this.__longDate(start);
         }
-        const formatter = dateFormatter(this.effectiveLocale, LONG_DATE);
+        const formatter = dateFormatter(this.resolvedLocale, LONG_DATE);
         if (typeof formatter.formatRange === 'function') {
             return formatter.formatRange(start, end).replace(/[‎‏]/g, '').replace(/[  ]/g, ' ');
         }
@@ -1110,9 +1112,12 @@ export class DileCalendar extends LitElement {
             this.__selectRangeDate(day);
         } else {
             this.selectedDate = day;
-            this.dispatchEvent(new CustomEvent('user-selected-date-changed', {
-                detail: { selectedDate: day },
-            }));
+            for (const name of ['dile-calendar-date-selected', 'user-selected-date-changed']) {
+                // 'user-selected-date-changed' is the deprecated name, dispatched too during 4.x.
+                this.dispatchEvent(new CustomEvent(name, {
+                    detail: { selectedDate: day },
+                }));
+            }
         }
         // When the grid shows another month, the focused element gets another date: keep the focus on the selected day.
         this.updateComplete.then(() => {
@@ -1135,9 +1140,12 @@ export class DileCalendar extends LitElement {
             this.rangeEnd = end;
             this.__announcement = messages.rangeSelected.replace('{range}', this.__formatRange(start, end));
         }
-        this.dispatchEvent(new CustomEvent('user-selected-range-changed', {
-            detail: { start: this.rangeStart, end: this.rangeEnd },
-        }));
+        for (const name of ['dile-calendar-range-selected', 'user-selected-range-changed']) {
+            // 'user-selected-range-changed' is the deprecated name, dispatched too during 4.x.
+            this.dispatchEvent(new CustomEvent(name, {
+                detail: { start: this.rangeStart, end: this.rangeEnd },
+            }));
+        }
     }
 
     // ---------- Month and year layer ----------
@@ -1180,7 +1188,7 @@ export class DileCalendar extends LitElement {
     __fieldLabel(field) {
         const fallback = field === 'year' ? 'Year' : 'Month';
         try {
-            return new Intl.DisplayNames([this.effectiveLocale], { type: 'dateTimeField' }).of(field) || fallback;
+            return new Intl.DisplayNames([this.resolvedLocale], { type: 'dateTimeField' }).of(field) || fallback;
         } catch (e) {
             return fallback;
         }
@@ -1188,7 +1196,7 @@ export class DileCalendar extends LitElement {
 
     __monthItems() {
         const year = this.visibleMonthDates[0].getFullYear();
-        const names = getMonthNames(this.effectiveLocale);
+        const names = getMonthNames(this.resolvedLocale);
         const minKey = dayKey(this.minDate);
         const maxKey = dayKey(this.maxDate);
         const key = [names.join(), year, minKey, maxKey].join('|');

@@ -1,5 +1,6 @@
 import { html, css, LitElement } from "lit";
-import { closeIcon, warningIcon } from "@dile/icons/index.js";
+import '@dile/iconlib/material-icons/warning.js';
+import '@dile/iconlib/material-icons/highlight-off.js';
 import '@dile/ui/components/toast/toast-persistent.js';
 import '@dile/ui/components/icon/icon.js';
 
@@ -101,11 +102,11 @@ export class DileNetwork extends LitElement {
     return html`<dile-toast-persistent id="eltoast" openOnInit>
           <div class="msg">
             <span class="label">
-              <dile-icon .icon=${warningIcon}></dile-icon>
+              <dile-icon icon="material.warning"></dile-icon>
               ${this.offLineLabel}
             </span>
             ${this.showCloseIcon
-              ? html`<span class="closeicon" @click=${this.closeToast}><dile-icon .icon=${closeIcon}></dile-icon></span>`
+              ? html`<span class="closeicon" @click=${this.closeToast}><dile-icon icon="material.highlight-off"></dile-icon></span>`
               : ''
             }
           </div>

@@ -112,21 +112,21 @@
     // Spanish demo
     const selectEs = document.querySelector('#countrySelectEs');
     const resultEs = document.querySelector('#resultEs');
-    selectEs.addEventListener('country-changed', (e) => {
+    selectEs.addEventListener('dile-country-changed', (e) => {
       resultEs.textContent = `Selected country: ${e.detail.value}`;
     });
 
     // English demo
     const selectEn = document.querySelector('#countrySelectEn');
     const resultEn = document.querySelector('#resultEn');
-    selectEn.addEventListener('country-changed', (e) => {
+    selectEn.addEventListener('dile-country-changed', (e) => {
       resultEn.textContent = `Selected country: ${e.detail.value}`;
     });
 
     // Custom label demo
     const selectCustom = document.querySelector('#countrySelectCustom');
     const resultCustom = document.querySelector('#resultCustom');
-    selectCustom.addEventListener('country-changed', (e) => {
+    selectCustom.addEventListener('dile-country-changed', (e) => {
       resultCustom.textContent = `Selected country: ${e.detail.value}`;
     });
 
@@ -134,21 +134,21 @@
     const selectDefault = document.querySelector('#countrySelectDefault');
     const resultDefault = document.querySelector('#resultDefault');
     resultDefault.textContent = `Selected country: ${selectDefault.value}`;
-    selectDefault.addEventListener('country-changed', (e) => {
+    selectDefault.addEventListener('dile-country-changed', (e) => {
       resultDefault.textContent = `Selected country: ${e.detail.value}`;
     });
 
     // Priority countries demo
     const selectPriority = document.querySelector('#countrySelectPriority');
     const resultPriority = document.querySelector('#resultPriority');
-    selectPriority.addEventListener('country-changed', (e) => {
+    selectPriority.addEventListener('dile-country-changed', (e) => {
       resultPriority.textContent = `Selected country: ${e.detail.value}`;
     });
 
     // Error state demo
     const selectError = document.querySelector('#countrySelectError');
     const resultError = document.querySelector('#resultError');
-    selectError.addEventListener('country-changed', (e) => {
+    selectError.addEventListener('dile-country-changed', (e) => {
       resultError.textContent = `Selected country: ${e.detail.value}`;
     });
   </script>

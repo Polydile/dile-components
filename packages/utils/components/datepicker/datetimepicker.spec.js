@@ -226,7 +226,7 @@ describe('dile-datetimepicker', () => {
     expect(acceptBtn.tagName.toLowerCase()).toBe('button');
     expect(acceptBtn.getAttribute('type')).toBe('button');
     expect(acceptBtn.getAttribute('aria-label')).toBe('Confirm selection');
-    expect(acceptBtn.querySelector('dile-icon')).toBeTruthy();
+    expect(acceptBtn.querySelector('dile-icon').icon).toBe('material.done');
   });
 
   it('updates value combining date and time when accepted via method', async () => {

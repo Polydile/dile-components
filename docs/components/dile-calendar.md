@@ -36,7 +36,7 @@ Use the component.
 Listen to the selection of the user:
 
 ```javascript
-calendar.addEventListener('user-selected-date-changed', (e) => {
+calendar.addEventListener('dile-calendar-date-selected', (e) => {
   console.log(e.detail.selectedDate); // Date
 });
 ```
@@ -56,7 +56,7 @@ With `selection="range"` the calendar selects a range of dates (for a form field
 ```
 
 ```javascript
-calendar.addEventListener('user-selected-range-changed', (e) => {
+calendar.addEventListener('dile-calendar-range-selected', (e) => {
   const { start, end } = e.detail; // end is null until the second day is chosen
 });
 ```
@@ -83,7 +83,7 @@ With several months:
 
 ## Localization
 
-The calendar uses its `locale` property, or the `lang` attribute of the `<html>` element, or `en-GB` when there is none. The built-in texts (navigation buttons, unavailable days, range announcements) are available in English, Spanish, Catalan, French, German, Italian, Dutch, Polish, Romanian, Bulgarian, Czech, Hungarian, Russian, Slovak, Turkish, Ukrainian and Chinese. Change any of them with the `messages` property:
+The calendar uses its `locale` property or, without it, the language of the page: the closest `lang` attribute (or a `DileForm` with `language`), [`setDefaultLanguage()`](/validation/messages/#language-of-the-messages) of `@dile/ui`, the `lang` of the document, or `en-GB` when there is none. The language in use is in the `resolvedLocale` getter. The built-in texts (navigation buttons, unavailable days, range announcements) are available in English, Spanish, Catalan, French, German, Italian, Dutch, Polish, Romanian, Bulgarian, Czech, Hungarian, Russian, Slovak, Turkish, Ukrainian and Chinese. Change any of them with the `messages` property:
 
 ```javascript
 calendar.messages = {
@@ -108,7 +108,7 @@ The keys are `nextMonth`, `previousMonth`, `nextFullYear`, `previousFullYear`, `
 | `disableDates` | `Function` | `() => false` | `(date) => boolean`, returns `true` for the days that can't be selected. |
 | `firstDayOfWeek` | `Number` | `0` | First day of the week: `0` is Sunday, `1` is Monday... |
 | `weekdayHeaderNotation` | `String` | `"short"` | Weekday names in the header: `"long"`, `"short"` or `"narrow"`. |
-| `locale` | `String` | `<html lang>` or `en-GB` | Language of the calendar, for example `"es-ES"`. |
+| `locale` | `String` | Language of the page or `en-GB` | Language of the calendar, for example `"es-ES"`. |
 | `minYear` | `Number` | current year - 100 | First year of the year column of the month and year selection. |
 | `maxYear` | `Number` | current year + 100 | Last year of the year column. |
 | `monthYearAcceptLabel` | `String` | `"OK"` | Accessible label of the check button that closes the month and year columns. |
@@ -148,8 +148,8 @@ class HolidayCalendar extends DileCalendar {
 
 ## Events
 
-- **user-selected-date-changed**: single mode. Dispatched when the user selects a day (not when `selectedDate` is set from code). `detail`: `{ selectedDate }`.
-- **user-selected-range-changed**: range mode. Dispatched when the user selects the start or the end of the range. `detail`: `{ start, end }`, where `end` is `null` after the first day.
+- **dile-calendar-date-selected**: single mode. Dispatched when the user selects a day (not when `selectedDate` is set from code). `detail`: `{ selectedDate }`. Up to version 3 it was `user-selected-date-changed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-calendar-range-selected**: range mode. Dispatched when the user selects the start or the end of the range. `detail`: `{ start, end }`, where `end` is `null` after the first day. Up to version 3 it was `user-selected-range-changed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## CSS Custom Properties
 
@@ -180,7 +180,7 @@ Custom property | Description | Default
 <script type="module">
   import '@dile/utils/components/datepicker/calendar.js';
   const calendar = document.getElementById('singleCalendar');
-  calendar.addEventListener('user-selected-date-changed', (e) => {
+  calendar.addEventListener('dile-calendar-date-selected', (e) => {
     document.getElementById('singleCalendarResult').textContent = e.detail.selectedDate.toDateString();
   });
 </script>
@@ -197,7 +197,7 @@ From today, with Sundays disabled.
   const calendar = document.getElementById('rangeCalendar');
   calendar.minDate = new Date();
   calendar.disableDates = (date) => date.getDay() === 0;
-  calendar.addEventListener('user-selected-range-changed', (e) => {
+  calendar.addEventListener('dile-calendar-range-selected', (e) => {
     const { start, end } = e.detail;
     document.getElementById('rangeCalendarResult').textContent = end
       ? `${start.toDateString()} - ${end.toDateString()}`

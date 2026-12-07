@@ -10,14 +10,14 @@
     import "@dile/utils/components/datepicker/calendar.js";
 
     const single = document.getElementById('single');
-    single.addEventListener('user-selected-date-changed', (e) => {
+    single.addEventListener('dile-calendar-date-selected', (e) => {
       document.getElementById('singleResult').textContent = e.detail.selectedDate.toDateString();
     });
 
     const range = document.getElementById('range');
     range.minDate = new Date();
     range.disableDates = (date) => date.getDay() === 0;
-    range.addEventListener('user-selected-range-changed', (e) => {
+    range.addEventListener('dile-calendar-range-selected', (e) => {
       const { start, end } = e.detail;
       document.getElementById('rangeResult').textContent = end
         ? `${start.toDateString()} - ${end.toDateString()}`

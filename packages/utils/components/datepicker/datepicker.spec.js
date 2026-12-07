@@ -41,7 +41,7 @@ describe('dile-datepicker', () => {
     const menu = el.shadowRoot.getElementById('menu');
     const selectedDate = new Date(2024, 0, 15);
 
-    calendar.dispatchEvent(new CustomEvent('user-selected-date-changed', {
+    calendar.dispatchEvent(new CustomEvent('dile-calendar-date-selected', {
       detail: { selectedDate },
       bubbles: true,
       composed: true,
@@ -262,7 +262,7 @@ describe('dile-datepicker', () => {
     expect(calendar.locale).toBe('es-ES');
     expect(calendar.shadowRoot.querySelector('.calendar__navigation-toggle--month').textContent.trim()).toBe('noviembre');
 
-    calendar.dispatchEvent(new CustomEvent('user-selected-date-changed', {
+    calendar.dispatchEvent(new CustomEvent('dile-calendar-date-selected', {
       detail: { selectedDate: new Date(2024, 10, 5) },
       bubbles: true,
       composed: true,
@@ -288,6 +288,28 @@ describe('dile-datepicker', () => {
       await el.updateComplete;
       expect(el.getDateValidation().date.getFullYear()).toBe(850);
     } finally {
+      document.documentElement.lang = lang;
+    }
+  });
+
+  it('takes the locale from the closest lang attribute and the default language when locale is empty', async () => {
+    const { setDefaultLanguage } = await import('@dile/ui/lib/language/language.js');
+    document.body.innerHTML = '<div lang="en-US"><dile-datepicker></dile-datepicker></div><dile-datepicker id="explicit" locale="es-ES"></dile-datepicker><dile-datepicker id="plain"></dile-datepicker>';
+    const [nested, explicit, plain] = document.body.querySelectorAll('dile-datepicker');
+    await nested.updateComplete;
+    expect(nested.resolvedLocale).toBe('en-US');
+    expect(nested.dateToValue(new Date(2024, 2, 5))).toBe('03/05/2024');
+    expect(nested.shadowRoot.querySelector('dile-calendar').locale).toBe('en-US');
+    expect(explicit.resolvedLocale).toBe('es-ES');
+
+    const lang = document.documentElement.lang;
+    document.documentElement.lang = '';
+    try {
+      expect(plain.resolvedLocale).toBe('en-GB');
+      setDefaultLanguage('en-US');
+      expect(plain.resolvedLocale).toBe('en-US');
+    } finally {
+      setDefaultLanguage(null);
       document.documentElement.lang = lang;
     }
   });
@@ -389,7 +411,7 @@ describe('dile-datepicker', () => {
       await typeAndBlur(el, 'abc');
       expect(el.errored).toBe(true);
 
-      el.shadowRoot.querySelector('dile-calendar').dispatchEvent(new CustomEvent('user-selected-date-changed', {
+      el.shadowRoot.querySelector('dile-calendar').dispatchEvent(new CustomEvent('dile-calendar-date-selected', {
         detail: { selectedDate: new Date(2024, 0, 15) },
         bubbles: true,
         composed: true,

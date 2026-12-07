@@ -109,7 +109,7 @@ The days disabled by `disableDates` can be inside a range, but they can't be its
 
 ## Localization
 
-The calendar, the format of the dates shown and the texts of the picker follow the `locale` property or, without it, the lang of the page (`<html lang>`), or `en-GB` when the page has none.
+The calendar, the format of the dates shown and the texts of the picker follow the `locale` property or, without it, the language of the page: the closest `lang` attribute (or a `DileForm` with `language`), [`setDefaultLanguage()`](/validation/messages/#language-of-the-messages) of `@dile/ui`, the `lang` of the document, or `en-GB` when there is none. The language in use is in the `resolvedLocale` getter.
 
 ```html
 <dile-date-range-picker label="Periodo" locale="es-ES" firstDayOfWeek="1"></dile-date-range-picker>
@@ -164,7 +164,7 @@ The field is form-associated and keeps its native validity up to date (`checkVal
 | `visibleMonths` | `Number` | `1` | Months shown side by side in the calendar. On narrow screens the picker shows one. |
 | `multipleMonthsMinWidth` | `Number` | `640` | Minimum width of the viewport, in pixels, to show more than one month. |
 | `quickRanges` | `Array` | `[]` | Quick ranges: built-in names and / or custom objects. Exposed via `quick-ranges` (comma-separated names). |
-| `locale` | `String` | `""` | Language of the calendar, the dates and the texts. Default: the lang of the page or `en-GB`. |
+| `locale` | `String` | `""` | Language of the calendar, the dates and the texts. Default: the language of the page or `en-GB` (see `resolvedLocale`). |
 | `firstDayOfWeek` | `Number` | `0` | First day of the week, 0 (Sunday) to 6 (Saturday). Also used by `thisWeek` / `lastWeek`. |
 | `weekdayHeaderNotation` | `String` | `"short"` | Notation of the weekday names: `"long"`, `"short"` or `"narrow"`. |
 | `minDate` | `Date \| String` | — | First selectable date (`Date` or `"YYYY-MM-DD"`). |
