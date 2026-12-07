@@ -21,9 +21,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-menu-hamburger` does not dispatch `dile-menu-hamburger-closed` on the first render any more: the menu was never opened. It still fires on every close after an opening.
 - `DileOverlay` (`dile-menu-overlay`, `dile-popover`, `dile-time-picker`, `dile-selector-overlay`...): with `verticalAlign="center"`, positive `moveTop` values now move the overlay down, like the other alignments. Before, they moved it up: change the sign of `moveTop` in your centered overlays to keep their position.
 
-### Deprecated
+### Removed (breaking)
 
-- `dile-web-visor`: experimental and not maintained (it shows the page in an iframe without `sandbox` and does not validate the URL). It logs a warning the first time it is used and will be removed in the next major version. Use `dile-web-viewer` from `@dile/viewer`, secure by default.
+- `dile-web-visor` (`@dile/ui/components/web-visor/web-visor.js`): it was experimental and not maintained (it showed the page in an iframe without `sandbox` and did not validate the URL). Use `dile-web-viewer` from `@dile/viewer`, secure by default.
+- `dile-input-contact` (`@dile/ui/components/input/input-contact.js`), deprecated and undocumented: its phone validation only accepted Spanish numbers. Use `dile-input-phone` from `@dile/utils` for phone numbers and `dile-input` with `type="email"` for emails.
 
 ### Fixed
 

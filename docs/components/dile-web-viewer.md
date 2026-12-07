@@ -11,7 +11,7 @@ tags: media
 
 Web Component to show a web page or an HTML file (a report, a mail template...) inside your app. The page is shown in an iframe that is **isolated by default**, with a toolbar that shows the host of the page and has buttons to zoom, switch to full screen, copy the URL, share it and open the page in a new tab. It has the same interface and look as [dile-pdf-viewer](/components/dile-pdf-viewer/), [dile-image-viewer](/components/dile-image-viewer/) and [dile-text-viewer](/components/dile-text-viewer/).
 
-It replaces the deprecated [dile-web-visor](/components/dile-web-visor/) of `@dile/ui`. [dile-viewer](/components/dile-viewer/) uses it to render HTML files when `render-html` is set.
+It replaces `dile-web-visor`, removed from `@dile/ui` in version 4. [dile-viewer](/components/dile-viewer/) uses it to render HTML files when `render-html` is set.
 
 ## Installation
 
