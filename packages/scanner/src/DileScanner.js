@@ -15,7 +15,8 @@ import "@dile/iconlib/lucide-icons/crop.js";
 import "@dile/iconlib/lucide-icons/chevron-left.js";
 import "@dile/iconlib/lucide-icons/chevron-right.js";
 import "@dile/iconlib/lucide-icons/trash-2.js";
-import { DEFAULT_LABELS } from "./default-labels.js";
+import { resolveLanguageCode } from "@dile/ui/lib/language/language.js";
+import { DEFAULT_LABELS, SCANNER_TEXTS } from "./default-labels.js";
 import { cornerEditorStyles } from "./corner-editor-styles.js";
 import {
   preloadEngine,
@@ -61,6 +62,9 @@ const SIZE_FALLBACKS = [
  * It does not upload anything: when the user saves, it dispatches
  * `dile-document-scanned` with the files and closes. Closing it without saving
  * dispatches `dile-document-scan-cancelled`. Open it with `open()`.
+ *
+ * The texts are in English or Spanish (`SCANNER_TEXTS`), following `language`
+ * or, when it is not set, the language of the page. `labels` changes any of them.
  *
  * ```html
  * <dile-scanner multipage max-bytes="5242880"
@@ -381,8 +385,17 @@ export class DileScanner extends LitElement {
        * camera photo) keeps the name of that image, with the `.jpg` extension.
        */
       filename: { type: String },
-      /** Partial object merged with the default texts (`DEFAULT_LABELS`): pass only the texts to change. */
+      /**
+       * Partial object merged over the default texts of the language (`SCANNER_TEXTS`): pass only the
+       * texts to change. Its texts win over the translations.
+       */
       labels: { type: Object },
+      /**
+       * Language of the default texts (`"en"`, `"es"`). When it is not set, it is resolved from the
+       * closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui` or the `lang` of the document,
+       * then English. It is also the locale of the sizes ("1.5 MB").
+       */
+      language: { type: String },
       /**
        * Detects the edges with scanic's neural detector (more robust on hard
        * photos), falling back to the classical one when it finds nothing.
@@ -439,14 +452,28 @@ export class DileScanner extends LitElement {
     this._editor = null;
     this._saved = false;
     this._scrollToPage = null;
+    this._openRequest = null;
     // Changes on every reset: an async task started before closing or
     // reopening the scanner checks it to discard its result.
     this._session = 0;
     this._isTouchDevice = window.matchMedia?.("(pointer: coarse)").matches;
   }
 
+  /**
+   * Two-letter code of the language of the texts: `language` when it is set, otherwise the one
+   * resolved from the closest `lang` attribute, `setDefaultLanguage()` or the document.
+   * @type {string}
+   */
+  get resolvedLanguage() {
+    return resolveLanguageCode(this, this.language);
+  }
+
   get _labels() {
-    return { ...DEFAULT_LABELS, ...this.labels };
+    return {
+      ...DEFAULT_LABELS,
+      ...SCANNER_TEXTS[this.resolvedLanguage],
+      ...this.labels,
+    };
   }
 
   get _engineOptions() {
@@ -459,7 +486,7 @@ export class DileScanner extends LitElement {
   }
 
   get _modal() {
-    return this.shadowRoot.getElementById("modal");
+    return this.shadowRoot?.getElementById("modal") ?? null;
   }
 
   /**
@@ -468,9 +495,21 @@ export class DileScanner extends LitElement {
    * the corner adjustment of each image, one after another, as if the user
    * had chosen them with "Choose image" (only the first one without
    * `multipage`).
+   *
+   * It can be called right after creating the element: before the first
+   * render it waits for it (and a `close()` meanwhile cancels the opening).
    * @param {File[]|FileList} [files]
+   * @returns {Promise<void>} Resolved when the scanner is opened.
    */
-  open(files) {
+  async open(files) {
+    const request = (this._openRequest = {});
+    if (!this.hasUpdated) {
+      await this.updateComplete;
+      if (this._openRequest !== request) {
+        return;
+      }
+    }
+    this._openRequest = null;
     this._reset();
     this._saved = false;
     preloadEngine(this._engineOptions);
@@ -481,9 +520,13 @@ export class DileScanner extends LitElement {
     }
   }
 
-  /** Closes the scanner, discarding the pages (dispatches the cancel event). */
+  /**
+   * Closes the scanner, discarding the pages. Dispatches the cancel event when
+   * it was opened.
+   */
   close() {
-    this._modal.close();
+    this._openRequest = null;
+    this._modal?.close();
   }
 
   updated() {
@@ -506,7 +549,13 @@ export class DileScanner extends LitElement {
   render() {
     const labels = this._labels;
     return html`
-      <dile-modal id="modal" blocking @dile-modal-closed=${this._onModalClosed}>
+      <dile-modal
+        id="modal"
+        blocking
+        label=${labels.title}
+        @dile-modal-opened=${this._stopModalEvent}
+        @dile-modal-closed=${this._onModalClosed}
+      >
         <div class="scanner">
           <h2>${labels.title}</h2>
           ${this._step === "pages" && this.multipage && !this._busy
@@ -1101,9 +1150,13 @@ export class DileScanner extends LitElement {
 
   // ---- Closing ----
 
-  _onModalClosed(e) {
-    // The modal event is internal: the component has its own events.
+  // The modal events are internal: the component has its own events.
+  _stopModalEvent(e) {
     e.stopPropagation();
+  }
+
+  _onModalClosed(e) {
+    this._stopModalEvent(e);
     const saved = this._saved;
     this._reset();
     if (!saved) {
@@ -1132,7 +1185,7 @@ export class DileScanner extends LitElement {
     if (bytes < 1024 * 1024) {
       return `${Math.max(1, Math.round(bytes / 1024))} KB`;
     }
-    return `${(bytes / (1024 * 1024)).toLocaleString(undefined, {
+    return `${(bytes / (1024 * 1024)).toLocaleString(this.resolvedLanguage, {
       maximumFractionDigits: 1,
     })} MB`;
   }

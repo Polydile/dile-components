@@ -66,7 +66,8 @@ Photos are reduced to 3000 px on their longest side when read (iOS limits the ar
 | `maxSide` | `Number` | `2000` | Longest side in pixels of each scanned page. Exposed via `max-side`. |
 | `quality` | `Number` | `0.8` | JPEG quality of each page, from `0` to `1`. |
 | `filename` | `String` | `""` | File name without extension. Empty: `labels.filenamePrefix` plus date and time (`scan-2026-10-19-1530.pdf`), and with `output="images"` each page that comes from a chosen image keeps its name (see [File names](#file-names)). |
-| `labels` | `Object` | `{}` | Partial object merged with the default texts (see [Labels](#labels)). Usually set as a property; the `labels` attribute also accepts a JSON string. |
+| `labels` | `Object` | `{}` | Partial object merged over the default texts of the language; its texts win (see [Labels](#labels)). Usually set as a property; the `labels` attribute also accepts a JSON string. |
+| `language` | `String` | — | Language of the default texts (`"en"`, `"es"`) and locale of the sizes. When it is not set, it is resolved from the page (see [Language](#language)). |
 | `mlDetector` | `Boolean` | `false` | Detects the edges with scanic's neural detector (see [ML detector](#ml-detector)). Exposed via `ml-detector`. |
 | `mlAssetsUrl` | `String` | `""` | Base URL of a self-hosted copy of the `scanic-ml` files. Empty: they are downloaded from jsDelivr. Exposed via `ml-assets-url`. |
 | `mlMaxWait` | `Number` | `5000` | Maximum time in milliseconds a photo waits for the ML detector while it downloads (`0`: no limit). After it, the classical detector is used for that photo and the download goes on (see [Slow connections](#ml-slow-connections)). Exposed via `ml-max-wait`. |
@@ -88,8 +89,10 @@ With `output="images"` and no `filename`, each page that comes from a chosen ima
 
 ## Methods
 
-- **open(files)**: Opens the scanner with an empty document. `files` is optional: an array or `FileList` of images. With it, the capture step is skipped and each image goes through the corner adjustment, one after another, as if the user had chosen them with "Choose image" (only the first one without `multipage`). Cancelling the adjustment of an image skips it. Useful to straighten images the user already selected somewhere else, such as a file input or a drop zone.
-- **close()**: Closes the scanner discarding the pages. Dispatches `dile-document-scan-cancelled`.
+- **open(files)**: Opens the scanner with an empty document. `files` is optional: an array or `FileList` of images. With it, the capture step is skipped and each image goes through the corner adjustment, one after another, as if the user had chosen them with "Choose image" (only the first one without `multipage`). Cancelling the adjustment of an image skips it. Useful to straighten images the user already selected somewhere else, such as a file input or a drop zone. It returns a promise resolved when the scanner is opened. It can be called right after creating the element: before its first render it waits for it.
+- **close()**: Closes the scanner discarding the pages. Dispatches `dile-document-scan-cancelled` when the scanner was opened. Called while `open()` waits for the first render, it cancels the opening.
+
+The `resolvedLanguage` getter returns the two-letter code of the language of the texts (see [Language](#language)).
 
 ## Events
 
@@ -101,7 +104,7 @@ Both events bubble and are composed.
   - In both cases `pages` contains the JPEG of each page (`File[]`).
 - **dile-document-scan-cancelled**: Dispatched when the scanner is closed without saving (Cancel button, Esc key or `close()`). No `detail`.
 
-The internal `dile-modal-closed` event of the modal is stopped inside the component.
+The internal `dile-modal-opened` and `dile-modal-closed` events of the modal are stopped inside the component.
 
 ```javascript
 scanner.addEventListener('dile-document-scanned', async (e) => {
@@ -111,9 +114,27 @@ scanner.addEventListener('dile-document-scanned', async (e) => {
 });
 ```
 
+## Language {#language}
+
+The default texts are bundled in English and Spanish. The language is the `language` property or, when it is not set, the one of the page: the closest `lang` attribute (also across shadow roots), the default language set with `setDefaultLanguage()` of `@dile/ui` (`@dile/ui/lib/language/language.js`), the `lang` of the document, then English. Other languages fall back to English. On a page with `<html lang="es">` the scanner is in Spanish; set `language="en"` to keep it in English.
+
+```html
+<dile-scanner language="es"></dile-scanner>
+```
+
+The language also sets the locale of the sizes ("1,5 MB" in Spanish) and the default prefix of the file names (`scan` in English, `escaneo` in Spanish).
+
+The texts of each language are in the `SCANNER_TEXTS` object. Add a language, or change a default text for the whole app, by adding or editing an entry (missing keys fall back to English):
+
+```javascript
+import { SCANNER_TEXTS } from '@dile/scanner';
+
+SCANNER_TEXTS.fr = { title: 'Numériser un document', cancel: 'Annuler' };
+```
+
 ## Labels {#labels}
 
-The component has more than 30 texts, so instead of a property per text there is a single `labels` object. Pass only the texts you want to change; the rest keep their English defaults.
+The component has more than 30 texts, so instead of a property per text there is a single `labels` object. Pass only the texts you want to change; they win over the texts of the language, and the rest keep the texts of the language.
 
 ```javascript
 scanner.labels = {
@@ -123,7 +144,7 @@ scanner.labels = {
 };
 ```
 
-The default texts are exported as `DEFAULT_LABELS`, which is useful as a reference to translate them all:
+The English texts are exported as `DEFAULT_LABELS` (the same object as `SCANNER_TEXTS.en`), which is useful as a reference to translate them all:
 
 ```javascript
 import { DEFAULT_LABELS } from '@dile/scanner';
@@ -131,7 +152,7 @@ import { DEFAULT_LABELS } from '@dile/scanner';
 
 Available keys: `title`, `captureHint`, `takePhoto`, `chooseImage`, `addPhoto`, `addImage`, `retakePhoto`, `replaceImage`, `adjustHint`, `notDetected`, `reset`, `useFullImage`, `accept`, `cancel`, `confirm`, `page`, `pageOf`, `pageScanned`, `pagesScanned`, `documentSize`, `rotate`, `adjust`, `moveBefore`, `moveAfter`, `remove`, `processing`, `readError`, `processError`, `sizeLimitReached`, `tooBig`, `sizeOf`, `filenamePrefix`, `topLeftCorner`, `topRightCorner`, `bottomRightCorner`, `bottomLeftCorner`.
 
-The corner labels are used as the `aria-label` of the editor handles. With `multipage`, the subtitle is the number of pages followed by `pageScanned` or `pagesScanned` ("3 pages scanned"), each card shows `page`, the number, `pageOf` and the total ("Page 2 of 3"), and the save button adds the number of pages to `confirm` ("Save document (3)").
+The `title` is also the accessible name of the dialog. The corner labels are used as the `aria-label` of the editor handles. With `multipage`, the subtitle is the number of pages followed by `pageScanned` or `pagesScanned` ("3 pages scanned"), each card shows `page`, the number, `pageOf` and the total ("Page 2 of 3"), and the save button adds the number of pages to `confirm` ("Save document (3)").
 
 ## ML detector {#ml-detector}
 
@@ -418,31 +439,35 @@ Detects the edges with the neural detector. The ML files are served from this si
 </script>
 ```
 
-### Custom labels
+### Language
+
+The scanner follows the `lang` of the page. Here the `lang="es"` of a container puts it in Spanish.
 
 ```html:preview
-<dile-button id="openScannerEs">Escanear documento</dile-button>
+<div lang="es">
+  <dile-button id="openScannerLang">Escanear documento</dile-button>
+  <dile-scanner id="scannerLang" multipage max-bytes="5242880"></dile-scanner>
+</div>
+<script type="module">
+  document.getElementById('openScannerLang')
+    .addEventListener('click', () => document.getElementById('scannerLang').open());
+</script>
+```
+
+### Custom labels
+
+The `labels` win over the texts of the language.
+
+```html:preview
+<dile-button id="openScannerEs">Scan invoice</dile-button>
 <dile-scanner id="scannerEs"></dile-scanner>
 <script type="module">
   const scanner = document.getElementById('scannerEs');
   scanner.labels = {
-    title: 'Escanear documento',
-    captureHint: 'Haz una foto del documento o elige una imagen. Podrás ajustar los bordes antes de guardarlo.',
-    takePhoto: 'Hacer foto',
-    chooseImage: 'Elegir imagen',
-    retakePhoto: 'Repetir foto',
-    replaceImage: 'Elegir otra imagen',
-    adjustHint: 'Arrastra las esquinas hasta los bordes del documento.',
-    notDetected: 'No se han detectado los bordes. Arrastra las esquinas hasta los bordes del documento.',
-    reset: 'Restablecer',
-    useFullImage: 'Usar la imagen completa',
-    accept: 'Aceptar',
-    cancel: 'Cancelar',
-    confirm: 'Guardar documento',
-    rotate: 'Rotar',
-    adjust: 'Recortar',
-    processing: 'Procesando…',
-    filenamePrefix: 'escaneo',
+    title: 'Scan invoice',
+    captureHint: 'Take a photo of the invoice or choose an image of it.',
+    confirm: 'Attach invoice',
+    filenamePrefix: 'invoice',
   };
   document.getElementById('openScannerEs').addEventListener('click', () => scanner.open());
 </script>

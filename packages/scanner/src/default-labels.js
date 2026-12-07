@@ -1,5 +1,8 @@
-// Texts of the scanner. Pass a partial object in the "labels" property to
-// translate or change any of them; the missing ones keep these defaults.
+/**
+ * English texts of the scanner, the defaults of every language. Pass a partial
+ * object in the `labels` property to change any of them; the missing ones keep
+ * the texts of the language of the scanner (see `SCANNER_TEXTS`).
+ */
 export const DEFAULT_LABELS = {
   title: "Scan document",
   captureHint:
@@ -42,4 +45,62 @@ export const DEFAULT_LABELS = {
   topRightCorner: "Top-right corner",
   bottomRightCorner: "Bottom-right corner",
   bottomLeftCorner: "Bottom-left corner",
+};
+
+/**
+ * Default texts of the scanner by language code (`en`, `es`). The scanner shows
+ * the table of its language (see the `language` property); languages without a
+ * table, and keys missing in a table, fall back to English. Add a language, or
+ * change a default text for the whole app, by adding or editing an entry:
+ *
+ * ```js
+ * import { SCANNER_TEXTS } from '@dile/scanner';
+ * SCANNER_TEXTS.fr = { title: 'Numériser un document', cancel: 'Annuler' };
+ * ```
+ */
+export const SCANNER_TEXTS = {
+  en: DEFAULT_LABELS,
+  es: {
+    title: "Escanear documento",
+    captureHint:
+      "Haz una foto del documento o elige una imagen. Podrás ajustar los bordes antes de guardarlo.",
+    takePhoto: "Hacer foto",
+    chooseImage: "Elegir imagen",
+    addPhoto: "Añadir foto",
+    addImage: "Añadir imagen",
+    retakePhoto: "Repetir foto",
+    replaceImage: "Elegir otra imagen",
+    adjustHint: "Arrastra las esquinas hasta los bordes del documento.",
+    notDetected:
+      "No se han detectado los bordes del documento. Arrastra las esquinas hasta los bordes del documento.",
+    reset: "Restablecer",
+    useFullImage: "Usar la imagen completa",
+    accept: "Aceptar",
+    cancel: "Cancelar",
+    confirm: "Guardar documento",
+    page: "Página",
+    pageOf: "de",
+    pageScanned: "página escaneada",
+    pagesScanned: "páginas escaneadas",
+    documentSize: "Tamaño del documento",
+    rotate: "Rotar",
+    adjust: "Recortar",
+    moveBefore: "Mover antes",
+    moveAfter: "Mover después",
+    remove: "Eliminar",
+    processing: "Procesando…",
+    readError:
+      "No se ha podido leer la imagen. Prueba con otra imagen (JPG, PNG o WebP).",
+    processError: "No se ha podido procesar la imagen. Inténtalo de nuevo.",
+    sizeLimitReached:
+      "El documento ha alcanzado el tamaño máximo. Elimina una página para añadir otra.",
+    tooBig:
+      "El documento supera el tamaño máximo incluso con menos calidad. Elimina algunas páginas.",
+    sizeOf: "de",
+    filenamePrefix: "escaneo",
+    topLeftCorner: "Esquina superior izquierda",
+    topRightCorner: "Esquina superior derecha",
+    bottomRightCorner: "Esquina inferior derecha",
+    bottomLeftCorner: "Esquina inferior izquierda",
+  },
 };

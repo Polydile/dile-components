@@ -508,6 +508,110 @@ describe('dile-scanner', () => {
     expect(handleLabels).toContain('Bottom-right corner');
   });
 
+  it('shows the Spanish texts on a page in Spanish', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-scanner multipage max-bytes="5242880"></dile-scanner></div>';
+    const el = document.body.querySelector('dile-scanner');
+    await el.open();
+    await el.updateComplete;
+
+    expect(el.language).toBeUndefined();
+    expect(el.resolvedLanguage).toBe('es');
+    expect(query(el, 'h2').textContent).toBe('Escanear documento');
+    expect(query(el, 'dile-modal').label).toBe('Escanear documento');
+    expect(button(el, 'image').textContent.trim()).toBe('Elegir imagen');
+
+    await scanFiles(el, [await documentFile()]);
+    expect(query(el, '.subtitle').textContent.replace(/\s+/g, ' ').trim()).toBe('1 página escaneada');
+    expect(query(el, '.size-value').textContent.replace(/\s+/g, ' ').trim()).toMatch(/ de 5 MB$/);
+    const handleLabels = [];
+    pageButtons(el, 'crop')[0].click();
+    await waitForEditor(el);
+    handleLabels.push(...queryAll(el, '.scanic-handle').map((handle) => handle.getAttribute('aria-label')));
+    expect(handleLabels).toContain('Esquina superior izquierda');
+  });
+
+  it('uses the language property over the language of the page', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-scanner language="en"></dile-scanner></div>';
+    const el = document.body.querySelector('dile-scanner');
+    await el.open();
+    await el.updateComplete;
+
+    expect(el.resolvedLanguage).toBe('en');
+    expect(query(el, 'h2').textContent).toBe('Scan document');
+
+    el.language = 'es';
+    await el.updateComplete;
+    expect(query(el, 'h2').textContent).toBe('Escanear documento');
+  });
+
+  it('uses the labels over the texts of the language', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-scanner></dile-scanner></div>';
+    const el = document.body.querySelector('dile-scanner');
+    el.labels = { title: 'Digitalizar factura' };
+    await el.open();
+    await el.updateComplete;
+
+    expect(query(el, 'h2').textContent).toBe('Digitalizar factura');
+    expect(query(el, 'dile-modal').label).toBe('Digitalizar factura');
+    expect(button(el, 'image').textContent.trim()).toBe('Elegir imagen');
+  });
+
+  it('names the result with the prefix of its language', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-scanner output="images"></dile-scanner></div>';
+    const el = document.body.querySelector('dile-scanner');
+    await el.open();
+    await el.updateComplete;
+    selectFiles(el, [await documentFile()], 'camerainput');
+    await acceptAdjust(el);
+    await waitForPages(el, 1);
+    const detail = await save(el);
+
+    expect(detail.files[0].name).toMatch(/^escaneo-\d{4}-\d{2}-\d{2}-\d{4}\.jpg$/);
+  });
+
+  it('opens when open() is called right after creating the element', async () => {
+    const el = document.createElement('dile-scanner');
+    document.body.append(el);
+    await el.open([await documentFile()]);
+
+    expect(query(el, 'dile-modal').opened).toBe(true);
+    await waitForEditor(el);
+  });
+
+  it('does not open when close() is called before the first render ends', async () => {
+    const el = document.createElement('dile-scanner');
+    document.body.append(el);
+    const cancelled = vi.fn();
+    el.addEventListener('dile-document-scan-cancelled', cancelled);
+    const opening = el.open();
+    el.close();
+    await opening;
+
+    expect(query(el, 'dile-modal').opened).toBe(false);
+    expect(cancelled).not.toHaveBeenCalled();
+  });
+
+  it('names the modal with the title and keeps its events inside', async () => {
+    const el = await renderScanner();
+    const modalOpened = vi.fn();
+    const modalClosed = vi.fn();
+    document.addEventListener('dile-modal-opened', modalOpened);
+    document.addEventListener('dile-modal-closed', modalClosed);
+    try {
+      el.open();
+      await el.updateComplete;
+      expect(query(el, 'dile-modal').label).toBe('Scan document');
+      el.close();
+      await el.updateComplete;
+    } finally {
+      document.removeEventListener('dile-modal-opened', modalOpened);
+      document.removeEventListener('dile-modal-closed', modalClosed);
+    }
+
+    expect(modalOpened).not.toHaveBeenCalled();
+    expect(modalClosed).not.toHaveBeenCalled();
+  });
+
   it('offers to take a photo on touch devices', async () => {
     const realMatchMedia = window.matchMedia.bind(window);
     vi.spyOn(window, 'matchMedia').mockImplementation((mediaQuery) =>

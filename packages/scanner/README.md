@@ -4,6 +4,12 @@ Web Component to scan documents in the browser: edge detection, perspective corr
 
 Everything runs on the client: no backend needed. The component does not upload anything; it dispatches an event with the resulting files.
 
+```bash
+npm i @dile/scanner @dile/ui @dile/iconlib
+```
+
+`@dile/ui` (4.x) and `@dile/iconlib` are peer dependencies: your project installs them, so the app shares one copy of their custom elements.
+
 ```html
 <dile-scanner multipage max-bytes="5242880"></dile-scanner>
 ```
@@ -15,6 +21,8 @@ const scanner = document.querySelector('dile-scanner');
 scanner.addEventListener('dile-document-scanned', (e) => upload(e.detail.file));
 scanner.open();
 ```
+
+The texts are in English and Spanish and follow the `language` property or the `lang` of the page; `labels` changes any of them.
 
 ## Docs and demos
 

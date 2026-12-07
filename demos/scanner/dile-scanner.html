@@ -53,33 +53,11 @@
 
     document.getElementById('scannerMl').mlAssetsUrl = mlAssetsUrl;
 
+    // language="es" gives the Spanish texts; labels change some of them.
     document.getElementById('scannerEs').labels = {
-      title: 'Escanear documento',
-      captureHint: 'Haz una foto del documento o elige una imagen. Podrás ajustar los bordes antes de guardarlo.',
-      takePhoto: 'Hacer foto',
-      chooseImage: 'Elegir imagen',
-      addPhoto: 'Añadir foto',
-      addImage: 'Añadir imagen',
-      adjustHint: 'Arrastra las esquinas hasta los bordes del documento.',
-      notDetected: 'No se han detectado los bordes. Arrastra las esquinas hasta los bordes del documento.',
-      reset: 'Restablecer',
-      useFullImage: 'Usar la imagen completa',
-      accept: 'Aceptar',
-      cancel: 'Cancelar',
-      confirm: 'Guardar',
-      page: 'Página',
-      pageOf: 'de',
-      pageScanned: 'página escaneada',
-      pagesScanned: 'páginas escaneadas',
-      documentSize: 'Tamaño del documento',
-      rotate: 'Rotar',
-      adjust: 'Recortar',
-      remove: 'Borrar',
-      moveBefore: 'Mover antes',
-      moveAfter: 'Mover después',
-      processing: 'Procesando…',
-      sizeOf: 'de',
-      filenamePrefix: 'escaneo',
+      title: 'Escanear factura',
+      confirm: 'Adjuntar factura',
+      filenamePrefix: 'factura',
     };
   </script>
   <style>
@@ -166,9 +144,9 @@
     </div>
 
     <div class="demo-section">
-      <h2>Custom labels and styles</h2>
-      <dile-button data-scanner="scannerEs" data-result="resultEs">Escanear documento</dile-button>
-      <dile-scanner id="scannerEs" class="styled" multipage></dile-scanner>
+      <h2>Spanish, custom labels and styles</h2>
+      <dile-button data-scanner="scannerEs" data-result="resultEs">Escanear factura</dile-button>
+      <dile-scanner id="scannerEs" class="styled" multipage language="es"></dile-scanner>
       <div id="resultEs" class="result"></div>
     </div>
   </div>
