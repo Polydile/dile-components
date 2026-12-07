@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
-import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 
 /**
  * Form-associated multi-line text field with a label and a help / error message. The textarea
@@ -38,7 +38,7 @@ import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../
  * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
  * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
  */
-export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileTextarea extends DileNativeValidity(DileEmitChange(LitElement)) {
 
   static get styles() {
     return [
@@ -167,7 +167,7 @@ export class DileTextarea extends DileNativeValidity(DileEmmitChange(LitElement)
       this.calculateMaxHeight();
     }
     if(changedProperties.has("value")) {
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.value);
     }
   }

@@ -25,7 +25,7 @@ describe('dile-inline-feedback', () => {
     el.positiveFeedback('Saved!');
     await el.updateComplete;
 
-    expect(el.msg).toBe('Saved!');
+    expect(el.message).toBe('Saved!');
     expect(el.status).toBe('success');
     expect(el.shadowRoot.querySelector('#msg').textContent.trim()).toBe('Saved!');
     expect(el.shadowRoot.querySelector('#msg').classList.contains('success')).toBe(true);
@@ -39,7 +39,7 @@ describe('dile-inline-feedback', () => {
     el.clear();
     await el.updateComplete;
 
-    expect(el.msg).toBe('');
+    expect(el.message).toBe('');
     expect(el.status).toBe('');
     expect(el.opened).toBe(false);
   });

@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileEmitChange } from '../../../mixins/form/index.js';
 import '../../input/input-message.js';
 import { labelStyles } from '../../input/index.js';
 
@@ -24,7 +24,7 @@ import { labelStyles } from '../../input/index.js';
  * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
  * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
  */
-export class DileRange extends DileEmmitChange(LitElement) {
+export class DileRange extends DileEmitChange(LitElement) {
 
   static get styles() {
     return [
@@ -176,7 +176,7 @@ export class DileRange extends DileEmmitChange(LitElement) {
 
   updated(changedProperties) {
     if (changedProperties.has('value')) {
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.value);
     }
   }

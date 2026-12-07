@@ -98,7 +98,7 @@ Custom property | Description | Default
 
 ### input
 
-- **element-changed**:  The ```element-changed``` event is dispatched when value on the input changes. In the event detail will emmit the element ```name``` and ```value```properties.
+- **element-changed**:  The ```element-changed``` event is dispatched when value on the input changes. In the event detail will emit the element ```name``` and ```value```properties.
 
 This element acts as an native textarea element. So, you can listen the native `input` event.
 

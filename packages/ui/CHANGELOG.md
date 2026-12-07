@@ -4,6 +4,83 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+Major version (4.0.0): it removes deprecated components and fixes names that could only be fixed by breaking compatibility. Follow the upgrade guide below.
+
+### Upgrading from 3.x
+
+Search your code (JavaScript, HTML templates and CSS) for every old name in these tables and replace it with the new one. Most changes are renames: nothing else changes in the behaviour.
+
+#### Removed components
+
+| Removed | Use instead |
+|---|---|
+| `dile-web-visor` (`@dile/ui/components/web-visor/web-visor.js`) | `dile-web-viewer` from `@dile/viewer`. `dile-web-visor` was experimental and not maintained: it showed the page in an iframe without `sandbox` and did not validate the URL. |
+| `dile-input-contact` (`@dile/ui/components/input/input-contact.js`), deprecated and undocumented | `dile-input-phone` from `@dile/utils` for phone numbers, `dile-input` with `type="email"` for emails. Its phone validation only accepted Spanish numbers. |
+
+#### Renamed events
+
+| Component | Before | Now |
+|---|---|---|
+| `dile-light-mode-switch` | `dile-ligth-mode-changed` | `dile-light-mode-changed` (same `detail`: `{ darkMode, syncName }`) |
+
+#### Removed events and attribute values
+
+| Component | Removed | Use instead |
+|---|---|---|
+| `dile-data-grid` | `item-checkbox-changed`, a duplicate kept for compatibility | `dile-data-grid-item-selected`, with the same `detail` (`{ checked, itemId, row, index }`). `dile-crud-list` (`@dile/crud`) translates it, so the CRUD components keep working. A custom `templates.grid` in a CRUD needs no change either. |
+| `dile-data-grid` | `responsive-mode="card"`, an undocumented alias | `responsive-mode="cards"` |
+
+#### Renamed properties and methods
+
+| Component | Before | Now |
+|---|---|---|
+| `dile-inline-feedback` | `msg` property | `message` |
+| `dile-inline-feedback` | `doFeeedback(msg, status)` method | `feedback(message, status)` |
+
+The other methods of `dile-inline-feedback` (`positiveFeedback()`, `negativeFeedback()`, `neutralFeedback()`, their `...WithDelay()` versions, `clear()` and `clearAfterDelay()`) keep their names.
+
+#### Renamed CSS custom properties
+
+| Component | Before | Now |
+|---|---|---|
+| `dile-hamburger` (also inside `dile-menu-hamburger`) | `--dile-hamburguer-position-top` | `--dile-hamburger-position-top` |
+| `dile-progress-bar` | `--dile-progres-bar-percentage-padding-top` | `--dile-progress-bar-percentage-padding-top` |
+| `dile-progress-bar` | `--dile-progres-bar-percentage-padding-right` | `--dile-progress-bar-percentage-padding-right` |
+| `dile-progress-bar` | `--dile-progres-bar-percentage-padding-bottom` | `--dile-progress-bar-percentage-padding-bottom` |
+| `dile-progress-bar` | `--dile-progres-bar-percentage-padding-left` | `--dile-progress-bar-percentage-padding-left` |
+| `dile-modal-help` | `--primary-dark-color` (the title color) | `--dile-primary-dark-color`, the color variable of the theme that the other components use |
+| `dile-floating-menu` | `--dile-floating-menu-zindex` | `--dile-floating-menu-z-index` |
+| `dile-floating-menu` | `--dile-floating-menu-icon-background-color` (it was the color of the icon, not a background) | `--dile-floating-menu-icon-color` |
+| Theme colors (`@dile/ui/styles/colors.css`) | `--dile-terciary-color`, `--dile-on-terciary-color`, `--dile-terciary-light-color`, `--dile-on-terciary-light-color`, `--dile-terciary-dark-color`, `--dile-on-terciary-dark-color` | `--dile-tertiary-color`, `--dile-on-tertiary-color`, `--dile-tertiary-light-color`, `--dile-on-tertiary-light-color`, `--dile-tertiary-dark-color`, `--dile-on-tertiary-dark-color` |
+
+No component of the library reads the `tertiary` colors: rename them in your own theme and styles if you define or use them.
+
+#### Removed CSS custom properties
+
+| Component | Removed | Use instead |
+|---|---|---|
+| `dile-input-icon` | `--dile-input-icon-bg` (legacy name) | `--dile-input-icon-background-color` |
+| `dile-input-icon`, `dile-time-picker`, `dile-datepicker` (`@dile/utils`) | `--dile-input-icon-hover-bg` (legacy name) | `--dile-input-icon-hover-background-color`, or `--dile-time-picker-trigger-hover-background-color` / `--dile-datepicker-trigger-hover-background-color` for the trigger of the pickers |
+| `dile-input-icon` | `--dile-input-icon-active-bg` (legacy name) | `--dile-input-icon-active-background-color` |
+| `dile-modal` | `--dile-modal-z-index`, deprecated | Nothing: the modal is in the top layer, over everything. Only the fade-out of browsers without the `overlay` transition used it; it is `100` now. |
+| `dile-modal` | `--dile-modal-content-z-index`, deprecated | Nothing: it had no effect. |
+
+#### Changed defaults and behaviour
+
+- `dile-progress-bar`: the default `value` is `0` (it was the string `"80"`). Set `value` explicitly if you relied on the default.
+- `DileOverlay` (`dile-menu-overlay`, `dile-popover`, `dile-time-picker`, `dile-selector-overlay`...): with `verticalAlign="center"`, positive `moveTop` values now move the overlay down, like the other alignments. Before, they moved it up: change the sign of `moveTop` in your centered overlays to keep their position.
+- `dile-menu-hamburger` does not dispatch `dile-menu-hamburger-closed` on the first render any more: the menu was never opened. It still fires on every close after an opening.
+- `index.js` of `copy-text`, `copy-markdown-url` and `floating-feedback` only export the class, like the `index.js` of every other component. Before, they also registered the element. If you imported the class from `index.js` and relied on the tag being defined, import the registration file too: `@dile/ui/components/copy-text/copy-text.js`, `@dile/ui/components/copy-markdown-url/copy-markdown-url.js` or `@dile/ui/components/floating-feedback/floating-feedback.js`.
+
+#### Deprecated (still works in 4.x, removed in the next major)
+
+| Before | Now |
+|---|---|
+| `DileEmmitChange` mixin (`@dile/ui/mixins/form`) | `DileEmitChange` |
+| `emmitChange()` method | `emitChange()` |
+
+The old names log a warning once. The components of the library now call `emitChange()`: **if you override `emmitChange()` in a subclass of a library field** (for example to add data to the `detail` of `element-changed`), rename your override to `emitChange()`, or it will not be called any more.
+
 ### Added
 
 - `dile-input-mask`: `minChars` property, the minimum number of characters (letters and digits, without separators) of a complete value. For values of variable length, like IBANs: `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`.
@@ -18,13 +95,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - `dile-input-mask`: without a `language`, the messages follow the language of the form, the default language set with `setDefaultLanguage()` or the document, like the rest of the fields. Before, they were always in English. `ca` is the code of Catalan (`cat` still works).
 - `dile-input-mask`: the description of the expected format is translated and follows the order of the mask ("2 letters, 2 digits and 27 letters or digits"). Before, it was always in English and grouped by type.
-- `dile-menu-hamburger` does not dispatch `dile-menu-hamburger-closed` on the first render any more: the menu was never opened. It still fires on every close after an opening.
-- `DileOverlay` (`dile-menu-overlay`, `dile-popover`, `dile-time-picker`, `dile-selector-overlay`...): with `verticalAlign="center"`, positive `moveTop` values now move the overlay down, like the other alignments. Before, they moved it up: change the sign of `moveTop` in your centered overlays to keep their position.
-
-### Removed (breaking)
-
-- `dile-web-visor` (`@dile/ui/components/web-visor/web-visor.js`): it was experimental and not maintained (it showed the page in an iframe without `sandbox` and did not validate the URL). Use `dile-web-viewer` from `@dile/viewer`, secure by default.
-- `dile-input-contact` (`@dile/ui/components/input/input-contact.js`), deprecated and undocumented: its phone validation only accepted Spanish numbers. Use `dile-input-phone` from `@dile/utils` for phone numbers and `dile-input` with `type="email"` for emails.
+- The breaking changes of this version are listed in the upgrade guide above.
 
 ### Fixed
 

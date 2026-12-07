@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import '../radio.js';
 import '../../input/input-message.js';
 import { labelStyles } from '../../input/index.js';
@@ -29,7 +29,7 @@ const NAVIGATION_KEYS = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Hom
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
  * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
-export class DileRadioGroup extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileRadioGroup extends DileNativeValidity(DileEmitChange(LitElement)) {
   static styles = [
     labelStyles,
     css`
@@ -85,7 +85,7 @@ export class DileRadioGroup extends DileNativeValidity(DileEmmitChange(LitElemen
   updated(changedProperties) {
     if(changedProperties.has('value') && this.init) {
       this.doSelection(this.value);
-      this.emmitChange();
+      this.emitChange();
       this.dispatchChangeEvent();
       this.internals.setFormValue(this.value);
     }

@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileEmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 import { DileOverlay } from '../../../mixins/overlay/index.js';
 import { DileCloseDocumentClick } from '../../../mixins/close-document-click/index.js';
 import { DileCloseOnEscPressed } from '../../../mixins/close-on-esc-pressed/index.js';
@@ -57,7 +57,7 @@ import { normalizeHex, hexToHsv, hsvToHex } from '../../../lib/color/colorConver
 export class DileColorPicker extends DileOverlay(
   DileCloseDocumentClick(
     DileCloseOnEscPressed(
-      DileEmmitChange(LitElement)
+      DileEmitChange(LitElement)
     )
   )
 ) {
@@ -173,7 +173,7 @@ export class DileColorPicker extends DileOverlay(
 
   updated(changedProperties) {
     if (changedProperties.has('value')) {
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.value);
     }
     if (changedProperties.has('_overlayClass')) {

@@ -116,10 +116,10 @@ Custom property | Description | Default
 --dile-floating-menu-margin-bottom | Distance between window bottom border and button | --dile-floating-menu-margin
 --dile-floating-menu-margin-right | Distance between window right border and button | --dile-floating-menu-margin
 --dile-floating-menu-margin-left | Distance between window left border and button | --dile-floating-menu-margin
---dile-floating-menu-zindex | Z-index layer for the floating menu | 2
+--dile-floating-menu-z-index | Z-index layer for the floating menu | 2
 --dile-floating-menu-background-color | Background color for the floating button | navy
 --dile-floating-menu-background-color-hover | Hover background color for the floating button | mediumblue
---dile-floating-menu-icon-background-color | Color of the default icon and of the content of the `icon` slot | aliceblue
+--dile-floating-menu-icon-color | Color of the default icon and of the content of the `icon` slot | aliceblue
 --dile-floating-menu-button-size | Minimum width and height of the floating button | 48px
 --dile-floating-menu-button-padding | Padding of the floating button, useful for wider contents | 0
 --dile-floating-menu-button-border-radius | Border radius of the floating button | 999px
@@ -173,7 +173,7 @@ Use the `icon` slot to display anything in the button, and the overlay to explai
     .attention-menu {
         --dile-floating-menu-background-color: #b3261e;
         --dile-floating-menu-background-color-hover: #8c1d18;
-        --dile-floating-menu-icon-background-color: #fff;
+        --dile-floating-menu-icon-color: #fff;
         --dile-floating-menu-overlay-background-color: #fff;
         --dile-floating-menu-overlay-color: #303030;
         --dile-floating-menu-overlay-width: 280px;

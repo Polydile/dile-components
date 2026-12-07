@@ -8,7 +8,7 @@ import '../crud-item-actions.js';
  * configured columns plus an automatic actions column (`dile-crud-item-actions`). Sorting is always
  * external: header clicks dispatch `dile-data-grid-sort` and `dile-crud-list` asks the API.
  *
- * The events of the inner `dile-data-grid` (`dile-data-grid-sort`, `item-checkbox-changed`...) and of the
+ * The events of the inner `dile-data-grid` (`dile-data-grid-sort`, `dile-data-grid-item-selected`...) and of the
  * item actions (`crud-item-edit`, `crud-item-delete`, `crud-item-restore`) reach the parent list.
  *
  * @cssprop [--dile-crud-data-grid-margin-top=0.25rem] - Top margin of the inner `dile-data-grid`.

@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
+import { DileEmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
 
 const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window;
 
@@ -24,7 +24,7 @@ const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in wind
  * @cssprop [--dile-on-background-color=#303030] - Theme color used as the fallback color of the centered item.
  * @cssprop [--dile-focus-border-color=#6af] - Theme color used as the fallback focus outline.
  */
-export class DileWheelPicker extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileWheelPicker extends DileNativeValidity(DileEmitChange(LitElement)) {
   static get formAssociated() {
     return true;
   }
@@ -395,7 +395,7 @@ export class DileWheelPicker extends DileNativeValidity(DileEmmitChange(LitEleme
       return;
     }
     this.value = item.value;
-    this.emmitChange();
+    this.emitChange();
     this.dispatchEvent(new CustomEvent('dile-wheel-picker-changed', {
       bubbles: true,
       composed: true,

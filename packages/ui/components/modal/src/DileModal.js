@@ -62,8 +62,6 @@ function updateScrollLock() {
  * @cssprop --dile-modal-content-box-shadow - Whole `box-shadow` of the content layer. Takes precedence over the three shadow properties above.
  * @cssprop [--dile-modal-background-color=rgba(30, 30, 30, 0.8)] - Color of the background layer.
  * @cssprop [--dile-modal-backdrop-filter=none] - `backdrop-filter` of the background layer, applied to the page behind the modal, e.g. `blur(4px)`.
- * @cssprop [--dile-modal-z-index=100] - Deprecated: the modal is in the top layer, over everything. Only used during the fade-out in browsers that cannot keep the closing dialog in the top layer.
- * @cssprop [--dile-modal-content-z-index=101] - Deprecated: no effect, the content is inside the dialog, in the top layer.
  * @cssprop [--dile-modal-animation-duration=0.3s] - Duration of the fade animation and the scale of the content. With `0s` the modal opens and closes immediately.
  * @cssprop [--dile-modal-content-start-scale=0.96] - Scale of the content when the opening animation starts and the closing one ends. `1` removes the scale effect. Not applied with `prefers-reduced-motion`.
  * @cssprop [--dile-modal-close-icon-color=#888] - Color of the close icon.
@@ -145,7 +143,7 @@ export class DileModal extends LitElement {
           align-items: center;
           justify-content: center;
           color: inherit;
-          z-index: var(--dile-modal-z-index, 100);
+          z-index: 100;
           background-color: var(
             --dile-modal-background-color,
             rgba(30, 30, 30, 0.8)

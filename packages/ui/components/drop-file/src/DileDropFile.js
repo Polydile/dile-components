@@ -4,7 +4,7 @@ import '../file-preview.js';
 import '../../button/button.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
-import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 
 /**
  * Form-associated file field with a drag and drop zone and a button that opens the
@@ -43,7 +43,7 @@ import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../
  * @cssprop [--dile-file-preview-clear-icon-color=#39f] - Color of the remove icon of the file preview.
  * @cssprop [--dile-file-preview-file-icon-color=#303030] - Color of the file type icon of the file preview.
  */
-export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement)) {
   static styles = [
     labelStyles,
     messageStyles,
@@ -282,7 +282,7 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     this.fileName = file.name;
     this.message = this.firstMessage || '';
     this.errored = false;
-    this.emmitChange();
+    this.emitChange();
     this._emitDropFileChanged(file);
   }
 
@@ -347,7 +347,7 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     } else {
       this.internals.setFormValue(null);
     }
-    this.emmitChange();
+    this.emitChange();
     this._emitDropFileChanged(this.files[0] || null);
   }
 
@@ -412,7 +412,7 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     this.files = [];
     this.internals.setFormValue(null);
     this._emitDropFileChanged(null);
-    this.emmitChange();
+    this.emitChange();
   }
 
   /**

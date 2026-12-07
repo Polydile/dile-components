@@ -52,9 +52,9 @@ Use the component.
 
 ## Methods
 
-- **set(value)**: Set the search value and emmit a dile-input-search event with the new value.
+- **set(value)**: Set the search value and emit a dile-input-search event with the new value.
 - **focus()**: Set the focus on the input element
-- **clear()**: Clear the input element and emmit a dile-input-search with the empty value. Also emmit a dile-input-search-cleared event
+- **clear()**: Clear the input element and emit a dile-input-search with the empty value. Also emit a dile-input-search-cleared event
 
 ## Custom events
 
@@ -67,7 +67,7 @@ Use the component.
 ```
 
 - **dile-input-search-cleared**: The search element is cleared because the user has clicked on the clear icon or `clear()` method has called. 
-- **dile-input-search**: The user changes the input content. In the event detail will emmit the input element content as the ```keyword``` property.
+- **dile-input-search**: The user changes the input content. In the event detail will emit the input element content as the ```keyword``` property.
 
 ## Slots
 

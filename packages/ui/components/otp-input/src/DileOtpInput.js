@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 import { sanitizeOtpValue } from '../../../lib/otp/sanitizeOtpValue.js';
 
@@ -37,7 +37,7 @@ import { sanitizeOtpValue } from '../../../lib/otp/sanitizeOtpValue.js';
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
  * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
-export class DileOtpInput extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileOtpInput extends DileNativeValidity(DileEmitChange(LitElement)) {
 
   static get properties() {
     return {
@@ -98,7 +98,7 @@ export class DileOtpInput extends DileNativeValidity(DileEmmitChange(LitElement)
 
   updated(changedProperties) {
     if (changedProperties.has('value')) {
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.value);
       this.dispatchEvent(new CustomEvent('dile-otp-input-changed', {
         bubbles: true,

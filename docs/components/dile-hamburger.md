@@ -61,7 +61,7 @@ Custom property | Description | Default
 --dile-hamburger-width | Width of the icon box | `24px`
 --dile-hamburger-height | Height of the icon box | `24px`
 --dile-hamburger-line-separation | Separation between lines in the inactive state | `-6px`
---dile-hamburguer-position-top | Vertical offset applied to the button (keeps original variable name) | `0`
+--dile-hamburger-position-top | Vertical offset applied to the button | `0`
 --dile-hamburger-focus-outline | Color used for the focus outline shown with `:focus-visible` (2px solid) | `var(--dile-primary-dark-color, #0a66ff)`
 --dile-hamburger-focus-color | Color applied to the hamburger lines when the control receives keyboard focus (`:focus-visible`) | `var(--dile-primary-dark-color, #0a66ff)`
 

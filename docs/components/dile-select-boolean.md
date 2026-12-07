@@ -59,7 +59,7 @@ Use the component.
 
 ## Events
 
-- **element-changed**: This component implements [DileEmmitChangeMixin](https://dile-components.com/mixins/dile-emmit-change-mixin/), so `element-changed` is fired when the value changes. The event detail includes `name` and `value` (a boolean).
+- **element-changed**: This component implements [DileEmitChangeMixin](https://dile-components.com/mixins/dile-emit-change-mixin/), so `element-changed` is fired when the value changes. The event detail includes `name` and `value` (a boolean).
 
 ## DileForm integration
 

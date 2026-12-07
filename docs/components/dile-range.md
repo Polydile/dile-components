@@ -74,7 +74,7 @@ rangeField.addEventListener('input', (e) => {
 });
 ```
 
-- **element-changed**: As other input elements in dile-components, `dile-range` emmits ```element-changed``` event is when value on the input changes. In the event detail will provide the element ```name``` and ```value```properties.
+- **element-changed**: As other input elements in dile-components, `dile-range` emits ```element-changed``` event is when value on the input changes. In the event detail will provide the element ```name``` and ```value```properties.
 
 ## dile-range demos
 

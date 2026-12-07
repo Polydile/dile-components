@@ -21,9 +21,9 @@ Validation is not limited to the Dile fields. Any element with a `name` inside a
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileEmmitChange, DileFieldMessage } from '@dile/ui/mixins/form';
+import { DileEmitChange, DileFieldMessage } from '@dile/ui/mixins/form';
 
-class MyRgbField extends DileFieldMessage(DileEmmitChange(LitElement)) {
+class MyRgbField extends DileFieldMessage(DileEmitChange(LitElement)) {
   static properties = {
     name: { type: String },
     value: { type: String },
@@ -39,7 +39,7 @@ class MyRgbField extends DileFieldMessage(DileEmmitChange(LitElement)) {
 
   render() {
     return html`
-      <input .value=${this.value ?? ''} @input=${(e) => { this.value = e.target.value; this.emmitChange(); }}>
+      <input .value=${this.value ?? ''} @input=${(e) => { this.value = e.target.value; this.emitChange(); }}>
       ${this.messageTemplate}
     `;
   }

@@ -16,10 +16,10 @@ import { LitElement, html, css } from "lit";
  * @cssprop [--dile-progress-bar-percentage-font-size=14px] - Font size of the percentage text.
  * @cssprop [--dile-progress-bar-percentage-font-weight=500] - Font weight of the percentage text.
  * @cssprop [--dile-progress-bar-percentage-color=#eaeaea] - Color of the percentage text.
- * @cssprop [--dile-progres-bar-percentage-padding-top=6px] - Top padding of the percentage text (note the `progres` spelling).
- * @cssprop [--dile-progres-bar-percentage-padding-right=6px] - Right padding of the percentage text.
- * @cssprop [--dile-progres-bar-percentage-padding-bottom=6px] - Bottom padding of the percentage text.
- * @cssprop [--dile-progres-bar-percentage-padding-left=10px] - Left padding of the percentage text.
+ * @cssprop [--dile-progress-bar-percentage-padding-top=6px] - Top padding of the percentage text.
+ * @cssprop [--dile-progress-bar-percentage-padding-right=6px] - Right padding of the percentage text.
+ * @cssprop [--dile-progress-bar-percentage-padding-bottom=6px] - Bottom padding of the percentage text.
+ * @cssprop [--dile-progress-bar-percentage-padding-left=10px] - Left padding of the percentage text.
  */
 export class DileProgressBar extends LitElement {
   static get styles() {
@@ -48,10 +48,10 @@ export class DileProgressBar extends LitElement {
         font-size: var(--dile-progress-bar-percentage-font-size, 14px);
         font-weight: var(--dile-progress-bar-percentage-font-weight, 500);
         color: var(--dile-progress-bar-percentage-color, #eaeaea);
-        padding-top: var(--dile-progres-bar-percentage-padding-top, 6px);
-        padding-right: var(--dile-progres-bar-percentage-padding-right, 6px);
-        padding-bottom: var(--dile-progres-bar-percentage-padding-bottom, 6px);
-        padding-left: var(--dile-progres-bar-percentage-padding-left, 10px);
+        padding-top: var(--dile-progress-bar-percentage-padding-top, 6px);
+        padding-right: var(--dile-progress-bar-percentage-padding-right, 6px);
+        padding-bottom: var(--dile-progress-bar-percentage-padding-bottom, 6px);
+        padding-left: var(--dile-progress-bar-percentage-padding-left, 10px);
         transition: 5s width;
       }
 
@@ -79,7 +79,7 @@ export class DileProgressBar extends LitElement {
   constructor() {
     super();
     this.title = "";
-    this.value = "80";
+    this.value = 0;
   }
 
   render() {

@@ -31,15 +31,23 @@ Use the component.
 <dile-inline-feedback></dile-inline-feedback>
 ```
 
+## Properties
+
+- **message**: text of the message. Usually set through the methods.
+- **status**: style of the message: `success`, `error`, `neutral` or empty. Usually set through the methods.
+- **opened**: whether the message is shown. Set by the component (read only).
+
 ## Methods
 
-- **positiveFeedback(msg)**: Send a positive message to the user 
-- **negativeFeedback(msg)**: Send a negative message to the user 
-- **neutralFeedback(msg)**: Send a neutral message to the user 
+- **feedback(message, status)**: Send a message with the given status (`success`, `error` or `neutral`)
+- **positiveFeedback(message)**: Send a positive message to the user 
+- **negativeFeedback(message)**: Send a negative message to the user 
+- **neutralFeedback(message)**: Send a neutral message to the user 
 - **clear()**: Clear feedback message 
-- **positiveFeedbackWithDelay(msg, miliseconds)**: Send a positive message to the user and clear feedback message with a delay
-- **negativeFeedbackWithDelay(msg, miliseconds)**: Send a negative message to the user and clear feedback message with a delay
-- **neutralFeedbackWithDelay(msg, miliseconds)**: Send a neutral message to the user and clear feedback message with a delay
+- **clearAfterDelay(milliseconds)**: Clear feedback message after a delay
+- **positiveFeedbackWithDelay(message, milliseconds)**: Send a positive message to the user and clear feedback message with a delay
+- **negativeFeedbackWithDelay(message, milliseconds)**: Send a negative message to the user and clear feedback message with a delay
+- **neutralFeedbackWithDelay(message, milliseconds)**: Send a neutral message to the user and clear feedback message with a delay
 
 ## dile-inline-feedback demo
 

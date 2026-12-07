@@ -230,6 +230,40 @@ describe('dile-crud-list grid template integration', () => {
     });
   });
 
+  it('translates dile-data-grid-item-selected from the grid to item-checkbox-changed', async () => {
+    const config = new CrudConfigBuilder('https://example.test/api/customers', {
+      grid: {
+        columns: [
+          { field: 'name', header: 'Name' },
+        ],
+      },
+    }).getConfig();
+
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.config = config;
+    el.elements = sampleElements;
+    el.loading = false;
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const received = [];
+    document.body.addEventListener('item-checkbox-changed', (e) => received.push(e.detail));
+
+    const crudDataGrid = el.shadowRoot.querySelector('dile-crud-data-grid');
+    await crudDataGrid.updateComplete;
+    const dataGrid = crudDataGrid.shadowRoot.querySelector('dile-data-grid');
+    dataGrid.dispatchEvent(
+      new CustomEvent('dile-data-grid-item-selected', {
+        bubbles: true,
+        composed: true,
+        detail: { checked: true, itemId: 2, row: sampleElements[1], index: 1 },
+      })
+    );
+
+    expect(received).toEqual([{ checked: true, itemId: 2 }]);
+  });
+
   it('prefers templates.grid over config.grid.columns when both are configured', async () => {
     const config = new CrudConfigBuilder('https://example.test/api/customers', {
       grid: {

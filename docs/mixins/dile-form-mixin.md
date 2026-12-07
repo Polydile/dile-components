@@ -211,10 +211,10 @@ An app often has its own field components that render a Dile field inside, like 
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileFieldWrapper, fieldProps, DileEmmitChange } from '@dile/ui/mixins/form';
+import { DileFieldWrapper, fieldProps, DileEmitChange } from '@dile/ui/mixins/form';
 import '@dile/ui/components/select/select.js';
 
-class MyVatSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
+class MyVatSelect extends DileFieldWrapper(DileEmitChange(LitElement)) {
   static get properties() {
     return {
       label: { type: String },
@@ -237,7 +237,7 @@ class MyVatSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
 
   updated(changed) {
     if (changed.has('value')) {
-      this.emmitChange();
+      this.emitChange();
     }
   }
 }
@@ -254,14 +254,14 @@ customElements.define('my-vat-select', MyVatSelect);
 - When the inner field removes its own error while the user types (`hideErrorOnInput`), the wrapper takes that state, so the [live validation](/validation/live-validation/) of `DileFormValidation` works as with any other field.
 - `dile-reveal` is dispatched from the wrapper, so it reaches the containers that hold it as usual.
 
-The wrapper still owns its `value` and dispatches `element-changed` (with `DileEmmitChange`) for the form.
+The wrapper still owns its `value` and dispatches `element-changed` (with `DileEmitChange`) for the form.
 
 ##### Wrappers in native forms
 
 By default a wrapper is not form-associated: it works with `DileForm`, but inside a plain `<form>` it is not validated and its value is not sent. Declare `static formAssociated = true` to make it work like the Dile fields there:
 
 ```javascript
-class MyVatSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
+class MyVatSelect extends DileFieldWrapper(DileEmitChange(LitElement)) {
   static formAssociated = true;
   // ...the same properties, render() and updated() as above
 }

@@ -10,7 +10,7 @@ export class DileInlineFeedback extends DileSlideDown(LitElement) {
   static get properties() {
     return {
       /** Text of the message. Usually set through the feedback methods. */
-      msg: { type: String },
+      message: { type: String },
       /** Style of the message: `success`, `error`, `neutral` or empty. Usually set through the feedback methods. */
       status: { type: String },
       /** Whether the message is shown. Set by the component (read only). */
@@ -62,7 +62,7 @@ export class DileInlineFeedback extends DileSlideDown(LitElement) {
     return html`
     <section id="msg" class="${this.status}">
       <p>
-        ${this.msg}
+        ${this.message}
       </p>
     </section>
     `;
@@ -74,19 +74,19 @@ export class DileInlineFeedback extends DileSlideDown(LitElement) {
 
   /**
    * Shows a message with the given status. If a message is already shown, it is cleared first.
-   * @param {string} msg - Text of the message.
+   * @param {string} message - Text of the message.
    * @param {string} status - `success`, `error` or `neutral`.
    */
-  doFeeedback(msg, status) {
+  feedback(message, status) {
     if(this.delayedClear) {
       clearTimeout(this.delayedClear);
     }
     if(this.opened) {
       this.clear();
-      setTimeout(() => this.doFeeedback(msg, status), 300);
+      setTimeout(() => this.feedback(message, status), 300);
       return;
     }
-    this.msg = msg;
+    this.message = message;
     this.status = status;
     setTimeout(() => {
       this.slideShow(this.msgElement);
@@ -96,64 +96,64 @@ export class DileInlineFeedback extends DileSlideDown(LitElement) {
   }
   /**
    * Shows a positive message (`success` status).
-   * @param {string} msg - Text of the message.
+   * @param {string} message - Text of the message.
    */
-  positiveFeedback(msg) {
-    this.doFeeedback(msg, 'success');
+  positiveFeedback(message) {
+    this.feedback(message, 'success');
   }
   /**
    * Shows a negative message (`error` status).
-   * @param {string} msg - Text of the message.
+   * @param {string} message - Text of the message.
    */
-  negativeFeedback(msg) {
-    this.doFeeedback(msg, 'error');
+  negativeFeedback(message) {
+    this.feedback(message, 'error');
   }
   /**
    * Shows a neutral message (`neutral` status).
-   * @param {string} msg - Text of the message.
+   * @param {string} message - Text of the message.
    */
-  neutralFeedback(msg) {
-    this.doFeeedback(msg, 'neutral');    
+  neutralFeedback(message) {
+    this.feedback(message, 'neutral');    
   }
   /**
    * Shows a positive message and clears it after a delay.
-   * @param {string} msg - Text of the message.
+   * @param {string} message - Text of the message.
    * @param {number} [milliseconds=5000] - Time before clearing the message.
    */
-  positiveFeedbackWithDelay(msg, milliseconds = 5000) {
-    this.positiveFeedback(msg);
+  positiveFeedbackWithDelay(message, milliseconds = 5000) {
+    this.positiveFeedback(message);
     this.clearAfterDelay(milliseconds);
   }
   /**
    * Shows a negative message and clears it after a delay.
-   * @param {string} msg - Text of the message.
+   * @param {string} message - Text of the message.
    * @param {number} [milliseconds=5000] - Time before clearing the message.
    */
-  negativeFeedbackWithDelay(msg, milliseconds = 5000) {
-    this.negativeFeedback(msg);
+  negativeFeedbackWithDelay(message, milliseconds = 5000) {
+    this.negativeFeedback(message);
     this.clearAfterDelay(milliseconds);
   }
   /**
    * Shows a neutral message and clears it after a delay.
-   * @param {string} msg - Text of the message.
+   * @param {string} message - Text of the message.
    * @param {number} [milliseconds=5000] - Time before clearing the message.
    */
-  neutralFeedbackWithDelay(msg, milliseconds = 5000) {
-    this.neutralFeedback(msg);
+  neutralFeedbackWithDelay(message, milliseconds = 5000) {
+    this.neutralFeedback(message);
     this.clearAfterDelay(milliseconds);
   }
-  /** Hides the message with a slide up animation and empties `msg` and `status`. */
+  /** Hides the message with a slide up animation and empties `message` and `status`. */
   clear() {
     this.slideHide(this.msgElement);
-    this.msg = '';
+    this.message = '';
     this.status = '';
     this.opened = false;
   }
   /**
    * Clears the message after a delay.
-   * @param {number} miliseconds - Time before clearing the message.
+   * @param {number} milliseconds - Time before clearing the message.
    */
-  clearAfterDelay(miliseconds) {
-    this.delayedClear = setTimeout( () => this.clear(), miliseconds);
+  clearAfterDelay(milliseconds) {
+    this.delayedClear = setTimeout( () => this.clear(), milliseconds);
   }
 }

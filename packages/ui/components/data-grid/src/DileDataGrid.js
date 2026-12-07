@@ -11,7 +11,6 @@ import '../../checkbox/checkbox.js';
  * @fires dile-data-grid-sort - When a sortable column header is clicked (cycles `asc`, `desc`, none). `detail`: `{ field, direction, column }`: the sorted `field` (`''` when sorting is cleared), the new `direction` (`'asc'`, `'desc'` or `''`) and the `column` configuration object. Bubbles and is composed.
  * @fires dile-data-grid-row-click - When a body row is clicked. `detail`: `{ row, index, event }`: the `row` object, its `index` in the displayed list and the original click `event`. Bubbles and is composed.
  * @fires dile-data-grid-item-selected - When a row selection checkbox is toggled. `detail`: `{ checked, itemId, row, index }`: the new `checked` state, the row id (see `rowIdField` / `computeRowId`), the `row` object and its `index`. Bubbles and is composed.
- * @fires item-checkbox-changed - Same as `dile-data-grid-item-selected`, with the same `detail` (`{ checked, itemId, row, index }`), kept for compatibility with the CRUD components. Bubbles and is composed.
  * @cssprop [--dile-data-grid-font-family=inherit] - Font family of the grid.
  * @cssprop [--dile-data-grid-background-color=#ffffff] - Background of the table container.
  * @cssprop [--dile-data-grid-border=1px solid #e2e8f0] - Border of the table container.
@@ -347,28 +346,23 @@ export class DileDataGrid extends LitElement {
         background-color: var(--dile-data-grid-row-hover-background-color, #f8fafc);
       }
 
-      /* Explicit Cards layout (responsive-mode="cards" / "card") */
-      :host([responsive-mode="cards"]) .table-container,
-      :host([responsive-mode="card"]) .table-container {
+      /* Explicit Cards layout (responsive-mode="cards") */
+      :host([responsive-mode="cards"]) .table-container {
         background-color: transparent;
         border: none;
       }
 
-      :host([responsive-mode="cards"]) thead,
-      :host([responsive-mode="card"]) thead {
+      :host([responsive-mode="cards"]) thead {
         display: none;
       }
 
       :host([responsive-mode="cards"]) table,
-      :host([responsive-mode="cards"]) tbody,
-      :host([responsive-mode="card"]) table,
-      :host([responsive-mode="card"]) tbody {
+      :host([responsive-mode="cards"]) tbody {
         display: block;
         width: 100%;
       }
 
-      :host([responsive-mode="cards"]) tbody tr,
-      :host([responsive-mode="card"]) tbody tr {
+      :host([responsive-mode="cards"]) tbody tr {
         display: block;
         background-color: var(--dile-data-grid-card-background-color, #ffffff);
         border: var(--dile-data-grid-card-border, 1px solid #e2e8f0);
@@ -378,13 +372,11 @@ export class DileDataGrid extends LitElement {
         box-shadow: var(--dile-data-grid-card-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.05));
       }
 
-      :host([responsive-mode="cards"]) tbody tr:last-child,
-      :host([responsive-mode="card"]) tbody tr:last-child {
+      :host([responsive-mode="cards"]) tbody tr:last-child {
         margin-bottom: 0;
       }
 
-      :host([responsive-mode="cards"]) td,
-      :host([responsive-mode="card"]) td {
+      :host([responsive-mode="cards"]) td {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -395,8 +387,7 @@ export class DileDataGrid extends LitElement {
         box-shadow: none;
       }
 
-      :host([responsive-mode="cards"]) td.selection-cell,
-      :host([responsive-mode="card"]) td.selection-cell {
+      :host([responsive-mode="cards"]) td.selection-cell {
         justify-content: flex-start;
         padding-top: 0.35rem;
         padding-bottom: 0.35rem;
@@ -404,23 +395,19 @@ export class DileDataGrid extends LitElement {
         max-width: 100%;
       }
 
-      :host([responsive-mode="cards"]) td.selection-cell::before,
-      :host([responsive-mode="card"]) td.selection-cell::before {
+      :host([responsive-mode="cards"]) td.selection-cell::before {
         display: none !important;
       }
 
-      :host([responsive-mode="cards"]) td:last-child,
-      :host([responsive-mode="card"]) td:last-child {
+      :host([responsive-mode="cards"]) td:last-child {
         border-bottom: none;
       }
 
-      :host([responsive-mode="cards"]) td.hide-on-card,
-      :host([responsive-mode="card"]) td.hide-on-card {
+      :host([responsive-mode="cards"]) td.hide-on-card {
         display: none !important;
       }
 
-      :host([responsive-mode="cards"]) td::before,
-      :host([responsive-mode="card"]) td::before {
+      :host([responsive-mode="cards"]) td::before {
         content: attr(data-label);
         font-weight: var(--dile-data-grid-card-label-font-weight, 600);
         color: var(--dile-data-grid-card-label-color, #64748b);
@@ -431,48 +418,42 @@ export class DileDataGrid extends LitElement {
       }
 
       :host([responsive-mode="cards"]) td[data-label=""]::before,
-      :host([responsive-mode="cards"]) td.no-card-label::before,
-      :host([responsive-mode="card"]) td[data-label=""]::before,
-      :host([responsive-mode="card"]) td.no-card-label::before {
+      :host([responsive-mode="cards"]) td.no-card-label::before {
         display: none;
       }
 
       :host([responsive-mode="cards"]) td[data-label=""],
-      :host([responsive-mode="cards"]) td.no-card-label,
-      :host([responsive-mode="card"]) td[data-label=""],
-      :host([responsive-mode="card"]) td.no-card-label {
+      :host([responsive-mode="cards"]) td.no-card-label {
         justify-content: flex-end;
       }
 
-      :host([responsive-mode="cards"]) .empty-cell,
-      :host([responsive-mode="card"]) .empty-cell {
+      :host([responsive-mode="cards"]) .empty-cell {
         display: block;
         text-align: center;
       }
 
-      :host([responsive-mode="cards"]) .empty-cell::before,
-      :host([responsive-mode="card"]) .empty-cell::before {
+      :host([responsive-mode="cards"]) .empty-cell::before {
         display: none;
       }
 
       /* Container Query: responsive card transformation when container width <= 600px */
       @container (max-width: 600px) {
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) .table-container {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) .table-container {
           background-color: transparent;
           border: none;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) thead {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) thead {
           display: none;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) table,
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) tbody {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) table,
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tbody {
           display: block;
           width: 100%;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) tbody tr {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tbody tr {
           display: block;
           background-color: var(--dile-data-grid-card-background-color, #ffffff);
           border: var(--dile-data-grid-card-border, 1px solid #e2e8f0);
@@ -482,11 +463,11 @@ export class DileDataGrid extends LitElement {
           box-shadow: var(--dile-data-grid-card-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.05));
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) tbody tr:last-child {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tbody tr:last-child {
           margin-bottom: 0;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td {
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -497,7 +478,7 @@ export class DileDataGrid extends LitElement {
           box-shadow: none;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td.selection-cell {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td.selection-cell {
           justify-content: flex-start;
           padding-top: 0.35rem;
           padding-bottom: 0.35rem;
@@ -505,19 +486,19 @@ export class DileDataGrid extends LitElement {
           max-width: 100%;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td.selection-cell::before {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td.selection-cell::before {
           display: none !important;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td:last-child {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td:last-child {
           border-bottom: none;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td.hide-on-card {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td.hide-on-card {
           display: none !important;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td::before {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td::before {
           content: attr(data-label);
           font-weight: var(--dile-data-grid-card-label-font-weight, 600);
           color: var(--dile-data-grid-card-label-color, #64748b);
@@ -527,22 +508,22 @@ export class DileDataGrid extends LitElement {
           flex-shrink: 0;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td[data-label=""]::before,
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td.no-card-label::before {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td[data-label=""]::before,
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td.no-card-label::before {
           display: none;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td[data-label=""],
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) td.no-card-label {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td[data-label=""],
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td.no-card-label {
           justify-content: flex-end;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) .empty-cell {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) .empty-cell {
           display: block;
           text-align: center;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"]):not([responsive-mode="card"])) .empty-cell::before {
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) .empty-cell::before {
           display: none;
         }
       }
@@ -740,19 +721,6 @@ export class DileDataGrid extends LitElement {
   _handleCheckboxChange(row, rowIndex, event) {
     const itemId = this._getRowId(row);
     const checked = Boolean(event.detail.checked);
-
-    this.dispatchEvent(
-      new CustomEvent('item-checkbox-changed', {
-        bubbles: true,
-        composed: true,
-        detail: {
-          checked,
-          itemId,
-          row,
-          index: rowIndex,
-        },
-      })
-    );
 
     this.dispatchEvent(
       new CustomEvent('dile-data-grid-item-selected', {

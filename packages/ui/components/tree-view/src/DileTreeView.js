@@ -7,7 +7,7 @@ import '@dile/iconlib/lucide-icons/chevron-right.js';
 import '@dile/iconlib/lucide-icons/grip-vertical.js';
 import '../../spinner/spinner-icon.js';
 import { startPointerDrag } from '../../../lib/drag/pointerDrag.js';
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import '../../input/input-message.js';
 import { labelStyles } from '../../input/index.js';
 
@@ -125,7 +125,7 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
  * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
-export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement)) {
   static get formAssociated() {
     return true;
   }
@@ -820,7 +820,7 @@ export class DileTreeView extends DileNativeValidity(DileEmmitChange(LitElement)
     }
     // element-changed is for changes after the first render, as in the other fields.
     if (changedProperties.has('value') && this._valueInitialized) {
-      this.emmitChange();
+      this.emitChange();
     }
     this._valueInitialized = true;
     if (this._refocusKey !== null && (changedProperties.has('items') || changedProperties.has('_markupVersion'))) {

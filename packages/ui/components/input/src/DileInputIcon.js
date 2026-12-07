@@ -9,9 +9,9 @@ import '@dile/ui/components/tooltip/tooltip.js';
  * notified with an event and the optional `onIconClick` callback.
  *
  * @fires dile-input-icon-clicked - When the icon button is clicked. Bubbles and is composed. `detail`: `{ icon, value }`: the `icon` of the button and the current `value` of the input.
- * @cssprop --dile-input-icon-background-color - Background color of the button. Defaults to `--dile-input-icon-bg` (legacy name), then `transparent`.
- * @cssprop --dile-input-icon-hover-background-color - Background color of the button on hover. Defaults to `--dile-input-icon-hover-bg` (legacy name), then `rgba(0, 0, 0, 0.05)`.
- * @cssprop --dile-input-icon-active-background-color - Background color of the pressed button. Defaults to `--dile-input-icon-active-bg` (legacy name), then `rgba(0, 0, 0, 0.1)`.
+ * @cssprop --dile-input-icon-background-color - Background color of the button. Defaults to `transparent`.
+ * @cssprop --dile-input-icon-hover-background-color - Background color of the button on hover. Defaults to `rgba(0, 0, 0, 0.05)`.
+ * @cssprop --dile-input-icon-active-background-color - Background color of the pressed button. Defaults to `rgba(0, 0, 0, 0.1)`.
  * @cssprop --dile-input-icon-padding - Padding of the button. Defaults to `--dile-input-padding`, then `5px`.
  * @cssprop [--dile-input-icon-margin=0 5px] - Margin of the button.
  * @cssprop --dile-input-icon-color - Color of the icon. Defaults to `--dile-on-background-color`, then `#303030`.
@@ -50,7 +50,7 @@ export class DileInputIcon extends DileInput {
         .input-icon-btn {
           box-sizing: border-box;
           background: none;
-          background-color: var(--dile-input-icon-background-color, var(--dile-input-icon-bg, transparent));
+          background-color: var(--dile-input-icon-background-color, transparent);
           border: none;
           cursor: pointer;
           padding: var(--dile-input-icon-padding, var(--dile-input-padding, 5px));
@@ -67,10 +67,10 @@ export class DileInputIcon extends DileInput {
           transition: var(--dile-input-icon-transition, background-color 0.2s);
         }
         .input-icon-btn:hover {
-          background-color: var(--dile-input-icon-hover-background-color, var(--dile-input-icon-hover-bg, rgba(0, 0, 0, 0.05)));
+          background-color: var(--dile-input-icon-hover-background-color, rgba(0, 0, 0, 0.05));
         }
         .input-icon-btn:active {
-          background-color: var(--dile-input-icon-active-background-color, var(--dile-input-icon-active-bg, rgba(0, 0, 0, 0.1)));
+          background-color: var(--dile-input-icon-active-background-color, rgba(0, 0, 0, 0.1));
         }
         .input-icon-btn:disabled {
           cursor: not-allowed;

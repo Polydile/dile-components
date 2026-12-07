@@ -448,7 +448,7 @@ export class DileThemeBuilder extends LitElement {
   }
 
   _renderMainPreview(values) {
-    const highlightedBgs = ['--dile-primary-color', '--dile-secondary-color', '--dile-terciary-color', '--dile-neutral-color'];
+    const highlightedBgs = ['--dile-primary-color', '--dile-secondary-color', '--dile-tertiary-color', '--dile-neutral-color'];
     const backgroundPair = previewPairs.find(pair => pair.bg === '--dile-background-color');
     const otherPairs = previewPairs.filter(pair => pair.group === 'main' && pair.bg !== '--dile-background-color' && pair.bg !== '--dile-gray-very-light-color');
     const highlightedPairs = otherPairs.filter(pair => highlightedBgs.includes(pair.bg));
@@ -502,14 +502,14 @@ export class DileThemeBuilder extends LitElement {
         ],
       },
       {
-        label: 'Terciary',
-        baseBg: '--dile-terciary-color',
-        baseText: '--dile-on-terciary-color',
+        label: 'Tertiary',
+        baseBg: '--dile-tertiary-color',
+        baseText: '--dile-on-tertiary-color',
         pairs: [
-          findPair('--dile-terciary-light-color'),
-          findPair('--dile-terciary-lighter-color'),
-          findPair('--dile-terciary-dark-color'),
-          findPair('--dile-terciary-darker-color'),
+          findPair('--dile-tertiary-light-color'),
+          findPair('--dile-tertiary-lighter-color'),
+          findPair('--dile-tertiary-dark-color'),
+          findPair('--dile-tertiary-darker-color'),
         ],
       },
       {

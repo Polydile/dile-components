@@ -105,9 +105,9 @@
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--dile-terciary-color) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dile-tertiary-color) 35%, transparent);
   background:
-    radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--dile-terciary-color) 18%, transparent), transparent 50%),
+    radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--dile-tertiary-color) 18%, transparent), transparent 50%),
     var(--dile-background-color);
   padding: 1.75rem 1.25rem;
   margin: 2.5rem 0;
@@ -124,9 +124,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--dile-terciary-color);
+  color: var(--dile-tertiary-color);
   --dile-icon-size: 18px;
-  --dile-icon-color: var(--dile-terciary-color);
+  --dile-icon-color: var(--dile-tertiary-color);
 }
 
 .theming-spotlight h2 {
@@ -161,8 +161,8 @@
   place-items: center;
   font-weight: 700;
   font-size: 0.85rem;
-  background-color: var(--dile-terciary-color);
-  color: var(--dile-on-terciary-color);
+  background-color: var(--dile-tertiary-color);
+  color: var(--dile-on-tertiary-color);
 }
 
 .theming-spotlight__step strong {
@@ -201,8 +201,8 @@
 }
 
 .theming-spotlight__cta dile-button {
-  --dile-button-background-color: var(--dile-terciary-color);
-  --dile-button-text-color: var(--dile-on-terciary-color);
+  --dile-button-background-color: var(--dile-tertiary-color);
+  --dile-button-text-color: var(--dile-on-tertiary-color);
   --dile-button-padding: 0.8rem 1.2rem;
   --dile-button-font-weight: 700;
   --dile-button-border-radius: 10px;
@@ -222,7 +222,7 @@
     align-items: center;
   }
   .theming-spotlight__aside {
-    border-left: 1px solid color-mix(in srgb, var(--dile-terciary-color) 30%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--dile-tertiary-color) 30%, transparent);
     padding-left: 2rem;
   }
 }
@@ -256,7 +256,7 @@
   margin: 1.5rem 0;
   padding: 1rem 1.25rem;
   border-radius: 14px;
-  border: 1px dashed color-mix(in srgb, var(--dile-terciary-color) 45%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--dile-tertiary-color) 45%, transparent);
 }
 
 .theming-inline-cta p {
@@ -266,9 +266,9 @@
 
 .theming-inline-cta dile-button {
   --dile-button-background-color: transparent;
-  --dile-button-text-color: var(--dile-terciary-color);
+  --dile-button-text-color: var(--dile-tertiary-color);
   --dile-button-border-width: 1px;
-  --dile-button-border-color: var(--dile-terciary-color);
+  --dile-button-border-color: var(--dile-tertiary-color);
   white-space: nowrap;
 }
 

@@ -23,7 +23,7 @@ This review was made by reading the code; the bugs were not reproduced in a brow
 - **Accessibility** (none today: no keyboard, no focus, no roles or labels):
   - Interactive: `role="slider"` (or a `radiogroup`) with `aria-valuenow` / `aria-valuemin` / `aria-valuemax` / `aria-valuetext`, `tabindex="0"`, arrow keys to change the value, Home / End, a visible `:focus-visible` style, and a way to set an accessible label.
   - Read-only: `role="img"` with an `aria-label` like "3 of 5" (translatable through the i18n of `@dile/ui`).
-- **Form field support**, like `dile-rating-scale-question`: `DileEmmitChange`, `DileNativeValidity`, `formAssociated`, `name`, `required`, `errored` / `message`, and `isEmpty()` returning `true` for `0`. Respect the frontend validation design in `AGENTS.md` (no imports of `@dile/validation`; fields report, the form shows errors). Keep `dile-rating-selected` for backward compatibility.
+- **Form field support**, like `dile-rating-scale-question`: `DileEmitChange`, `DileNativeValidity`, `formAssociated`, `name`, `required`, `errored` / `message`, and `isEmpty()` returning `true` for `0`. Respect the frontend validation design in `AGENTS.md` (no imports of `@dile/validation`; fields report, the form shows errors). Keep `dile-rating-selected` for backward compatibility.
 - **Tests of the visible output**: star fills for integer and float values, hover preview, `disableChanges` (no events, no color change on hover), keyboard. Bug 1 must be fixed first.
 
 ### Medium priority

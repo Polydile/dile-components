@@ -1,6 +1,6 @@
 /**
  * Mixin for forms that notifies every change of their fields with one event. It
- * listens to the `element-changed` events of the fields (see `DileEmmitChange`) and
+ * listens to the `element-changed` events of the fields (see `DileEmitChange`) and
  * dispatches `dile-form-changed` with the whole form data. Requires `DileForm`
  * (it calls `getData()`).
  *

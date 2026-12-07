@@ -80,7 +80,7 @@ const VALIDATION_MESSAGES = {
  * @cssprop --dile-datepicker-trigger-color - Color of the calendar icon. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-datepicker-trigger-size=20px] - Size of the calendar icon.
  * @cssprop [--dile-datepicker-trigger-background-color=transparent] - Background of the icon button.
- * @cssprop --dile-datepicker-trigger-hover-background-color - Background of the icon button on hover. Defaults to `--dile-input-icon-hover-bg`, then `rgba(0, 0, 0, 0.05)`.
+ * @cssprop --dile-datepicker-trigger-hover-background-color - Background of the icon button on hover. Defaults to `rgba(0, 0, 0, 0.05)`.
  * @cssprop [--dile-datepicker-trigger-disabled-color=#ccc] - Color of the icon when the field is disabled.
  */
 export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
@@ -105,7 +105,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
           --dile-input-icon-color: var(--dile-datepicker-trigger-color, var(--dile-on-background-color, #303030));
           --dile-input-icon-size: var(--dile-datepicker-trigger-size, 20px);
           --dile-input-icon-background-color: var(--dile-datepicker-trigger-background-color, transparent);
-          --dile-input-icon-hover-background-color: var(--dile-datepicker-trigger-hover-background-color, var(--dile-input-icon-hover-bg, rgba(0, 0, 0, 0.05)));
+          --dile-input-icon-hover-background-color: var(--dile-datepicker-trigger-hover-background-color, rgba(0, 0, 0, 0.05));
         }
         .input-icon-btn:disabled {
           --dile-input-icon-color: var(--dile-datepicker-trigger-disabled-color, #ccc);

@@ -135,14 +135,14 @@ When `dile-select-overlay` is composed inside another component (like [dile-sele
 - **value**: The value of the option selected.
 - **message**: Place a message under the component.
 - **hideErrorOnInput**: Hide the error message when the user selects a new option.
-- **quietOnStart**: Do not emmit `element-changed` event on component start.
+- **quietOnStart**: Do not emit `element-changed` event on component start.
 - **placeholder**: String, empty by default. Text shown on the trigger when no option is selected — most useful when the component is mounted before its options exist yet (e.g. composed by [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/) in static mode).
 - **optionRenderer**: Function, `undefined` by default. `(option, index) => TemplateResult | string` to render custom content for each option in the popup. See [Custom option rendering](#custom-option-rendering).
 - **hideTrigger**: Boolean, `false` by default. When `true`, the visible trigger button is hidden (though still present for popup positioning) and taken out of the tab order. Meant for components that compose `dile-select-overlay` and supply their own visible control — see `highlightedText` and `handleExternalKeydown()` below. [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/) uses this to embed the options popup under its own search field.
 
 ## Methods
 
-- **quietChange(value)**: Set the value of the component without emmiting a `element-changed` event.
+- **quietChange(value)**: Set the value of the component without emitting a `element-changed` event.
 - **clear()**: Set the value to `undefined`.
 - **getOptionByValue(id)**: Returns the native `<option>` element matching a given value.
 - **open() / close() / toggle()**: Open, close or toggle the options overlay (from the [DileOverlay mixin](/mixins/dile-overlay-mixin/)).

@@ -77,7 +77,7 @@ The options are built from `dialogItems`: the default slot of `dile-radio-group`
 
 Both events are dispatched once per change, after the first render, whether the value changes by a click, the keyboard or code. Selecting the option that is already selected dispatches nothing.
 
-- **element-changed**: Dispatched when the value changes (from [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin/)). Detail contains the `name` and the `value` of the element.
+- **element-changed**: Dispatched when the value changes (from [DileEmitChangeMixin](/mixins/dile-emit-change-mixin/)). Detail contains the `name` and the `value` of the element.
 - **dile-radio-group-changed**: Dispatched when the value changes. Detail contains:
   ```javascript
   {

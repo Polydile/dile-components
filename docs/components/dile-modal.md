@@ -68,7 +68,7 @@ Escape closes the topmost modal box. If an element of the content handles Escape
 ## Methods
 
 - **open**: Use it to open the modal box
-- **close**: Use it to close the modal box. The dialog is closed right away (the page is no longer inert and the focus returns), and the fade-out animation runs after it, without capturing pointer events. Browsers that cannot keep a closed dialog in the top layer during the animation (without support for the `overlay` transition) show the fade-out in the normal layer, with `--dile-modal-z-index`.
+- **close**: Use it to close the modal box. The dialog is closed right away (the page is no longer inert and the focus returns), and the fade-out animation runs after it, without capturing pointer events. Browsers that cannot keep a closed dialog in the top layer during the animation (without support for the `overlay` transition) show the fade-out in the normal layer, with `z-index: 100`.
 
 ## Events
 
@@ -111,8 +111,6 @@ Custom property | Description | Default
 --dile-modal-content-box-shadow | Whole box-shadow of the content layer. Takes precedence over the three shadow properties above | (unset)
 --dile-modal-background-color | Modal layer background color | rgba(30,30,30, 0.8)
 --dile-modal-backdrop-filter | backdrop-filter of the modal layer, applied to the page behind it, e.g. `blur(4px)` | none
---dile-modal-z-index | Deprecated. Modal layer z-index, only used during the fade-out in browsers that cannot keep the closing dialog in the top layer | 100
---dile-modal-content-z-index | Deprecated. No effect: the content is inside the dialog, in the top layer | 101
 --dile-modal-close-icon-color | Close icon color | #888
 --dile-modal-close-icon-hover-color | Close icon color on hover | --dile-modal-close-icon-color if set, then #303030
 --dile-modal-close-icon-size | Close icon size | 20px

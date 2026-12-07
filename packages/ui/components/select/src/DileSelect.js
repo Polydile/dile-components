@@ -1,5 +1,5 @@
 import { html, css, LitElement } from "lit";
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 
 /**
@@ -40,7 +40,7 @@ import { labelStyles, messageStyles } from '../../input/index.js';
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
  * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
-export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileSelect extends DileNativeValidity(DileEmitChange(LitElement)) {
   static get styles() {
     return [
       labelStyles,
@@ -317,7 +317,7 @@ export class DileSelect extends DileNativeValidity(DileEmmitChange(LitElement)) 
       if (this.quiet) {
         this.quiet = false;
       } else {
-        this.emmitChange();
+        this.emitChange();
       }
       this.internals.setFormValue(this.value ?? '');
     }

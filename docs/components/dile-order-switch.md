@@ -50,7 +50,7 @@ The component is a form-associated element: inside a native `<form>` its value (
 
 ## Custom Events
 
-This component implements the DileEmmitChangeMixin mixin, so it dispached a custom event:
+This component implements the DileEmitChangeMixin mixin, so it dispached a custom event:
 
 - **element-changed**: this custom event is dispatched when the order value changes. On the event object detail you will find an object with the name of the order interface and its current value.
 

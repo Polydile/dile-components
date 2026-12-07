@@ -14,7 +14,7 @@ import { html, css, LitElement } from "lit";
  * @cssprop [--dile-hamburger-height=24px] - Height of the icon box.
  * @cssprop [--dile-hamburger-line-size=3px] - Thickness of the lines.
  * @cssprop [--dile-hamburger-line-separation=-6px] - Offset of the top and bottom lines from the middle one.
- * @cssprop [--dile-hamburguer-position-top=0] - Vertical offset of the button (the variable name keeps its original spelling).
+ * @cssprop [--dile-hamburger-position-top=0] - Vertical offset of the button.
  * @cssprop --dile-hamburger-focus-outline - Color of the `:focus-visible` outline. Defaults to `--dile-primary-dark-color`, then `#0a66ff`.
  * @cssprop --dile-hamburger-focus-color - Color of the lines on `:focus-visible`. Defaults to `--dile-primary-dark-color`, then `#0a66ff`.
  * @cssprop --dile-primary-dark-color - Theme color used as fallback for the focus colors. Defaults to `#0a66ff`.
@@ -48,7 +48,7 @@ export class DileHamburger extends LitElement {
         margin: 0;
         overflow: visible;
         position: relative;
-        top: var(--dile-hamburguer-position-top, 0);
+        top: var(--dile-hamburger-position-top, 0);
       }
       .hamburger:hover {
         opacity: 0.7;

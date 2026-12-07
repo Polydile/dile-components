@@ -6,8 +6,8 @@
   --dile-on-primary-color: #303030;
   --dile-secondary-color: #27a744;
   --dile-on-secondary-color: #ffffff;
-  --dile-terciary-color: #2789a7;
-  --dile-on-terciary-color: #ffffff;
+  --dile-tertiary-color: #2789a7;
+  --dile-on-tertiary-color: #ffffff;
   --dile-neutral-color: #f4f4f4;
   --dile-on-neutral-color: #303030;
   --dile-alert-error-color: #cf3535;
@@ -28,10 +28,10 @@
   --dile-on-secondary-light-color: #303030;
   --dile-secondary-dark-color: #43842e;
   --dile-on-secondary-dark-color: #ffffff;
-  --dile-terciary-light-color: #85d4f0;
-  --dile-on-terciary-light-color: #303030;
-  --dile-terciary-dark-color: #125462;
-  --dile-on-terciary-dark-color: #ffffff;
+  --dile-tertiary-light-color: #85d4f0;
+  --dile-on-tertiary-light-color: #303030;
+  --dile-tertiary-dark-color: #125462;
+  --dile-on-tertiary-dark-color: #ffffff;
   --dile-gray-dark-color: #555555;
   --dile-on-gray-dark-color: #ffffff;
   --dile-gray-very-light-color: #f5f5f5;
@@ -48,8 +48,8 @@
   --dile-secondary-color: #5fd878;
   --dile-on-secondary-color: #1e1e1e;
 
-  --dile-terciary-color: #50c4e0;
-  --dile-on-terciary-color: #1e1e1e;
+  --dile-tertiary-color: #50c4e0;
+  --dile-on-tertiary-color: #1e1e1e;
 
   --dile-neutral-color: #2c2c2c;
   --dile-on-neutral-color: #ffffff;
@@ -73,10 +73,10 @@
   --dile-secondary-dark-color: #2a7038;
   --dile-on-secondary-dark-color: #ffffff;
 
-  --dile-terciary-light-color: #a5e6f8;
-  --dile-on-terciary-light-color: #1e1e1e;
-  --dile-terciary-dark-color: #0e3e49;
-  --dile-on-terciary-dark-color: #ffffff;
+  --dile-tertiary-light-color: #a5e6f8;
+  --dile-on-tertiary-light-color: #1e1e1e;
+  --dile-tertiary-dark-color: #0e3e49;
+  --dile-on-tertiary-dark-color: #ffffff;
 
   --dile-gray-dark-color: #cccccc;
   --dile-on-gray-dark-color: #1e1e1e;

@@ -31,7 +31,7 @@ function firstError(fields, options) {
  * - Delegates `focus()`, `isEmpty()`, `getValidationError()` and `clearError()` on the inner field.
  *
  * ```js
- * class MySelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
+ * class MySelect extends DileFieldWrapper(DileEmitChange(LitElement)) {
  *   render() {
  *     return html`<dile-select ${fieldProps(this)} label=${this.label}>…</dile-select>`;
  *   }

@@ -120,7 +120,7 @@ The results are rendered inside the nested [dile-select-overlay](/components/dil
 
 ## Events
 
-- **element-changed**: This component implements [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin/), so `element-changed` is fired when the value changes. `detail` contains `{ name, value }`.
+- **element-changed**: This component implements [DileEmitChangeMixin](/mixins/dile-emit-change-mixin/), so `element-changed` is fired when the value changes. `detail` contains `{ name, value }`.
 - **dile-select-search-selected-text-changed**: Fired when the value changes. `detail` contains the text of the selected option in `selectedText`.
 
 Internal state (`state: true`, no attribute, not part of the public API): `keyword` (the text typed in the search field), `loading` and `isSelected` (`true` when an option is selected).

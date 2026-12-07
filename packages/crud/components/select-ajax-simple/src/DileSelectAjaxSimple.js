@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { DileEmmitChange, DileNativeValidity } from '@dile/ui/mixins/form/index.js';
+import { DileEmitChange, DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 import { DileAxios } from '../../../lib/DileAxios.js';
 import '@dile/ui/components/select/select.js';
 import '@dile/ui/components/spinner/spinner-horizontal.js';
@@ -20,7 +20,7 @@ import { messageStyles } from '@dile/ui/components/input/src/message-styles.js';
  * @cssprop [--dile-on-background-color=#303030] - Color of the empty message.
  * @cssprop [--dile-input-message-error-color=#c00] - Color of the error message (also of the request error message).
  */
-export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmitChange(LitElement))) {
+export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmitChange(LitElement))) {
   static get formAssociated() {
     return true;
   }
@@ -136,7 +136,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
     if (changedProperties.has('value')) {
       this.internals.setFormValue(this.value ?? '');
       this.selectCurrentValue();
-      this.emmitChange();
+      this.emitChange();
     }
   }
 
@@ -199,7 +199,7 @@ export class DileSelectAjaxSimple extends DileAxios(DileNativeValidity(DileEmmit
   }
 
   /** Dispatches `element-changed` with the value and the selected item. */
-  emmitChange() {
+  emitChange() {
     this.dispatchEvent(new CustomEvent('element-changed', {
       bubbles: true,
       composed: true,

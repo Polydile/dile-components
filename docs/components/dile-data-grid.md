@@ -89,7 +89,6 @@ Each item in the `columns` array can have the following properties:
 - **dile-data-grid-sort**: Dispatched when a sortable column header is clicked. Detail contains `{ field, direction, column }`.
 - **dile-data-grid-row-click**: Dispatched when a table row is clicked. Detail contains `{ row, index, event }`.
 - **dile-data-grid-item-selected**: Dispatched when a row checkbox is toggled. Detail contains `{ checked, itemId, row, index }`.
-- **item-checkbox-changed**: Dispatched when a row checkbox is toggled (compatible with CRUD components). Detail contains `{ checked, itemId, row, index }`.
 
 ## CSS Custom Properties
 

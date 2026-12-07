@@ -6,6 +6,8 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ### Changed
 
+- Needs `@dile/ui` 4. `dile-data-grid` no longer dispatches `item-checkbox-changed`: `dile-crud-list` listens to `dile-data-grid-item-selected` from the grid (`config.grid.columns` or a `dile-data-grid` in `templates.grid`) and dispatches `item-checkbox-changed` (`detail`: `{ checked, itemId }`) itself, so `dile-crud` and your listeners keep working. `dile-crud-list-item` still dispatches `item-checkbox-changed`.
+- `dile-select-ajax-simple` overrides `emitChange()` instead of the deprecated `emmitChange()` of `@dile/ui` 4. If you extend it and override `emmitChange()`, rename your override to `emitChange()`.
 - `dile-ajax`: the `errors` of `ajax-error` (400 and 422) are `{ field: message }`, read with the new `responseAdapter` property (`ResponseApiAdapter` by default), the same shape `dile-ajax-form` uses. Laravel arrays keep their first message. To read every message of a field, as before, use `detail.data.errors`. The `getValidationErrors` property is deprecated, and still wins over the adapter when set.
 - `dile-ajax-form`, `dile-step-form` and `dile-crud-actions` pass their `responseAdapter` to their inner `dile-ajax`.
 - `dile-ajax`: the `message` of `ajax-error` is read with `responseAdapter.getMessage()` for every error status, with the translated message of the status as fallback. With the default adapter nothing changes. If the adapter throws, `ajax-error` is still dispatched with the default values and a warning is logged.

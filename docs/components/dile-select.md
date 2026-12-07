@@ -59,16 +59,16 @@ Use the component.
 - **value**: the value of the option selected. It can be set before its option exists (options loaded later, e.g. via ajax): the option is selected as soon as it is added to the slotted select.
 - **message**: Place a message under the select element
 - **hideErrorOnInput**: Hide the error message when the user changes the value of the select element
-- **quietOnStart**: Do not emmit element-changed event on component start.
+- **quietOnStart**: Do not emit element-changed event on component start.
 
 ## Methods
 
-- **quietChange(value)**: Set the value of the select element without emmiting a `element-changed` event.
+- **quietChange(value)**: Set the value of the select element without emitting a `element-changed` event.
 - **clear()**: Set the value of the select element to `''`, so the option with an empty value (if any) is selected. Setting `value` to `null` or `undefined` has the same effect on the select element.
 
 ## Events
 
-- **element-changed**: This event is dispatched when the value property changes. In the detail object the event emmits the name of the element an its value.
+- **element-changed**: This event is dispatched when the value property changes. In the detail object the event emits the name of the element an its value.
 
 ## Accessibility
 

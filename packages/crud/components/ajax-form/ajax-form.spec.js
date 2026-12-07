@@ -81,7 +81,7 @@ describe('dile-ajax-form validation', () => {
     expect(post).not.toHaveBeenCalled();
     expect(detail).toEqual({ errors: { name: 'This field is required.' } });
     expect(nameField(el).message).toBe('This field is required.');
-    expect(el.feedback.msg).toBe('Please review the errors in the form');
+    expect(el.feedback.message).toBe('Please review the errors in the form');
   });
 
   it('sends a valid form', async () => {

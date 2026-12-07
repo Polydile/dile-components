@@ -1,23 +1,16 @@
+import { DileEmitChange } from './DileEmitChange.js';
+
+let warned = false;
+
 /**
- * Mixin for form components that notify their changes. It adds `emmitChange()`,
- * which dispatches the `element-changed` event that `DileForm` and the CRUD
- * components listen to.
+ * Deprecated alias of `DileEmitChange`, kept during 4.x and removed in the next major version.
  *
- * @fires element-changed - When the value of the field changes. Bubbles and is composed. `detail`: `{ name, value }`, the `name` and the new `value` of the field.
+ * @deprecated Use `DileEmitChange`.
  */
-
- export const DileEmmitChange = (superclass) => class extends superclass {
-
-    /** Dispatches the `element-changed` event with the current `name` and `value`. */
-    emmitChange() {
-        this.dispatchEvent(new CustomEvent('element-changed', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            name: this.name,
-            value: this.value
-          }
-        }));
-      }
-      
+export const DileEmmitChange = (superclass) => {
+  if (!warned) {
+    warned = true;
+    console.warn('DileEmmitChange is deprecated and will be removed in the next major version of @dile/ui. Use DileEmitChange instead.');
   }
+  return DileEmitChange(superclass);
+};

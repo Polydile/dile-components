@@ -1,7 +1,7 @@
 import { html, css, LitElement } from "lit";
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import { checkboxBlankIcon, checkboxCheckedIcon } from '@dile/icons';
 import '../../icon/icon.js';
 import '../../input/input-message.js';
@@ -27,7 +27,7 @@ import '../../input/input-message.js';
  * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
  * @cssprop --dile-on-background-color - Theme color used as the label and unchecked icon fallback.
  */
-export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileCheckbox extends DileNativeValidity(DileEmitChange(LitElement)) {
   static get properties() {
     return {
       /** Whether the checkbox is checked. */
@@ -122,7 +122,7 @@ export class DileCheckbox extends DileNativeValidity(DileEmmitChange(LitElement)
 
   updated(changedProperties) {
     if (changedProperties.has('checked')) {
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.checked ? 'true' : null);
     }
   }

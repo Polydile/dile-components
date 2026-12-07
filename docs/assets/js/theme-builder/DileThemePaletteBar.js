@@ -439,7 +439,7 @@ export class DileThemePaletteBar extends LitElement {
                 <span class="mini-swatches">
                   <span style="background-color: ${palette.light?.['--dile-primary-color']}"></span>
                   <span style="background-color: ${palette.light?.['--dile-secondary-color']}"></span>
-                  <span style="background-color: ${palette.light?.['--dile-terciary-color']}"></span>
+                  <span style="background-color: ${palette.light?.['--dile-tertiary-color']}"></span>
                 </span>
                 <span class="palette-row-name">${palette.name}</span>
                 ${palette.name === this._activeName ? html`<span class="in-use">In use</span>` : ''}

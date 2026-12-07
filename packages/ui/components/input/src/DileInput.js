@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileNativeValidity, DileEmmitChange, DileFieldMessage, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange, DileFieldMessage, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 import { labelStyles } from './label-styles.js';
 import { messageStyles } from './message-styles.js';
 
@@ -44,7 +44,7 @@ import { messageStyles } from './message-styles.js';
  * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
  * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
  */
-export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChange(LitElement))) {
+export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChange(LitElement))) {
 
     static get properties() {
         return {
@@ -140,7 +140,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmmitChan
 
     updated(changedProperties) {
       if(changedProperties.has('value')) {
-        this.emmitChange();
+        this.emitChange();
         this.internals.setFormValue(this.value ?? '');
       }
     }

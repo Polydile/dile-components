@@ -1,5 +1,5 @@
 import { html, css, LitElement } from "lit";
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import '../select.js';
 
 /**
@@ -11,7 +11,7 @@ import '../select.js';
  * dile-select CSS custom properties (`--dile-input-*`, `--dile-select-*`), which inherit
  * through the shadow DOM.
  */
-export class DileSelectBoolean extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileSelectBoolean extends DileNativeValidity(DileEmitChange(LitElement)) {
   static get formAssociated() {
     return true;
   }
@@ -109,7 +109,7 @@ export class DileSelectBoolean extends DileNativeValidity(DileEmmitChange(LitEle
       if (this.quiet) {
         this.quiet = false;
       } else {
-        this.emmitChange();
+        this.emitChange();
       }
     }
   }

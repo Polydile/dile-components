@@ -336,10 +336,10 @@ export class DileScanner extends LitElement {
         --dile-progress-bar-background: var(--dile-scanner-size-bar-color, var(--dile-scanner-accent-color, var(--_fg)));
         --dile-progress-bar-min-height: 6px;
         --dile-progress-bar-percentage-font-size: 0;
-        --dile-progres-bar-percentage-padding-top: 0;
-        --dile-progres-bar-percentage-padding-right: 0;
-        --dile-progres-bar-percentage-padding-bottom: 0;
-        --dile-progres-bar-percentage-padding-left: 0;
+        --dile-progress-bar-percentage-padding-top: 0;
+        --dile-progress-bar-percentage-padding-right: 0;
+        --dile-progress-bar-percentage-padding-bottom: 0;
+        --dile-progress-bar-percentage-padding-left: 0;
       }
       .size.full {
         --dile-progress-bar-background: var(--dile-alert-error-color, #c00);

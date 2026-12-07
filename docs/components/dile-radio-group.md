@@ -72,8 +72,8 @@ Use the components.
 
 ### dile-radio-group custom events 
 
-- **element-changed**: The ```element-changed``` event is dispatched when value on the input changes. In the event detail will emmit the element ```name``` and ```value```properties.
-- **dile-radio-group-changed**: Is dispatched when the value changes. In the event detail will emmit the element ```name``` and ```value```properties.
+- **element-changed**: The ```element-changed``` event is dispatched when value on the input changes. In the event detail will emit the element ```name``` and ```value```properties.
+- **dile-radio-group-changed**: Is dispatched when the value changes. In the event detail will emit the element ```name``` and ```value```properties.
 
 ### dile-radio custom events 
 

@@ -118,7 +118,7 @@ productSelect.optionRenderer = (item, index) => html`
 
 ## Events
 
-- **element-changed**: This component implements [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin/), so `element-changed` is fired when the value property of the component changes.
+- **element-changed**: This component implements [DileEmitChangeMixin](/mixins/dile-emit-change-mixin/), so `element-changed` is fired when the value property of the component changes.
 - **dile-select-ajax-selected-text-changed**: This event is triggered when the selected element changes. The event detail includes the text of the selected element in the `selectedText` property.
 
 ## Accessibility

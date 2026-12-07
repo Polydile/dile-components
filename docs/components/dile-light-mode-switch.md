@@ -47,7 +47,7 @@ The component also provides a method to controls the component state programmati
 
 ### Custom Events
 
-- **dile-ligth-mode-changed**: this event is dispatched when the theme state has changed, and also on the first render with the initial state. The detail object contains a `darkMode` boolean property with the current component value and the `syncName` of the switch.
+- **dile-light-mode-changed**: this event is dispatched when the theme state has changed, and also on the first render with the initial state. The detail object contains a `darkMode` boolean property with the current component value and the `syncName` of the switch.
 
 ### CSS Custom Properties
 

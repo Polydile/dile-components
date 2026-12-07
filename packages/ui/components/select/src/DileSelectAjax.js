@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import '../../input/input-search.js';
 import '../../spinner/spinner-horizontal.js';
-import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
 import '../select.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
@@ -35,7 +35,7 @@ import { messageStyles } from '../../input/src/message-styles.js';
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
  * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
-export class DileSelectAjax  extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileSelectAjax  extends DileNativeValidity(DileEmitChange(LitElement)) {
 
   static get styles() {
     return [
@@ -159,7 +159,7 @@ export class DileSelectAjax  extends DileNativeValidity(DileEmmitChange(LitEleme
 
   updated(changedProperties) {
     if(changedProperties.has("value")) {
-      this.emmitChange();
+      this.emitChange();
       this.dispatchSelectedTextChanged();
       this.internals.setFormValue(this.value);
     }

@@ -26,10 +26,10 @@ const OVERLAY_GAP = 10;
  * @cssprop --dile-floating-menu-margin-bottom - Distance to the bottom border (with `bottom`). Defaults to `--dile-floating-menu-margin`.
  * @cssprop --dile-floating-menu-margin-left - Distance to the left border. Defaults to `--dile-floating-menu-margin`.
  * @cssprop --dile-floating-menu-margin-right - Distance to the right border (with `right`). Defaults to `--dile-floating-menu-margin`.
- * @cssprop [--dile-floating-menu-zindex=2] - Z-index of the component.
+ * @cssprop [--dile-floating-menu-z-index=2] - Z-index of the component.
  * @cssprop [--dile-floating-menu-background-color=navy] - Background color of the button (also the focus outline color).
  * @cssprop [--dile-floating-menu-background-color-hover=mediumblue] - Background color of the button on hover.
- * @cssprop [--dile-floating-menu-icon-background-color=aliceblue] - Color of the default icon lines and of the `icon` slot content.
+ * @cssprop [--dile-floating-menu-icon-color=aliceblue] - Color of the default icon lines and of the `icon` slot content.
  * @cssprop [--dile-floating-menu-button-size=48px] - Minimum width and height of the button.
  * @cssprop [--dile-floating-menu-button-padding=0] - Padding of the button, useful for wider contents.
  * @cssprop [--dile-floating-menu-button-border-radius=999px] - Border radius of the button.
@@ -50,7 +50,7 @@ export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitEleme
                 position: fixed;
                 top: var(--dile-floating-menu-margin-top, var(--dile-floating-menu-margin, 1.5rem));
                 left: var(--dile-floating-menu-margin-left, var(--dile-floating-menu-margin, 1.5rem));
-                z-index: var(--dile-floating-menu-zindex, 2);
+                z-index: var(--dile-floating-menu-z-index, 2);
             }
             :host([hidden]) {
                 display: none;
@@ -81,7 +81,7 @@ export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitEleme
             }
 
             .line {
-                background-color: var(--dile-floating-menu-icon-background-color, aliceblue);
+                background-color: var(--dile-floating-menu-icon-color, aliceblue);
                 width: 24px;
                 height: 2px;
                 transition: transform 0.2s ease-in-out;
@@ -98,8 +98,8 @@ export class DileFloatingMenu extends DileOverlay(DileCloseOnEscPressed(LitEleme
                 min-height: var(--dile-floating-menu-button-size, 48px);
                 padding: var(--dile-floating-menu-button-padding, 0);
                 background-color: var(--dile-floating-menu-background-color, navy);
-                color: var(--dile-floating-menu-icon-background-color, aliceblue);
-                --dile-icon-color: var(--dile-floating-menu-icon-background-color, aliceblue);
+                color: var(--dile-floating-menu-icon-color, aliceblue);
+                --dile-icon-color: var(--dile-floating-menu-icon-color, aliceblue);
                 border-radius: var(--dile-floating-menu-button-border-radius, 999px);
                 border: none;
                 font: inherit;

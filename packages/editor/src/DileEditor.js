@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { DileNativeValidity, DileEmmitChange } from '@dile/ui/mixins/form/index.js'; 
+import { DileNativeValidity, DileEmitChange } from '@dile/ui/mixins/form/index.js'; 
 import './dile-editor-markdown.js';
 import '@dile/ui/components/pages/pages.js';
 import '@dile/ui/components/tabs/tabs.js';
@@ -86,7 +86,7 @@ import { readSlotMarkdown } from './slot-content.js';
  * @csspart content - The editable surface of the rich view.
  * @csspart textarea - The Markdown textarea.
  */
-export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeValidity(DileEmmitChange(LitElement)))) {
+export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeValidity(DileEmitChange(LitElement)))) {
   static styles = [
     messageStyles,
     requiredIndicatorStyles,
@@ -501,7 +501,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
       if (this.isValueExternallyUpdated) {
         this.updateEditorContent(this.value);
       }
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.value);
     }
     if (changedProperties.has('viewSelected') && this.viewSelected == 'design' && this.initialized && this.isValueExternallyUpdated) {

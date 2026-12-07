@@ -183,7 +183,7 @@ Custom property | Description | Default
 --dile-datepicker-trigger-color | Color for the icon | --dile-on-background-color or #303030
 --dile-datepicker-trigger-size | Size for the icon | 20px
 --dile-datepicker-trigger-background-color | Background color for the trigger button | transparent
---dile-datepicker-trigger-hover-background-color | Hover background color for the trigger button | --dile-input-icon-hover-bg or rgba(0, 0, 0, 0.05)
+--dile-datepicker-trigger-hover-background-color | Hover background color for the trigger button | rgba(0, 0, 0, 0.05)
 --dile-datepicker-trigger-disabled-color | Color for the icon on disabled state | #ccc
 --dile-datepicker-width | calendar width | Depends on the window size (responsive) from 280px to 350px
 

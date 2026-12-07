@@ -336,7 +336,7 @@ describe('dile-data-grid', () => {
     expect(checkboxes[2].checked).toBe(false);
   });
 
-  it('dispatches item-checkbox-changed and dile-data-grid-item-selected when a checkbox is toggled', async () => {
+  it('dispatches dile-data-grid-item-selected (and no item-checkbox-changed) when a checkbox is toggled', async () => {
     const el = await createDataGrid({
       columns: sampleColumns,
       items: sampleItems,
@@ -344,11 +344,11 @@ describe('dile-data-grid', () => {
       selectedIds: [],
     });
 
-    let itemCheckboxDetail = null;
+    let itemCheckboxDispatched = false;
     let gridItemSelectedDetail = null;
 
-    el.addEventListener('item-checkbox-changed', (e) => {
-      itemCheckboxDetail = e.detail;
+    el.addEventListener('item-checkbox-changed', () => {
+      itemCheckboxDispatched = true;
     });
     el.addEventListener('dile-data-grid-item-selected', (e) => {
       gridItemSelectedDetail = e.detail;
@@ -360,14 +360,11 @@ describe('dile-data-grid', () => {
     clickTarget.click();
     await el.updateComplete;
 
-    expect(itemCheckboxDetail).toBeTruthy();
-    expect(itemCheckboxDetail.checked).toBe(true);
-    expect(itemCheckboxDetail.itemId).toBe(1);
-    expect(itemCheckboxDetail.index).toBe(0);
-
     expect(gridItemSelectedDetail).toBeTruthy();
     expect(gridItemSelectedDetail.checked).toBe(true);
     expect(gridItemSelectedDetail.itemId).toBe(1);
+    expect(gridItemSelectedDetail.index).toBe(0);
+    expect(itemCheckboxDispatched).toBe(false);
   });
 
   it('applies rowClass custom class to table rows', async () => {

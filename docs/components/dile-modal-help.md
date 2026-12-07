@@ -64,7 +64,7 @@ Custom property | Description | Default
 ----------------|-------------|---------
 --dile-modal-help-width | Dialog width | 95vw, 85vw from 380px and 65vw from 580px of viewport width
 --dile-primary-color | Icon background | #2962FF
---primary-dark-color | Title text color | #303030
+--dile-primary-dark-color | Title text color | #303030
 --dile-primary-color | Title border bottom | #2962FF
 --dile-modal-help-icon-color | Icon color | #fff
 --dile-on-primary-color | Text color of the component | #303030

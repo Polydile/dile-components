@@ -1,6 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import { DileOverlay } from '../../../mixins/overlay/index.js';
 import { DileCloseDocumentClick } from '../../../mixins/close-document-click/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
@@ -71,7 +71,7 @@ const warnedIcons = new Set();
  * @csspart option-selected - Added to the selected option.
  * @csspart option-content - Wrapper of the content rendered by `optionRenderer`. Any `part` declared inside the `optionRenderer` template is exposed too.
  */
-export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNativeValidity(DileEmmitChange(LitElement)))) {
+export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNativeValidity(DileEmitChange(LitElement)))) {
   static get styles() {
     return [
       labelStyles,
@@ -412,7 +412,7 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
       if (this.quiet) {
         this.quiet = false;
       } else {
-        this.emmitChange();
+        this.emitChange();
       }
       this.internals.setFormValue(this.value);
     }

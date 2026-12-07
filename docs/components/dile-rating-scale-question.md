@@ -62,7 +62,7 @@ Use the components.
 
 ## Custom events
 
-- **dile-rating-scale-question-changed**: Is dispatched when the value changes. In the event detail will emmit the element ```name``` and ```value```properties.
+- **dile-rating-scale-question-changed**: Is dispatched when the value changes. In the event detail will emit the element ```name``` and ```value```properties.
 
 ## CSS Custom Properties
 

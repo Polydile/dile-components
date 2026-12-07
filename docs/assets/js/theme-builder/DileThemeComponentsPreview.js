@@ -69,9 +69,9 @@ export class DileThemeComponentsPreview extends LitElement {
           --dile-icon-color: var(--dile-on-secondary-color);
           --dile-icon-rounded-background-color: var(--dile-secondary-color);
       }
-      .terciary-icon {
-          --dile-icon-color: var(--dile-on-terciary-color);
-          --dile-icon-rounded-background-color: var(--dile-terciary-color);
+      .tertiary-icon {
+          --dile-icon-color: var(--dile-on-tertiary-color);
+          --dile-icon-rounded-background-color: var(--dile-tertiary-color);
       }
       .invert-primary-icon {
           --dile-icon-color: var(--dile-primary-color);
@@ -81,9 +81,9 @@ export class DileThemeComponentsPreview extends LitElement {
           --dile-icon-color: var(--dile-secondary-color);
           --dile-icon-rounded-background-color: var(--dile-on-secondary-color);
       }
-      .invert-terciary-icon {
-          --dile-icon-color: var(--dile-terciary-color);
-          --dile-icon-rounded-background-color: var(--dile-on-terciary-color);
+      .invert-tertiary-icon {
+          --dile-icon-color: var(--dile-tertiary-color);
+          --dile-icon-rounded-background-color: var(--dile-on-tertiary-color);
       }
       .tabs-preview {
           /* Reset inherited tab CSS custom properties from parent theme-builder */
@@ -122,10 +122,10 @@ export class DileThemeComponentsPreview extends LitElement {
         <div class="icons">
                 <dile-tabler-icon-invoice rounded class="icon primary-icon"></dile-tabler-icon-invoice>
                 <dile-tabler-icon-align-box-bottom-right rounded class="icon secondary-icon"></dile-tabler-icon-align-box-bottom-right>
-                <dile-phosphor-icon-cloud-sun rounded class="icon terciary-icon"></dile-phosphor-icon-cloud-sun>
+                <dile-phosphor-icon-cloud-sun rounded class="icon tertiary-icon"></dile-phosphor-icon-cloud-sun>
                 <dile-tabler-icon-invoice rounded class="icon invert-primary-icon"></dile-tabler-icon-invoice>
                 <dile-tabler-icon-align-box-bottom-right rounded class="icon invert-secondary-icon"></dile-tabler-icon-align-box-bottom-right>
-                <dile-phosphor-icon-cloud-sun rounded class="icon invert-terciary-icon"></dile-phosphor-icon-cloud-sun>
+                <dile-phosphor-icon-cloud-sun rounded class="icon invert-tertiary-icon"></dile-phosphor-icon-cloud-sun>
         </div>
         <dile-input label="Sample input" placeholder="Write something..."></dile-input>
         <dile-select name="select1" label="Selector">

@@ -12,7 +12,7 @@ import '../../icon/icon.js';
  * `<html>` already has the `darkModeClass` class (checked when the element is connected, so a
  * custom `darkmodeclass` attribute is taken into account).
  *
- * @fires dile-ligth-mode-changed - When `darkMode` changes, also on the first render (the name keeps its original spelling). `detail`: `{ darkMode, syncName }`: the new `darkMode` state and the `syncName` of the switch. Bubbles and is composed; other switches with the same `syncName` listen to it on `document` to stay in sync.
+ * @fires dile-light-mode-changed - When `darkMode` changes, also on the first render. `detail`: `{ darkMode, syncName }`: the new `darkMode` state and the `syncName` of the switch. Bubbles and is composed; other switches with the same `syncName` listen to it on `document` to stay in sync.
  * @cssprop [--dile-light-mode-switch-light-state-color=#303030] - Switch knob color in light mode.
  * @cssprop [--dile-light-mode-switch-dark-state-color=#e5e5e5] - Switch knob color in dark mode.
  * @cssprop [--dile-light-mode-switch-light-state-bar-color=#dddddd] - Switch bar color in light mode.
@@ -61,7 +61,7 @@ export class DileLightModeSwitch extends LitElement {
   }
 
   /**
-   * Handles `dile-ligth-mode-changed` events on `document` and copies the state of switches with the same `syncName`.
+   * Handles `dile-light-mode-changed` events on `document` and copies the state of switches with the same `syncName`.
    * @private
    */
   sync(e) {
@@ -101,12 +101,12 @@ export class DileLightModeSwitch extends LitElement {
         this.darkMode = document.documentElement.classList.contains(this.darkModeClass);
       }
     }
-    document.addEventListener('dile-ligth-mode-changed', this.syncHandler);
+    document.addEventListener('dile-light-mode-changed', this.syncHandler);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    document.removeEventListener('dile-ligth-mode-changed', this.syncHandler);
+    document.removeEventListener('dile-light-mode-changed', this.syncHandler);
   }
 
   updated(changedProperties) {
@@ -118,7 +118,7 @@ export class DileLightModeSwitch extends LitElement {
         document.documentElement.classList.remove(this.darkModeClass);
         localStorage.setItem("dile_light_mode_switch_state", "light");
       }
-      this.dispatchEvent(new CustomEvent('dile-ligth-mode-changed', { 
+      this.dispatchEvent(new CustomEvent('dile-light-mode-changed', { 
         bubbles: true,
         composed: true,
         detail: { 

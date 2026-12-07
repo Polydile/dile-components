@@ -11,8 +11,8 @@ const mainVariables = [
   { name: '--dile-on-primary-color', label: 'On primary', default: '#303030', darkDefault: '#ffffff' },
   { name: '--dile-secondary-color', label: 'Secondary', default: '#27a744', darkDefault: '#5f9cd8' },
   { name: '--dile-on-secondary-color', label: 'On secondary', default: '#ffffff', darkDefault: '#1e1e1e' },
-  { name: '--dile-terciary-color', label: 'Terciary', default: '#2789a7', darkDefault: '#9650e0' },
-  { name: '--dile-on-terciary-color', label: 'On terciary', default: '#ffffff', darkDefault: '#1e1e1e' },
+  { name: '--dile-tertiary-color', label: 'Tertiary', default: '#2789a7', darkDefault: '#9650e0' },
+  { name: '--dile-on-tertiary-color', label: 'On tertiary', default: '#ffffff', darkDefault: '#1e1e1e' },
   { name: '--dile-neutral-color', label: 'Neutral', default: '#c2c2c2', darkDefault: '#2c2c2c' },
   { name: '--dile-on-neutral-color', label: 'On neutral', default: '#303030', darkDefault: '#ffffff' },
   { name: '--dile-alert-error-color', label: 'Alert error', default: '#cf3535', darkDefault: '#ff6a6a' },
@@ -55,11 +55,11 @@ export const variationRecipes = [
     darker: '--dile-secondary-darker-color',
   },
   {
-    base: '--dile-terciary-color',
-    light: '--dile-terciary-light-color',
-    lighter: '--dile-terciary-lighter-color',
-    dark: '--dile-terciary-dark-color',
-    darker: '--dile-terciary-darker-color',
+    base: '--dile-tertiary-color',
+    light: '--dile-tertiary-light-color',
+    lighter: '--dile-tertiary-lighter-color',
+    dark: '--dile-tertiary-dark-color',
+    darker: '--dile-tertiary-darker-color',
   },
 ];
 
@@ -97,7 +97,7 @@ export function calculateVariations(values, mode = 'light') {
 
 const primaryBase = findMainVariable('--dile-primary-color');
 const secondaryBase = findMainVariable('--dile-secondary-color');
-const terciaryBase = findMainVariable('--dile-terciary-color');
+const tertiaryBase = findMainVariable('--dile-tertiary-color');
 
 const variationVariables = [
   { name: '--dile-primary-light-color', label: 'Primary light', default: '#fafadf', darkDefault: '#9f9f68' },
@@ -132,22 +132,22 @@ const variationVariables = [
     darkDefault: mixColor(secondaryBase.darkDefault, darkMixTarget('dark'), DARKER_MIX),
   },
   { name: '--dile-on-secondary-dark-color', label: 'On secondary dark', default: '#ffffff', darkDefault: '#ffffff' },
-  { name: '--dile-terciary-light-color', label: 'Terciary light', default: '#85d4f0', darkDefault: '#d5a5f8' },
+  { name: '--dile-tertiary-light-color', label: 'Tertiary light', default: '#85d4f0', darkDefault: '#d5a5f8' },
   {
-    name: '--dile-terciary-lighter-color',
-    label: 'Terciary lighter',
-    default: mixColor(terciaryBase.default, lightMixTarget('light'), LIGHTER_MIX),
-    darkDefault: mixColor(terciaryBase.darkDefault, lightMixTarget('dark'), LIGHTER_MIX),
+    name: '--dile-tertiary-lighter-color',
+    label: 'Tertiary lighter',
+    default: mixColor(tertiaryBase.default, lightMixTarget('light'), LIGHTER_MIX),
+    darkDefault: mixColor(tertiaryBase.darkDefault, lightMixTarget('dark'), LIGHTER_MIX),
   },
-  { name: '--dile-on-terciary-light-color', label: 'On terciary light', default: '#303030', darkDefault: '#1e1e1e' },
-  { name: '--dile-terciary-dark-color', label: 'Terciary dark', default: '#125462', darkDefault: '#310e49' },
+  { name: '--dile-on-tertiary-light-color', label: 'On tertiary light', default: '#303030', darkDefault: '#1e1e1e' },
+  { name: '--dile-tertiary-dark-color', label: 'Tertiary dark', default: '#125462', darkDefault: '#310e49' },
   {
-    name: '--dile-terciary-darker-color',
-    label: 'Terciary darker',
-    default: mixColor(terciaryBase.default, darkMixTarget('light'), DARKER_MIX),
-    darkDefault: mixColor(terciaryBase.darkDefault, darkMixTarget('dark'), DARKER_MIX),
+    name: '--dile-tertiary-darker-color',
+    label: 'Tertiary darker',
+    default: mixColor(tertiaryBase.default, darkMixTarget('light'), DARKER_MIX),
+    darkDefault: mixColor(tertiaryBase.darkDefault, darkMixTarget('dark'), DARKER_MIX),
   },
-  { name: '--dile-on-terciary-dark-color', label: 'On terciary dark', default: '#ffffff', darkDefault: '#ffffff' },
+  { name: '--dile-on-tertiary-dark-color', label: 'On tertiary dark', default: '#ffffff', darkDefault: '#ffffff' },
   { name: '--dile-gray-dark-color', label: 'Gray dark', default: '#555555', darkDefault: '#cccccc' },
   { name: '--dile-on-gray-dark-color', label: 'On gray dark', default: '#ffffff', darkDefault: '#1e1e1e' },
 ];
@@ -163,7 +163,7 @@ export const mainColorBlocks = [
   { label: 'Background', variables: ['--dile-background-color', '--dile-on-background-color', '--dile-link-color'] },
   { label: 'Primary', variables: ['--dile-primary-color', '--dile-on-primary-color'] },
   { label: 'Secondary', variables: ['--dile-secondary-color', '--dile-on-secondary-color'] },
-  { label: 'Terciary', variables: ['--dile-terciary-color', '--dile-on-terciary-color'] },
+  { label: 'Tertiary', variables: ['--dile-tertiary-color', '--dile-on-tertiary-color'] },
   { label: 'Neutral', variables: ['--dile-neutral-color', '--dile-on-neutral-color'] },
   {
     label: 'Alert',
@@ -187,8 +187,8 @@ export const variationColorBlocks = [
   { label: 'Primary dark', variables: ['--dile-primary-dark-color', '--dile-primary-darker-color', '--dile-on-primary-dark-color'] },
   { label: 'Secondary light', variables: ['--dile-secondary-light-color', '--dile-secondary-lighter-color', '--dile-on-secondary-light-color'] },
   { label: 'Secondary dark', variables: ['--dile-secondary-dark-color', '--dile-secondary-darker-color', '--dile-on-secondary-dark-color'] },
-  { label: 'Terciary light', variables: ['--dile-terciary-light-color', '--dile-terciary-lighter-color', '--dile-on-terciary-light-color'] },
-  { label: 'Terciary dark', variables: ['--dile-terciary-dark-color', '--dile-terciary-darker-color', '--dile-on-terciary-dark-color'] },
+  { label: 'Tertiary light', variables: ['--dile-tertiary-light-color', '--dile-tertiary-lighter-color', '--dile-on-tertiary-light-color'] },
+  { label: 'Tertiary dark', variables: ['--dile-tertiary-dark-color', '--dile-tertiary-darker-color', '--dile-on-tertiary-dark-color'] },
   { label: 'Gray dark', variables: ['--dile-gray-dark-color', '--dile-on-gray-dark-color'] },
 ];
 
@@ -227,16 +227,16 @@ export const cssExportGroups = [
     ],
   },
   {
-    title: 'Terciary',
+    title: 'Tertiary',
     variables: [
-      '--dile-terciary-color',
-      '--dile-on-terciary-color',
-      '--dile-terciary-light-color',
-      '--dile-terciary-lighter-color',
-      '--dile-on-terciary-light-color',
-      '--dile-terciary-dark-color',
-      '--dile-terciary-darker-color',
-      '--dile-on-terciary-dark-color',
+      '--dile-tertiary-color',
+      '--dile-on-tertiary-color',
+      '--dile-tertiary-light-color',
+      '--dile-tertiary-lighter-color',
+      '--dile-on-tertiary-light-color',
+      '--dile-tertiary-dark-color',
+      '--dile-tertiary-darker-color',
+      '--dile-on-tertiary-dark-color',
     ],
   },
   {
@@ -278,7 +278,7 @@ export const previewPairs = [
   { group: 'main', bg: '--dile-background-color', text: '--dile-on-background-color', label: 'Background' },
   { group: 'main', bg: '--dile-primary-color', text: '--dile-on-primary-color', label: 'Primary' },
   { group: 'main', bg: '--dile-secondary-color', text: '--dile-on-secondary-color', label: 'Secondary' },
-  { group: 'main', bg: '--dile-terciary-color', text: '--dile-on-terciary-color', label: 'Terciary' },
+  { group: 'main', bg: '--dile-tertiary-color', text: '--dile-on-tertiary-color', label: 'Tertiary' },
   { group: 'main', bg: '--dile-neutral-color', text: '--dile-on-neutral-color', label: 'Neutral' },
   { group: 'main', bg: '--dile-alert-error-color', text: '--dile-on-alert-color', label: 'Alert error' },
   { group: 'main', bg: '--dile-alert-success-color', text: '--dile-on-alert-color', label: 'Alert success' },
@@ -294,10 +294,10 @@ export const previewPairs = [
   { group: 'variations', bg: '--dile-secondary-lighter-color', text: '--dile-on-secondary-light-color', label: 'Secondary lighter' },
   { group: 'variations', bg: '--dile-secondary-dark-color', text: '--dile-on-secondary-dark-color', label: 'Secondary dark' },
   { group: 'variations', bg: '--dile-secondary-darker-color', text: '--dile-on-secondary-dark-color', label: 'Secondary darker' },
-  { group: 'variations', bg: '--dile-terciary-light-color', text: '--dile-on-terciary-light-color', label: 'Terciary light' },
-  { group: 'variations', bg: '--dile-terciary-lighter-color', text: '--dile-on-terciary-light-color', label: 'Terciary lighter' },
-  { group: 'variations', bg: '--dile-terciary-dark-color', text: '--dile-on-terciary-dark-color', label: 'Terciary dark' },
-  { group: 'variations', bg: '--dile-terciary-darker-color', text: '--dile-on-terciary-dark-color', label: 'Terciary darker' },
+  { group: 'variations', bg: '--dile-tertiary-light-color', text: '--dile-on-tertiary-light-color', label: 'Tertiary light' },
+  { group: 'variations', bg: '--dile-tertiary-lighter-color', text: '--dile-on-tertiary-light-color', label: 'Tertiary lighter' },
+  { group: 'variations', bg: '--dile-tertiary-dark-color', text: '--dile-on-tertiary-dark-color', label: 'Tertiary dark' },
+  { group: 'variations', bg: '--dile-tertiary-darker-color', text: '--dile-on-tertiary-dark-color', label: 'Tertiary darker' },
   { group: 'variations', bg: '--dile-gray-dark-color', text: '--dile-on-gray-dark-color', label: 'Gray dark' },
 ];
 

@@ -15,7 +15,7 @@ import '../../button/button-icon.js'
  * @cssprop --dile-primary-color - Background of the rounded icon (with `onlyIcon`) and color of the title bottom border. Defaults to `#2962FF`.
  * @cssprop --dile-modal-help-icon-color - Color of the icon. Defaults to `#fff`.
  * @cssprop --dile-on-primary-color - Text color of the component. Defaults to `#303030`.
- * @cssprop --primary-dark-color - Color of the title. Defaults to `#303030`.
+ * @cssprop --dile-primary-dark-color - Color of the title. Defaults to `#303030`.
  */
 export class DileModalHelp extends LitElement {
     static styles = [
@@ -34,7 +34,7 @@ export class DileModalHelp extends LitElement {
                 margin: 0 0 1rem;
                 font-size: 1.5rem;
                 font-weight: 300;
-                color: var(--primary-dark-color, #303030);
+                color: var(--dile-primary-dark-color, #303030);
                 padding-bottom: 0.5rem;
                 border-bottom: 1px solid var(--dile-primary-color, #2962FF);
             }

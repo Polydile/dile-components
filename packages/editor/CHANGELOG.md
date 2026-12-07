@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Changed
+
+- Needs `@dile/ui` 4: `dile-editor` uses `DileEmitChange` / `emitChange()`, the new names of `DileEmmitChange` / `emmitChange()`. If you extend `dile-editor` and override `emmitChange()`, rename your override to `emitChange()`.
+
 ## 3.1.1 - 2026-11-29
 
 No changes of its own: updated dependencies.

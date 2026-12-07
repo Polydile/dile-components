@@ -6,7 +6,7 @@ import '../../icon/icon.js';
 import '../select-overlay.js';
 import '../../input/input-search.js';
 import { searchIcon, clearIcon } from '@dile/icons/index.js';
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 
@@ -71,7 +71,7 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * @csspart option-selected - Added to the selected result.
  * @csspart option-content - Wrapper of the content rendered by `optionRenderer`. Parts used inside that template are forwarded too when listed in `optionParts`.
  */
-export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(LitElement)) {
 
   static get styles() {
     return [
@@ -255,7 +255,7 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmmitChange
 
   updated(changedProperties) {
     if(changedProperties.has("value")) {
-      this.emmitChange();
+      this.emitChange();
       this.dispatchSelectedTextChanged();
       this.internals.setFormValue(this.value);
     }

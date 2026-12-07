@@ -49,7 +49,7 @@ There is a special ```value``` property. This is not a actual component property
 
 - **element-changed**: this event is dispatched when the cheked property changes. This event sends a detail object containing this properties: ```name``` and ```value``` (the ```checked``` state).
 
-> You may note these are similar events (dile-checkbox-changed and element-changed). The reason is because dile-checkbox extends [DileEmmitChangeMixin](/mixins/dile-emmit-change-mixin) to be compatible with [DileFormMixin](/mixins/dile-form-mixin).
+> You may note these are similar events (dile-checkbox-changed and element-changed). The reason is because dile-checkbox extends [DileEmitChangeMixin](/mixins/dile-emit-change-mixin) to be compatible with [DileFormMixin](/mixins/dile-form-mixin).
 
 ### Accessibility Features
 

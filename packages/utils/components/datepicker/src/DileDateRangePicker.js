@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileNativeValidity, DileEmmitChange, DileFieldMessage, FIELD_MESSAGE_ID } from '@dile/ui/mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange, DileFieldMessage, FIELD_MESSAGE_ID } from '@dile/ui/mixins/form/index.js';
 import { labelStyles, messageStyles } from '@dile/ui/components/input/index.js';
 import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/iconlib/dile-iconlib.js';
@@ -167,7 +167,7 @@ const quickRangesConverter = {
  * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
  * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
  */
-export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(DileEmmitChange(LitElement))) {
+export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(DileEmitChange(LitElement))) {
 
   static get properties() {
     return {
@@ -503,7 +503,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
   updated(changedProperties) {
     super.updated?.(changedProperties);
     if (changedProperties.has('value')) {
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.value ?? '');
       if (this.opened && !this._pendingStart) {
         this.syncCalendarWithValue();

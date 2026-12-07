@@ -112,7 +112,7 @@ export class DileTimePicker extends DileInputIcon {
           --dile-input-icon-color: var(--dile-time-picker-trigger-color, var(--dile-on-background-color, #303030));
           --dile-input-icon-size: var(--dile-time-picker-trigger-size, 20px);
           --dile-input-icon-background-color: var(--dile-time-picker-trigger-background-color, transparent);
-          --dile-input-icon-hover-background-color: var(--dile-time-picker-trigger-hover-background-color, var(--dile-input-icon-hover-bg, rgba(0, 0, 0, 0.05)));
+          --dile-input-icon-hover-background-color: var(--dile-time-picker-trigger-hover-background-color, rgba(0, 0, 0, 0.05));
         }
         .input-icon-btn:disabled {
           --dile-input-icon-color: var(--dile-time-picker-trigger-disabled-color, #ccc);

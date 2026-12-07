@@ -1,5 +1,5 @@
 import { html, css, LitElement } from "lit";
-import { DileEmmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
+import { DileEmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
 import { switchLeftIcon } from '@dile/icons/index.js';
 import '../../button/button-icon.js'
 
@@ -17,7 +17,7 @@ import '../../button/button-icon.js'
  * @cssprop [--dile-order-switch-icon-size=1.5rem] - Size of the icon.
  * @cssprop [--dile-order-switch-text-decoration=none] - Text decoration of the label.
  */
-export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileOrderSwitch extends DileNativeValidity(DileEmitChange(LitElement)) {
   static get formAssociated() {
     return true;
   }
@@ -113,7 +113,7 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitEleme
       if(this.value != "asc" && this.value != "desc") {
         this.value = "asc";
       } else if(changedProperties.get('value')) {
-        this.emmitChange();
+        this.emitChange();
       }
     }
   }
@@ -127,7 +127,7 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmmitChange(LitEleme
     if (this.selected) {
       this.toggle();
     } else {
-      this.emmitChange();
+      this.emitChange();
     }
   }
 

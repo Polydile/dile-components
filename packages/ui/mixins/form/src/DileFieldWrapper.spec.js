@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { LitElement, html } from 'lit';
 import { DileForm } from './DileForm.js';
-import { DileEmmitChange } from './DileEmmitChange.js';
+import { DileEmitChange } from './DileEmitChange.js';
 import { DileFieldWrapper, fieldProps } from './DileFieldWrapper.js';
 import '../../../components/select/select.js';
 import '../../../components/slide-menu/slide-menu.js';
@@ -9,7 +9,7 @@ import '../../../components/slide-menu/slide-menu.js';
 import '@dile/utils/components/datepicker/datepicker.js';
 import { DileFormValidation } from '@dile/validation';
 
-class WrappedSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
+class WrappedSelect extends DileFieldWrapper(DileEmitChange(LitElement)) {
   static get properties() {
     return {
       label: { type: String },
@@ -34,7 +34,7 @@ class WrappedSelect extends DileFieldWrapper(DileEmmitChange(LitElement)) {
   }
   updated(changed) {
     if (changed.has('value')) {
-      this.emmitChange();
+      this.emitChange();
     }
   }
 }

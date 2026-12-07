@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { DileNativeValidity, DileEmmitChange } from '../../../mixins/form/index.js';
+import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import { labelStyles, messageStyles } from '../../input/index.js';
 import '../../select/select-overlay.js';
 import '../../spinner/spinner-icon.js';
@@ -80,7 +80,7 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
  * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
  */
-export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange(LitElement)) {
+export class DileInputSuggestionsBase extends DileNativeValidity(DileEmitChange(LitElement)) {
   static get styles() {
     return [
       labelStyles,
@@ -303,7 +303,7 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmmitChange
 
   updated(changedProperties) {
     if (changedProperties.has('value')) {
-      this.emmitChange();
+      this.emitChange();
       this.internals.setFormValue(this.value ?? '');
     }
   }

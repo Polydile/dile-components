@@ -61,10 +61,10 @@ You can customize it using CSS Custom Properties.
 | --dile-progress-bar-percentage-font-size     | Font size of text progress bar      | 14px       |
 | --dile-progress-bar-percentage-font-weight   | Font weight of text progress bar    | 500        |
 | --dile-progress-bar-percentage-color         | Font color of text progress bar     | #eaeaea    |
-| --dile-progres-bar-percentage-padding-top    | Padding top of text progress bar    | 6px        |
-| --dile-progres-bar-percentage-padding-right  | Padding right of text progress bar  | 6px        |
-| --dile-progres-bar-percentage-padding-bottom | Padding bottom of text progress bar | 6px        |
-| --dile-progres-bar-percentage-padding-left   | Padding left of text progress bar   | 10px       |
+| --dile-progress-bar-percentage-padding-top    | Padding top of text progress bar    | 6px        |
+| --dile-progress-bar-percentage-padding-right  | Padding right of text progress bar  | 6px        |
+| --dile-progress-bar-percentage-padding-bottom | Padding bottom of text progress bar | 6px        |
+| --dile-progress-bar-percentage-padding-left   | Padding left of text progress bar   | 10px       |
 
 ## dile-progress-bar demos
 
@@ -116,7 +116,7 @@ You can customize it using CSS Custom Properties.
     --dile-progress-bar-border-radius: 20px;
     --dile-progress-bar-percentage-color: #fff;
     --dile-progress-bar-percentage-font-size: 16px;
-    --dile-progres-bar-percentage-padding-right: 20px;
+    --dile-progress-bar-percentage-padding-right: 20px;
   }
   dile-progress-bar {
     margin: 1.2rem;

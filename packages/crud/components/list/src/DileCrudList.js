@@ -24,7 +24,7 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @fires crud-list-sort-changed - Each time `setSort()` is called (from a grid header, the sort form or code). Bubbles and is composed. `detail`: the sort object `{ sortField, sortDirection }`.
  * @fires crud-list-all-ids-selected - When the "select all" menu selects or clears the items of the page or all matching items. Bubbles and is composed. `detail`: `{ ids }`: the array of selected ids.
  * @fires crud-select-all-error - When "select all matching" fails: the request failed or the server returned a different number of ids than the listing. Bubbles and is composed. `detail`: `{ msg }`: the error message.
- * @fires item-checkbox-changed - From a list item or the grid, when the user checks or unchecks an item. Bubbles and is composed. `detail`: `{ checked, itemId }`.
+ * @fires item-checkbox-changed - From a list item, or dispatched by the list when a row of the grid is selected (`dile-data-grid-item-selected`), when the user checks or unchecks an item. Bubbles and is composed. `detail`: `{ checked, itemId }`.
  * @fires crud-item-edit - From the item actions, when the user clicks the edit button of an item. Bubbles and is composed. `detail`: `{ item, itemId }`.
  * @fires crud-item-delete - From the item actions, when the user clicks the delete button of an item. Bubbles and is composed. `detail`: `{ item, itemId }`.
  * @fires crud-item-restore - From the item actions, when the user clicks the restore button of a deleted item. Bubbles and is composed. `detail`: `{ item, itemId }`.
@@ -391,6 +391,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 <div
                     class="grid-container"
                     @item-checkbox-changed=${this.onItemsCheckboxChanged}
+                    @dile-data-grid-item-selected=${this.onGridItemSelected}
                     @dile-data-grid-sort=${this.onGridSort}
                 >
                     ${this.config.templates.grid(this.elements, this.actionIds, this.config, this.sort)}
@@ -402,6 +403,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 <div
                     class="grid-container"
                     @item-checkbox-changed=${this.onItemsCheckboxChanged}
+                    @dile-data-grid-item-selected=${this.onGridItemSelected}
                     @dile-data-grid-sort=${this.onGridSort}
                 >
                     <dile-crud-data-grid
@@ -711,6 +713,20 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
         if (!e.detail.checked && this.isSelectAllActive) {
             this.shadowRoot.querySelector('dile-crud-select-all').resetWithoutDispatch();
         }
+    }
+
+    /**
+     * @private Translates the selection of a row of `dile-data-grid` to the `item-checkbox-changed`
+     * event of the CRUD, so `dile-crud` keeps `actionIds` in sync.
+     */
+    onGridItemSelected(e) {
+        const detail = { checked: e.detail.checked, itemId: e.detail.itemId };
+        this.onItemsCheckboxChanged({ detail });
+        this.dispatchEvent(new CustomEvent('item-checkbox-changed', {
+            bubbles: true,
+            composed: true,
+            detail,
+        }));
     }
 
     /** @private Stores the load error. */
