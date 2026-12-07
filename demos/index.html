@@ -6,163 +6,194 @@
         <title>Dile Components demos</title>
         <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="./css/style.css" />
+        <script type="module">
+            import '@dile/ui/components/card/card.js';
+        </script>
+        <style>
+            .container {
+                max-width: 1200px;
+            }
+            .columns {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                align-items: start;
+            }
+            .column {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            dile-card ul {
+                margin: 0;
+            }
+            dile-card p {
+                margin: 0;
+            }
+            @media (min-width: 900px) {
+                .columns {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+        </style>
     </head>
     <body>
         <div class="container">
             <h1>Dile Component demos</h1>
 
-            <h2>UI Demos</h2>
-            <ul>
-                <li><a href="./ui/dile-accordion.html">dile-accordion</a></li>
-                <li><a href="./ui/dile-app-drawer.html">dile-app-drawer</a></li>
-                <li><a href="./ui/dile-avatar.html">dile-avatar</a></li>
-                <li><a href="./ui/dile-bottom-nav.html">dile-bottom-nav</a></li>
-                <li><a href="./ui/dile-breadcrumbs.html">dile-breadcrumbs</a></li>
-                <li><a href="./ui/dile-button.html">dile-button</a></li>
-                <li><a href="./ui/dile-button-icon.html">dile-button-icon</a></li>
-                <li><a href="./ui/dile-card.html">dile-card</a></li>
-                <li><a href="./ui/dile-card-slide.html">dile-card-slide</a></li>
-                <li><a href="./ui/dile-checkbox.html">dile-checkbox</a></li>
-                <li><a href="./ui/dile-chip.html">dile-chip</a></li>
-                <li><a href="./ui/dile-chip-tooltip.html">dile-chip-tooltip</a></li>
-                <li><a href="./ui/dile-color-picker.html">dile-color-picker</a></li>
-                <li><a href="./ui/dile-color-select.html">dile-color-select</a></li>
-                <li><a href="./ui/dile-confirm.html">dile-confirm</a></li>
-                <li><a href="./ui/dile-confirm-text.html">dile-confirm-text</a></li>
-                <li><a href="./ui/dile-copy-markdown-url.html">dile-copy-markdown-url</a></li>
-                <li><a href="./ui/dile-copy-text.html">dile-copy-text</a></li>
-                <li><a href="./ui/dile-data-grid.html">dile-data-grid</a></li>
-                <li><a href="./ui/dile-drop-file.html">dile-drop-file</a></li>
-                <li><a href="./ui/dile-form-mixin.html">dile-form-mixin</a></li>
-                <li><a href="./ui/dile-floating-feedback.html">dile-floating-feedback</a></li>
-                <li><a href="./ui/dile-floating-menu.html">dile-floating-menu</a></li>
-                <li><a href="./ui/dile-form-group.html">dile-form-group</a></li>
-                <li><a href="./ui/dile-form-validation.html">dile-form-validation</a></li>
-                <li><a href="./ui/dile-hamburger.html">dile-hamburger</a></li>
-                <li><a href="./ui/dile-highlight-mixin.html">dile-highlight-mixin</a></li>
-                <li><a href="./ui/dile-icon-switch.html">dile-icon-switch</a></li>
-                <li><a href="./ui/dile-icon-switch-group.html">dile-icon-switch-group</a></li>
-                <li><a href="./ui/dile-icon.html">dile-icon</a></li>
-                <li><a href="./ui/dile-info-box.html">dile-info-box</a></li>
-                <li><a href="./ui/dile-inline-feedback.html">dile-inline-feedback</a></li>
-                <li><a href="./ui/dile-input.html">dile-input</a></li>
-                <li><a href="./ui/dile-input-icon.html">dile-input-icon</a></li>
-                <li><a href="./ui/dile-input-integer.html">dile-input-integer</a></li>
-                <li><a href="./ui/dile-input-mask.html">dile-input-mask</a></li>
-                <li><a href="./ui/dile-input-money.html">dile-input-money</a></li>
-                <li><a href="./ui/dile-input-number.html">dile-input-number</a></li>
-                <li><a href="./ui/dile-input-number-mask.html">dile-input-number-mask</a></li>
-                <li><a href="./ui/dile-input-percentage.html">dile-input-percentage</a></li>
-                <li><a href="./ui/dile-input-search.html">dile-input-search</a></li>
-                <li><a href="./ui/dile-input-suggestions.html">dile-input-suggestions</a></li>
-                <li><a href="./ui/dile-input-tags.html">dile-input-tags</a></li>
-                <li><a href="./ui/dile-light-mode-switch.html">dile-light-mode-switch</a></li>
-                <li><a href="./ui/dile-list.html">dile-list</a></li>
-                <li><a href="./ui/dile-list-item.html">dile-list-item</a></li>
-                <li><a href="./ui/dile-menu-hamburger.html">dile-menu-hamburger</a></li>
-                <li><a href="./ui/dile-menu-overlay.html">dile-menu-overlay</a></li>
-                <li><a href="./ui/dile-message.html">dile-message</a></li>
-                <li><a href="./ui/dile-modal.html">dile-modal</a></li>
-                <li><a href="./ui/dile-modal-help.html">dile-modal-help</a></li>
-                <li><a href="./ui/dile-native-validity.html">dile-native-validity</a></li>
-                <li><a href="./ui/dile-nav.html">dile-nav</a></li>
-                <li><a href="./ui/dile-number-picker.html">dile-number-picker</a></li>
-                <li><a href="./ui/dile-order-switch.html">dile-order-switch</a></li>
-                <li><a href="./ui/dile-otp-input.html">dile-otp-input</a></li>
-                <li><a href="./ui/dile-pages.html">dile-pages</a></li>
-                <li><a href="./ui/dile-password.html">dile-password</a></li>
-                <li><a href="./ui/dile-popover.html">dile-popover</a></li>
-                <li><a href="./ui/dile-progress-bar.html">dile-progress-bar</a></li>
-                <li><a href="./ui/dile-radio-group.html">dile-radio-group</a></li>
-                <li><a href="./ui/dile-radio-group-dialog.html">dile-radio-group-dialog</a></li>
-                <li><a href="./ui/dile-range.html">dile-range</a></li>
-                <li><a href="./ui/dile-rating.html">dile-rating</a></li>
-                <li><a href="./ui/dile-rating-scale-question.html">dile-rating-scale-question</a></li>
-                <li><a href="./ui/dile-scroll-reveal.html">dile-scroll-reveal</a></li>
-                <li><a href="./ui/dile-select.html">dile-select</a></li>
-                <li><a href="./ui/dile-select-ajax.html">dile-select-ajax</a></li>
-                <li><a href="./ui/dile-select-ajax-overlay.html">dile-select-ajax-overlay</a></li>
-                <li><a href="./ui/dile-select-boolean.html">dile-select-boolean</a></li>
-                <li><a href="./ui/dile-select-option-renderer.html">dile-select-option-renderer</a></li>
-                <li><a href="./ui/dile-select-overlay.html">dile-select-overlay</a></li>
-                <li><a href="./ui/dile-select-search.html">dile-select-search</a></li>
-                <li><a href="./ui/dile-selector.html">dile-selector</a></li>
-                <li><a href="./ui/dile-selector-overlay.html">dile-selector-overlay</a></li>
-                <li><a href="./ui/dile-skeleton.html">dile-skeleton & dile-skeleton-loader</a></li>
-                <li><a href="./ui/dile-slide-menu.html">dile-slide-menu</a></li>
-                <li><a href="./ui/dile-slide-show.html">dile-slide-show</a></li>
-                <li><a href="./ui/dile-social-icon.html">dile-social-icon</a></li>
-                <li><a href="./ui/dile-sortable.html">dile-sortable</a></li>
-                <li><a href="./ui/dile-spinner.html">dile-spinner & dile-spinner-modal</a></li>
-                <li><a href="./ui/dile-spinner-icon.html">dile-spinner-icon</a></li>
-                <li><a href="./ui/dile-steps.html">dile-steps</a></li>
-                <li><a href="./ui/dile-switch.html">dile-switch</a></li>
-                <li><a href="./ui/dile-tabs.html">dile-tabs</a></li>
-                <li><a href="./ui/dile-textarea.html">dile-textarea</a></li>
-                <li><a href="./ui/dile-time-picker.html">dile-time-picker</a></li>
-                <li><a href="./ui/dile-timer.html">dile-timer</a></li>
-                <li><a href="./ui/dile-toast.html">dile-toast</a></li>
-                <li><a href="./ui/dile-toast-persistent.html">dile-toast-persistent</a></li>
-                <li><a href="./ui/dile-tooltip.html">dile-tooltip</a></li>
-                <li><a href="./ui/dile-tree-view.html">dile-tree-view</a></li>
-                <li><a href="./ui/dile-tree-view-sortable.html">dile-tree-view sortable</a></li>
-                <li><a href="./ui/dile-wheel-picker.html">dile-wheel-picker</a></li>
-            </ul>
-
-            <h2>Utils Demos</h2>
-            <ul>
-                <li><a href="./utils/dile-calendar.html">dile-calendar</a></li>
-                <li><a href="./utils/dile-country-select.html">dile-country-select</a></li>
-                <li><a href="./utils/dile-date-range-picker.html">dile-date-range-picker</a></li>
-                <li><a href="./utils/dile-datepicker.html">dile-datepicker</a></li>
-                <li><a href="./utils/dile-datetimepicker.html">dile-datetimepicker</a></li>
-                <li><a href="./utils/dile-graph.html">dile-graph</a></li>
-                <li><a href="./utils/dile-html-transform.html">dile-html-transform</a></li>
-                <li><a href="./utils/dile-input-phone.html">dile-input-phone</a></li>
-                <li><a href="./utils/dile-local-time.html">dile-local-time</a></li>
-                <li><a href="./utils/dile-media-query.html">dile-media-query</a></li>
-                <li><a href="./utils/dile-network.html">dile-network</a></li>
-                <li><a href="./utils/dile-phone-prefix-select.html">dile-phone-prefix-select</a></li>
-                <li><a href="./utils/dile-qr-code.html">dile-qr-code</a></li>
-                <li><a href="./utils/dile-smooth-scroll.html">dile-smooth-scroll</a></li>
-                <li><a href="./utils/time-duration.html">dile-time-duration</a></li>
-            </ul>
-
-            <h2>Editor Demo</h2>
-            <ul>
-                <li><a href="./editor/dile-editor.html">dile-editor</a></li>
-            </ul>
-
-            <h2>Image Cropper Demo</h2>
-            <ul>
-                <li><a href="./image-cropper/dile-image-cropper.html">dile-image-cropper</a></li>
-            </ul>
-
-            <h2>Viewer Demos</h2>
-            <ul>
-                <li><a href="./viewer/dile-image-viewer.html">dile-image-viewer</a></li>
-                <li><a href="./viewer/dile-pdf-viewer.html">dile-pdf-viewer</a></li>
-                <li><a href="./viewer/dile-text-viewer.html">dile-text-viewer</a></li>
-                <li><a href="./viewer/dile-viewer.html">dile-viewer</a></li>
-                <li><a href="./viewer/dile-web-viewer.html">dile-web-viewer</a></li>
-            </ul>
-
-            <h2>Scanner Demo</h2>
-            <ul>
-                <li><a href="./scanner/dile-scanner.html">dile-scanner</a></li>
-            </ul>
-
-            <h2>Crud Demos</h2>
-
-            <p>
-                <a href="./crud/index.html">Open Crud demos</a>
-            </p>
-
-            <h2>Icon Libs Demos</h2>
-
-            <p>
-                <a href="./iconlib/index.html">Open Iconlib demos</a>
-            </p>
+            <div class="columns">
+                <div class="column">
+                <dile-card heading="@dile/ui">
+                    <ul>
+                        <li><a href="./ui/dile-accordion.html">dile-accordion</a></li>
+                        <li><a href="./ui/dile-app-drawer.html">dile-app-drawer</a></li>
+                        <li><a href="./ui/dile-avatar.html">dile-avatar</a></li>
+                        <li><a href="./ui/dile-bottom-nav.html">dile-bottom-nav</a></li>
+                        <li><a href="./ui/dile-breadcrumbs.html">dile-breadcrumbs</a></li>
+                        <li><a href="./ui/dile-button.html">dile-button</a></li>
+                        <li><a href="./ui/dile-button-icon.html">dile-button-icon</a></li>
+                        <li><a href="./ui/dile-card.html">dile-card</a></li>
+                        <li><a href="./ui/dile-card-slide.html">dile-card-slide</a></li>
+                        <li><a href="./ui/dile-checkbox.html">dile-checkbox</a></li>
+                        <li><a href="./ui/dile-chip.html">dile-chip</a></li>
+                        <li><a href="./ui/dile-chip-tooltip.html">dile-chip-tooltip</a></li>
+                        <li><a href="./ui/dile-color-picker.html">dile-color-picker</a></li>
+                        <li><a href="./ui/dile-color-select.html">dile-color-select</a></li>
+                        <li><a href="./ui/dile-confirm.html">dile-confirm</a></li>
+                        <li><a href="./ui/dile-confirm-text.html">dile-confirm-text</a></li>
+                        <li><a href="./ui/dile-copy-markdown-url.html">dile-copy-markdown-url</a></li>
+                        <li><a href="./ui/dile-copy-text.html">dile-copy-text</a></li>
+                        <li><a href="./ui/dile-data-grid.html">dile-data-grid</a></li>
+                        <li><a href="./ui/dile-drop-file.html">dile-drop-file</a></li>
+                        <li><a href="./ui/dile-form-mixin.html">dile-form-mixin</a></li>
+                        <li><a href="./ui/dile-floating-feedback.html">dile-floating-feedback</a></li>
+                        <li><a href="./ui/dile-floating-menu.html">dile-floating-menu</a></li>
+                        <li><a href="./ui/dile-form-group.html">dile-form-group</a></li>
+                        <li><a href="./ui/dile-form-validation.html">dile-form-validation</a></li>
+                        <li><a href="./ui/dile-hamburger.html">dile-hamburger</a></li>
+                        <li><a href="./ui/dile-highlight-mixin.html">dile-highlight-mixin</a></li>
+                        <li><a href="./ui/dile-icon-switch.html">dile-icon-switch</a></li>
+                        <li><a href="./ui/dile-icon-switch-group.html">dile-icon-switch-group</a></li>
+                        <li><a href="./ui/dile-icon.html">dile-icon</a></li>
+                        <li><a href="./ui/dile-info-box.html">dile-info-box</a></li>
+                        <li><a href="./ui/dile-inline-feedback.html">dile-inline-feedback</a></li>
+                        <li><a href="./ui/dile-input.html">dile-input</a></li>
+                        <li><a href="./ui/dile-input-icon.html">dile-input-icon</a></li>
+                        <li><a href="./ui/dile-input-integer.html">dile-input-integer</a></li>
+                        <li><a href="./ui/dile-input-mask.html">dile-input-mask</a></li>
+                        <li><a href="./ui/dile-input-money.html">dile-input-money</a></li>
+                        <li><a href="./ui/dile-input-number.html">dile-input-number</a></li>
+                        <li><a href="./ui/dile-input-number-mask.html">dile-input-number-mask</a></li>
+                        <li><a href="./ui/dile-input-percentage.html">dile-input-percentage</a></li>
+                        <li><a href="./ui/dile-input-search.html">dile-input-search</a></li>
+                        <li><a href="./ui/dile-input-suggestions.html">dile-input-suggestions</a></li>
+                        <li><a href="./ui/dile-input-tags.html">dile-input-tags</a></li>
+                        <li><a href="./ui/dile-light-mode-switch.html">dile-light-mode-switch</a></li>
+                        <li><a href="./ui/dile-list.html">dile-list</a></li>
+                        <li><a href="./ui/dile-list-item.html">dile-list-item</a></li>
+                        <li><a href="./ui/dile-menu-hamburger.html">dile-menu-hamburger</a></li>
+                        <li><a href="./ui/dile-menu-overlay.html">dile-menu-overlay</a></li>
+                        <li><a href="./ui/dile-message.html">dile-message</a></li>
+                        <li><a href="./ui/dile-modal.html">dile-modal</a></li>
+                        <li><a href="./ui/dile-modal-help.html">dile-modal-help</a></li>
+                        <li><a href="./ui/dile-native-validity.html">dile-native-validity</a></li>
+                        <li><a href="./ui/dile-nav.html">dile-nav</a></li>
+                        <li><a href="./ui/dile-number-picker.html">dile-number-picker</a></li>
+                        <li><a href="./ui/dile-order-switch.html">dile-order-switch</a></li>
+                        <li><a href="./ui/dile-otp-input.html">dile-otp-input</a></li>
+                        <li><a href="./ui/dile-pages.html">dile-pages</a></li>
+                        <li><a href="./ui/dile-password.html">dile-password</a></li>
+                        <li><a href="./ui/dile-popover.html">dile-popover</a></li>
+                        <li><a href="./ui/dile-progress-bar.html">dile-progress-bar</a></li>
+                        <li><a href="./ui/dile-radio-group.html">dile-radio-group</a></li>
+                        <li><a href="./ui/dile-radio-group-dialog.html">dile-radio-group-dialog</a></li>
+                        <li><a href="./ui/dile-range.html">dile-range</a></li>
+                        <li><a href="./ui/dile-rating.html">dile-rating</a></li>
+                        <li><a href="./ui/dile-rating-scale-question.html">dile-rating-scale-question</a></li>
+                        <li><a href="./ui/dile-scroll-reveal.html">dile-scroll-reveal</a></li>
+                        <li><a href="./ui/dile-select.html">dile-select</a></li>
+                        <li><a href="./ui/dile-select-ajax.html">dile-select-ajax</a></li>
+                        <li><a href="./ui/dile-select-ajax-overlay.html">dile-select-ajax-overlay</a></li>
+                        <li><a href="./ui/dile-select-boolean.html">dile-select-boolean</a></li>
+                        <li><a href="./ui/dile-select-option-renderer.html">dile-select-option-renderer</a></li>
+                        <li><a href="./ui/dile-select-overlay.html">dile-select-overlay</a></li>
+                        <li><a href="./ui/dile-select-search.html">dile-select-search</a></li>
+                        <li><a href="./ui/dile-selector.html">dile-selector</a></li>
+                        <li><a href="./ui/dile-selector-overlay.html">dile-selector-overlay</a></li>
+                        <li><a href="./ui/dile-skeleton.html">dile-skeleton & dile-skeleton-loader</a></li>
+                        <li><a href="./ui/dile-slide-menu.html">dile-slide-menu</a></li>
+                        <li><a href="./ui/dile-slide-show.html">dile-slide-show</a></li>
+                        <li><a href="./ui/dile-social-icon.html">dile-social-icon</a></li>
+                        <li><a href="./ui/dile-sortable.html">dile-sortable</a></li>
+                        <li><a href="./ui/dile-spinner.html">dile-spinner & dile-spinner-modal</a></li>
+                        <li><a href="./ui/dile-spinner-icon.html">dile-spinner-icon</a></li>
+                        <li><a href="./ui/dile-steps.html">dile-steps</a></li>
+                        <li><a href="./ui/dile-switch.html">dile-switch</a></li>
+                        <li><a href="./ui/dile-tabs.html">dile-tabs</a></li>
+                        <li><a href="./ui/dile-textarea.html">dile-textarea</a></li>
+                        <li><a href="./ui/dile-time-picker.html">dile-time-picker</a></li>
+                        <li><a href="./ui/dile-timer.html">dile-timer</a></li>
+                        <li><a href="./ui/dile-toast.html">dile-toast</a></li>
+                        <li><a href="./ui/dile-toast-persistent.html">dile-toast-persistent</a></li>
+                        <li><a href="./ui/dile-tooltip.html">dile-tooltip</a></li>
+                        <li><a href="./ui/dile-tree-view.html">dile-tree-view</a></li>
+                        <li><a href="./ui/dile-tree-view-sortable.html">dile-tree-view sortable</a></li>
+                        <li><a href="./ui/dile-wheel-picker.html">dile-wheel-picker</a></li>
+                    </ul>
+                </dile-card>
+                </div>
+                <div class="column">
+                <dile-card heading="@dile/utils">
+                    <ul>
+                        <li><a href="./utils/dile-calendar.html">dile-calendar</a></li>
+                        <li><a href="./utils/dile-country-select.html">dile-country-select</a></li>
+                        <li><a href="./utils/dile-date-range-picker.html">dile-date-range-picker</a></li>
+                        <li><a href="./utils/dile-datepicker.html">dile-datepicker</a></li>
+                        <li><a href="./utils/dile-datetimepicker.html">dile-datetimepicker</a></li>
+                        <li><a href="./utils/dile-graph.html">dile-graph</a></li>
+                        <li><a href="./utils/dile-html-transform.html">dile-html-transform</a></li>
+                        <li><a href="./utils/dile-input-phone.html">dile-input-phone</a></li>
+                        <li><a href="./utils/dile-local-time.html">dile-local-time</a></li>
+                        <li><a href="./utils/dile-media-query.html">dile-media-query</a></li>
+                        <li><a href="./utils/dile-network.html">dile-network</a></li>
+                        <li><a href="./utils/dile-phone-prefix-select.html">dile-phone-prefix-select</a></li>
+                        <li><a href="./utils/dile-qr-code.html">dile-qr-code</a></li>
+                        <li><a href="./utils/dile-smooth-scroll.html">dile-smooth-scroll</a></li>
+                        <li><a href="./utils/time-duration.html">dile-time-duration</a></li>
+                    </ul>
+                </dile-card>
+                <dile-card heading="@dile/crud">
+                    <p><a href="./crud/index.html">Open Crud demos</a></p>
+                </dile-card>
+                <dile-card heading="@dile/editor">
+                    <ul>
+                        <li><a href="./editor/dile-editor.html">dile-editor</a></li>
+                    </ul>
+                </dile-card>
+                <dile-card heading="@dile/image-cropper">
+                    <ul>
+                        <li><a href="./image-cropper/dile-image-cropper.html">dile-image-cropper</a></li>
+                    </ul>
+                </dile-card>
+                <dile-card heading="@dile/viewer">
+                    <ul>
+                        <li><a href="./viewer/dile-image-viewer.html">dile-image-viewer</a></li>
+                        <li><a href="./viewer/dile-pdf-viewer.html">dile-pdf-viewer</a></li>
+                        <li><a href="./viewer/dile-text-viewer.html">dile-text-viewer</a></li>
+                        <li><a href="./viewer/dile-viewer.html">dile-viewer</a></li>
+                        <li><a href="./viewer/dile-web-viewer.html">dile-web-viewer</a></li>
+                    </ul>
+                </dile-card>
+                <dile-card heading="@dile/scanner">
+                    <ul>
+                        <li><a href="./scanner/dile-scanner.html">dile-scanner</a></li>
+                    </ul>
+                </dile-card>
+                <dile-card heading="@dile/iconlib">
+                    <p><a href="./iconlib/index.html">Open Iconlib demos</a></p>
+                </dile-card>
+                </div>
+            </div>
         </div>
     </body>
 </html>
