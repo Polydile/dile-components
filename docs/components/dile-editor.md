@@ -13,7 +13,7 @@ Web component for implementing a rich markdown editor that allows editing in WYS
 
 ## Installation
 ```bash
-npm i @dile/editor @dile/ui
+npm i @dile/editor @dile/ui @dile/iconlib
 ```
 
 ## Usage
@@ -144,7 +144,7 @@ Custom property | Description | Default
 --dile-input-message-color | Message text color | #888
 --dile-input-message-error-color | Message text color on errored state | #c00
 --dile-editor-line-height | Editor content line-height | 1.3rem
---dile-editor-code-background-color | The background color of the code block (the misspelled `--dile-editor-code-bakground-color` of earlier versions is still read as a fallback) | --dile-gray-very-light-color, then #eee
+--dile-editor-code-background-color | The background color of the code block | --dile-gray-very-light-color, then #eee
 --dile-editor-code-font-family | The font family used for the code block | Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace
 --dile-editor-code-font-size | The font size of the code text | 0.9em
 --dile-editor-code-color | The text color of the code block | --dile-on-gray-very-light-color, then #657b83
@@ -365,9 +365,9 @@ A `ToolbarItem` is created with these options:
 - **shortcut** (optional): keyboard shortcut shown in the tooltip, in ProseMirror notation (`"Mod-b"`). It does not create the key binding.
 - **mark** (optional): ProseMirror mark type that the command toggles. The button becomes a toggle button, pressed while the selection has the mark.
 - **isPressed** (optional): `(state) => boolean`, for toggle commands that are not marks. The button becomes a toggle button, pressed while it returns `true`.
-- **dialogTemplate** (optional, `ToolbarImage` and `ToolbarLink` only): `(language) => TemplateResult` with your own dialog, opened by the button. It needs the `id` of the item's dialog (`imageDialog` for `ToolbarImage`, `linkDialog` for `ToolbarLink`) and an `open(view)` method that receives the ProseMirror view.
+- **dialogTemplate** (optional, `ToolbarImage` and `ToolbarLink` only): `(language) => TemplateResult` with your own dialog, opened by the button. See [Custom dialogs](#custom-dialogs).
 
-`ToolbarImage` and `ToolbarLink` items open the image and link dialogs of the editor (the same dialogs of the default buttons, one per editor), so they need no `command` nor `dialogTemplate`. Items created with a `dialogTemplate`, like `<dile-editor-image-dialog id="imageDialog">`, keep opening their own dialog.
+`ToolbarImage` and `ToolbarLink` items open the image and link dialogs of the editor (the same dialogs of the default buttons, one per editor), so they need no `command` nor `dialogTemplate`. Items created with a `dialogTemplate` open their own dialog.
 
 ```javascript
 import { ToolbarItem, ToolbarImage } from '@dile/editor/src/prosemirror/toolbar-item.js';
@@ -405,6 +405,32 @@ Once the additional commands object is created, we can bind it to the `dile-edit
 ```html
 <dile-editor .additionalCommands=${this.additionalCommands} label="Customized Editor"></dile-editor>
 ```
+
+### Custom dialogs
+
+The `dialogTemplate` of a `ToolbarImage` or `ToolbarLink` item renders a dialog inside the item. The dialog must:
+
+- Have the `id` of the item's dialog: `imageDialog` for `ToolbarImage`, `linkDialog` for `ToolbarLink`.
+- Have an `open(view)` method. The button calls it with the ProseMirror view of the editor (its `state.selection` tells what is selected).
+- Dispatch the accept event when the user accepts it, with `bubbles: true` and `composed: true`:
+  - `ToolbarImage`: `dile-editor-image-dialog-accept`, with `detail` `{ src, alt }`. Unsafe URLs (`javascript:`, SVG `data:` URLs...) are ignored.
+  - `ToolbarLink`: `dile-editor-link-dialog-accept`, with `detail` `{ url, title, text }`. `text` is the text of a link inserted at the cursor (the URL when it is empty) or the new text of the link being edited (unchanged when it is empty). With selected text it is ignored: the selection is linked. Unsafe URLs are ignored.
+
+The toolbar listens to the event on the item, applies it to the editor and stops it, so it does not leave `dile-editor`.
+
+The dialogs of the editor, `dile-editor-image-dialog` and `dile-editor-link-dialog`, follow this contract, so they can be the `dialogTemplate` of an item too:
+
+```javascript
+import '@dile/editor/src/dile-editor-image-dialog.js';
+
+const myImage = new ToolbarImage({
+  commandName: 'image',
+  icon: photoIcon,
+  dialogTemplate: (language) => html`<dile-editor-image-dialog id="imageDialog" language=${language}></dile-editor-image-dialog>`,
+});
+```
+
+Both have a `language` property (resolved from the page when it is not set), `open(view)`, `close()` and `accept()` methods, and dispatch `dile-editor-image-dialog-accept` / `dile-editor-link-dialog-accept`. `dile-editor` imports them, so they are registered once the editor is imported.
 
 ## dile-editor demos
 

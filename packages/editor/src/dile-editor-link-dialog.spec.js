@@ -49,13 +49,13 @@ describe('dile-editor-link-dialog', () => {
     expect(closed).toBe(1);
   });
 
-  it('dispatches accept-link-dialog with the entered url and title', async () => {
+  it('dispatches dile-editor-link-dialog-accept with the entered url and title', async () => {
     const el = await renderDialog();
     el.urlInput.value = 'https://example.com';
     el.titleInput.value = 'Example';
 
     let detail = null;
-    el.addEventListener('accept-link-dialog', (e) => { detail = e.detail; });
+    el.addEventListener('dile-editor-link-dialog-accept', (e) => { detail = e.detail; });
     el.accept();
 
     expect(detail).toEqual({ url: 'https://example.com', title: 'Example', text: '' });
@@ -116,7 +116,7 @@ describe('dile-editor-link-dialog', () => {
       const el = await renderDialog();
       el.urlInput.value = '  ';
       let fired = false;
-      el.addEventListener('accept-link-dialog', () => { fired = true; });
+      el.addEventListener('dile-editor-link-dialog-accept', () => { fired = true; });
       el.accept();
       expect(fired).toBe(false);
     });
@@ -128,7 +128,7 @@ describe('dile-editor-link-dialog', () => {
       el.open(view);
       await ready;
       let detail = null;
-      el.addEventListener('accept-link-dialog', (e) => { detail = e.detail; });
+      el.addEventListener('dile-editor-link-dialog-accept', (e) => { detail = e.detail; });
 
       await userEvent.keyboard('https://example.com{Enter}');
 
@@ -144,7 +144,7 @@ describe('dile-editor-link-dialog', () => {
       el.open(view);
       await ready;
       let fired = false;
-      el.addEventListener('accept-link-dialog', () => { fired = true; });
+      el.addEventListener('dile-editor-link-dialog-accept', () => { fired = true; });
 
       await userEvent.keyboard('https://example.com{Escape}');
 
@@ -169,7 +169,7 @@ describe('dile-editor-link-dialog', () => {
       expect(el.urlInput.getAttribute('aria-describedby')).toBe('urlError');
 
       let fired = false;
-      el.addEventListener('accept-link-dialog', () => { fired = true; });
+      el.addEventListener('dile-editor-link-dialog-accept', () => { fired = true; });
       el.accept();
       expect(fired).toBe(false);
 
@@ -186,7 +186,7 @@ describe('dile-editor-link-dialog', () => {
       el.urlInput.value = 'https://example.com';
       el.textInput.value = 'Example';
       let detail = null;
-      el.addEventListener('accept-link-dialog', (e) => { detail = e.detail; });
+      el.addEventListener('dile-editor-link-dialog-accept', (e) => { detail = e.detail; });
       el.accept();
       expect(detail).toEqual({ url: 'https://example.com', title: '', text: 'Example' });
       expect(el.textInput.value).toBe('');

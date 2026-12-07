@@ -859,13 +859,13 @@ describe('dile-editor focus and code styles', () => {
     expect(textareaFocus).toHaveBeenCalledTimes(1);
   });
 
-  it('reads --dile-editor-code-background-color, with the misspelled name as a fallback', async () => {
+  it('reads --dile-editor-code-background-color, not the misspelled name of 3.x', async () => {
     const el = await renderEditor();
     el.value = 'Some `code` here';
     const code = await waitFor(() => el.shadowRoot.querySelector('.ProseMirror p code'));
 
     el.style.setProperty('--dile-editor-code-bakground-color', 'rgb(1, 2, 3)');
-    expect(getComputedStyle(code).backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(code).backgroundColor).not.toBe('rgb(1, 2, 3)');
 
     el.style.setProperty('--dile-editor-code-background-color', 'rgb(4, 5, 6)');
     expect(getComputedStyle(code).backgroundColor).toBe('rgb(4, 5, 6)');
@@ -1221,5 +1221,79 @@ describe('dile-editor editing features', () => {
     markdownOf(el).view.dom.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(events).toEqual(['dile-editor-image-upload', 'dile-editor-image-upload-error']));
     expect(el.value).toBe('text');
+  });
+});
+
+describe('dile-editor inner events do not leave the editor', () => {
+  const leakingNames = [
+    'dile-selected-changed',
+    'dile-overlay-opened', 'dile-overlay-ready', 'dile-overlay-closed',
+    'overlay-opened', 'overlay-ready', 'overlay-closed',
+    'dile-editor-link-dialog-accept', 'dile-editor-image-dialog-accept',
+    'accept-link-dialog', 'accept-image-dialog',
+  ];
+  let received;
+  const record = (e) => received.push(e.type);
+
+  afterEach(() => {
+    leakingNames.forEach(name => document.removeEventListener(name, record));
+    document.body.innerHTML = '';
+  });
+
+  async function renderEditor(html = '<dile-editor></dile-editor>') {
+    received = [];
+    leakingNames.forEach(name => document.addEventListener(name, record));
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    await vi.waitFor(() => expect(el.initialized).toBe(true));
+    await el.updateComplete;
+    return el;
+  }
+
+  const markdownOf = (el) => el.shadowRoot.querySelector('dile-editor-markdown');
+  const toolbarOf = (el) => markdownOf(el).querySelector('dile-editor-toolbar');
+  const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+  it('stops dile-selected-changed of the view tabs and pages, also the initial one', async () => {
+    const el = await renderEditor();
+    // dile-tabs and dile-pages dispatch an initial event 500ms after their first render
+    await wait(700);
+    el.shadowRoot.querySelector('dile-tab[name="markdown"]').select();
+    await el.updateComplete;
+    expect(el.viewSelected).toBe('markdown');
+    expect(received).toEqual([]);
+  });
+
+  it('stops the link dialog accept event and its overlay events, and still inserts the link', async () => {
+    const el = await renderEditor('<dile-editor value="go"></dile-editor>');
+    const toolbar = toolbarOf(el);
+    await toolbar.updateComplete;
+    toolbar.openDialog('linkDialog');
+    const dialog = toolbar.getDialog('linkDialog');
+    await wait(150);
+    dialog.urlInput.value = 'https://example.com';
+    dialog.textInput.value = 'example';
+    dialog.onUrlInput();
+    dialog.accept();
+    await wait(100);
+    expect(el.value).toContain('[example](https://example.com)');
+    expect(received).toEqual([]);
+  });
+
+  it('stops the image dialog accept event and its overlay events, and still inserts the image', async () => {
+    const el = await renderEditor('<dile-editor value="pic"></dile-editor>');
+    const toolbar = toolbarOf(el);
+    await toolbar.updateComplete;
+    toolbar.openDialog('imageDialog');
+    const dialog = toolbar.getDialog('imageDialog');
+    await wait(150);
+    dialog.srcInput.value = 'https://example.com/a.png';
+    dialog.altInput.value = 'An image';
+    dialog.onUrlInput();
+    dialog.accept();
+    await wait(100);
+    expect(el.value).toContain('![An image](https://example.com/a.png)');
+    expect(received).toEqual([]);
   });
 });

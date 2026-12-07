@@ -287,7 +287,7 @@ describe('dile-editor-markdown', () => {
       selectText(el.view, 'here');
       await settle(el);
 
-      toolbarOf(el).getDialog('linkDialog').dispatchEvent(new CustomEvent('accept-link-dialog', {
+      toolbarOf(el).getDialog('linkDialog').dispatchEvent(new CustomEvent('dile-editor-link-dialog-accept', {
         bubbles: true,
         composed: true,
         detail: { url: 'https://example.com', title: 'Example' },
@@ -302,7 +302,7 @@ describe('dile-editor-markdown', () => {
       placeCursor(el.view, 'pic here', 4);
       await settle(el);
 
-      toolbarOf(el).getDialog('imageDialog').dispatchEvent(new CustomEvent('accept-image-dialog', {
+      toolbarOf(el).getDialog('imageDialog').dispatchEvent(new CustomEvent('dile-editor-image-dialog-accept', {
         bubbles: true,
         composed: true,
         detail: { src: 'https://example.com/a.png', alt: 'An image' },

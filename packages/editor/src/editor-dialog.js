@@ -53,6 +53,8 @@ export const editorDialogStyles = css`
  * focus returns to the editor when the dialog closes, the editor selection stays highlighted while the
  * dialog is open (the focus is in the dialog, so the browser does not paint it), and Accept is disabled while the first field
  * (the URL) is empty or has an unsafe URL (see `isUrlAllowed()`), or while `_busy`.
+ * The events of the inner overlay (`dile-overlay-opened`, `dile-overlay-ready`, `dile-overlay-closed` and the
+ * deprecated `overlay-*` names) are stopped, so they do not leave the dialog nor `dile-editor`.
  * The class needs `accept()`, `close()` and a first field with `@input=${this.onUrlInput}`.
  * @private
  */
@@ -106,6 +108,11 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
         panelLabel="${title}"
         focusOnOpen="first"
         @dile-overlay-closed=${this.onOverlayClosed}
+        @dile-overlay-opened=${this.stopOverlayEvent}
+        @dile-overlay-ready=${this.stopOverlayEvent}
+        @overlay-opened=${this.stopOverlayEvent}
+        @overlay-ready=${this.stopOverlayEvent}
+        @overlay-closed=${this.stopOverlayEvent}
       >
         <span id="trigger" slot="trigger"></span>
         <div slot="content" @keydown=${this.onDialogKeydown}>
@@ -189,11 +196,20 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
   }
 
   /**
+   * The events of the inner overlay are internal to the dialog.
+   * @private
+   */
+  stopOverlayEvent(e) {
+    e.stopPropagation();
+  }
+
+  /**
    * Closed with Accept, Cancel or Escape while the focus was in the dialog: the focus goes back
    * to the editor. Closed by a click outside: the focus stays where the user clicked.
    * @private
    */
-  onOverlayClosed() {
+  onOverlayClosed(e) {
+    e?.stopPropagation();
     setSelectionHighlight(this._view, false);
     if (this._view && this.shadowRoot.activeElement) {
       this._view.focus();

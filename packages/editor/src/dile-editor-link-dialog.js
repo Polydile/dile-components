@@ -12,8 +12,15 @@ import { getLinkDialogContext } from './prosemirror/link-commands.js';
  * with the given text (the URL when the text is empty).
  * It moves the focus to the URL field when it opens, accepts with Enter (only with a safe URL: no
  * `javascript:` and similar ones), cancels with Escape and gives the focus back to the editor when it closes.
- * @fires accept-link-dialog - When the user accepts the dialog. `detail`: `{ url, title, text }`. Bubbles and is composed.
- * @internal
+ *
+ * It can also be the dialog of a custom `ToolbarLink` item, rendered by its `dialogTemplate`
+ * (`<dile-editor-link-dialog id="linkDialog" language=${language}>`): the toolbar listens to its
+ * `dile-editor-link-dialog-accept` event and stops it, so it does not leave `dile-editor`.
+ * The events of its inner `dile-menu-overlay` (`dile-overlay-opened`, `dile-overlay-closed`...) are stopped too.
+ *
+ * @fires dile-editor-link-dialog-accept - When the user accepts the dialog. `detail`: `{ url, title, text }`: the URL, the title (can be empty) and the text of the link (empty when it links the selected text). Bubbles and is composed.
+ * @prop {string} [language] - Interface language: `"en"`, `"es"`, `"ca"`, `"fr"` or `"de"`. When not set, it is resolved from the page, like the language of `dile-editor`.
+ * @attr {string} [language] - Interface language, as the `language` property.
  */
 export class DileEditorLinkDialog extends EditorDialogMixin(DileI18nMixin(LitElement)) {
   static styles = [editorDialogStyles];
@@ -43,14 +50,23 @@ export class DileEditorLinkDialog extends EditorDialogMixin(DileI18nMixin(LitEle
     `);
   }
 
+  /**
+   * @private
+   */
   get urlInput() {
     return this.shadowRoot.getElementById('url');
   }
 
+  /**
+   * @private
+   */
   get titleInput() {
     return this.shadowRoot.getElementById('title');
   }
 
+  /**
+   * @private
+   */
   get textInput() {
     return this.shadowRoot.getElementById('text');
   }
@@ -80,7 +96,7 @@ export class DileEditorLinkDialog extends EditorDialogMixin(DileI18nMixin(LitEle
   }
 
   /**
-   * Dispatches `accept-link-dialog` with the values, closes the dialog and empties the fields.
+   * Dispatches `dile-editor-link-dialog-accept` with the values, closes the dialog and empties the fields.
    * Does nothing without URL or with an unsafe one. `text` is empty when the text field is hidden.
    */
   accept() {
@@ -89,7 +105,7 @@ export class DileEditorLinkDialog extends EditorDialogMixin(DileI18nMixin(LitEle
       this.onUrlInput();
       return;
     }
-    this.dispatchEvent(new CustomEvent('accept-link-dialog', {
+    this.dispatchEvent(new CustomEvent('dile-editor-link-dialog-accept', {
       bubbles: true,
       composed: true,
       detail: {

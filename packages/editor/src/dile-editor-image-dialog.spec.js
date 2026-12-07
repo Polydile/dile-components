@@ -30,13 +30,13 @@ describe('dile-editor-image-dialog', () => {
     expect(opened).toBe(true);
   });
 
-  it('dispatches accept-image-dialog with the entered src and alt', async () => {
+  it('dispatches dile-editor-image-dialog-accept with the entered src and alt', async () => {
     const el = await renderDialog();
     el.srcInput.value = 'https://example.com/img.png';
     el.altInput.value = 'An image';
 
     let detail = null;
-    el.addEventListener('accept-image-dialog', (e) => { detail = e.detail; });
+    el.addEventListener('dile-editor-image-dialog-accept', (e) => { detail = e.detail; });
     el.accept();
 
     expect(detail).toEqual({ src: 'https://example.com/img.png', alt: 'An image' });
@@ -72,7 +72,7 @@ describe('dile-editor-image-dialog', () => {
       const el = await renderDialog();
       expect(el.shadowRoot.querySelector('dile-button').disabled).toBe(true);
       let fired = false;
-      el.addEventListener('accept-image-dialog', () => { fired = true; });
+      el.addEventListener('dile-editor-image-dialog-accept', () => { fired = true; });
       el.accept();
       expect(fired).toBe(false);
     });
@@ -84,7 +84,7 @@ describe('dile-editor-image-dialog', () => {
       el.open(view);
       await ready;
       let detail = null;
-      el.addEventListener('accept-image-dialog', (e) => { detail = e.detail; });
+      el.addEventListener('dile-editor-image-dialog-accept', (e) => { detail = e.detail; });
 
       await userEvent.keyboard('https://example.com/a.png{Tab}An image{Enter}');
 
@@ -96,7 +96,7 @@ describe('dile-editor-image-dialog', () => {
   it('rejects unsafe image URLs and allows raster data URLs', async () => {
     const el = await renderDialog();
     let fired = 0;
-    el.addEventListener('accept-image-dialog', () => { fired++; });
+    el.addEventListener('dile-editor-image-dialog-accept', () => { fired++; });
     el.srcInput.value = 'javascript:alert(1)';
     el.onUrlInput();
     await el.updateComplete;

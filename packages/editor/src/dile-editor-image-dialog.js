@@ -18,8 +18,14 @@ import { isSafeUrl } from './url-utils.js';
  * When the editor has an `imageUploader`, the dialog also shows a file field: the chosen image is
  * uploaded and its URL fills the URL field.
  *
- * @fires accept-image-dialog - When the user accepts the dialog. `detail`: `{ src, alt }`: the image URL and its alternative text. Bubbles and is composed.
- * @internal
+ * It can also be the dialog of a custom `ToolbarImage` item, rendered by its `dialogTemplate`
+ * (`<dile-editor-image-dialog id="imageDialog" language=${language}>`): the toolbar listens to its
+ * `dile-editor-image-dialog-accept` event and stops it, so it does not leave `dile-editor`.
+ * The events of its inner `dile-menu-overlay` (`dile-overlay-opened`, `dile-overlay-closed`...) are stopped too.
+ *
+ * @fires dile-editor-image-dialog-accept - When the user accepts the dialog. `detail`: `{ src, alt }`: the image URL and its alternative text. Bubbles and is composed.
+ * @prop {string} [language] - Interface language: `"en"`, `"es"`, `"ca"`, `"fr"` or `"de"`. When not set, it is resolved from the page, like the language of `dile-editor`.
+ * @attr {string} [language] - Interface language, as the `language` property.
  */
 export class DileEditorImageDialog extends EditorDialogMixin(DileI18nMixin(LitElement)) {
   static styles = [editorDialogStyles];
@@ -124,14 +130,14 @@ export class DileEditorImageDialog extends EditorDialogMixin(DileI18nMixin(LitEl
   close() {
     this.closeDialog();
   }
-  /** Dispatches `accept-image-dialog` with the values, closes the dialog and empties the fields. Does nothing without URL, with an unsafe URL or while uploading. */
+  /** Dispatches `dile-editor-image-dialog-accept` with the values, closes the dialog and empties the fields. Does nothing without URL, with an unsafe URL or while uploading. */
   accept() {
     const src = this.srcInput.value.trim();
     if (!this.urlAcceptable || this._busy) {
       this.onUrlInput();
       return;
     }
-    this.dispatchEvent(new CustomEvent('accept-image-dialog', {
+    this.dispatchEvent(new CustomEvent('dile-editor-image-dialog-accept', {
       bubbles: true,
       composed: true,
       detail: {

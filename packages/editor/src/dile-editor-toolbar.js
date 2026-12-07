@@ -237,13 +237,13 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
         id="linkDialog"
         class="dialog"
         .language=${this.language}
-        @accept-link-dialog=${this.doLinkCommand}
+        @dile-editor-link-dialog-accept=${this.doLinkCommand}
       ></dile-editor-link-dialog>
       <dile-editor-image-dialog
         id="imageDialog"
         class="dialog"
         .language=${this.language}
-        @accept-image-dialog=${this.doImageCommand}
+        @dile-editor-image-dialog-accept=${this.doImageCommand}
       ></dile-editor-image-dialog>
     `;
   }
@@ -309,8 +309,8 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
                 .item=${item}
                 @dile-toolbar-command=${this.doCommand}
                 @dile-toolbar-open-dialog=${this.onOpenDialog}
-                @accept-link-dialog=${this.doLinkCommand}
-                @accept-image-dialog=${this.doImageCommand}
+                @dile-editor-link-dialog-accept=${this.doLinkCommand}
+                @dile-editor-image-dialog-accept=${this.doImageCommand}
                 .editorView=${this.editorView}
                 .language=${this.language}
               ></dile-editor-toolbar-item>
@@ -354,19 +354,23 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
   }
 
   /**
-   * Inserts, applies or edits the link of the link dialog (`detail`: `{ url, title, text }`).
+   * Inserts, applies or edits the link of the link dialog (`detail`: `{ url, title, text }`). The event
+   * is stopped: it does not leave the editor.
    * @private
    */
   doLinkCommand(e) {
+    e.stopPropagation();
     const { url, title, text } = e.detail;
     setLinkCommand({ href: url, title, text })(this.editorView.state, this.editorView.dispatch);
   }
 
   /**
-   * Inserts the image of the image dialog (`detail`: `{ src, alt }`). Unsafe URLs are ignored.
+   * Inserts the image of the image dialog (`detail`: `{ src, alt }`). Unsafe URLs are ignored. The event
+   * is stopped: it does not leave the editor.
    * @private
    */
   doImageCommand(e) {
+    e.stopPropagation();
     const { src, alt } = e.detail;
     if (!isSafeUrl(src, { image: true })) {
       return;

@@ -233,7 +233,8 @@ The colors come from the **theme tokens**, like `--dile-on-background-color`.
             label: 'Bold (custom)',
             shortcut: 'Mod-b',
           });
-          // With its own dialog (dialogTemplate). Without dialogTemplate it opens the image dialog of the editor.
+          // With its own dialog (dialogTemplate): it needs id="imageDialog", open(view) and the
+          // dile-editor-image-dialog-accept event. Without dialogTemplate it opens the image dialog of the editor.
           const newImage = new ToolbarImage({
             command: linkCommand,
             commandName: 'image',

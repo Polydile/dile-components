@@ -60,7 +60,7 @@ import { readSlotMarkdown } from './slot-content.js';
  * @cssprop --dile-editor-toolbar-block-background-color - Background color of the block type selector. Defaults to `--dile-gray-very-light-color`, then `#eee`.
  * @cssprop --dile-editor-toolbar-block-color - Text color of the block type selector. Defaults to `--dile-on-gray-very-light-color`, then the text color.
  * @cssprop [--dile-icon-size=24px] - Size of the toolbar icons (read by the inner `dile-icon` elements).
- * @cssprop --dile-editor-code-background-color - Background color of code blocks and inline code. Defaults to `--dile-gray-very-light-color`, then `#eee`. The misspelled `--dile-editor-code-bakground-color` of earlier versions is still read as a fallback.
+ * @cssprop --dile-editor-code-background-color - Background color of code blocks and inline code. Defaults to `--dile-gray-very-light-color`, then `#eee`.
  * @cssprop --dile-editor-code-font-family - Font family of code. Defaults to `Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace`.
  * @cssprop [--dile-editor-code-font-size=0.9em] - Font size of code.
  * @cssprop --dile-editor-blockquote-border-color - Left border of blockquotes, and color of horizontal rules. Defaults to the text color at 30%.
@@ -217,7 +217,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
         max-width: 100%;
       }
       .ProseMirror pre, .ProseMirror p code {
-        background-color: var(--dile-editor-code-background-color, var(--dile-editor-code-bakground-color, var(--dile-gray-very-light-color, #eee)));
+        background-color: var(--dile-editor-code-background-color, var(--dile-gray-very-light-color, #eee));
         font-family: var(--dile-editor-code-font-family, Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace);
         font-size: var(--dile-editor-code-font-size, 0.9em);
         color: var(--dile-editor-code-color, var(--dile-on-gray-very-light-color, #657b83));
@@ -597,7 +597,12 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
               <dile-tab name="markdown">${this.translations.markdown_view}</dile-tab>
             </dile-tabs>
           </nav>
-          <dile-pages selected="${this.viewSelected}" attrForSelected="name" showDisplay="flex">
+          <dile-pages
+            selected="${this.viewSelected}"
+            attrForSelected="name"
+            showDisplay="flex"
+            @dile-selected-changed=${this.stopSelectedChanged}
+          >
             <section name="markdown">
               ${this.textareaTemplate}
             </section>
@@ -722,11 +727,21 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
   }
 
   /**
-   * Handles the change of view tab.
+   * Handles the change of view tab. The `dile-selected-changed` event of the inner tabs is stopped:
+   * it does not leave the editor.
    * @private
    */
   tabSelectedChange(e) {
+    e.stopPropagation();
     this.viewSelected = e.detail.selected;
+  }
+
+  /**
+   * Stops the `dile-selected-changed` event of the inner pages: it does not leave the editor.
+   * @private
+   */
+  stopSelectedChanged(e) {
+    e.stopPropagation();
   }
 
   /**
