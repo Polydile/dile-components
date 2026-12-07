@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
 import './country-select.js';
 
 describe('dile-country-select', () => {
@@ -79,5 +80,34 @@ describe('dile-country-select in native forms', () => {
     await el.updateComplete;
     expect(el.value).toBe('');
     expect(el.validity.valueMissing).toBe(true);
+  });
+});
+
+describe('dile-country-select language of the page', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    setDefaultLanguage(null);
+  });
+
+  it('follows the closest lang attribute and setDefaultLanguage() when language is not set', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-country-select></dile-country-select></div><dile-country-select id="en"></dile-country-select>';
+    const [es, en] = document.body.querySelectorAll('dile-country-select');
+    await Promise.all([es.updateComplete, en.updateComplete]);
+    const optionTexts = (el) => [...el.shadowRoot.querySelectorAll('option')].map((option) => option.textContent.trim());
+    expect(es.language).toBeUndefined();
+    expect(optionTexts(es)).toContain('España');
+    expect(optionTexts(en)).toContain('Spain');
+
+    setDefaultLanguage('es');
+    en.requestUpdate();
+    await en.updateComplete;
+    expect(optionTexts(en)).toContain('España');
+  });
+
+  it('gives priority to the language property', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-country-select language="en"></dile-country-select></div>';
+    const el = document.body.querySelector('dile-country-select');
+    await el.updateComplete;
+    expect([...el.shadowRoot.querySelectorAll('option')].map((option) => option.textContent.trim())).toContain('Spain');
   });
 });

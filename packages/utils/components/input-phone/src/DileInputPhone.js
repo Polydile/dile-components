@@ -1,5 +1,6 @@
 import { html, css } from 'lit';
 import { DileInput } from '@dile/ui/components/input/index.js';
+import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '../../phone-prefix-select/phone-prefix-select.js';
 import {
   getPhonePrefix,
@@ -49,7 +50,7 @@ export class DileInputPhone extends DileInput {
       noPrefix: { type: Boolean },
       /** ISO code of the country of the prefix. Set it to preselect a default prefix. */
       country: { type: String },
-      /** Language of the prefix selector and of the validation message: `"es"` or `"en"`. */
+      /** Language of the prefix selector and of the validation message: `"es"` or `"en"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. */
       language: { type: String },
       /** Message returned by getValidationError() for an invalid number. Overrides the default one */
       invalidMessage: { type: String },
@@ -87,7 +88,6 @@ export class DileInputPhone extends DileInput {
     super();
     this.type = 'tel';
     this.noPrefix = false;
-    this.language = 'en';
     this.priorityCountries = '';
     this._typedNumber = '';
     this._internalValueChange = false;
@@ -168,6 +168,15 @@ export class DileInputPhone extends DileInput {
     return this._typedNumber;
   }
 
+  /**
+   * Two-letter code of the language used: `language` when it is set; otherwise the closest `lang`
+   * attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English.
+   * @returns {string}
+   */
+  get resolvedLanguage() {
+    return resolveLanguageCode(this, this.language);
+  }
+
   /** @private Template of the prefix selector. */
   get prefixTemplate() {
     return html`
@@ -175,9 +184,9 @@ export class DileInputPhone extends DileInput {
         .country=${this.country}
         prefixFirst
         compact
-        language="${this.language}"
+        .language=${this.language}
         priority-countries="${this.priorityCountries}"
-        placeholder="${this.prefixPlaceholder || PREFIX_PLACEHOLDERS[this.language] || PREFIX_PLACEHOLDERS.en}"
+        placeholder="${this.prefixPlaceholder || PREFIX_PLACEHOLDERS[this.resolvedLanguage] || PREFIX_PLACEHOLDERS.en}"
         ?disabled=${this.isDisabled}
         ?errored=${this.errored}
         @dile-phone-prefix-changed=${this.onPrefixChanged}
@@ -332,7 +341,7 @@ export class DileInputPhone extends DileInput {
     if (this.isValid()) {
       return '';
     }
-    return this.invalidMessage || VALIDATION_MESSAGES[this.language] || VALIDATION_MESSAGES.en;
+    return this.invalidMessage || VALIDATION_MESSAGES[this.resolvedLanguage] || VALIDATION_MESSAGES.en;
   }
 
   /** Empties the number and restores the initial `country`. */

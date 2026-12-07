@@ -1,4 +1,5 @@
 import { DileSelectSearch } from '@dile/ui/components/select/index.js';
+import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import {
   getPhonePrefix,
   getPhonePrefixCountries,
@@ -47,7 +48,7 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     return {
       /** ISO 3166-1 alpha-2 code of the selected country (e.g. `"ES"`). Setting only `country` selects its prefix. */
       country: { type: String },
-      /** Language of the country names and default texts: `"es"` or `"en"`. */
+      /** Language of the country names and default texts: `"es"` or `"en"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. */
       language: { type: String },
       /** ISO codes of the countries listed first, separated by "|". Example: "ES|MX|AR" */
       priorityCountries: { type: String, attribute: 'priority-countries' },
@@ -60,7 +61,6 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
 
   constructor() {
     super();
-    this.language = 'en';
     this.priorityCountries = '';
     this.prefixFirst = false;
     this.compact = false;
@@ -68,6 +68,15 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
     this.emptyMessage = undefined;
     this.clearSelectionLabel = undefined;
     this.clearSearchLabel = undefined;
+  }
+
+  /**
+   * Two-letter code of the language used: `language` when it is set; otherwise the closest `lang`
+   * attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English.
+   * @returns {string}
+   */
+  get resolvedLanguage() {
+    return resolveLanguageCode(this, this.language);
   }
 
   /** @private Name of the event dispatched when the selected text changes. */
@@ -88,7 +97,7 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
    * @protected
    */
   readSourceOptions() {
-    const countries = getPhonePrefixCountries(this.language);
+    const countries = getPhonePrefixCountries(this.resolvedLanguage);
     const priorityIsos = (this.priorityCountries || '')
       .split('|')
       .map(iso => iso.trim().toUpperCase())
@@ -155,8 +164,8 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
 
   willUpdate(changedProperties) {
     super.willUpdate?.(changedProperties);
-    if (changedProperties.has('language') || changedProperties.has('priorityCountries') || changedProperties.has('prefixFirst') || changedProperties.has('compact')) {
-      this.applyLanguageTexts(changedProperties.get('language'));
+    if (!this.hasUpdated || changedProperties.has('language') || changedProperties.has('priorityCountries') || changedProperties.has('prefixFirst') || changedProperties.has('compact')) {
+      this.applyLanguageTexts();
       this.readSourceOptions();
       this.refreshFromSource();
     }
@@ -190,9 +199,11 @@ export class DilePhonePrefixSelect extends DileSelectSearch {
    * Uses the texts of the language unless they were customized.
    * @protected
    */
-  applyLanguageTexts(previousLanguage) {
-    const texts = TEXTS[this.language] || TEXTS.en;
-    const previousTexts = TEXTS[previousLanguage] || {};
+  applyLanguageTexts() {
+    const language = this.resolvedLanguage;
+    const texts = TEXTS[language] || TEXTS.en;
+    const previousTexts = TEXTS[this._textsLanguage] || {};
+    this._textsLanguage = language;
     Object.keys(texts).forEach(key => {
       if (this[key] === undefined || this[key] === previousTexts[key]) {
         this[key] = texts[key];

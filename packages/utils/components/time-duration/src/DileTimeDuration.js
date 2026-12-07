@@ -1,6 +1,7 @@
 import { html, css, LitElement } from "lit";
 import '@dile/iconlib/dile-iconlib.js';
 import '@dile/iconlib/lucide-icons/timer.js';
+import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 
 /**
  * Shows a duration given in seconds in a human readable way, compact (`"1h 20m"`) or extended
@@ -32,7 +33,7 @@ export class DileTimeDuration extends LitElement {
     extended: {
       type: Boolean
     },
-    /** Language of the texts: `"en"` or `"es"`. */
+    /** Language of the texts: `"en"` or `"es"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. */
     language: {
       type: String
     },
@@ -47,8 +48,16 @@ export class DileTimeDuration extends LitElement {
     this.seconds = 0;
     this.precision = "seconds"; // seconds, minutes, hours, days
     this.extended = false;
-    this.language = "en";
     this.icon = "lucide.timer";
+  }
+
+  /**
+   * Two-letter code of the language used: `language` when it is set; otherwise the closest `lang`
+   * attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English.
+   * @returns {string}
+   */
+  get resolvedLanguage() {
+    return resolveLanguageCode(this, this.language);
   }
 
   static get styles() {
@@ -94,7 +103,7 @@ export class DileTimeDuration extends LitElement {
         and: 'y'
       }
     };
-    return translations[this.language] || translations.en;
+    return translations[this.resolvedLanguage] || translations.en;
   }
 
   #getUnitLabel(unit, value) {
@@ -163,7 +172,7 @@ export class DileTimeDuration extends LitElement {
       en: { day: 'd', hour: 'h', minute: 'm', second: 's' },
       es: { day: 'd', hour: 'h', minute: 'm', second: 's' }
     };
-    const abbr = unitAbbreviations[this.language] || unitAbbreviations.en;
+    const abbr = unitAbbreviations[this.resolvedLanguage] || unitAbbreviations.en;
     
     return parts
       .map(part => `${part.value}${abbr[part.name]}`)

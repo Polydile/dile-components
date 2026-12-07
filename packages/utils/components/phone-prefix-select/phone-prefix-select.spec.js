@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
 import './phone-prefix-select.js';
 
 describe('dile-phone-prefix-select', () => {
@@ -253,5 +254,31 @@ describe('dile-phone-prefix-select', () => {
 
       expect(new FormData(document.body.querySelector('form')).get('prefix')).toBe('+34');
     });
+  });
+});
+
+describe('dile-phone-prefix-select language of the page', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    setDefaultLanguage(null);
+  });
+
+  it('follows the closest lang attribute when language is not set, and language wins', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-phone-prefix-select></dile-phone-prefix-select><dile-phone-prefix-select language="en"></dile-phone-prefix-select></div>';
+    const [es, en] = document.body.querySelectorAll('dile-phone-prefix-select');
+    await Promise.all([es.updateComplete, en.updateComplete]);
+    expect(es.shadowRoot.getElementById('search').placeholder).toBe('Busca un país o prefijo...');
+    expect(es.sourceOptions.find((option) => option.value === 'ES').text).toContain('España');
+    expect(en.shadowRoot.getElementById('search').placeholder).toBe('Search a country or prefix...');
+  });
+
+  it('changes the default texts, but not the custom ones, when language changes', async () => {
+    document.body.innerHTML = '<dile-phone-prefix-select emptyMessage="Nothing"></dile-phone-prefix-select>';
+    const el = document.body.querySelector('dile-phone-prefix-select');
+    await el.updateComplete;
+    el.language = 'es';
+    await el.updateComplete;
+    expect(el.shadowRoot.getElementById('search').placeholder).toBe('Busca un país o prefijo...');
+    expect(el.emptyMessage).toBe('Nothing');
   });
 });

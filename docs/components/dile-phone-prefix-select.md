@@ -66,7 +66,7 @@ The value can also be set without the `+` (`value="34"`), which is useful if the
 | :--- | :--- | :--- | :--- |
 | `value` | `String` | `undefined` | The selected prefix, like `"+34"`. |
 | `country` | `String` | `undefined` | ISO 3166-1 alpha-2 code of the selected country, like `"ES"`. |
-| `language` | `String` | `"en"` | Language of the country names and default texts: `"es"` or `"en"`. |
+| `language` | `String` | page language | Language of the country names and default texts: `"es"` or `"en"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. |
 | `priorityCountries` | `String` | `""` | ISO codes of the countries listed first, separated by `\|`. Example: `"ES\|MX\|AR"`. Exposed via `priority-countries`. |
 | `prefixFirst` | `Boolean` | `false` | Shows the prefix before the country name (`"+34 Spain"` instead of `"Spain (+34)"`). Useful in narrow fields, where the end of the text gets cut. |
 | `compact` | `Boolean` | `false` | Once a country is selected, shows only its prefix (`"+34"`) instead of the full text. The list keeps the full texts. Useful in narrow layouts. Screen readers still get the full text (`"Spain (+34)"`) as the accessible name of the field. |

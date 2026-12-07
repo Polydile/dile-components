@@ -36,7 +36,7 @@ And use it in your HTML:
 * **seconds**: *(number)* Duration in seconds (default: 0). Example: `80`, `3665`
 * **precision**: *(string)* Precision level: `"seconds"`, `"minutes"`, `"hours"`, or `"days"` (default: `"seconds"`). Controls which units are included in the output.
 * **extended**: *(boolean)* If present, shows verbose format (e.g., "1 hour and 20 minutes") instead of compact format (e.g., "1h 20m").
-* **language**: *(string)* Language for display: `"en"` (English) or `"es"` (Spanish). Default: `"en"`
+* **language**: *(string)* Language for display: `"en"` (English) or `"es"` (Spanish). When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English.
 * **icon**: *(string)* Icon to display in dile-iconlib format (e.g., `"lucide.timer"`, `"material.timer"`). Default: `"lucide.timer"`. The component will automatically import the default lucide.timer icon. For other icons, the developer must import the corresponding icon component (e.g., `import '@dile/iconlib/material-icons/timer.js';`). Leave empty to hide the icon.
 
 ## CSS custom properties
@@ -164,5 +164,5 @@ When extended format is enabled, the output is more verbose:
 
 Language support:
 
-* `language="en"` (default): English labels
+* `language="en"`: English labels
 * `language="es"`: Spanish labels (e.g., "1 hora y 1 minuto")

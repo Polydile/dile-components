@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
 import './time-duration.js';
 
 describe('dile-time-duration', () => {
@@ -64,5 +65,20 @@ describe('dile-time-duration', () => {
   it('displays custom icon', async () => {
     const el = await renderTimeDuration('<dile-time-duration seconds="80" icon="material.timer"></dile-time-duration>');
     expect(el.shadowRoot.querySelector('dile-iconlib').getAttribute('icon')).toBe('material.timer');
+  });
+});
+
+describe('dile-time-duration language of the page', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    setDefaultLanguage(null);
+  });
+
+  it('follows the closest lang attribute when language is not set, and language wins', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-time-duration seconds="3665" extended></dile-time-duration><dile-time-duration seconds="3665" extended language="en"></dile-time-duration></div>';
+    const [es, en] = document.body.querySelectorAll('dile-time-duration');
+    await Promise.all([es.updateComplete, en.updateComplete]);
+    expect(es.shadowRoot.querySelector('.time-text').textContent).toContain('hora');
+    expect(en.shadowRoot.querySelector('.time-text').textContent).toContain('hour');
   });
 });

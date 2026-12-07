@@ -70,7 +70,7 @@ Besides the [dile-input properties](/components/dile-input/#properties) (`label`
 | :--- | :--- | :--- | :--- |
 | `noPrefix` | `Boolean` | `false` | Hides the prefix selector. The value is then the plain number. |
 | `country` | `String` | `undefined` | ISO code of the country of the prefix, like `"ES"`. Set it to preselect a default prefix. It changes when the user picks another prefix. |
-| `language` | `String` | `"en"` | Language of the prefix selector and of the validation message: `"es"` or `"en"`. |
+| `language` | `String` | page language | Language of the prefix selector and of the validation message: `"es"` or `"en"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. |
 | `invalidMessage` | `String` | `undefined` | Message returned by `getValidationError()` for an invalid number. Overrides the default one. |
 | `priorityCountries` | `String` | `""` | ISO codes of the countries listed first in the prefix selector, separated by `\|`. Exposed via `priority-countries`. |
 | `prefixPlaceholder` | `String` | `"Prefix"` / `"Prefijo"` | Placeholder of the prefix selector. |

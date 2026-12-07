@@ -41,9 +41,11 @@ The component supports multiple languages through the `language` property:
 <!-- Spanish -->
 <dile-country-select language="es"></dile-country-select>
 
-<!-- English (default) -->
+<!-- English -->
 <dile-country-select language="en"></dile-country-select>
 ```
+
+Without `language`, the component uses the language of the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English.
 
 The language property controls:
 - The label text (País / Country)
@@ -55,7 +57,7 @@ The language property controls:
 - **value**: The ISO code of the selected country
 - **name**: The name attribute of the select element
 - **label**: Custom label for the field. If not provided, uses default based on language
-- **language**: Language code ('es' or 'en'). Defaults to 'en'
+- **language**: Language code ('es' or 'en'). When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English.
 - **required**: Boolean, the label shows the required indicator and the select gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: Boolean to indicate error state
 - **message**: Error message to display

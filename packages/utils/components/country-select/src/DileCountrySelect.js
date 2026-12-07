@@ -1,5 +1,6 @@
 import { html, css, LitElement } from 'lit';
 import { getCountries } from './countriesData.js';
+import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/ui/components/select/select.js';
 import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 
@@ -34,7 +35,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
       label: { type: String },
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
-      /** Language of the country names and default texts: `"en"` or `"es"`. */
+      /** Language of the country names and default texts: `"en"` or `"es"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. */
       language: { type: String },
       /** Shows the field in the error state. */
       errored: { type: Boolean },
@@ -53,7 +54,6 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     super();
     this.value = '';
     this.name = '';
-    this.language = 'en';
     this.label = '';
     this.errored = false;
     this.message = '';
@@ -63,6 +63,15 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     this.selectChanged = this.selectChanged.bind(this);
     /** @private ElementInternals of the form associated element. */
     this.internals = this.attachInternals();
+  }
+
+  /**
+   * Two-letter code of the language used: `language` when it is set; otherwise the closest `lang`
+   * attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English.
+   * @returns {string}
+   */
+  get resolvedLanguage() {
+    return resolveLanguageCode(this, this.language);
   }
 
   firstUpdated() {
@@ -96,12 +105,12 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
         placeholder: 'Select a country'
       }
     };
-    return texts[this.language] || texts.en;
+    return texts[this.resolvedLanguage] || texts.en;
   }
 
   /** @private Returns the countries, with the priority ones first. */
   getOrderedCountries() {
-    const countries = getCountries(this.language);
+    const countries = getCountries(this.resolvedLanguage);
     
     if (!this.priorityCountries) {
       return countries;

@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
 import './input-phone.js';
 
 describe('dile-input-phone', () => {
@@ -410,5 +411,31 @@ describe('dile-input-phone getValidationError', () => {
     expect((await render('noPrefix value="12"')).getValidationError()).toBe('Enter a valid phone number.');
     expect((await render('noPrefix language="es" value="12"')).getValidationError()).toBe('Introduce un número de teléfono válido.');
     expect((await render('noPrefix invalidMessage="Bad phone" value="12"')).getValidationError()).toBe('Bad phone');
+  });
+});
+
+describe('dile-input-phone language of the page', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    setDefaultLanguage(null);
+  });
+
+  it('follows the closest lang attribute when language is not set, also in the prefix selector', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-input-phone></dile-input-phone></div>';
+    const el = document.body.querySelector('dile-input-phone');
+    await el.updateComplete;
+    await el.prefixSelect.updateComplete;
+    expect(el.language).toBeUndefined();
+    expect(el.prefixSelect.language).toBeUndefined();
+    expect(el.prefixSelect.resolvedLanguage).toBe('es');
+    expect(el.prefixSelect.shadowRoot.getElementById('search').placeholder).toBe('Prefijo');
+  });
+
+  it('translates the validation message with setDefaultLanguage()', async () => {
+    setDefaultLanguage('es');
+    document.body.innerHTML = '<dile-input-phone noPrefix value="12"></dile-input-phone>';
+    const el = document.body.querySelector('dile-input-phone');
+    await el.updateComplete;
+    expect(el.getValidationError()).toBe('Introduce un número de teléfono válido.');
   });
 });
