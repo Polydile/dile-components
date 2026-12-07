@@ -3,5 +3,10 @@
   "version": "independent",
   "packages": [
     "packages/*"
+  ],
+  "ignoreChanges": [
+    "**/CHANGELOG.md",
+    "**/*.spec.js",
+    "**/*.test.js"
   ]
 }
