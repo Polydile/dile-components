@@ -32,7 +32,7 @@
     "lit": "^2.7.0 || ^3.0.0"
   },
   "peerDependencies": {
-    "@dile/ui": "^3.31.0",
+    "@dile/ui": "^4.0.0",
     "@reduxjs/toolkit": "^2.5.1"
   },
   "gitHead": "63290ee41360dbeb54ac9515347274b9aef653b0"

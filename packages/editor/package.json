@@ -49,7 +49,7 @@
     "prosemirror-view": "^1.44.0"
   },
   "peerDependencies": {
-    "@dile/ui": "^3.31.0"
+    "@dile/ui": "^4.0.0"
   },
   "gitHead": "63290ee41360dbeb54ac9515347274b9aef653b0"
 }

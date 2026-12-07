@@ -38,7 +38,7 @@
     "scanic-ml": "0.2.0"
   },
   "peerDependencies": {
-    "@dile/ui": "^3.31.0",
+    "@dile/ui": "^4.0.0",
     "@dile/iconlib": "^2.1.1"
   }
 }
