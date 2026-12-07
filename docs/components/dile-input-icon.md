@@ -16,7 +16,7 @@ This component inherits all properties, events, and styles from the [dile-input]
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

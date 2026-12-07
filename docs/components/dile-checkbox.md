@@ -14,7 +14,7 @@ Web Component to create a customizable checkbox input form element.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

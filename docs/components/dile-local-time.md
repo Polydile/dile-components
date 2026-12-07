@@ -14,7 +14,7 @@ Web Component to display local time based on a date in ISO 8601 format. Allows c
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

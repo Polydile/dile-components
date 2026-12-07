@@ -14,7 +14,7 @@ This component implements a loading animation on a horizontal layout.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

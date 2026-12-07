@@ -13,7 +13,7 @@ The `dile-crud-single` component is designed to display the details of a record 
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

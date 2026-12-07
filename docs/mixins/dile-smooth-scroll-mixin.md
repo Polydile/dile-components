@@ -28,7 +28,7 @@ This Mixin includes all methods related to scroll the entire document area. Thes
 ## Installation
 
 ```bash
-npm install @dile/utils
+npm install @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

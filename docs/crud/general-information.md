@@ -15,7 +15,7 @@ It is a collection of components designed generically so that adaptable CRUD sys
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## How to use the Crud Components

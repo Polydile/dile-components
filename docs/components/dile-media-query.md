@@ -14,7 +14,7 @@ Web Component to make media queries and receive events when its state changes.
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -18,7 +18,7 @@ It extends [dile-input-suggestions](/components/dile-input-suggestions/), so it 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

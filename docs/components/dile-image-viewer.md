@@ -14,7 +14,7 @@ Web Component to view images with zoom, rotation, full screen and download. It h
 ## Installation
 
 ```bash
-npm i @dile/viewer
+npm i @dile/viewer @dile/ui @dile/iconlib
 ```
 
 The package depends on PDF.js, but `dile-image-viewer` does not import it: only `dile-pdf-viewer` does.

@@ -19,7 +19,7 @@ This makes it ideal for scenarios where:
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

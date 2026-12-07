@@ -15,7 +15,7 @@ It highlights the target with a temporary glow and can scroll it into view with 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

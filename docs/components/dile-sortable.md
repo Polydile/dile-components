@@ -18,7 +18,7 @@ The component **does not move the DOM**. It previews the movement with transform
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

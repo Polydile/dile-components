@@ -14,7 +14,7 @@ Web Component to select a value by scrolling a list, like the wheel pickers of m
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -25,7 +25,7 @@ If you want full control over how the options list looks and behaves — instead
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## dile-select Usage

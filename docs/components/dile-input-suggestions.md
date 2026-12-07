@@ -20,7 +20,7 @@ There is an Ajax variant, [dile-ajax-input-suggestions](/crud/ajax-input-suggest
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -15,7 +15,7 @@ Both components are interchangeable — `dile-many-relation-overlay` extends `di
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -13,7 +13,7 @@ summary: Reactive and accessible data grid component with Container Queries resp
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

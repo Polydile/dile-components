@@ -13,7 +13,7 @@ The `dile-modal-crud-insert` component provides a modal interface for creating n
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

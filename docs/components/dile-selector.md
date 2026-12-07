@@ -18,7 +18,7 @@ For example, it is possible to use dile-selector with a [dile-pages](/components
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

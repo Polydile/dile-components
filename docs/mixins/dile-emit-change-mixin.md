@@ -19,7 +19,7 @@ This mixin is useful to create a standard custom event used on form elements tha
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

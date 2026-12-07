@@ -14,7 +14,7 @@ Web Component that displays a floating feedback message above the component with
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

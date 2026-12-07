@@ -18,7 +18,7 @@ The filtering is done locally (no requests), so results appear instantly. It's a
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

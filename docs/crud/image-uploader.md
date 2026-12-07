@@ -13,7 +13,7 @@ The `dile-image-uploader` component is a tool to upload images vía Ajax.
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -13,7 +13,7 @@ Web Component to show a custom message to the user. This component display the m
 
 ## Installation
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

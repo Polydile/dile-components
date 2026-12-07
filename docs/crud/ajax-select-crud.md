@@ -19,7 +19,7 @@ If you'd rather show the search results in a floating popup instead of a native 
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -14,7 +14,7 @@ Web Component that provides a clickable link to copy text to the clipboard with 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

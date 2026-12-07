@@ -18,7 +18,7 @@ Lit-based Web Component that displays icons for the main social networks and com
 1) Install the npm package
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

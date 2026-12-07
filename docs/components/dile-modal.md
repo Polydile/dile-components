@@ -16,7 +16,7 @@ It is built on the native `<dialog>` element, opened with `showModal()`. So the 
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

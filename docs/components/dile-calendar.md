@@ -16,7 +16,7 @@ The names of the months and days and the texts for assistive technologies come f
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -14,7 +14,7 @@ Web Component to create a switch based on an icon.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

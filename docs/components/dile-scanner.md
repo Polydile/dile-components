@@ -18,7 +18,7 @@ Edge detection and perspective correction are powered by [scanic](https://www.np
 ## Installation
 
 ```bash
-npm i @dile/scanner
+npm i @dile/scanner @dile/ui @dile/iconlib
 ```
 
 It is a separate package so `@dile/ui` users don't install scanic or jsPDF. Both are loaded with dynamic `import()`, so bundlers like Vite put them in separate chunks (scanic ~43 KB gzip, jsPDF ~129 KB gzip) that are only downloaded when the scanner is opened or the PDF is built.

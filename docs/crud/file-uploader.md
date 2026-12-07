@@ -13,7 +13,7 @@ The `dile-file-uploader` component is a tool to upload files vía Ajax.
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

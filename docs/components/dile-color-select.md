@@ -18,7 +18,7 @@ If the user can choose any color, use [dile-color-picker](/components/dile-color
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -20,7 +20,7 @@ The first two layers are always there: any form with the `DileForm` mixin, and a
 ## Installation
 
 ```bash
-npm i @dile/ui @dile/validation
+npm i @dile/ui @dile/iconlib @dile/validation
 ```
 
 ## Your first validated form

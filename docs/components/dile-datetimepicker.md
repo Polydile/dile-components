@@ -25,7 +25,7 @@ The calendar also lets you choose the month and year with scrolling columns, and
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

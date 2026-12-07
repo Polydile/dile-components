@@ -20,7 +20,7 @@ The methods included in it are:
 ## Installation
 
 ```bash
-npm install @dile/utils
+npm install @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

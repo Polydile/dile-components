@@ -34,7 +34,6 @@
   },
   "dependencies": {
     "@dile/icons": "^2.5.3",
-    "@dile/ui": "^3.31.0",
     "lit": "^2.7.0 || ^3.0.0",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-dropcursor": "^1.8.0",
@@ -48,6 +47,9 @@
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.7",
     "prosemirror-view": "^1.44.0"
+  },
+  "peerDependencies": {
+    "@dile/ui": "^3.31.0"
   },
   "gitHead": "63290ee41360dbeb54ac9515347274b9aef653b0"
 }

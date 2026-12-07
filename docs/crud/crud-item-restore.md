@@ -19,7 +19,7 @@ Its behavior includes opening a confirmation dialog to verify the restore action
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

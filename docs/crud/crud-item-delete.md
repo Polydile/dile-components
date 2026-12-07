@@ -18,7 +18,7 @@ To prevent accidental deletions, a dialog box is displayed to the user before ma
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

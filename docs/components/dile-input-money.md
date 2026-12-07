@@ -16,7 +16,7 @@ This component is customized to introduce money values, with cents. When the use
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -23,9 +23,11 @@
   },
   "homepage": "https://dile-components.com/",
   "dependencies": {
-    "@dile/iconlib": "^2.1.1",
     "@dile/icons": "^2.5.3",
     "lit": "^2.7.0 || ^3.0.0"
+  },
+  "peerDependencies": {
+    "@dile/iconlib": "^2.1.1"
   },
   "publishConfig": {
     "access": "public"

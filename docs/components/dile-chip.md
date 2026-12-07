@@ -13,7 +13,7 @@ This is a web component to create a chip interface with a customizable icon.
 
 ## Installation
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

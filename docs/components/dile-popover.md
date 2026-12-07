@@ -16,7 +16,7 @@ Web Component that opens a panel next to a trigger element to show rich content:
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

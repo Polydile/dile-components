@@ -14,7 +14,7 @@ Web Component that acts as the container and orchestrator for list layouts. It w
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

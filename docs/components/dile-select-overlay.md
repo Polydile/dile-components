@@ -18,7 +18,7 @@ Also used internally by [dile-select-ajax-overlay](/components/dile-select-ajax-
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## dile-select-overlay Usage

@@ -15,7 +15,7 @@ Additionally, `dile-crud` also offers batch operation management through the def
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

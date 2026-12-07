@@ -14,7 +14,7 @@ Web Component to create a customizable separator in forms, allowing for an optio
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

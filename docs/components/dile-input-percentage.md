@@ -16,7 +16,7 @@ This component is customized to allow only to introduce integer or float percent
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

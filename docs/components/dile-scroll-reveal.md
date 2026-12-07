@@ -16,7 +16,7 @@ It renders nothing visible and adds the base reveal styles to the page by itself
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

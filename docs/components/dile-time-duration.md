@@ -14,7 +14,7 @@ Web Component to display durations in a human-readable format. Converts seconds 
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

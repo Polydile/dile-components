@@ -14,7 +14,7 @@ Web Component to select a range of dates (a start and an end) in a popup [dile-c
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

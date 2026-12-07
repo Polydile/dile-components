@@ -15,7 +15,7 @@ For its operation, `dile-ajax-form` simply needs to be configured with the appro
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

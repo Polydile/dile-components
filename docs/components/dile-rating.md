@@ -14,7 +14,7 @@ Web Component to create a rating user interface with stars.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 This component can display an interface to rating products, making ratings from 1 to 5 stars.

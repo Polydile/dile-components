@@ -18,7 +18,7 @@ Like all dile-components, it can be customized by changing the colors and other 
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

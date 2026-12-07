@@ -14,7 +14,7 @@ Web Component to toggle between light and dark themes using a switch and an icon
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

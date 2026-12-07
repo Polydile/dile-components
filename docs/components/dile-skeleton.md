@@ -16,7 +16,7 @@ It only draws: it does not fetch data nor decide when loading ends. To swap the 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

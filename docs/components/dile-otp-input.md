@@ -18,7 +18,7 @@ One-time-password / 2FA code input Web Component. Shows one box per character an
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

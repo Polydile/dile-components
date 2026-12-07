@@ -15,7 +15,7 @@ It is a simple component that should be populated using a template, which define
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

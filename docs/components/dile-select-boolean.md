@@ -16,7 +16,7 @@ This component wraps `dile-select` to handle boolean form fields. It solves the 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

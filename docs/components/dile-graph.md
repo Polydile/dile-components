@@ -14,7 +14,7 @@ Web Component to create a custom charts based on the library [Chart.js](https://
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

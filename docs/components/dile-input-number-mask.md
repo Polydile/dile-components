@@ -22,7 +22,7 @@ A web component that creates a customized numeric input field with automatic for
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

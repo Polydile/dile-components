@@ -19,7 +19,7 @@ The list has one option per country, but the value of the field is the **prefix*
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

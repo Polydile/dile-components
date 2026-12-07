@@ -16,7 +16,7 @@ It does not fetch data: your application decides when the content is ready. Buil
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

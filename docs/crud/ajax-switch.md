@@ -13,7 +13,7 @@ The `dile-ajax-switch` component is a tool to set boolean properties in a resour
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

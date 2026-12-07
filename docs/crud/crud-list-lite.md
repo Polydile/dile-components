@@ -15,7 +15,7 @@ Use `dile-crud-list-lite` for quick, simple listings. If you need pagination, fi
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

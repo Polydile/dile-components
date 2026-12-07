@@ -13,7 +13,7 @@ Web component for implementing a rich markdown editor that allows editing in WYS
 
 ## Installation
 ```bash
-npm i @dile/editor
+npm i @dile/editor @dile/ui
 ```
 
 ## Usage

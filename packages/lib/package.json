@@ -26,10 +26,12 @@
   "license": "MIT",
   "dependencies": {
     "@dile/icons": "^2.5.3",
-    "@dile/ui": "^3.31.0",
     "@lit-labs/router": "^0.1.4",
     "@reduxjs/toolkit": "^2.5.1",
     "lit": "^2.7.0 || ^3.0.0"
+  },
+  "peerDependencies": {
+    "@dile/ui": "^3.31.0"
   },
   "gitHead": "63290ee41360dbeb54ac9515347274b9aef653b0"
 }

@@ -28,9 +28,12 @@
   "homepage": "https://dile-components.com/",
   "dependencies": {
     "@dile/image-cropper": "^0.2.1",
-    "@dile/ui": "^3.31.0",
     "axios": "^1.21.1",
     "lit": "^2.7.0 || ^3.0.0"
+  },
+  "peerDependencies": {
+    "@dile/ui": "^3.31.0",
+    "@dile/iconlib": "^2.1.1"
   },
   "publishConfig": {
     "access": "public"

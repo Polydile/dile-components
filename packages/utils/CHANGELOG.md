@@ -8,6 +8,14 @@ Needs the next version of `@dile/ui` to receive the messages of the form.
 
 ### Upgrading from 3.x
 
+#### `@dile/ui` and `@dile/iconlib` are peer dependencies
+
+`@dile/ui` and `@dile/iconlib` are no longer in `dependencies`, but in `peerDependencies`: your project installs them, so the whole app shares one copy and the custom elements are registered once. Before, a version mismatch made npm install a second nested copy, and the elements of the copy that loaded first were used silently. Add them to your project if they are not there yet (npm 7+ and pnpm install peers automatically, Yarn doesn't):
+
+```bash
+npm i @dile/ui @dile/iconlib
+```
+
 #### Language of the page
 
 `dile-country-select`, `dile-phone-prefix-select`, `dile-input-phone` and `dile-time-duration` have no default `language` any more (it was `"en"`). When it is not set, the language is resolved from the page, like the components of `@dile/ui`: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. **On a page with `<html lang="es">`, their country names and texts are now in Spanish.** Set `language="en"` to keep them in English. Reading `language` returns `undefined` until you set it; the language in use is in the new `resolvedLanguage` getter.

@@ -8,6 +8,14 @@ Major version (3.0.0): it needs `@dile/ui` 4 and renames the `title` property of
 
 ### Upgrading from 2.x
 
+#### `@dile/ui` and `@dile/iconlib` are peer dependencies
+
+`@dile/ui` and `@dile/iconlib` are no longer in `dependencies`, but in `peerDependencies`: your project installs them, so the whole app shares one copy and the custom elements are registered once. Before, a version mismatch made npm install a second nested copy, and the elements of the copy that loaded first were used silently. Add them to your project if they are not there yet (npm 7+ and pnpm install peers automatically, Yarn doesn't):
+
+```bash
+npm i @dile/ui @dile/iconlib
+```
+
 #### `title` is now `heading`
 
 The `title` property of these components was also the native `title` attribute of HTML, so the browser showed it as a tooltip over the whole component (over the whole CRUD, in `dile-crud`). It is renamed to `heading`, in the attribute (`heading="..."`) and in the property (`.heading=${...}`, `el.heading = ...`). Nothing else changes: same rendering and styles. The `insertWindowTitle`, `updateWindowTitle` and `helpTitle` labels of the configuration keep their names.

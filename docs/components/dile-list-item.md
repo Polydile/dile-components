@@ -16,7 +16,7 @@ It follows the **Leading (Prefix) → Content (Default) → Trailing (Suffix)** 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

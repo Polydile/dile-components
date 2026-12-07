@@ -14,7 +14,7 @@ Web Component to create a group of switchs based on dile-icon-switch.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

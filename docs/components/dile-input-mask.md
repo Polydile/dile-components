@@ -22,7 +22,7 @@ A generic web component for creating customizable input fields with mask pattern
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

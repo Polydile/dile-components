@@ -16,7 +16,7 @@ This component is useful for high-risk operations where you want to ensure the u
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Use

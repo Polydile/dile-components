@@ -13,7 +13,7 @@ Mixins to apply more functionality to forms in order to generate some automatism
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

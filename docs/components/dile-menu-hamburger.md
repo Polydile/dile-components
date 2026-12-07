@@ -16,7 +16,7 @@ When the user clicks in the hamburger icon the app drawer menu opens.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -18,7 +18,7 @@ Input textarea field Web Component, with customizable design.
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

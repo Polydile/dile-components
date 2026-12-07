@@ -15,7 +15,7 @@ It is compatible with the [DileFormMixin](/mixins/dile-form-mixin), which sets `
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

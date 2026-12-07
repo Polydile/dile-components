@@ -16,7 +16,7 @@ Web component to implement a block-style spinner interface, useful for showing l
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

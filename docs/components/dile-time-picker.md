@@ -14,7 +14,7 @@ Web Component to enter a time of day. The time can be typed in a single text fie
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

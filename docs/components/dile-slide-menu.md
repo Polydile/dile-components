@@ -14,7 +14,7 @@ This component is designed to show or hide a menu, or any other type of content,
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

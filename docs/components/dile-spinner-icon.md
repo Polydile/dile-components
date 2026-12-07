@@ -14,7 +14,7 @@ This is a web component that displays a spinning loader-circle icon from the Luc
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

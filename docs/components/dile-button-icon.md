@@ -14,7 +14,7 @@ Web Component to create a customizable button with an icon.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 This component extends [dile-button](/components/dile-button/), so you can use the component in a similar way. The main difference is that this component allows you to pass icons as Lit templates, SVG templates, or image elements.

@@ -19,7 +19,7 @@ To properly close the element, the component which extends from this mixin needs
 ## Installation
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

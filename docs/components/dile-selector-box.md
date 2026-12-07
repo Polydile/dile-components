@@ -14,7 +14,7 @@ The `dile-box-selector` component is a specialized version of the `dile-selector
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

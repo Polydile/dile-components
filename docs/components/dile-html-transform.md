@@ -14,7 +14,7 @@ A web component to transform plain text into HTML applying breaklines and transf
 ## Install
 
 ```bash
-npm install @dile/utils
+npm install @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

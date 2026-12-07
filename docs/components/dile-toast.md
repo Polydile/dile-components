@@ -16,7 +16,7 @@ Web Component to send feedback to the user, inspired on the Material Design "toa
 Installation:
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 Import the component:

@@ -15,7 +15,7 @@ Like `dile-input-tags`, it is a **controlled** component: it emits `dile-input-t
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

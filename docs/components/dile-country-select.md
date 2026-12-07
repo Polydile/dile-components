@@ -16,7 +16,7 @@ Provides a pre-configured country list in Spanish and English with the ability t
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

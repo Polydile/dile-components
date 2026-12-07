@@ -15,7 +15,7 @@ Is based on [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/) th
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

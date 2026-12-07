@@ -14,7 +14,7 @@ This component implements a loading animation as a full-width horizontal bar wit
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -153,8 +153,13 @@ hasMarkdown: false
         <code>dile-input</code> you'd install <code>@dile/ui</code> via npm:
       </p>
       <div class="howto-panel">
-<pre><code class="language-bash">npm install @dile/ui</code></pre>
+<pre><code class="language-bash">npm install @dile/ui @dile/iconlib</code></pre>
       </div>
+      <p>
+        <code>@dile/ui</code> and <code>@dile/iconlib</code> are peer dependencies of the other packages
+        (<code>@dile/crud</code>, <code>@dile/utils</code>, <code>@dile/editor</code>...): install them in your
+        project too, so the whole app shares one copy of each and its custom elements are registered once.
+      </p>
       <p>Each component's documentation page lists its own specific installation instructions.</p>
     </div>
   </div>

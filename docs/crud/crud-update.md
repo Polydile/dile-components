@@ -15,7 +15,7 @@ Its operation is very similar to `dile-crud-insert`, offering nearly the same pr
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

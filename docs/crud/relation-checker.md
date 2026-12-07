@@ -15,7 +15,7 @@ It retrieves items from an API, displays them in a searchable list, and provides
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

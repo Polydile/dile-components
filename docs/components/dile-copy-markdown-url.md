@@ -16,7 +16,7 @@ The URL is fetched only on the first click. The fetched content is kept, so late
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

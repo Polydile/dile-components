@@ -18,7 +18,7 @@ This component is customized to introduce numeric values while normalizing decim
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -22,7 +22,7 @@ The overlay is placed with the [DileOverlay mixin](/mixins/dile-overlay-mixin/),
 ## Installation
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

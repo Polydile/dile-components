@@ -27,7 +27,7 @@ To use components from this library, follow the steps below.
 First, install the package that contains the component you want to use. For example, to use the UI custom elements, install `@dile/ui`:
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Component Usage

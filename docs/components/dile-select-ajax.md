@@ -30,7 +30,7 @@ If you'd rather show the search results in a floating popup instead of a native 
 To install dile-select-ajax component you have to install @dile/dile-select package.
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## dile-select Usage

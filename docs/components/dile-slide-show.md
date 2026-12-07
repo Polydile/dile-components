@@ -14,7 +14,7 @@ Component to show or hide some content with a smooth slide down / slide up anima
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

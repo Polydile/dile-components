@@ -18,7 +18,7 @@ The same package has viewers with the same interface and look for other files: [
 ## Installation
 
 ```bash
-npm i @dile/viewer
+npm i @dile/viewer @dile/ui @dile/iconlib
 ```
 
 > **Note:** Up to version 0.3.0 the package was named `@dile/pdf-viewer`. That package is deprecated and gets no new versions: its last version (0.3.1) only re-exports `@dile/viewer`. Install `@dile/viewer` and change the imports from `@dile/pdf-viewer` to `@dile/viewer`.

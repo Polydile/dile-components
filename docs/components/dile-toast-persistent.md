@@ -14,7 +14,7 @@ Web Component to implement an always visible toast message that opens and closes
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

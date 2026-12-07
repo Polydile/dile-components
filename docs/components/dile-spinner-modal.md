@@ -16,7 +16,7 @@ The layer is a native `<dialog>` opened with `showModal()`. While the spinner is
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

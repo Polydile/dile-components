@@ -16,7 +16,7 @@ The dile-range component is essentially an input `type="range"` element that all
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

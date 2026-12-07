@@ -10,6 +10,14 @@ Major version (4.0.0): it removes deprecated components and fixes names that cou
 
 Search your code (JavaScript, HTML templates and CSS) for every old name in these tables and replace it with the new one. Most changes are renames: nothing else changes in the behaviour.
 
+#### `@dile/iconlib` is a peer dependency
+
+`@dile/iconlib` is no longer in `dependencies`, but in `peerDependencies`: your project installs it, so the whole app shares one copy and the custom elements are registered once. Before, a version mismatch made npm install a second nested copy, and the elements of the copy that loaded first were used silently. Add it to your project if it is not there yet (npm 7+ and pnpm install peers automatically, Yarn doesn't):
+
+```bash
+npm i @dile/iconlib
+```
+
 #### Removed components
 
 | Removed | Use instead |

@@ -16,7 +16,7 @@ The main difference is that `dile-input-integer` is meant for integer values. Wh
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

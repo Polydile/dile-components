@@ -14,7 +14,7 @@ Web Component to create a collapsible Card with a slide-down/slide-up animation.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

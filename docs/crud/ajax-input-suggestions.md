@@ -15,7 +15,7 @@ The request API (`endpoint`, `queryStringVariable`, `getSelectResultList`...) is
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -19,7 +19,7 @@ All the options of this component are opt-in: their defaults keep the classic me
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

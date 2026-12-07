@@ -15,7 +15,7 @@ This mixin declares two properties to make a selection component and listen dile
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

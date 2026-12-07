@@ -14,7 +14,7 @@ Web Component to create an input date form element with a datepicker, based on t
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

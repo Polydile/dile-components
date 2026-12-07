@@ -20,7 +20,7 @@ Internally it's built by combining three existing components:
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

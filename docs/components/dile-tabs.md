@@ -18,7 +18,7 @@ It is possible, for example, to use dile-tabs with a [dile-pages](/components), 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

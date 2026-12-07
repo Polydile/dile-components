@@ -14,7 +14,7 @@ Web Component to create a customized progress bar.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -37,7 +37,7 @@ To obtain a smooth animation you need to configure the transition on the animate
 ## Installation
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

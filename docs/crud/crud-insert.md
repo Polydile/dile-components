@@ -15,7 +15,7 @@ Additionally, instead of using slots to inject the insertion form for the resour
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

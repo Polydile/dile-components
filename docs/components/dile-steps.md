@@ -18,7 +18,7 @@ It shows a numbered bubble and a label for every step, marks the current one, an
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

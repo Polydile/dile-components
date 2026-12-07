@@ -14,7 +14,7 @@ A specialized radio button group component that presents options in a card-based
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

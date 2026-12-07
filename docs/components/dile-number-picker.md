@@ -21,7 +21,7 @@ Provides an input with buttons to increment/decrement the value and allows confi
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

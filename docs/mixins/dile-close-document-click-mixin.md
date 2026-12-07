@@ -15,7 +15,7 @@ This mixin, that you may apply to any Custom Element, offers a way to close elem
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

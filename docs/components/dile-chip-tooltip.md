@@ -14,7 +14,7 @@ Web component to display a configurable chip that opens a tooltip.
 ## Installation
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

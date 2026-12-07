@@ -16,7 +16,7 @@ It emits events on every tick and when the countdown finishes so you can easily 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

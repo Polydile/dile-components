@@ -20,7 +20,7 @@ It is built with the [DileFieldMessage](/mixins/dile-field-message-mixin) mixin.
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

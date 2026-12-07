@@ -15,7 +15,7 @@ The component allows you to create lists of resource elements, with or without p
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

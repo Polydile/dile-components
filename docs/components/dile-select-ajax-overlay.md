@@ -20,7 +20,7 @@ If you need more advanced configuration options for your API requests, such as a
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## dile-select-ajax-overlay Usage

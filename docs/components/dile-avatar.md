@@ -18,7 +18,7 @@ So, when an image is provided, the component uses the image. If not, the initial
 
 ## Installation
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

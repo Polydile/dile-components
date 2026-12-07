@@ -17,7 +17,7 @@ Web component to create a simple animated drawer menu, useful as a global app me
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -16,7 +16,7 @@ If you want to reveal the elements of a whole page, use the [dile-scroll-reveal]
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

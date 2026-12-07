@@ -16,7 +16,7 @@ It replaces `dile-web-visor`, removed from `@dile/ui` in version 4. [dile-viewer
 ## Installation
 
 ```bash
-npm i @dile/viewer
+npm i @dile/viewer @dile/ui @dile/iconlib
 ```
 
 ## Usage

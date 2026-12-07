@@ -13,7 +13,7 @@ The `dile-ajax-change` component is a generic wrapper that automatically sends A
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

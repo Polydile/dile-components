@@ -20,7 +20,7 @@ Note: **Be careful if you are using this component to display the main views of 
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -13,7 +13,7 @@ The `dile-confirmed-ajax-form` component extends `dile-ajax-form` to add a confi
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -18,7 +18,7 @@ Color picker Web Component. Shows a swatch button that opens a panel with a satu
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

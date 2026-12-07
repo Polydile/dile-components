@@ -16,7 +16,7 @@ The component also offers a button to manually select a file and a clear option 
 ## Install
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -20,7 +20,7 @@ It shows the numeric keyboard on mobile devices, lets the browser autocomplete t
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

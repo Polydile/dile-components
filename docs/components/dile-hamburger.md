@@ -22,7 +22,7 @@ The primary feature of this component is the smooth CSS animation that transitio
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

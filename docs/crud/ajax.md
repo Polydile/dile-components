@@ -15,7 +15,7 @@ The idea behind this component is to configure a series of attributes to define 
 ## Installation
 
 ```bash
-npm i @dile/crud
+npm i @dile/crud @dile/ui @dile/iconlib
 ```
 
 ## Usage

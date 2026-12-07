@@ -14,7 +14,7 @@ Web component to show feedback messages to the user.
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

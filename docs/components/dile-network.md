@@ -13,7 +13,7 @@ Web Component to check the network status (online / offline).
 
 ## Installation
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

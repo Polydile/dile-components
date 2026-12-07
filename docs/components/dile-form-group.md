@@ -16,7 +16,7 @@ The columns collapse to a single column when the **component itself** is narrowe
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

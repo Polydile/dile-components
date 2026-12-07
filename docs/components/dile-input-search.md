@@ -16,7 +16,7 @@ This component **does not search anything by itself**. It's only a search user i
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

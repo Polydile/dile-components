@@ -14,7 +14,7 @@ This is a web component designed to implement the typical "Ajax loading" spinner
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

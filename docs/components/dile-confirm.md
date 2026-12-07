@@ -14,7 +14,7 @@ Web Component to implement a modal confirm dialog, based on [dile-modal](/compon
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Use

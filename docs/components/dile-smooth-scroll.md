@@ -26,7 +26,7 @@ This package also provides a mixin to implement scrollin API functions to any co
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

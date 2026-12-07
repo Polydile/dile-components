@@ -14,7 +14,7 @@ Web Component to generate responsive and customizable QR codes rendered directly
 ## Installation
 
 ```bash
-npm i @dile/utils
+npm i @dile/utils @dile/ui @dile/iconlib
 ```
 
 ## Usage

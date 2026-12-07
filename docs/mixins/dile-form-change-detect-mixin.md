@@ -19,7 +19,7 @@ Also, for this mixin do its work depends on the [DileFormMixin](/mixins/dile-for
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

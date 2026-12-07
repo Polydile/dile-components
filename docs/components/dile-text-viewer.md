@@ -14,7 +14,7 @@ Web Component to view text files as they are: plain text, Markdown, CSV, JSON, l
 ## Installation
 
 ```bash
-npm i @dile/viewer
+npm i @dile/viewer @dile/ui @dile/iconlib
 ```
 
 ## Usage

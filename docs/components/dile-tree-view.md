@@ -14,7 +14,7 @@ Web Component to present and browse hierarchical data, such as folders and files
 ## Installation
 
 ```bash
-npm i @dile/ui
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage

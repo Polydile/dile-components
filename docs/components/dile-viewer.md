@@ -23,7 +23,7 @@ Each viewer is imported the first time it is needed, so PDF.js is only downloade
 ## Installation
 
 ```bash
-npm i @dile/viewer
+npm i @dile/viewer @dile/ui @dile/iconlib
 ```
 
 ## Usage

@@ -6,6 +6,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ### Changed
 
+- `@dile/ui` is now a peer dependency, no longer in `dependencies`: install it in your project (`npm i @dile/ui`), so the app shares one copy and its custom elements are registered once.
 - Needs `@dile/ui` 4. The `language` of `dile-editor` has no default value any more (it was `"en"`): when it is not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English). On a page with `<html lang="es">` the interface is now in Spanish. Set `language="en"` to keep it in English.
 - Needs `@dile/ui` 4: `dile-editor` uses `DileEmitChange` / `emitChange()`, the new names of `DileEmmitChange` / `emmitChange()`. If you extend `dile-editor` and override `emmitChange()`, rename your override to `emitChange()`.
 

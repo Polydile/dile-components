@@ -18,7 +18,7 @@ It displays a message in an overlay when the user hovers over an element. You ca
 ## Installation
 
 ```bash
-npm install @dile/ui
+npm install @dile/ui @dile/iconlib
 ```
 
 > In dile-components you'll also find the [dile-chip-tooltip](/components/dile-chip-tooltip/) component, which provides a configurable chip interface with an icon that includes a tooltip. It's a quick and convenient way to implement both the tooltip and trigger in a single component.
