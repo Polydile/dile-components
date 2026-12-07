@@ -1,6 +1,6 @@
 {
   "name": "@dile/viewer",
-  "version": "0.3.1",
+  "version": "1.0.0",
   "description": "Web Components to view PDFs (powered by PDF.js), images, text files (with syntax highlighting) and web pages (in a sandboxed iframe) with zoom, full screen and download, plus dile-viewer to show any file",
   "keywords": [
     "viewer",

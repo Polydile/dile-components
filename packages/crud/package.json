@@ -1,6 +1,6 @@
 {
   "name": "@dile/crud",
-  "version": "2.19.5",
+  "version": "3.0.0",
   "description": "Components to create a generic crud system based on Web Components and Lit",
   "customElements": "custom-elements.json",
   "type": "module",
@@ -33,8 +33,8 @@
     "lit": "^2.7.0 || ^3.0.0"
   },
   "peerDependencies": {
-    "@dile/ui": "^4.0.0",
-    "@dile/iconlib": "^2.1.1"
+    "@dile/iconlib": "^2.1.1",
+    "@dile/ui": "^4.0.0"
   },
   "publishConfig": {
     "access": "public"
