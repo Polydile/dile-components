@@ -109,7 +109,9 @@ Custom property | Description | Default
 --dile-message-background-color | Message background color | #666
 --dile-message-padding | Padding for the message box | 15px
 --dile-message-icon-color | Close icon color | #fff
---dile-message-right-bottom-separation | Botton and right separation when message position is right-bottom | 1.5rem
+--dile-message-right-bottom-separation | Bottom and right separation when message position is right-bottom | 1.5rem
+--dile-message-right-bottom-bottom | Bottom separation only, when message position is right-bottom (for example, to leave room for a bottom navigation bar) | var(--dile-message-right-bottom-separation)
+--dile-message-right-bottom-right | Right separation only, when message position is right-bottom | var(--dile-message-right-bottom-separation)
 --dile-message-right-bottom-width | Message with when message position is right-bottom | 80vw
 --dile-message-right-bottom-max-width | Message max-with when message position is right-bottom | 400px
 --dile-message-z-index | Message layer z-index. Only used with `position="relative"` or in browsers without the Popover API | 1

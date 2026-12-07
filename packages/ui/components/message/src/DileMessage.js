@@ -21,6 +21,8 @@ import { showInTopLayer, hideFromTopLayer } from '../../../lib/top-layer/top-lay
  * @cssprop [--dile-message-icon-color=#fff] - Color of the close icon.
  * @cssprop [--dile-message-z-index=1] - `z-index` of the message layer. Only used with `position="relative"` or in browsers without the Popover API: elsewhere the message is in the top layer, over everything.
  * @cssprop [--dile-message-right-bottom-separation=1.5rem] - Bottom and right separation when `position` is `"right-bottom"`.
+ * @cssprop [--dile-message-right-bottom-bottom=var(--dile-message-right-bottom-separation)] - Bottom separation when `position` is `"right-bottom"`. Overrides `--dile-message-right-bottom-separation` for the bottom side only.
+ * @cssprop [--dile-message-right-bottom-right=var(--dile-message-right-bottom-separation)] - Right separation when `position` is `"right-bottom"`. Overrides `--dile-message-right-bottom-separation` for the right side only.
  * @cssprop [--dile-message-right-bottom-width=80vw] - Width when `position` is `"right-bottom"`.
  * @cssprop [--dile-message-right-bottom-max-width=400px] - Maximum width when `position` is `"right-bottom"`.
  */
@@ -87,8 +89,8 @@ export class DileMessage extends DileSlideDown(LitElement) {
           position: relative;
         }
         :host([position='right-bottom']) #message {
-          bottom: var(--dile-message-right-bottom-separation, 1.5rem);
-          right: var(--dile-message-right-bottom-separation, 1.5rem);
+          bottom: var(--dile-message-right-bottom-bottom, var(--dile-message-right-bottom-separation, 1.5rem));
+          right: var(--dile-message-right-bottom-right, var(--dile-message-right-bottom-separation, 1.5rem));
           width: var(--dile-message-right-bottom-width, 80vw);
           max-width: var(--dile-message-right-bottom-max-width, 400px);
         }

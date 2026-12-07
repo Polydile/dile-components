@@ -62,4 +62,13 @@ describe('dile-message', () => {
     expect(box.hasAttribute('popover')).toBe(false);
     expect(getComputedStyle(box).position).toBe('relative');
   });
+
+  it('sets the bottom and right separation of position right-bottom separately', async () => {
+    const el = await renderMessage(
+      '<dile-message position="right-bottom" style="--dile-message-right-bottom-separation: 10px; --dile-message-right-bottom-bottom: 80px"></dile-message>'
+    );
+    const box = el.shadowRoot.getElementById('message');
+    expect(getComputedStyle(box).bottom).toBe('80px');
+    expect(getComputedStyle(box).right).toBe('10px');
+  });
 });
