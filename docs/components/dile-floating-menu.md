@@ -64,8 +64,8 @@ Use the component.
 
 ## Events
 
-- **overlay-opened**: Dispatched when the menu opens. No `detail`.
-- **overlay-closed**: Dispatched when the menu closes. No `detail`.
+- **dile-overlay-opened**: Dispatched when the menu opens. No `detail`. Up to version 3 it was `overlay-opened`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-overlay-closed**: Dispatched when the menu closes. No `detail`. Up to version 3 it was `overlay-closed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Slots
 

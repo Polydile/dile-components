@@ -154,7 +154,7 @@ All standard `dile-input` properties are inherited. See [dile-input](/components
 
 ## Events
 
-- **enter-pressed**: Fired when user presses Enter
+- **dile-enter-pressed**: Fired when user presses Enter. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 - **input**: Standard HTML input event (fires as user types)
 - **element-changed**: Fired when `value` changes (inherited from dile-input). Detail: `{ name, value }`, where `value` has no mask separators
 - **blur**: Fired when input loses focus (validation occurs here)
@@ -162,7 +162,7 @@ All standard `dile-input` properties are inherited. See [dile-input](/components
 ```javascript
 const input = document.querySelector('dile-input-mask');
 
-input.addEventListener('enter-pressed', () => {
+input.addEventListener('dile-enter-pressed', () => {
   console.log('User pressed Enter');
 });
 

@@ -105,7 +105,7 @@ export const EditorDialogMixin = (superclass) => class extends superclass {
         panelRole="dialog"
         panelLabel="${title}"
         focusOnOpen="first"
-        @overlay-closed=${this.onOverlayClosed}
+        @dile-overlay-closed=${this.onOverlayClosed}
       >
         <span id="trigger" slot="trigger"></span>
         <div slot="content" @keydown=${this.onDialogKeydown}>

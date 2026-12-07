@@ -12,7 +12,7 @@
 
     const log = document.getElementById('events');
     const formPopover = document.getElementById('formPopover');
-    ['overlay-opened', 'overlay-ready', 'overlay-closed'].forEach((name) => {
+    ['dile-overlay-opened', 'dile-overlay-ready', 'dile-overlay-closed'].forEach((name) => {
       formPopover.addEventListener(name, () => {
         log.textContent = `${name} (opened: ${formPopover.opened})\n` + log.textContent;
       });
@@ -27,8 +27,8 @@
     const controlled = document.getElementById('controlledPopover');
     const state = document.getElementById('controlledState');
     const showState = () => { state.textContent = String(controlled.opened); };
-    controlled.addEventListener('overlay-opened', showState);
-    controlled.addEventListener('overlay-closed', showState);
+    controlled.addEventListener('dile-overlay-opened', showState);
+    controlled.addEventListener('dile-overlay-closed', showState);
     // These buttons are outside the popover, so their clicks would also be clicks outside:
     // stopPropagation() keeps "Set opened = true" from closing an already opened popover.
     document.getElementById('openControlled').addEventListener('click', (e) => {

@@ -23,7 +23,7 @@ describe('dile-editor-image-dialog', () => {
   it('opens the menu overlay', async () => {
     const el = await renderDialog();
     let opened = false;
-    el.menu.addEventListener('overlay-opened', () => { opened = true; });
+    el.menu.addEventListener('dile-overlay-opened', () => { opened = true; });
 
     el.open({ state: { selection: {} } });
 
@@ -44,7 +44,7 @@ describe('dile-editor-image-dialog', () => {
 
   describe('accessibility', () => {
     function waitForReady(el) {
-      return new Promise((resolve) => el.menu.addEventListener('overlay-ready', resolve, { once: true }));
+      return new Promise((resolve) => el.menu.addEventListener('dile-overlay-ready', resolve, { once: true }));
     }
 
     function fakeView() {

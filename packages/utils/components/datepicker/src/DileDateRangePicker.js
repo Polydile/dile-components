@@ -913,9 +913,9 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
         moveLeft="${this.moveLeft}"
         verticalAlign="${this.verticalAlign}"
         horizontalAlign="${this.horizontalAlign}"
-        @overlay-opened="${this.overlayOpenedHandler}"
-        @overlay-ready="${this.overlayReadyHandler}"
-        @overlay-closed="${this.overlayClosedHandler}"
+        @dile-overlay-opened="${this.overlayOpenedHandler}"
+        @dile-overlay-ready="${this.overlayReadyHandler}"
+        @dile-overlay-closed="${this.overlayClosedHandler}"
       >
         <div slot="trigger" class="trigger-container">${this.triggerTemplate}</div>
         <div slot="content" class="panel" id="panel" role="dialog" aria-label="${this.label || this.accessibleLabel || this.pickerMessages.dialogLabel}">

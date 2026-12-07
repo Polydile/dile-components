@@ -53,8 +53,8 @@ Once you have the toast, you can use the `open()` and `close()` methods to show 
 
 ## Custom events
 
-- **overlay-opened**: dispatched when the toast opens.
-- **overlay-closed**: dispatched when the toast closes.
+- **dile-toast-persistent-opened**: dispatched when the toast opens. Up to version 3 it was `overlay-opened`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-toast-persistent-closed**: dispatched when the toast closes. Up to version 3 it was `overlay-closed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Top layer
 

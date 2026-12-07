@@ -262,3 +262,20 @@ describe('DileAccordion - Accessibility', () => {
     document.body.innerHTML = '';
   });
 });
+
+describe('dile-accordion-item opened event names', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('dispatches dile-accordion-item-opened and the deprecated accordion-item-opened', async () => {
+    document.body.innerHTML = '<dile-accordion-item heading="One"><p>Content</p></dile-accordion-item>';
+    const el = document.body.querySelector('dile-accordion-item');
+    await el.updateComplete;
+    const events = [];
+    document.body.addEventListener('dile-accordion-item-opened', (e) => events.push(['dile-accordion-item-opened', e.detail.item]));
+    document.body.addEventListener('accordion-item-opened', (e) => events.push(['accordion-item-opened', e.detail.item]));
+
+    el.toggle();
+
+    expect(events).toEqual([['dile-accordion-item-opened', el], ['accordion-item-opened', el]]);
+  });
+});

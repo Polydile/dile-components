@@ -8,7 +8,8 @@ import { sanitizeOtpValue } from '../../../lib/otp/sanitizeOtpValue.js';
  * One-time code input: a row of boxes, one digit per box, with a label and a message. It moves the
  * focus between boxes, accepts pasting and SMS autofill of the whole code, and is form-associated.
  *
- * @fires enter-pressed - When the user presses Enter in any box. No `detail`. Does not bubble.
+ * @fires dile-enter-pressed - When the user presses Enter in any box. No `detail`. Does not bubble.
+ * @fires enter-pressed - Deprecated: same as `dile-enter-pressed`, dispatched too during 4.x. Removed in the next major version.
  * @fires dile-otp-input-changed - When the value changes, alongside `element-changed`. `detail`: `{ name, value }`: the field `name` and the current code. Bubbles and is composed.
  * @fires dile-otp-input-completed - Once, when the last empty box is filled and the code reaches `length`. Useful to submit automatically. `detail`: `{ name, value }`: the field `name` and the complete code. Bubbles and is composed.
  * @cssprop [--dile-otp-input-section-width=auto] - Width of the component content.
@@ -325,6 +326,8 @@ export class DileOtpInput extends DileNativeValidity(DileEmitChange(LitElement))
   _lookForEnter(e) {
     let keycode = (e.keyCode ? e.keyCode : e.which);
     if (keycode == '13') {
+      this.dispatchEvent(new CustomEvent('dile-enter-pressed'));
+      // Deprecated name, dispatched too during 4.x. Removed in the next major version.
       this.dispatchEvent(new CustomEvent('enter-pressed'));
     }
   }

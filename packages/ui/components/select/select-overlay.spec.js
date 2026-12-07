@@ -341,7 +341,7 @@ describe('dile-select-overlay', () => {
     it('close() in the same tick as open() cancels the opening', async () => {
       const el = await renderSelectOverlay(markup);
       const closedHandler = vi.fn();
-      el.addEventListener('overlay-closed', closedHandler);
+      el.addEventListener('dile-overlay-closed', closedHandler);
 
       el.open();
       expect(el.opened).toBe(true);
@@ -414,11 +414,11 @@ describe('dile-select-overlay', () => {
       expect(second.opened).toBe(true);
     });
 
-    it('dispatches overlay-opened only when the overlay was closed, paired with overlay-closed', async () => {
+    it('dispatches dile-overlay-opened only when the overlay was closed, paired with dile-overlay-closed', async () => {
       const el = await renderSelectOverlay(markup);
       const events = [];
-      el.addEventListener('overlay-opened', () => events.push('opened'));
-      el.addEventListener('overlay-closed', () => events.push('closed'));
+      el.addEventListener('dile-overlay-opened', () => events.push('opened'));
+      el.addEventListener('dile-overlay-closed', () => events.push('closed'));
 
       el.open();
       el.open(); // while opening

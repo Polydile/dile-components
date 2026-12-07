@@ -9,8 +9,10 @@
  * The overlay is positioned with `position: fixed`, kept inside the viewport and
  * repositioned on scroll, resize and when its size changes.
  *
- * @fires overlay-opened - When the overlay opens. Not dispatched again while it is already opened or opening, so every `overlay-opened` is followed by one `overlay-closed`. Bubbles and is composed. No `detail`.
- * @fires overlay-closed - When the overlay closes, also when `close()` cancels an opening in progress. Bubbles and is composed. No `detail`.
+ * @fires dile-overlay-opened - When the overlay opens. Not dispatched again while it is already opened or opening, so every `dile-overlay-opened` is followed by one `dile-overlay-closed`. Bubbles and is composed. No `detail`.
+ * @fires overlay-opened - Deprecated: same as `dile-overlay-opened`, dispatched too during 4.x. Removed in the next major version.
+ * @fires dile-overlay-closed - When the overlay closes, also when `close()` cancels an opening in progress. Bubbles and is composed. No `detail`.
+ * @fires overlay-closed - Deprecated: same as `dile-overlay-closed`, dispatched too during 4.x. Removed in the next major version.
  */
 export const DileOverlay = function(superClass) {
   return class extends superClass {
@@ -137,7 +139,7 @@ export const DileOverlay = function(superClass) {
       this.delayId = null;
     }
     /**
-     * Closes the overlay and dispatches `overlay-closed`.
+     * Closes the overlay and dispatches `dile-overlay-closed`.
      *
      * An explicit `close()` while the overlay is still opening (the 50ms delay of `open()`)
      * cancels the opening, so the overlay ends up closed.
@@ -171,25 +173,31 @@ export const DileOverlay = function(superClass) {
       }
     }
     _dispatchClosed() {
-      this.dispatchEvent(new CustomEvent('overlay-closed', {
-        bubbles: true,
-        composed: true,
-      }));
+      for (const name of ['dile-overlay-closed', 'overlay-closed']) {
+        // 'overlay-closed' is the deprecated name, dispatched too during 4.x.
+        this.dispatchEvent(new CustomEvent(name, {
+          bubbles: true,
+          composed: true,
+        }));
+      }
     }
     /**
      * Positions and opens the overlay. The `opened` class is applied after 50ms, so the
      * CSS transition runs. When the component also uses `DileCloseDocumentClick` and has
      * no truthy `allowMultiple`, the other overlays are closed with `closeOthers()`.
      *
-     * `overlay-opened` is only dispatched when the overlay was closed, so every
-     * `overlay-opened` is paired with one `overlay-closed`.
+     * `dile-overlay-opened` is only dispatched when the overlay was closed, so every
+     * `dile-overlay-opened` is paired with one `dile-overlay-closed`.
      */
     open() {
       if(!this._opening && this._overlayClass != 'opened') {
-        this.dispatchEvent(new CustomEvent('overlay-opened', {
-          bubbles: true,
-          composed: true,
-        }));
+        for (const name of ['dile-overlay-opened', 'overlay-opened']) {
+          // 'overlay-opened' is the deprecated name, dispatched too during 4.x.
+          this.dispatchEvent(new CustomEvent(name, {
+            bubbles: true,
+            composed: true,
+          }));
+        }
       }
       if(!this._opening) {
         this._opening = true;

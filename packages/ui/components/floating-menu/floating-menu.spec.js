@@ -88,8 +88,8 @@ describe('dile-floating-menu', () => {
   it('dispatches the overlay events', async () => {
     const el = await renderFloatingMenu('<dile-floating-menu></dile-floating-menu>');
     const events = [];
-    el.addEventListener('overlay-opened', () => events.push('opened'));
-    el.addEventListener('overlay-closed', () => events.push('closed'));
+    el.addEventListener('dile-overlay-opened', () => events.push('opened'));
+    el.addEventListener('dile-overlay-closed', () => events.push('closed'));
 
     await openMenu(el);
     el.close();

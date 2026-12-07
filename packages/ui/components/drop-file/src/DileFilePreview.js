@@ -10,7 +10,8 @@ import '../../icon/icon.js';
  * Icons by extension: `png`, `jpg`, `jpeg`, `gif` (image); `pdf`; `mp4`, `avi`, `mkv`, `mov` (video);
  * `zip`, `gz`, `rar` (compressed); any other, a generic file icon.
  *
- * @fires dile-file-clear - When the user clicks the remove icon. `detail`: `{ fileName }`: the name of the file. Bubbles and is composed.
+ * @fires dile-file-preview-clear - When the user clicks the remove icon. `detail`: `{ fileName }`: the name of the file. Bubbles and is composed.
+ * @fires dile-file-clear - Deprecated: same as `dile-file-preview-clear`, dispatched too during 4.x. Removed in the next major version.
  * @cssprop [--dile-file-preview-margin-top=7px] - Space above the preview.
  * @cssprop [--dile-file-preview-background-color=#eee] - Background of the preview.
  * @cssprop [--dile-file-preview-color=#303030] - Text color of the preview.
@@ -122,12 +123,15 @@ export class DileFilePreview extends LitElement {
 
   dispatchClear(e) {
     e.preventDefault();
-    this.dispatchEvent(new CustomEvent('dile-file-clear', {
-      bubbles: true,
-      composed: true,
-      detail: {
-        fileName: this.fileName
-      }
-    }));
+    for (const name of ['dile-file-preview-clear', 'dile-file-clear']) {
+      // 'dile-file-clear' is the deprecated name, dispatched too during 4.x.
+      this.dispatchEvent(new CustomEvent(name, {
+        bubbles: true,
+        composed: true,
+        detail: {
+          fileName: this.fileName
+        }
+      }));
+    }
   }
 }

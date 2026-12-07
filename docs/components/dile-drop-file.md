@@ -122,7 +122,7 @@ Custom property | Description | Default
 
 ### Custom Events
 
-- **dile-file-clear**: Fired when the user clicks the remove icon of a file preview. The detail object contains `fileName` (the name of the removed file).
+- **dile-file-preview-clear**: Fired when the user clicks the remove icon of a file preview. The detail object contains `fileName` (the name of the removed file). Up to version 3 it was `dile-file-clear`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 - **dile-drop-file-changed**: Dispatched when the file input value changes. The detail object contains `file` (the selected file, or the first one in `multiple` mode, `null` if empty) and `files` (array with all the selected files). It is not dispatched for files rejected by `allowedExtensions`.
 - **element-changed**: This event is dispatched when value on the input changes. In the event detail will send the element name and value properties. Like `dile-drop-file-changed`, it is not dispatched for rejected files.
 
@@ -149,7 +149,7 @@ It renders nothing while `fileName` is empty. The icon depends on the extension:
 
 ### Custom Events
 
-- **dile-file-clear**: Fired when the user clicks the remove icon. The detail object contains `fileName`. Bubbles and is composed.
+- **dile-file-preview-clear**: Fired when the user clicks the remove icon. The detail object contains `fileName`. Bubbles and is composed. Up to version 3 it was `dile-file-clear`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ### CSS Custom Properties
 

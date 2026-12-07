@@ -42,7 +42,8 @@ function findFirstFocusable(nodes) {
  * overlay positioned near the trigger. It closes with Escape, a click outside, the trigger or `close()`,
  * returns the focus when it closes, and can manage the ARIA attributes of the trigger.
  *
- * @fires overlay-ready - When the opening animation has finished and the content can receive the focus (after `overlay-opened`). Use it to move the focus into the menu. No `detail`. Bubbles and is composed.
+ * @fires dile-overlay-ready - When the opening animation has finished and the content can receive the focus (after `dile-overlay-opened`). Use it to move the focus into the menu. No `detail`. Bubbles and is composed.
+ * @fires overlay-ready - Deprecated: same as `dile-overlay-ready`, dispatched too during 4.x. Removed in the next major version.
  * @slot trigger - Element the user clicks to toggle the overlay. Use a focusable element, like a `<button>`, for keyboard access.
  * @slot content - Content of the overlay panel.
  * @cssprop [--dile-menu-overlay-color=#303030] - Text color of the panel.
@@ -246,10 +247,13 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
   updated(changedProperties) {
     super.updated(changedProperties);
     if (changedProperties.has('_overlayClass') && this._overlayClass === 'opened') {
-      this.dispatchEvent(new CustomEvent('overlay-ready', {
-        bubbles: true,
-        composed: true,
-      }));
+      for (const name of ['dile-overlay-ready', 'overlay-ready']) {
+        // 'overlay-ready' is the deprecated name, dispatched too during 4.x.
+        this.dispatchEvent(new CustomEvent(name, {
+          bubbles: true,
+          composed: true,
+        }));
+      }
       this._applyFocusOnOpen();
     }
     if (['opened', 'triggerAria', 'panelRole'].some((prop) => changedProperties.has(prop))) {
@@ -293,7 +297,7 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
     if (!this._isOpen()) {
       this._focusBeforeOpen = this._getActiveElement();
     }
-    // Before super.open(), so listeners of overlay-opened read the new state.
+    // Before super.open(), so listeners of dile-overlay-opened read the new state.
     this.opened = true;
     super.open();
   }
@@ -304,7 +308,7 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
    */
   close() {
     const wasOpen = this._isOpen();
-    // Before super.close(), so listeners of overlay-closed read the new state.
+    // Before super.close(), so listeners of dile-overlay-closed read the new state.
     this.opened = false;
     super.close();
     if (wasOpen) {
@@ -383,7 +387,7 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
   }
 
   _returnFocus() {
-    // Only when the focus is still inside: a consumer listening to overlay-closed may
+    // Only when the focus is still inside: a consumer listening to dile-overlay-closed may
     // have moved it already, and a click outside has already put it somewhere else.
     if (!this.overlay?.matches(':focus-within')) {
       return;

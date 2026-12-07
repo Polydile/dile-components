@@ -156,7 +156,7 @@ The inner `dile-calendar` also offers **openMonthYearPicker(column)** (`'month'`
 ## Events
 
 - **element-changed**: Dispatched when the value changes (typed or selected in the calendar). Inherited from [dile-input](/components/dile-input/). The detail object contains the `name` of the field and the new text `value`.
-- **enter-pressed**: Dispatched when the user presses Enter in the input. Inherited from [dile-input](/components/dile-input/). It does not bubble and has no `detail`.
+- **dile-enter-pressed**: Dispatched when the user presses Enter in the input. Inherited from [dile-input](/components/dile-input/). It does not bubble and has no `detail`. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 - **dile-input-icon-clicked**: Dispatched when the calendar icon button is clicked. Inherited from [dile-input-icon](/components/dile-input-icon/). The detail object contains the `icon` and the current text `value`.
 
 ## Opening the calendar

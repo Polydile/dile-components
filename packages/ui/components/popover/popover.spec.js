@@ -153,13 +153,13 @@ describe('dile-popover', () => {
       </dile-popover>
     `);
     const events = [];
-    ['overlay-opened', 'overlay-ready', 'overlay-closed'].forEach((name) => {
+    ['dile-overlay-opened', 'dile-overlay-ready', 'dile-overlay-closed'].forEach((name) => {
       el.addEventListener(name, () => events.push(`${name}:${el.opened}`));
     });
     el.open();
     await wait(100);
     el.close();
-    expect(events).toEqual(['overlay-opened:true', 'overlay-ready:true', 'overlay-closed:false']);
+    expect(events).toEqual(['dile-overlay-opened:true', 'dile-overlay-ready:true', 'dile-overlay-closed:false']);
   });
 
   it('shows the arrow by default, and it can be turned off', async () => {

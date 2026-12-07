@@ -45,3 +45,24 @@ describe('dile-toast-persistent', () => {
     expect(getComputedStyle(el).position).toBe('relative');
   });
 });
+
+describe('dile-toast-persistent event names', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('dispatches dile-toast-persistent-opened / -closed and the deprecated overlay-opened / overlay-closed', async () => {
+    document.body.innerHTML = '<dile-toast-persistent></dile-toast-persistent>';
+    const el = document.body.querySelector('dile-toast-persistent');
+    await el.updateComplete;
+    const events = [];
+    ['dile-toast-persistent-opened', 'overlay-opened', 'dile-toast-persistent-closed', 'overlay-closed']
+      .forEach((name) => el.addEventListener(name, () => events.push(name)));
+
+    const opened = new Promise((resolve) => el.addEventListener('dile-toast-persistent-opened', resolve, { once: true }));
+    el.opened = true;
+    await opened;
+    el.opened = false;
+    await el.updateComplete;
+
+    expect(events).toEqual(['dile-toast-persistent-opened', 'overlay-opened', 'dile-toast-persistent-closed', 'overlay-closed']);
+  });
+});

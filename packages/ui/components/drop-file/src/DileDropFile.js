@@ -13,7 +13,8 @@ import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../m
  *
  * @fires dile-drop-file-changed - When the selected files change (selection, drop, removal or `clear()`). `detail`: `{ file, files }`: `file` is the selected file (the first one in `multiple` mode, `null` when empty) and `files` the array of all the selected files. Bubbles and is composed. Not dispatched for files rejected by `allowedExtensions`.
  * @fires element-changed - When the selected files change, at the same moments as `dile-drop-file-changed` (never for rejected files). `detail`: `{ name, value }`.
- * @fires dile-file-clear - When the user clicks the remove icon of a file preview (it comes from the inner `dile-file-preview`). `detail`: `{ fileName }`: the name of the removed file. Bubbles and is composed.
+ * @fires dile-file-preview-clear - When the user clicks the remove icon of a file preview (it comes from the inner `dile-file-preview`). `detail`: `{ fileName }`: the name of the removed file. Bubbles and is composed.
+ * @fires dile-file-clear - Deprecated: same as `dile-file-preview-clear`, dispatched too during 4.x. Removed in the next major version.
  * @cssprop [--dile-drop-zone-min-height=auto] - Minimum height of the drop zone.
  * @cssprop [--dile-drop-zone-border-color=#ccc] - Color of the dashed border of the drop zone.
  * @cssprop [--dile-drop-zone-color=#ccc] - Text color of the drop zone.
@@ -187,14 +188,14 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
           <dile-file-preview
             fileName="${file.name}"
             selectedFileLabel="${this.selectedFileLabel}"
-            @dile-file-clear=${() => this.removeFile(index)}
+            @dile-file-preview-clear=${() => this.removeFile(index)}
           ></dile-file-preview>
         `)
         : html`
           <dile-file-preview 
             fileName="${this.fileName}"
             selectedFileLabel="${this.selectedFileLabel}"
-            @dile-file-clear=${this.clear}
+            @dile-file-preview-clear=${this.clear}
           ></dile-file-preview>
         `
       }

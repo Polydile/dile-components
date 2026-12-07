@@ -9,8 +9,10 @@ import { showInTopLayer, hideFromTopLayer } from "../../../lib/top-layer/top-lay
  * the rest of the page is inert: the toast is visible, but its content cannot be clicked until the
  * modal closes.
  *
- * @fires overlay-opened - When the toast opens. No `detail`. Bubbles and is composed.
- * @fires overlay-closed - When the toast closes. No `detail`. Bubbles and is composed.
+ * @fires dile-toast-persistent-opened - When the toast opens. No `detail`. Bubbles and is composed.
+ * @fires overlay-opened - Deprecated: same as `dile-toast-persistent-opened`, dispatched too during 4.x. Removed in the next major version.
+ * @fires dile-toast-persistent-closed - When the toast closes. No `detail`. Bubbles and is composed.
+ * @fires overlay-closed - Deprecated: same as `dile-toast-persistent-closed`, dispatched too during 4.x. Removed in the next major version.
  * @slot - Default slot: the content of the toast.
  * @cssprop [--dile-toast-persistent-background-color=#0e6ff5] - Background color of the toast.
  * @cssprop [--dile-toast-persistent-color=#fff] - Text color of the toast.
@@ -183,6 +185,8 @@ export class DileToastPersistent extends LitElement {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         this._toastEl.classList.add('visible');
+        this.dispatchEvent(new CustomEvent('dile-toast-persistent-opened', { bubbles: true, composed: true }));
+        // Deprecated name, dispatched too during 4.x. Removed in the next major version.
         this.dispatchEvent(new CustomEvent('overlay-opened', { bubbles: true, composed: true }));
       });
     });
@@ -190,6 +194,8 @@ export class DileToastPersistent extends LitElement {
 
   _hide() {
     this._toastEl.classList.remove('visible');
+    this.dispatchEvent(new CustomEvent('dile-toast-persistent-closed', { bubbles: true, composed: true }));
+    // Deprecated name, dispatched too during 4.x. Removed in the next major version.
     this.dispatchEvent(new CustomEvent('overlay-closed', { bubbles: true, composed: true }));
     setTimeout(() => {
       if (!this.opened) {

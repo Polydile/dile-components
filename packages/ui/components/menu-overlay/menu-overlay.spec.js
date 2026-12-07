@@ -222,7 +222,7 @@ describe('dile-menu-overlay', () => {
     it('opens with the keyboard from a focusable trigger and closes with Escape', async () => {
       const el = await renderMenuOverlay(markup);
       let closed = 0;
-      el.addEventListener('overlay-closed', () => { closed++; });
+      el.addEventListener('dile-overlay-closed', () => { closed++; });
 
       document.getElementById('open').focus();
       await userEvent.keyboard('{Enter}');
@@ -317,10 +317,10 @@ describe('dile-menu-overlay', () => {
       expect(document.activeElement).toBe(document.getElementById('other'));
     });
 
-    it('dispatches overlay-ready once the content can receive the focus', async () => {
+    it('dispatches dile-overlay-ready once the content can receive the focus', async () => {
       const el = await renderMenuOverlay(markup);
       let focused = null;
-      el.addEventListener('overlay-ready', () => {
+      el.addEventListener('dile-overlay-ready', () => {
         const option = document.getElementById('option');
         option.focus();
         focused = document.activeElement === option;
@@ -395,8 +395,8 @@ describe('dile-menu-overlay', () => {
       `);
       let opened = 0;
       let closed = 0;
-      el.addEventListener('overlay-opened', () => opened++);
-      el.addEventListener('overlay-closed', () => closed++);
+      el.addEventListener('dile-overlay-opened', () => opened++);
+      el.addEventListener('dile-overlay-closed', () => closed++);
 
       el.opened = true;
       await wait(100);
@@ -699,5 +699,25 @@ describe('dile-menu-overlay', () => {
       expect(document.activeElement).toBe(document.getElementById('other'));
       expect(el.opened).toBe(false);
     });
+  });
+});
+
+describe('dile-menu-overlay event names', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('dispatches the dile-overlay-* events and the deprecated overlay-* names', async () => {
+    document.body.innerHTML = '<dile-menu-overlay><button slot="trigger">Open</button><div slot="content">Menu</div></dile-menu-overlay>';
+    const el = document.body.querySelector('dile-menu-overlay');
+    await el.updateComplete;
+    const events = [];
+    ['dile-overlay-opened', 'overlay-opened', 'dile-overlay-ready', 'overlay-ready', 'dile-overlay-closed', 'overlay-closed']
+      .forEach((name) => el.addEventListener(name, () => events.push(name)));
+
+    const ready = new Promise((resolve) => el.addEventListener('dile-overlay-ready', resolve, { once: true }));
+    el.open();
+    await ready;
+    el.close();
+
+    expect(events).toEqual(['dile-overlay-opened', 'overlay-opened', 'dile-overlay-ready', 'overlay-ready', 'dile-overlay-closed', 'overlay-closed']);
   });
 });

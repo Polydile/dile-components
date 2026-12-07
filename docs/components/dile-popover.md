@@ -65,9 +65,9 @@ Inherited from `dile-menu-overlay`: **open()**, **close()** and **toggle()**.
 
 The popover has no events of its own. It dispatches the `dile-menu-overlay` events:
 
-- **overlay-opened**: dispatched when the popover opens.
-- **overlay-ready**: dispatched when the content is displayed and can receive the focus.
-- **overlay-closed**: dispatched when the popover closes.
+- **dile-overlay-opened**: dispatched when the popover opens. Up to version 3 it was `overlay-opened`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-overlay-ready**: dispatched when the content is displayed and can receive the focus. Up to version 3 it was `overlay-ready`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-overlay-closed**: dispatched when the popover closes. Up to version 3 it was `overlay-closed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Slots
 
@@ -176,8 +176,8 @@ The app opens and closes the popover by setting its `opened` property. The butto
   const popover = document.getElementById('declarativePopover');
   const state = document.getElementById('declarativeState');
   const showState = () => { state.textContent = String(popover.opened); };
-  popover.addEventListener('overlay-opened', showState);
-  popover.addEventListener('overlay-closed', showState);
+  popover.addEventListener('dile-overlay-opened', showState);
+  popover.addEventListener('dile-overlay-closed', showState);
   document.getElementById('declarativeOpen').addEventListener('click', (e) => {
     e.stopPropagation();
     popover.opened = true;

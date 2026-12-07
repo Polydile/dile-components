@@ -72,7 +72,8 @@ const VALIDATION_MESSAGES = {
  * the dates (`minDate`, `maxDate`, `disableDates`) and validate the typed text (`validateDate`).
  *
  * @fires element-changed - When the value changes (typed or selected in the calendar). Bubbles and is composed. `detail`: `{ name, value }`, the `name` of the field and the new text `value`.
- * @fires enter-pressed - When the user presses Enter in the input. No `detail`.
+ * @fires dile-enter-pressed - When the user presses Enter in the input. No `detail`.
+ * @fires enter-pressed - Deprecated: same as `dile-enter-pressed`, dispatched too during 4.x. Removed in the next major version.
  * @fires dile-input-icon-clicked - When the icon button is clicked (inherited from `dile-input-icon`). Bubbles and is composed. `detail`: `{ icon, value }`, the icon and the current text value.
  * @prop {string} icon - Icon of the button, in the dile-iconlib `"family.name"` format. Defaults to `"lucide.calendar"`.
  * @cssprop [--dile-datepicker-font-size=0.9rem] - Font size of the calendar.
@@ -210,9 +211,9 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
         verticalAlign="${this.verticalAlign}" 
         horizontalAlign="${this.horizontalAlign}" 
         id="menu"
-        @overlay-opened="${this.overlayOpenedHandler}"
-        @overlay-ready="${this.overlayReadyHandler}"
-        @overlay-closed="${this.overlayClosedHandler}"
+        @dile-overlay-opened="${this.overlayOpenedHandler}"
+        @dile-overlay-ready="${this.overlayReadyHandler}"
+        @dile-overlay-closed="${this.overlayClosedHandler}"
       >
         <div slot="trigger" class="trigger-container">
           ${super.renderIconButton()}

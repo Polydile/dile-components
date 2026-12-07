@@ -21,7 +21,7 @@ export class DileAccordion extends LitElement {
 
   connectedCallback(){
     super.connectedCallback();
-    this.addEventListener('accordion-item-opened', (e) => {
+    this.addEventListener('dile-accordion-item-opened', (e) => {
       const openedItem = e.detail.item;
       this.closeOtherItems(openedItem);
     })

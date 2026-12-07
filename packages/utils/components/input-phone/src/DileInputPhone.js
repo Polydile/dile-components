@@ -35,7 +35,8 @@ const MIN_NUMBER_DIGITS = 4;
  *
  * @prop {string} type - Type of the input, set to `"tel"`.
  * @fires element-changed - When the value changes. `detail`: `{ name, value }`: the `name` of the field and the new phone value. Bubbles and is composed.
- * @fires enter-pressed - When the user presses the Enter key in the number field. Does not bubble. No `detail`.
+ * @fires dile-enter-pressed - When the user presses the Enter key in the number field. Does not bubble. No `detail`.
+ * @fires enter-pressed - Deprecated: same as `dile-enter-pressed`, dispatched too during 4.x. Removed in the next major version.
  * @cssprop [--dile-input-phone-prefix-width=6.5rem] - Width of the prefix selector.
  * @cssprop [--dile-input-phone-list-width=16rem] - Minimum width of the list of countries, which can be wider than the prefix selector.
  * @cssprop [--dile-input-phone-gap=0.5rem] - Space between the prefix selector and the number field.

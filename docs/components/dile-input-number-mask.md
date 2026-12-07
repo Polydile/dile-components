@@ -79,14 +79,14 @@ This component extends `dile-input`, so it inherits many useful properties:
 
 ## Events
 
-- **enter-pressed**: Fired when the user presses the Enter key
+- **dile-enter-pressed**: Fired when the user presses the Enter key. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 - **input**: Standard HTML input event (fires as the user types)
 - **element-changed**: Fired when `value` changes (inherited from dile-input). Detail: `{ name, value }`, where `value` has no mask separators
 
 ```javascript
 const input = document.querySelector('dile-input-number-mask');
 
-input.addEventListener('enter-pressed', () => {
+input.addEventListener('dile-enter-pressed', () => {
   console.log('User pressed Enter');
   console.log('Value (without mask):', input.value);
 });

@@ -65,11 +65,11 @@ This component is a form-associated element, meaning it integrates seamlessly wi
 
 ## Events
 
-- **enter-pressed**: dispatched when the user presses enter on any box.
+- **dile-enter-pressed**: dispatched when the user presses enter on any box. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ```javascript
-otpField.addEventListener('enter-pressed', (e) => {
-  console.log('enter-pressed event, value: ', e.target.value);
+otpField.addEventListener('dile-enter-pressed', (e) => {
+  console.log('dile-enter-pressed event, value: ', e.target.value);
 });
 ```
 

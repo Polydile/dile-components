@@ -468,9 +468,9 @@ export class DileTimePicker extends DileInputIcon {
         verticalAlign="${this.verticalAlign}"
         horizontalAlign="${this.horizontalAlign}"
         id="menu"
-        @overlay-opened="${this.overlayOpenedHandler}"
-        @overlay-ready="${this.overlayReadyHandler}"
-        @overlay-closed="${this.overlayClosedHandler}"
+        @dile-overlay-opened="${this.overlayOpenedHandler}"
+        @dile-overlay-ready="${this.overlayReadyHandler}"
+        @dile-overlay-closed="${this.overlayClosedHandler}"
       >
         <div slot="trigger" class="trigger-container">
           ${super.renderIconButton()}

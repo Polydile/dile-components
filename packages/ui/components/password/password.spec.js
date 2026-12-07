@@ -52,3 +52,20 @@ describe('dile-password', () => {
     expect(el.shadowRoot.querySelector('.password-toggle-btn').disabled).toBe(true);
   });
 });
+
+describe('dile-password visibility event names', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('dispatches dile-password-visibility-changed and the deprecated password-visibility-changed', async () => {
+    document.body.innerHTML = '<dile-password showPasswordToggle></dile-password>';
+    const el = document.body.querySelector('dile-password');
+    await el.updateComplete;
+    const events = [];
+    document.body.addEventListener('dile-password-visibility-changed', (e) => events.push(['dile-password-visibility-changed', e.detail.visible]));
+    document.body.addEventListener('password-visibility-changed', (e) => events.push(['password-visibility-changed', e.detail.visible]));
+
+    el._togglePasswordVisibility();
+
+    expect(events).toEqual([['dile-password-visibility-changed', true], ['password-visibility-changed', true]]);
+  });
+});

@@ -85,9 +85,9 @@ The component offers several properties to configure the way it works.
 
 ## Custom events
 
-- **overlay-opened**: dispatched when the overlay opens.
-- **overlay-closed**: dispatched when the overlay closes.
-- **overlay-ready**: dispatched when the opening delay has finished and the content can receive the focus. Use it to move the focus into the menu, instead of `overlay-opened`, which is dispatched before the content is displayed.
+- **dile-overlay-opened**: dispatched when the overlay opens. Up to version 3 it was `overlay-opened`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-overlay-closed**: dispatched when the overlay closes. Up to version 3 it was `overlay-closed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-overlay-ready**: dispatched when the opening delay has finished and the content can receive the focus. Use it to move the focus into the menu, instead of `dile-overlay-opened`, which is dispatched before the content is displayed. Up to version 3 it was `overlay-ready`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Style customization
 

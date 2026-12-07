@@ -172,11 +172,11 @@ inputField.addEventListener('input', (e) => {
 });
 ```
 
-- **enter-pressed**: The `enter-pressed` event is dispatched when the user press enter on it.
+- **dile-enter-pressed**: The `dile-enter-pressed` event is dispatched when the user press enter on it. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ```javascript
-inputField.addEventListener('enter-pressed', (e) => {
-  console.log('enter-pressed event, value: ', e.target.value);
+inputField.addEventListener('dile-enter-pressed', (e) => {
+  console.log('dile-enter-pressed event, value: ', e.target.value);
 });
 ```
 

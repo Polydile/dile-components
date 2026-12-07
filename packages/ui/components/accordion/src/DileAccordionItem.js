@@ -10,7 +10,8 @@ import { DileSlideDown } from '@dile/ui/mixins/slide-down/index.js';
  * Add the `dile-cloak` attribute (with a `[dile-cloak] { display: none }` style) to hide the
  * content until the component is defined; the component removes it.
  *
- * @fires accordion-item-opened - When the item is opened with `toggle()` (or the header button). `detail`: `{ item }`: the item element. Bubbles and is composed; `dile-accordion` uses it to close the other items.
+ * @fires dile-accordion-item-opened - When the item is opened with `toggle()` (or the header button). `detail`: `{ item }`: the item element. Bubbles and is composed; `dile-accordion` uses it to close the other items.
+ * @fires accordion-item-opened - Deprecated: same as `dile-accordion-item-opened`, dispatched too during 4.x. Removed in the next major version.
  * @slot accordion-item-content - The expandable content.
  * @cssprop [--dile-accordion-item-max-width=100%] - Max width of the component, its button and its content.
  * @cssprop [--dile-accordion-item-margin-bottom=1rem] - Bottom margin of the component.
@@ -234,21 +235,24 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
 
   /**
    * Switches the item between opened and closed. When it opens, dispatches
-   * `accordion-item-opened` and announces the change to screen readers.
+   * `dile-accordion-item-opened` and announces the change to screen readers.
    */
   toggle(){
     this.opened = !this.opened;
 
     if (this.opened) {
-      this.dispatchEvent(
-        new CustomEvent('accordion-item-opened', {
-          detail: {
-            item: this
-          },
-          bubbles: true,
-          composed: true
-        })
-      );
+      for (const name of ['dile-accordion-item-opened', 'accordion-item-opened']) {
+        // 'accordion-item-opened' is the deprecated name, dispatched too during 4.x.
+        this.dispatchEvent(
+          new CustomEvent(name, {
+            detail: {
+              item: this
+            },
+            bubbles: true,
+            composed: true
+          })
+        );
+      }
       // Announce state change to screen readers
       this.announceOpenState();
     }

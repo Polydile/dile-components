@@ -465,7 +465,7 @@ describe('dile-editor-markdown', () => {
       selectText(el.view, 'here');
       await settle(el);
       const dialog = toolbarOf(el).getDialog('linkDialog');
-      const ready = waitForEvent(dialog.menu, 'overlay-ready');
+      const ready = waitForEvent(dialog.menu, 'dile-overlay-ready');
 
       buttonOf(el, 'link').focus();
       await userEvent.keyboard('{Enter}');

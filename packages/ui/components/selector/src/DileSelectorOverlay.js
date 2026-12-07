@@ -15,9 +15,12 @@ import "@dile/iconlib/lucide-icons/ellipsis-vertical.js";
  * for the panel, `--dile-lucide-badge-*` for the trigger with label, `--dile-icon-*` for the bare
  * icon trigger and `--dile-selector-*` for the options.
  *
- * @fires overlay-opened - From the internal `dile-menu-overlay`, when the menu opens. Bubbles and is composed. No `detail`.
- * @fires overlay-ready - From the internal `dile-menu-overlay`, when the opened menu is shown and ready to get focus. Bubbles and is composed. No `detail`.
- * @fires overlay-closed - From the internal `dile-menu-overlay`, when the menu closes. Bubbles and is composed. No `detail`.
+ * @fires dile-overlay-opened - From the internal `dile-menu-overlay`, when the menu opens. Bubbles and is composed. No `detail`.
+ * @fires overlay-opened - Deprecated: same as `dile-overlay-opened`, dispatched too during 4.x. Removed in the next major version.
+ * @fires dile-overlay-ready - From the internal `dile-menu-overlay`, when the opened menu is shown and ready to get focus. Bubbles and is composed. No `detail`.
+ * @fires overlay-ready - Deprecated: same as `dile-overlay-ready`, dispatched too during 4.x. Removed in the next major version.
+ * @fires dile-overlay-closed - From the internal `dile-menu-overlay`, when the menu closes. Bubbles and is composed. No `detail`.
+ * @fires overlay-closed - Deprecated: same as `dile-overlay-closed`, dispatched too during 4.x. Removed in the next major version.
  */
 export class DileSelectorOverlay extends DileSelectable(LitElement) {
 
@@ -90,9 +93,9 @@ export class DileSelectorOverlay extends DileSelectable(LitElement) {
         moveTop="${this.moveTop}"
         moveLeft="${this.moveLeft}"
         closeOnClickInside
-        @overlay-opened="${this._onOverlayOpened}"
-        @overlay-ready="${this._onOverlayReady}"
-        @overlay-closed="${this._onOverlayClosed}"
+        @dile-overlay-opened="${this._onOverlayOpened}"
+        @dile-overlay-ready="${this._onOverlayReady}"
+        @dile-overlay-closed="${this._onOverlayClosed}"
       >
         <span
           slot="trigger"

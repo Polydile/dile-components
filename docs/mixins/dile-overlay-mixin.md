@@ -111,8 +111,8 @@ For example, you can use the the ```toogle()``` method as a click handler on the
 
 ## Custom events
 
-- **overlay-opened**: dispatched when the overlay opens. Calling `open()` while the overlay is already opened or opening does not dispatch it again, so every `overlay-opened` is followed by one `overlay-closed`.
-- **overlay-closed**: dispatched when the overlay closes, also when a `close()` cancels an opening in progress.
+- **dile-overlay-opened**: dispatched when the overlay opens. Calling `open()` while the overlay is already opened or opening does not dispatch it again, so every `dile-overlay-opened` is followed by one `dile-overlay-closed`. Up to version 3 it was `overlay-opened`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-overlay-closed**: dispatched when the overlay closes, also when a `close()` cancels an opening in progress. Up to version 3 it was `overlay-closed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Implementations of DileOverlayMixin
 

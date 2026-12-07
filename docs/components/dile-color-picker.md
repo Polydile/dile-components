@@ -73,7 +73,7 @@ colorField.addEventListener('element-changed', (e) => {
 });
 ```
 
-- **overlay-opened** / **overlay-closed**: dispatched when the color picker panel opens or closes.
+- **dile-overlay-opened** / **dile-overlay-closed**: dispatched when the color picker panel opens or closes. Up to version 3 they were `overlay-opened` and `overlay-closed`: the old names are still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Styling
 

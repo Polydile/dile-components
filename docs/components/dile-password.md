@@ -68,11 +68,11 @@ The `dile-password` component includes an optional feature to toggle password vi
 
 ### Events
 
-- **password-visibility-changed**: Dispatched when the user clicks the toggle button. Includes detail with `visible` property indicating the current state.
+- **dile-password-visibility-changed**: Dispatched when the user clicks the toggle button. Includes detail with `visible` property indicating the current state. Up to version 3 it was `password-visibility-changed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ```javascript
 const passwordInput = document.querySelector('dile-password');
-passwordInput.addEventListener('password-visibility-changed', (e) => {
+passwordInput.addEventListener('dile-password-visibility-changed', (e) => {
   console.log('Password visible:', e.detail.visible);
 });
 ```

@@ -90,7 +90,7 @@ Methods for `<dile-accordion-item>`:
 
 Events for `<dile-accordion-item>`:
 
-- **accordion-item-opened**: Dispatched when an item is opened. Detail includes the item reference.
+- **dile-accordion-item-opened**: Dispatched when an item is opened. Detail includes the item reference. Up to version 3 it was `accordion-item-opened`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Form validation
 

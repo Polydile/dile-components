@@ -24,8 +24,8 @@ describe('dile-editor-link-dialog', () => {
     const el = await renderDialog();
     let opened = false;
     let closed = false;
-    el.menu.addEventListener('overlay-opened', () => { opened = true; });
-    el.menu.addEventListener('overlay-closed', () => { closed = true; });
+    el.menu.addEventListener('dile-overlay-opened', () => { opened = true; });
+    el.menu.addEventListener('dile-overlay-closed', () => { closed = true; });
 
     el.open();
     expect(opened).toBe(true);
@@ -39,7 +39,7 @@ describe('dile-editor-link-dialog', () => {
   it('closes with Escape while typing in its inputs', async () => {
     const el = await renderDialog();
     let closed = 0;
-    el.menu.addEventListener('overlay-closed', () => { closed++; });
+    el.menu.addEventListener('dile-overlay-closed', () => { closed++; });
 
     el.open();
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -63,7 +63,7 @@ describe('dile-editor-link-dialog', () => {
 
   describe('accessibility', () => {
     function waitForReady(el) {
-      return new Promise((resolve) => el.menu.addEventListener('overlay-ready', resolve, { once: true }));
+      return new Promise((resolve) => el.menu.addEventListener('dile-overlay-ready', resolve, { once: true }));
     }
 
     function fakeView() {

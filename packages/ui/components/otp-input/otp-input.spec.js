@@ -75,3 +75,20 @@ describe('dile-otp-input required', () => {
   });
 
 });
+
+describe('dile-otp-input enter event names', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('dispatches dile-enter-pressed and the deprecated enter-pressed on Enter', async () => {
+    document.body.innerHTML = '<dile-otp-input></dile-otp-input>';
+    const el = document.body.querySelector('dile-otp-input');
+    await el.updateComplete;
+    const events = [];
+    el.addEventListener('dile-enter-pressed', () => events.push('dile-enter-pressed'));
+    el.addEventListener('enter-pressed', () => events.push('enter-pressed'));
+
+    el.shadowRoot.querySelector('input').dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', keyCode: 13, which: 13 }));
+
+    expect(events).toEqual(['dile-enter-pressed', 'enter-pressed']);
+  });
+});

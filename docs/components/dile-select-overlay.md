@@ -168,7 +168,7 @@ Keep the option `text` representative: it is still used for the typeahead, `high
 ## Events
 
 - **element-changed**: Dispatched when the value property changes. The detail object carries the `name` and `value` of the element.
-- **overlay-opened** / **overlay-closed**: Bubble from the internal [DileOverlay mixin](/mixins/dile-overlay-mixin/) when the options popup opens or closes.
+- **dile-overlay-opened** / **dile-overlay-closed**: Bubble from the internal [DileOverlay mixin](/mixins/dile-overlay-mixin/) when the options popup opens or closes. Up to version 3 they were `overlay-opened` and `overlay-closed`: the old names are still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ## Accessibility
 

@@ -25,10 +25,10 @@ describe('dile-file-preview', () => {
     expect(el.shadowRoot.querySelector('div span').textContent).toContain('report.pdf');
   });
 
-  it('dispatches dile-file-clear when the clear link is clicked', async () => {
+  it('dispatches dile-file-preview-clear when the clear link is clicked', async () => {
     const el = await renderFilePreview('<dile-file-preview fileName="report.pdf"></dile-file-preview>');
     let detail = null;
-    el.addEventListener('dile-file-clear', (e) => { detail = e.detail; });
+    el.addEventListener('dile-file-preview-clear', (e) => { detail = e.detail; });
 
     el.shadowRoot.querySelector('a').click();
 
@@ -47,5 +47,22 @@ describe('dile-file-preview', () => {
 
   it('is exported from the drop-file index', () => {
     expect(customElements.get('dile-file-preview')).toBe(DileFilePreview);
+  });
+});
+
+describe('dile-file-preview clear event names', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('dispatches dile-file-preview-clear and the deprecated dile-file-clear', async () => {
+    document.body.innerHTML = '<dile-file-preview fileName="report.pdf"></dile-file-preview>';
+    const el = document.body.querySelector('dile-file-preview');
+    await el.updateComplete;
+    const events = [];
+    document.body.addEventListener('dile-file-preview-clear', () => events.push('dile-file-preview-clear'));
+    document.body.addEventListener('dile-file-clear', () => events.push('dile-file-clear'));
+
+    el.shadowRoot.querySelector('a').click();
+
+    expect(events).toEqual(['dile-file-preview-clear', 'dile-file-clear']);
   });
 });

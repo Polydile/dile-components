@@ -23,6 +23,23 @@ Search your code (JavaScript, HTML templates and CSS) for every old name in thes
 |---|---|---|
 | `dile-light-mode-switch` | `dile-ligth-mode-changed` | `dile-light-mode-changed` (same `detail`: `{ darkMode, syncName }`) |
 
+#### Events with the `dile-` prefix (old names deprecated)
+
+Every event of the library now starts with `dile-`, so it can't clash with the events of other libraries or of your app. The old names are still dispatched during 4.x, right after the new ones, with the same `detail`, bubbling and composition: your listeners keep working, but move them to the new names before the next major version, which removes the old ones. Listen to only one of the two names, or your handler runs twice.
+
+| Component | Before (deprecated) | Now |
+|---|---|---|
+| `DileOverlay` mixin: `dile-menu-overlay`, `dile-popover`, `dile-select-overlay`, `dile-selector-overlay`, `dile-floating-menu`, `dile-color-picker`, `dile-time-picker`, and `dile-datepicker` (`@dile/utils`)... | `overlay-opened` | `dile-overlay-opened` |
+| Same | `overlay-closed` | `dile-overlay-closed` |
+| `dile-menu-overlay` and the components built on it | `overlay-ready` | `dile-overlay-ready` |
+| `dile-toast-persistent` | `overlay-opened`, `overlay-closed` (the same names as the overlays, so a listener on an ancestor could not tell them apart) | `dile-toast-persistent-opened`, `dile-toast-persistent-closed` |
+| `dile-input` and every input based on it (`dile-input-mask`, `dile-input-number-mask`, `dile-password`, `dile-input-icon`...; `dile-input-phone` and `dile-datepicker` of `@dile/utils`), `dile-otp-input` | `enter-pressed` | `dile-enter-pressed` |
+| `dile-accordion-item` | `accordion-item-opened` | `dile-accordion-item-opened` |
+| `dile-password` | `password-visibility-changed` | `dile-password-visibility-changed` |
+| `dile-file-preview` (and `dile-drop-file`, where it bubbles) | `dile-file-clear` | `dile-file-preview-clear` |
+
+In Lit templates, `@overlay-closed=${...}` becomes `@dile-overlay-closed=${...}`.
+
 #### Removed events and attribute values
 
 | Component | Removed | Use instead |

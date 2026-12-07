@@ -10,7 +10,8 @@ import { messageStyles } from './message-styles.js';
  * validity) and inside `DileForm` components. It is the base class of the other
  * `dile-input-*` components, which customize it through its template getters.
  *
- * @fires enter-pressed - When the user presses the Enter key in the input. Does not bubble. No `detail`.
+ * @fires dile-enter-pressed - When the user presses the Enter key in the input. Does not bubble. No `detail`.
+ * @fires enter-pressed - Deprecated: same as `dile-enter-pressed`, dispatched too during 4.x. Removed in the next major version.
  * @fires input - Native `input` event of the inner input, on every keystroke. Composed, so it can be listened on the component.
  * @cssprop [--dile-input-section-width=100%] - Width of the field (label, input and message).
  * @cssprop [--dile-input-border-width=1px] - Border width of the input.
@@ -315,7 +316,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
 
     /**
 
-     * Dispatches `enter-pressed` when the key is Enter.
+     * Dispatches `dile-enter-pressed` (and the deprecated `enter-pressed`) when the key is Enter.
 
      * @private
 
@@ -323,6 +324,8 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
     _lookForEnter(e) {
         let keycode = (e.keyCode ? e.keyCode : e.which);
         if (keycode == '13') {
+            this.dispatchEvent(new CustomEvent('dile-enter-pressed'));
+            // Deprecated name, dispatched too during 4.x. Removed in the next major version.
             this.dispatchEvent(new CustomEvent('enter-pressed'));
         }
     }

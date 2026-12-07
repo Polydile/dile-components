@@ -7,7 +7,8 @@ import '@dile/iconlib/lucide-icons/eye-off.js';
  * Password form field. It extends `dile-input` (same properties, events, slots and styles) with a
  * password input and an optional button to show / hide the password.
  *
- * @fires password-visibility-changed - When the user clicks the show / hide button. `detail`: `{ visible }`: `true` when the password is now visible. Bubbles and is composed.
+ * @fires dile-password-visibility-changed - When the user clicks the show / hide button. `detail`: `{ visible }`: `true` when the password is now visible. Bubbles and is composed.
+ * @fires password-visibility-changed - Deprecated: same as `dile-password-visibility-changed`, dispatched too during 4.x. Removed in the next major version.
  * @cssprop --dile-password-toggle-padding - Padding of the toggle button. Defaults to `--dile-input-padding`, then `5px`.
  * @cssprop [--dile-password-toggle-margin=0 5px] - Margin of the toggle button.
  * @cssprop --dile-password-toggle-color - Color of the toggle icon. Defaults to `--dile-input-color`, then `#303030`.
@@ -99,13 +100,16 @@ export class DilePassword extends DileInput {
 
   _togglePasswordVisibility() {
     this.passwordVisible = !this.passwordVisible;
-    this.dispatchEvent(new CustomEvent('password-visibility-changed', {
-      bubbles: true,
-      composed: true,
-      detail: {
-        visible: this.passwordVisible,
-      }
-    }));
+    for (const name of ['dile-password-visibility-changed', 'password-visibility-changed']) {
+      // 'password-visibility-changed' is the deprecated name, dispatched too during 4.x.
+      this.dispatchEvent(new CustomEvent(name, {
+        bubbles: true,
+        composed: true,
+        detail: {
+          visible: this.passwordVisible,
+        }
+      }));
+    }
   }
 
 }

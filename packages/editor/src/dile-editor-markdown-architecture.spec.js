@@ -169,7 +169,7 @@ describe('dile-editor-markdown architecture', () => {
       const el = await renderEditor({ content: 'pic' });
       el.focus();
       const dialog = toolbarOf(el).getDialog('imageDialog');
-      const ready = waitForEvent(dialog.menu, 'overlay-ready');
+      const ready = waitForEvent(dialog.menu, 'dile-overlay-ready');
 
       toolbarOf(el).getItemElement('image').button.click();
       await ready;

@@ -77,8 +77,8 @@ Specific to `dile-selector-overlay`:
 }
 ```
 
-- **overlay-opened** / **overlay-closed**: bubble up from the internal `dile-menu-overlay` when the menu opens or closes.
-- **overlay-ready**: bubbles up from the internal `dile-menu-overlay` when the opened menu has finished its opening animation and is ready to get the focus (after `overlay-opened`). No `detail`.
+- **dile-overlay-opened** / **dile-overlay-closed**: bubble up from the internal `dile-menu-overlay` when the menu opens or closes. Up to version 3 they were `overlay-opened` and `overlay-closed`: the old names are still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-overlay-ready**: bubbles up from the internal `dile-menu-overlay` when the opened menu has finished its opening animation and is ready to get the focus (after `dile-overlay-opened`). No `detail`. Up to version 3 it was `overlay-ready`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 Selecting an option always closes the overlay.
 
