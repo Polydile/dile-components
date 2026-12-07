@@ -42,7 +42,7 @@ Importing the class (`country-select/index.js` or `src/DileCountrySelect.js`) us
 
 #### Import paths: always the full file
 
-`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/utils'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/utils/mixins/smooth-scroll`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, and a future `exports` map would stop accepting the short ones:
+`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/utils'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/utils/mixins/smooth-scroll`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, which work everywhere:
 
 | Before | Now |
 |---|---|

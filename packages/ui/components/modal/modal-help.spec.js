@@ -15,7 +15,7 @@ describe('dile-modal-help', () => {
 
   it('renders a trigger button with the default label and a closed inner modal', async () => {
     const el = await renderModalHelp('<dile-modal-help>Help content</dile-modal-help>');
-    const button = el.shadowRoot.querySelector('dile-button-icon');
+    const button = el.shadowRoot.querySelector('dile-button');
     expect(button).toBeTruthy();
     expect(button.textContent.trim()).toBe('Help');
     expect(el.elmodal.opened).toBe(false);
@@ -47,16 +47,13 @@ describe('dile-modal-help default icon', () => {
     document.body.innerHTML = '';
   });
 
-  it('defaults to "material.help", passes it to the inner dile-icon and its icon element is defined', async () => {
+  it('defaults to "material.help", passes it to the inner dile-button and its icon element is defined', async () => {
     document.body.innerHTML = '<dile-modal-help></dile-modal-help>';
     const el = document.body.querySelector('dile-modal-help');
     await el.updateComplete;
     expect(el.icon).toBe('material.help');
 
-    const dileIcon = await innerIconOf(el);
-    await dileIcon.updateComplete;
-    expect(dileIcon.icon).toBe('material.help');
-    const iconlib = dileIcon.shadowRoot.querySelector('dile-iconlib');
+    const iconlib = await buttonIconlibOf(el);
     expect(iconlib.getAttribute('icon')).toBe('material.help');
     expect(iconlib.shadowRoot.querySelector('dile-material-icon-help')).toBeTruthy();
     expect(customElements.get('dile-material-icon-help')).toBeTruthy();
@@ -66,19 +63,15 @@ describe('dile-modal-help default icon', () => {
     document.body.innerHTML = '<dile-modal-help icon="material.close"></dile-modal-help>';
     const el = document.body.querySelector('dile-modal-help');
     await el.updateComplete;
-    const dileIcon = await innerIconOf(el);
-    await dileIcon.updateComplete;
-    expect(dileIcon.shadowRoot.querySelector('dile-iconlib').getAttribute('icon')).toBe('material.close');
+    const iconlib = await buttonIconlibOf(el);
+    expect(iconlib.getAttribute('icon')).toBe('material.close');
   });
 });
 
-async function innerIconOf(el) {
-  const button = el.shadowRoot.querySelector('dile-button-icon');
-  if (!button) {
-    return el.shadowRoot.querySelector('dile-icon');
-  }
+async function buttonIconlibOf(el) {
+  const button = el.shadowRoot.querySelector('dile-button');
   await button.updateComplete;
-  return button.shadowRoot.querySelector('dile-icon');
+  return button.shadowRoot.querySelector('dile-iconlib');
 }
 
 describe('dile-modal-help onlyicon', () => {

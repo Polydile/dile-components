@@ -17,7 +17,7 @@ describe('dile-order-switch', () => {
     const el = await renderOrderSwitch('<dile-order-switch label="Name"></dile-order-switch>');
 
     expect(el.value).toBe('asc');
-    expect(el.shadowRoot.querySelector('dile-button-icon')).toBeTruthy();
+    expect(el.shadowRoot.querySelector('dile-button')).toBeTruthy();
     expect(el.shadowRoot.querySelector('a').textContent.trim()).toBe('Name');
   });
 

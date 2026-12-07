@@ -32,7 +32,7 @@ grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|pass
 
 ### Deprecated components
 
-- `dile-button-icon` (`packages/ui/components/button/src/DileButtonIcon.js`, `button-icon.js`, exported from `components/button/index.js`): `dile-button` accepts the same `icon` values. It logs no warning. Before removing it, replace its uses inside `@dile/crud` (see `icons-after-4.md`).
+- `dile-button-icon` (`packages/ui/components/button/src/DileButtonIcon.js`, `button-icon.js`, exported from `components/button/index.js`): `dile-button` accepts the same `icon` values. It logs no warning. `@dile/crud` no longer uses it, but `@dile/ui` still does in `DileModalHelp.js` and `DileOrderSwitch.js`: replace those uses with `dile-button` before removing it.
 
 ### Property aliases
 

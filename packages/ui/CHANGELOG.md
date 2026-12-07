@@ -147,7 +147,7 @@ Two English default texts were fixed: the drop zone of `dile-drop-file` says "Dr
 
 #### Import paths: always the full file
 
-`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/ui'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/ui/mixins/form`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, and a future `exports` map would stop accepting the short ones:
+`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/ui'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/ui/mixins/form`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, which work everywhere:
 
 | Before | Now |
 |---|---|
@@ -183,6 +183,7 @@ Changes to check:
 
   The `.icon svg` styles of the built-in icons are gone: style the icons with `--dile-selector-icon-color`, `--dile-selector-selected-icon-color` and `--dile-selector-icon-size`. The protected `iconElement()` method is removed.
 - `dile-selector-overlay`: `icon` takes a `"family.name"` string of any family. It was a bare Lucide name: `icon="settings"` is now `icon="lucide.settings"`. The default is `"lucide.ellipsis-vertical"`. The trigger renders `dile-icon-badge` (with a label) or `dile-iconlib` (without one) instead of `dile-lucide-badge` / `dile-lucide-icon`. The custom properties are the same (`--dile-badge-*`, `--dile-icon-*`).
+- `dile-modal-help` (its button) and `dile-order-switch` (its arrow) render `dile-button` instead of the deprecated `dile-button-icon`. The `--dile-button-*` custom properties are the same. Without a theme, the icon on hover now follows `--dile-button-hover-text-color` (`#303030` by default) instead of `#888`: set `--dile-button-icon-hover-color` to choose it.
 - An icon of `@dile/iconlib` whose module is not imported keeps its space empty and logs a warning naming the module to import, once per icon. `dile-selector-item` and `dile-select-overlay` used to render nothing in that case.
 
 #### Changed defaults and behaviour

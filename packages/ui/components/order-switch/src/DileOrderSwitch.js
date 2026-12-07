@@ -1,7 +1,7 @@
 import { html, css, LitElement } from "lit";
 import { DileEmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
 import { switchLeftIcon } from '@dile/icons/index.js';
-import '../../button/button-icon.js'
+import '../../button/button.js';
 
 
 /**
@@ -77,7 +77,7 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmitChange(LitElemen
         color: inherit;
         text-decoration: var(--dile-order-switch-text-decoration, none);
       }
-      dile-button-icon {
+      dile-button {
         transform: rotate(-90deg);
         margin-right: 0.4rem;
         transition: transform 0.3s ease-in-out;
@@ -95,11 +95,11 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmitChange(LitElemen
   render() {
     return html`
       <div>
-        <dile-button-icon 
-          .icon="${switchLeftIcon}" 
+        <dile-button
+          .icon=${switchLeftIcon}
           class="${this.value}"
           @click=${this.toggle}
-        ></dile-button-icon>
+        ></dile-button>
         <a class="${this.selected ? 'text-selected' : ''}" href="#" @click=${this.onlyChange}>
           ${this.label}
         </a>

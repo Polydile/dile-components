@@ -1,11 +1,11 @@
 import { LitElement, html, css } from 'lit';
 import '@dile/iconlib/material-icons/help.js';
 import '../../icon/icon.js';
-import '../../button/button-icon.js'
+import '../../button/button.js';
 
 /**
  * Help button (or icon) that opens a `dile-modal` with a title and the slotted help content.
- * The custom properties of `dile-modal`, `dile-button-icon` and `dile-icon` also apply.
+ * The custom properties of `dile-modal`, `dile-button` and `dile-icon` also apply.
  *
  * @fires dile-modal-opened - From the inner `dile-modal`, when the help box opens. `detail`: the inner `dile-modal` element. Bubbles and is composed.
  * @fires dile-modal-closed - From the inner `dile-modal`, when the help box closes for any reason. `detail`: the inner `dile-modal` element. Bubbles and is composed.
@@ -86,10 +86,10 @@ export class DileModalHelp extends LitElement {
             ${this.onlyIcon
                 ? html`<dile-icon .icon=${this.icon} @click=${this.open} rounded></dile-icon>`
                 : html`
-                    <dile-button-icon 
-                        .icon="${this.icon}" 
+                    <dile-button
+                        .icon=${this.icon}
                         @click=${this.open}
-                    >${this.label}</dile-button-icon>    
+                    >${this.label}</dile-button>
                 `
             }
             <dile-modal id="elmodal" showCloseIcon>
