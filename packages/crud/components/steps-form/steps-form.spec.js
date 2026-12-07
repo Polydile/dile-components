@@ -81,6 +81,15 @@ describe('dile-steps-form', () => {
     return [...el.querySelectorAll('test-step-form')];
   }
 
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    const el = await renderStepsForm('heading="Signup"');
+
+    expect(el.heading).toBe('Signup');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.querySelector('.header .title').textContent).toBe('Signup');
+  });
+
   it('takes the step labels from the label attribute of each step', async () => {
     const el = await renderStepsForm();
 

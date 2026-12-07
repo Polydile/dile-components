@@ -25,8 +25,8 @@ export class DileCrudUpdate extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
-      /** Title shown above the form. Nothing is rendered when empty. */
-      title: { type: String },
+      /** Title shown above the form (it was `title` up to version 2). Nothing is rendered when empty. */
+      heading: { type: String },
       /** Id of the record to update. */
       relatedId: { type: String },
       /** Endpoint of the resource, without the record id. */
@@ -83,8 +83,8 @@ export class DileCrudUpdate extends DileI18nMixin(LitElement) {
   /** @private Template of the title. */
   get titleTemplate() {
     return html`
-        ${this.title
-            ? html`<h1>${this.title}</h1>`
+        ${this.heading
+            ? html`<h1>${this.heading}</h1>`
             : ''
         }    
     `;

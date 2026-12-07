@@ -105,7 +105,7 @@ Click any icon to see how to use it in your own project.
     }
 
     render() {
-      return html`<dile-crud title="Icon Catalog" .config="${this.config}"></dile-crud>`;
+      return html`<dile-crud heading="Icon Catalog" .config="${this.config}"></dile-crud>`;
     }
   }
   customElements.define('demo-icon-catalog-list', DemoIconCatalogList);

@@ -37,7 +37,7 @@ Use the component.
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `title` | `String` | `undefined` | Title for the crud component. Optional. |
+| `heading` | `String` | `undefined` | Title for the crud component. Optional. Up to version 2 it was `title`: renamed because `title` is also the native attribute of the tooltip. |
 | `config` | `Object` | `undefined` | The configuration object that customizes the behavior and functionality of the CRUD system. |
 | `actionIds` | `Array` | `[]` | The list of IDs for the items selected for batch operations. |
 | `batchLimit` | `Number` | `undefined` | Maximum number of items a batch action accepts. It is set from the `crud-list-batch-limit-changed` event of the list and handed to the actions component as `maxItems`. |
@@ -509,7 +509,7 @@ class DemoCountryCrudViewSwitch extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Countries with view switch"
+        heading="Countries with view switch"
         .config="${this.config}"
       ></dile-crud>
     `;
@@ -565,7 +565,7 @@ class DemoCountryCrudDeleteMessage extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Countries with custom delete message"
+        heading="Countries with custom delete message"
         .config="${this.config}"
       ></dile-crud>
     `;

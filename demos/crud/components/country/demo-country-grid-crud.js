@@ -29,7 +29,7 @@ export class DemoCountriesGridCrud extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Countries with DataGrid"
+        heading="Countries with DataGrid"
         .config="${this.config}"
       ></dile-crud>
     `;

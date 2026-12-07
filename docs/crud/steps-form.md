@@ -33,7 +33,7 @@ import '@dile/crud/components/steps-form/step-form.js';
 Place the `dile-step-form` elements as direct children of `dile-steps-form`. Every step contains a form component in its `form` slot.
 
 ```html
-<dile-steps-form title="New order" endpoint="/api/orders/1">
+<dile-steps-form heading="New order" endpoint="/api/orders/1">
   <dile-step-form label="Customer" endpoint="/api/orders/1/customer">
     <order-customer-form slot="form"></order-customer-form>
   </dile-step-form>
@@ -105,7 +105,7 @@ You can also call the `reload()` and `setData()` methods of the container.
 ### Properties
 
 - **endpoint**: String, URL of the resource loaded with a GET request to fill the forms.
-- **title**: String, title displayed in the header, before the label of the current step.
+- **heading**: String, title displayed in the header, before the label of the current step. Up to version 2 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **steps**: Array, labels of the steps. Optional: by default the `label` of every `dile-step-form` is used.
 - **current**: Number, zero-based index of the current step.
 - **reached**: Number, highest step index reached.

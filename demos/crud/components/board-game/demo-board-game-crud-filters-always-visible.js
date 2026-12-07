@@ -28,7 +28,7 @@ export class DemoBoardGamesCrudFiltersAlwaysVisible extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Board games"
+        heading="Board games"
         filtersAlwaysVisible
         .config="${this.config}"
       ></dile-crud>

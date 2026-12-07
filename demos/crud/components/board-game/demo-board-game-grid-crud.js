@@ -28,7 +28,7 @@ export class DemoBoardGamesGridCrud extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Board Games with DataGrid"
+        heading="Board Games with DataGrid"
         .config="${this.config}"
       ></dile-crud>
     `;

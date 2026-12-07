@@ -73,8 +73,8 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
     return {
       /** Labels of the steps. When empty, the `label` of each `dile-step-form` is used. */
       steps: { type: Array },
-      /** Title shown in the header, before the label of the current step. */
-      title: { type: String },
+      /** Title shown in the header, before the label of the current step (it was `title` up to version 2). */
+      heading: { type: String },
       /** URL of the resource loaded with a `GET` request to fill the forms of every step. */
       endpoint: { type: String },
       /** Zero-based index of the current step. */
@@ -223,11 +223,11 @@ export class DileStepsForm extends DileI18nMixin(LitElement) {
 
   /** @private Template of the header. */
   get headerTemplate() {
-    if (!this.title && !this.currentStepLabel) return "";
+    if (!this.heading && !this.currentStepLabel) return "";
     return html`
       <div class="header" tabindex="-1" role="status">
-        ${this.title
-          ? html`<span class="title">${this.title}</span
+        ${this.heading
+          ? html`<span class="title">${this.heading}</span
               ><span class="separator">›</span
               ><span class="step-label">${this.currentStepLabel}</span>`
           : html`<span class="step-label">${this.currentStepLabel}</span>`}

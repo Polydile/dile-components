@@ -28,7 +28,7 @@ export class DemoBoardGamesCrud extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Board games"
+        heading="Board games"
         .config="${this.config}"
       ></dile-crud>
     `;

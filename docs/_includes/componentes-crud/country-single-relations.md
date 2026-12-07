@@ -32,7 +32,7 @@ export class DemoCountryRelations extends LitElement {
     ${this.country
       ? html `
         <dile-crud
-          title="Juegos de ${this.country.name}"
+          heading="Juegos de ${this.country.name}"
           .config="${this.boardGameConfig}"
           belongsTo="country"
           relationId="${this.country.id}"

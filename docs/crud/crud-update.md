@@ -29,7 +29,7 @@ Use the component.
 
 ```html
 <dile-crud-update
-  title="Update a country"
+  heading="Update a country"
   endpoint="api/countries"
   relatedId="4"
   .formTemplate=${() => html`<demo-country-form id="updateform"></demo-country-form>`}
@@ -38,7 +38,7 @@ Use the component.
 
 ### Properties
 
-- **title**: String, optionally you can specify a title to head the form.
+- **heading**: String, optionally you can specify a title to head the form. Up to version 2 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **endpoint**: String, the endpoint of the related resource (without its id).
 - **relatedId**: String, the id of the record you want to edit in the resource.
 - **actionLabel**: String, the text of the form submission button.
@@ -120,7 +120,7 @@ To implement the update component, we will need a component that acts as a form.
     render() {
       return html`
         <dile-crud-update
-          title="Update a country"
+          heading="Update a country"
           endpoint="https://timer.escuelait.com/api/countries"
           loadOnInit
           relatedId="${this.relatedId}"
@@ -181,7 +181,7 @@ To implement the update component, we will need a component that acts as a form.
         </dile-select>
 
         <dile-crud-update
-          title="Update a country"
+          heading="Update a country"
           endpoint="https://timer.escuelait.com/api/countries"
           loadOnInit
           relatedId="${this.relatedId}"

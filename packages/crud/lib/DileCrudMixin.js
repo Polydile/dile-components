@@ -74,7 +74,7 @@ export const DileCrudMixin = (superclass) => class extends superclass {
             >
                 <dile-crud-update
                     id="updateElement"
-                    title="${this.updateLabelComputed(this.config.labels.updateWindowTitle, this.translations)}"
+                    heading="${this.updateLabelComputed(this.config.labels.updateWindowTitle, this.translations)}"
                     endpoint="${this.config.endpoint}"
                     .responseAdapter=${this.config.responseAdapter}
                     .formTemplate=${this.config.templates.updateForm}

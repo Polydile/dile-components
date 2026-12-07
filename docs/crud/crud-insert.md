@@ -29,7 +29,7 @@ Use the component.
 
 ```html
 <dile-crud-insert
-  title="Insert a country"
+  heading="Insert a country"
   endpoint="api/countries"
   .formTemplate=${ () => html`<demo-country-form id="insertform"></demo-country-form>` }
 ></dile-crud-insert>
@@ -37,7 +37,7 @@ Use the component.
 
 ### Properties
 
-- **title**: String, optionally you can specify a title to head the form.
+- **heading**: String, optionally you can specify a title to head the form. Up to version 2 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **endpoint**: String, the endpoint of the resource where we want to insert records.
 - **actionLabel**: String, the text of the form submission button.
 - **belongsTo**: String, specifies the parent resource this record belongs to (See belongsTo explanations below).
@@ -145,7 +145,7 @@ To implement the insertion component, you will need a component that acts as a f
     render() {
       return html`
         <dile-crud-insert
-          title="Insert a country"
+          heading="Insert a country"
           endpoint="https://timer.escuelait.com/api/countries"
           .formTemplate=${() => html`<demo-country-form id="insertform"></demo-country-form>`}
         ></dile-crud-insert>
@@ -188,7 +188,7 @@ As you can see in the following example, when using the `dile-crud-insert` compo
     render() {
       return html`
         <dile-crud-insert
-          title="Insert a board game"
+          heading="Insert a board game"
           endpoint="https://timer.escuelait.com/api/board-games"
           belongsTo="country"
           relationId="1"

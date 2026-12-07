@@ -27,7 +27,7 @@ export class DemoCountriesSwitchCrud extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Countries with view switch"
+        heading="Countries with view switch"
         .config="${this.config}"
       ></dile-crud>
     `;

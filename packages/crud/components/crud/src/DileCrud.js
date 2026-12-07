@@ -164,8 +164,8 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
 
     static get properties() {
       return {
-        /** Optional title shown at the top. */
-        title: { type: String },
+        /** Optional title shown at the top (it was `title` up to version 2). */
+        heading: { type: String },
         /** Resource config object that defines the endpoint, templates, labels, actions, filters, sort, pagination, validation and customization of the CRUD. */
         config: { type: Object },
         /** Ids of the items selected for batch actions. */
@@ -236,8 +236,8 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
     render() {
         return html`
             <header>
-                ${this.title 
-                    ? html`<h1 class="main-crud-title">${this.title}</h1>`
+                ${this.heading 
+                    ? html`<h1 class="main-crud-title">${this.heading}</h1>`
                     : ''
                 }
                 ${this.config.customization.disableInsert ? '' : this.insertButtomTemplate}
@@ -306,7 +306,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 blocking
             >
                 <dile-crud-insert
-                    title=${this.insertLabelComputed(this.config.labels.insertWindowTitle, this.translations)}
+                    heading=${this.insertLabelComputed(this.config.labels.insertWindowTitle, this.translations)}
                     endpoint="${this.config.endpoint}"
                     .responseAdapter=${this.config.responseAdapter}
                     .formTemplate=${this.config.templates.insertForm}

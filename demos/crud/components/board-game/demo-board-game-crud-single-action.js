@@ -28,7 +28,7 @@ export class DemoBoardGamesCrudSingleAction extends LitElement {
   render() {
     return html`
       <dile-crud
-        title="Board games"
+        heading="Board games"
         singleActionDispatcher="DeleteAction"
         .config="${this.config}"
       ></dile-crud>

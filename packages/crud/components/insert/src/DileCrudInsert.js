@@ -26,8 +26,8 @@ export class DileCrudInsert extends DileI18nMixin(LitElement) {
     
     static get properties() {
         return {
-            /** Title shown above the form. Nothing is rendered when empty. */
-            title: { type: String },
+            /** Title shown above the form (it was `title` up to version 2). Nothing is rendered when empty. */
+            heading: { type: String },
             /** Endpoint of the resource where the record is inserted. */
             endpoint: { type: String },
             /** Text of the submit button. When empty, a translated text is used. */
@@ -79,8 +79,8 @@ export class DileCrudInsert extends DileI18nMixin(LitElement) {
     /** @private Template of the title. */
     get titleTemplate() {
         return html`
-            ${this.title
-                ? html`<h1>${this.title}</h1>`
+            ${this.heading
+                ? html`<h1>${this.heading}</h1>`
                 : ''
             }    
         `;

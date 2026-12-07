@@ -4,6 +4,25 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+Major version (3.0.0): it needs `@dile/ui` 4 and renames the `title` property of four components. Follow the upgrade guide below, and the one of `@dile/ui` 4 (`packages/ui/CHANGELOG.md`).
+
+### Upgrading from 2.x
+
+#### `title` is now `heading`
+
+The `title` property of these components was also the native `title` attribute of HTML, so the browser showed it as a tooltip over the whole component (over the whole CRUD, in `dile-crud`). It is renamed to `heading`, in the attribute (`heading="..."`) and in the property (`.heading=${...}`, `el.heading = ...`). Nothing else changes: same rendering and styles. The `insertWindowTitle`, `updateWindowTitle` and `helpTitle` labels of the configuration keep their names.
+
+| Component | Before | Now |
+|---|---|---|
+| `dile-crud` | `title` | `heading` |
+| `dile-crud-insert` | `title` | `heading` |
+| `dile-crud-update` | `title` | `heading` |
+| `dile-steps-form` | `title` | `heading` |
+
+A `title` left on these elements is not an error: it becomes a plain native `title` again (a tooltip), and the component shows no heading. Search your templates for `<dile-crud title=`, `<dile-crud-insert title=`, `<dile-crud-update title=`, `<dile-steps-form title=` and for `.title` on these elements.
+
+The components of `@dile/ui` that `@dile/crud` uses changed too (for example `dile-card`, `dile-modal-help` and `dile-confirm-text` use `heading` instead of `title`): see the upgrade guide of `@dile/ui` 4 if you use them in your forms or templates.
+
 ### Changed
 
 - Needs `@dile/ui` 4. `dile-data-grid` no longer dispatches `item-checkbox-changed`: `dile-crud-list` listens to `dile-data-grid-item-selected` from the grid (`config.grid.columns` or a `dile-data-grid` in `templates.grid`) and dispatches `item-checkbox-changed` (`detail`: `{ checked, itemId }`) itself, so `dile-crud` and your listeners keep working. `dile-crud-list-item` still dispatches `item-checkbox-changed`.

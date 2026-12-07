@@ -988,3 +988,33 @@ describe('dile-crud config.validation', () => {
     expect(actions.validationMessages).toEqual(validation.messages);
   });
 });
+
+describe('dile-crud heading', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    const config = new CrudConfigBuilder('https://example.test/api/countries', {
+      customization: {
+        disableInsert: true,
+        disableHelp: true,
+        disableKeywordSearch: true,
+        disableSort: true,
+        disableFilter: true,
+        disablePagination: true,
+      },
+    }).getConfig();
+
+    const el = document.createElement('dile-crud');
+    el.config = config;
+    el.setAttribute('heading', 'Countries');
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    expect(el.heading).toBe('Countries');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.querySelector('h1.main-crud-title').textContent).toBe('Countries');
+  });
+});
