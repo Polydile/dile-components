@@ -11,10 +11,16 @@ import { DileNativeValidity, DileEmmitChange, FIELD_MESSAGE_ID } from '../../../
  * native file picker. Shows a preview of the selected file (or one per file in
  * `multiple` mode), validates the file extensions and sets the files as the form value.
  *
- * @fires dile-drop-file-changed - When the selected files change (selection, drop, removal or `clear()`). `detail`: `{ file, files }`: `file` is the selected file (the first one in `multiple` mode, `null` when empty) and `files` the array of all the selected files. Bubbles and is composed.
+ * @fires dile-drop-file-changed - When the selected files change (selection, drop, removal or `clear()`). `detail`: `{ file, files }`: `file` is the selected file (the first one in `multiple` mode, `null` when empty) and `files` the array of all the selected files. Bubbles and is composed. Not dispatched for files rejected by `allowedExtensions`.
+ * @fires element-changed - When the selected files change, at the same moments as `dile-drop-file-changed` (never for rejected files). `detail`: `{ name, value }`.
  * @fires dile-file-clear - When the user clicks the remove icon of a file preview (it comes from the inner `dile-file-preview`). `detail`: `{ fileName }`: the name of the removed file. Bubbles and is composed.
  * @cssprop [--dile-drop-zone-min-height=auto] - Minimum height of the drop zone.
  * @cssprop [--dile-drop-zone-border-color=#ccc] - Color of the dashed border of the drop zone.
+ * @cssprop [--dile-drop-zone-color=#ccc] - Text color of the drop zone.
+ * @cssprop [--dile-drop-zone-font-size=16px] - Font size of the drop zone.
+ * @cssprop [--dile-drop-zone-padding=1rem] - Padding of the drop zone.
+ * @cssprop [--dile-drop-zone-hover-border-color=#333] - Border color of the drop zone while a file is dragged over it.
+ * @cssprop [--dile-drop-zone-hover-color=#333] - Text color of the drop zone while a file is dragged over it.
  * @cssprop [--dile-input-section-width=100%] - Width of the label section.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
  * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
@@ -42,11 +48,14 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     labelStyles,
     messageStyles,
     css`
-      * { box-sizing: border-box; }
       :host {
         display: block;
+        box-sizing: border-box;
         margin-bottom: 10px;
         padding-bottom: 1px;
+      }
+      *, *::before, *::after {
+        box-sizing: border-box;
       }
       #dropZone {
         width: 100%;
@@ -56,19 +65,19 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: #ccc;
-        font-size: 16px;
+        color: var(--dile-drop-zone-color, #ccc);
+        font-size: var(--dile-drop-zone-font-size, 16px);
         transition: border-color 0.3s, color 0.3s;
         cursor: pointer;
-        padding: 1rem;
+        padding: var(--dile-drop-zone-padding, 1rem);
       }
 
       p {
         margin: 0.5rem;
       }
       #dropZone.hover {
-        border-color: #333;
-        color: #333;
+        border-color: var(--dile-drop-zone-hover-border-color, #333);
+        color: var(--dile-drop-zone-hover-color, #333);
       }
 
       input[type="file"] {
@@ -106,7 +115,8 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
       /**
        * Allowed file extensions, lowercase and without the dot (e.g. `['pdf', 'docx']`).
        * Empty array or `['*']` allows any extension. Files with other extensions are
-       * discarded and the error message is shown.
+       * discarded before any change event is dispatched and the error message is shown.
+       * In single mode, a rejected file also clears the previously selected file.
        */
       allowedExtensions: { type: Array },
       /** Error message shown when a file is not allowed; the list of `allowedExtensions` is appended to it. */
@@ -259,20 +269,38 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
       this._processMultipleFiles(files);
       return;
     }
-    this.internals.setFormValue(files.length > 0 ? files[0] : null);
-    if (files.length > 0) {
-      this.fileName = files[0].name;
-      this.emmitChange();
-      this._emitDropFileChanged(files[0]);
-      if(this._isValidExtension(this.fileName)) {
-        this.message = this.firstMessage || '';
-        this.errored = false;
-      } else {
-        this.clear();
-        this.message = `${this.extensionErrorMessage} ${this.allowedExtensions.join(', ')}`;
-        this.errored = true;
-      }
+    if (files.length === 0) {
+      this.internals.setFormValue(null);
+      return;
     }
+    const file = files[0];
+    if (!this._isValidExtension(file.name)) {
+      this._rejectFile();
+      return;
+    }
+    this.internals.setFormValue(file);
+    this.fileName = file.name;
+    this.message = this.firstMessage || '';
+    this.errored = false;
+    this.emmitChange();
+    this._emitDropFileChanged(file);
+  }
+
+  // Discards a file with a not allowed extension, before any change event is dispatched.
+  // The previous file, if any, is cleared (and that change is notified).
+  _rejectFile() {
+    if (this.fileName) {
+      this.clear();
+    } else {
+      this.fileInput.value = '';
+      this.internals.setFormValue(null);
+    }
+    this._showExtensionError();
+  }
+
+  _showExtensionError() {
+    this.message = `${this.extensionErrorMessage} ${this.allowedExtensions.join(', ')}`;
+    this.errored = true;
   }
 
   _processMultipleFiles(files) {
@@ -284,14 +312,18 @@ export class DileDropFile extends DileNativeValidity(DileEmmitChange(LitElement)
     }
     const validFiles = incoming.filter(file => this._isValidExtension(file.name));
     const newFiles = validFiles.filter(file => !this.files.some(current => this._isSameFile(current, file)));
-    this.files = [...this.files, ...newFiles];
     if (validFiles.length < incoming.length) {
-      this.message = `${this.extensionErrorMessage} ${this.allowedExtensions.join(', ')}`;
-      this.errored = true;
+      this._showExtensionError();
     } else {
       this.message = this.firstMessage || '';
       this.errored = false;
     }
+    if (newFiles.length === 0) {
+      // Nothing changed: restore the input files without notifying a change
+      this._syncFileInput();
+      return;
+    }
+    this.files = [...this.files, ...newFiles];
     this._syncFiles();
   }
 

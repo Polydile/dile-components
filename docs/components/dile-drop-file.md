@@ -50,7 +50,7 @@ Use the component
 | `dropLabel` | `String` | `"Drop here your file"` | Label displayed inside the drop zone, instructing the user to drop a file. |
 | `buttonLabel` | `String` | `"Select file"` | Label of the button shown in the drop zone. |
 | `selectedFileLabel` | `String` | `"Selected file"` | Label shown when a file is selected. |
-| `allowedExtensions` | `Array` | `[]` | Specifies the allowed file extensions for validation. Use `['*']` to allow any file extension. Example: `['pdf', 'doc', 'docx']`. |
+| `allowedExtensions` | `Array` | `[]` | Specifies the allowed file extensions for validation. Use `['*']` to allow any file extension. Example: `['pdf', 'doc', 'docx']`. Files with other extensions are discarded before any change event is dispatched; in single mode a rejected file also clears the previous one. |
 | `extensionErrorMessage` | `String` | `"Only this file extensions are allowed: "` | Error message displayed when the selected file does not match the allowed extensions. |
 | `accept` | `String` | `""` | Specifies the types of files allowed, filtering the native file picker. Example: `"application/pdf,image/*"` or `"image/*"`. When empty (default), no filtering is applied. |
 | `multiple` | `Boolean` | `false` | Enables multiple file selection. Files from successive drops or selections are accumulated (duplicates are ignored) and each one gets its own preview with a remove option. |
@@ -98,6 +98,11 @@ Custom property | Description | Default
 --dile-input-label-font-weight | Font weight of the label | normal
 --dile-input-section-width | Width of the input section | 100%
 --dile-drop-zone-border-color | Drop section border color | #ccc
+--dile-drop-zone-color | Text color of the drop zone | #ccc
+--dile-drop-zone-font-size | Font size of the drop zone | 16px
+--dile-drop-zone-padding | Padding of the drop zone | 1rem
+--dile-drop-zone-hover-border-color | Border color of the drop zone while a file is dragged over it | #333
+--dile-drop-zone-hover-color | Text color of the drop zone while a file is dragged over it | #333
 --dile-required-indicator | Content of the required indicator shown after the label | "*"
 --dile-required-indicator-color | Color of the required indicator | inherit
 --dile-required-indicator-font-weight | Font weight of the required indicator | inherit
@@ -118,8 +123,8 @@ Custom property | Description | Default
 ### Custom Events
 
 - **dile-file-clear**: Fired when the user clicks the remove icon of a file preview. The detail object contains `fileName` (the name of the removed file).
-- **dile-drop-file-changed**: Dispatched when the file input value changes. The detail object contains `file` (the selected file, or the first one in `multiple` mode, `null` if empty) and `files` (array with all the selected files).
-- **element-changed**: This event is dispatched when value on the input changes. In the event detail will send the element name and value properties.
+- **dile-drop-file-changed**: Dispatched when the file input value changes. The detail object contains `file` (the selected file, or the first one in `multiple` mode, `null` if empty) and `files` (array with all the selected files). It is not dispatched for files rejected by `allowedExtensions`.
+- **element-changed**: This event is dispatched when value on the input changes. In the event detail will send the element name and value properties. Like `dile-drop-file-changed`, it is not dispatched for rejected files.
 
 ## dile-file-preview
 

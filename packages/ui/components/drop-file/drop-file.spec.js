@@ -110,6 +110,88 @@ describe('dile-drop-file', () => {
     expect(eventDetail.file).toBeNull();
   });
 
+  describe('extension validation', () => {
+    function drop(el, names) {
+      const dataTransfer = new DataTransfer();
+      names.forEach(name => dataTransfer.items.add(new File(['content'], name, { lastModified: 1 })));
+      el.shadowRoot.querySelector('#dropZone')
+        .dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+      return el.updateComplete;
+    }
+
+    function recordEvents(el) {
+      const events = [];
+      el.addEventListener('element-changed', (e) => events.push(['element-changed', e.detail.value]));
+      el.addEventListener('dile-drop-file-changed', (e) => events.push(['dile-drop-file-changed', e.detail.file]));
+      return events;
+    }
+
+    it('does not dispatch change events for a rejected file', async () => {
+      const el = await renderDropFile('<dile-drop-file></dile-drop-file>');
+      el.allowedExtensions = ['pdf'];
+      const events = recordEvents(el);
+
+      await drop(el, ['virus.exe']);
+
+      expect(events).toEqual([]);
+      expect(el.value).toBeUndefined();
+      expect(el.fileName).toBe('');
+      expect(el.errored).toBe(true);
+    });
+
+    it('notifies only the removal of the previous file when a rejected file replaces it', async () => {
+      const el = await renderDropFile('<dile-drop-file></dile-drop-file>');
+      el.allowedExtensions = ['pdf'];
+      await drop(el, ['doc.pdf']);
+      const events = recordEvents(el);
+
+      await drop(el, ['virus.exe']);
+
+      expect(events.every(([, value]) => !value)).toBe(true);
+      expect(events.map(([name]) => name).sort()).toEqual(['dile-drop-file-changed', 'element-changed']);
+    });
+
+    it('dispatches change events with an allowed file', async () => {
+      const el = await renderDropFile('<dile-drop-file></dile-drop-file>');
+      el.allowedExtensions = ['pdf'];
+      const events = recordEvents(el);
+
+      await drop(el, ['doc.pdf']);
+
+      expect(events.map(([name, value]) => [name, value.name])).toEqual([
+        ['element-changed', 'doc.pdf'],
+        ['dile-drop-file-changed', 'doc.pdf'],
+      ]);
+      expect(el.errored).toBe(false);
+    });
+
+    it('does not dispatch change events in multiple mode when every file is rejected', async () => {
+      const el = await renderDropFile('<dile-drop-file multiple></dile-drop-file>');
+      el.allowedExtensions = ['pdf'];
+      const events = recordEvents(el);
+
+      await drop(el, ['a.exe', 'b.exe']);
+
+      expect(events).toEqual([]);
+      expect(el.value).toEqual([]);
+      expect(el.errored).toBe(true);
+    });
+  });
+
+  it('applies the drop zone custom properties and border-box sizing', async () => {
+    const el = await renderDropFile(`<dile-drop-file style="
+      --dile-drop-zone-padding: 3px;
+      --dile-drop-zone-font-size: 20px;
+      --dile-drop-zone-color: rgb(1, 2, 3);
+    "></dile-drop-file>`);
+    const style = getComputedStyle(el.shadowRoot.querySelector('#dropZone'));
+    expect(style.paddingTop).toBe('3px');
+    expect(style.fontSize).toBe('20px');
+    expect(style.color).toBe('rgb(1, 2, 3)');
+    expect(style.boxSizing).toBe('border-box');
+    expect(getComputedStyle(el).boxSizing).toBe('border-box');
+  });
+
   describe('multiple mode', () => {
     function createFile(name, content = 'content') {
       return new File([content], name, { lastModified: 1 });
