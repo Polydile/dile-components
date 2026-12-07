@@ -32,6 +32,11 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
       openModalIcon: { type: String },
       /** Closes the modal when the form is saved successfully. */
       closeOnSuccess: { type: Boolean },
+      /**
+       * Where the modal shows the form: `center` (a centred box), `end` or `start` (a side sheet on that edge).
+       * See the `placement` property of `dile-modal`.
+       */
+      placement: { type: String },
     };
   }
 
@@ -43,6 +48,7 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
   constructor() {
     super();
     this.openModalLabel = "Open"
+    this.placement = 'center';
   }
 
   render() {
@@ -51,6 +57,7 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
         id="modalElement"
         blocking
         showCloseIcon
+        placement=${this.placement}
         @save-success=${this.doSuccessActions}
       >
         <section>

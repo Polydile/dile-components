@@ -40,6 +40,10 @@ function updateScrollLock() {
  * it when it closes, locks the page scroll while any modal is opened, and closes with Escape
  * (only the topmost modal), a click on the background (unless `blocking`) or the optional close icon.
  *
+ * With `placement="end"` or `placement="start"` the content is shown as a side sheet (also known as
+ * drawer, off-canvas or slide-over): a full-height panel that slides in from that edge of the viewport,
+ * with the same behaviour, events and methods as the centred box.
+ *
  * @fires dile-modal-opened - When the modal becomes opened, by `open()` or by setting `opened`. `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @fires dile-modal-closed - When the modal becomes closed for any reason: `close()`, setting `opened`, a click on the background, Escape or the close icon. `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @fires dile-modal-background-closed - When the modal closes because the user clicked the background layer (after `dile-modal-closed`). `detail`: the `dile-modal` element itself. Bubbles and is composed.
@@ -72,9 +76,12 @@ function updateScrollLock() {
  * @cssprop [--dile-modal-close-button-hover-background-color=rgba(0, 0, 0, 0.07)] - Background of the close button on hover.
  * @cssprop --dile-modal-close-button-focus-color - Color of the focus ring of the close button. Defaults to `--dile-primary-color`, then `#2962FF`.
  * @cssprop [--dile-modal-close-icon-top=8px] - Top position of the close button.
- * @cssprop [--dile-modal-close-icon-right=8px] - Right position of the close button.
+ * @cssprop [--dile-modal-close-icon-right=8px] - Distance of the close button to the right edge of the content (to the left edge in right-to-left pages).
  * @cssprop [--dile-modal-close-icon-cursor=pointer] - Cursor of the close icon.
  * @cssprop [--dile-modal-extra-top-separation-when-icon=10px] - Extra top padding of the content when the close icon is shown.
+ * @cssprop [--dile-modal-sheet-width=min(480px, 100vw)] - Width of the side sheet (`placement` `start` or `end`).
+ * @cssprop [--dile-modal-sheet-max-width=100vw] - Maximum width of the side sheet.
+ * @cssprop [--dile-modal-sheet-border-radius=0] - Border radius of the side sheet.
  */
 export class DileModal extends LitElement {
   static get properties() {
@@ -99,6 +106,12 @@ export class DileModal extends LitElement {
       /**
        * Accessible label of the close icon button. Attribute: `closelabel`. Default: "Close", translated to the language of the element (see `DILE_TEXTS`). */
       closeLabel: { type: String },
+      /**
+       * Where the content is shown: `center` (a centred box), `end` (a side sheet on the inline-end edge:
+       * right in left-to-right pages, left in right-to-left ones) or `start` (a side sheet on the inline-start edge).
+       * Other values work like `center`.
+       */
+      placement: { type: String, reflect: true },
     };
   }
 
@@ -107,6 +120,7 @@ export class DileModal extends LitElement {
     this._opened = false;
     this.showCloseIcon = false;
     this.blocking = false;
+    this.placement = 'center';
   }
 
   static get styles() {
@@ -196,24 +210,73 @@ export class DileModal extends LitElement {
               var(--dile-modal-content-shadow-color, rgba(0, 0, 0, 0.35))
           );
           border-radius: var(--dile-modal-border-radius, 14px);
-          padding: var(--dile-modal-content-padding, 1em) 0
-            var(--dile-modal-content-padding, 1em)
-            var(--dile-modal-content-padding, 1em);
+          /* The end padding is in the article, so its scrollbar is next to the edge. */
+          padding-block: var(--dile-modal-content-padding, 1em);
+          padding-inline: var(--dile-modal-content-padding, 1em) 0;
         }
         /* none, not scale(1): a transform would be the containing block of the fixed
            overlays inside the content (selects, menus...), misplacing them. */
         dialog[open] .content {
           transform: none;
         }
+        /* Side sheet: a full-height panel on one edge, sliding in from it. */
+        :host([placement="start"]) dialog,
+        :host([placement="end"]) dialog {
+          align-items: stretch;
+          justify-content: flex-start;
+        }
+        :host([placement="end"]) dialog {
+          justify-content: flex-end;
+        }
+        :host([placement="start"]) .content,
+        :host([placement="end"]) .content {
+          display: flex;
+          flex-direction: column;
+          width: var(--dile-modal-sheet-width, min(480px, 100vw));
+          min-width: 0;
+          max-width: var(--dile-modal-sheet-max-width, 100vw);
+          border-radius: var(--dile-modal-sheet-border-radius, 0);
+          --_dile-modal-sheet-offset: 100%;
+        }
+        :host([placement="start"]) .content,
+        :host([placement="end"]:dir(rtl)) .content {
+          --_dile-modal-sheet-offset: -100%;
+        }
+        :host([placement="start"]:dir(rtl)) .content {
+          --_dile-modal-sheet-offset: 100%;
+        }
+        :host([placement="start"]) .content,
+        :host([placement="end"]) .content {
+          transform: translateX(var(--_dile-modal-sheet-offset));
+        }
+        :host([placement="start"]) dialog[open] .content,
+        :host([placement="end"]) dialog[open] .content {
+          transform: none;
+        }
+        @starting-style {
+          :host([placement="start"]) dialog[open] .content,
+          :host([placement="end"]) dialog[open] .content {
+            transform: translateX(var(--_dile-modal-sheet-offset));
+          }
+        }
+        :host([placement="start"]) article,
+        :host([placement="end"]) article {
+          flex: 1 1 auto;
+          min-height: 0;
+          height: auto;
+          max-height: none;
+        }
         @media (prefers-reduced-motion: reduce) {
-          .content {
+          .content,
+          :host([placement="start"]) .content,
+          :host([placement="end"]) .content {
             transform: none;
             transition: none;
           }
         }
         article {
           overflow: auto;
-          padding-right: var(--dile-modal-content-padding, 1em);
+          padding-inline-end: var(--dile-modal-content-padding, 1em);
           height: var(--dile-modal-height, auto);
           max-height: var(--dile-modal-max-height, 90vh);
         }
@@ -226,7 +289,7 @@ export class DileModal extends LitElement {
           align-items: center;
           justify-content: center;
           top: var(--dile-modal-close-icon-top, 8px);
-          right: var(--dile-modal-close-icon-right, 8px);
+          inset-inline-end: var(--dile-modal-close-icon-right, 8px);
           z-index: 1002;
           width: var(--dile-modal-close-button-size, 32px);
           height: var(--dile-modal-close-button-size, 32px);

@@ -71,6 +71,7 @@ export const DileCrudMixin = (superclass) => class extends superclass {
                 id="modalUpdate"
                 showCloseIcon
                 blocking
+                placement=${this.config.updateOperation?.placement ?? 'center'}
             >
                 <dile-crud-update
                     id="updateElement"

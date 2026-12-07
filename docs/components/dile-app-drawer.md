@@ -14,6 +14,8 @@ Web component to create a simple animated drawer menu, useful as a global app me
 
 > **Tip:** Check the [dile-hamburger](/components/dile-hamburger) component to implement an app drawer menu more easily.
 
+> **Note:** `dile-app-drawer` is meant for app navigation. To show a form, the details of an item or a secondary task in a panel sliding in from a side, use a [dile-modal side sheet](/components/dile-modal/#side-sheet) (`placement="end"`).
+
 ## Installation
 
 ```bash

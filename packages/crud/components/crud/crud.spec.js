@@ -1018,3 +1018,38 @@ describe('dile-crud heading', () => {
     expect(el.shadowRoot.querySelector('h1.main-crud-title').textContent).toBe('Countries');
   });
 });
+
+describe('dile-crud modal placement', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderCrud(overrides = {}) {
+    const config = new CrudConfigBuilder('https://example.test/api/countries', {
+      customization: { disableHelp: true, disableKeywordSearch: true, disableSort: true, disableFilter: true, disablePagination: true },
+      templates: { item: (item) => html`<span>${item.name}</span>` },
+      ...overrides,
+    }).getConfig();
+    const el = document.createElement('dile-crud');
+    el.config = config;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    return el;
+  }
+
+  it('shows the insert and update modals centred by default', async () => {
+    const el = await renderCrud();
+    expect(el.shadowRoot.getElementById('modalInsert').getAttribute('placement')).toBe('center');
+    expect(el.shadowRoot.getElementById('modalUpdate').getAttribute('placement')).toBe('center');
+  });
+
+  it('passes the placement of insertOperation and updateOperation to their modals', async () => {
+    const el = await renderCrud({
+      insertOperation: { placement: 'end' },
+      updateOperation: { placement: 'start' },
+    });
+    expect(el.config.insertOperation.type).toBe('modal');
+    expect(el.shadowRoot.getElementById('modalInsert').getAttribute('placement')).toBe('end');
+    expect(el.shadowRoot.getElementById('modalUpdate').getAttribute('placement')).toBe('start');
+  });
+});

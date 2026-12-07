@@ -14,6 +14,10 @@
     import '@dile/ui/components/toast/toast-persistent.js';
     import '@dile/ui/components/message/message.js';
     import '@dile/ui/components/spinner/spinner-modal.js';
+    import '@dile/ui/components/input/input.js';
+    import '@dile/ui/components/textarea/textarea.js';
+    import '@dile/ui/components/select/select.js';
+    import '@dile/ui/components/checkbox/checkbox.js';
   </script>
   <style>
 
@@ -23,6 +27,7 @@
       color: #fff;
       --dile-modal-border-radius: 0;
       --dile-modal-content-background-color: #303030;
+      --dile-modal-content-text-color: #fff;
       --dile-modal-width: 200px;
       --dile-modal-min-width: 100px;
       --dile-modal-content-shadow-color: #ddd;
@@ -45,6 +50,87 @@
     .blocking {
       --dile-modal-close-icon-size: 32px;
       --dile-modal-width: 800px;
+    }
+    dile-modal h2 {
+      margin-top: 0;
+    }
+    .sheetform {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .sheetactions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+    /* Sticky header and action bar inside a side sheet: the body scrolls between them. */
+    .sticky-header,
+    .sticky-footer {
+      position: sticky;
+      z-index: 1;
+      background-color: #fff;
+    }
+    .sticky-header {
+      top: 0;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .sticky-header h2 {
+      margin-bottom: 0.25rem;
+    }
+    .sticky-header p {
+      margin: 0;
+      color: #777;
+      font-size: 0.9em;
+    }
+    .sticky-footer {
+      bottom: 0;
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e5e5e5;
+    }
+    .styledsheet {
+      --dile-modal-sheet-width: min(400px, 100vw);
+      --dile-modal-sheet-border-radius: 20px 0 0 20px;
+      --dile-modal-content-background-color: #1f2937;
+      --dile-modal-content-text-color: #e5e7eb;
+      --dile-modal-content-padding: 1.5rem;
+      --dile-modal-background-color: rgba(15, 23, 42, 0.35);
+      --dile-modal-backdrop-filter: blur(4px);
+      --dile-modal-animation-duration: 0.5s;
+      --dile-modal-close-icon-color: #9ca3af;
+      --dile-modal-close-icon-hover-color: #fff;
+      --dile-modal-close-button-hover-background-color: rgba(255, 255, 255, 0.1);
+    }
+    .styledsheet .notification {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #374151;
+    }
+    .styledsheet .notification span {
+      display: block;
+      color: #9ca3af;
+      font-size: 0.85em;
+    }
+    .widesheet {
+      --dile-modal-sheet-width: min(760px, 100vw);
+    }
+    .details {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .details th,
+    .details td {
+      text-align: start;
+      padding: 0.5rem;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .details th {
+      width: 35%;
+      color: #777;
+      font-weight: normal;
     }
     .buttons {
       display: flex;
@@ -107,6 +193,109 @@
       <p>I am a nested modal box. Esc closes only me.</p>
     </dile-modal>
 
+    <dile-modal id="sheetend" placement="end" showCloseIcon label="Edit article">
+      <h2>Edit article</h2>
+      <div class="sheetform">
+        <dile-input label="Title" value="Side sheets in dile-modal"></dile-input>
+        <dile-input label="Slug" value="side-sheets"></dile-input>
+        <dile-textarea label="Summary" value="A side sheet keeps the page visible next to the form."></dile-textarea>
+        <dile-textarea label="Content" value="Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima aut ipsa laborum deserunt, fuga culpa hic quod, dolor nostrum consectetur laudantium dignissimos accusantium et repellendus illum quis aliquam earum ab!"></dile-textarea>
+      </div>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima aut ipsa laborum deserunt, fuga culpa hic quod, dolor nostrum consectetur laudantium dignissimos accusantium et repellendus illum quis aliquam earum ab!</p>
+      <p>Cucimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.</p>
+      <p>Pariatur vero impedit repudiandae labore mod! Et harum quidem rerum facilis est et expedita distinctio.</p>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima aut ipsa laborum deserunt, fuga culpa hic quod, dolor nostrum consectetur laudantium dignissimos accusantium et repellendus illum quis aliquam earum ab!</p>
+      <div class="sheetactions">
+        <dile-button id="sheetconfirm">Delete...</dile-button>
+        <dile-button id="sheetsave">Save</dile-button>
+      </div>
+    </dile-modal>
+
+    <dile-modal id="sheetconfirmmodal" showCloseIcon blocking>
+      <p>A centred modal over the side sheet. Esc closes only this one.</p>
+    </dile-modal>
+
+    <dile-modal id="sheetstart" placement="start" showCloseIcon style="--dile-modal-sheet-width: min(320px, 100vw);">
+      <h2>Filters</h2>
+      <p>A narrower side sheet on the start edge, set with <code>--dile-modal-sheet-width</code>.</p>
+      <ul>
+        <li>Published</li>
+        <li>Draft</li>
+        <li>Archived</li>
+      </ul>
+    </dile-modal>
+
+    <dile-modal class="modalbox" id="sheetblocking" placement="end" showCloseIcon blocking label="New customer">
+      <h2>New customer</h2>
+      <p>A blocking side sheet: a click on the background does not close it, so the data is not lost by accident. The close icon and Esc still close it.</p>
+      <div class="sheetform">
+        <dile-input label="Name"></dile-input>
+        <dile-input label="Email"></dile-input>
+        <dile-select label="Plan">
+          <select slot="select">
+            <option value="free">Free</option>
+            <option value="pro">Pro</option>
+            <option value="enterprise">Enterprise</option>
+          </select>
+        </dile-select>
+        <dile-checkbox>Send a welcome email</dile-checkbox>
+      </div>
+      <div class="sheetactions">
+        <dile-button class="closesheet" data-sheet="sheetblocking">Cancel</dile-button>
+        <dile-button class="closesheet" data-sheet="sheetblocking">Create</dile-button>
+      </div>
+    </dile-modal>
+
+    <dile-modal class="modalbox" id="sheetsticky" placement="end" label="Order settings">
+      <div class="sticky-header">
+        <h2>Order settings</h2>
+        <p>Header and action bar stay visible while the body scrolls.</p>
+      </div>
+      <div class="sheetform" style="padding: 1rem 0;">
+        <dile-input label="Reference" value="ORD-2026-0142"></dile-input>
+        <dile-input label="Customer" value="Acme Inc."></dile-input>
+        <dile-input label="Shipping address" value="742 Evergreen Terrace"></dile-input>
+        <dile-input label="City" value="Springfield"></dile-input>
+        <dile-input label="Postal code" value="49007"></dile-input>
+        <dile-input label="Phone" value="+1 555 0142"></dile-input>
+        <dile-textarea label="Delivery notes" value="Leave the parcel at the back door."></dile-textarea>
+        <dile-checkbox checked>Gift wrap</dile-checkbox>
+        <dile-checkbox>Express delivery</dile-checkbox>
+        <dile-textarea label="Internal comments" value="Customer asked to be called before delivery."></dile-textarea>
+      </div>
+      <div class="sticky-footer">
+        <dile-button class="closesheet" data-sheet="sheetsticky">Cancel</dile-button>
+        <dile-button class="closesheet" data-sheet="sheetsticky">Save</dile-button>
+      </div>
+    </dile-modal>
+
+    <dile-modal class="modalbox styledsheet" id="sheetstyled" placement="end" showCloseIcon label="Notifications">
+      <h2>Notifications</h2>
+      <div class="notification">New comment on "Side sheets"<span>2 minutes ago</span></div>
+      <div class="notification">Your export is ready<span>1 hour ago</span></div>
+      <div class="notification">3 new customers signed up<span>Yesterday</span></div>
+      <div class="notification">Invoice #1043 was paid<span>2 days ago</span></div>
+    </dile-modal>
+
+    <dile-modal class="modalbox widesheet" id="sheetwide" placement="end" showCloseIcon label="Invoice details">
+      <h2>Invoice #1043</h2>
+      <p>A wide side sheet to show the details of a row. It takes the full width on small screens.</p>
+      <table class="details">
+        <tr><th>Customer</th><td>Acme Inc.</td></tr>
+        <tr><th>Date</th><td>2026-12-01</td></tr>
+        <tr><th>Due date</th><td>2026-12-31</td></tr>
+        <tr><th>Status</th><td>Paid</td></tr>
+        <tr><th>Subtotal</th><td>1,200.00 €</td></tr>
+        <tr><th>Taxes</th><td>252.00 €</td></tr>
+        <tr><th>Total</th><td>1,452.00 €</td></tr>
+      </table>
+    </dile-modal>
+
+    <dile-modal class="modalbox" id="sheetrtl" dir="rtl" placement="end" showCloseIcon label="Right-to-left">
+      <h2>Right-to-left</h2>
+      <p>This side sheet has <code>dir="rtl"</code> and <code>placement="end"</code>, so it opens from the left edge, the end of a right-to-left line.</p>
+    </dile-modal>
+
     <dile-toast id="demotoast" showCloseIcon></dile-toast>
     <dile-toast-persistent id="demotoastpersistent" right>Persistent toast, opened before the modal</dile-toast-persistent>
     <dile-message id="demomessage" position="top"></dile-message>
@@ -119,6 +308,20 @@
       <dile-button id="modalblocking">Open blocking modal</dile-button>
       <dile-button id="modaloverlay">Open modal with other overlay element inside</dile-button>
       <dile-button id="modalfeedback">Open modal with feedback over it</dile-button>
+    </section>
+
+    <h2>Side sheets</h2>
+
+    <p>Modal boxes with <code>placement="end"</code> or <code>placement="start"</code>:</p>
+
+    <section class="buttons">
+      <dile-button id="modalsheetend">Side sheet (end), with a modal over it</dile-button>
+      <dile-button id="modalsheetstart">Side sheet (start)</dile-button>
+      <dile-button class="opensheet" data-sheet="sheetblocking">Blocking side sheet</dile-button>
+      <dile-button class="opensheet" data-sheet="sheetsticky">Sticky header and action bar</dile-button>
+      <dile-button class="opensheet" data-sheet="sheetstyled">Styled side sheet</dile-button>
+      <dile-button class="opensheet" data-sheet="sheetwide">Wide side sheet</dile-button>
+      <dile-button class="opensheet" data-sheet="sheetrtl">Right-to-left side sheet</dile-button>
     </section>
     
     <script>
@@ -153,6 +356,28 @@
           if (e.detail.id === "elmodal6") {
             document.getElementById("demotoastpersistent").close();
           }
+        });
+        document.getElementById("modalsheetend").addEventListener("click", function () {
+          document.getElementById("sheetend").open();
+        });
+        document.getElementById("modalsheetstart").addEventListener("click", function () {
+          document.getElementById("sheetstart").open();
+        });
+        document.getElementById("sheetconfirm").addEventListener("click", function () {
+          document.getElementById("sheetconfirmmodal").open();
+        });
+        document.getElementById("sheetsave").addEventListener("click", function () {
+          document.getElementById("sheetend").close();
+        });
+        document.querySelectorAll(".opensheet").forEach(function (button) {
+          button.addEventListener("click", function () {
+            document.getElementById(button.dataset.sheet).open();
+          });
+        });
+        document.querySelectorAll(".closesheet").forEach(function (button) {
+          button.addEventListener("click", function () {
+            document.getElementById(button.dataset.sheet).close();
+          });
         });
         document.getElementById("showtoast").addEventListener("click", function () {
           document.getElementById("demotoast").open("Toast over the modal box", "success");

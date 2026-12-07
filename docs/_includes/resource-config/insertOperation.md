@@ -22,3 +22,14 @@ insertOperation: {
   type: 'modal'
 },
 ```
+
+#### Side sheet
+
+With `type: 'modal'`, the optional `placement` shows the insert form in a side sheet instead of a centred box: `end` or `start` (see [dile-modal](/components/dile-modal/#side-sheet)). The default is `center`.
+
+```javascript
+insertOperation: {
+  type: 'modal',
+  placement: 'end',
+},
+```

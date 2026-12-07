@@ -10,6 +10,17 @@ updateOperation: {
 }
 ```
 
+## Side sheet
+
+With `type: 'modal'`, the optional `placement` shows the update form in a side sheet instead of a centred box: `end` or `start` (see [dile-modal](/components/dile-modal/#side-sheet)). The default is `center`.
+
+```javascript
+updateOperation: {
+  type: 'modal',
+  placement: 'end',
+}
+```
+
 ## Custom Handler
 
 You can override this behavior by providing a custom handler function. This is useful when you want to:
@@ -61,3 +72,4 @@ const countryConfig = new CrudConfigBuilder('https://example.com/api/countries',
 |----------|------|----------|-------------|
 | `type` | String | Yes | Either `'modal'` or `'handler'` |
 | `handler` | Function | Only if type is 'handler' | Custom function to handle the update operation |
+| `placement` | String | No | With type `'modal'`: `'center'` (default), `'end'` or `'start'`. Shows the form in a centred box or in a side sheet |

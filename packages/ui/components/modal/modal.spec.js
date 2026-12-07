@@ -374,4 +374,129 @@ describe('dile-modal', () => {
     expect(toggles).toEqual(['closed', 'open']);
     expect(toast.matches(':popover-open')).toBe(true);
   });
+
+  describe('side sheet placement', () => {
+    const rectOf = (el) => el.shadowRoot.querySelector('.content').getBoundingClientRect();
+    const sheetStyle = 'style="--dile-modal-animation-duration: 0s; --dile-modal-sheet-width: 300px"';
+
+    it('defaults to the center placement and reflects it', async () => {
+      const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+      expect(el.placement).toBe('center');
+      expect(el.getAttribute('placement')).toBe('center');
+
+      el.placement = 'end';
+      await el.updateComplete;
+      expect(el.getAttribute('placement')).toBe('end');
+    });
+
+    it('shows a full-height panel on the end edge with placement="end"', async () => {
+      const el = await renderModal(`<dile-modal placement="end" ${sheetStyle}>Modal content</dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      const rect = rectOf(el);
+      expect(rect.width).toBe(300);
+      expect(rect.right).toBe(window.innerWidth);
+      expect(rect.top).toBe(0);
+      expect(rect.height).toBe(window.innerHeight);
+    });
+
+    it('shows the panel on the start edge with placement="start"', async () => {
+      const el = await renderModal(`<dile-modal placement="start" ${sheetStyle}>Modal content</dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      const rect = rectOf(el);
+      expect(rect.left).toBe(0);
+      expect(rect.height).toBe(window.innerHeight);
+    });
+
+    it('swaps the edges in right-to-left pages', async () => {
+      const el = await renderModal(`<dile-modal dir="rtl" placement="end" ${sheetStyle}>Modal content</dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      expect(rectOf(el).left).toBe(0);
+    });
+
+    it('slides in from its edge', async () => {
+      const el = await renderModal('<dile-modal placement="end" style="--dile-modal-animation-duration: 10s">Modal content</dile-modal>');
+      el.open();
+      await el.updateComplete;
+      const content = el.shadowRoot.querySelector('.content');
+      const transition = content.getAnimations().find((a) => a.transitionProperty === 'transform');
+      expect(transition.effect.getKeyframes()[0].transform).toBe('translateX(100%)');
+    });
+
+    it('places the close button on the end edge, also in right-to-left pages', async () => {
+      const el = await renderModal(`<dile-modal dir="rtl" placement="end" showCloseIcon ${sheetStyle}>Modal content</dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      const content = rectOf(el);
+      const button = el.shadowRoot.querySelector('.closebutton').getBoundingClientRect();
+      expect(button.left - content.left).toBe(8);
+    });
+
+    it('scrolls long content inside the panel', async () => {
+      const el = await renderModal(`<dile-modal placement="end" ${sheetStyle}><div style="height: 3000px">Long</div></dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      const article = el.shadowRoot.querySelector('article');
+      expect(rectOf(el).height).toBe(window.innerHeight);
+      expect(article.scrollHeight).toBeGreaterThan(article.clientHeight);
+    });
+
+    it('keeps the modal behaviour: events, background click, blocking and Escape', async () => {
+      const el = await renderModal('<dile-modal placement="end">Modal content</dile-modal>');
+      const events = [];
+      el.addEventListener('dile-modal-opened', () => events.push('opened'));
+      el.addEventListener('dile-modal-closed', () => events.push('closed'));
+      el.addEventListener('dile-modal-background-closed', () => events.push('background-closed'));
+
+      el.open();
+      await el.updateComplete;
+      expect(dialogOf(el).matches(':modal')).toBe(true);
+      dialogOf(el).click();
+      expect(el.opened).toBe(false);
+      expect(events).toEqual(['opened', 'closed', 'background-closed']);
+
+      el.blocking = true;
+      el.open();
+      await el.updateComplete;
+      dialogOf(el).click();
+      expect(el.opened).toBe(true);
+      await userEvent.keyboard('{Escape}');
+      expect(el.opened).toBe(false);
+    });
+
+    it('closes with the close icon and restores the focus', async () => {
+      document.body.innerHTML = '<button id="opener">Open</button><dile-modal placement="end" showCloseIcon>Modal content</dile-modal>';
+      const opener = document.getElementById('opener');
+      const el = document.querySelector('dile-modal');
+      await el.updateComplete;
+
+      opener.focus();
+      el.open();
+      await el.updateComplete;
+      el.shadowRoot.querySelector('.closebutton').click();
+      expect(el.opened).toBe(false);
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it('stacks a centred modal over a side sheet', async () => {
+      document.body.innerHTML = '<dile-modal id="sheet" placement="end">Sheet</dile-modal><dile-modal id="confirm">Confirm</dile-modal>';
+      const sheet = document.getElementById('sheet');
+      const confirm = document.getElementById('confirm');
+      await confirm.updateComplete;
+      const root = document.documentElement;
+
+      sheet.open();
+      confirm.open();
+      await userEvent.keyboard('{Escape}');
+      expect(confirm.opened).toBe(false);
+      expect(sheet.opened).toBe(true);
+      expect(root.style.overflow).toBe('hidden');
+
+      await userEvent.keyboard('{Escape}');
+      expect(sheet.opened).toBe(false);
+      expect(root.style.overflow).toBe('');
+    });
+  });
 });

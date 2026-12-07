@@ -305,6 +305,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 id="modalInsert"
                 showCloseIcon
                 blocking
+                placement=${this.config.insertOperation?.placement ?? 'center'}
             >
                 <dile-crud-insert
                     heading=${this.insertLabelComputed(this.config.labels.insertWindowTitle, this.translations)}

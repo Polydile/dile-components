@@ -45,6 +45,7 @@ This component extends properties from the `dile-crud-update` component. Please 
 - **openModalLabel**: String, the label displayed on the button that opens the modal. Default is `"Open"`.
 - **openModalIcon**: The icon of the modal open button: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template. If defined, the button shows this icon next to the `openModalLabel` text (it does not replace the label).
 - **closeOnSuccess**: Boolean, if set to `true`, the modal will close automatically when the form is successfully submitted.
+- **placement**: String, where the content is shown: `center` (default, a centred box), `end` or `start` (a side sheet on that edge). See [dile-modal](/components/dile-modal/#side-sheet).
 
 ### Methods
 
