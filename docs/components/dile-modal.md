@@ -47,6 +47,19 @@ document.getElementById("myModal").open();
 
 Another possibility in order to open or close the modal box is to set the boolean ```opened``` property or attribute. It behaves exactly like ```open()``` and ```close()```: the opacity animation runs and the ```dile-modal-closed``` event is dispatched.
 
+### Title and action bar
+
+Put a title in the `title` slot and the action buttons in the `footer` slot. They stay visible while the rest of the content scrolls between them.
+
+```html
+<dile-modal id="myModal" showCloseIcon>
+  <h2 slot="title">Delete the invoice</h2>
+  <p>The invoice and its payments will be deleted.</p>
+  <dile-button slot="footer">Cancel</dile-button>
+  <dile-button slot="footer">Delete</dile-button>
+</dile-modal>
+```
+
 ## Properties
 
 - **opened**: Boolean property used to change the modal state, false is closed / true means open. It is reflected to the `opened` attribute.
@@ -69,7 +82,7 @@ With `placement="end"` or `placement="start"` the modal box is shown as a side s
 
 - `start` and `end` are logical edges: `end` is the right edge in left-to-right pages and the left one in right-to-left pages.
 - It is still a modal box: the rest of the page is inert, and the events, methods, `blocking`, Escape and the close icon work the same. So you can switch from a centred box to a side sheet just by setting `placement`.
-- Its content scrolls inside the panel, which always takes the full viewport height.
+- Its content scrolls inside the panel, which always takes the full viewport height. With the `title` and `footer` slots, the title stays at the top and the action bar at the bottom of the panel.
 - Its width is set with `--dile-modal-sheet-width` (`min(480px, 100vw)` by default, so it takes the full width on small screens), not with `--dile-modal-width`.
 - A centred modal box opened from a side sheet (for example, a confirmation) is shown over it, and Escape closes only the topmost one.
 - With `prefers-reduced-motion`, the panel does not slide.
@@ -80,7 +93,7 @@ The CRUD components can show their insert and update forms in a side sheet too: 
 
 ## Accessibility
 
-The modal box is a native modal `<dialog>`, named by the `label` property. The close icon is a native button, so it can be used with the keyboard.
+The modal box is a native modal `<dialog>`, named by the `label` property. Without `label`, the content of the `title` slot is its accessible name. The close icon is a native button, so it can be used with the keyboard.
 
 While the modal box is opened, the rest of the page is inert: it cannot be clicked, the focus cannot leave the modal box (Tab cycles inside it) and screen readers do not reach it.
 
@@ -102,6 +115,14 @@ Escape closes the topmost modal box. If an element of the content handles Escape
 While any modal box is opened, the page scroll is locked. It is restored when the last modal box closes.
 
 When several modal boxes are opened at the same time, the Esc key only closes the topmost one (the last opened).
+
+## Slots
+
+- **main slot** (unnamed slot): the content of the modal box. It scrolls when it does not fit.
+- **title slot**: header of the modal box, fixed over the scrollable content. Its margin is removed, so a heading can be slotted as is. Without `label`, it names the modal box. When the close icon is shown, the header leaves room for it.
+- **footer slot**: action bar of the modal box, fixed under the scrollable content. Its elements are placed in a row, at the end (`--dile-modal-footer-justify-content`).
+
+The header and the action bar are only rendered when their slots have content.
 
 ## Other overlays over a modal box
 
@@ -146,6 +167,12 @@ Custom property | Description | Default
 --dile-modal-close-icon-right | Distance of the close button to the right edge of the content (to the left edge in right-to-left pages) | 8px
 --dile-modal-close-icon-cursor | Cursor style for the close icon | pointer
 --dile-modal-extra-top-separation-when-icon | Extra separation for the content layer on the top, when the close icon is visible | 10px
+--dile-modal-header-separation | Space between the header (`title` slot) and the content | 0.75em
+--dile-modal-header-border | Border under the header, e.g. `1px solid #ddd` | none
+--dile-modal-footer-separation | Space between the content and the action bar (`footer` slot) | 0.75em
+--dile-modal-footer-border | Border over the action bar, e.g. `1px solid #ddd` | none
+--dile-modal-footer-justify-content | `justify-content` of the elements of the action bar | flex-end
+--dile-modal-footer-gap | Space between the elements of the action bar | 0.5em
 --dile-modal-sheet-width | Width of the side sheet (`placement` `start` or `end`) | min(480px, 100vw)
 --dile-modal-sheet-max-width | Maximum width of the side sheet | 100vw
 --dile-modal-sheet-border-radius | Border radius of the side sheet | 0
@@ -156,6 +183,9 @@ Part | Element
 -----|--------
 dialog | The native `<dialog>` element: the full-screen background layer
 content | The content box
+header | The header, which contains the `title` slot
+body | The scrollable area, which contains the default slot
+footer | The action bar, which contains the `footer` slot
 close-button | The round close button, shown with `showCloseIcon`
 
 ## dile-modal demos
@@ -306,12 +336,6 @@ class SideSheetDemo extends LitElement {
         flex-direction: column;
         gap: 1rem;
       }
-      .actions {
-        display: flex;
-        gap: 0.5rem;
-        justify-content: flex-end;
-        margin-top: 1.5rem;
-      }
       .buttons {
         display: flex;
         gap: 1rem;
@@ -322,16 +346,14 @@ class SideSheetDemo extends LitElement {
   render() {
     return html`
       <dile-modal id="sheetend" placement="end" showCloseIcon label="Edit article">
-        <h2>Edit article</h2>
+        <h2 slot="title">Edit article</h2>
         <div class="fields">
           <dile-input label="Title" value="Side sheets in dile-modal"></dile-input>
           <dile-input label="Slug" value="side-sheets"></dile-input>
           <dile-textarea label="Summary" value="A side sheet keeps the page visible next to the form."></dile-textarea>
         </div>
-        <div class="actions">
-          <dile-button @click=${() => this.shadowRoot.getElementById('confirm').open()}>Delete...</dile-button>
-          <dile-button @click=${() => this.shadowRoot.getElementById('sheetend').close()}>Save</dile-button>
-        </div>
+        <dile-button slot="footer" @click=${() => this.shadowRoot.getElementById('confirm').open()}>Delete...</dile-button>
+        <dile-button slot="footer" @click=${() => this.shadowRoot.getElementById('sheetend').close()}>Save</dile-button>
       </dile-modal>
       <dile-modal id="confirm" showCloseIcon>
         <p>A centred modal box over the side sheet. Escape closes only this one.</p>
@@ -365,26 +387,17 @@ import '@dile/ui/components/checkbox/checkbox.js';
 class BlockingSheetDemo extends LitElement {
   static get styles() {
     return css`
-      h2 {
-        margin-top: 0;
-      }
       .fields {
         display: flex;
         flex-direction: column;
         gap: 1rem;
       }
-      .actions {
-        display: flex;
-        gap: 0.5rem;
-        justify-content: flex-end;
-        margin-top: 1.5rem;
-      }
     `
   }
   render() {
     return html`
-      <dile-modal id="sheet" placement="end" showCloseIcon blocking label="New customer">
-        <h2>New customer</h2>
+      <dile-modal id="sheet" placement="end" showCloseIcon blocking>
+        <h2 slot="title">New customer</h2>
         <div class="fields">
           <dile-input label="Name"></dile-input>
           <dile-input label="Email"></dile-input>
@@ -396,10 +409,8 @@ class BlockingSheetDemo extends LitElement {
           </dile-select>
           <dile-checkbox>Send a welcome email</dile-checkbox>
         </div>
-        <div class="actions">
-          <dile-button @click=${this.close}>Cancel</dile-button>
-          <dile-button @click=${this.close}>Create</dile-button>
-        </div>
+        <dile-button slot="footer" @click=${this.close}>Cancel</dile-button>
+        <dile-button slot="footer" @click=${this.close}>Create</dile-button>
       </dile-modal>
       <button @click=${() => this.shadowRoot.getElementById('sheet').open()}>Open blocking side sheet</button>
     `
@@ -413,53 +424,44 @@ customElements.define('blocking-sheet-demo', BlockingSheetDemo);
 <blocking-sheet-demo></blocking-sheet-demo>
 ```
 
-### Side sheet with a fixed header and action bar
+### Fixed title and action bar
 
-The whole content of the side sheet scrolls. To keep a header and an action bar always visible, make them `position: sticky` inside the content, with a background color.
+The `title` and `footer` slots stay visible while the content scrolls, in a centred box and in a side sheet. Borders can be added with `--dile-modal-header-border` and `--dile-modal-footer-border`.
 
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
 
-class StickySheetDemo extends LitElement {
+class SlotsModalDemo extends LitElement {
   static get styles() {
     return css`
-      .header,
-      .footer {
-        position: sticky;
-        z-index: 1;
-        background-color: #fff;
-      }
-      .header {
-        top: 0;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid #e5e5e5;
-      }
-      .header h2 {
-        margin: 0;
-      }
-      .footer {
-        bottom: 0;
-        display: flex;
-        gap: 0.5rem;
-        justify-content: flex-end;
-        padding-top: 0.75rem;
-        border-top: 1px solid #e5e5e5;
+      dile-modal {
+        --dile-modal-width: 420px;
+        --dile-modal-header-border: 1px solid #e5e5e5;
+        --dile-modal-footer-border: 1px solid #e5e5e5;
       }
       .fields {
         display: flex;
         flex-direction: column;
         gap: 1rem;
-        padding: 1rem 0;
+      }
+      .buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
       }
     `
   }
   render() {
     return html`
-      <dile-modal id="sheet" placement="end" label="Order settings">
-        <div class="header">
-          <h2>Order settings</h2>
-        </div>
+      <dile-modal id="centered" showCloseIcon>
+        <h2 slot="title">Terms of service</h2>
+        ${Array.from({ length: 8 }, () => html`<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima aut ipsa laborum deserunt, fuga culpa hic quod, dolor nostrum consectetur laudantium dignissimos accusantium.</p>`)}
+        <dile-button slot="footer" @click=${() => this.closeModal('centered')}>Decline</dile-button>
+        <dile-button slot="footer" @click=${() => this.closeModal('centered')}>Accept</dile-button>
+      </dile-modal>
+      <dile-modal id="sheet" placement="end" showCloseIcon>
+        <h2 slot="title">Order settings</h2>
         <div class="fields">
           <dile-input label="Reference" value="ORD-2026-0142"></dile-input>
           <dile-input label="Customer" value="Acme Inc."></dile-input>
@@ -470,21 +472,22 @@ class StickySheetDemo extends LitElement {
           <dile-textarea label="Delivery notes" value="Leave the parcel at the back door."></dile-textarea>
           <dile-textarea label="Internal comments" value="Call the customer before delivery."></dile-textarea>
         </div>
-        <div class="footer">
-          <dile-button @click=${this.close}>Cancel</dile-button>
-          <dile-button @click=${this.close}>Save</dile-button>
-        </div>
+        <dile-button slot="footer" @click=${() => this.closeModal('sheet')}>Cancel</dile-button>
+        <dile-button slot="footer" @click=${() => this.closeModal('sheet')}>Save</dile-button>
       </dile-modal>
-      <button @click=${() => this.shadowRoot.getElementById('sheet').open()}>Open side sheet with an action bar</button>
+      <div class="buttons">
+        <button @click=${() => this.shadowRoot.getElementById('centered').open()}>Open modal box with title and action bar</button>
+        <button @click=${() => this.shadowRoot.getElementById('sheet').open()}>Open side sheet with title and action bar</button>
+      </div>
     `
   }
-  close() {
-    this.shadowRoot.getElementById('sheet').close();
+  closeModal(id) {
+    this.shadowRoot.getElementById(id).close();
   }
 }
-customElements.define('sticky-sheet-demo', StickySheetDemo);
+customElements.define('slots-modal-demo', SlotsModalDemo);
 </script>
-<sticky-sheet-demo></sticky-sheet-demo>
+<slots-modal-demo></slots-modal-demo>
 ```
 
 ### Styled side sheet

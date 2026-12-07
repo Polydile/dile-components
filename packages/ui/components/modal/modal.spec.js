@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { userEvent, page } from 'vitest/browser';
 import './modal.js';
 import '../toast/toast.js';
 
@@ -373,6 +373,103 @@ describe('dile-modal', () => {
 
     expect(toggles).toEqual(['closed', 'open']);
     expect(toast.matches(':popover-open')).toBe(true);
+  });
+
+  describe('title and footer slots', () => {
+    const partOf = (el, name) => el.shadowRoot.querySelector(`[part="${name}"]`);
+
+    it('does not show the header and the footer when their slots are empty', async () => {
+      const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+      el.open();
+      await el.updateComplete;
+      expect(getComputedStyle(partOf(el, 'header')).display).toBe('none');
+      expect(getComputedStyle(partOf(el, 'footer')).display).toBe('none');
+    });
+
+    it('shows the title and footer slots around the body', async () => {
+      const el = await renderModal(`
+        <dile-modal>
+          <h2 slot="title">My title</h2>
+          Modal content
+          <button slot="footer">Save</button>
+        </dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      const header = partOf(el, 'header');
+      const footer = partOf(el, 'footer');
+      expect(header.hidden).toBe(false);
+      expect(footer.hidden).toBe(false);
+      expect(header.querySelector('slot').assignedElements()[0].textContent).toBe('My title');
+      expect(getComputedStyle(document.querySelector('h2')).marginTop).toBe('0px');
+      const body = partOf(el, 'body').getBoundingClientRect();
+      expect(header.getBoundingClientRect().bottom).toBeLessThanOrEqual(body.top);
+      expect(footer.getBoundingClientRect().top).toBeGreaterThanOrEqual(body.bottom);
+    });
+
+    it('shows the header when the title is added later', async () => {
+      const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+      const title = document.createElement('h2');
+      title.slot = 'title';
+      title.textContent = 'Later';
+      el.appendChild(title);
+      await new Promise((resolve) => setTimeout(resolve));
+      await el.updateComplete;
+      expect(partOf(el, 'header').hidden).toBe(false);
+    });
+
+    it('keeps the header and the footer visible while the body scrolls', async () => {
+      const el = await renderModal(`
+        <dile-modal style="--dile-modal-animation-duration: 0s">
+          <h2 slot="title">Title</h2>
+          <div style="height: 3000px">Long</div>
+          <button slot="footer">Save</button>
+        </dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      const body = partOf(el, 'body');
+      expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+      const content = el.shadowRoot.querySelector('.content').getBoundingClientRect();
+      expect(content.bottom).toBeLessThanOrEqual(window.innerHeight);
+      expect(partOf(el, 'footer').getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+    });
+
+    it('keeps the footer at the bottom of a side sheet', async () => {
+      const el = await renderModal(`
+        <dile-modal placement="end" style="--dile-modal-animation-duration: 0s">
+          Short content
+          <button slot="footer">Save</button>
+        </dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      const content = el.shadowRoot.querySelector('.content').getBoundingClientRect();
+      const footer = partOf(el, 'footer').getBoundingClientRect();
+      expect(content.bottom - footer.bottom).toBeLessThan(30);
+    });
+
+    it('leaves room for the close button in the header', async () => {
+      const el = await renderModal('<dile-modal showCloseIcon><h2 slot="title">Title</h2>Content</dile-modal>');
+      el.open();
+      await el.updateComplete;
+      const header = partOf(el, 'header').getBoundingClientRect();
+      const button = el.shadowRoot.querySelector('.closebutton').getBoundingClientRect();
+      const title = document.querySelector('h2').getBoundingClientRect();
+      expect(title.right).toBeLessThanOrEqual(button.left);
+      expect(header.right).toBeGreaterThanOrEqual(button.right);
+    });
+
+    it('is named by the title when it has no label', async () => {
+      const el = await renderModal('<dile-modal><h2 slot="title">My title</h2>Content</dile-modal>');
+      el.open();
+      await el.updateComplete;
+      expect(dialogOf(el).getAttribute('aria-labelledby')).toBe('header');
+      expect(dialogOf(el).hasAttribute('aria-label')).toBe(false);
+      await expect.element(page.getByRole('dialog', { name: 'My title' })).toBeInTheDocument();
+
+      el.label = 'Label wins';
+      await el.updateComplete;
+      expect(dialogOf(el).getAttribute('aria-label')).toBe('Label wins');
+      expect(dialogOf(el).hasAttribute('aria-labelledby')).toBe(false);
+    });
   });
 
   describe('side sheet placement', () => {

@@ -47,9 +47,14 @@ function updateScrollLock() {
  * @fires dile-modal-opened - When the modal becomes opened, by `open()` or by setting `opened`. `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @fires dile-modal-closed - When the modal becomes closed for any reason: `close()`, setting `opened`, a click on the background, Escape or the close icon. `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @fires dile-modal-background-closed - When the modal closes because the user clicked the background layer (after `dile-modal-closed`). `detail`: the `dile-modal` element itself. Bubbles and is composed.
- * @slot - Content of the modal box.
+ * @slot - Content of the modal box. It scrolls when it does not fit.
+ * @slot title - Header of the modal box, fixed over the scrollable content. When it has content and `label` is not set, it is the accessible name of the modal box.
+ * @slot footer - Action bar of the modal box (e.g. Cancel / Save buttons), fixed under the scrollable content. Its elements are placed at the end, in a row.
  * @csspart dialog - The native `<dialog>` element: the full-screen background layer.
  * @csspart content - The content box.
+ * @csspart header - The header, which contains the `title` slot. Only rendered when the slot has content.
+ * @csspart body - The scrollable area, which contains the default slot.
+ * @csspart footer - The action bar, which contains the `footer` slot. Only rendered when the slot has content.
  * @csspart close-button - The close icon button (with `showCloseIcon`).
  * @cssprop [--dile-modal-width=280px] - Width of the content layer.
  * @cssprop [--dile-modal-min-width=250px] - Minimum width of the content layer.
@@ -79,6 +84,12 @@ function updateScrollLock() {
  * @cssprop [--dile-modal-close-icon-right=8px] - Distance of the close button to the right edge of the content (to the left edge in right-to-left pages).
  * @cssprop [--dile-modal-close-icon-cursor=pointer] - Cursor of the close icon.
  * @cssprop [--dile-modal-extra-top-separation-when-icon=10px] - Extra top padding of the content when the close icon is shown.
+ * @cssprop [--dile-modal-header-separation=0.75em] - Space between the header and the content.
+ * @cssprop [--dile-modal-header-border=none] - Border under the header, e.g. `1px solid #ddd`.
+ * @cssprop [--dile-modal-footer-separation=0.75em] - Space between the content and the footer.
+ * @cssprop [--dile-modal-footer-border=none] - Border over the footer, e.g. `1px solid #ddd`.
+ * @cssprop [--dile-modal-footer-justify-content=flex-end] - `justify-content` of the elements of the footer.
+ * @cssprop [--dile-modal-footer-gap=0.5em] - Space between the elements of the footer.
  * @cssprop [--dile-modal-sheet-width=min(480px, 100vw)] - Width of the side sheet (`placement` `start` or `end`).
  * @cssprop [--dile-modal-sheet-max-width=100vw] - Maximum width of the side sheet.
  * @cssprop [--dile-modal-sheet-border-radius=0] - Border radius of the side sheet.
@@ -112,6 +123,8 @@ export class DileModal extends LitElement {
        * Other values work like `center`.
        */
       placement: { type: String, reflect: true },
+      _hasTitle: { state: true },
+      _hasFooter: { state: true },
     };
   }
 
@@ -121,6 +134,8 @@ export class DileModal extends LitElement {
     this.showCloseIcon = false;
     this.blocking = false;
     this.placement = 'center';
+    this._hasTitle = false;
+    this._hasFooter = false;
   }
 
   static get styles() {
@@ -192,7 +207,10 @@ export class DileModal extends LitElement {
           outline: none;
         }
         .content {
-          display: block;
+          display: flex;
+          flex-direction: column;
+          /* The header and the footer stay visible: the article shrinks and scrolls. */
+          max-height: calc(100% - 2rem);
           position: relative;
           width: var(--dile-modal-width, 280px);
           min-width: var(--dile-modal-min-width, 250px);
@@ -230,8 +248,7 @@ export class DileModal extends LitElement {
         }
         :host([placement="start"]) .content,
         :host([placement="end"]) .content {
-          display: flex;
-          flex-direction: column;
+          max-height: none;
           width: var(--dile-modal-sheet-width, min(480px, 100vw));
           min-width: 0;
           max-width: var(--dile-modal-sheet-max-width, 100vw);
@@ -275,6 +292,8 @@ export class DileModal extends LitElement {
           }
         }
         article {
+          flex: 0 1 auto;
+          min-height: 0;
           overflow: auto;
           padding-inline-end: var(--dile-modal-content-padding, 1em);
           height: var(--dile-modal-height, auto);
@@ -312,6 +331,38 @@ export class DileModal extends LitElement {
           outline: 2px solid var(--dile-modal-close-button-focus-color, var(--dile-primary-color, #2962FF));
           outline-offset: 2px;
         }
+        header,
+        footer {
+          flex: none;
+          padding-inline-end: var(--dile-modal-content-padding, 1em);
+        }
+        header {
+          padding-block-end: var(--dile-modal-header-separation, 0.75em);
+          margin-block-end: var(--dile-modal-header-separation, 0.75em);
+          border-bottom: var(--dile-modal-header-border, none);
+        }
+        /* Room for the close button, so the title does not go under it. */
+        .closeIconRoom {
+          padding-inline-end: calc(var(--dile-modal-close-button-size, 32px) + var(--dile-modal-close-icon-right, 8px));
+        }
+        footer {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: var(--dile-modal-footer-justify-content, flex-end);
+          gap: var(--dile-modal-footer-gap, 0.5em);
+          padding-block-start: var(--dile-modal-footer-separation, 0.75em);
+          margin-block-start: var(--dile-modal-footer-separation, 0.75em);
+          border-top: var(--dile-modal-footer-border, none);
+        }
+        header[hidden],
+        footer[hidden] {
+          display: none;
+        }
+        ::slotted([slot="title"]),
+        ::slotted([slot="footer"]) {
+          margin: 0;
+        }
         .contentIconSeparation {
           padding-top: var(--dile-modal-extra-top-separation-when-icon, 10px);
         }
@@ -325,7 +376,8 @@ export class DileModal extends LitElement {
         id="backgroundmodal"
         part="dialog"
         tabindex="-1"
-        aria-label="${ifDefined(this.label)}"
+        aria-label="${ifDefined(this.label || undefined)}"
+        aria-labelledby="${ifDefined(!this.label && this._hasTitle ? 'header' : undefined)}"
         @click="${this._backgroundModalClick}"
         @keydown="${this._onKeydown}"
         @cancel="${this._onCancel}"
@@ -337,9 +389,20 @@ export class DileModal extends LitElement {
                 <dile-icon .icon="${clearIcon}" class="closeicon"></dile-icon>
               </button>`
             : ""}
-          <article class="${this.showCloseIcon ? "contentIconSeparation" : ""}">
+          <header
+            id="header"
+            part="header"
+            class="${this.showCloseIcon ? "contentIconSeparation closeIconRoom" : ""}"
+            ?hidden="${!this._hasTitle}"
+          >
+            <slot name="title" @slotchange="${this._onTitleSlotChange}"></slot>
+          </header>
+          <article part="body" class="${this.showCloseIcon && !this._hasTitle ? "contentIconSeparation" : ""}">
             <slot></slot>
           </article>
+          <footer part="footer" ?hidden="${!this._hasFooter}">
+            <slot name="footer" @slotchange="${this._onFooterSlotChange}"></slot>
+          </footer>
         </div>
       </dialog>
     `;
@@ -347,6 +410,20 @@ export class DileModal extends LitElement {
 
   get opened() {
     return this._opened;
+  }
+
+  _onTitleSlotChange(e) {
+    this._hasTitle = this._slotHasContent(e.target);
+  }
+
+  _onFooterSlotChange(e) {
+    this._hasFooter = this._slotHasContent(e.target);
+  }
+
+  _slotHasContent(slot) {
+    return slot.assignedNodes({ flatten: true }).some(
+      (node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim() !== ''
+    );
   }
 
   // The opened property can be changed by open() / close(), or directly
