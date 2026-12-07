@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { DileEmitChange, DileFieldMessage, DileNativeValidity } from '../../../mixins/form/index.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Form-associated rating scale question (agree / neutral / disagree style), with 3, 5 or 7
@@ -152,20 +153,20 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
       /** Text of the question, shown above the scale. */
       label: { type: String },
       /**
-       * Selected option: a number from `-scale_point` to `scale_point` in odd steps (positive on the
+       * Selected option: a number from `-scalePoint` to `scalePoint` in odd steps (positive on the
        * left side), `0` for neutral. `undefined` when there is no answer. It is the form value of the element.
        */
       value: { type: String },
       /** Name of the field, sent in the events and used as the form field name. */
       name: { type: String },
-      /** Caption of the left end of the scale. */
-      scale_left_label: { type: String },
-      /** Accessible text of the neutral option. */
-      scale_neutral_label: { type: String },
-      /** Caption of the right end of the scale. */
-      scale_right_label: { type: String },
-      /** Number of points of each side of the scale: `7`, `5` or `3`. */
-      scale_point: { type: Number },
+      /** Caption of the left end of the scale. Default: "Agree", translated to the language of the element (see `DILE_TEXTS`). Up to version 3 it was `scale_left_label`. */
+      scaleLeftLabel: { type: String },
+      /** Accessible text of the neutral option. Default: "Neutral", translated to the language of the element (see `DILE_TEXTS`). Up to version 3 it was `scale_neutral_label`. */
+      scaleNeutralLabel: { type: String },
+      /** Caption of the right end of the scale. Default: "Disagree", translated to the language of the element (see `DILE_TEXTS`). Up to version 3 it was `scale_right_label`. */
+      scaleRightLabel: { type: String },
+      /** Number of points of each side of the scale: `7`, `5` or `3`. Up to version 3 it was `scale_point`. */
+      scalePoint: { type: Number },
       /** Disables the question: the user cannot change the value. */
       disabled: { 
         type: Boolean,
@@ -183,10 +184,7 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     /** @private */
     this.init = false;
     this.disabled = false;
-    this.scale_left_label="Agree";
-    this.scale_neutral_label = "Neutral";
-    this.scale_right_label="Disagree";
-    this.scale_point=7; //7, 5, 3
+    this.scalePoint = 7; // 7, 5, 3
     /** @private */
     this.internals = this.attachInternals();
   }
@@ -212,21 +210,36 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     }
   }
 
+  /** @private Caption of the left end, the property or the translated default. */
+  get _leftLabel() {
+    return this.scaleLeftLabel ?? dileText(this, 'ratingScale.left');
+  }
+
+  /** @private Text of the neutral option, the property or the translated default. */
+  get _neutralLabel() {
+    return this.scaleNeutralLabel ?? dileText(this, 'ratingScale.neutral');
+  }
+
+  /** @private Caption of the right end, the property or the translated default. */
+  get _rightLabel() {
+    return this.scaleRightLabel ?? dileText(this, 'ratingScale.right');
+  }
+
   render() {
     this.getOptions();
     return html`<fieldset @dile-rating-scale-option-selected=${this.changeValue}>
                     <legend><span class="field-label">${this.label}</span></legend>
                     <div class="group_options">
-                    <div class="caption-desktop text-leftColor">${this.scale_left_label}</div>
+                    <div class="caption-desktop text-leftColor">${this._leftLabel}</div>
                     <div class="radios">
                       ${this.options.map( (option) => html`
                             <dile-rating-scale-option label="${option.label}" value="${option.value}" size="${option.size}" color="${option.color}"></dile-rating-scale-option>`
                       )}
                     </div>
-                    <div class="caption-desktop text-rightColor">${this.scale_right_label}</div>
+                    <div class="caption-desktop text-rightColor">${this._rightLabel}</div>
                     <div class="captions">
-                      <div class="caption-mobile text-leftColor">${this.scale_left_label}</div>
-                      <div class="caption-mobile text-rightColor">${this.scale_right_label}</div>
+                      <div class="caption-mobile text-leftColor">${this._leftLabel}</div>
+                      <div class="caption-mobile text-rightColor">${this._rightLabel}</div>
                     </div>
                   </div>
                 </fieldset>
@@ -234,13 +247,13 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     `;
   }
 
-  /** @private Builds the list of options for the current `scale_point`. */
+  /** @private Builds the list of options for the current `scalePoint`. */
   getOptions(){
     let values = [3];
-    if (this.scale_point>3){
+    if (this.scalePoint>3){
       values.unshift(5);
     }
-    if (this.scale_point>5){
+    if (this.scalePoint>5){
       values.unshift(7);
     }
     let sizes = ["sizeBigger", "sizeBig", "sizeSmall", "sizeSmaller"];
@@ -255,10 +268,10 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
       });
       sizeIndex++;
     }
-    this.options[0].label = this.scale_left_label;
+    this.options[0].label = this._leftLabel;
 
     this.options.push({
-      label: this.scale_neutral_label,
+      label: this._neutralLabel,
       value: 0,
       size: sizes[sizeIndex],
       color: "neutralColor"
@@ -274,7 +287,7 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
       });
       sizeIndex--;
     }
-    this.options[this.options.length-1].label = this.scale_right_label;
+    this.options[this.options.length-1].label = this._rightLabel;
   }
 
   /** @private Handles the selection of an option. */

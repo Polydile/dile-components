@@ -86,3 +86,32 @@ describe('dile-rating-scale-question in forms', () => {
     expect(new FormData(form).has('q1')).toBe(false);
   });
 });
+
+describe('dile-rating-scale-question scale', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const captions = (el) => [...el.shadowRoot.querySelectorAll('.caption-desktop')].map((caption) => caption.textContent.trim());
+
+  it('sets the points and the captions with scalePoint and the scale*Label properties', async () => {
+    document.body.innerHTML = '<dile-rating-scale-question scalePoint="3" scaleLeftLabel="Difficult" scaleRightLabel="Easy" scaleNeutralLabel="So so"></dile-rating-scale-question>';
+    const el = document.body.querySelector('dile-rating-scale-question');
+    await el.updateComplete;
+    const options = el.shadowRoot.querySelectorAll('dile-rating-scale-option');
+
+    expect(options.length).toBe(3);
+    expect(captions(el)).toEqual(['Difficult', 'Easy']);
+    expect(options[1].getAttribute('label')).toBe('So so');
+  });
+
+  it('translates the default captions to the language of the element', async () => {
+    document.body.innerHTML = '<dile-rating-scale-question lang="es"></dile-rating-scale-question><dile-rating-scale-question id="en"></dile-rating-scale-question>';
+    const [es, en] = document.body.querySelectorAll('dile-rating-scale-question');
+    await Promise.all([es.updateComplete, en.updateComplete]);
+
+    expect(es.scaleLeftLabel).toBeUndefined();
+    expect(captions(es)).toEqual(['De acuerdo', 'En desacuerdo']);
+    expect(captions(en)).toEqual(['Agree', 'Disagree']);
+  });
+});

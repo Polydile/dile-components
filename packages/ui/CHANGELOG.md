@@ -61,8 +61,12 @@ In Lit templates, `@overlay-closed=${...}` becomes `@dile-overlay-closed=${...}`
 |---|---|---|
 | `dile-inline-feedback` | `msg` property | `message` |
 | `dile-inline-feedback` | `doFeeedback(msg, status)` method | `feedback(message, status)` |
+| `dile-rating` | `disableChanges` property (attribute `disablechanges`) | `readonly` (attribute `readonly`, reflected) |
+| `dile-rating-scale-question` | `scale_left_label`, `scale_right_label`, `scale_neutral_label`, `scale_point` | `scaleLeftLabel`, `scaleRightLabel`, `scaleNeutralLabel`, `scalePoint` |
 
 The other methods of `dile-inline-feedback` (`positiveFeedback()`, `negativeFeedback()`, `neutralFeedback()`, their `...WithDelay()` versions, `clear()` and `clearAfterDelay()`) keep their names.
+
+The old names of `dile-rating` and `dile-rating-scale-question` are not kept as aliases: an old attribute is ignored. With `disablechanges`, the rating can be changed again; with `scale_point="5"`, the scale has 7 points. In HTML, write the new names as attributes: `scalePoint="5"` works, as HTML attributes ignore case.
 
 #### `title` is now `heading`
 
@@ -128,6 +132,7 @@ The properties of these texts have no default value any more: reading them retur
 | `dile-input-search` | `searchButtonLabel`, `clearButtonLabel` |
 | `dile-input-tags` | `removeLabel`, `addLabel`, `tagsLabel` |
 | `dile-modal` | `closeLabel` |
+| `dile-rating-scale-question` | `scaleLeftLabel`, `scaleRightLabel`, `scaleNeutralLabel` |
 | `dile-password` | `showPasswordLabel`, `hidePasswordLabel` (new: the toggle was always "Show password" / "Hide password") |
 | `dile-select-ajax`, `dile-select-ajax-overlay`, `dile-select-search` | `selectDefaultPlaceholder`, `emptyMessage`, `ajaxErrorMessage`, `clearSelectionLabel`, `clearSearchLabel` (the ones each component has) |
 | `dile-selector-overlay` | `triggerAriaLabel` |

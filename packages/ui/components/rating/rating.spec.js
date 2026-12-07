@@ -31,4 +31,18 @@ describe('dile-rating', () => {
     expect(el.value).toBe(3);
     expect(detail).toEqual({ value: 3 });
   });
+
+  it('ignores the clicks on the stars when readonly', async () => {
+    const el = await renderRating('<dile-rating value="2" readonly></dile-rating>');
+    let fired = false;
+    el.addEventListener('dile-rating-selected', () => { fired = true; });
+
+    el.shadowRoot.querySelectorAll('dile-star')[4].dispatchEvent(new CustomEvent('dile-star-selected', {
+      detail: { index: 4 },
+    }));
+
+    expect(el.value).toBe(2);
+    expect(fired).toBe(false);
+    expect(el.shadowRoot.querySelector('section').classList.contains('interactive')).toBe(false);
+  });
 });

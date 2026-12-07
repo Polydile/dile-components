@@ -45,11 +45,13 @@ Use the components.
 - **disabled**: the question is disabled.
 - **name**: element name
 - **label**: text label for the question
-- **scale_left_label**: left label of the scale, e.i: difficult. Agree by default
-- **scale_right_label**: right label of the scale, e.i: easy. Disagree by default
-- **scale_neutral_label**: neutral label of the scale. Neutral by default
-- **scale_point**: point scale (options number). It could be 7, 5 or 3. 7 by default
-- **value**: the selected option: a number from `-scale_point` to `scale_point` in odd steps, `0` for neutral. `undefined` when there is no answer.
+- **scaleLeftLabel**: left label of the scale, e.g. "Difficult". Defaults to `"Agree"`, translated to the language of the component.
+- **scaleRightLabel**: right label of the scale, e.g. "Easy". Defaults to `"Disagree"`, translated to the language of the component.
+- **scaleNeutralLabel**: accessible text of the neutral option. Defaults to `"Neutral"`, translated to the language of the component.
+- **scalePoint**: points of the scale (number of options of each side). It can be 7, 5 or 3. 7 by default.
+- **value**: the selected option: a number from `-scalePoint` to `scalePoint` in odd steps, `0` for neutral. `undefined` when there is no answer.
+
+Up to version 3 these properties were `scale_left_label`, `scale_right_label`, `scale_neutral_label` and `scale_point`.
 - **required**: Boolean, the label shows the required indicator and the question must be answered in forms. See [Required fields](/components/dile-input/#required-fields)
 - **errored**: Boolean, error state of the question.
 - **message**: String, a help or error message displayed below the question.
@@ -115,9 +117,9 @@ customElements.define('my-component', MyComponent);
 <dile-rating-scale-question
     name="question_2"
     label="Overall, this task was:"
-    scale_left_label="Difficult"
-    scale_right_label="Easy"
-    scale_point="5">
+    scaleLeftLabel="Difficult"
+    scaleRightLabel="Easy"
+    scalePoint="5">
 </dile-rating-scale-question>
 ```
 
@@ -148,8 +150,8 @@ customElements.define('my-component', MyComponent);
 <dile-rating-scale-question class="styled"
     name="question_4"
     label="El problema principal es la educación básica."
-    scale_left_label="A Favor"
-    scale_right_label="En contra"
-    scale_point="3">
+    scaleLeftLabel="A Favor"
+    scaleRightLabel="En contra"
+    scalePoint="3">
 </dile-rating-scale-question>
 ```

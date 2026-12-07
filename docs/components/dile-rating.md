@@ -36,7 +36,7 @@ Use the component.
 ## Properties
 
 - **value**: Number from 0 to 5 to initialize rating interface. The default is 0, wich means an undefined rating. The component allows float values and rounds the value to the nearest posibility, between empty stars, half stars or complete stars.
-- **disableChanges**: Boolean value to allow or not allow changing the rating value
+- **readonly**: Boolean, shows the rating without letting the user change it. Reflected as an attribute. Up to version 3 it was `disableChanges`.
 
 ## Events
 
@@ -87,7 +87,7 @@ customElements.define('my-component', MyComponent);
 ## Disable changes implementation
 
 ```html:preview
-<dile-rating id="rating2"  value="3" disableChanges></dile-rating>
+<dile-rating id="rating2"  value="3" readonly></dile-rating>
 ```
 
 ## Styled rating

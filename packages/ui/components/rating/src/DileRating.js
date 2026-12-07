@@ -2,9 +2,9 @@ import { html, css, LitElement } from "lit";
 
 /**
  * Five-star rating. Displays a value from 0 to 5 (floats are shown with empty, half or
- * full stars) and, unless `disableChanges` is set, lets the user pick a new rating by clicking a star.
+ * full stars) and, unless `readonly` is set, lets the user pick a new rating by clicking a star.
  *
- * @fires dile-rating-selected - When the user clicks a star (not fired with `disableChanges`). Bubbles and is composed. `detail`: `{ value }`: the new rating, from 1 to 5.
+ * @fires dile-rating-selected - When the user clicks a star (not fired with `readonly`). Bubbles and is composed. `detail`: `{ value }`: the new rating, from 1 to 5.
  * @cssprop [--dile-rating-gap=0] - Space between the stars.
  * @cssprop [--dile-rating-undefined-color=#ddd] - Star color while the rating is undefined (`value` is 0 and the pointer is not over the stars).
  * @cssprop [--dile-star-color=#FFA41C] - Star color.
@@ -15,8 +15,8 @@ export class DileRating extends LitElement {
     return {
       /** Rating from 0 to 5. `0` means an undefined rating. Float values are displayed rounded to empty, half or full stars. */
       value: { type: Number },
-      /** When `true`, the rating is read-only. Attribute: `disablechanges`. */
-      disableChanges: { type: Boolean },
+      /** When `true`, the rating is read-only: it shows the value but the user cannot change it. Up to version 3 it was `disableChanges`. */
+      readonly: { type: Boolean, reflect: true },
       _mouseInside: { type: Boolean },
       _starValues: { type: Array },
       _temporalValue: { type: Number },
@@ -49,7 +49,7 @@ export class DileRating extends LitElement {
   constructor() {
     super();
     this._mouseInside = false;
-    this.disableChanges = false;
+    this.readonly = false;
     this.value = 0;
     this._starValues = [1, 1, 1, 1, 1];
   }
@@ -65,7 +65,7 @@ export class DileRating extends LitElement {
       <section 
         @mouseenter=${this.doMouseEnter}
         @mouseleave=${this.doMouseLeave}
-        class="${this.value === 0 && this._temporalValue === undefined ? 'undefined' : ''} ${this.disableChanges ? '' : 'interactive'}"
+        class="${this.value === 0 && this._temporalValue === undefined ? 'undefined' : ''} ${this.readonly ? '' : 'interactive'}"
       >
         ${this._starValues.map((value, index) => html`
           <dile-star 
@@ -105,7 +105,7 @@ export class DileRating extends LitElement {
 
   /** @private Handles the click on a star. */
   starSelected(e) {
-    if (! this.disableChanges) {
+    if (! this.readonly) {
       this.value = e.detail.index + 1;
       this.dispatchEvent(new CustomEvent('dile-rating-selected', {
         bubbles: true,
@@ -124,7 +124,7 @@ export class DileRating extends LitElement {
 
   /** @private Handles the pointer entering the stars. */
   doMouseEnter() {
-    if (! this.disableChanges) {
+    if (! this.readonly) {
       this._mouseInside = true;
     }
   }
