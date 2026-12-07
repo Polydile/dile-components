@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- Image library of a REST resource: `dile-crud-image-library` (grid of images with upload, selection and deletion), `dile-crud-image-library-dialog` (modal to pick an image and save its alternative text, with the contract of the image dialog of `dile-editor`) and `createImageLibraryUploader()` (an `imageUploader` for `dile-editor` that uploads to the same resource). The REST contract is in the docs page "Image library". Import them from `@dile/crud/components/image-library/`.
+
 ## 3.0.0 - 2026-12-07
 
 Major version (3.0.0): it needs `@dile/ui` 4 and renames the `title` property of four components. Follow the upgrade guide below, and the one of `@dile/ui` 4 (`packages/ui/CHANGELOG.md`).

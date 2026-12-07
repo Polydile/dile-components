@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-crud-image-library component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    // In-memory API of the demo: an image resource that follows the contract of the image library.
+    // The uploaded files are kept in the page as blob: URLs.
+    // PNG images: the editor does not insert SVG data: URLs
+    const png = (color) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 300;
+      const context = canvas.getContext('2d');
+      context.fillStyle = color;
+      context.fillRect(0, 0, 400, 300);
+      return canvas.toDataURL('image/png');
+    };
+    let nextId = 4;
+    let images = [
+      { id: 3, url: png('#2980b9'), thumbnail: png('#2980b9'), alt: 'A blue rectangle' },
+      { id: 2, url: png('#27ae60'), thumbnail: png('#27ae60'), alt: '' },
+      { id: 1, url: png('#000'), thumbnail: png('#000'), alt: 'A black rectangle' },
+    ];
+    const ok = (data, status = 200) => new Promise(resolve => setTimeout(() => resolve({ status, data }), 300));
+    const fail = (status, data) => new Promise((resolve, reject) => setTimeout(() => reject({ response: { status, data } }), 300));
+    const idFromUrl = (url) => Number(url.split('/').pop());
+
+    window.axiosInstance = {
+      get: () => ok({ data: images }),
+      post: (url, formData) => {
+        const file = formData.get('image');
+        if (file.size > 2 * 1024 * 1024) {
+          return fail(422, { message: 'Invalid data', errors: { image: ['The image may not be greater than 2 MB.'] } });
+        }
+        const src = URL.createObjectURL(file);
+        const image = { id: nextId++, url: src, thumbnail: src, alt: '' };
+        images = [image, ...images];
+        return ok({ message: 'Image uploaded', data: image }, 201);
+      },
+      put: (url, data) => {
+        const image = images.find(image => image.id == idFromUrl(url));
+        image.alt = data.alt ?? '';
+        return ok({ message: 'Image updated', data: image });
+      },
+      delete: (url) => {
+        images = images.filter(image => image.id != idFromUrl(url));
+        return ok({ message: 'Image deleted' });
+      },
+    };
+  </script>
+  <script type="module">
+    import '@dile/crud/components/image-library/crud-image-library.js';
+    import '@dile/crud/components/image-library/crud-image-library-dialog.js';
+    import '@dile/ui/components/button/button.js';
+  </script>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-crud-image-library component</h1>
+
+    <p>The demo uses an in-memory API: the uploaded images are not sent to any server, and they are lost when the page reloads. Images bigger than 2 MB are rejected with a validation error.</p>
+
+    <h2>Image library</h2>
+
+    <dile-crud-image-library id="library" endpoint="/api/images"></dile-crud-image-library>
+    <p id="libraryEvent">Click or double click an image.</p>
+
+    <h2>Image library dialog</h2>
+
+    <dile-button id="openDialog">Choose an image</dile-button>
+    <dile-crud-image-library-dialog id="dialog" endpoint="/api/images"></dile-crud-image-library-dialog>
+    <p id="dialogResult"></p>
+
+    <h2>Editor with the image library</h2>
+
+    <p>The image button of the toolbar opens the library dialog. Paste or drop an image in the editor to upload it to the library too.</p>
+    <dile-editor-with-image-library></dile-editor-with-image-library>
+
+    <script type="module">
+      document.getElementById('library').addEventListener('dile-image-library-selected', (e) => {
+        document.getElementById('libraryEvent').textContent = e.detail.image
+          ? `Selected: image ${e.detail.image.id} (${e.detail.image.alt || 'no alt'})`
+          : 'No image selected';
+      });
+      document.getElementById('library').addEventListener('dile-image-library-chosen', (e) => {
+        document.getElementById('libraryEvent').textContent = `Chosen: image ${e.detail.image.id}`;
+      });
+      document.getElementById('openDialog').addEventListener('click', () => {
+        document.getElementById('dialog').open();
+      });
+      document.getElementById('dialog').addEventListener('dile-editor-image-dialog-accept', (e) => {
+        document.getElementById('dialogResult').textContent = `Accepted: image ${e.detail.image.id}, alt "${e.detail.alt}"`;
+      });
+    </script>
+
+    <script type="module">
+      import { LitElement, html } from 'lit';
+      import '@dile/editor/editor.js';
+      import { ToolbarImage } from '@dile/editor/src/prosemirror/toolbar-item.js';
+      import { linkCommand } from '@dile/editor/src/prosemirror/markdown-commands.js';
+      import { imageIcon } from '@dile/icons';
+      import { createImageLibraryUploader } from '@dile/crud/components/image-library/index.js';
+
+      class DileEditorWithImageLibrary extends LitElement {
+        constructor() {
+          super();
+          this.additionalCommands = {
+            toolbarItems: [
+              new ToolbarImage({
+                command: linkCommand,
+                commandName: 'imagelibrary',
+                label: 'Insert image',
+                icon: imageIcon,
+                dialogTemplate: (language) => html`
+                  <dile-crud-image-library-dialog id="imageDialog" endpoint="/api/images"></dile-crud-image-library-dialog>
+                `,
+              }),
+            ],
+          };
+          this.imageUploader = createImageLibraryUploader({ endpoint: '/api/images' });
+        }
+
+        render() {
+          return html`
+            <dile-editor
+              label="Editor"
+              disableToolbarItems="image"
+              .additionalCommands=${this.additionalCommands}
+              .imageUploader=${this.imageUploader}
+            ></dile-editor>
+          `;
+        }
+      }
+      customElements.define('dile-editor-with-image-library', DileEditorWithImageLibrary);
+    </script>
+
+    <footer><a href="./index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>
