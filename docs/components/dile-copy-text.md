@@ -42,7 +42,7 @@ This component has one slot.
 ## Properties
 
 - **content**: Text to copy to clipboard, string (required).
-- **feedbackText**: Text shown in the feedback message, string. Default: `'Copied!'`.
+- **feedbackText**: Text shown in the feedback message, string. Default: `'Copied!'`, translated to the language of the component.
 - **copiedDuration**: Duration of the feedback message in milliseconds, number. Default: `1000`.
 - **hideIcon**: Hide the icon in the feedback message even if one is defined, boolean. Default: `false`.
 

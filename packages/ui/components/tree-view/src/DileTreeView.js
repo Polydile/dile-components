@@ -10,6 +10,7 @@ import { startPointerDrag } from '../../../lib/drag/pointerDrag.js';
 import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import '../../input/input-message.js';
 import { labelStyles } from '../../input/index.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 const NODE_TAG = 'dile-tree-node';
 const TYPEAHEAD_TIMEOUT = 500;
@@ -164,7 +165,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       hideErrorOnInput: { type: Boolean },
       /** Clicking a branch row also expands or collapses it (always on when selection is "none"). */
       expandOnClick: { type: Boolean, attribute: 'expand-on-click' },
-      /** Text shown inside an expanded branch without children. Empty string to show nothing. */
+      /** Text shown inside an expanded branch without children. Empty string to show nothing. Default: "Empty", translated to the language of the element (see `DILE_TEXTS`). */
       emptyBranchText: { type: String, attribute: 'empty-branch-text' },
       /** Text shown when the tree has no nodes. */
       emptyText: { type: String, attribute: 'empty-text' },
@@ -403,7 +404,6 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     /** @private */
     this.internals = this.attachInternals();
     this.expandOnClick = false;
-    this.emptyBranchText = 'Empty';
     this.emptyText = '';
     this.loadChildren = undefined;
     this.contentRenderer = undefined;
@@ -1567,8 +1567,8 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
 
   _renderGroup(entry) {
     if (!entry.children.length) {
-      return this.emptyBranchText
-        ? html`<div class="empty-branch" part="empty-branch" aria-hidden="true" style="--level: ${entry.level + 1}">${this.emptyBranchText}</div>`
+      return (this.emptyBranchText ?? dileText(this, 'treeView.emptyBranch'))
+        ? html`<div class="empty-branch" part="empty-branch" aria-hidden="true" style="--level: ${entry.level + 1}">${(this.emptyBranchText ?? dileText(this, 'treeView.emptyBranch'))}</div>`
         : nothing;
     }
     return html`<ul role="group">${this._renderEntries(entry.children)}</ul>`;

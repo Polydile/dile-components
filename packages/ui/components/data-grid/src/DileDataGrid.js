@@ -1,6 +1,7 @@
 import { html, css, LitElement } from 'lit';
 import { arrowDropUpIcon, arrowDropDownIcon } from '@dile/icons';
 import '../../checkbox/checkbox.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Responsive data grid that renders an array of objects as a table, with column
@@ -78,7 +79,7 @@ export class DileDataGrid extends LitElement {
       /** Makes the first column sticky to the left */
       stickyFirstColumn: { type: Boolean, attribute: 'sticky-first-column' },
 
-      /** Message to display when there are no items */
+      /** Message to display when there are no items Default: "No data available", translated to the language of the element (see `DILE_TEXTS`). */
       emptyMessage: { type: String, attribute: 'empty-message' },
 
       /** Unique property name for identifying rows */
@@ -110,7 +111,6 @@ export class DileDataGrid extends LitElement {
     this.sortMode = 'client';
     this.responsiveMode = 'auto';
     this.stickyFirstColumn = false;
-    this.emptyMessage = 'No data available';
     this.rowIdField = 'id';
     this.striped = false;
     this.selectable = false;
@@ -624,7 +624,7 @@ export class DileDataGrid extends LitElement {
               ? html`
                   <tr class="empty-row">
                     <td class="empty-cell" colspan="${totalCols}" data-label="">
-                      ${this.emptyMessage}
+                      ${(this.emptyMessage ?? dileText(this, 'dataGrid.empty'))}
                     </td>
                   </tr>
                 `

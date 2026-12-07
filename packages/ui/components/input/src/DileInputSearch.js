@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '../../icon/icon.js';
 import { searchIcon, clearIcon } from '@dile/icons/index.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Search field. It emits the typed keyword after a delay (debounce) and has a
@@ -137,9 +138,9 @@ export class DileInputSearch extends LitElement {
         accessibleLabel: { type: String },
         /** Accessible description of the input, applied as `aria-description` (e.g. a validation message rendered outside this component). Attribute `accessibledescription`. */
         accessibleDescription: { type: String },
-        /** Accessible name of the button while the field is empty. Attribute `searchbuttonlabel`. */
+        /** Accessible name of the button while the field is empty. Attribute `searchbuttonlabel`. Default: "Search", translated to the language of the element (see `DILE_TEXTS`). */
         searchButtonLabel: { type: String },
-        /** Accessible name of the button that clears the field. Attribute `clearbuttonlabel`. */
+        /** Accessible name of the button that clears the field. Attribute `clearbuttonlabel`. Default: "Clear search", translated to the language of the element (see `DILE_TEXTS`). */
         clearButtonLabel: { type: String },
       };
     }
@@ -156,8 +157,6 @@ export class DileInputSearch extends LitElement {
         this.readOnly = false;
         this.errored = false;
         this._hasErrorContent = false;
-        this.searchButtonLabel = 'Search';
-        this.clearButtonLabel = 'Clear search';
     }
 
     firstUpdated() {
@@ -166,8 +165,8 @@ export class DileInputSearch extends LitElement {
 
     render() {
         const iconLabel = this.value.length
-            ? this.clearButtonLabel
-            : this.searchButtonLabel;
+            ? (this.clearButtonLabel ?? dileText(this, 'inputSearch.clear'))
+            : (this.searchButtonLabel ?? dileText(this, 'inputSearch.search'));
         
         return html`
         <div class="search-box ${this.errored ? "errored" : ""}">
@@ -183,7 +182,7 @@ export class DileInputSearch extends LitElement {
                 .value="${this.value}"
                 ?disabled="${this.disabled}"
                 ?readonly="${this.readOnly}"
-                aria-label="${this.accessibleLabel || this.name || this.searchButtonLabel}"
+                aria-label="${this.accessibleLabel || this.name || (this.searchButtonLabel ?? dileText(this, 'inputSearch.search'))}"
                 aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
                 aria-required="${ifDefined(this.required ? 'true' : undefined)}"
                 aria-description="${ifDefined(this.accessibleDescription || undefined)}"

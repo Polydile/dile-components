@@ -57,9 +57,9 @@ Same set as [dile-select-ajax](/components/dile-select-ajax/#properties), except
 - **errored**: Boolean, indicates if the field has an error state, changing the appearance of the field to indicate an error.
 - **data**: Array, the array of data options that populate the results popup. You should not use this property as the component can fetch the data using the endpoint.
 - **placeholder**: String, the placeholder text shown when no option is selected and the user has not searched for anything.
-- **emptyMessage**: String, the message displayed when there are no available options, usually because a search on the endpoint has returned no results.
+- **emptyMessage**: String, the message displayed when there are no available options, usually because a search on the endpoint has returned no results. Defaults to `"No results found"`, translated to the language of the component.
 - **selectedText**: String, the text shown when an option is selected. You should not use this property because it is assigned automatically when the user selects an option.
-- **ajaxErrorMessage**: String, the message displayed when an error occurs during an AJAX request to fetch data.
+- **ajaxErrorMessage**: String, the message displayed when an error occurs during an AJAX request to fetch data. Defaults to `"Error loading data"`, translated to the language of the component.
 - **ajaxError**: Boolean, indicates if there was an error in the AJAX request, typically used to show an error message or state.
 - **queryStringVariable**: String, the name of the query string variable used when sending a request to the endpoint.
 - **resultDataProperty**: String, specifies which property in the JSON response contains the data for the options. Leave blank if the JSON result directly contains the data array.
@@ -75,8 +75,8 @@ Same set as [dile-select-ajax](/components/dile-select-ajax/#properties), except
 - **message**: A custom message to display.
 - **hideErrorOnInput**: Hide error messages and error state if the user interacts with this component.
 - **additionalQueryString**: Object with additional query string data to be placed in the request url.
-- **clearSelectionLabel**: String, accessible name of the button that clears the selected option, read by screen readers. Defaults to `"Clear selection"`.
-- **clearSearchLabel**: String, accessible name of the button that clears the text typed in the search field. Defaults to `"Clear search"`.
+- **clearSelectionLabel**: String, accessible name of the button that clears the selected option, read by screen readers. Defaults to `"Clear selection"`, translated to the language of the component.
+- **clearSearchLabel**: String, accessible name of the button that clears the text typed in the search field. Defaults to `"Clear search"`, translated to the language of the component.
 
 Internal state (`state: true`, no attribute, not part of the public API): `keyword` (the current search keyword), `loading` (data is being loaded from the endpoint) and `isSelected` (an option is selected).
 

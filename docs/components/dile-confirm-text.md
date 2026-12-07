@@ -39,7 +39,7 @@ After that you can use the dile-confirm-text tag, with a code like this:
 </dile-confirm-text>
 ```
 
-The user will see the content you place inside the `<dile-confirm-text>` tag, plus an input field where they must type the confirmation text (default: "CONFIRM").
+The user will see the content you place inside the `<dile-confirm-text>` tag, plus an input field where they must type the confirmation text (default: "CONFIRM", translated to the language of the component: "CONFIRMAR" in Spanish).
 
 ## Properties
 
@@ -49,7 +49,7 @@ The user will see the content you place inside the `<dile-confirm-text>` tag, pl
 - **acceptLabel**: The text for the accept button.
 - **blocking**: Make an answer mandatory, so clicks outside the dialog do not close the confirm box.
 - **dontCloseOnAccept**: The dialog box remains open after the ACCEPT button is clicked. Must be closed manually by calling close().
-- **confirmationText**: The text that the user must type to confirm (default: "CONFIRM").
+- **confirmationText**: The text that the user must type to confirm (default: "CONFIRM", translated to the language of the component).
 - **inputLabel**: The label text for the input field. By default it is built from `confirmationText` and follows its changes; once you set it, your text is kept.
 - **inputMessage**: The helper message displayed below the input field.
 - **wrongTextMessage**: Error message shown when the user types the wrong text. By default it is built from `confirmationText` and follows its changes; once you set it, your text is kept.

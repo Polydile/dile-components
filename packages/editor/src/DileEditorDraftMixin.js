@@ -314,7 +314,7 @@ export const DileEditorDraftMixin = (superclass) => class extends superclass {
     return html`
       <div class="draft-prompt">
         <span class="draft-prompt-status" role="status">${offer
-          ? html`${draftIcon} ${this.translations.draft_found} · ${formatDraftAge(offer.savedAt, this.language)}`
+          ? html`${draftIcon} ${this.translations.draft_found} · ${formatDraftAge(offer.savedAt, this.resolvedLanguage)}`
           : ''
         }</span>
         ${offer

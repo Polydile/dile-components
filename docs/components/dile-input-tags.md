@@ -70,9 +70,9 @@ Use the component and update `tags` when it asks to add or remove one.
 
 - **tags**: Array of objects, the assigned tags. Their text comes from `getOptionText` or `displayProperty`, like the suggestions.
 - **colorProperty**: String, name of the property of each tag with its color (e.g. `"color"`). When a tag has it, its chip uses it as background, with dark text. Empty by default.
-- **removeLabel**: String (default `"Remove"`), text of each chip remove button, before the tag text.
-- **addLabel**: String (default `"Add tag"`), accessible name of the + button.
-- **tagsLabel**: String (default `"Assigned tags"`), accessible name of the tags list.
+- **removeLabel**: String (default `"Remove"`, translated to the language of the component), text of each chip remove button, before the tag text.
+- **addLabel**: String (default `"Add tag"`, translated to the language of the component), accessible name of the + button.
+- **tagsLabel**: String (default `"Assigned tags"`, translated to the language of the component), accessible name of the tags list.
 - **addedAnnouncement** / **removedAnnouncement**: Functions `(text) => string`, texts announced to screen readers when `tags` changes.
 - Plus every [dile-input-suggestions](/components/dile-input-suggestions/) property. `minLength` defaults to `1`.
 

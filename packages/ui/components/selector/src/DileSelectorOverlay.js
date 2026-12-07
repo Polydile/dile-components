@@ -4,6 +4,7 @@ import "../../menu-overlay/menu-overlay.js";
 import "@dile/iconlib/dile-lucide-badge.js";
 import "@dile/iconlib/dile-lucide-icon.js";
 import "@dile/iconlib/lucide-icons/ellipsis-vertical.js";
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Selector shown as a menu: a trigger (an icon, or an icon badge with a label) opens a
@@ -42,7 +43,9 @@ export class DileSelectorOverlay extends DileSelectable(LitElement) {
 
       /** Accessible text saying that the trigger opens a menu of options. It's the whole accessible name
        *  when there is no visible label text, and it follows the label text when there is one.
-       *  Set it to translate it, or to an empty string to expose only the label text. */
+       *  Set it to translate it, or to an empty string to expose only the label text.
+       * Default: "Options", translated to the language of the element (see `DILE_TEXTS`).
+       */
       triggerAriaLabel: { type: String },
 
       /** Forwarded to the internal dile-menu-overlay */
@@ -78,7 +81,6 @@ export class DileSelectorOverlay extends DileSelectable(LitElement) {
     this.icon = 'ellipsis-vertical';
     this._displayLabel = null;
     this._menuOpened = false;
-    this.triggerAriaLabel = 'Options';
     this.horizontalAlign = 'under_left';
     this.verticalAlign = 'bottom';
     this.moveTop = 0;
@@ -152,11 +154,11 @@ export class DileSelectorOverlay extends DileSelectable(LitElement) {
 
   get _triggerAccessibleName() {
     if (!this._displayLabel) {
-      return this.triggerAriaLabel;
+      return (this.triggerAriaLabel ?? dileText(this, 'selector.trigger'));
     }
-    return !this.triggerAriaLabel || this.triggerAriaLabel === this._displayLabel
+    return !(this.triggerAriaLabel ?? dileText(this, 'selector.trigger')) || (this.triggerAriaLabel ?? dileText(this, 'selector.trigger')) === this._displayLabel
       ? this._displayLabel
-      : `${this._displayLabel}, ${this.triggerAriaLabel}`;
+      : `${this._displayLabel}, ${(this.triggerAriaLabel ?? dileText(this, 'selector.trigger'))}`;
   }
 
   get _menu() {

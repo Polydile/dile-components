@@ -1,0 +1,114 @@
+import { resolveLanguageCode } from './language.js';
+
+/**
+ * Default texts (labels, accessible names, messages) of the components of @dile/ui, by language.
+ *
+ * A component shows the text of its language (see `resolveLanguage()`) when the property of that
+ * text is not set. Languages without a table, and keys missing in a table, fall back to English.
+ * Add a language, or change a default text for the whole app, by adding or editing an entry:
+ *
+ * ```js
+ * import { DILE_TEXTS } from '@dile/ui/lib/language/texts.js';
+ * DILE_TEXTS.fr = { 'confirm.accept': 'Accepter', 'confirm.cancel': 'Annuler' };
+ * ```
+ *
+ * `{name}` placeholders are replaced with the params passed to `dileText()`.
+ */
+export const DILE_TEXTS = {
+  en: {
+    'chip.remove': 'Remove',
+    'confirm.accept': 'Accept',
+    'confirm.cancel': 'Cancel',
+    'confirmText.confirmation': 'CONFIRM',
+    'confirmText.inputLabel': 'Type {text} in the text field to confirm your action.',
+    'confirmText.inputMessage': 'Your data will be deleted and cannot be recovered.',
+    'confirmText.wrongText': 'You must type "{text}" in uppercase letters',
+    'confirmText.emptyText': 'You have not typed anything in the text field',
+    'copy.copied': 'Copied!',
+    'dataGrid.empty': 'No data available',
+    'dropFile.drop': 'Drop your file here',
+    'dropFile.button': 'Select file',
+    'dropFile.selectedFile': 'Selected file',
+    'dropFile.extensionError': 'Only these file extensions are allowed:',
+    'inputSearch.search': 'Search',
+    'inputSearch.clear': 'Clear search',
+    'inputTags.remove': 'Remove',
+    'inputTags.add': 'Add tag',
+    'inputTags.tags': 'Assigned tags',
+    'modal.close': 'Close',
+    'password.show': 'Show password',
+    'password.hide': 'Hide password',
+    'select.placeholder': 'Select an option...',
+    'select.empty': 'No results found',
+    'select.ajaxError': 'Error loading data',
+    'select.clearSelection': 'Clear selection',
+    'select.clearSearch': 'Clear search',
+    'selector.trigger': 'Options',
+    'slideShow.show': 'Open',
+    'slideShow.hide': 'Close',
+    'timePicker.icon': 'Choose time',
+    'timePicker.now': 'Now',
+    'timePicker.accept': 'Accept time',
+    'timer.start': 'Start',
+    'timer.pause': 'Pause',
+    'timer.reset': 'Reset',
+    'treeView.emptyBranch': 'Empty',
+  },
+  es: {
+    'chip.remove': 'Quitar',
+    'confirm.accept': 'Aceptar',
+    'confirm.cancel': 'Cancelar',
+    'confirmText.confirmation': 'CONFIRMAR',
+    'confirmText.inputLabel': 'Escribe {text} en el campo de texto para confirmar la acción.',
+    'confirmText.inputMessage': 'Tus datos se eliminarán y no se podrán recuperar.',
+    'confirmText.wrongText': 'Debes escribir "{text}" en mayúsculas',
+    'confirmText.emptyText': 'No has escrito nada en el campo de texto',
+    'copy.copied': '¡Copiado!',
+    'dataGrid.empty': 'No hay datos disponibles',
+    'dropFile.drop': 'Suelta aquí tu archivo',
+    'dropFile.button': 'Seleccionar archivo',
+    'dropFile.selectedFile': 'Archivo seleccionado',
+    'dropFile.extensionError': 'Solo se permiten estas extensiones de archivo:',
+    'inputSearch.search': 'Buscar',
+    'inputSearch.clear': 'Borrar la búsqueda',
+    'inputTags.remove': 'Quitar',
+    'inputTags.add': 'Añadir etiqueta',
+    'inputTags.tags': 'Etiquetas asignadas',
+    'modal.close': 'Cerrar',
+    'password.show': 'Mostrar la contraseña',
+    'password.hide': 'Ocultar la contraseña',
+    'select.placeholder': 'Selecciona una opción...',
+    'select.empty': 'No se han encontrado resultados',
+    'select.ajaxError': 'Error al cargar los datos',
+    'select.clearSelection': 'Borrar la selección',
+    'select.clearSearch': 'Borrar la búsqueda',
+    'selector.trigger': 'Opciones',
+    'slideShow.show': 'Abrir',
+    'slideShow.hide': 'Cerrar',
+    'timePicker.icon': 'Elegir la hora',
+    'timePicker.now': 'Ahora',
+    'timePicker.accept': 'Aceptar la hora',
+    'timer.start': 'Iniciar',
+    'timer.pause': 'Pausar',
+    'timer.reset': 'Reiniciar',
+    'treeView.emptyBranch': 'Vacío',
+  },
+};
+
+/**
+ * Default text `key` in the language of `element` (see `resolveLanguage()`), with its
+ * `{name}` placeholders replaced by `params`. Falls back to English, then to the key.
+ * @param {Element} element - The component: its language is resolved from it.
+ * @param {string} key - Key of the text in `DILE_TEXTS`, e.g. `'confirm.cancel'`.
+ * @param {Object} [params] - Values of the placeholders, e.g. `{ text: 'DELETE' }`.
+ * @param {string} [explicitLanguage] - A language that wins over the resolved one (e.g. a `language` property).
+ * @returns {string}
+ */
+export function dileText(element, key, params, explicitLanguage) {
+  const code = resolveLanguageCode(element, explicitLanguage);
+  let text = DILE_TEXTS[code]?.[key] ?? DILE_TEXTS.en[key] ?? key;
+  if (params) {
+    text = text.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match));
+  }
+  return text;
+}

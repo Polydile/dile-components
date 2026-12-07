@@ -50,7 +50,7 @@ Use the component:
 - **fit**: String, fits the page to the canvas area: `"width"` (the page fills the width), `"page"` (the whole page is visible) or empty (default: the page is drawn at `scale`). Its value does not change when the user zooms.
 - **loading**: Boolean (read-only), indicates if the PDF is being loaded.
 - **errorMessage**: String (read-only), error message if PDF loading failed.
-- **language**: String, interface language. Supported: `"en"` (default), `"es"`.
+- **language**: String, interface language. Supported: `"en"`, `"es"`. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`), falling back to English.
 - **hideDownload**: Boolean, attribute `hide-download`. Does not render the download button of the toolbar, for apps that already have their own. The `download()` method still works. Default: `false`.
 - **hideFullscreen**: Boolean, attribute `hide-fullscreen`. Does not render the full screen button of the toolbar. It is not rendered either when the browser does not allow full screen. Default: `false`.
 - **hideCopy**: Boolean, attribute `hide-copy`. Does not render the copy button and disables the **C** key. The `copy()` method still works. Default: `false`.

@@ -69,3 +69,20 @@ describe('dile-password visibility event names', () => {
     expect(events).toEqual([['dile-password-visibility-changed', true], ['password-visibility-changed', true]]);
   });
 });
+
+describe('dile-password toggle labels', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('translates the accessible name of the toggle and accepts custom labels', async () => {
+    document.body.innerHTML = '<dile-password showPasswordToggle lang="es"></dile-password><dile-password id="custom" showPasswordToggle showpasswordlabel="Ver"></dile-password>';
+    const [es, custom] = document.body.querySelectorAll('dile-password');
+    await es.updateComplete;
+    await custom.updateComplete;
+    const toggle = (el) => el.shadowRoot.querySelector('button[aria-label]') || el.shadowRoot.querySelector('[aria-label]');
+    expect(toggle(es).getAttribute('aria-label')).toBe('Mostrar la contraseña');
+    expect(toggle(custom).getAttribute('aria-label')).toBe('Ver');
+    es._togglePasswordVisibility();
+    await es.updateComplete;
+    expect(toggle(es).getAttribute('aria-label')).toBe('Ocultar la contraseña');
+  });
+});

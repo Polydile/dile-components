@@ -66,7 +66,7 @@ grid.items = [
   - `'cards'`: Forces Card layout at any container size.
   - `'scroll'`: Forces traditional table layout with horizontal scroll.
 - **stickyFirstColumn** (`Boolean`, default: `false`): Fixes the first data column (and selection column if present) to the left while scrolling horizontally.
-- **emptyMessage** (`String`, default: `'No data available'`): Message displayed when the items list is empty.
+- **emptyMessage** (`String`, default: `'No data available'`, translated to the language of the component): Message displayed when the items list is empty.
 - **striped** (`Boolean`, default: `false`): Applies alternating background colors to rows.
 
 ## Column Configuration

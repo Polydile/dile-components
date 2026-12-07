@@ -5,7 +5,8 @@ import '../../menu-overlay/menu-overlay.js';
 import '../../wheel-picker/wheel-picker.js';
 import '../../icon/icon.js';
 import { doneIcon } from '@dile/icons';
-import { resolveLanguageCode } from '../../../lib/language/language.js';
+import { resolveLanguage, resolveLanguageCode } from '../../../lib/language/language.js';
+import { dileText } from '../../../lib/language/texts.js';
 import {
   parseTime,
   formatTime,
@@ -213,9 +214,9 @@ export class DileTimePicker extends DileInputIcon {
       pmLabel: { type: String },
       /** Shows a button to choose the current time */
       showNow: { type: Boolean },
-      /** Text of the now button. Attribute: `nowlabel`. */
+      /** Text of the now button. Attribute: `nowlabel`. Default: "Now", translated to the language of the element (see `DILE_TEXTS`). */
       nowLabel: { type: String },
-      /** Accessible name of the accept button. Attribute: `acceptlabel`. */
+      /** Accessible name of the accept button. Attribute: `acceptlabel`. Default: "Accept time", translated to the language of the element (see `DILE_TEXTS`). */
       acceptLabel: { type: String },
       /** Validates the value on blur and when a time is chosen, showing an error message */
       validateTime: { type: Boolean },
@@ -224,7 +225,15 @@ export class DileTimePicker extends DileInputIcon {
        * They can use the `{min}`, `{max}` and `{example}` placeholders. They win over the form and default messages.
        */
       validationMessages: { type: Object },
-      /** Locale used for the accessible names of the wheels and for the validation messages */
+      /**
+       * Language of the default texts, the validation messages and the accessible names of the wheels.
+       * Without it, the language of the form, the closest `lang` attribute, `setDefaultLanguage()` or the document.
+       */
+      language: { type: String },
+      /**
+       * Deprecated: use `language`. Still read during 4.x when `language` is not set; removed in the next major version.
+       * @deprecated
+       */
       locale: { type: String },
       /** Horizontal position of the overlay (see `dile-menu-overlay`). Attribute: `horizontalalign`. */
       horizontalAlign: { type: String },
@@ -244,7 +253,6 @@ export class DileTimePicker extends DileInputIcon {
   constructor() {
     super();
     this.icon = 'lucide.clock';
-    this.iconLabel = 'Choose time';
     this.showSeconds = false;
     this.minuteStep = 1;
     this.secondStep = 1;
@@ -254,8 +262,6 @@ export class DileTimePicker extends DileInputIcon {
     this.amLabel = 'AM';
     this.pmLabel = 'PM';
     this.showNow = false;
-    this.nowLabel = 'Now';
-    this.acceptLabel = 'Accept time';
     this.validateTime = false;
     this.validationMessages = {};
     this.horizontalAlign = 'under_right';
@@ -434,7 +440,7 @@ export class DileTimePicker extends DileInputIcon {
    * @returns {string}
    */
   getValidationMessage(reason, formMessages) {
-    const language = resolveLanguageCode(this, this.locale);
+    const language = resolveLanguageCode(this, this.language || this.locale);
     const messages = { ...VALIDATION_MESSAGES.en, ...VALIDATION_MESSAGES[language], ...formMessages, ...this.validationMessages };
     const show = (time) => (time ? this.displayValue(formatTime(time, true)) : '');
     return String(messages[reason] || '')
@@ -488,7 +494,7 @@ export class DileTimePicker extends DileInputIcon {
       type="button"
       @click="${this._handleIconClick}"
       ?disabled="${this.isDisabled || this.readonly}"
-      aria-label="${this.iconLabel || this.tooltip}"
+      aria-label="${this.iconLabel || dileText(this, 'timePicker.icon', undefined, this.language || this.locale)}"
       aria-haspopup="dialog"
       aria-expanded="${this.opened ? 'true' : 'false'}"
     >
@@ -549,13 +555,13 @@ export class DileTimePicker extends DileInputIcon {
               class="now-button"
               ?disabled="${!this.isAllowed(nowTime)}"
               @click=${this.selectNow}
-            >${this.nowLabel}</button>
+            >${(this.nowLabel ?? dileText(this, 'timePicker.now', undefined, this.language || this.locale))}</button>
           ` : nothing}
           <button
             type="button"
             class="accept-button"
-            aria-label="${this.acceptLabel}"
-            title="${this.acceptLabel}"
+            aria-label="${(this.acceptLabel ?? dileText(this, 'timePicker.accept', undefined, this.language || this.locale))}"
+            title="${(this.acceptLabel ?? dileText(this, 'timePicker.accept', undefined, this.language || this.locale))}"
             @click=${this.accept}
           >
             <dile-icon rounded .icon=${doneIcon}></dile-icon>
@@ -796,7 +802,7 @@ export class DileTimePicker extends DileInputIcon {
       return fallback;
     }
     try {
-      const locale = this.locale || document.documentElement.lang || navigator.language || 'en';
+      const locale = resolveLanguage(this, this.language || this.locale);
       return new Intl.DisplayNames([locale], { type: 'dateTimeField' }).of(field) || fallback;
     } catch (e) {
       return fallback;

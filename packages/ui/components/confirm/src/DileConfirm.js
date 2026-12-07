@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import "../../modal/modal.js";
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Confirmation dialog built on `dile-modal`: shows the slotted content with a cancel and an accept
@@ -75,9 +76,9 @@ export class DileConfirm extends LitElement {
     return {
       /** Whether the dialog is opened. */
       opened: { type: Boolean },
-      /** Text of the accept button. Attribute `acceptlabel`. */
+      /** Text of the accept button. Attribute `acceptlabel`. Default: "Accept", translated to the language of the element (see `DILE_TEXTS`). */
       acceptLabel: { type: String },
-      /** Text of the cancel button. Attribute `cancellabel`. Defaults to `"Cancel"`. */
+      /** Text of the cancel button. Attribute `cancellabel`. Defaults to `"Cancel"`. Default: "Cancel", translated to the language of the element (see `DILE_TEXTS`). */
       cancelLabel: { type: String },
       /** Makes an answer mandatory: a click outside the dialog does not cancel it. */
       blocking: { type: Boolean },
@@ -92,8 +93,6 @@ export class DileConfirm extends LitElement {
 
   constructor() {
     super();
-    this.acceptLabel = "Accept";
-    this.cancelLabel = "Cancel";
     this.opened = false;
     this.blocking = false;
     this.dontCloseOnAccept = false;
@@ -111,10 +110,10 @@ export class DileConfirm extends LitElement {
         <slot></slot>
         <div class="actions">
           <a href="#" class="button cancel ${this._isProcessing ? 'disabled' : ''}" @click="${this._cancelHandler}"
-            >${this.cancelLabel}</a
+            >${(this.cancelLabel ?? dileText(this, 'confirm.cancel'))}</a
           >
           <a href="#" class="button accept ${this._isProcessing ? 'disabled' : ''}" @click="${this._acceptHandler}"
-            >${this.acceptLabel}</a
+            >${(this.acceptLabel ?? dileText(this, 'confirm.accept'))}</a
           >
         </div>
       </dile-modal>

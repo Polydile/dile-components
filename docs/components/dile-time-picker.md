@@ -70,13 +70,13 @@ When the text is not a valid time, the value keeps the typed text. Use `validate
 | `amLabel` | `String` | `"AM"` | AM mark for the 12-hour notation. It is also accepted when typing. |
 | `pmLabel` | `String` | `"PM"` | PM mark for the 12-hour notation. It is also accepted when typing. |
 | `showNow` | `Boolean` | `false` | Shows a button in the picker to choose the current time directly. It is disabled when the current time is out of the range. |
-| `nowLabel` | `String` | `"Now"` | Text of the now button. |
-| `acceptLabel` | `String` | `"Accept time"` | Accessible name of the accept button. |
-| `iconLabel` | `String` | `"Choose time"` | Accessible name of the button that opens the picker. |
+| `nowLabel` | `String` | `"Now"`, translated | Text of the now button. |
+| `acceptLabel` | `String` | `"Accept time"`, translated | Accessible name of the accept button. |
+| `iconLabel` | `String` | `"Choose time"`, translated | Accessible name of the button that opens the picker. |
 | `icon` | `String` | `"lucide.clock"` | Icon of the trigger button, in `"family.name"` format (see [dile-iconlib](/icons/dile-iconlib/)). |
 | `validateTime` | `Boolean` | `false` | Validates the value on blur and when a time is accepted: invalid times and times out of the `min`/`max` range show an error message. In native forms the field is invalid with those values even without `validateTime`. An empty value is valid. |
 | `validationMessages` | `Object` | `{}` | Custom validation messages, by reason: `invalid`, `beforeMin`, `afterMax`, `outOfRange` (range through midnight). They can use the `{min}`, `{max}` and `{example}` placeholders. |
-| `locale` | `String` | page language | Language of the default validation messages (en, es, ca, fr, de) and of the accessible names of the wheels. Without it, the validation messages use the [language of the form](/validation/messages/#language-of-the-messages) or the page. |
+| `language` | `String` | page language | Language of the default texts (en, es), of the default validation messages (en, es, ca, fr, de) and of the accessible names of the wheels. Without it, they use the [language of the form](/validation/messages/#language-of-the-messages), the closest `lang` attribute or the page. Up to version 3 it was `locale`: `locale` still works during 4.x (deprecated) and will be removed in the next major version. |
 | `horizontalAlign` | `String` | `"under_right"` | Horizontal position of the overlay (see [dile-menu-overlay](/components/dile-menu-overlay/)). |
 | `verticalAlign` | `String` | `"center"` | Vertical position of the overlay. |
 | `moveTop` | `Number` | `0` | Vertical offset of the overlay, in pixels. |
@@ -168,7 +168,7 @@ The text field accepts the [dile-input](/components/dile-input/) custom properti
 ```html:preview
 <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
   <dile-time-picker label="Pick-up time" value="18:45" hourCycle="12" showNow></dile-time-picker>
-  <dile-time-picker label="Hora de recogida" hourCycle="12" amLabel="a. m." pmLabel="p. m." nowLabel="Ahora" locale="es" showNow></dile-time-picker>
+  <dile-time-picker label="Hora de recogida" hourCycle="12" amLabel="a. m." pmLabel="p. m." language="es" showNow></dile-time-picker>
 </div>
 ```
 

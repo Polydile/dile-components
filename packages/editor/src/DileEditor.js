@@ -32,8 +32,8 @@ import { readSlotMarkdown } from './slot-content.js';
  * @fires element-changed - When `value` changes, from user input or set from code. `detail`: `{ name, value }`: the `name` of the field and the new Markdown `value`. Bubbles and is composed.
  * @fires dile-editor-image-upload - Before an image file is uploaded with `imageUploader` (pasted, dropped or chosen in the image dialog). Cancelable: `preventDefault()` skips the upload of that file. `detail`: `{ file }`: the `File`. Bubbles and is composed.
  * @fires dile-editor-image-upload-error - When `imageUploader` rejects or returns no valid URL. `detail`: `{ file, error }`. Bubbles and is composed.
- * @prop {string} [language="en"] - Interface language: `"en"` (default), `"es"`, `"ca"`, `"fr"` or `"de"`. Other languages fall back to English. It can be changed at any time.
- * @attr {string} [language="en"] - Interface language, as the `language` property.
+ * @prop {string} [language] - Interface language: `"en"`, `"es"`, `"ca"`, `"fr"` or `"de"`. Other languages fall back to English. When not set, it is resolved: closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. It can be changed at any time.
+ * @attr {string} [language] - Interface language, as the `language` property.
  * @cssprop [--dile-input-section-width=100%] - Width of the editor.
  * @cssprop --dile-editor-font-family - Font family of the editor. Inherited by default.
  * @cssprop [--dile-editor-min-height=300px] - Minimum height of the editing area, the same in both views (in the rich view it includes the toolbar), so the editor does not change its height when switching views.

@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Shows or hides its content with a slide down / slide up animation, using a "show more"
@@ -22,9 +23,9 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
       _opened: { attribute: false },
       /** Height of the content while closed, with its unit (e.g. `"50px"`). With `"0px"` the content is fully hidden. Attribute: `targetheight`. */
       targetHeight: { type: String },
-      /** Text of the control while closed. Attribute: `showlabel`. */
+      /** Text of the control while closed. Attribute: `showlabel`. Default: "Open", translated to the language of the element (see `DILE_TEXTS`). */
       showLabel: { type: String },
-      /** Text of the control while opened. Attribute: `hidelabel`. */
+      /** Text of the control while opened. Attribute: `hidelabel`. Default: "Close", translated to the language of the element (see `DILE_TEXTS`). */
       hideLabel: { type: String },
     }
   }
@@ -33,8 +34,6 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
     super();
     this.targetHeight = '0px';
     this._opened = false;
-    this.showLabel = "Open";
-    this.hideLabel = "Close";
   }
 
   static get styles() {
@@ -100,7 +99,7 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
     </div> 
     <a href="#" @click="${this.toggleHandler}" class="${this._opened ? 'showmoreopen' : 'showmoreclose'}" role="button" tabindex="0">
       <span>
-        ${this._opened ? this.hideLabel : this.showLabel}
+        ${this._opened ? (this.hideLabel ?? dileText(this, 'slideShow.hide')) : (this.showLabel ?? dileText(this, 'slideShow.show'))}
       </span>
     </a>
     `;

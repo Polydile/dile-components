@@ -34,7 +34,7 @@ Use the component:
 
 - **name**: Name of the chip. This name does not appear in the chip interface. It is useful to identify the chip on a `dile-chip-icon-click` event.
 - **icon**: optional icon for this chip.
-- **iconLabel** (attribute `icon-label`): text describing the icon action, used for its accessible name. Defaults to `"Remove"`. The button is announced as the label followed by the chip text (e.g. "Remove My Chip").
+- **iconLabel** (attribute `icon-label`): text describing the icon action, used for its accessible name. Defaults to `"Remove"`, translated to the language of the component. The button is announced as the label followed by the chip text (e.g. "Remove My Chip").
 
 ## Methods
 

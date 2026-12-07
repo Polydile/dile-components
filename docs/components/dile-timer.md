@@ -44,9 +44,9 @@ Use the component.
 * **heading**: `String`. Title displayed above the timer. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 * **subtitle**: `String`. Subtitle displayed below the title.
 * **controls**: `Boolean`. Displays the Start / Pause / Reset buttons.
-* **startText**: `String`. Text for the start button (`start-text`). Default is `"Start"`.
-* **pauseText**: `String`. Text for the pause button (`pause-text`). Default is `"Pause"`.
-* **resetText**: `String`. Text for the reset button (`reset-text`). Default is `"Reset"`.
+* **startText**: `String`. Text for the start button (`start-text`). Default is `"Start"`, translated to the language of the component.
+* **pauseText**: `String`. Text for the pause button (`pause-text`). Default is `"Pause"`, translated to the language of the component.
+* **resetText**: `String`. Text for the reset button (`reset-text`). Default is `"Reset"`, translated to the language of the component.
 * **disabled**: `Boolean`. Disables user interaction.
 
 ## Methods

@@ -53,7 +53,7 @@ Another possibility in order to open or close the modal box is to set the boolea
 - **showCloseIcon**: Boolean property to tell the modal box you want a close icon to be displayed. It is a round button at the top right corner, with a background on hover and a focus ring when it is reached with the keyboard.
 - **blocking**: Boolean property to configure the modal box as a blocking interface. If true the modal box blocks the screen. That is, when you click in the background layer, the modal box does not close. The Esc key still closes it.
 - **label**: String with the accessible name of the modal box, announced by screen readers when it opens.
-- **closeLabel**: String with the accessible label of the close icon button. Defaults to `Close`.
+- **closeLabel**: String with the accessible label of the close icon button. Defaults to `"Close"`, translated to the language of the component.
 
 ## Accessibility
 

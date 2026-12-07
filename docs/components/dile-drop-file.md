@@ -47,11 +47,11 @@ Use the component
 | `required` | `Boolean` | `false` | The label shows the required indicator. See [Required fields](/components/dile-input/#required-fields). |
 | `message` | `String` | `""` | Message displayed below the drop zone, typically used for help or error messages. It is also the accessible description of the select file button. |
 | `errored` | `Boolean` | `false` | Indicates whether there is an error in the drop zone. |
-| `dropLabel` | `String` | `"Drop here your file"` | Label displayed inside the drop zone, instructing the user to drop a file. |
-| `buttonLabel` | `String` | `"Select file"` | Label of the button shown in the drop zone. |
-| `selectedFileLabel` | `String` | `"Selected file"` | Label shown when a file is selected. |
+| `dropLabel` | `String` | `"Drop your file here"`, translated | Label displayed inside the drop zone, instructing the user to drop a file. |
+| `buttonLabel` | `String` | `"Select file"`, translated | Label of the button shown in the drop zone. |
+| `selectedFileLabel` | `String` | `"Selected file"`, translated | Label shown when a file is selected. |
 | `allowedExtensions` | `Array` | `[]` | Specifies the allowed file extensions for validation. Use `['*']` to allow any file extension. Example: `['pdf', 'doc', 'docx']`. Files with other extensions are discarded before any change event is dispatched; in single mode a rejected file also clears the previous one. |
-| `extensionErrorMessage` | `String` | `"Only this file extensions are allowed: "` | Error message displayed when the selected file does not match the allowed extensions. |
+| `extensionErrorMessage` | `String` | `"Only these file extensions are allowed:"`, translated | Error message displayed when the selected file does not match the allowed extensions. |
 | `accept` | `String` | `""` | Specifies the types of files allowed, filtering the native file picker. Example: `"application/pdf,image/*"` or `"image/*"`. When empty (default), no filtering is applied. |
 | `multiple` | `Boolean` | `false` | Enables multiple file selection. Files from successive drops or selections are accumulated (duplicates are ignored) and each one gets its own preview with a remove option. |
 | `capture` | `String` | `""` | On mobile devices, enables direct capture from camera or microphone. Valid values: `"user"` (front camera) or `"environment"` (rear camera). Only has effect on mobile devices; on desktop it is ignored. |
@@ -143,7 +143,7 @@ It renders nothing while `fileName` is empty. The icon depends on the extension:
 ### Properties
 
 - **fileName**: String. Name of the file. Its extension chooses the icon.
-- **selectedFileLabel**: String. Text shown before the name, followed by a colon.
+- **selectedFileLabel**: String. Text shown before the name, followed by a colon. Defaults to `"Selected file"`, translated to the language of the component.
 - **fileExtension**: String. Extension of `fileName` in lower case, calculated when `fileName` changes.
 - **fileIcon**: Object. Icon of the file type, calculated when `fileName` changes.
 

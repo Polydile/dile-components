@@ -319,3 +319,17 @@ describe('dile-drop-file required', () => {
   });
 
 });
+
+describe('dile-drop-file default texts', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('shows the default texts in the language of the element, unless they are set', async () => {
+    document.body.innerHTML = '<div lang="es"><dile-drop-file></dile-drop-file><dile-drop-file droplabel="Arrastra"></dile-drop-file></div><dile-drop-file id="en"></dile-drop-file>';
+    const [es, custom, en] = document.body.querySelectorAll('dile-drop-file');
+    await Promise.all([es.updateComplete, custom.updateComplete, en.updateComplete]);
+    expect(es.dropLabel).toBeUndefined();
+    expect(es.shadowRoot.textContent).toContain('Suelta aquí tu archivo');
+    expect(custom.shadowRoot.textContent).toContain('Arrastra');
+    expect(en.shadowRoot.textContent).toContain('Drop your file here');
+  });
+});

@@ -23,6 +23,10 @@ A `title` left on these elements is not an error: it becomes a plain native `tit
 
 The components of `@dile/ui` that `@dile/crud` uses changed too (for example `dile-card`, `dile-modal-help` and `dile-confirm-text` use `heading` instead of `title`): see the upgrade guide of `@dile/ui` 4 if you use them in your forms or templates.
 
+#### Language of the texts
+
+The `language` property of the components has no default value any more (it was `"en"`). When it is not set, the language is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. **On a page with `<html lang="es">`, the texts of the CRUD are now in Spanish.** Set `language="en"` to keep them in English. A `language` set on a component (also `"en"`) is handed to its form for the validation messages; without one, the form keeps the language of the page.
+
 ### Changed
 
 - Needs `@dile/ui` 4. `dile-data-grid` no longer dispatches `item-checkbox-changed`: `dile-crud-list` listens to `dile-data-grid-item-selected` from the grid (`config.grid.columns` or a `dile-data-grid` in `templates.grid`) and dispatches `item-checkbox-changed` (`detail`: `{ checked, itemId }`) itself, so `dile-crud` and your listeners keep working. `dile-crud-list-item` still dispatches `item-checkbox-changed`.

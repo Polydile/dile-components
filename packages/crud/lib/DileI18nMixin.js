@@ -3,10 +3,12 @@ import { translationService } from './translationService.js';
 /**
  * Adds translations to a `@dile/crud` component. It applies the `DileI18nMixin` of `@dile/ui`
  * with the translation service of `@dile/crud`: the component gets a `language` property
- * (ISO code, default `"en"`) and loads the matching `translations` object when connected.
+ * (ISO code) and loads the matching `translations` object when connected and when `language`
+ * changes. Without a `language`, the language is resolved from the closest form or `lang`
+ * attribute, `setDefaultLanguage()` or the document, and is English when none is set.
  *
- * @prop [language=en] - ISO code of the language of the texts (`"en"`, `"es"`...). Declared by the `DileI18nMixin` of `@dile/ui`.
- * @attr [language=en] - ISO code of the language of the texts. Declared by the `DileI18nMixin` of `@dile/ui`.
+ * @prop language - ISO code of the language of the texts (`"en"`, `"es"`...). Resolved like the rest of Dile Components when it is not set. Declared by the `DileI18nMixin` of `@dile/ui`.
+ * @attr language - ISO code of the language of the texts. Declared by the `DileI18nMixin` of `@dile/ui`.
  */
 export const DileI18nMixin = (superclass) => 
   class extends OriginalDileI18nMixin(translationService)(superclass) {

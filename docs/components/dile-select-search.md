@@ -53,7 +53,7 @@ The slotted `<select>` is never displayed: it's only read as the data source. Op
 | `value` | `String` | `undefined` | The value of the selected option. |
 | `name` | `String` | `undefined` | Name of the field, used in forms. |
 | `placeholder` | `String` | `"Search to choose..."` | Placeholder of the search field. |
-| `emptyMessage` | `String` | `"No results found"` | Message shown when the search doesn't match any option. |
+| `emptyMessage` | `String` | `"No results found"`, translated | Message shown when the search doesn't match any option. |
 | `showAllOnFocus` | `Boolean` | `false` | Shows every option as soon as the search field gets the focus, before typing anything. Useful for short lists. |
 | `delay` | `Number` | `0` | Debounce delay in milliseconds before filtering. Local filtering is fast, so it's usually not needed. |
 | `disabled` | `Boolean` | `false` | Disables the field. |
@@ -61,8 +61,8 @@ The slotted `<select>` is never displayed: it's only read as the data source. Op
 | `errored` | `Boolean` | `false` | Shows the field in the error state. |
 | `message` | `String` | `undefined` | Message displayed below the field. |
 | `hideErrorOnInput` | `Boolean` | `false` | Clears the error state and message when the user interacts with the field. |
-| `clearSelectionLabel` | `String` | `"Clear selection"` | Accessible name of the button that clears the selected option, read by screen readers. |
-| `clearSearchLabel` | `String` | `"Clear search"` | Accessible name of the button that clears the text typed in the search field. |
+| `clearSelectionLabel` | `String` | `"Clear selection"`, translated | Accessible name of the button that clears the selected option, read by screen readers. |
+| `clearSearchLabel` | `String` | `"Clear search"`, translated | Accessible name of the button that clears the text typed in the search field. |
 | `selectedText` | `String` | `undefined` | Text of the selected option. Assigned automatically, read it rather than setting it. |
 | `optionRenderer` | `Function` | `undefined` | `(item, index) => TemplateResult \| string` to render custom content for each result. JavaScript property only. See [Custom option rendering](#custom-option-rendering). |
 | `optionParts` | `String` | `undefined` | Extra part names used inside the `optionRenderer` template (space or comma separated), forwarded to the host so they can be styled with `::part()`. |

@@ -100,6 +100,38 @@ No component of the library reads the `tertiary` colors: rename them in your own
 | `dile-modal` | `--dile-modal-z-index`, deprecated | Nothing: the modal is in the top layer, over everything. Only the fade-out of browsers without the `overlay` transition used it; it is `100` now. |
 | `dile-modal` | `--dile-modal-content-z-index`, deprecated | Nothing: it had no effect. |
 
+#### Default texts follow the language of the page
+
+The default texts of the components (button labels, accessible names, messages) were always in English. Now they are translated to the language of each component, resolved like the validation messages: its `language` property when it has one, the closest `lang` attribute or `DileForm` with a `language`, `setDefaultLanguage()`, the `lang` of the document, then English. English and Spanish are bundled, in the `DILE_TEXTS` object of `@dile/ui/lib/language/texts.js`: add a language, or change a default text for the whole app, by adding or editing its entries.
+
+**On a page with `<html lang="es">` (or any `lang` other than English), components that showed English texts now show them in Spanish** (or in English, for languages without a table). Set the property of the text to keep a fixed text.
+
+The properties of these texts have no default value any more: reading them returns `undefined` until you set them, and the component shows the translated text meanwhile. If your code read the default (`el.cancelLabel`), use the property only when you set it. An empty string set on purpose is respected.
+
+| Component | Properties |
+|---|---|
+| `dile-chip` | `iconLabel` |
+| `dile-confirm` | `acceptLabel`, `cancelLabel` |
+| `dile-confirm-text` | `confirmationText`, `inputLabel`, `inputMessage`, `wrongTextMessage`, `emptyTextMessage` |
+| `dile-copy-text`, `dile-copy-markdown-url` | `feedbackText` |
+| `dile-data-grid` | `emptyMessage` |
+| `dile-drop-file` | `dropLabel`, `buttonLabel`, `selectedFileLabel`, `extensionErrorMessage` |
+| `dile-file-preview` | `selectedFileLabel` |
+| `dile-input-search` | `searchButtonLabel`, `clearButtonLabel` |
+| `dile-input-tags` | `removeLabel`, `addLabel`, `tagsLabel` |
+| `dile-modal` | `closeLabel` |
+| `dile-password` | `showPasswordLabel`, `hidePasswordLabel` (new: the toggle was always "Show password" / "Hide password") |
+| `dile-select-ajax`, `dile-select-ajax-overlay`, `dile-select-search` | `selectDefaultPlaceholder`, `emptyMessage`, `ajaxErrorMessage`, `clearSelectionLabel`, `clearSearchLabel` (the ones each component has) |
+| `dile-selector-overlay` | `triggerAriaLabel` |
+| `dile-slide-show` | `showLabel`, `hideLabel` |
+| `dile-time-picker` | `iconLabel`, `nowLabel`, `acceptLabel` |
+| `dile-timer` | `startText`, `pauseText`, `resetText` |
+| `dile-tree-view` | `emptyBranchText` |
+
+Two English default texts were fixed: the drop zone of `dile-drop-file` says "Drop your file here" (it was "Drop here your file") and its extension error "Only these file extensions are allowed:" (it was "Only this file extensions are allowed: ").
+
+`DileI18nMixin` (used by `@dile/crud`, `@dile/editor` and `@dile/viewer`) resolves the language the same way when its `language` is not set, and reloads the translations when `language` changes. Before, `language` defaulted to `"en"`. **Their texts also follow the language of the page now.** Set `language="en"` to keep them in English. The resolved code is in the `resolvedLanguage` getter.
+
 #### Changed defaults and behaviour
 
 - `dile-progress-bar`: the default `value` is `0` (it was the string `"80"`). Set `value` explicitly if you relied on the default.
@@ -113,8 +145,9 @@ No component of the library reads the `tertiary` colors: rename them in your own
 |---|---|
 | `DileEmmitChange` mixin (`@dile/ui/mixins/form`) | `DileEmitChange` |
 | `emmitChange()` method | `emitChange()` |
+| `locale` property of `dile-time-picker` | `language`, like the rest of the fields. `locale` is still read when `language` is not set. |
 
-The old names log a warning once. The components of the library now call `emitChange()`: **if you override `emmitChange()` in a subclass of a library field** (for example to add data to the `detail` of `element-changed`), rename your override to `emitChange()`, or it will not be called any more.
+The old mixin and method names log a warning once. The components of the library now call `emitChange()`: **if you override `emmitChange()` in a subclass of a library field** (for example to add data to the `detail` of `element-changed`), rename your override to `emitChange()`, or it will not be called any more.
 
 ### Added
 

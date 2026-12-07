@@ -56,7 +56,7 @@ Use the component.
 
 ## Properties
 
-- **selectDefaultPlaceholder**: String, allows setting the text for the default option, which represents an empty option after the component has fetched some data.
+- **selectDefaultPlaceholder**: String, allows setting the text for the default option, which represents an empty option after the component has fetched some data. Defaults to `"Select an option..."`, translated to the language of the component.
 - **endpoint**: String, the URL of the API endpoint where the data will be fetched for the select options.
 - **label**: String, the label text for the select field.
 - **value**: String, the value selected by the user in the select field.
@@ -66,9 +66,9 @@ Use the component.
 - **errored**: Boolean, indicates if the field has an error state, changing the appearance of the select field to indicate an error.
 - **data**: Array, the array of data options that populate the select field. You should not use this property as the component can fetch the data using the endpoint.
 - **placeholder**: String, the placeholder text shown when no option is selected and the user has not searched for anything.
-- **emptyMessage**: String, the message displayed when there are no available options in the select field, usually because a search on the endpoint has returned no results.
+- **emptyMessage**: String, the message displayed when there are no available options in the select field, usually because a search on the endpoint has returned no results. Defaults to `"No results found"`, translated to the language of the component.
 - **selectedText**: String, the text shown when an option is selected. You should not use this property because it is assigned automatically when the user selects an option.
-- **ajaxErrorMessage**: String, the message displayed when an error occurs during an AJAX request to fetch data.
+- **ajaxErrorMessage**: String, the message displayed when an error occurs during an AJAX request to fetch data. Defaults to `"Error loading data"`, translated to the language of the component.
 - **ajaxError**: Boolean, indicates if there was an error in the AJAX request, typically used to show an error message or state.
 - **queryStringVariable**: String, the name of the query string variable used when sending a request to the endpoint.
 - **resultDataProperty**: String, specifies which property in the JSON response contains the data for the select options. Leave blank if the JSON result directly contains the data array.

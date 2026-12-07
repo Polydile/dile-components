@@ -53,7 +53,7 @@ This is a markdown editor.
 - **pasteMarkdown**: Boolean, parses plain text pasted (or dropped) in the rich view as Markdown, so `**bold**` or `- item` are pasted as formatted content. Without it the plain text is pasted as it is. Text pasted inside a code block is never parsed, and rich content copied from web pages (HTML) is not affected.
 - **imageUploader**: Function `(file) => Promise<string | { src, alt }>` that uploads an image file and resolves with its URL. When it is set, the image files pasted or dropped in the rich view are uploaded and inserted, and the image dialog shows a file field. See [Image upload](#image-upload).
 - **additionalCommands**: Object, to include additional options on the editor toolbar. See configuration instructions bellow.
-- **language**: String, the interface language: "en" (default), "es", "ca", "fr" or "de". Other languages fall back to English. It can be set with the `language` attribute and changed at any time.
+- **language**: String, the interface language: "en", "es", "ca", "fr" or "de". Other languages fall back to English. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`), falling back to English. It can be set with the `language` attribute and changed at any time.
 - **draftKey**: String, enables [draft autosave](#draft-autosave). Identifier of the draft in `localStorage`. Exposed via the `draft-key` attribute.
 - **draft**: Boolean, enables draft autosave with a key generated from the page path and the editor `name` (or `id`). `draftKey` wins when both are set.
 - **draftMaxAge**: Number, minutes a draft is kept. Older drafts are discarded. Default `1440` (one day). `0` means no expiry. Exposed via the `draft-max-age` attribute.

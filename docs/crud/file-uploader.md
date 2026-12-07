@@ -38,7 +38,7 @@ Use the component.
 ### Properties
 
 - **endpoint**: String, the API endpoint to which the file data will be sent for upload.
-- **language**: String, the feedback messages language. Available 'en', 'es'. Fallback to 'en'.
+- **language**: String, the feedback messages language. Available 'en', 'es'. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`), falling back to 'en'.
 - **selectFileLabel**: String, the label text for the file selection field. If not provided, a translated text will be used based on the `language` property value.
 - **saveLabel**: String, the label text for the save action button. If not provided, a translated text will be used based on the `language` property value.
 - **allowedExtensions**: Array, defines the permitted file extensions for the uploaded file. Defaults to `['*']` which allows any file extension. Use an array with specific extensions like `['pdf', 'doc', 'docx']` to restrict file types.

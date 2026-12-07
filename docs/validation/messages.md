@@ -13,7 +13,7 @@ The validation messages are available in English and Spanish, and you can custom
 
 Every validation message of the Dile Components (the `required` message, the rules of `@dile/validation` and the fields' own errors, like an invalid amount in `dile-input-money` or an impossible date in `dile-datepicker`) chooses its language the same way. The first one found wins:
 
-1. The `language` property of the element (`locale` in `dile-datepicker` and `dile-time-picker`).
+1. The `language` property of the element (`locale` in `dile-datepicker`).
 2. The closest ancestor that is a `DileForm` with a `language`, or that has a `lang` attribute. Shadow roots are crossed, so the fields of a form use the language of the form.
 3. The default language of the application, set with `setDefaultLanguage()`.
 4. The `lang` attribute of the document (`<html lang="es">`).
@@ -29,7 +29,7 @@ setDefaultLanguage('es');
 
 The same module exports `resolveLanguage(element, explicit)` and `resolveLanguageCode(element, explicit)` (`'es-ES'` → `'es'`), to use the same criterion in your own fields.
 
-The CRUD components (`dile-ajax-form`, `dile-crud-actions`, `dile-step-form`) hand their `language` to the form when they get it, so the live validation and the validation before sending use the same language. English, the default language of those components, is not handed: the form keeps the language of the page.
+The CRUD components (`dile-ajax-form`, `dile-crud-actions`, `dile-step-form`) hand their `language` to the form when they get it, so the live validation and the validation before sending use the same language. Without a `language`, nothing is handed: the form keeps the language of the page.
 
 ## Customizing the messages
 

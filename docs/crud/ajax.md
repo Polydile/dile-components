@@ -53,7 +53,7 @@ Once the method is invoked, the response will be received in one of the two cust
 - **data**: Object, the data that will be sent to the server. In GET requests, the data will be sent via query string. In other types of requests, the data will be sent in the body of the HTTP request.
 - **url**: String, the URL for the conection.
 - **statusSuccessCodes**: Array, the list of http response codes handled as success by this component. By default is [200, 201, 202].
-- **language**: String, the feedback messages language. Available 'en', 'es'. Fallback to 'en'.
+- **language**: String, the feedback messages language. Available 'en', 'es'. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`), falling back to 'en'.
 - **sendDataAsFormData**: Boolean, default false. If sendDataAsFormData property is set to true, the `dile-ajax` component will send a formData object instead of a JSON object. Arrays of files are appended as multiple `key[]` entries (for example, `{ files: [file1, file2] }` is sent as two `files[]` entries). Other array values are sent as a single entry.
 - **responseAdapter**: Object, the [response adapter](/crud/response-adapter/) that reads the error responses: the message of any error status and the validation errors of 400 and 422 responses. Default: an instance of `ResponseApiAdapter`, which reads the `message` of the response and returns the errors as `{ field: message }`. See [Adapting the error responses](#adapting-the-error-responses).
 - **getValidationErrors**: Object, *deprecated*, use `responseAdapter`. A function that receives the full response data and returns the validation errors. When it is set, it is used instead of the adapter.

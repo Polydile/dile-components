@@ -1,4 +1,5 @@
 import { DileSelectSearchableBase } from './DileSelectSearchableBase.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Select with a search field that loads its options from an HTTP endpoint as the user types
@@ -14,7 +15,7 @@ export class DileSelectAjaxOverlay extends DileSelectSearchableBase {
     return {
       /** URL of the API endpoint that returns the options. Requests are `endpoint?queryStringVariable=keyword`, and `endpoint/value` to get the text of a value. */
       endpoint: { type: String },
-      /** Message shown when the request fails. */
+      /** Message shown when the request fails. Default: "Error loading data", translated to the language of the element (see `DILE_TEXTS`). */
       ajaxErrorMessage: { type: String },
       /** Whether the last request failed. Set by the component. */
       ajaxError: { type: Boolean },
@@ -33,7 +34,6 @@ export class DileSelectAjaxOverlay extends DileSelectSearchableBase {
 
   constructor() {
     super();
-    this.ajaxErrorMessage = "Error loading data";
     this.ajaxError = false;
     this.static = false;
     this.queryStringVariable = 'q';
@@ -55,7 +55,7 @@ export class DileSelectAjaxOverlay extends DileSelectSearchableBase {
   }
 
   get statusText() {
-    return this.ajaxError ? this.ajaxErrorMessage : this.emptyMessage;
+    return this.ajaxError ? (this.ajaxErrorMessage ?? dileText(this, 'select.ajaxError')) : (this.emptyMessage ?? dileText(this, 'select.empty'));
   }
 
   resolveSelectedText() {

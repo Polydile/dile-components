@@ -7,8 +7,8 @@ In @dile/ui 4.0 (December 2026) some public names were renamed, and the old name
 Every place in the code is marked, so a search finds them all:
 
 ```bash
-grep -rn -i -E "dispatched too during 4\.x|deprecated name|emmitChange|DileEmmitChange" packages --include='*.js' --exclude-dir=node_modules
-grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|password|dile-file-clear)|DileEmmitChange|emmitChange" docs
+grep -rn -i -E "dispatched too during 4\.x|deprecated name|emmitChange|DileEmmitChange|this\.locale" packages --include='*.js' --exclude-dir=node_modules
+grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|password|dile-file-clear|locale)|DileEmmitChange|emmitChange" docs
 ```
 
 ### Events dispatched twice (new name first, then the deprecated one)
@@ -28,6 +28,10 @@ grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|pass
 - `DileEmmitChange` (`packages/ui/mixins/form/src/DileEmmitChange.js`, exported from `packages/ui/mixins/form/index.js`): alias of `DileEmitChange`, warns once.
 - `emmitChange()` in `packages/ui/mixins/form/src/DileEmitChange.js`: alias of `emitChange()`, warns once.
 
+### Property aliases
+
+- `locale` of `dile-time-picker` (`packages/ui/components/time-picker/src/DileTimePicker.js`, marked `@deprecated`): renamed to `language`. It is still read when `language` is not set (`this.language || this.locale`). The `locale` of `dile-datepicker` in `@dile/utils` is not deprecated yet: decide whether to rename it too, for consistency.
+
 ## What to do
 
 In the next major version of `@dile/ui`:
@@ -35,8 +39,9 @@ In the next major version of `@dile/ui`:
 1. Remove the dispatch of every deprecated event name listed above (keep only the `dile-` one).
 2. Remove the `@fires <old-name> - Deprecated: ...` JSDoc lines, in the dispatching files and in the components that document them: `DileSelectorOverlay.js`, `DileDropFile.js`, and in `@dile/utils` `DileDatepicker.js` and `DileInputPhone.js`.
 3. Delete `packages/ui/mixins/form/src/DileEmmitChange.js`, its export in `packages/ui/mixins/form/index.js`, and the `emmitChange()` method of `DileEmitChange.js`.
-4. Update the tests that check the deprecated names: the "event names" describes in the specs of `input`, `otp-input`, `password`, `accordion`, `drop-file/file-preview`, `menu-overlay`, `toast/toast-persistent`, and the legacy test of `packages/ui/mixins/form/src/DileEmitChange.spec.js`. They should check that only the new name is dispatched.
-5. Remove the "Up to version 3 it was ..." notes about these events in `docs/` (see the grep above) and the note about `DileEmmitChange` in `docs/mixins/dile-emit-change-mixin.md`.
-6. In the CHANGELOG of `@dile/ui` (and of `@dile/utils`, whose components inherit `enter-pressed` and the overlay events), list the removal under the upgrade guide of the new major.
-7. Regenerate `custom-elements.json` (`npm run analyze`) and check the old names are gone.
-8. Delete this backlog file.
+4. Remove the `locale` property of `dile-time-picker` and every `this.language || this.locale` (use `this.language`), and its test in `time-picker.spec.js` ("still reads the deprecated locale").
+5. Update the tests that check the deprecated names: the "event names" describes in the specs of `input`, `otp-input`, `password`, `accordion`, `drop-file/file-preview`, `menu-overlay`, `toast/toast-persistent`, and the legacy test of `packages/ui/mixins/form/src/DileEmitChange.spec.js`. They should check that only the new name is dispatched.
+6. Remove the "Up to version 3 it was ..." notes about these events in `docs/` (see the grep above), the note about `DileEmmitChange` in `docs/mixins/dile-emit-change-mixin.md` and the note about `locale` in `docs/components/dile-time-picker.md`.
+7. In the CHANGELOG of `@dile/ui` (and of `@dile/utils`, whose components inherit `enter-pressed` and the overlay events), list the removal under the upgrade guide of the new major.
+8. Regenerate `custom-elements.json` (`npm run analyze`) and check the old names are gone.
+9. Delete this backlog file.

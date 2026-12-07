@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { DileInput } from '../../input/index.js';
 import '@dile/iconlib/lucide-icons/eye.js';
 import '@dile/iconlib/lucide-icons/eye-off.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Password form field. It extends `dile-input` (same properties, events, slots and styles) with a
@@ -29,6 +30,10 @@ export class DilePassword extends DileInput {
       showPasswordToggle: { type: Boolean },
       /** Whether the password is shown as plain text. Attribute: `passwordvisible`. */
       passwordVisible: { type: Boolean },
+      /** Accessible name of the toggle button while the password is hidden. Default: "Show password", translated to the language of the element. Attribute `showpasswordlabel`. */
+      showPasswordLabel: { type: String },
+      /** Accessible name of the toggle button while the password is shown. Default: "Hide password", translated to the language of the element. Attribute `hidepasswordlabel`. */
+      hidePasswordLabel: { type: String },
     };
   }
 
@@ -89,7 +94,9 @@ export class DilePassword extends DileInput {
       type="button"
       @click="${this._togglePasswordVisibility}"
       ?disabled="${this.isDisabled}"
-      aria-label="${this.passwordVisible ? 'Hide password' : 'Show password'}"
+      aria-label="${this.passwordVisible
+        ? (this.hidePasswordLabel ?? dileText(this, 'password.hide'))
+        : (this.showPasswordLabel ?? dileText(this, 'password.show'))}"
     >
       ${this.passwordVisible
         ? html`<dile-lucide-icon-eye></dile-lucide-icon-eye>`

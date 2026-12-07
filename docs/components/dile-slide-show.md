@@ -35,8 +35,8 @@ Use the component.
 
 ## Properties
 
-- **showLabel**: label to open the conten (it is shown when the element is closed).
-- **hideLabel**: label to close the conten (it is shown when the element is opened).
+- **showLabel**: label to open the content (it is shown when the element is closed). Defaults to `"Open"`, translated to the language of the component.
+- **hideLabel**: label to close the content (it is shown when the element is opened). Defaults to `"Close"`, translated to the language of the component.
 - **targetHeight**: height of the element when the interface is closed.
 
 > When you use ```targetHeight``` property the component starts with ```height: 0```. To allow to show some content on the initial rendering you should use the ```--dile-slide-down-initial-height``` CSS custom property. See demos for more details.

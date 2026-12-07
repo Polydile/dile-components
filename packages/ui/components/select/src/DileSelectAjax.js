@@ -5,6 +5,7 @@ import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../m
 import '../select.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 
 /**
@@ -90,7 +91,7 @@ export class DileSelectAjax  extends DileNativeValidity(DileEmitChange(LitElemen
 
   static get properties() {
     return {
-      /** Text of the empty first option of the generated select. */
+      /** Text of the empty first option of the generated select. Default: "Select an option...", translated to the language of the element (see `DILE_TEXTS`). */
       selectDefaultPlaceholder: { type: String },
       /** URL of the API endpoint that returns the options. Requests are `endpoint?queryStringVariable=keyword`, and `endpoint/value` to get the text of a value. */
       endpoint: { type: String },
@@ -110,11 +111,11 @@ export class DileSelectAjax  extends DileNativeValidity(DileEmitChange(LitElemen
       data: { type: Array },
       /** Placeholder of the search field. */
       placeholder: { type: String },
-      /** Message shown when a search returns no results. */
+      /** Message shown when a search returns no results. Default: "No results found", translated to the language of the element (see `DILE_TEXTS`). */
       emptyMessage: { type: String },
       /** Text of the selected option. Assigned automatically: read it rather than setting it. */
       selectedText: { type: String },
-      /** Message shown when the request fails. */
+      /** Message shown when the request fails. Default: "Error loading data", translated to the language of the element (see `DILE_TEXTS`). */
       ajaxErrorMessage: { type: String },
       /** Whether the last request failed. Set by the component. */
       ajaxError: { type: Boolean },
@@ -168,9 +169,6 @@ export class DileSelectAjax  extends DileNativeValidity(DileEmitChange(LitElemen
   constructor() {
     super();
     this.placeholder = "Search to choose...";
-    this.selectDefaultPlaceholder = "Select an option...";
-    this.emptyMessage = "No results found";
-    this.ajaxErrorMessage = "Error loading data";
     this.data = [];
     this.keyword = '';
     this.loading = false;
@@ -332,7 +330,7 @@ export class DileSelectAjax  extends DileNativeValidity(DileEmitChange(LitElemen
   get loadedTemplate() {
     return html`
       ${this.ajaxError
-        ? html`<p>${this.ajaxErrorMessage}</p>`
+        ? html`<p>${(this.ajaxErrorMessage ?? dileText(this, 'select.ajaxError'))}</p>`
         : html`
           ${this.data.length == 0
             ? this.emptyTemplate
@@ -350,7 +348,7 @@ export class DileSelectAjax  extends DileNativeValidity(DileEmitChange(LitElemen
   get emptyTemplate() {
     return html`
       <p>
-        ${this.emptyMessage}
+        ${(this.emptyMessage ?? dileText(this, 'select.empty'))}
       </p>
     `;
   }
@@ -369,7 +367,7 @@ export class DileSelectAjax  extends DileNativeValidity(DileEmitChange(LitElemen
           ?required=${this.required}
         >
           <select slot="select" aria-description=${this.message || ''}>
-            <option value="">${this.selectDefaultPlaceholder}</option>
+            <option value="">${(this.selectDefaultPlaceholder ?? dileText(this, 'select.placeholder'))}</option>
             ${this.data.map(item => html`
               <option value="${item[this.idProperty]}">${item[this.displayProperty]}</option>
             `)}

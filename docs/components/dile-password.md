@@ -54,6 +54,8 @@ The `dile-password` component includes an optional feature to toggle password vi
 
 - **showPasswordToggle** (Boolean): Enable the show/hide password toggle button. Defaults to `false`.
 - **passwordVisible** (Boolean): Current state of password visibility. Defaults to `false`.
+- **showPasswordLabel** (String): Accessible name of the toggle button while the password is hidden. Defaults to `"Show password"`, translated to the language of the component.
+- **hidePasswordLabel** (String): Accessible name of the toggle button while the password is visible. Defaults to `"Hide password"`, translated to the language of the component.
 
 ### Example with toggle
 

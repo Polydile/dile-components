@@ -24,25 +24,39 @@ describe('dile-confirm-text', () => {
     el.shadowRoot.querySelector('.accept').click();
     await el.updateComplete;
 
-    expect(el.feedback.shadowRoot.textContent).toContain(el.emptyTextMessage);
+    expect(el.feedback.shadowRoot.textContent).toContain('You have not typed anything in the text field');
   });
+
+  async function wrongTextFeedback(el, text) {
+    const input = el.shadowRoot.querySelector('dile-input');
+    input.value = text;
+    await input.updateComplete;
+    el.shadowRoot.querySelector('.accept').click();
+    await el.updateComplete;
+    return el.feedback.message;
+  }
 
   it('builds the default label and wrong text message from confirmationText', async () => {
     const el = await renderConfirmText('<dile-confirm-text confirmationtext="DELETE">Confirm</dile-confirm-text>');
-    expect(el.inputLabel).toContain('DELETE');
-    expect(el.wrongTextMessage).toContain('DELETE');
     expect(el.shadowRoot.querySelector('dile-input').label).toContain('DELETE');
+    expect(await wrongTextFeedback(el, 'nope')).toContain('DELETE');
   });
 
   it('updates the default texts when confirmationText changes later', async () => {
     const el = await renderConfirmText('<dile-confirm-text>Confirm</dile-confirm-text>');
-    expect(el.inputLabel).toContain('CONFIRM');
+    expect(el.shadowRoot.querySelector('dile-input').label).toContain('CONFIRM');
     el.confirmationText = 'ARCHIVE';
     await el.updateComplete;
-    expect(el.inputLabel).toContain('ARCHIVE');
-    expect(el.inputLabel).not.toContain('CONFIRM');
-    expect(el.wrongTextMessage).toContain('ARCHIVE');
     expect(el.shadowRoot.querySelector('dile-input').label).toContain('ARCHIVE');
+    expect(el.shadowRoot.querySelector('dile-input').label).not.toContain('CONFIRM');
+    expect(await wrongTextFeedback(el, 'nope')).toContain('ARCHIVE');
+  });
+
+  it('translates the default texts to the language of the element', async () => {
+    const el = await renderConfirmText('<dile-confirm-text lang="es">Confirmar</dile-confirm-text>');
+    expect(el.shadowRoot.querySelector('dile-input').label).toContain('CONFIRMAR');
+    expect(el.shadowRoot.querySelector('.accept').textContent.trim()).toBe('Aceptar');
+    expect(el.shadowRoot.querySelector('.cancel').textContent.trim()).toBe('Cancelar');
   });
 
   it('keeps the texts set by the user when confirmationText changes', async () => {

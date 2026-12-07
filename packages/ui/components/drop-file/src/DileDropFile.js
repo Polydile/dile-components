@@ -5,6 +5,7 @@ import '../../button/button.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Form-associated file field with a drag and drop zone and a button that opens the
@@ -105,13 +106,13 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
       message: { type: String },
       /** Shows the message with the error style. Set when a file has a not allowed extension. */
       errored: { type: Boolean },
-      /** Text shown inside the drop zone. */
+      /** Text shown inside the drop zone. Default: "Drop your file here", translated to the language of the element (see `DILE_TEXTS`). */
       dropLabel: { type: String },
-      /** Label of the button that opens the native file picker. */
+      /** Label of the button that opens the native file picker. Default: "Select file", translated to the language of the element (see `DILE_TEXTS`). */
       buttonLabel: { type: String },
       /** Name of the selected file (single mode). Set by the component; empty when there is no file. */
       fileName: { type: String },
-      /** Text shown before the file name in the preview (`"<selectedFileLabel>: <fileName>"`). */
+      /** Text shown before the file name in the preview (`"<selectedFileLabel>: <fileName>"`). Default: "Selected file", translated to the language of the element (see `DILE_TEXTS`). */
       selectedFileLabel: { type: String },
       /**
        * Allowed file extensions, lowercase and without the dot (e.g. `['pdf', 'docx']`).
@@ -120,7 +121,7 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
        * In single mode, a rejected file also clears the previously selected file.
        */
       allowedExtensions: { type: Array },
-      /** Error message shown when a file is not allowed; the list of `allowedExtensions` is appended to it. */
+      /** Error message shown when a file is not allowed; the list of `allowedExtensions` is appended to it. Default: "Only these file extensions are allowed:", translated to the language of the element (see `DILE_TEXTS`). */
       extensionErrorMessage: { type: String },
       /** Name of the field in the form data. In `multiple` mode every file is appended with this name (`files` when empty). */
       name: { type: String, reflect: true },
@@ -146,10 +147,6 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
     this.label = '';
     this.fileName = '';
     this.message = '';
-    this.dropLabel = "Drop here your file";
-    this.buttonLabel = "Select file";
-    this.selectedFileLabel = "Selected file";
-    this.extensionErrorMessage = "Only this file extensions are allowed: "
     this.allowedExtensions = [];
     this.accept = '';
     this.capture = '';
@@ -187,14 +184,14 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
         ? this.files.map((file, index) => html`
           <dile-file-preview
             fileName="${file.name}"
-            selectedFileLabel="${this.selectedFileLabel}"
+            selectedFileLabel="${(this.selectedFileLabel ?? dileText(this, 'dropFile.selectedFile'))}"
             @dile-file-preview-clear=${() => this.removeFile(index)}
           ></dile-file-preview>
         `)
         : html`
           <dile-file-preview 
             fileName="${this.fileName}"
-            selectedFileLabel="${this.selectedFileLabel}"
+            selectedFileLabel="${(this.selectedFileLabel ?? dileText(this, 'dropFile.selectedFile'))}"
             @dile-file-preview-clear=${this.clear}
           ></dile-file-preview>
         `
@@ -221,8 +218,8 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
    */
   get dropLabelTemplate() {
     return html`
-      <p>${this.dropLabel}</p>
-      <p><dile-button .accessibleDescription=${this.message || undefined}>${this.buttonLabel}</dile-button></p>
+      <p>${(this.dropLabel ?? dileText(this, 'dropFile.drop'))}</p>
+      <p><dile-button .accessibleDescription=${this.message || undefined}>${(this.buttonLabel ?? dileText(this, 'dropFile.button'))}</dile-button></p>
     `
   }
 
@@ -300,7 +297,7 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
   }
 
   _showExtensionError() {
-    this.message = `${this.extensionErrorMessage} ${this.allowedExtensions.join(', ')}`;
+    this.message = `${(this.extensionErrorMessage ?? dileText(this, 'dropFile.extensionError'))} ${this.allowedExtensions.join(', ')}`;
     this.errored = true;
   }
 

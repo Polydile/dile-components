@@ -38,7 +38,7 @@ Use the component.
 - **relatedId**: String, the identifier of the specific record that is being displayed and managed by the component.
 - **element**: Object, the item object containing the details of the record to be displayed.
 - **actionIds**: Array, containing the identifier of the item being managed in the `dile-crud-single` component. This identifier is used to trigger batch actions in the CRUD system. Although this component displays a single record, an array is used for actions, with a single identifier in the array.
-- **language**: String, the interface and feedback messages language. Available 'en', 'es'. Fallback to 'en'.
+- **language**: String, the interface and feedback messages language. Available 'en', 'es'. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`), falling back to 'en'.
 - **layout**: String, the visual layout of the component: `'stacked'` or `'sidebar'`. Reflected as an attribute. When not set, the value of `config.customization.singleLayout` is used, and if that is not set either, `'stacked'`. See [Layouts](#layouts).
 
 ### Layouts {#layouts}

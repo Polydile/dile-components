@@ -9,6 +9,7 @@ import { searchIcon, clearIcon } from '@dile/icons/index.js';
 import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 const NAVIGATION_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', 'Escape', 'Tab'];
 // Parts of the nested dile-select-overlay re-exported to this component's host.
@@ -205,7 +206,7 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
       data: { type: Array },
       /** Placeholder of the search field (and text of the trigger when there is no search field). */
       placeholder: { type: String },
-      /** Message shown when a search returns no results. */
+      /** Message shown when a search returns no results. Default: "No results found", translated to the language of the element (see `DILE_TEXTS`). */
       emptyMessage: { type: String },
       /** Text of the selected option. Assigned automatically: read it rather than setting it. */
       selectedText: { type: String },
@@ -240,9 +241,9 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
         type: Boolean,
         state: true,
       },
-      /** Accessible name of the button that clears the selected option */
+      /** Accessible name of the button that clears the selected option Default: "Clear selection", translated to the language of the element (see `DILE_TEXTS`). */
       clearSelectionLabel: { type: String },
-      /** Accessible name of the button that clears the text typed in the search field */
+      /** Accessible name of the button that clears the text typed in the search field Default: "Clear search", translated to the language of the element (see `DILE_TEXTS`). */
       clearSearchLabel: { type: String },
       /** Message shown under the field (an error message when `errored`), linked to the search field with `aria-describedby`. */
       message: { type: String },
@@ -283,9 +284,6 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
   constructor() {
     super();
     this.placeholder = "Search to choose...";
-    this.emptyMessage = "No results found";
-    this.clearSelectionLabel = "Clear selection";
-    this.clearSearchLabel = "Clear search";
     this.data = [];
     this.keyword = '';
     this.loading = false;
@@ -334,7 +332,7 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
 
   /** Text shown in the status box when a search returns no results. */
   get statusText() {
-    return this.emptyMessage;
+    return (this.emptyMessage ?? dileText(this, 'select.empty'));
   }
 
   /** Whether the results popup should open once results are set. */
@@ -397,7 +395,7 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
         value="${this.selectedText}"
         readOnly
         .accessibleLabel=${this.selectedAccessibleLabel}
-        .clearButtonLabel=${this.clearSelectionLabel}
+        .clearButtonLabel=${(this.clearSelectionLabel ?? dileText(this, 'select.clearSelection'))}
         @dile-input-search-cleared=${this.onClearSelected}
         @dile-input-search=${this.hideErrorOnInteraction}
       ></dile-input-search>
@@ -439,7 +437,7 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
               <button
                 type="button"
                 class="clear-button"
-                aria-label="${this.clearSearchLabel}"
+                aria-label="${(this.clearSearchLabel ?? dileText(this, 'select.clearSearch'))}"
                 ?disabled=${this.disabled}
                 @click=${this.onIconClick}
               ><dile-icon .icon="${clearIcon}" aria-hidden="true"></dile-icon></button>

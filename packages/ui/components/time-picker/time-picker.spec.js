@@ -257,3 +257,17 @@ describe('dile-time-picker getValidationError', () => {
     expect(el.getValidationError()).toBe('');
   });
 });
+
+describe('dile-time-picker language', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('translates its default labels with language, and still reads the deprecated locale', async () => {
+    document.body.innerHTML = '<dile-time-picker language="es"></dile-time-picker><dile-time-picker locale="es"></dile-time-picker><dile-time-picker></dile-time-picker>';
+    const [byLanguage, byLocale, english] = document.body.querySelectorAll('dile-time-picker');
+    await Promise.all([byLanguage.updateComplete, byLocale.updateComplete, english.updateComplete]);
+    const trigger = (el) => el.shadowRoot.querySelector('.input-icon-btn');
+    expect(trigger(byLanguage).getAttribute('aria-label')).toBe('Elegir la hora');
+    expect(trigger(byLocale).getAttribute('aria-label')).toBe('Elegir la hora');
+    expect(trigger(english).getAttribute('aria-label')).toBe('Choose time');
+  });
+});

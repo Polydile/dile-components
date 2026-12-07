@@ -1,5 +1,6 @@
 import { html, css, LitElement } from "lit";
 import "../../button/button.js";
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Countdown timer with an optional set of Start / Pause / Reset buttons. It emits an event on
@@ -65,11 +66,11 @@ export class DileTimer extends LitElement {
         subtitle: { type: String },
         /** Shows the Start / Pause / Reset buttons. */
         controls: { type: Boolean, reflect: true },
-        /** Text of the start button. */
+        /** Text of the start button. Default: "Start", translated to the language of the element (see `DILE_TEXTS`). */
         startText: { type: String, attribute: "start-text" },
-        /** Text of the pause button. */
+        /** Text of the pause button. Default: "Pause", translated to the language of the element (see `DILE_TEXTS`). */
         pauseText: { type: String, attribute: "pause-text" },
-        /** Text of the reset button. */
+        /** Text of the reset button. Default: "Reset", translated to the language of the element (see `DILE_TEXTS`). */
         resetText: { type: String, attribute: "reset-text" },
         /** Disables the control buttons and user interaction. */
         disabled: { type: Boolean, reflect: true },
@@ -86,9 +87,6 @@ export class DileTimer extends LitElement {
         this.heading = "";
         this.subtitle = "";
         this.controls = false;
-        this.startText = "Start";
-        this.pauseText = "Pause";
-        this.resetText = "Reset";
         this.disabled = false;
         this._intervalId = null;
         this._targetEndTs = null;
@@ -215,13 +213,13 @@ export class DileTimer extends LitElement {
         return html`
         <div class="controls">
             <dile-button @click=${this._onStartClick} ?disabled=${this.disabled || this.running}>
-                ${this.startText}
+                ${(this.startText ?? dileText(this, 'timer.start'))}
             </dile-button>
             <dile-button @click=${this._onPauseClick} ?disabled=${this.disabled || !this.running}>
-                ${this.pauseText}
+                ${(this.pauseText ?? dileText(this, 'timer.pause'))}
             </dile-button>
             <dile-button @click=${this._onResetClick} ?disabled=${this.disabled}>
-                ${this.resetText}
+                ${(this.resetText ?? dileText(this, 'timer.reset'))}
             </dile-button>
         </div>`;
     }

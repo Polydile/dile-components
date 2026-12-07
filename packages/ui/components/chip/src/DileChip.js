@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { clearIcon } from '@dile/icons';
 import '@dile/ui/components/icon/icon.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Chip (tag) with a text and an action icon button, usually to remove it. The button is activated
@@ -83,7 +84,7 @@ export class DileChip  extends LitElement {
       name: { type: String },
       /** Icon of the action button, as a Lit template (e.g. an icon of `@dile/icons`). */
       icon: { type: Object },
-      /** Text describing the icon action, used in the accessible name of the button (e.g. `"Remove"`). */
+      /** Text describing the icon action, used in the accessible name of the button (e.g. `"Remove"`). Default: "Remove", translated to the language of the element (see `DILE_TEXTS`). */
       iconLabel: { type: String, attribute: 'icon-label' },
     };
   }
@@ -91,14 +92,13 @@ export class DileChip  extends LitElement {
   constructor() {
     super();
     this.icon = clearIcon;
-    this.iconLabel = 'Remove';
   }
 
   render() {
     return html`
       <div>
         <span class="text" id="text"><slot></slot></span>
-        <span class="action-label" id="action">${this.iconLabel}</span>
+        <span class="action-label" id="action">${(this.iconLabel ?? dileText(this, 'chip.remove'))}</span>
         <button
           type="button"
           part="button"

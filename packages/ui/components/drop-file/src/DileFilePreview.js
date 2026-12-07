@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { clearIcon, imageIcon, pdfIcon, videocamIcon, draftIcon, folderZipIcon } from '@dile/icons';
 import '../../icon/icon.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Preview of a selected file: an icon for its type (from the extension of `fileName`), the
@@ -60,7 +61,7 @@ export class DileFilePreview extends LitElement {
       fileExtension: { type: String },
       /** Icon of the file type. Calculated from `fileExtension` when `fileName` changes. */
       fileIcon:  { type: Object },
-      /** Text shown before the name, followed by a colon (e.g. `"Selected file"`). Attribute `selectedfilelabel`. */
+      /** Text shown before the name, followed by a colon (e.g. `"Selected file"`). Attribute `selectedfilelabel`. Default: "Selected file", translated to the language of the element (see `DILE_TEXTS`). */
       selectedFileLabel: { type: String },
     };
   }
@@ -94,7 +95,7 @@ export class DileFilePreview extends LitElement {
         ? html`
           <div>
             <dile-icon class="fileicon" .icon=${this.fileIcon}></dile-icon>
-            <span>${this.selectedFileLabel}: ${this.fileName}</span>
+            <span>${(this.selectedFileLabel ?? dileText(this, 'dropFile.selectedFile'))}: ${this.fileName}</span>
             <a href="#" @click=${this.dispatchClear}><dile-icon class="clearicon" .icon="${clearIcon}"></dile-icon></a>
           </div>
         `

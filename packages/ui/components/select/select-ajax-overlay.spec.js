@@ -119,7 +119,7 @@ describe('dile-select-ajax-overlay', () => {
 
       await typeKeyword(el, 'zz');
 
-      expect(el.shadowRoot.querySelector('.status').textContent.trim()).toBe(el.emptyMessage);
+      expect(el.shadowRoot.querySelector('.status').textContent.trim()).toBe('No results found');
       expect(el.select.opened).toBe(false);
     });
 
@@ -140,7 +140,7 @@ describe('dile-select-ajax-overlay', () => {
       expect(el.loading).toBe(true);
       const status = el.shadowRoot.querySelector('.status');
       expect(status.querySelector('dile-spinner-horizontal')).toBeTruthy();
-      expect(status.textContent.trim()).not.toBe(el.emptyMessage);
+      expect(status.textContent.trim()).not.toBe('No results found');
     });
 
     it('shows a spinner icon in the search field while loading, replacing the search/clear icon', async () => {
@@ -197,7 +197,7 @@ describe('dile-select-ajax-overlay', () => {
       await typeKeyword(el, 'sp');
 
       expect(el.ajaxError).toBe(true);
-      expect(el.shadowRoot.querySelector('.status').textContent.trim()).toBe(el.ajaxErrorMessage);
+      expect(el.shadowRoot.querySelector('.status').textContent.trim()).toBe('Error loading data');
     });
   });
 

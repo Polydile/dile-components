@@ -6,6 +6,7 @@ Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). O
 
 ### Changed
 
+- Needs `@dile/ui` 4. The `language` of the viewers has no default value any more (it was `"en"`): when it is not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English). On a page with `<html lang="es">` the interface is now in Spanish. Set `language="en"` to keep it in English.
 - The package was renamed from `@dile/pdf-viewer` to `@dile/viewer`, as it now has several viewers. `@dile/pdf-viewer` is deprecated on npm: its last version (0.3.1) only re-exports this one, and it is no longer in the repository.
 
 ### Added

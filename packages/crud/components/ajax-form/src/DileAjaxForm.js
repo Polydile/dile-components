@@ -352,15 +352,15 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
     /**
      * Hands the language of this component to the form, so its validation messages (also the
      * live ones, before sending) use it. A language set on the form itself is kept.
-     * English is the default language of the CRUD components, so it is not handed: the form
-     * keeps resolving its own language (lang attributes, setDefaultLanguage(), the document).
+     * Without a `language`, nothing is handed: the form keeps resolving its own language
+     * (lang attributes, setDefaultLanguage(), the document).
      * @param {HTMLElement} [form] - The form. Defaults to `form`.
      */
     shareLanguageWithForm(form = this.form) {
         if (!form) {
             return;
         }
-        const language = this.language && this.language !== 'en' ? this.language : undefined;
+        const language = this.language || undefined;
         if (form.language === undefined || form.language === this._sharedLanguage) {
             form.language = language;
             this._sharedLanguage = language;

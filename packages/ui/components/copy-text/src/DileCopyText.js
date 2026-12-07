@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { contentCopyIcon } from '@dile/icons';
 import '../../floating-feedback/floating-feedback.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Clickable text that copies `content` to the clipboard (click, Enter or Space) and shows a floating
@@ -47,7 +48,7 @@ export class DileCopyText extends LitElement {
       content: { type: String },
       /** Duration of the feedback message, in milliseconds. Attribute `copiedduration`. */
       copiedDuration: { type: Number },
-      /** Text of the feedback message. Attribute `feedbacktext`. */
+      /** Text of the feedback message. Attribute `feedbacktext`. Default: "Copied!", translated to the language of the element (see `DILE_TEXTS`). */
       feedbackText: { type: String },
       /** Hides the icon of the feedback message. Attribute `hideicon`. */
       hideIcon: { type: Boolean }
@@ -58,7 +59,6 @@ export class DileCopyText extends LitElement {
     super();
     this.content = '';
     this.copiedDuration = 1000; // 2 seconds by default
-    this.feedbackText = 'Copied!';
     this.hideIcon = false;
   }
 
@@ -66,7 +66,7 @@ export class DileCopyText extends LitElement {
     return html`
       <dile-floating-feedback
         id="copy-feedback"
-        feedback="${this.feedbackText}"
+        feedback="${(this.feedbackText ?? dileText(this, 'copy.copied'))}"
         duration="${this.copiedDuration}"
         ?hideIcon=${this.hideIcon}
         .icon=${contentCopyIcon}

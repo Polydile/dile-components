@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import '../../copy-text/copy-text.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Clickable text that, on the first click, fetches the text content of `url` (e.g. a Markdown file)
@@ -23,7 +24,7 @@ export class DileCopyMarkdownUrl extends LitElement {
       url: { type: String },
       /** Duration of the feedback message, in milliseconds. Attribute `copiedduration`. */
       copiedDuration: { type: Number },
-      /** Text of the feedback message. Attribute `feedbacktext`. */
+      /** Text of the feedback message. Attribute `feedbacktext`. Default: "Copied!", translated to the language of the element (see `DILE_TEXTS`). */
       feedbackText: { type: String },
       /** Hides the icon of the feedback message. Attribute `hideicon`. */
       hideIcon: { type: Boolean },
@@ -37,7 +38,6 @@ export class DileCopyMarkdownUrl extends LitElement {
     super();
     this.url = '';
     this.copiedDuration = 1000;
-    this.feedbackText = 'Copied!';
     this.hideIcon = false;
     this.loading = false;
     this.error = null;
@@ -49,7 +49,7 @@ export class DileCopyMarkdownUrl extends LitElement {
       <dile-copy-text
         id="copy-component"
         .content="${this.content}"
-        .feedbackText="${this.feedbackText}"
+        .feedbackText="${(this.feedbackText ?? dileText(this, 'copy.copied'))}"
         .copiedDuration="${this.copiedDuration}"
         ?hideIcon="${this.hideIcon}"
       >

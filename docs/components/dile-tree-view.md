@@ -197,7 +197,7 @@ It also works inside a [DileForm](/mixins/dile-form-mixin/) like the other Dile 
 | `message` | `String` | `""` | Message shown under the tree (an error message when `errored`), linked with `aria-describedby`. |
 | `hideErrorOnInput` | `Boolean` | `false` | Clears `errored` and `message` when the user selects a node. Exposed via `hideerroroninput`. |
 | `expandOnClick` | `Boolean` | `false` | Clicking a branch row selects it and also toggles it. Exposed via `expand-on-click`. |
-| `emptyBranchText` | `String` | `"Empty"` | Text shown inside an expanded branch without children. Empty string to show nothing. Exposed via `empty-branch-text`. |
+| `emptyBranchText` | `String` | `"Empty"`, translated | Text shown inside an expanded branch without children. Empty string to show nothing. Exposed via `empty-branch-text`. |
 | `emptyText` | `String` | `""` | Text shown when the tree has no nodes. Exposed via `empty-text`. |
 | `loadChildren` | `Function` | `undefined` | Async `(node) => children[]` to load lazy branches. |
 | `contentRenderer` | `Function` | `undefined` | `(node) => TemplateResult` to render complementary content after the label. |

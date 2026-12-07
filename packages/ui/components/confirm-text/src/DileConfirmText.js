@@ -3,6 +3,7 @@ import { DileConfirm } from '../../confirm/src/DileConfirm.js';
 import '../../modal/modal.js';
 import '../../input/input.js';
 import '../../inline-feedback/inline-feedback.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Confirmation dialog for dangerous actions: the user must type a confirmation text (`"CONFIRM"` by
@@ -50,48 +51,33 @@ export class DileConfirmText extends DileConfirm {
       /**
        * Text the user must type to confirm. The default `inputLabel` and `wrongTextMessage` are built
        * from it and follow its changes, unless you set them. Attribute `confirmationtext`.
+       * Default: "CONFIRM", translated to the language of the element (see `DILE_TEXTS`).
        */
       confirmationText: { type: String },
-      /** Label of the text field. Defaults to a text built from `confirmationText`. Attribute `inputlabel`. */
+      /** Label of the text field. Attribute `inputlabel`. Default: "Type <confirmationText> in the text field to confirm your action.", translated to the language of the element (see `DILE_TEXTS`). */
       inputLabel: { type: String },
-      /** Help message shown under the text field. Attribute `inputmessage`. */
+      /** Help message shown under the text field. Attribute `inputmessage`. Default: "Your data will be deleted and cannot be recovered.", translated to the language of the element (see `DILE_TEXTS`). */
       inputMessage: { type: String },
-      /** Error shown when the typed text is not `confirmationText`. Defaults to a text built from `confirmationText`. Attribute `wrongtextmessage`. */
+      /** Error shown when the typed text is not `confirmationText`. Attribute `wrongtextmessage`. Default: "You must type "<confirmationText>" in uppercase letters", translated to the language of the element (see `DILE_TEXTS`). */
       wrongTextMessage: { type: String },
-      /** Error shown when the text field is empty. Attribute `emptytextmessage`. */
+      /** Error shown when the text field is empty. Attribute `emptytextmessage`. Default: "You have not typed anything in the text field", translated to the language of the element (see `DILE_TEXTS`). */
       emptyTextMessage: { type: String },
     };
   }
 
-  constructor() {
-    super();
-    this.confirmationText = 'CONFIRM';
-    this.inputMessage = 'Your data will be deleted and cannot be recovered.';
-    this.emptyTextMessage = 'You have not typed anything in the text field';
-    this._setDefaultTexts();
+  /** @private The text to type: `confirmationText`, or the translated default. */
+  get _confirmationText() {
+    return this.confirmationText ?? dileText(this, 'confirmText.confirmation');
   }
 
-  willUpdate(changedProperties) {
-    super.willUpdate?.(changedProperties);
-    if (changedProperties.has('confirmationText')) {
-      this._setDefaultTexts();
-    }
+  /** @private `inputLabel`, or the translated default built from the text to type. */
+  get _inputLabel() {
+    return this.inputLabel ?? dileText(this, 'confirmText.inputLabel', { text: this._confirmationText });
   }
 
-  /**
-   * @private
-   * Builds `inputLabel` and `wrongTextMessage` from `confirmationText`, keeping the values the user set.
-   * A value is the user's when it is not the last default built by this method.
-   */
-  _setDefaultTexts() {
-    if (this.inputLabel === undefined || this.inputLabel === this._defaultInputLabel) {
-      this._defaultInputLabel = 'Type ' + this.confirmationText + ' in the text field to confirm your action.';
-      this.inputLabel = this._defaultInputLabel;
-    }
-    if (this.wrongTextMessage === undefined || this.wrongTextMessage === this._defaultWrongTextMessage) {
-      this._defaultWrongTextMessage = `You must type "${this.confirmationText}" in uppercase letters`;
-      this.wrongTextMessage = this._defaultWrongTextMessage;
-    }
+  /** @private `wrongTextMessage`, or the translated default built from the text to type. */
+  get _wrongTextMessage() {
+    return this.wrongTextMessage ?? dileText(this, 'confirmText.wrongText', { text: this._confirmationText });
   }
 
   render() {
@@ -107,12 +93,12 @@ export class DileConfirmText extends DileConfirm {
           <dile-input 
             id="eltext" 
             @focus="${this.cleanInline}" 
-            label="${this.inputLabel}"
-            message="${this.inputMessage}"></dile-input>
+            label="${this._inputLabel}"
+            message="${this.inputMessage ?? dileText(this, 'confirmText.inputMessage')}"></dile-input>
           <dile-inline-feedback id="feedback"></dile-inline-feedback>
           <div class="actions">
-            <a href="#" class="button cancel" @click="${this._cancelHandler}">${this.cancelLabel}</a>
-            <a href="#" class="button accept" @click="${this._acceptHandler}">${this.acceptLabel}</a>
+            <a href="#" class="button cancel" @click="${this._cancelHandler}">${(this.cancelLabel ?? dileText(this, 'confirm.cancel'))}</a>
+            <a href="#" class="button accept" @click="${this._acceptHandler}">${(this.acceptLabel ?? dileText(this, 'confirm.accept'))}</a>
           </div>
         </div>
       </dile-modal>
@@ -124,11 +110,11 @@ export class DileConfirmText extends DileConfirm {
     this.feedback.clear();
     let text = this.shadowRoot.getElementById('eltext').value;
     if(text === '') {
-      this.feedback.negativeFeedback(this.emptyTextMessage);
+      this.feedback.negativeFeedback(this.emptyTextMessage ?? dileText(this, 'confirmText.emptyText'));
       return;
     }
-    if(text !== this.confirmationText) {
-      this.feedback.negativeFeedback(this.wrongTextMessage);
+    if(text !== this._confirmationText) {
+      this.feedback.negativeFeedback(this._wrongTextMessage);
       return;
     }
     this.accept();

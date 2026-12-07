@@ -3,6 +3,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import '../../icon/icon.js';
 import { clearIcon } from '@dile/icons/index.js'
 import { raiseTopLayerPopovers } from '../../../lib/top-layer/top-layer.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 // Opened modals, in opening order. Used to lock the page scroll while any modal is opened.
 const openedModals = [];
@@ -96,8 +97,7 @@ export class DileModal extends LitElement {
        */
       label: { type: String },
       /**
-       * Accessible label of the close icon button. Attribute: `closelabel`.
-       */
+       * Accessible label of the close icon button. Attribute: `closelabel`. Default: "Close", translated to the language of the element (see `DILE_TEXTS`). */
       closeLabel: { type: String },
     };
   }
@@ -107,7 +107,6 @@ export class DileModal extends LitElement {
     this._opened = false;
     this.showCloseIcon = false;
     this.blocking = false;
-    this.closeLabel = 'Close';
   }
 
   static get styles() {
@@ -271,7 +270,7 @@ export class DileModal extends LitElement {
       >
         <div class="content" part="content" tabindex="-1">
           ${this.showCloseIcon
-            ? html`<button type="button" class="closebutton" part="close-button" aria-label="${this.closeLabel}" @click="${this.close}">
+            ? html`<button type="button" class="closebutton" part="close-button" aria-label="${(this.closeLabel ?? dileText(this, 'modal.close'))}" @click="${this.close}">
                 <dile-icon .icon="${clearIcon}" class="closeicon"></dile-icon>
               </button>`
             : ""}

@@ -3,6 +3,7 @@ import { addIcon } from '@dile/icons';
 import '../../chip/chip.js';
 import '../../icon/icon.js';
 import { normalize } from '../../input-suggestions/src/normalize.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Turns a suggestions field (DileInputSuggestions, or DileAjaxInputSuggestions from
@@ -86,11 +87,11 @@ export const DileInputTagsMixin = (superclass) =>
          * `--dile-chip-*` colors.
          */
         colorProperty: { type: String },
-        /** Text of each chip remove button, before the tag text (accessible name "Remove Madrid"). */
+        /** Text of each chip remove button, before the tag text (accessible name "Remove Madrid"). Default: "Remove", translated to the language of the element (see `DILE_TEXTS`). */
         removeLabel: { type: String },
-        /** Accessible name (and title) of the "+" button. */
+        /** Accessible name (and title) of the "+" button. Default: "Add tag", translated to the language of the element (see `DILE_TEXTS`). */
         addLabel: { type: String },
-        /** Accessible name of the tags list. */
+        /** Accessible name of the tags list. Default: "Assigned tags", translated to the language of the element (see `DILE_TEXTS`). */
         tagsLabel: { type: String },
         /** Function `(text) => string` with the text announced to screen readers when a tag is added to `tags`. */
         addedAnnouncement: { type: Object },
@@ -105,9 +106,6 @@ export const DileInputTagsMixin = (superclass) =>
       /** Minimum number of characters to request suggestions. Defaults to `1` in the tags editor. */
       this.minLength = 1;
       this.colorProperty = '';
-      this.removeLabel = 'Remove';
-      this.addLabel = 'Add tag';
-      this.tagsLabel = 'Assigned tags';
       this.addedAnnouncement = (text) => `Tag added: ${text}`;
       this.removedAnnouncement = (text) => `Tag removed: ${text}`;
     }
@@ -150,14 +148,14 @@ export const DileInputTagsMixin = (superclass) =>
         return nothing;
       }
       return html`
-        <ul class="tags" aria-label="${this.tagsLabel}" @dile-chip-icon-click=${this.onChipIconClick}>
+        <ul class="tags" aria-label="${(this.tagsLabel ?? dileText(this, 'inputTags.tags'))}" @dile-chip-icon-click=${this.onChipIconClick}>
           ${tags.map(
             (tag, index) =>
               html`<li>
                 <dile-chip
                   name="${index}"
                   part="tag"
-                  icon-label="${this.removeLabel}"
+                  icon-label="${(this.removeLabel ?? dileText(this, 'inputTags.remove'))}"
                   style="${this.tagChipStyle(tag)}"
                   >${this.optionText(tag)}</dile-chip
                 >
@@ -191,8 +189,8 @@ export const DileInputTagsMixin = (superclass) =>
         <button
           type="button"
           class="add-button"
-          aria-label="${this.addLabel}"
-          title="${this.addLabel}"
+          aria-label="${(this.addLabel ?? dileText(this, 'inputTags.add'))}"
+          title="${(this.addLabel ?? dileText(this, 'inputTags.add'))}"
           ?disabled=${this.disabled || !this.typedText}
           @click=${this.onAddClick}
         >
