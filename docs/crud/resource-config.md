@@ -45,7 +45,7 @@ This class allows you to build a configuration object more easily. By invoking t
 - The custom configuration object
 
 ```javascript
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
 const countryConfig = new CrudConfigBuilder('https://example.com/api/countries', {});
 ```
 
@@ -68,7 +68,7 @@ Here is an example of creating a configuration module that exports the object to
 
 ```javascript
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
 
 export const countryConfig = new CrudConfigBuilder('https://timer.escuelait.com/api/countries', {
   templates: {

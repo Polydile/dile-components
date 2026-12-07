@@ -1,6 +1,6 @@
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
-import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
 import '@dile/ui/components/pages/pages.js';
 import '@dile/crud/components/action/crud-delete-action.js'
 import '../components/board-game/board-game-item.js';

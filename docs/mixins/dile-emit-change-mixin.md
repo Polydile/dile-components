@@ -25,7 +25,7 @@ npm i @dile/ui
 ## Usage
 
 ```javascript
-import { DileEmitChange } from '@dile/ui/mixins/form';
+import { DileEmitChange } from '@dile/ui/mixins/form/index.js';
 
 class MyElement extends DileEmitChange(HTMLElement) {
   // your custom element code...

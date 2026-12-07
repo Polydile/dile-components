@@ -25,7 +25,7 @@ Extend your component with the mixin and include `revealStyles` in its styles:
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileScrollRevealMixin, revealStyles } from '@dile/ui/mixins/scroll-reveal';
+import { DileScrollRevealMixin, revealStyles } from '@dile/ui/mixins/scroll-reveal/index.js';
 
 class MyLanding extends DileScrollRevealMixin(LitElement) {
   static styles = [revealStyles];

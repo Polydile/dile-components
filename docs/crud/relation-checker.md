@@ -93,8 +93,8 @@ For this reason, you can also use the style customizations specified in their re
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
-import '@dile/crud/components/relation-checker/relation-checker'
-import '@dile/crud/components/ajax-select-crud/ajax-select-crud'
+import '@dile/crud/components/relation-checker/relation-checker.js'
+import '@dile/crud/components/ajax-select-crud/ajax-select-crud.js'
 
 export class DemoRelationChecker extends LitElement {
   static styles = [

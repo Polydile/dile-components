@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { html, LitElement } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import '../crud-single-actions.js';
 
 // Create a test form component that extends DileForm

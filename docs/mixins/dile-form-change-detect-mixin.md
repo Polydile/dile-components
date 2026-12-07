@@ -25,7 +25,7 @@ npm i @dile/ui
 ## Usage
 
 ```javascript
-import { DileFormChangeDetect, DileForm } from '@dile/ui/mixins/form';
+import { DileFormChangeDetect, DileForm } from '@dile/ui/mixins/form/index.js';
 
 export class FctCrudFilters extends 
   DileFormChangeDetect(DileForm(LitElement)) {

@@ -125,7 +125,7 @@ This template only affects the deletion of a single item (`dile-crud-item-delete
 
 ```javascript
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
 
 export const countryConfig = new CrudConfigBuilder('https://example.com/api/countries', {
   templates: {

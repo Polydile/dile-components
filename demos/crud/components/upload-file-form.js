@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form'
+import { DileForm } from '@dile/ui/mixins/form/index.js'
 import '@dile/ui/components/input/input.js';
-import '@dile/ui/components/drop-file/drop-file';
+import '@dile/ui/components/drop-file/drop-file.js';
 
 export class UploadFileForm extends DileForm(LitElement) {
   static styles = [

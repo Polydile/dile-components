@@ -18,7 +18,6 @@
   "license": "MIT",
   "author": "EscuelaIT",
   "type": "module",
-  "main": "index.js",
   "customElements": "custom-elements.json",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",

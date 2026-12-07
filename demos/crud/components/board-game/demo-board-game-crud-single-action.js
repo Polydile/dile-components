@@ -1,9 +1,9 @@
 import { LitElement, html, css } from 'lit';
-import { boardGameConfig } from './boardGameConfig';
-import './demo-board-game-form';
-import './demo-board-game-item';
-import './demo-change-essential-action';
-import './demo-change-name-action';
+import { boardGameConfig } from './boardGameConfig.js';
+import './demo-board-game-form.js';
+import './demo-board-game-item.js';
+import './demo-change-essential-action.js';
+import './demo-change-name-action.js';
 export class DemoBoardGamesCrudSingleAction extends LitElement {
   static styles = [
     css`

@@ -212,7 +212,7 @@ Instructions on how to create these forms can be found in the [`dile-crud-insert
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
-import '@dile/crud/components/crud/crud';
+import '@dile/crud/components/crud/crud.js';
 
 export class DemoCountryCrud extends LitElement {
   static styles = [

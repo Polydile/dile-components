@@ -1,8 +1,8 @@
 ```html:preview
 <script type="module">
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
-import '@dile/ui/components/pages/pages';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+import '@dile/ui/components/pages/pages.js';
 
 // For the correct functioning of this declaration in the demo system, we have defined the variable with the configuration object globally. Normally, it would be created in a module and exported.
 window.countryConfig = new CrudConfigBuilder('https://timer.escuelait.com/api/countries', {

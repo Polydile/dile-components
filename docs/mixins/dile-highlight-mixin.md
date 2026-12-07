@@ -24,7 +24,7 @@ Import and extend your custom element with the mixin:
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileHighlightMixin } from '@dile/ui/mixins/highlight';
+import { DileHighlightMixin } from '@dile/ui/mixins/highlight/index.js';
 
 class MyAlert extends DileHighlightMixin(LitElement) {
   render() {

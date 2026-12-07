@@ -47,7 +47,7 @@ To update the user state, several actions are already available in the slice. Ty
 This action stores the user data in the store. It expects an object containing the logged-in user’s data.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { storeUser } from '@dile/lib';
 
 store.dispatch(storeUser(user));
@@ -58,7 +58,7 @@ store.dispatch(storeUser(user));
 This action removes the user data from the store and marks the user as logged out. It also clears any stored token.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { removeUser } from '@dile/lib';
 
 store.dispatch(removeUser());
@@ -69,7 +69,7 @@ store.dispatch(removeUser());
 This action stores the authentication token in the store. It expects the token as a parameter.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { storeToken } from '@dile/lib';
 
 store.dispatch(storeToken(token));
@@ -80,7 +80,7 @@ store.dispatch(storeToken(token));
 This action marks the user state as initialized. It’s useful to indicate that the initial authentication status check has been completed.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { setInitialized } from '@dile/lib';
 
 store.dispatch(setInitialized());

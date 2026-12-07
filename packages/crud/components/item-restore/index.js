@@ -1,1 +1,1 @@
-export { DileCrudItemDelete } from "./src/DileCrudItemDelete.js";
+export { DileCrudItemRestore } from "./src/DileCrudItemRestore.js";

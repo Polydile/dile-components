@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
-import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter';
+import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
 import { contentCopyIcon } from '@dile/icons';
 import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/copy-text/copy-text.js';

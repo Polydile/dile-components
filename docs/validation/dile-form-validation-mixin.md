@@ -25,7 +25,7 @@ Apply the mixin on top of `DileForm` and declare the rules of each field:
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import { DileFormValidation } from '@dile/validation';
 import '@dile/ui/components/input/input.js';
 
@@ -91,7 +91,7 @@ The form also has the `DileForm` properties `validationMessages`, `language`, `n
 ```html:preview
 <script type="module">
   import { LitElement, html } from 'lit';
-  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileForm } from '@dile/ui/mixins/form/index.js';
   import { DileFormValidation } from '@dile/validation';
   import '@dile/ui/components/input/input.js';
   import '@dile/ui/components/checkbox/checkbox.js';

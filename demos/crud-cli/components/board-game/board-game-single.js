@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import '@dile/crud/components/single/crud-single'
+import '@dile/crud/components/single/crud-single.js'
 import { boardGameConfig } from '../../resources/boardGameConfig.js';
 
 export class BoardGameSingle extends LitElement {

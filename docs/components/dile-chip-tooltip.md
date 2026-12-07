@@ -22,7 +22,7 @@ npm install @dile/ui
 Import the component.
 
 ```javascript
-import '@dile/ui/components/tooltip/chip-tooltip';
+import '@dile/ui/components/tooltip/chip-tooltip.js';
 ```
 
 Use the component.

@@ -28,7 +28,7 @@ To do this, simply extend the `ResponseApiAdapter` class, creating a new class w
 Here is a simple example of customization by creating a new class:
 
 ```javascript
-import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter';
+import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
 
 class BoardGameResponseApiAdapter extends ResponseApiAdapter {
   getElementList() {
@@ -138,8 +138,8 @@ Then, pass the object as a property:
 For more complex components like `dile-crud`, `dile-crud-list`, or `dile-crud-single`, you need to pass the instance of the custom object in the `responseAdapter` property of the [configuration object](/crud/resource-config/).
 
 ```javascript
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
-import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
 
 class BoardGameResponseApiAdapter extends ResponseApiAdapter {
   getElementList() {

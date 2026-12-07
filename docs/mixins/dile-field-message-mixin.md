@@ -22,8 +22,8 @@ npm i @dile/ui
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileFieldMessage } from '@dile/ui/mixins/form';
-import { messageStyles } from '@dile/ui/components/input';
+import { DileFieldMessage } from '@dile/ui/mixins/form/index.js';
+import { messageStyles } from '@dile/ui/components/input/index.js';
 
 class MyField extends DileFieldMessage(LitElement) {
   static get styles() {
@@ -59,7 +59,7 @@ class MyField extends DileFieldMessage(LitElement) {
 The message element has the id exported as `FIELD_MESSAGE_ID` (`"field-message"`). Use it in `aria-describedby` so screen readers announce the message with the field:
 
 ```javascript
-import { DileFieldMessage, FIELD_MESSAGE_ID } from '@dile/ui/mixins/form';
+import { DileFieldMessage, FIELD_MESSAGE_ID } from '@dile/ui/mixins/form/index.js';
 
 // inside render()
 html`<input

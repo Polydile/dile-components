@@ -116,7 +116,7 @@ inputField.addEventListener('input', (e) => {
 
 ```html:preview
 <script type="module">
-  import '@dile/ui/components/textarea/textarea';
+  import '@dile/ui/components/textarea/textarea.js';
 </script>
 <dile-textarea label="Comments"></dile-textarea>
 ```

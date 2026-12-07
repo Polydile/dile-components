@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import '@dile/crud/components/single/crud-single'
+import '@dile/crud/components/single/crud-single.js'
 import { invoiceConfig } from './invoiceConfig.js';
 import './demo-invoice-detail.js';
 import './demo-invoice-form.js';

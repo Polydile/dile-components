@@ -66,7 +66,7 @@ This allows you to:
 
 ```javascript
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
 
 export const countryConfig = new CrudConfigBuilder('https://example.com/api/countries', {
   labels: {

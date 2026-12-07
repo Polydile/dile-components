@@ -132,6 +132,15 @@ Two English default texts were fixed: the drop zone of `dile-drop-file` says "Dr
 
 `DileI18nMixin` (used by `@dile/crud`, `@dile/editor` and `@dile/viewer`) resolves the language the same way when its `language` is not set, and reloads the translations when `language` changes. Before, `language` defaulted to `"en"`. **Their texts also follow the language of the page now.** Set `language="en"` to keep them in English. The resolved code is in the `resolvedLanguage` getter.
 
+#### Import paths: always the full file
+
+`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/ui'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/ui/mixins/form`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, and a future `exports` map would stop accepting the short ones:
+
+| Before | Now |
+|---|---|
+| `@dile/ui/mixins/form` | `@dile/ui/mixins/form/index.js` |
+| `@dile/ui/components/button/button` | `@dile/ui/components/button/button.js` |
+
 #### Changed defaults and behaviour
 
 - `dile-progress-bar`: the default `value` is `0` (it was the string `"80"`). Set `value` explicitly if you relied on the default.

@@ -34,8 +34,8 @@ The methods of this object are:
 Next, you should instantiate an object of your custom adapter and provide it in the configuration object under the `requestAdapter` property.
 
 ```javascript
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
-import { RequestApiAdapter } from '@dile/crud/lib/RequestApiAdapter';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+import { RequestApiAdapter } from '@dile/crud/lib/RequestApiAdapter.js';
 
 class BoardGameRequestApiAdapter extends RequestApiAdapter {
   // overwrite desired methods

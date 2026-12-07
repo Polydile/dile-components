@@ -26,7 +26,7 @@
     import '@dile/ui/components/rating-scale-question/rating-scale-question.js';
     import '@dile/ui/components/button/button.js';
     import { LitElement, html } from 'lit';
-    import { DileFieldWrapper, fieldProps, DileEmitChange } from '@dile/ui/mixins/form';
+    import { DileFieldWrapper, fieldProps, DileEmitChange } from '@dile/ui/mixins/form/index.js';
 
     // A form-associated field wrapper: it works in plain forms like the Dile fields
     class MyVatSelect extends DileFieldWrapper(DileEmitChange(LitElement)) {

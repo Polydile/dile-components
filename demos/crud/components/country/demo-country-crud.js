@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import './demo-country-form';
+import './demo-country-form.js';
 import { countryConfig } from './countryConfig.js';
 
 export class DemoCountriesCrud extends LitElement {

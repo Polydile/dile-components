@@ -1,7 +1,7 @@
 import { html } from 'lit';
-import '@dile/ui/components/nav/nav';
-import '@dile/ui/components/button/button';
-import '@dile/ui/components/menu-hamburger/menu-hamburger';
+import '@dile/ui/components/nav/nav.js';
+import '@dile/ui/components/button/button.js';
+import '@dile/ui/components/menu-hamburger/menu-hamburger.js';
 import './js/components/demo-app.js';
 import './js/components/demo-modal-feedback.js'
 

@@ -211,7 +211,7 @@ This component is fully compatible with the `DileForm` mixin and integrates seam
 
 **Example with DileForm:**
 ```javascript
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import { LitElement, html } from 'lit';
 
 class MyForm extends DileForm(LitElement) {

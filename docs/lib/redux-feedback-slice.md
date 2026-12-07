@@ -33,7 +33,7 @@ Feedback actions are already available to help modify the state.
 This action allows you to show a positive (success) feedback message in the store. It expects the message as a parameter.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { positiveFeedback } from '@dile/lib';
 
 store.dispatch(positiveFeedback('Record saved successfully'));
@@ -44,7 +44,7 @@ store.dispatch(positiveFeedback('Record saved successfully'));
 This action allows you to show a negative (error) feedback message in the store. It expects the message as a parameter.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { negativeFeedback } from '@dile/lib';
 
 store.dispatch(negativeFeedback('An error occurred while saving'));
@@ -55,7 +55,7 @@ store.dispatch(negativeFeedback('An error occurred while saving'));
 This action allows you to show a neutral (informational) feedback message in the store. It expects the message as a parameter.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { neutralFeedback } from '@dile/lib';
 
 store.dispatch(neutralFeedback('Please wait while processing'));
@@ -66,7 +66,7 @@ store.dispatch(neutralFeedback('Please wait while processing'));
 This action activates the loading state. Useful for indicating that an operation is in progress.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { startLoading } from '@dile/lib';
 
 store.dispatch(startLoading());
@@ -77,7 +77,7 @@ store.dispatch(startLoading());
 This action deactivates the loading state. It should be executed when the operation is complete.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { stopLoading } from '@dile/lib';
 
 store.dispatch(stopLoading());
@@ -93,7 +93,7 @@ This action displays a modal message with customization options. It expects an o
 - `iconClass` (string, optional): Custom CSS class for the icon  
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { modalMessage } from '@dile/lib';
 
 store.dispatch(modalMessage({
@@ -108,7 +108,7 @@ store.dispatch(modalMessage({
 This action closes the feedback modal.
 
 ```javascript
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { modalClose } from '@dile/lib';
 
 store.dispatch(modalClose());

@@ -1,6 +1,6 @@
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
-import '@dile/ui/components/pages/pages';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+import '@dile/ui/components/pages/pages.js';
 
 export const countryGridConfig = new CrudConfigBuilder('https://timer.escuelait.com/api/countries', {
   maxBatchActionItems: 100,

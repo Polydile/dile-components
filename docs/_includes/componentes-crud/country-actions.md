@@ -1,7 +1,7 @@
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 
 class DemoSetEuropeAsContinentAction extends DileForm(LitElement) {
   static styles = [

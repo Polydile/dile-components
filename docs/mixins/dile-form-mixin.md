@@ -21,7 +21,7 @@ npm i @dile/ui
 To use DileFormMixin you only need to extend your custom element class with the mixin.
 
 ```javascript
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 
 class MyElement extends DileForm(LitElement) {
   // your custom element code...
@@ -211,7 +211,7 @@ An app often has its own field components that render a Dile field inside, like 
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileFieldWrapper, fieldProps, DileEmitChange } from '@dile/ui/mixins/form';
+import { DileFieldWrapper, fieldProps, DileEmitChange } from '@dile/ui/mixins/form/index.js';
 import '@dile/ui/components/select/select.js';
 
 class MyVatSelect extends DileFieldWrapper(DileEmitChange(LitElement)) {
@@ -291,7 +291,7 @@ The following are template methods that can be overridden in your component to a
 ##### Example: Using data adaptation methods
 
 ```javascript
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import { LitElement } from 'lit';
 
 class MyFormComponent extends DileForm(LitElement) {

@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
-import './demo-board-game-item';
-import { boardGameConfig } from './boardGameConfig';
+import './demo-board-game-item.js';
+import { boardGameConfig } from './boardGameConfig.js';
 
 export class DemoBoardGameList extends LitElement {
   static styles = [

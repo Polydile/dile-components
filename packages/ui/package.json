@@ -2,7 +2,6 @@
   "name": "@dile/ui",
   "version": "3.31.0",
   "description": "UI Core components from dile-components.",
-  "main": "index.js",
   "customElements": "custom-elements.json",
   "type": "module",
   "scripts": {

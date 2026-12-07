@@ -11,7 +11,7 @@ Click any icon to see how to use it in your own project.
 
 ```html:preview
 <script type="module">
-  import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
+  import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
   import '@dile/crud/components/crud/crud.js';
 
   {% include "icon-catalog/icon-catalog-shared.md" %}

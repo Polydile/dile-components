@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import '@dile/ui/components/select/select.js';
 
 export class DemoChangeEssentialAction extends DileForm(LitElement) {

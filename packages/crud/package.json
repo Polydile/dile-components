@@ -2,7 +2,6 @@
   "name": "@dile/crud",
   "version": "2.19.5",
   "description": "Components to create a generic crud system based on Web Components and Lit",
-  "main": "index.js",
   "customElements": "custom-elements.json",
   "type": "module",
   "scripts": {

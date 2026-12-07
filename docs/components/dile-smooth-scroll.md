@@ -67,7 +67,7 @@ import {
 
 ### Reduced motion
 
-All the methods respect the user's **reduce motion** system setting. When `prefers-reduced-motion: reduce` matches, the scroll jumps instantly (`behavior: "auto"`) instead of animating. The `smoothScrollBehavior()` helper, exported by `@dile/utils/mixins/smooth-scroll`, returns the behavior in use (`"smooth"` or `"auto"`) if you need it in your own scroll calls.
+All the methods respect the user's **reduce motion** system setting. When `prefers-reduced-motion: reduce` matches, the scroll jumps instantly (`behavior: "auto"`) instead of animating. The `smoothScrollBehavior()` helper, exported by `@dile/utils/mixins/smooth-scroll/index.js`, returns the behavior in use (`"smooth"` or `"auto"`) if you need it in your own scroll calls.
 
 > It is important to note that the component uses the Javascript native scroll API. If you need to run this component in browsers that do not support it, you will need to use a polyfill. You can find the information about [compatibility of the scroll API in Caniuse](https://caniuse.com/#feat=element-scroll-methods).
 

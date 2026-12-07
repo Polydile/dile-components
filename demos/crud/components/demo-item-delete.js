@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
-import '@dile/crud/components/item-delete/crud-item-delete';
+import '@dile/crud/components/item-delete/crud-item-delete.js';
 import '@dile/ui/components/toast/toast.js';
-import { countryConfig } from './country/countryConfig';
+import { countryConfig } from './country/countryConfig.js';
 
 export class DemoItemDelete extends LitElement {
   static styles = [

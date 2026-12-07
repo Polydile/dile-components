@@ -137,7 +137,7 @@ Since `dile-ajax-select-crud` uses Axios internally through `dile-ajax`, you can
 ```html:preview
 <script type="module">
     import { LitElement, html, css } from 'lit';
-    import '@dile/crud/components/ajax-select-crud/ajax-select-crud';
+    import '@dile/crud/components/ajax-select-crud/ajax-select-crud.js';
 
     export class DileSelectAjaxCrudDemo extends LitElement {
         static styles = [

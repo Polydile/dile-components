@@ -2,7 +2,6 @@
   "name": "@dile/utils",
   "version": "3.7.5",
   "description": "Utility Components of Diverse Uses Based on the Lit Library and Web Components Standard.",
-  "main": "index.js",
   "customElements": "custom-elements.json",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",

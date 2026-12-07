@@ -21,7 +21,7 @@ npm i @dile/validation
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import { DileFormValidation } from '@dile/validation';
 
 class SignupForm extends DileFormValidation(DileForm(LitElement)) {

@@ -46,7 +46,7 @@ Use the mixin
 
 ```javascript
 import { LitElement, html, css } from 'lit';
-import { DileSlideDown } from '@dile/ui/mixins/slide-down';
+import { DileSlideDown } from '@dile/ui/mixins/slide-down/index.js';
 
 class NewComponent  extends DileSlideDown(LitElement) {
 

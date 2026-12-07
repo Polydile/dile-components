@@ -20,9 +20,9 @@ npm i @dile/ui
 To use it you only need to extend your custom element class with the mixin.
 
 ```javascript
-import { DileSelector } from '@dile/ui/mixins/selector';
+import { DileSelectable } from '@dile/ui/mixins/selectable/index.js';
 
-class MyElement extends DileSelector(HTMLElement) {
+class MyElement extends DileSelectable(HTMLElement) {
   // your custom element code...
 }
 ```

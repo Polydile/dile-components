@@ -1,8 +1,8 @@
 ```html:preview
 <script type="module">
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
-import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
 
 class BoardGameResponseApiAdapter extends ResponseApiAdapter {
   getElementList() {

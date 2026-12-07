@@ -182,7 +182,7 @@ The code shown below is a basic action that only includes a paragraph to underst
 
 ```javascript
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 
 export class DileCrudDeleteAction extends DileForm(LitElement) {
     static styles = [
@@ -207,7 +207,7 @@ Below is an example of an action with form fields, which is used when additional
 
 ```javascript
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import '@dile/ui/components/select/select.js';
 
 export class DemoChangeEssentialAction extends DileForm(LitElement) {
@@ -331,7 +331,7 @@ actions: {
 
 ```javascript
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 
 class DemoSetEuropeAsContinentAction extends DileForm(LitElement) {
   static styles = [
@@ -362,7 +362,7 @@ customElements.define('demo-set-europe-as-continent-action', DemoSetEuropeAsCont
 For simple actions that don't require a form dialog, you can use the `onClick` property instead of defining a form component. When an action has an `onClick` callback, the action form interface is bypassed and the callback function is executed directly.
 
 ```javascript
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
 
 const countryConfig = new CrudConfigBuilder('https://example.com/api/countries', {
   actions: {

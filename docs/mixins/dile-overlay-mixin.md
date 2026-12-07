@@ -66,7 +66,7 @@ Use the mixin
 
 ```javascript
 import { LitElement, html, css } from 'lit';
-import { DileOverlay } from '@dile/ui/mixins/overlay';
+import { DileOverlay } from '@dile/ui/mixins/overlay/index.js';
 
 class NewComponent  extends DileOverlay(LitElement) {
 

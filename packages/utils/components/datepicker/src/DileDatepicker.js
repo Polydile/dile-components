@@ -1,6 +1,6 @@
 import { html, css } from "lit";
 import { DileInputIcon } from '@dile/ui/components/input/index.js';
-import { DileCloseOnEscPressed } from '@dile/ui/mixins/close-on-esc-pressed';
+import { DileCloseOnEscPressed } from '@dile/ui/mixins/close-on-esc-pressed/index.js';
 import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/iconlib/lucide-icons/calendar.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';

@@ -88,10 +88,10 @@ The example demonstrates the entire flow of selecting the item in order to then 
 
 ```html:preview
 <script type="module">
-import '@dile/crud/components/item-delete/crud-item-delete'
-import '@dile/crud/components/ajax/ajax';
-import '@dile/ui/components/select/select';
-import '@dile/ui/components/button/button';
+import '@dile/crud/components/item-delete/crud-item-delete.js'
+import '@dile/crud/components/ajax/ajax.js';
+import '@dile/ui/components/select/select.js';
+import '@dile/ui/components/button/button.js';
 import { LitElement, html, css } from 'lit';
 
 class DemoDelete extends LitElement {

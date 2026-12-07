@@ -25,7 +25,7 @@ Import and extend your class.
 To use it you only need to extend your custom element class with the mixin.
 
 ```javascript
-import { DileCloseDocumentClick } from '@dile/ui/mixins/close-document-click';
+import { DileCloseDocumentClick } from '@dile/ui/mixins/close-document-click/index.js';
 
 class MyElement extends DileCloseDocumentClick(HTMLElement) {
   // your custom element code...

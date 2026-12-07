@@ -24,7 +24,7 @@ npm install @dile/ui
 Import the component.
 
 ```javascript
-import '@dile/ui/components/input/input-percentage';
+import '@dile/ui/components/input/input-percentage.js';
 ```
 
 Use the component

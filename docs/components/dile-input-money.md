@@ -24,7 +24,7 @@ npm install @dile/ui
 Import the component.
 
 ```javascript
-import '@dile/ui/components/input/input-money';
+import '@dile/ui/components/input/input-money.js';
 ```
 
 Use the component

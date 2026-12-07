@@ -104,7 +104,7 @@ Every field of this form is validated while you type (`validate-on="input"`), an
 ```html:preview
 <script type="module">
   import { LitElement, html } from 'lit';
-  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileForm } from '@dile/ui/mixins/form/index.js';
   import { DileFormValidation } from '@dile/validation';
   import '@dile/validation/rules/banking.js';
   import '@dile/ui/components/input/input.js';

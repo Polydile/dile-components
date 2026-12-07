@@ -24,7 +24,7 @@ To use it you only need to extend your custom element class with the mixin.
 
 ```javascript
 import { LitElement } from 'lit';
-import { DileSelectable } from '@dile/ui/mixins/selectable';
+import { DileSelectable } from '@dile/ui/mixins/selectable/index.js';
 
 class MyElement extends DileSelectable(LitElement) {
   // your custom element code...

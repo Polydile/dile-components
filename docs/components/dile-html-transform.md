@@ -22,7 +22,7 @@ npm install @dile/utils
 Import the component.
 
 ```javascript
-import '@dile/utils/components/html-transform/html-transform';
+import '@dile/utils/components/html-transform/html-transform.js';
 ```
 
 ## Use the component
@@ -63,7 +63,7 @@ Custom property | Description | Default
 
 ```html:preview
 <script type="module">
-  import '@dile/utils/components/html-transform/html-transform';
+  import '@dile/utils/components/html-transform/html-transform.js';
 </script>
 <dile-html-transform text="I found Escuela.it a interesting site. 
 Contact them at contacto@escuela.it" convertLines convertLinks></dile-html-transform>

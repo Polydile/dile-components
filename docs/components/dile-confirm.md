@@ -22,7 +22,7 @@ npm i @dile/ui
 Import the component.
 
 ```javascript
-import '@dile/ui/components/confirm/confirm';
+import '@dile/ui/components/confirm/confirm.js';
 ```
 
 After that you can use the dile-confirm tag, with a code like this:
@@ -94,7 +94,7 @@ Custom property | Description | Default
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
-import '@dile/ui/components/confirm/confirm';
+import '@dile/ui/components/confirm/confirm.js';
 class MyComponent extends LitElement {
   static get styles() {
     return css`

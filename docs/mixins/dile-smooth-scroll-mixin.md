@@ -36,7 +36,7 @@ npm install @dile/utils
 To use the mixin in a Web Component you need to extend your component with the mixin:
 
 ```javascript
-import { DileSmoothScroll } from '@dile/utils/mixins/smooth-scroll';
+import { DileSmoothScroll } from '@dile/utils/mixins/smooth-scroll/index.js';
 
 class MyOwnComponent extends DileSmoothScroll(LitElement) {
   // code of your own component

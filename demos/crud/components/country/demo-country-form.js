@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/input/input.js';
 import '@dile/ui/components/select/select.js';
-import { DileForm } from '@dile/ui/mixins/form'
+import { DileForm } from '@dile/ui/mixins/form/index.js'
 
 export class DemoCountryForm extends DileForm(LitElement) {
   static styles = [

@@ -115,7 +115,7 @@ Custom property | Description | Default
 <script type="module">
 import { LitElement, html, css } from 'lit';
 import { appsIcon } from "@dile/icons";
-import '@dile/ui/components/button/button-icon';
+import '@dile/ui/components/button/button-icon.js';
 
 class MyComponent extends LitElement {
   static get styles() {
@@ -147,7 +147,7 @@ customElements.define('my-component', MyComponent);
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
-import '@dile/ui/components/button/button-icon';
+import '@dile/ui/components/button/button-icon.js';
 
 class OtherComponent extends LitElement {
   static get styles() {

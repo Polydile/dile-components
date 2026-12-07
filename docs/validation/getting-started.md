@@ -29,7 +29,7 @@ Create a form with the `DileForm` mixin, apply `DileFormValidation` on top and d
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 import { DileFormValidation } from '@dile/validation';
 import '@dile/ui/components/input/input.js';
 
@@ -103,7 +103,7 @@ The client validation is a help for the user, not a security barrier: **the serv
 ```html:preview
 <script type="module">
   import { LitElement, html } from 'lit';
-  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileForm } from '@dile/ui/mixins/form/index.js';
   import { DileFormValidation } from '@dile/validation';
   import '@dile/ui/components/input/input.js';
   import '@dile/ui/components/button/button.js';

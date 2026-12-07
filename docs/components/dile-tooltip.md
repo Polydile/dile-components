@@ -28,7 +28,7 @@ npm install @dile/ui
 Import the component.
 
 ```javascript
-import '@dile/ui/components/tooltip/tooltip';
+import '@dile/ui/components/tooltip/tooltip.js';
 ```
 
 Use the component.

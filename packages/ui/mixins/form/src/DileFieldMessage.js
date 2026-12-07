@@ -10,7 +10,7 @@ export const FIELD_MESSAGE_ID = 'field-message';
  * when it shows validation or server errors.
  *
  * Components using this mixin should include `messageStyles`
- * (from `@dile/ui/components/input`) in their styles.
+ * (from `@dile/ui/components/input/index.js`) in their styles.
  */
 export const DileFieldMessage = (superclass) => class extends superclass {
 

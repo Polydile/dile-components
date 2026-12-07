@@ -95,7 +95,7 @@ Since `dile-ajax-select-crud-overlay` uses Axios internally through `dile-ajax`,
 ```html:preview
 <script type="module">
     import { LitElement, html, css } from 'lit';
-    import '@dile/crud/components/ajax-select-crud/ajax-select-crud-overlay';
+    import '@dile/crud/components/ajax-select-crud/ajax-select-crud-overlay.js';
 
     export class DileSelectAjaxCrudOverlayDemo extends LitElement {
         static styles = [

@@ -199,7 +199,7 @@ The **`clearData()`** method is inherited by the form when it applies the `DileF
 
 ```javascript
 import { LitElement } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 
 class CustomForm extends DileForm(LitElement) {
   clearData() {

@@ -26,7 +26,7 @@ npm install @dile/utils
 ## Usage
 
 ```javascript
-import { DileSmoothScrollElement } from "@dile/utils/mixins/smooth-scroll";
+import { DileSmoothScrollElement } from "@dile/utils/mixins/smooth-scroll/index.js";
 
 class NewComponent  extends DileSmoothScrollElement(LitElement) {
 

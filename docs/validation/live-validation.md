@@ -68,7 +68,7 @@ Each field uses a different mode. Type and leave the fields to compare them.
 ```html:preview
 <script type="module">
   import { LitElement, html } from 'lit';
-  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileForm } from '@dile/ui/mixins/form/index.js';
   import { DileFormValidation } from '@dile/validation';
   import '@dile/ui/components/input/input.js';
   import '@dile/ui/components/button/button.js';

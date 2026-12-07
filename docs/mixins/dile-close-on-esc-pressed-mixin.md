@@ -28,7 +28,7 @@ Use the mixin.
 
 ```javascript
 import { LitElement, html, css } from 'lit';
-import { DileCloseOnEscPressed } from '@dile/ui/mixins/close-on-esc-pressed';
+import { DileCloseOnEscPressed } from '@dile/ui/mixins/close-on-esc-pressed/index.js';
 
 class NewComponent  extends DileCloseOnEscPressed(LitElement) {
 

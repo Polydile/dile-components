@@ -8,7 +8,7 @@ import {
   autoAwesomeIcon,
   helpIcon,
 } from '@dile/icons';
-import '@dile/ui/components/icon/icon';
+import '@dile/ui/components/icon/icon.js';
 
 const iconNames = {
   arrowDropDown: arrowDropDownIcon,

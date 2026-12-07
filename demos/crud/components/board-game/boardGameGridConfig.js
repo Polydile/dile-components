@@ -1,7 +1,7 @@
 import { html } from 'lit';
-import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder';
-import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter';
-import '@dile/ui/components/pages/pages';
+import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
+import '@dile/ui/components/pages/pages.js';
 import './demo-board-game-data-grid.js';
 
 class BoardGameResponseApiAdapter extends ResponseApiAdapter {

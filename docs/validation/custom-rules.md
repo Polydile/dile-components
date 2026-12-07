@@ -87,7 +87,7 @@ A local rule that simulates an asynchronous check. `admin`, `root` and `dile` ar
 ```html:preview
 <script type="module">
   import { LitElement, html } from 'lit';
-  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileForm } from '@dile/ui/mixins/form/index.js';
   import { DileFormValidation } from '@dile/validation';
   import '@dile/ui/components/input/input.js';
 

@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
-import { store } from '../redux/store';
+import { store } from '../redux/store.js';
 import { modalMessage } from '@dile/lib';
-import { FeedbackMixin } from '../mixins/FeedbackMixin';
+import { FeedbackMixin } from '../mixins/FeedbackMixin.js';
 
 export class DemoApp extends FeedbackMixin(LitElement) {
   static styles = [

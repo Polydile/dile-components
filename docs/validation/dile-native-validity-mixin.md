@@ -33,7 +33,7 @@ The field must be form-associated and keep its `ElementInternals` in the `intern
 
 ```javascript
 import { LitElement, html } from 'lit';
-import { DileNativeValidity } from '@dile/ui/mixins/form';
+import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 
 class MyField extends DileNativeValidity(LitElement) {
   static formAssociated = true;

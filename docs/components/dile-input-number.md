@@ -26,7 +26,7 @@ npm install @dile/ui
 Import the component.
 
 ```javascript
-import '@dile/ui/components/input/input-number';
+import '@dile/ui/components/input/input-number.js';
 ```
 
 Use the component

@@ -312,7 +312,7 @@ This is the component that allows you to define relationships. In this component
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
-import '@dile/crud/components/single/crud-single'
+import '@dile/crud/components/single/crud-single.js'
 
 export class DemoCountrySingle extends LitElement {
   static styles = [

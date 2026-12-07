@@ -46,11 +46,11 @@ The `id` attribute (`insertform`, `updateform`) must match the values specified 
 
 ## Implementing Form Components
 
-Form components used in the CRUD system must implement the [`DileForm` mixin](/mixins/dile-form-mixin/) from `@dile/ui/mixins/form`. This mixin provides essential form methods and functionality required by the CRUD system:
+Form components used in the CRUD system must implement the [`DileForm` mixin](/mixins/dile-form-mixin/) from `@dile/ui/mixins/form/index.js`. This mixin provides essential form methods and functionality required by the CRUD system:
 
 ```javascript
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form';
+import { DileForm } from '@dile/ui/mixins/form/index.js';
 
 export class DemoCountryForm extends DileForm(LitElement) {
   static styles = [

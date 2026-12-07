@@ -12,6 +12,15 @@ Needs the next version of `@dile/ui` to receive the messages of the form.
 
 `dile-country-select`, `dile-phone-prefix-select`, `dile-input-phone` and `dile-time-duration` have no default `language` any more (it was `"en"`). When it is not set, the language is resolved from the page, like the components of `@dile/ui`: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. **On a page with `<html lang="es">`, their country names and texts are now in Spanish.** Set `language="en"` to keep them in English. Reading `language` returns `undefined` until you set it; the language in use is in the new `resolvedLanguage` getter.
 
+#### Import paths: always the full file
+
+`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/utils'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/utils/mixins/smooth-scroll`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, and a future `exports` map would stop accepting the short ones:
+
+| Before | Now |
+|---|---|
+| `@dile/utils/mixins/smooth-scroll` | `@dile/utils/mixins/smooth-scroll/index.js` |
+| `@dile/utils/components/html-transform/html-transform` | `@dile/utils/components/html-transform/html-transform.js` |
+
 ### Added
 
 - `dile-datepicker` (and `dile-datetimepicker`) use the messages of the form for their own validation (`'date.beforeMin'` in the `validationMessages` of a `DileForm`) before their default texts. The `validationMessages` property of the datepicker still wins.

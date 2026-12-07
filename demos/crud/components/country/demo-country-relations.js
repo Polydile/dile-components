@@ -1,8 +1,8 @@
 import { LitElement, html, css } from 'lit';
-import { boardGameConfig } from '../board-game/boardGameConfig';
-import '../board-game/demo-board-game-form';
-import '../board-game/demo-board-game-item';
-import '../board-game/demo-change-essential-action'
+import { boardGameConfig } from '../board-game/boardGameConfig.js';
+import '../board-game/demo-board-game-form.js';
+import '../board-game/demo-board-game-item.js';
+import '../board-game/demo-change-essential-action.js'
 
 export class DemoCountryRelations extends LitElement {
   static styles = [

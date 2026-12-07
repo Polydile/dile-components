@@ -78,7 +78,7 @@ A form in Spanish, with the `lang` attribute of a container, and a custom messag
 ```html:preview
 <script type="module">
   import { LitElement, html } from 'lit';
-  import { DileForm } from '@dile/ui/mixins/form';
+  import { DileForm } from '@dile/ui/mixins/form/index.js';
   import { DileFormValidation } from '@dile/validation';
   import '@dile/ui/components/input/input.js';
   import '@dile/ui/components/button/button.js';

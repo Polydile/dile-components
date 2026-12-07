@@ -11,7 +11,7 @@ summary: Sets up a shared Axios instance so every CRUD component connects the wa
 A default Axios configuration may be implemented within the library using the `AxiosInstanceBuilder` class.
 
 ```javascript
-import { AxiosInstanceBuilder } from '@dile/crud/lib/AxiosInstanceBuilder';
+import { AxiosInstanceBuilder } from '@dile/crud/lib/AxiosInstanceBuilder.js';
 new AxiosInstanceBuilder();
 ```
 
@@ -47,7 +47,7 @@ For very common use cases, we can assist you in easily creating the Axios instan
 To use this class, you simply need to import it:
 
 ```javascript
-import { AxiosInstanceBuilder } from '@dile/crud/lib/AxiosInstanceBuilder';
+import { AxiosInstanceBuilder } from '@dile/crud/lib/AxiosInstanceBuilder.js';
 ```
 
 Then, we can create the Axios instance by creating an instance of the class:

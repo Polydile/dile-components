@@ -1,9 +1,9 @@
 import { LitElement, html, css } from 'lit';
-import { DileForm } from '@dile/ui/mixins/form'
+import { DileForm } from '@dile/ui/mixins/form/index.js'
 import '@dile/ui/components/input/input.js';
 import '@dile/ui/components/input/input-integer.js';
 import '@dile/ui/components/checkbox/checkbox.js';
-import '@dile/crud/components/ajax-select-crud/ajax-select-crud';
+import '@dile/crud/components/ajax-select-crud/ajax-select-crud.js';
 
 export class boardGameForm extends DileForm(LitElement) {
   static styles = [
