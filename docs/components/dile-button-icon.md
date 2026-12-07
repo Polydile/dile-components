@@ -3,7 +3,7 @@ title: Button Icon
 package: '@dile/ui'
 element: '&lt;dile-button-icon&gt;'
 status: stable
-summary: Deprecated: use dile-button, whose icon property also accepts Lit templates. Button with an icon given as a Lit template or a family.name string.
+summary: "Deprecated: use dile-button, whose icon property also accepts Lit templates. Button with an icon given as a Lit template or a family.name string."
 tags: forms
 ---
 
