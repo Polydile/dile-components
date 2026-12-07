@@ -47,7 +47,7 @@ Here are the methods you can adapt in your custom `responseAdapter` class:
 
 - **getData()**: A method that returns the data in API operations that receive an individual item as a response (e.g., show, insert, update, etc.).
 
-- **getMessage()**: Returns any message included in the API response, such as a success or error message. This method should return a string with the feedback message sent by the API in response to a request, if the API sends any message.
+- **getMessage()**: Returns any message included in the API response, such as a success or error message. This method should return a string with the feedback message sent by the API in response to a request, if the API sends any message. `dile-ajax` uses it for the `message` of its `ajax-error` event, for every error status; when it returns nothing, a translated message for the status is used.
 
 - **getValidationErrors()**: A method that returns the validation errors of a failed request (insert, update, actions...) as `{ field: message }`. `dile-ajax` uses it too, to build the `errors` of its `ajax-error` event. In error responses, `this.response` is `{ message, data, errors, status }`: `data` is the server response and `errors` its untouched `errors` property. See below more details of the errors format.
 

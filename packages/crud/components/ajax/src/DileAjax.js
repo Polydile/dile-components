@@ -10,7 +10,7 @@ import { ResponseApiAdapter } from '../../../lib/ResponseApiAdapter.js';
  * @fires dile-ajax-request-start - Right before the request is sent. No `detail`. Bubbles and is composed.
  * @fires dile-ajax-request-end - When the request finishes, with success or error. No `detail`. Bubbles and is composed.
  * @fires ajax-success - When the response has a status in `statusSuccessCodes`. `detail`: the JSON returned by the server or, with `responseType="blob"`, `{ blob, filename, contentType }` (`filename` from the `Content-Disposition` header, `'download'` when missing). Does not bubble.
- * @fires ajax-error - When the request fails or the status is not a success code. `detail`: `{ message, data, errors, status }`: a human readable `message` (the server `message` or a translated one by status), the response `data`, the validation `errors` on 400 and 422 as `{ field: message }`, read with `responseAdapter.getValidationErrors()` (Laravel arrays keep their first message; all of them are still in `data`), `[]` on other errors, and the HTTP `status` (`null` without response). Does not bubble.
+ * @fires ajax-error - When the request fails or the status is not a success code. `detail`: `{ message, data, errors, status }`: a human readable `message` (read with `responseAdapter.getMessage()`, by default the server `message`, or a translated one by status), the response `data`, the validation `errors` on 400 and 422 as `{ field: message }`, read with `responseAdapter.getValidationErrors()` (Laravel arrays keep their first message; all of them are still in `data`), `[]` on other errors, and the HTTP `status` (`null` without response). Does not bubble.
  * @fires ajax-response - When any response arrives, success or error. `detail`: `{ response }`: the full Axios response. Bubbles and is composed.
  * @fires dile-ajax-raw-error - When the request fails, before any processing. `detail`: `{ error, response, status }`: the Axios `error`, the Axios `response` (`null` on network failure) and the HTTP `status` (or `null`). Bubbles and is composed.
  */
@@ -29,7 +29,7 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
       statusSuccessCodes: { type: Array },
       /** When `true`, `data` is sent as `FormData` instead of JSON. Arrays of files are appended as several `key[]` entries. */
       sendDataAsFormData: { type: Boolean },
-      /** Adapter (`ResponseApiAdapter`) that reads the validation errors of 400 / 422 responses. It receives the response data with `setResponse()` and returns `{ field: message }` from `getValidationErrors()`. */
+      /** Adapter (`ResponseApiAdapter`) that reads the error responses: the message with `getMessage()` and, on 400 / 422, the validation errors `{ field: message }` with `getValidationErrors()`. It receives `{ message, data, errors, status }` in `setResponse()`. */
       responseAdapter: { type: Object },
       /**
        * Function that receives the response data of a 400 / 422 error and returns its validation errors. When set, it is used instead of the `responseAdapter`.
@@ -48,19 +48,45 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
   }
 
   /**
-   * Validation errors of a 400 / 422 error: the result of `getValidationErrors(data)` when it is set, of `responseAdapter.getValidationErrors()` otherwise.
-   * The adapter receives in `setResponse()` the same object its owner components get as the `ajax-error` detail, with the server errors untouched: `{ message, data, errors, status }`.
-   * @param {string} message - The error message.
-   * @param {Object} data - The response data.
+   * Reads the message and the validation errors of an error response with the `responseAdapter`.
+   * The adapter receives in `setResponse()` the same object its owner components get as the `ajax-error` detail,
+   * with the server `message` and `errors` untouched: `{ message, data, errors, status }`. When the adapter gives
+   * no message, the translated one for the status is used. If the adapter throws, the defaults are used and a
+   * warning is logged, so `ajax-error` is always dispatched.
+   * @param {*} data - The response data.
    * @param {number} status - The HTTP status code.
-   * @returns {Object<string, string>} `{ field: message }` with the default adapter.
+   * @returns {{ message: string, errors: Object|Array }} `errors` is `{ field: message }` on 400 and 422 with the default adapter, `[]` otherwise.
    */
-  computeValidationErrors(message, data, status) {
-    if (typeof this.getValidationErrors === 'function') {
-      return this.getValidationErrors(data);
+  adaptErrorResponse(data, status) {
+    const adapter = this.responseAdapter;
+    this._readWithAdapter(() => adapter.setResponse({ message: data?.message, data, errors: data?.errors, status }));
+    const message = this._readWithAdapter(() => adapter.getMessage()) || this.errorMessageForStatus(status);
+    let errors = [];
+    if (status === 400 || status === 422) {
+      errors = this._readWithAdapter(() => typeof this.getValidationErrors === 'function'
+        ? this.getValidationErrors(data)
+        : adapter.getValidationErrors()
+      ) ?? {};
     }
-    this.responseAdapter.setResponse({ message, data, errors: data?.errors, status });
-    return this.responseAdapter.getValidationErrors();
+    return { message, errors };
+  }
+
+  /**
+   * Translated message for an HTTP error status: the `http_<status>` translation, or `http_other_error` when there is none.
+   * @param {number} status - The HTTP status code.
+   * @returns {string}
+   */
+  errorMessageForStatus(status) {
+    return this.translations[`http_${status}`] || this.translations.http_other_error;
+  }
+
+  _readWithAdapter(read) {
+    try {
+      return read();
+    } catch (error) {
+      console.warn('dile-ajax: the responseAdapter could not read the error response, the default values are used.', error);
+      return undefined;
+    }
   }
 
   /** Body sent in non-`get` requests: the prepared `FormData` when `sendDataAsFormData` is set, `data` (or `{}`) otherwise. */
@@ -154,46 +180,8 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
       this.dispatchRawError(err, res);
       
       const status = res.status;
-      switch (status) {
-        case 422: 
-          {
-            const message = res.data.message || this.translations.http_422;
-            this.dispatchError(message, res.data, this.computeValidationErrors(message, res.data, status), status);
-          }
-          break;
-        case 400: 
-          {
-            const message = res.data.message || this.translations.http_400;
-            this.dispatchError(message, res.data, this.computeValidationErrors(message, res.data, status), status);
-          }
-          break;
-        case 404:
-          this.dispatchError(res.data.message || this.translations.http_404, res.data, [], status);
-          break;
-        case 401:
-          this.dispatchError(res.data.message || this.translations.http_401, res.data, [], status);
-          break;
-        case 403:
-          this.dispatchError(res.data.message || this.translations.http_403, res.data, [], status);
-          break;
-        case 405:
-          this.dispatchError(res.data.message || this.translations.http_405, res.data, [], status);
-          break;
-        case 413:
-          this.dispatchError(res.data.message || this.translations.http_413, res.data, [], status);
-          break;
-        case 419:
-          this.dispatchError(res.data.message || this.translations.http_419, res.data, [], status);
-          break;
-        case 502:
-          this.dispatchError(res.data.message || this.translations.http_502, res.data, [], status);
-          break;
-        case 504:
-          this.dispatchError(res.data.message || this.translations.http_504, res.data, [], status);
-          break;
-        default:
-          this.dispatchError(res.data.message || this.translations.http_other_error, res.data, [], status);
-      }
+      const { message, errors } = this.adaptErrorResponse(res.data, status);
+      this.dispatchError(message, res.data, errors, status);
     } else {
       this.dispatchRawError(err, null);
       this.dispatchError(this.translations.http_no_response, {}, [], null);

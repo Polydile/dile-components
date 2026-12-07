@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import './ajax.js';
 
 describe('dile-ajax', () => {
@@ -127,5 +127,76 @@ describe('dile-ajax', () => {
 
     const detail = await errorDetail(el, laravelError(422));
     expect(detail.errors.image).toHaveLength(2);
+  });
+
+  it('reads the message of any error status with the adapter getMessage()', async () => {
+    const el = document.createElement('dile-ajax');
+    document.body.appendChild(el);
+    el.responseAdapter = {
+      setResponse(response) { this.response = response; },
+      getMessage() { return this.response.data.error?.description; },
+      getValidationErrors() { return {}; },
+    };
+    await el.updateComplete;
+
+    const detail = await errorDetail(el, {
+      response: { status: 404, headers: {}, data: { error: { description: 'Board game not found' } } },
+    });
+    expect(detail.message).toBe('Board game not found');
+    expect(detail.errors).toEqual([]);
+  });
+
+  it('uses the translated message of the status when the adapter gives none', async () => {
+    const el = document.createElement('dile-ajax');
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    expect((await errorDetail(el, { response: { status: 404, headers: {}, data: {} } })).message)
+      .toBe(el.translations.http_404);
+    expect((await errorDetail(el, { response: { status: 422, headers: {}, data: {} } })).message)
+      .toBe(el.translations.http_422);
+  });
+
+  it('uses the generic translated message for statuses without their own translation', async () => {
+    const el = document.createElement('dile-ajax');
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const detail = await errorDetail(el, { response: { status: 409, headers: {}, data: {} } });
+    expect(detail.message).toBe(el.translations.http_other_error);
+    expect(detail.status).toBe(409);
+  });
+
+  it('keeps the default message for responses that are not JSON', async () => {
+    const el = document.createElement('dile-ajax');
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const detail = await errorDetail(el, { response: { status: 502, headers: {}, data: '<html>Bad Gateway</html>' } });
+    expect(detail.message).toBe(el.translations.http_502);
+    expect(detail.data).toBe('<html>Bad Gateway</html>');
+  });
+
+  it('dispatches ajax-error with the default values when the adapter throws', async () => {
+    const el = document.createElement('dile-ajax');
+    document.body.appendChild(el);
+    el.responseAdapter = {
+      setResponse(response) { this.response = response; },
+      getMessage() { return this.response.data.result.msg; },
+      getValidationErrors() { return this.response.data.result.errors; },
+    };
+    await el.updateComplete;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const serverError = await errorDetail(el, { response: { status: 500, headers: {}, data: '<html>Error</html>' } });
+    expect(serverError.message).toBe(el.translations.http_other_error);
+    expect(serverError.errors).toEqual([]);
+
+    const validationError = await errorDetail(el, { response: { status: 422, headers: {}, data: { message: 'Invalid' } } });
+    expect(validationError.message).toBe(el.translations.http_422);
+    expect(validationError.errors).toEqual({});
+
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

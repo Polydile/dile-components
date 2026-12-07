@@ -8,6 +8,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - `dile-ajax`: the `errors` of `ajax-error` (400 and 422) are `{ field: message }`, read with the new `responseAdapter` property (`ResponseApiAdapter` by default), the same shape `dile-ajax-form` uses. Laravel arrays keep their first message. To read every message of a field, as before, use `detail.data.errors`. The `getValidationErrors` property is deprecated, and still wins over the adapter when set.
 - `dile-ajax-form`, `dile-step-form` and `dile-crud-actions` pass their `responseAdapter` to their inner `dile-ajax`.
+- `dile-ajax`: the `message` of `ajax-error` is read with `responseAdapter.getMessage()` for every error status, with the translated message of the status as fallback. With the default adapter nothing changes. If the adapter throws, `ajax-error` is still dispatched with the default values and a warning is logged.
 
 ### Added
 
