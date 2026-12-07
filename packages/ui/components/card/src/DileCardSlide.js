@@ -1,7 +1,7 @@
 import { html, css } from 'lit';
 import { DileCard } from './DileCard.js';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
-import { arrowDropDownIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/arrow-drop-down.js';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/iconlib/dile-iconlib.js';
 
@@ -28,8 +28,11 @@ export class DileCardSlide extends DileSlideDown(DileCard) {
     return {
       /** Whether the card is expanded. */
       opened: { type: Boolean },
-      /** Toggle indicator icon, as a Lit template (e.g. an icon of `@dile/icons`). It rotates when the card opens. */
-      icon: { type: Object },
+      /**
+       * Toggle indicator icon: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. It rotates when the card opens. Default: `"material.arrow-drop-down"`.
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
       /**
        * Optional decorative icon on the left of the title, in the dile-iconlib `"family.name"` format
        * (e.g. `"lucide.star"`). It does not rotate. Attribute `decorativeicon`.
@@ -96,7 +99,8 @@ export class DileCardSlide extends DileSlideDown(DileCard) {
   constructor() {
     super();
     this.opened = false;
-    this.icon = arrowDropDownIcon;
+    /** @type {string|import('lit').TemplateResult} */
+    this.icon = 'material.arrow-drop-down';
     // unique id for aria-controls
     this._contentId = `dile-card-content-${Math.random().toString(36).slice(2,9)}`;
     this.addEventListener('dile-reveal', (e) => this._onReveal(e));

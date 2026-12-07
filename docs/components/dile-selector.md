@@ -58,11 +58,11 @@ The next example shows how to use the attrForSelected property.
 
 ```html
 <dile-selector selected="posts" attrForSelected="name">
-  <dile-selector-item icon="navigate_next" name="users">Users</dile-selector-item>
-  <dile-selector-item icon="navigate_next" name="posts">Posts</dile-selector-item>
-  <dile-selector-item icon="navigate_next" name="articles">Articles</dile-selector-item>
-  <dile-selector-item icon="navigate_next" name="faq">FAQ</dile-selector-item>
-  <dile-selector-item icon="navigate_next" name="contact">Contact</dile-selector-item>
+  <dile-selector-item icon="material.navigate-next" name="users">Users</dile-selector-item>
+  <dile-selector-item icon="material.navigate-next" name="posts">Posts</dile-selector-item>
+  <dile-selector-item icon="material.navigate-next" name="articles">Articles</dile-selector-item>
+  <dile-selector-item icon="material.navigate-next" name="faq">FAQ</dile-selector-item>
+  <dile-selector-item icon="material.navigate-next" name="contact">Contact</dile-selector-item>
 </dile-selector>
 ```
 
@@ -93,12 +93,11 @@ import '@dile/ui/components/selector/selector-item.js';
 ### Properties
 
 - **selected**: makes this option selected. This property also changes when the selected element is this item and reflects its value on the host tag.
-- **icon**: Use an icon, from one of these possible values: "navigate_next", "arrow_forward", "star", "label_important", "add"
-- **iconlibIcon**: Use any icon from the [dile-iconlib](/icons/dile-iconlib/) catalog instead of the fixed `icon` list above. See the example below for details on importing icons.
+- **icon**: Icon shown before the text, from the [dile-iconlib](/icons/dile-iconlib/) catalog, in the `"family.name"` format. See the example below for details on importing icons. Up to version 3, `icon` took 5 built-in names and `iconlibIcon` took this format: use `material.navigate-next`, `material.arrow-forward`, `material.star`, `material.label-important` or `material.add` for the old built-in icons.
 - **href**: Optional url to create a link to that url in the selector item. Activating the link also selects the item, with the mouse and with the keyboard.
 - **itemRole**: Optional ARIA role for the inner button or link. [dile-selector-overlay](/components/dile-selector-overlay/) sets it to `menuitem`.
 
-Set `iconlibIcon` to the compound `"family.name"` string `dile-iconlib` expects (e.g. `"material.star"`, `"lucide.house"`, `"fontawesome.microsoft"`), and import the specific icon module you use (e.g. `import '@dile/iconlib/material-icons/star.js';`). If the module for the requested icon hasn't been imported, no icon is shown and a warning is logged to the console explaining what to import; if `iconlibIcon` is left unset, no icon is shown either. This property is independent from `icon` above — use whichever fits, or neither.
+Set `icon` to the compound `"family.name"` string `dile-iconlib` expects (e.g. `"material.star"`, `"lucide.house"`, `"fontawesome.microsoft"`), and import the specific icon module you use (e.g. `import '@dile/iconlib/material-icons/star.js';`). If the module for the requested icon hasn't been imported, its space is left empty and a warning is logged to the console explaining what to import; if `icon` is left unset, no icon is shown.
 
 ```html:preview
 <script type="module">
@@ -106,8 +105,8 @@ Set `iconlibIcon` to the compound `"family.name"` string `dile-iconlib` expects 
   import '@dile/iconlib/lucide-icons/house.js';
 </script>
 <dile-selector>
-  <dile-selector-item iconlibIcon="material.star" name="featured">Featured</dile-selector-item>
-  <dile-selector-item iconlibIcon="lucide.house" name="home">Home</dile-selector-item>
+  <dile-selector-item icon="material.star" name="featured">Featured</dile-selector-item>
+  <dile-selector-item icon="lucide.house" name="home">Home</dile-selector-item>
 </dile-selector>
 ```
 
@@ -176,22 +175,23 @@ customElements.define('my-component', MyComponent);
 
 ### Selection by name Example 
 
-In this example we are using the selected name item and one of the optional icons in the dile-selector-item.
+In this example we are using the selected name item and an icon in the dile-selector-item.
 
 ```html:preview
 <script type="module">
 import { LitElement, html, css } from 'lit';
+import '@dile/iconlib/material-icons/navigate-next.js';
 
 class SecondComponent extends LitElement {
 
   render() {
     return html`
       <dile-selector id="select2" attrForSelected="name">
-        <dile-selector-item icon="navigate_next" name="users">Users</dile-selector-item>
-        <dile-selector-item icon="navigate_next" name="posts">Posts</dile-selector-item>
-        <dile-selector-item icon="navigate_next" name="articles">Articles</dile-selector-item>
-        <dile-selector-item icon="navigate_next" name="faq">FAQ</dile-selector-item>
-        <dile-selector-item icon="navigate_next" name="contact">Contact</dile-selector-item>
+        <dile-selector-item icon="material.navigate-next" name="users">Users</dile-selector-item>
+        <dile-selector-item icon="material.navigate-next" name="posts">Posts</dile-selector-item>
+        <dile-selector-item icon="material.navigate-next" name="articles">Articles</dile-selector-item>
+        <dile-selector-item icon="material.navigate-next" name="faq">FAQ</dile-selector-item>
+        <dile-selector-item icon="material.navigate-next" name="contact">Contact</dile-selector-item>
       </dile-selector>
       <p id="msg1"></p>
     `
@@ -213,6 +213,9 @@ customElements.define('second-component', SecondComponent);
 Using dile-selector in association with a dile-pages element.
 
 ```html:preview
+<script type="module">
+import '@dile/iconlib/material-icons/label-important.js';
+</script>
 <style>
 main.selectionlayout {
   display: flex; 
@@ -237,9 +240,9 @@ main.selectionlayout dile-pages h2 {
 </style>
 <main class="selectionlayout">
   <dile-selector id="select2" attrForSelected="name" selectorId="selector" selected="home">
-    <dile-selector-item icon="label_important" name="home">Home</dile-selector-item>
-    <dile-selector-item icon="label_important" name="about">About</dile-selector-item>
-    <dile-selector-item icon="label_important" name="contact">Contact</dile-selector-item>
+    <dile-selector-item icon="material.label-important" name="home">Home</dile-selector-item>
+    <dile-selector-item icon="material.label-important" name="about">About</dile-selector-item>
+    <dile-selector-item icon="material.label-important" name="contact">Contact</dile-selector-item>
   </dile-selector>
   <dile-pages attrForSelected="name" selectorId="selector" selected="home">
     <div name="home">

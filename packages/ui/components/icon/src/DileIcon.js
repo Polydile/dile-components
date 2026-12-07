@@ -1,11 +1,15 @@
 import { html, css, LitElement } from "lit";
 import { iconStyles } from '@dile/icons/index.js';
+import '@dile/iconlib/dile-iconlib.js';
 
 /**
- * Legacy icon container that renders the template given in `icon`, usually an SVG of
- * `@dile/icons` (with the `dile-icon` class, so size and color apply), but any Lit
- * template, SVG or `<img>` works. Many dile components use it internally. For new code
- * prefer `dile-iconlib`.
+ * Icon container used by many dile components. `icon` accepts two kinds of values:
+ *
+ * - A string in the `@dile/iconlib` `"family.name"` format (`icon="material.close"`), rendered
+ *   with `dile-iconlib`. It works from plain HTML. Import the module of the icon
+ *   (`@dile/iconlib/material-icons/close.js`): a warning names it when it is missing.
+ * - A Lit template (`.icon=${closeIcon}`), usually an SVG of `@dile/icons`, but any template,
+ *   SVG or `<img>` works.
  *
  * Add the `rounded` attribute (styling only, not a property) to show the icon over a
  * circular background.
@@ -18,8 +22,12 @@ import { iconStyles } from '@dile/icons/index.js';
 export class DileIcon extends LitElement {
   static get properties() {
     return {
-      /** Icon to render: a Lit template (e.g. `closeIcon` from `@dile/icons`). Set it as a property: `.icon=${closeIcon}`. */
-      icon: { type: Object },
+      /**
+       * Icon to render: a `"family.name"` string of `@dile/iconlib` (e.g. `"material.close"`), or a Lit
+       * template set as a property (e.g. `.icon=${closeIcon}` with `closeIcon` from `@dile/icons`).
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
     };
   }
 
@@ -52,7 +60,9 @@ export class DileIcon extends LitElement {
 
   render() {
     return html`
-      <span>${this.icon}</span>
+      <span>${typeof this.icon === 'string'
+        ? (this.icon ? html`<dile-iconlib icon="${this.icon}"></dile-iconlib>` : '')
+        : this.icon}</span>
     `;
   }
 }

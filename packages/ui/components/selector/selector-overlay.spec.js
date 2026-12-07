@@ -29,13 +29,13 @@ describe('dile-selector-overlay', () => {
     `);
 
     const trigger = el.shadowRoot.getElementById('trigger');
-    const icon = trigger.querySelector('dile-lucide-icon');
+    const icon = trigger.querySelector('dile-iconlib');
     expect(icon).toBeTruthy();
-    expect(icon.getAttribute('icon')).toBe('ellipsis-vertical');
+    expect(icon.getAttribute('icon')).toBe('lucide.ellipsis-vertical');
     expect(icon.hasAttribute('rounded')).toBe(true);
-    // dile-lucide-icon forwards `rounded` to the inner icon it renders in its own shadow DOM
+    // dile-iconlib forwards `rounded` to the inner icon it renders in its own shadow DOM
     expect(icon.shadowRoot.querySelector('[rounded]')).toBeTruthy();
-    expect(trigger.querySelector('dile-lucide-badge')).toBeFalsy();
+    expect(trigger.querySelector('dile-icon-badge')).toBeFalsy();
   });
 
   it('by default, label is shown as static text regardless of the selection', async () => {
@@ -47,16 +47,16 @@ describe('dile-selector-overlay', () => {
     `);
 
     const trigger = el.shadowRoot.getElementById('trigger');
-    const badge = trigger.querySelector('dile-lucide-badge');
+    const badge = trigger.querySelector('dile-icon-badge');
     expect(badge).toBeTruthy();
     expect(badge.textContent.trim()).toBe('Menu');
-    expect(badge.getAttribute('icon')).toBe('ellipsis-vertical');
-    expect(trigger.querySelector('dile-lucide-icon')).toBeFalsy();
+    expect(badge.getAttribute('icon')).toBe('lucide.ellipsis-vertical');
+    expect(trigger.querySelector('dile-iconlib')).toBeFalsy();
 
     el.querySelectorAll('dile-selector-item')[1].shadowRoot.querySelector('button').click();
     await el.updateComplete;
 
-    expect(trigger.querySelector('dile-lucide-badge').textContent.trim()).toBe('Menu');
+    expect(trigger.querySelector('dile-icon-badge').textContent.trim()).toBe('Menu');
   });
 
   it('with dynamicLabel, the trigger label follows the selected item text and updates when selection changes', async () => {
@@ -68,12 +68,12 @@ describe('dile-selector-overlay', () => {
     `);
 
     const trigger = el.shadowRoot.getElementById('trigger');
-    expect(trigger.querySelector('dile-lucide-badge').textContent.trim()).toBe('Two');
+    expect(trigger.querySelector('dile-icon-badge').textContent.trim()).toBe('Two');
 
     el.querySelectorAll('dile-selector-item')[0].shadowRoot.querySelector('button').click();
     await el.updateComplete;
 
-    expect(trigger.querySelector('dile-lucide-badge').textContent.trim()).toBe('One');
+    expect(trigger.querySelector('dile-icon-badge').textContent.trim()).toBe('One');
   });
 
   it('with dynamicLabel and nothing selected, label falls back to the label property', async () => {
@@ -85,19 +85,19 @@ describe('dile-selector-overlay', () => {
     `);
 
     const trigger = el.shadowRoot.getElementById('trigger');
-    expect(trigger.querySelector('dile-lucide-badge').textContent.trim()).toBe('Choose an option');
+    expect(trigger.querySelector('dile-icon-badge').textContent.trim()).toBe('Choose an option');
   });
 
   it('uses a custom icon name when the icon property is set', async () => {
     const el = await renderSelectorOverlay(`
-      <dile-selector-overlay icon="star" label="Two">
+      <dile-selector-overlay icon="lucide.star" label="Two">
         <dile-selector-item>One</dile-selector-item>
         <dile-selector-item>Two</dile-selector-item>
       </dile-selector-overlay>
     `);
 
     const trigger = el.shadowRoot.getElementById('trigger');
-    expect(trigger.querySelector('dile-lucide-badge').getAttribute('icon')).toBe('star');
+    expect(trigger.querySelector('dile-icon-badge').getAttribute('icon')).toBe('lucide.star');
   });
 
   it('opens the internal dile-menu-overlay when the trigger is clicked', async () => {
@@ -429,7 +429,7 @@ describe('dile-selector-overlay', () => {
       await el.updateComplete;
 
       expect(el.selected).toBe('posts');
-      expect(triggerOf(el).querySelector('dile-lucide-badge').textContent.trim()).toBe('Posts');
+      expect(triggerOf(el).querySelector('dile-icon-badge').textContent.trim()).toBe('Posts');
       expect(triggerOf(el).getAttribute('aria-label')).toBe('Posts, Options');
       expectFocusOnTrigger(el);
     });

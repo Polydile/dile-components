@@ -27,6 +27,7 @@
   },
   "homepage": "https://dile-components.com/",
   "dependencies": {
+    "@dile/icons": "^2.5.3",
     "@dile/image-cropper": "^0.2.1",
     "axios": "^1.21.1",
     "lit": "^2.7.0 || ^3.0.0"

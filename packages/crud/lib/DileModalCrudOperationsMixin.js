@@ -26,10 +26,11 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
       /** Text of the button that opens the modal. */
       openModalLabel: { type: String },
       /**
-       * Icon of the button that opens the modal (a Lit template, like the icons of `@dile/icons`).
-       * When set, the button is a `dile-button-icon`; otherwise a `dile-button`.
+       * Icon of the button that opens the modal: a `"family.name"` string of `@dile/iconlib` (import its module)
+       * or a Lit template, like the icons of `@dile/icons`. When set, the button shows it.
+       * @type {string|import('lit').TemplateResult}
        */
-      openModalIcon: { type: Object },
+      openModalIcon: { type: String },
       /** Closes the modal when the form is saved successfully. */
       closeOnSuccess: { type: Boolean },
     };

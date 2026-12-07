@@ -83,8 +83,11 @@ export class DileCrudListOptions extends LitElement {
       return {
         /** Label of the button. Also the accessible name of the icon-only button. */
         label: { type: String },
-        /** Icon of the button (a Lit template, like the icons of `@dile/icons`). */
-        icon: { type: Object },
+        /**
+         * Icon of the button: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template, like the icons of `@dile/icons`.
+         * @type {string|import('lit').TemplateResult}
+         */
+        icon: { type: String },
         /** Stretch the trigger button to the full available width (the labeled button is always shown). */
         fullWidth: { type: Boolean, reflect: true, attribute: 'full-width' },
       };

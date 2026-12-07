@@ -1,6 +1,8 @@
 import './prism.js'
 import './theme-builder/theme-builder.js';
 import '@dile/iconlib/dile-iconlib.js';
+import '@dile/iconlib/material-icons/navigate-next.js';
+import '@dile/iconlib/material-icons/label-important.js';
 import '@dile/iconlib/lucide-icons/copy.js';
 import '@dile/iconlib/lucide-icons/arrow-big-right.js';
 import '@dile/iconlib/lucide-icons/globe.js';

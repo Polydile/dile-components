@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import './info-box.js';
+import { doneIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/done.js';
 
 describe('dile-info-box', () => {
   afterEach(() => {
@@ -45,5 +47,30 @@ describe('dile-info-box', () => {
     expect(el.title).toBe('');
     expect(el.shadowRoot.textContent).toContain('My heading');
     document.body.innerHTML = '';
+  });
+});
+
+describe('dile-info-box icon kinds', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('renders a family.name string with dile-iconlib instead of the info icon', async () => {
+    document.body.innerHTML = '<dile-info-box icon="material.done">Saved</dile-info-box>';
+    const el = document.body.querySelector('dile-info-box');
+    await el.updateComplete;
+    const iconlib = el.shadowRoot.querySelector('.info dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.done');
+    expect(iconlib.shadowRoot.querySelector('dile-material-icon-done')).toBeTruthy();
+    expect(el.shadowRoot.querySelector('.info > svg')).toBeNull();
+  });
+
+  it('renders a template icon as it is', async () => {
+    document.body.innerHTML = '<dile-info-box>Saved</dile-info-box>';
+    const el = document.body.querySelector('dile-info-box');
+    el.icon = doneIcon;
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('.info dile-iconlib')).toBeNull();
+    expect(el.shadowRoot.querySelector('.info svg')).toBeTruthy();
   });
 });

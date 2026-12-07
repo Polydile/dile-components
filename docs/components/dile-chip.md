@@ -33,7 +33,7 @@ Use the component:
 ## Properties
 
 - **name**: Name of the chip. This name does not appear in the chip interface. It is useful to identify the chip on a `dile-chip-icon-click` event.
-- **icon**: optional icon for this chip.
+- **icon**: Icon of the action button: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`). Default: `"material.clear"`.
 - **iconLabel** (attribute `icon-label`): text describing the icon action, used for its accessible name. Defaults to `"Remove"`, translated to the language of the component. The button is announced as the label followed by the chip text (e.g. "Remove My Chip").
 
 ## Methods

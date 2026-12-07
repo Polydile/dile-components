@@ -154,6 +154,37 @@ Two English default texts were fixed: the drop zone of `dile-drop-file` says "Dr
 | `@dile/ui/mixins/form` | `@dile/ui/mixins/form/index.js` |
 | `@dile/ui/components/button/button` | `@dile/ui/components/button/button.js` |
 
+#### Icons: `icon` takes a `family.name` string or a template
+
+The `icon` property of the components that took a Lit template (`dile-icon`, `dile-button-icon`, `dile-chip`, `dile-chip-tooltip`, `dile-card-slide`, `dile-slide-menu`, `dile-modal-help`, `dile-info-box`, `dile-floating-feedback`, `dile-icon-switch`) also accepts a `"family.name"` string of `@dile/iconlib`, so it can be set from plain HTML: `<dile-chip icon="lucide.x">`. Import the module of the icon (`@dile/iconlib/lucide-icons/x.js`). Templates set as a property (`.icon=${closeIcon}`) keep working, and `dile-button` accepts them too.
+
+Changes to check:
+
+- The default icons are now strings of the same Material icons, so reading `icon` returns a string instead of a template:
+
+  | Component | Default `icon` |
+  |---|---|
+  | `dile-chip` | `"material.clear"` (was `clearIcon`) |
+  | `dile-chip-tooltip` | `"material.info"` (was `infoIcon`) |
+  | `dile-card-slide`, `dile-slide-menu` | `"material.arrow-drop-down"` (was `arrowDropDownIcon`) |
+  | `dile-modal-help` | `"material.help"` (was `helpIcon`) |
+
+  The drawing is the same; the color now comes from `currentColor` instead of the `fill` of the paths. Both follow `--dile-icon-color`.
+- `dile-selector-item`: `icon` takes a `"family.name"` string. Its 5 built-in names and the `iconlibIcon` property are removed:
+
+  | Before | Now (import the module, e.g. `@dile/iconlib/material-icons/navigate-next.js`) |
+  |---|---|
+  | `icon="navigate_next"` | `icon="material.navigate-next"` |
+  | `icon="arrow_forward"` | `icon="material.arrow-forward"` |
+  | `icon="star"` | `icon="material.star"` |
+  | `icon="label_important"` | `icon="material.label-important"` |
+  | `icon="add"` | `icon="material.add"` |
+  | `iconlibIcon="lucide.house"` | `icon="lucide.house"` |
+
+  The `.icon svg` styles of the built-in icons are gone: style the icons with `--dile-selector-icon-color`, `--dile-selector-selected-icon-color` and `--dile-selector-icon-size`. The protected `iconElement()` method is removed.
+- `dile-selector-overlay`: `icon` takes a `"family.name"` string of any family. It was a bare Lucide name: `icon="settings"` is now `icon="lucide.settings"`. The default is `"lucide.ellipsis-vertical"`. The trigger renders `dile-icon-badge` (with a label) or `dile-iconlib` (without one) instead of `dile-lucide-badge` / `dile-lucide-icon`. The custom properties are the same (`--dile-badge-*`, `--dile-icon-*`).
+- An icon of `@dile/iconlib` whose module is not imported keeps its space empty and logs a warning naming the module to import, once per icon. `dile-selector-item` and `dile-select-overlay` used to render nothing in that case.
+
 #### Changed defaults and behaviour
 
 - `dile-progress-bar`: the default `value` is `0` (it was the string `"80"`). Set `value` explicitly if you relied on the default.
@@ -168,6 +199,7 @@ Two English default texts were fixed: the drop zone of `dile-drop-file` says "Dr
 | `DileEmmitChange` mixin (`@dile/ui/mixins/form`) | `DileEmitChange` |
 | `emmitChange()` method | `emitChange()` |
 | `locale` property of `dile-time-picker` | `language`, like the rest of the fields. `locale` is still read when `language` is not set. |
+| `dile-button-icon` | `dile-button`: its `icon` accepts the same values, a `"family.name"` string or a Lit template. `dile-button-icon` logs no warning. |
 
 The old mixin and method names log a warning once. The components of the library now call `emitChange()`: **if you override `emmitChange()` in a subclass of a library field** (for example to add data to the `detail` of `element-changed`), rename your override to `emitChange()`, or it will not be called any more.
 

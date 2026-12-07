@@ -9,6 +9,8 @@
   <script type="module">
     import "@dile/ui/components/selector/selector-overlay.js";
     import "@dile/ui/components/selector/selector-item.js";
+    import "@dile/iconlib/material-icons/star.js";
+    import "@dile/iconlib/material-icons/arrow-forward.js";
     import "@dile/iconlib/lucide-icons/settings.js";
   </script>
   <style>
@@ -49,20 +51,20 @@
 
     <h2>Fixed trigger label (default)</h2>
     <dile-selector-overlay label="Menu" selected="posts" attrForSelected="name" id="selector2">
-      <dile-selector-item icon="star" name="users">Users</dile-selector-item>
-      <dile-selector-item icon="star" name="posts">Posts</dile-selector-item>
-      <dile-selector-item icon="star" name="articles">Articles</dile-selector-item>
-      <dile-selector-item icon="star" name="faq">FAQ</dile-selector-item>
-      <dile-selector-item icon="star" name="contact">Contact</dile-selector-item>
+      <dile-selector-item icon="material.star" name="users">Users</dile-selector-item>
+      <dile-selector-item icon="material.star" name="posts">Posts</dile-selector-item>
+      <dile-selector-item icon="material.star" name="articles">Articles</dile-selector-item>
+      <dile-selector-item icon="material.star" name="faq">FAQ</dile-selector-item>
+      <dile-selector-item icon="material.star" name="contact">Contact</dile-selector-item>
     </dile-selector-overlay>
 
     <h2>Trigger label follows the selection</h2>
     <dile-selector-overlay dynamicLabel selected="posts" attrForSelected="name" id="selector2b">
-      <dile-selector-item icon="star" name="users">Users</dile-selector-item>
-      <dile-selector-item icon="star" name="posts">Posts</dile-selector-item>
-      <dile-selector-item icon="star" name="articles">Articles</dile-selector-item>
-      <dile-selector-item icon="star" name="faq">FAQ</dile-selector-item>
-      <dile-selector-item icon="star" name="contact">Contact</dile-selector-item>
+      <dile-selector-item icon="material.star" name="users">Users</dile-selector-item>
+      <dile-selector-item icon="material.star" name="posts">Posts</dile-selector-item>
+      <dile-selector-item icon="material.star" name="articles">Articles</dile-selector-item>
+      <dile-selector-item icon="material.star" name="faq">FAQ</dile-selector-item>
+      <dile-selector-item icon="material.star" name="contact">Contact</dile-selector-item>
     </dile-selector-overlay>
 
     <h2>Translated accessible text</h2>
@@ -79,7 +81,7 @@
     </dile-selector-overlay>
 
     <h2>Custom icon</h2>
-    <dile-selector-overlay icon="settings" id="selector5">
+    <dile-selector-overlay icon="lucide.settings" id="selector5">
       <dile-selector-item>One</dile-selector-item>
       <dile-selector-item>Two</dile-selector-item>
       <dile-selector-item>Three</dile-selector-item>
@@ -88,18 +90,18 @@
     <h2>Overlay custom position (left / center)</h2>
     <div class="right">
       <dile-selector-overlay horizontalAlign="left" verticalAlign="center" id="selector3">
-        <dile-selector-item icon="arrow_forward">One</dile-selector-item>
-        <dile-selector-item icon="arrow_forward">Two</dile-selector-item>
-        <dile-selector-item icon="arrow_forward">Three</dile-selector-item>
+        <dile-selector-item icon="material.arrow-forward">One</dile-selector-item>
+        <dile-selector-item icon="material.arrow-forward">Two</dile-selector-item>
+        <dile-selector-item icon="material.arrow-forward">Three</dile-selector-item>
       </dile-selector-overlay>
     </div>
 
     <h2>Using hashSelection</h2>
     <p>Connect the selector to the URL hash.</p>
     <dile-selector-overlay hashSelection attrForSelected="name" id="selector4">
-      <dile-selector-item icon="arrow_forward" name="apple">Apple</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="lemon">Lemon</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="orange">Orange</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="apple">Apple</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="lemon">Lemon</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="orange">Orange</dile-selector-item>
     </dile-selector-overlay>
     <p>
       <a href="#apple">Select Apple</a> |

@@ -49,7 +49,7 @@ Unlike `dile-card`, it does not render the `title` slot nor the top icon: the ti
 
 - **heading**: Card title, string. The title acts as the toggle trigger and is required for the chevron to appear. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **opened**: Boolean. Controls whether the card is expanded. Default: `false`.
-- **icon**: Object. The icon displayed as the toggle indicator. Accepts any icon from `@dile/icons`. Default: `arrowDropDownIcon`.
+- **icon**: The icon displayed as the toggle indicator: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`). Default: `"material.arrow-drop-down"`.
 - **decorativeIcon**: String. Optional decorative icon on the left side of the title, in the `dile-iconlib` format `family.name` (e.g., `"lucide.star"`, `"material.settings"`). The decorative icon does not rotate when the card opens or closes. Default: `undefined` (no decorative icon).
 
 ## Methods

@@ -64,7 +64,7 @@ Supported icon families are the ones documented in [dile-iconlib](/icons/dile-ic
 | `name` | String | `undefined` | The name of the button. It reflects to the `name` attribute, so it is sent correctly on native `<form>` submission, even if you set it from JavaScript instead of markup. |
 | `value` | String | `undefined` | The value submitted for this button's `name` when it is the button that triggers the form submission, mirroring a native `<button type="submit" name="..." value="...">`. |
 | `type` | String | `"button"` | The button type: `"button"` (default), `"submit"`, or `"reset"`. |
-| `icon` | String | `""` | Icon to display, in the `"family.name"` format (e.g. `"lucide.rocket"`, `"material.star"`). When empty, no icon is rendered and the button works like a plain text button. |
+| `icon` | String or template | `""` | Icon to display: a `"family.name"` string (e.g. `"lucide.rocket"`, `"material.star"`; import its module), or a Lit template set as a property (`.icon=${closeIcon}`, an SVG or an `<img>`). When empty, no icon is rendered and the button works like a plain text button. |
 | `iconPosition` | String | `"left"` | Icon placement relative to the label: `"left"` (default) or `"right"`. Exposed via `icon-position` attribute. |
 | `noWrap` | Boolean | `false` | Prevents the label from wrapping into several lines. Exposed via `no-wrap` attribute. |
 | `label` | String | `""` | Accessible name for the button (`aria-label`). **Required for icon-only buttons** (no slotted text), otherwise the button has no accessible name. |

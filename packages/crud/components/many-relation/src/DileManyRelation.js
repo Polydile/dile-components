@@ -176,8 +176,11 @@ export class DileManyRelation extends DileI18nMixin(LitElement) {
       itemTemplate: { type: Object },
       /** Function `(response) => array` that extracts the related items from the `endpointList` response. By default, `response.data`. */
       getListItems: { type: Object },
-      /** Icon shown before each related item (an icon of `@dile/icons`). No icon when empty. */
-      listIcon: { type: Object },
+      /**
+       * Icon shown before each related item: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template, like the icons of `@dile/icons`. No icon when empty.
+       * @type {string|import('lit').TemplateResult}
+       */
+      listIcon: { type: String },
       /** Tooltip of the add button. When empty, a translated text is used. */
       addRelationLabel: { type: String },
       /** Message shown when there are no related items. When empty, a translated text is used. */

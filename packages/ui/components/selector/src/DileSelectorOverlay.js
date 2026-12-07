@@ -1,8 +1,8 @@
 import { html, css, LitElement } from "lit";
 import { DileSelectable } from "../../../mixins/selectable/index.js";
 import "../../menu-overlay/menu-overlay.js";
-import "@dile/iconlib/dile-lucide-badge.js";
-import "@dile/iconlib/dile-lucide-icon.js";
+import "@dile/iconlib/dile-icon-badge.js";
+import "@dile/iconlib/dile-iconlib.js";
 import "@dile/iconlib/lucide-icons/ellipsis-vertical.js";
 import { dileText } from '../../../lib/language/texts.js';
 
@@ -13,7 +13,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * and Tab in the menu. Selection API from the `DileSelectable` mixin.
  *
  * Style it with the custom properties of the components it is built from: `--dile-menu-overlay-*`
- * for the panel, `--dile-lucide-badge-*` for the trigger with label, `--dile-icon-*` for the bare
+ * for the panel, `--dile-badge-*` for the trigger with label, `--dile-icon-*` for the bare
  * icon trigger and `--dile-selector-*` for the options.
  *
  * @fires dile-overlay-opened - From the internal `dile-menu-overlay`, when the menu opens. Bubbles and is composed. No `detail`.
@@ -34,7 +34,7 @@ export class DileSelectorOverlay extends DileSelectable(LitElement) {
       /** When true, label automatically follows the selected item's text instead of staying fixed */
       dynamicLabel: { type: Boolean },
 
-      /** Lucide icon name used in the trigger. Defaults to "ellipsis-vertical" */
+      /** Icon of the trigger, in the dile-iconlib `"family.name"` format (import its module). Defaults to `"lucide.ellipsis-vertical"`. Up to version 3 it was a bare Lucide name (`"ellipsis-vertical"`). */
       icon: { type: String },
 
       _displayLabel: { state: true },
@@ -78,7 +78,7 @@ export class DileSelectorOverlay extends DileSelectable(LitElement) {
     super();
     this.label = null;
     this.dynamicLabel = false;
-    this.icon = 'ellipsis-vertical';
+    this.icon = 'lucide.ellipsis-vertical';
     this._displayLabel = null;
     this._menuOpened = false;
     this.horizontalAlign = 'under_left';
@@ -110,8 +110,8 @@ export class DileSelectorOverlay extends DileSelectable(LitElement) {
           @keydown="${this._onTriggerKeydown}"
         >
           ${this._displayLabel
-            ? html`<dile-lucide-badge icon="${this.icon}">${this._displayLabel}</dile-lucide-badge>`
-            : html`<dile-lucide-icon icon="${this.icon}" rounded></dile-lucide-icon>`
+            ? html`<dile-icon-badge icon="${this.icon}">${this._displayLabel}</dile-icon-badge>`
+            : html`<dile-iconlib icon="${this.icon}" rounded></dile-iconlib>`
           }
         </span>
         <div slot="content" role="menu" aria-labelledby="trigger" @keydown="${this._onMenuKeydown}">

@@ -1,5 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import './button.js';
+import { closeIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/done.js';
+import './button-icon.js';
 
 describe('dile-button', () => {
   afterEach(() => {
@@ -280,5 +283,53 @@ describe('dile-button', () => {
     el.accessibleDescription = 'Fill in all the fields first';
     await el.updateComplete;
     expect(button.getAttribute('aria-description')).toBe('Fill in all the fields first');
+  });
+});
+
+describe('dile-button icon kinds', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('renders a family.name string with dile-iconlib and a template with dile-icon', async () => {
+    document.body.innerHTML = '<dile-button icon="lucide.rocket">Go</dile-button><dile-button id="template">Close</dile-button>';
+    const [byName, byTemplate] = document.body.querySelectorAll('dile-button');
+    byTemplate.icon = closeIcon;
+    await Promise.all([byName.updateComplete, byTemplate.updateComplete]);
+
+    expect(byName.shadowRoot.querySelector('dile-iconlib.button-icon').getAttribute('icon')).toBe('lucide.rocket');
+    const icon = byTemplate.shadowRoot.querySelector('dile-icon.button-icon');
+    expect(icon.icon).toBe(closeIcon);
+    expect(byTemplate.shadowRoot.querySelector('dile-iconlib.button-icon')).toBeNull();
+  });
+});
+
+describe('dile-button-icon icon kinds', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function innerIcon(el) {
+    await el.updateComplete;
+    const dileIcon = el.shadowRoot.querySelector('dile-icon.button-icon');
+    await dileIcon.updateComplete;
+    return dileIcon;
+  }
+
+  it('renders a family.name string from the attribute with dile-iconlib', async () => {
+    document.body.innerHTML = '<dile-button-icon icon="material.done">Save</dile-button-icon>';
+    const dileIcon = await innerIcon(document.body.querySelector('dile-button-icon'));
+    const iconlib = dileIcon.shadowRoot.querySelector('dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.done');
+    expect(iconlib.shadowRoot.querySelector('dile-material-icon-done')).toBeTruthy();
+  });
+
+  it('renders a template icon set as a property', async () => {
+    document.body.innerHTML = '<dile-button-icon>Close</dile-button-icon>';
+    const el = document.body.querySelector('dile-button-icon');
+    el.icon = closeIcon;
+    const dileIcon = await innerIcon(el);
+    expect(dileIcon.shadowRoot.querySelector('svg')).toBeTruthy();
+    expect(dileIcon.shadowRoot.querySelector('dile-iconlib')).toBeNull();
   });
 });

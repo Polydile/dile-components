@@ -3,15 +3,15 @@
     selected=${this.page} 
 >
     <div class="nav-box transparent">
-      <dile-selector-item icon="navigate_next" class="general_link first"><a href="/">Home</a></dile-selector-item>
-      <dile-selector-item icon="navigate_next" class="general_link"><a href="/how-to-use/">How to use</a></dile-selector-item>
-      <dile-selector-item icon="navigate_next" class="general_link"><a href="/theming/">Theming</a></dile-selector-item>      
-      <dile-selector-item icon="navigate_next" class="general_link"><a href="/ai-skill/">AI Skill</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" class="general_link first"><a href="/">Home</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" class="general_link"><a href="/how-to-use/">How to use</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" class="general_link"><a href="/theming/">Theming</a></dile-selector-item>      
+      <dile-selector-item icon="material.navigate-next" class="general_link"><a href="/ai-skill/">AI Skill</a></dile-selector-item>
     </div>
 
     <div class="nav-box">
 
-      <dile-selector-item icon="navigate_next" class="general_link"><a href="/components/">UI Components</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" class="general_link"><a href="/components/">UI Components</a></dile-selector-item>
       {% for tag in componentTagsList %}
         {% assign isOpened = false %}
         {% for component in collections[tag.key] %}
@@ -52,7 +52,7 @@
 
     <div class="nav-box">
 
-      <dile-selector-item icon="navigate_next" href="/mixins/" class="general_link"><a href="/mixins/">Mixins</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" href="/mixins/" class="general_link"><a href="/mixins/">Mixins</a></dile-selector-item>
       {% for tag in mixinTagsList %}
         {% assign isOpened = false %}
         {% for component in collections[tag] %}
@@ -93,7 +93,7 @@
 
     <div class="nav-box">
 
-      <dile-selector-item icon="navigate_next" href="/crud/" class="general_link"><a href="/crud/">Crud</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" href="/crud/" class="general_link"><a href="/crud/">Crud</a></dile-selector-item>
       {% for tag in crudTagsList %}
       {% assign isOpened = false %}
       {% for component in collections[tag] %}
@@ -124,7 +124,7 @@
     </div>
 
     <div class="nav-box">
-      <dile-selector-item icon="navigate_next" href="/validation/" class="general_link"><a href="/validation/">Validation</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" href="/validation/" class="general_link"><a href="/validation/">Validation</a></dile-selector-item>
       {% for tag in validationTagList %}
       {% assign isOpened = false %}
       {% for component in collections[tag] %}
@@ -142,7 +142,7 @@
     </div>
 
     <div class="nav-box">
-      <dile-selector-item icon="navigate_next" href="/lib/" class="general_link"><a href="/lib/">App lib</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" href="/lib/" class="general_link"><a href="/lib/">App lib</a></dile-selector-item>
       {% for tag in libTagList %}
       {% assign isOpened = false %}
       {% for component in collections[tag] %}
@@ -160,7 +160,7 @@
     </div>
 
     <div class="nav-box">
-      <dile-selector-item icon="navigate_next" href="/icons/" class="general_link"><a href="/icons/">Icons</a></dile-selector-item>
+      <dile-selector-item icon="material.navigate-next" href="/icons/" class="general_link"><a href="/icons/">Icons</a></dile-selector-item>
       {% for tag in iconsTagsList %}
       {% assign isOpened = false %}
       {% for component in collections[tag] %}
@@ -178,5 +178,5 @@
     </div>
 
     
-<dile-selector-item icon="navigate_next" class="general_link"><a href="/contribute/">Contribute</a></dile-selector-item>    
+<dile-selector-item icon="material.navigate-next" class="general_link"><a href="/contribute/">Contribute</a></dile-selector-item>    
 </dile-selector>

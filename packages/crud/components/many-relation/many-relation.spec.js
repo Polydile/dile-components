@@ -1,6 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import './many-relation.js';
 import './many-relation-overlay.js';
+import { labelIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/label.js';
 
 const VARIANTS = [
   { tag: 'dile-many-relation', selectTag: 'dile-ajax-select-crud' },
@@ -150,5 +152,48 @@ describe('dile-many-relation-overlay icons (only the overlay select supports the
     const options = theselect.select.options;
     // Only result has its own iconName, taking precedence over the select-level default.
     expect(options[0].icon).toBe('material.star');
+  });
+});
+
+describe('dile-many-relation listIcon', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    delete window.axiosInstance;
+  });
+
+  async function renderWithItems(attrs, setup = () => {}) {
+    window.axiosInstance = { get: vi.fn(() => Promise.resolve({ status: 200, data: { data: [] } })), post: vi.fn(), delete: vi.fn() };
+    document.body.innerHTML = `
+      <dile-many-relation endpointGet="/api/tags" endpointList="/api/board-games/1/tags"
+        endpointAdd="/api/board-games/1/tags" endpointRemove="/api/board-games/1/tags"
+        idProperty="id" displayProperty="name" ${attrs}></dile-many-relation>`;
+    const el = document.body.querySelector('dile-many-relation');
+    setup(el);
+    el.relatedItems = [{ id: 1, name: 'Strategy' }, { id: 2, name: 'Party' }];
+    await vi.waitFor(() => expect(el.shadowRoot.querySelectorAll('.relation-item').length).toBe(2));
+    return el;
+  }
+
+  it('shows a family.name string listIcon from the attribute before each item', async () => {
+    const el = await renderWithItems('listIcon="material.label"');
+    const icons = el.shadowRoot.querySelectorAll('.relation-item > dile-icon');
+    expect(icons.length).toBe(2);
+    await icons[0].updateComplete;
+    const iconlib = icons[0].shadowRoot.querySelector('dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.label');
+    expect(iconlib.shadowRoot.querySelector('dile-material-icon-label')).toBeTruthy();
+  });
+
+  it('shows a template listIcon', async () => {
+    const el = await renderWithItems('', (el) => { el.listIcon = labelIcon; });
+    const icon = el.shadowRoot.querySelector('.relation-item > dile-icon');
+    await icon.updateComplete;
+    expect(icon.shadowRoot.querySelector('svg')).toBeTruthy();
+    expect(icon.shadowRoot.querySelector('dile-iconlib')).toBeNull();
+  });
+
+  it('shows no icon when listIcon is empty', async () => {
+    const el = await renderWithItems('');
+    expect(el.shadowRoot.querySelector('.relation-item > dile-icon')).toBeNull();
   });
 });

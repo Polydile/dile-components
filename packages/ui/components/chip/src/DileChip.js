@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { clearIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/clear.js';
 import '@dile/ui/components/icon/icon.js';
 import { dileText } from '../../../lib/language/texts.js';
 
@@ -82,8 +82,11 @@ export class DileChip  extends LitElement {
     return {
       /** Name of the chip. Not shown; it identifies the chip in the `dile-chip-icon-click` event. */
       name: { type: String },
-      /** Icon of the action button, as a Lit template (e.g. an icon of `@dile/icons`). */
-      icon: { type: Object },
+      /**
+       * Icon of the action button: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. Default: `"material.clear"`.
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
       /** Text describing the icon action, used in the accessible name of the button (e.g. `"Remove"`). Default: "Remove", translated to the language of the element (see `DILE_TEXTS`). */
       iconLabel: { type: String, attribute: 'icon-label' },
     };
@@ -91,7 +94,8 @@ export class DileChip  extends LitElement {
 
   constructor() {
     super();
-    this.icon = clearIcon;
+    /** @type {string|import('lit').TemplateResult} */
+    this.icon = 'material.clear';
   }
 
   render() {

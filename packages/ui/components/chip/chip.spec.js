@@ -81,3 +81,19 @@ describe('dile-chip', () => {
     });
   });
 });
+
+describe('dile-chip icon', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('uses material.clear by default and accepts a family.name in the icon attribute', async () => {
+    document.body.innerHTML = '<dile-chip>Default</dile-chip><dile-chip icon="lucide.x">Custom</dile-chip>';
+    const [byDefault, custom] = document.body.querySelectorAll('dile-chip');
+    await Promise.all([byDefault.updateComplete, custom.updateComplete]);
+
+    expect(byDefault.icon).toBe('material.clear');
+    expect(byDefault.shadowRoot.querySelector('dile-icon').icon).toBe('material.clear');
+    expect(custom.shadowRoot.querySelector('dile-icon').icon).toBe('lucide.x');
+  });
+});

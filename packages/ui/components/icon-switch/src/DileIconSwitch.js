@@ -12,8 +12,11 @@ import '../../icon/icon.js';
 export class DileIconSwitch extends LitElement {
   static get properties() {
     return {
-      /** Icon to show, usually a Lit `html` SVG template (e.g. from `@dile/icons`). JavaScript property. */
-      icon: { type: Object },
+      /**
+       * Icon to show: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template (e.g. from `@dile/icons`).
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
       /** Whether the switch is on. Reflected. */
       active: { 
         type: Boolean,

@@ -28,4 +28,11 @@ describe('dile-icon', () => {
     const el = await renderIcon('<dile-icon></dile-icon>');
     expect(el.shadowRoot.querySelector('span').querySelector('svg')).toBeNull();
   });
+
+  it('renders a family.name string with dile-iconlib, also from the attribute', async () => {
+    const el = await renderIcon('<dile-icon icon="material.close"></dile-icon>');
+    const iconlib = el.shadowRoot.querySelector('dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.close');
+    expect(el.shadowRoot.querySelector('svg')).toBeNull();
+  });
 });

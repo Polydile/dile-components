@@ -36,3 +36,33 @@ describe('dile-slide-menu', () => {
     expect(el.shadowRoot.querySelector('nav').getAttribute('aria-label')).toBe('Options');
   });
 });
+
+describe('dile-slide-menu default icon', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('defaults to "material.arrow-drop-down", passes it to the inner dile-icon and its icon element is defined', async () => {
+    document.body.innerHTML = '<dile-slide-menu></dile-slide-menu>';
+    const el = document.body.querySelector('dile-slide-menu');
+    await el.updateComplete;
+    expect(el.icon).toBe('material.arrow-drop-down');
+
+    const dileIcon = el.shadowRoot.querySelector('dile-icon');
+    await dileIcon.updateComplete;
+    expect(dileIcon.icon).toBe('material.arrow-drop-down');
+    const iconlib = dileIcon.shadowRoot.querySelector('dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.arrow-drop-down');
+    expect(iconlib.shadowRoot.querySelector('dile-material-icon-arrow-drop-down')).toBeTruthy();
+    expect(customElements.get('dile-material-icon-arrow-drop-down')).toBeTruthy();
+  });
+
+  it('accepts another family.name string from the attribute', async () => {
+    document.body.innerHTML = '<dile-slide-menu icon="material.close"></dile-slide-menu>';
+    const el = document.body.querySelector('dile-slide-menu');
+    await el.updateComplete;
+    const dileIcon = el.shadowRoot.querySelector('dile-icon');
+    await dileIcon.updateComplete;
+    expect(dileIcon.shadowRoot.querySelector('dile-iconlib').getAttribute('icon')).toBe('material.close');
+  });
+});

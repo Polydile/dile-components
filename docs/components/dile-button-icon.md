@@ -3,7 +3,7 @@ title: Button Icon
 package: '@dile/ui'
 element: '&lt;dile-button-icon&gt;'
 status: stable
-summary: Button component with integrated icon support using Lit templates or SVG. Extends dile-button with icon positioning features.
+summary: Deprecated: use dile-button, whose icon property also accepts Lit templates. Button with an icon given as a Lit template or a family.name string.
 tags: forms
 ---
 
@@ -17,10 +17,9 @@ Web Component to create a customizable button with an icon.
 npm i @dile/ui @dile/iconlib
 ```
 
-This component extends [dile-button](/components/dile-button/), so you can use the component in a similar way. The main difference is that this component allows you to pass icons as Lit templates, SVG templates, or image elements.
+> **Deprecated since version 4.** Use [dile-button](/components/dile-button/): its `icon` property accepts the same values, a `"family.name"` string (e.g. `"lucide.rocket"`) or a Lit template, SVG or `<img>`. `dile-button-icon` still works during 4.x and will be removed in the next major version.
 
-> The `dile-button` component can already display an icon by itself by passing the icon name to the `icon` property as a string (e.g., `"lucide.rocket"`).
-> Use `dile-button-icon` when you want to pass the icon as a Lit template, an SVG template, or an `<img>` element instead.
+This component extends [dile-button](/components/dile-button/), so you can use the component in a similar way.
 
 ## Usage
 
@@ -76,7 +75,7 @@ html`<dile-button-icon .icon=${imageIcon}>Yoga practice</dile-button-icon>`
 
 Same as dile-button, but also:
 
-- **icon**: Lit-html template with the content to display the icon
+- **icon**: The icon: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`).
 
 Inherited from [dile-button](/components/dile-button/) and also useful here:
 

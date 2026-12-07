@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { helpIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/help.js';
 import '../../icon/icon.js';
 import '../../button/button-icon.js'
 
@@ -62,8 +62,11 @@ export class DileModalHelp extends LitElement {
       return {
         /** Text of the button that opens the help box. */
         label: { type: String },
-        /** Icon of the button, as a Lit `TemplateResult` (e.g. an icon of `@dile/icons`). Defaults to `helpIcon`. */
-        icon: { type: Object },
+        /**
+         * Icon of the button: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. Default: `"material.help"`.
+         * @type {string|import('lit').TemplateResult}
+         */
+        icon: { type: String },
         /** Heading shown at the top of the modal box (it was `title` up to version 3). No heading when empty. */
         heading: { type: String },
         /** Shows only a rounded icon instead of the button with its label. Attribute: `onlyicon`. */
@@ -74,7 +77,8 @@ export class DileModalHelp extends LitElement {
     constructor() {
         super();
         this.label = 'Help';
-        this.icon = helpIcon;
+        /** @type {string|import('lit').TemplateResult} */
+        this.icon = 'material.help';
     }
 
     render() {

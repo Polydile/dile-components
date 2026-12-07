@@ -6,6 +6,8 @@ import '@dile/ui/components/input/input.js';
 import '@dile/ui/components/slide-menu/slide-menu.js';
 import './ajax-form.js';
 import './confirmed-ajax-form.js';
+import { closeIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/save.js';
 
 class AjaxFormTestForm extends DileForm(LitElement) {
   render() {
@@ -245,5 +247,33 @@ describe('dile-ajax-form cancel button', () => {
     expect(styles.color).toBe('rgb(255, 255, 0)');
     document.body.style.removeProperty('--dile-ajax-form-cancel-button-background-color');
     document.body.style.removeProperty('--dile-ajax-form-cancel-button-text-color');
+  });
+});
+
+describe('dile-ajax-form action and cancel icons', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows a family.name string actionIcon (attribute) and a template cancelIcon instead of the buttons', async () => {
+    document.body.innerHTML = `
+      <dile-ajax-form operation="insert" endpoint="/api/items" actionIcon="material.save" showCancelButton>
+        <ajax-form-test-form id="form"></ajax-form-test-form>
+      </dile-ajax-form>`;
+    const el = document.body.querySelector('dile-ajax-form');
+    el.cancelIcon = closeIcon;
+    await el.updateComplete;
+
+    const action = el.shadowRoot.querySelector('dile-icon.actionIcon');
+    await action.updateComplete;
+    const iconlib = action.shadowRoot.querySelector('dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.save');
+    expect(iconlib.shadowRoot.querySelector('dile-material-icon-save')).toBeTruthy();
+
+    const cancel = el.shadowRoot.querySelector('dile-icon.cancelIcon');
+    await cancel.updateComplete;
+    expect(cancel.shadowRoot.querySelector('svg')).toBeTruthy();
+
+    expect(el.shadowRoot.querySelector('.actions dile-button')).toBeNull();
   });
 });

@@ -38,7 +38,7 @@ Use the component.
 | `heading` | `String` | `""` | Configure a title for the info box. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip. |
 | `showCloseButton` | `Boolean` | `false` | When true the box will display a close icon. |
 | `isError` | `Boolean` | `false` | When true the box icon will be a warning icon. |
-| `icon` | `Object` | `null` | Custom icon to display instead of the default info or warning icon. |
+| `icon` | `String` or template | `null` | Custom icon to display instead of the default info or warning icon: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template set as a property (`.icon=${myIcon}`). |
 
 ## CSS Custom Properties
 

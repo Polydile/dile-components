@@ -9,6 +9,9 @@
   <script type="module">
     import "@dile/ui/components/selector/selector.js";
     import "@dile/ui/components/selector/selector-item.js";
+    import "@dile/iconlib/material-icons/star.js";
+    import "@dile/iconlib/material-icons/arrow-forward.js";
+    import "@dile/iconlib/material-icons/navigate-next.js";
     import "@dile/ui/components/pages/pages.js";
   </script>
   <style>
@@ -62,11 +65,11 @@
 
     <h2>Selected by attribute</h2>
     <dile-selector selected="posts" attrForSelected="name" id="selector2">
-      <dile-selector-item icon="star" name="users">Users</dile-selector-item>
-      <dile-selector-item icon="star" name="posts">Posts</dile-selector-item>
-      <dile-selector-item icon="star" name="articles">Articles</dile-selector-item>
-      <dile-selector-item icon="star" name="faq">FAQ</dile-selector-item>
-      <dile-selector-item icon="star" name="contact">Contact</dile-selector-item>
+      <dile-selector-item icon="material.star" name="users">Users</dile-selector-item>
+      <dile-selector-item icon="material.star" name="posts">Posts</dile-selector-item>
+      <dile-selector-item icon="material.star" name="articles">Articles</dile-selector-item>
+      <dile-selector-item icon="material.star" name="faq">FAQ</dile-selector-item>
+      <dile-selector-item icon="material.star" name="contact">Contact</dile-selector-item>
     </dile-selector>
     <p id="msg2">posts</p>
     <script>
@@ -80,11 +83,11 @@
 
     <h2>Interoperability</h2>
     <dile-selector selected="posts" attrForSelected="name" id="selector3">
-      <dile-selector-item icon="arrow_forward" name="users">Users</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="posts">Posts</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="articles">Articles</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="faq">FAQ</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="contact">Contact</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="users">Users</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="posts">Posts</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="articles">Articles</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="faq">FAQ</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="contact">Contact</dile-selector-item>
     </dile-selector>
     <select id="select3">
       <option value="">Seleccionar una opción</option>
@@ -97,8 +100,8 @@
   
     <h2>Using href attribute</h2>
     <dile-selector id="selector1" selected="2">
-      <dile-selector-item href="https://escuela.it" icon="navigate_next">EscuelaIT</dile-selector-item>
-      <dile-selector-item href="https://desarrolloweb.com" icon="navigate_next">DesarrolloWeb.com</dile-selector-item>
+      <dile-selector-item href="https://escuela.it" icon="material.navigate-next">EscuelaIT</dile-selector-item>
+      <dile-selector-item href="https://desarrolloweb.com" icon="material.navigate-next">DesarrolloWeb.com</dile-selector-item>
     </dile-selector>
 
     <script>
@@ -121,9 +124,9 @@
     <p>Connect selector to URL Hash.</p>
 
     <dile-selector hashSelection attrForSelected="name" id="selector4" selectorId="selectorhash">
-      <dile-selector-item icon="arrow_forward" name="apple">Apple</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="lemon">Lemon</dile-selector-item>
-      <dile-selector-item icon="arrow_forward" name="orange">Orange</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="apple">Apple</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="lemon">Lemon</dile-selector-item>
+      <dile-selector-item icon="material.arrow-forward" name="orange">Orange</dile-selector-item>
     </dile-selector>
     <p>
       <a href="#apple">Select Apple</a> | 

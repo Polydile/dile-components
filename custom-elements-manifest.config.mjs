@@ -10,7 +10,7 @@
 //   do not list the CSS custom properties and members of the `@dile/ui` class
 //   they extend. Document those with JSDoc tags in the subclass (`@fires`...).
 // - A subclass that overrides a property type keeps the parent's type (`icon`
-//   on `DileButtonIcon` and `DileCardSlide`).
+//   on `DileCardSlide`: `string` from `DileCard` instead of `string|TemplateResult`).
 // - The reactive `init` property of `DileHtmlTransform` cannot be hidden.
 // - lib factories with two arrows (`(store) => (superclass) => class`) come out
 //   as `function`, not `mixin`.

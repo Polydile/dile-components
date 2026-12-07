@@ -38,8 +38,11 @@ export class DileFloatingFeedback extends LitElement {
       feedback: { type: String },
       /** Duration of the floating animation, in milliseconds. */
       duration: { type: Number },
-      /** Icon shown before the text: an icon template from `@dile/icons` (set it as a property, e.g. `.icon=${doneIcon}`). */
-      icon: { type: Object },
+      /**
+       * Icon shown before the text: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template (e.g. `.icon=${doneIcon}`).
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
       /** Hides the icon even if `icon` is set. */
       hideIcon: { type: Boolean }
     };
@@ -49,6 +52,7 @@ export class DileFloatingFeedback extends LitElement {
     super();
     this.feedback = '';
     this.duration = 1000;
+    /** @type {string|import('lit').TemplateResult} */
     this.icon = null;
     this.hideIcon = false;
     /**

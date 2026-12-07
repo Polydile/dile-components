@@ -3,7 +3,7 @@ title: Icon
 package: '@dile/ui'
 element: '&lt;dile-icon&gt;'
 status: stable
-summary: Legacy icon component accepting any Lit template, raw SVG, or image. Lightweight container for custom icon implementations.
+summary: Icon container used by many components. Accepts a dile-iconlib family.name string, or any Lit template, raw SVG or image.
 tags: icons
 ---
 
@@ -33,7 +33,18 @@ Import the component.
 import '@dile/ui/components/icon/icon.js';
 ```
 
-You need to provide the icon in a ```icon``` property.
+The `icon` property accepts two kinds of values:
+
+- A `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/), which works in plain HTML. Import the module of the icon: when it is missing, the console names the module to import.
+
+```html
+<script type="module">
+  import '@dile/iconlib/material-icons/apps.js';
+</script>
+<dile-icon icon="material.apps"></dile-icon>
+```
+
+- A Lit template, set as a property, for example an icon of `@dile/icons`:
 
 ```html
 <dile-icon .icon="${appsIcon}"></dile-icon>
@@ -61,7 +72,7 @@ html`<dile-icon .icon=${html`<img src="./images/loto.png">`}></dile-icon>`
 
 ### Properties
 
-- **icon**: The icon
+- **icon**: The icon: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`).
 
 ### Styling attributes
 

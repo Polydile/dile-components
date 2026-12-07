@@ -111,10 +111,16 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         showCancelButton: { type: Boolean },
         /** Reflected. Shows the form and the action buttons in a row, without the feedback messages. */
         inline: { type: Boolean, reflect: true },
-        /** Icon template (as the `icon` of `dile-icon`) shown instead of the submit button. */
-        actionIcon: { type: Object },
-        /** Icon template (as the `icon` of `dile-icon`) shown instead of the cancel button. */
-        cancelIcon: { type: Object },
+        /**
+         * Icon shown instead of the submit button, as the `icon` of `dile-icon`: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template.
+         * @type {string|import('lit').TemplateResult}
+         */
+        actionIcon: { type: String },
+        /**
+         * Icon shown instead of the cancel button, as the `icon` of `dile-icon`: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template.
+         * @type {string|import('lit').TemplateResult}
+         */
+        cancelIcon: { type: String },
         /** When `true`, the form keeps its values after a successful insert (by default it is cleared with `clearData()`). */
         disableClearAfterInsert: { type: Boolean },
         /** When `true`, the action buttons are not rendered; call `doAction()` from your own buttons. */

@@ -85,7 +85,7 @@ export class DileIconBadge extends HTMLElement {
     if (!this.icon) return null;
     const dotIndex = this.icon.indexOf('.');
     if (dotIndex === -1) {
-      console.warn(`dile-icon-badge: icon="${this.icon}" no tiene el formato "familia.nombre", ej. "lucide.home".`);
+      console.warn(`dile-icon-badge: icon="${this.icon}" is not in the "family.name" format, e.g. "lucide.house".`);
       return null;
     }
 

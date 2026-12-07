@@ -36,7 +36,7 @@ Usualy the provided icon will be a lit-html template. How to include the icon is
 ### Properties
 
 - **name**: name of the switch element
-- **icon**: The icon (object property)
+- **icon**: The icon: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`).
 - **active**: Boolean property with the switch state 
 
 ### Events

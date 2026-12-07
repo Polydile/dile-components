@@ -43,7 +43,7 @@ To use the component, we can customize the text label or the icon. Additionally,
 ## Properties
 
 - **label**: Button text.
-- **icon**: HTML template of the icon
+- **icon**: Icon of the button: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`). Default: `"material.help"`.
 - **heading**: Modal box heading. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **onlyIcon**: Boolean. If true the open interface only shows an icon
 

@@ -27,3 +27,33 @@ describe('dile-chip-tooltip', () => {
     expect(el.position).toBe('bottom');
   });
 });
+
+describe('dile-chip-tooltip default icon', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('defaults to "material.info", passes it to the inner dile-icon and its icon element is defined', async () => {
+    document.body.innerHTML = '<dile-chip-tooltip></dile-chip-tooltip>';
+    const el = document.body.querySelector('dile-chip-tooltip');
+    await el.updateComplete;
+    expect(el.icon).toBe('material.info');
+
+    const dileIcon = el.shadowRoot.querySelector('dile-icon.info');
+    await dileIcon.updateComplete;
+    expect(dileIcon.icon).toBe('material.info');
+    const iconlib = dileIcon.shadowRoot.querySelector('dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.info');
+    expect(iconlib.shadowRoot.querySelector('dile-material-icon-info')).toBeTruthy();
+    expect(customElements.get('dile-material-icon-info')).toBeTruthy();
+  });
+
+  it('accepts another family.name string from the attribute', async () => {
+    document.body.innerHTML = '<dile-chip-tooltip icon="material.close"></dile-chip-tooltip>';
+    const el = document.body.querySelector('dile-chip-tooltip');
+    await el.updateComplete;
+    const dileIcon = el.shadowRoot.querySelector('dile-icon.info');
+    await dileIcon.updateComplete;
+    expect(dileIcon.shadowRoot.querySelector('dile-iconlib').getAttribute('icon')).toBe('material.close');
+  });
+});

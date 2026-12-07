@@ -223,7 +223,7 @@ describe('dile-select-overlay', () => {
       expect(el.shadowRoot.querySelector('.trigger-text dile-iconlib').getAttribute('icon')).toBe('material.star');
     });
 
-    it('warns and skips rendering an icon that has not been imported/registered', async () => {
+    it('warns, naming the module to import, for an icon that has not been imported', async () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const el = await renderSelectOverlay(`
         <dile-select-overlay>
@@ -234,9 +234,10 @@ describe('dile-select-overlay', () => {
       `);
 
       await open(el);
+      await new Promise((resolve) => setTimeout(resolve, 10));
       const item = el.shadowRoot.querySelector('[role="option"]');
-      expect(item.querySelector('dile-iconlib')).toBeNull();
-      expect(warnSpy).toHaveBeenCalled();
+      expect(item.querySelector('dile-iconlib').getAttribute('icon')).toBe('lucide.this-icon-does-not-exist');
+      expect(warnSpy.mock.calls.some(([message]) => message.includes('@dile/iconlib/lucide-icons/this-icon-does-not-exist.js'))).toBe(true);
       warnSpy.mockRestore();
     });
   });

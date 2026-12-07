@@ -7,9 +7,6 @@ import { labelStyles, messageStyles } from '../../input/index.js';
 import '@dile/iconlib/dile-iconlib.js';
 
 const TYPEAHEAD_RESET_DELAY = 500;
-// Mirrors DileSelectorItem's renderIconlibIcon() folder map/registration-warning convention.
-const ICONLIB_FOLDERS = { material: 'material-icons', lucide: 'lucide-icons', fontawesome: 'fontawesome-icons' };
-const warnedIcons = new Set();
 
 /**
  * Select with the same API as `dile-select` (properties, methods and `element-changed`), but its
@@ -521,29 +518,13 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
   }
 
   /**
-   * Renders a dile-iconlib icon (`"family.name"`). When the icon element is not
-   * registered yet it warns once in the console and re-renders when it is defined.
+   * Renders a dile-iconlib icon (`"family.name"`). dile-iconlib warns when the icon module is
+   * not imported, and shows the icon as soon as it is.
    * @protected
    * @param {string} icon - Icon string in the `"family.name"` format.
    */
   renderIconlibIcon(icon) {
-    const dotIndex = icon.indexOf('.');
-    if (dotIndex === -1) {
-      return html`<dile-iconlib icon="${icon}" aria-hidden="true"></dile-iconlib>`;
-    }
-    const family = icon.slice(0, dotIndex);
-    const name = icon.slice(dotIndex + 1);
-    const tagName = `dile-${family}-icon-${name}`;
-    if (customElements.get(tagName)) {
-      return html`<dile-iconlib icon="${icon}" aria-hidden="true"></dile-iconlib>`;
-    }
-    if (!warnedIcons.has(icon)) {
-      warnedIcons.add(icon);
-      const folder = ICONLIB_FOLDERS[family] || family;
-      console.warn(`dile-select-overlay: icon "${icon}" is not registered. Import "@dile/iconlib/${folder}/${name}.js" before using it.`);
-    }
-    customElements.whenDefined(tagName).then(() => this.requestUpdate());
-    return '';
+    return html`<dile-iconlib icon="${icon}" aria-hidden="true"></dile-iconlib>`;
   }
 
   _optionId(index) {

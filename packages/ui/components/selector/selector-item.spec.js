@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import './selector-item.js';
+import '@dile/iconlib/lucide-icons/house.js';
 
 describe('dile-selector-item', () => {
   afterEach(() => {
@@ -111,5 +112,54 @@ describe('dile-selector-item', () => {
     const styles = getComputedStyle(button);
     expect(styles.outlineWidth).toBe('4px');
     expect(styles.outlineColor).toBe('rgb(255, 0, 0)');
+  });
+});
+
+describe('dile-selector-item icon', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderItem(html) {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-selector-item');
+    await el.updateComplete;
+    return el;
+  }
+
+  it('renders a family.name icon with a decorative dile-iconlib', async () => {
+    const el = await renderItem('<dile-selector-item icon="lucide.house">Home</dile-selector-item>');
+    const iconlib = el.shadowRoot.querySelector('.icon dile-iconlib');
+    expect(iconlib).toBeTruthy();
+    expect(iconlib.getAttribute('icon')).toBe('lucide.house');
+    expect(iconlib.getAttribute('aria-hidden')).toBe('true');
+    expect(iconlib.shadowRoot.querySelector('dile-lucide-icon-house')).toBeTruthy();
+  });
+
+  it('renders no icon when icon is not set', async () => {
+    const el = await renderItem('<dile-selector-item>Home</dile-selector-item>');
+    expect(el.shadowRoot.querySelector('.icon')).toBeNull();
+    expect(el.shadowRoot.querySelector('dile-iconlib')).toBeNull();
+  });
+
+  it('no longer has the iconlibIcon property', async () => {
+    const el = await renderItem('<dile-selector-item iconlibIcon="lucide.house">Home</dile-selector-item>');
+    expect(el.constructor.elementProperties.has('iconlibIcon')).toBe(false);
+    expect(el.shadowRoot.querySelector('.icon')).toBeNull();
+  });
+
+  it('applies the icon color custom properties for the unselected and selected states', async () => {
+    const el = await renderItem(`
+      <dile-selector-item icon="lucide.house"
+        style="--dile-selector-icon-color: rgb(1, 2, 3); --dile-selector-selected-icon-color: rgb(4, 5, 6); --dile-selector-icon-size: 30px; --dile-icon-transition-duration: 0s"
+      >Home</dile-selector-item>`);
+    const iconlib = el.shadowRoot.querySelector('.icon dile-iconlib');
+    const svg = () => iconlib.shadowRoot.querySelector('dile-lucide-icon-house').shadowRoot.querySelector('svg');
+    expect(getComputedStyle(svg()).color).toBe('rgb(1, 2, 3)');
+    expect(svg().getBoundingClientRect().width).toBe(30);
+
+    el.selected = true;
+    await el.updateComplete;
+    expect(getComputedStyle(svg()).color).toBe('rgb(4, 5, 6)');
   });
 });

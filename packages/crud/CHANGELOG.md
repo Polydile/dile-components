@@ -46,6 +46,8 @@ The `language` property of the components has no default value any more (it was 
 
 ### Changed
 
+- The icon properties that took a Lit template (`icon` of `dile-crud-list-options`, `listIcon` of `dile-many-relation`, `actionIcon` and `cancelIcon` of `dile-ajax-form`, `openModalIcon` of `dile-modal-crud-insert` / `dile-modal-crud-update`) also accept a `"family.name"` string of `@dile/iconlib`, as the `icon` of `dile-icon` in `@dile/ui` 4. Import the module of the icon.
+- `@dile/icons` is declared as a dependency: some components import it, and it only resolved because `@dile/ui` installed it.
 - Needs `@dile/ui` 4. `dile-data-grid` no longer dispatches `item-checkbox-changed`: `dile-crud-list` listens to `dile-data-grid-item-selected` from the grid (`config.grid.columns` or a `dile-data-grid` in `templates.grid`) and dispatches `item-checkbox-changed` (`detail`: `{ checked, itemId }`) itself, so `dile-crud` and your listeners keep working. `dile-crud-list-item` still dispatches `item-checkbox-changed`.
 - `dile-select-ajax-simple` overrides `emitChange()` instead of the deprecated `emmitChange()` of `@dile/ui` 4. If you extend it and override `emmitChange()`, rename your override to `emitChange()`.
 - `dile-ajax`: the `errors` of `ajax-error` (400 and 422) are `{ field: message }`, read with the new `responseAdapter` property (`ResponseApiAdapter` by default), the same shape `dile-ajax-form` uses. Laravel arrays keep their first message. To read every message of a field, as before, use `detail.data.errors`. The `getValidationErrors` property is deprecated, and still wins over the adapter when set.

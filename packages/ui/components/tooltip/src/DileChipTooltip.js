@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import '../tooltip.js';
 import '../../icon/icon.js';
-import { infoIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/info.js';
 
 /**
  * Chip with a label and an icon that shows a `dile-tooltip` with a message on hover or focus.
@@ -70,8 +70,11 @@ export class DileChipTooltip  extends LitElement {
         message: { type: String },
         /** Position of the tooltip: `"top"`, `"bottom"`, `"left"` or `"right"`. */
         position: { type: String },
-        /** Icon of the chip, an SVG template from `@dile/icons`. Defaults to `infoIcon`. */
-        icon: { type: Object },
+        /**
+         * Icon of the chip: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. Default: `"material.info"`.
+         * @type {string|import('lit').TemplateResult}
+         */
+        icon: { type: String },
         /** Adds an arrow to the tooltip. */
         arrow: { type: Boolean },
         /** Adds a fade in animation to the tooltip. */
@@ -82,7 +85,8 @@ export class DileChipTooltip  extends LitElement {
   constructor() {
     super();
     this.position = "bottom";
-    this.icon = infoIcon;
+    /** @type {string|import('lit').TemplateResult} */
+    this.icon = 'material.info';
     this.arrow = false;
     this.fadeIn = true;
   }

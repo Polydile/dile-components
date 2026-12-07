@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
 import { closeIcon, infoIcon, warningIcon, iconStyles } from '@dile/icons/index.js';
+import '@dile/iconlib/dile-iconlib.js';
 
 /**
  * Information box with an icon (info, warning or a custom one), an optional title and
@@ -100,8 +101,11 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
       heading: { type: String },
       /** Uses the warning icon instead of the info icon (when no custom `icon` is set). */
       isError: { type: Boolean},
-      /** Custom icon template (e.g. from `@dile/icons`) replacing the info / warning icon. */
-      icon: { type: Object},
+      /**
+       * Custom icon replacing the info / warning icon: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template.
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
     };
   }
 
@@ -139,9 +143,11 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
    * Returns the icon to render: `icon` when set, otherwise the warning or the info icon.
    * @protected
    * @param {boolean} isError - Whether to use the warning icon.
-   * @param {Object} [icon] - Custom icon template.
+   * @param {string|import('lit').TemplateResult} [icon] - Custom icon: a `"family.name"` string or a template.
    */
   showIcon(isError, icon = null) {
+    if (typeof icon === 'string' && icon)
+      return html`<dile-iconlib icon="${icon}"></dile-iconlib>`;
     if(icon)
       return icon;
     else 

@@ -3,9 +3,10 @@ import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import '../../spinner/spinner-icon.js';
 import '@dile/iconlib/dile-iconlib.js';
+import '../../icon/icon.js';
 
 /**
- * Button with theme styles, an optional icon (dile-iconlib `"family.name"` format) and a loading
+ * Button with theme styles, an optional icon (a dile-iconlib `"family.name"` string or a Lit template) and a loading
  * state with a spinner. It is form-associated: with `type="submit"` it submits its closest
  * `<form>` (sending its `name`/`value` pair) and with `type="reset"` it resets it.
  *
@@ -62,9 +63,10 @@ export class DileButton extends LitElement {
       /** Value sent for `name` when this button submits the form. */
       value: { type: String },
       /**
-       * Icon to display, in the dile-iconlib `"family.name"` format
-       * (e.g. `"lucide.rocket"`, `"material.home"`). When empty, the button
-       * behaves exactly as a plain text button (backwards compatible).
+       * Icon to display: a dile-iconlib `"family.name"` string (e.g. `"lucide.rocket"`, `"material.home"`;
+       * import its module) or a Lit template set as a property (e.g. `.icon=${closeIcon}` from `@dile/icons`,
+       * an SVG or an `<img>`). When empty, the button is a plain text button.
+       * @type {string|import('lit').TemplateResult}
        */
       icon: { type: String },
       /** Icon placement relative to the label: `"left"` (default) or `"right"`. */
@@ -84,6 +86,7 @@ export class DileButton extends LitElement {
     this.disabled = false;
     this.loading = false;
     this.type = "button";
+    /** @type {string|import('lit').TemplateResult} */
     this.icon = "";
     this.iconPosition = "left";
     this.noWrap = false;
@@ -239,6 +242,15 @@ export class DileButton extends LitElement {
    */
   get iconTemplate() {
     const side = this.iconPosition === 'right' ? 'icon-right' : 'icon-left';
+    if (typeof this.icon !== 'string') {
+      return html`
+        <dile-icon
+          class="button-icon ${side}"
+          .icon=${this.icon}
+          aria-hidden="true"
+        ></dile-icon>
+      `;
+    }
     return html`
       <dile-iconlib
         class="button-icon ${side}"

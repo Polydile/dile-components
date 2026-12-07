@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
-import { arrowDropDownIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/arrow-drop-down.js';
 import '@dile/ui/components/icon/icon.js';
 
 /**
@@ -30,8 +30,11 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
       opened: { type: Boolean },
       /** Text of the control that toggles the menu. Also its accessible name. */
       label: { type: String },
-      /** Icon of the control, as a Lit template (e.g. an icon of `@dile/icons`). Rotated with the closed / opened transforms. */
-      icon: { type: Object },
+      /**
+       * Icon of the control: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. Rotated with the closed / opened transforms. Default: `"material.arrow-drop-down"`.
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
     }
   }
 
@@ -39,7 +42,8 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
     super();
     this.opened = false;
     this.label = "Menu";
-    this.icon = arrowDropDownIcon;
+    /** @type {string|import('lit').TemplateResult} */
+    this.icon = 'material.arrow-drop-down';
     this.addEventListener('dile-reveal', (e) => this._onReveal(e));
   }
 

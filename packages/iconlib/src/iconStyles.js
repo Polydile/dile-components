@@ -32,4 +32,8 @@ export const iconStylesNamedIcons = new CSSStyleSheet();
 iconStylesNamedIcons.replaceSync(`
   :host { display: inline-block; }
   .flex { display: flex;}
+  .flex:not(:defined) {
+    width: var(--dile-icon-size, 24px);
+    height: var(--dile-icon-size, 24px);
+  }
 `);

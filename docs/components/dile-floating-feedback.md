@@ -54,7 +54,7 @@ This component has one slot.
 
 - **feedback**: Text message to display, string (optional).
 - **duration**: Duration of the feedback message in milliseconds, number. Default: `1000`.
-- **icon**: Icon object to display alongside the text, object (optional). Can be set via property binding `.icon`.
+- **icon**: Icon to display alongside the text (optional): a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`).
 - **hideIcon**: Hide the icon in the feedback message even if one is defined, boolean. Default: `false`.
 
 ## Methods

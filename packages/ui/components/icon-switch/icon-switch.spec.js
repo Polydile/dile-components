@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { closeIcon } from '@dile/icons/index.js';
 import './icon-switch.js';
+import '@dile/iconlib/material-icons/done.js';
 
 describe('dile-icon-switch', () => {
   afterEach(() => {
@@ -31,5 +32,33 @@ describe('dile-icon-switch', () => {
 
     expect(el.active).toBe(true);
     expect(detail).toEqual({ active: true, name: 'one' });
+  });
+});
+
+describe('dile-icon-switch icon kinds', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('renders a family.name string from the attribute with dile-iconlib', async () => {
+    document.body.innerHTML = '<dile-icon-switch icon="material.done"></dile-icon-switch>';
+    const el = document.body.querySelector('dile-icon-switch');
+    await el.updateComplete;
+    const dileIcon = el.shadowRoot.querySelector('dile-icon');
+    await dileIcon.updateComplete;
+    const iconlib = dileIcon.shadowRoot.querySelector('dile-iconlib');
+    expect(iconlib.getAttribute('icon')).toBe('material.done');
+    expect(iconlib.shadowRoot.querySelector('dile-material-icon-done')).toBeTruthy();
+  });
+
+  it('renders a template icon set as a property', async () => {
+    document.body.innerHTML = '<dile-icon-switch></dile-icon-switch>';
+    const el = document.body.querySelector('dile-icon-switch');
+    el.icon = closeIcon;
+    await el.updateComplete;
+    const dileIcon = el.shadowRoot.querySelector('dile-icon');
+    await dileIcon.updateComplete;
+    expect(dileIcon.shadowRoot.querySelector('svg')).toBeTruthy();
+    expect(dileIcon.shadowRoot.querySelector('dile-iconlib')).toBeNull();
   });
 });
