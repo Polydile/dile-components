@@ -24,8 +24,8 @@ const COPIED_FEEDBACK_TIME = 1500;
  * clipboard, share through the Web Share API, download and a live region that announces the load and the zoom changes.
  *
  * A viewer sets `static eventPrefix` (its events are `<eventPrefix>-opened`, `<eventPrefix>-error`...) and
- * implements `_loadSource(src)`, `_applyLoaded(result)`, `_isLoaded()`, `renderViewerContent()`, `_contentElement`
- * and `_getCopyContent()`. The other `_` methods are hooks with a default implementation.
+ * implements `_loadSource(src)`, `_applyLoaded(result)`, `_clearLoaded()`, `_isLoaded()`, `renderViewerContent()`,
+ * `_contentElement` and `_getCopyContent()`. The other `_` methods are hooks with a default implementation.
  */
 export class DileViewerBase extends DileI18nMixin(LitElement) {
 
@@ -34,7 +34,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
 
   static get properties() {
     return {
-      /** URL of the file. Same origin or served with CORS. Changing it loads the new file. */
+      /** URL of the file. Same origin or served with CORS. Changing it loads the new file; empty, the viewer shows nothing. */
       src: { type: String },
       /** File name used when the user downloads the file. When empty, the name is taken from `src`. */
       filename: { type: String },
@@ -121,21 +121,21 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
      * Whether the component has focus or the mouse is over it, so the keyboard shortcuts apply.
      * @private
      */
-    this.isComponentFocused = false;
+    this._isComponentFocused = false;
     /**
      * Visually hidden live region, appended to `document.body`, that announces load and zoom changes.
      * @private
      */
-    this.announcer = null;
+    this._announcer = null;
     /** @private */
-    this.keyHandler = (e) => this.handleKeyPress(e);
+    this._keyHandler = (e) => this._handleKeyPress(e);
     /** @private */
     this._fullscreenHandler = () => this._onFullscreenChange();
 
-    this.addEventListener('mouseenter', () => { this.isComponentFocused = true; });
-    this.addEventListener('mouseleave', () => { this.isComponentFocused = false; });
-    this.addEventListener('focusin', () => { this.isComponentFocused = true; });
-    this.addEventListener('focusout', () => { this.isComponentFocused = false; });
+    this.addEventListener('mouseenter', () => { this._isComponentFocused = true; });
+    this.addEventListener('mouseleave', () => { this._isComponentFocused = false; });
+    this.addEventListener('focusin', () => { this._isComponentFocused = true; });
+    this.addEventListener('focusout', () => { this._isComponentFocused = false; });
   }
 
   /** Minimum value of `scale`. */
@@ -148,7 +148,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   connectedCallback() {
     super.connectedCallback();
     this._createAnnouncer();
-    document.addEventListener('keydown', this.keyHandler);
+    document.addEventListener('keydown', this._keyHandler);
     document.addEventListener('fullscreenchange', this._fullscreenHandler);
     const canvasWrapper = this._wrapper;
     if (this._resizeObserver && canvasWrapper) {
@@ -161,12 +161,12 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
     }
-    document.removeEventListener('keydown', this.keyHandler);
+    document.removeEventListener('keydown', this._keyHandler);
     document.removeEventListener('fullscreenchange', this._fullscreenHandler);
-    if (this.announcer && this.announcer.parentNode) {
-      this.announcer.parentNode.removeChild(this.announcer);
+    if (this._announcer && this._announcer.parentNode) {
+      this._announcer.parentNode.removeChild(this._announcer);
     }
-    this.announcer = null;
+    this._announcer = null;
     clearTimeout(this._copiedTimer);
     this._copied = false;
   }
@@ -219,22 +219,32 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
      * @private
      */
     this._loadedSrc = this.src;
-    if (!this.src) {
-      return;
-    }
-    const src = this.src;
-    this.loading = true;
-    this.errorMessage = '';
+    /**
+     * Number of the last load started, to drop the results of older ones (also of the same `src`).
+     * @private
+     */
+    const loadId = this._loadId = (this._loadId || 0) + 1;
     /**
      * Whether the last load failed, to translate `errorMessage` again when the translations change.
      * @private
      */
     this._loadFailed = false;
+    this.errorMessage = '';
     this._resetShare();
+    if (!this.src) {
+      // Without `src` nothing is shown.
+      this.loading = false;
+      this._clearLoaded();
+      this._updatePannable();
+      return;
+    }
+    const src = this.src;
+    this.loading = true;
     try {
       const result = await this._loadSource(src);
       // A newer load started while this one was in progress: drop this result.
-      if (src !== this._loadedSrc) {
+      if (loadId !== this._loadId) {
+        this._discardLoaded(result);
         return;
       }
       this._applyLoaded(result);
@@ -246,7 +256,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
         this._prepareShare();
       }
     } catch (error) {
-      if (src !== this._loadedSrc) {
+      if (loadId !== this._loadId) {
         return;
       }
       console.error(`${this.localName}: error loading`, src, error);
@@ -256,6 +266,15 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
       this.announce(this.errorMessage);
       this._dispatch('error', { error });
     }
+  }
+
+  /**
+   * Drops the load in progress, if any: its result is discarded when it arrives. Called when the component
+   * is disconnected.
+   * @protected
+   */
+  _cancelLoad() {
+    this._loadId = (this._loadId || 0) + 1;
   }
 
   /**
@@ -271,8 +290,8 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
    * @param {string} text
    */
   announce(text) {
-    if (this.announcer && text) {
-      this.announcer.textContent = text;
+    if (this._announcer && text) {
+      this._announcer.textContent = text;
     }
   }
 
@@ -493,7 +512,16 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
       return this.filename;
     }
     const name = (this.src || '').split(/[?#]/)[0].split('/').pop();
-    return name && !this.src.startsWith('data:') && !this.src.startsWith('blob:') ? decodeURIComponent(name) : 'download';
+    return name && !this.src.startsWith('data:') && !this.src.startsWith('blob:') ? decodeURIComponent(name) : this._defaultDownloadName();
+  }
+
+  /**
+   * Name of the downloaded file when there is no `filename` and `src` has no name (`data:` and `blob:` URLs).
+   * @protected
+   * @returns {string}
+   */
+  _defaultDownloadName() {
+    return 'download';
   }
 
   /**
@@ -512,8 +540,8 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
    * Handles the keyboard shortcuts (listener on `document`).
    * @private
    */
-  handleKeyPress(e) {
-    if (!this.isComponentFocused || e.ctrlKey || e.metaKey || e.altKey) {
+  _handleKeyPress(e) {
+    if (!this._isComponentFocused || e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
     const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
@@ -592,17 +620,17 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
 
   /** @private */
   _createAnnouncer() {
-    if (this.announcer) {
+    if (this._announcer) {
       return;
     }
-    this.announcer = document.createElement('div');
-    this.announcer.setAttribute('role', 'status');
-    this.announcer.setAttribute('aria-live', 'polite');
-    this.announcer.setAttribute('aria-atomic', 'true');
-    Object.assign(this.announcer.style, {
+    this._announcer = document.createElement('div');
+    this._announcer.setAttribute('role', 'status');
+    this._announcer.setAttribute('aria-live', 'polite');
+    this._announcer.setAttribute('aria-atomic', 'true');
+    Object.assign(this._announcer.style, {
       position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden',
     });
-    document.body.appendChild(this.announcer);
+    document.body.appendChild(this._announcer);
   }
 
   // ----- Hooks for the viewers -----
@@ -624,6 +652,18 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   _applyLoaded(result) {}
 
   /**
+   * Removes the loaded file, when `src` is empty. Release here what `_applyLoaded()` stored.
+   * @protected
+   */
+  _clearLoaded() {}
+
+  /**
+   * Releases the result of a `_loadSource()` that is dropped because a newer load started.
+   * @protected
+   */
+  _discardLoaded(result) {}
+
+  /**
    * Whether a file is loaded.
    * @protected
    * @returns {boolean}
@@ -633,7 +673,7 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   }
 
   /**
-   * Called when `src` changes, before loading the new file.
+   * Called when `src` changes, before loading the new file (also when the new `src` is empty: then `_clearLoaded()` follows).
    * @protected
    */
   _onSrcChanged(changedProperties) {}

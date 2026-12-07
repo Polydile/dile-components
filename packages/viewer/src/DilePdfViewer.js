@@ -1,5 +1,4 @@
 import { html, css } from 'lit';
-import * as pdfjsLib from 'pdfjs-dist';
 import '@dile/iconlib/lucide-icons/chevron-left.js';
 import '@dile/iconlib/lucide-icons/chevron-right.js';
 import '@dile/iconlib/lucide-icons/shrink.js';
@@ -18,7 +17,26 @@ const COPY_MAX_SIZE = 4096;
 /** Values of `fit` that fit the page. */
 const FIT_MODES = ['width', 'page'];
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
+/** Promise of PDF.js, imported the first time a PDF is loaded. */
+let pdfjsPromise = null;
+
+/**
+ * Imports PDF.js and sets the URL of its worker, unless the app has set it before.
+ * @returns {Promise<typeof import('pdfjs-dist')>}
+ */
+function loadPdfjs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import('pdfjs-dist').then((pdfjsLib) => {
+      if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href;
+      }
+      return pdfjsLib;
+    });
+    // A failed import (network error) can be retried with the next load.
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
+  }
+  return pdfjsPromise;
+}
 
 /**
  * PDF viewer built on PDF.js, with a toolbar to change the page, zoom, switch to full screen, copy the current page
@@ -40,6 +58,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.mi
  *
  * The PDF at `src` must be on the same origin or served with CORS enabled. It is loaded on the first render
  * and again every time `src` changes to a different URL (the page goes back to `1`, unless `page` changes at the same time).
+ * PDF.js is imported the first time a PDF is loaded, so importing the component (or `index.js`) does not download it.
+ * The document loaded before is destroyed when `src` changes, and when the component is removed from the page
+ * (it is loaded again if the component is added back), so PDF.js releases its memory.
  *
  * @fires dile-pdf-viewer-opened - When the PDF is loaded and its first page rendered. `detail`: `{ numPages }`: total number of pages. Bubbles and is composed.
  * @fires dile-pdf-viewer-error - When the PDF fails to load. `detail`: `{ error }`: the PDF.js error. Bubbles and is composed.
@@ -109,14 +130,26 @@ export class DilePdfViewer extends DileViewerBase {
 
   constructor() {
     super();
-    this.filename = 'document.pdf';
     this.page = 1;
     this.numPages = 0;
     this.scale = 1.2;
     this.fit = '';
     this._fitting = false;
-    /** The loaded PDF.js document, or `null` before it loads. */
+    /**
+     * The loaded PDF.js document (`PDFDocumentProxy`), or `null` when there is none. Read only: the component
+     * destroys it when `src` changes or the component is disconnected.
+     */
     this.pdfDocument = null;
+    /**
+     * PDF.js loading task of the load in progress, destroyed when the load is dropped.
+     * @private
+     */
+    this._loadingTask = null;
+    /**
+     * Whether the document was released on disconnect, to load it again on reconnect.
+     * @private
+     */
+    this._released = false;
     /**
      * Size of the current page at scale 1, in CSS pixels, to compute the fit.
      * @private
@@ -170,15 +203,96 @@ export class DilePdfViewer extends DileViewerBase {
     }
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (this._released) {
+      this._released = false;
+      this.loadDocument();
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    // Release the memory of PDF.js (the document and its worker transport). Loaded again on reconnect.
+    if (this.pdfDocument || this._loadingTask) {
+      this._released = true;
+      this._cancelLoad();
+      this._destroyLoadingTask();
+      this._destroyDocument();
+    }
+  }
+
   /** @protected */
   async _loadSource(src) {
-    return pdfjsLib.getDocument({ url: src }).promise;
+    const pdfjsLib = await loadPdfjs();
+    // A load still in progress is dropped: stop it.
+    this._destroyLoadingTask();
+    const loadingTask = pdfjsLib.getDocument({ url: src });
+    this._loadingTask = loadingTask;
+    try {
+      return await loadingTask.promise;
+    } finally {
+      if (this._loadingTask === loadingTask) {
+        this._loadingTask = null;
+      }
+    }
   }
 
   /** @protected */
   _applyLoaded(pdfDocument) {
+    if (this.pdfDocument !== pdfDocument) {
+      this._destroyDocument();
+    }
     this.pdfDocument = pdfDocument;
     this.numPages = pdfDocument.numPages;
+  }
+
+  /** @protected */
+  _clearLoaded() {
+    this._destroyLoadingTask();
+    this._destroyDocument();
+    this.numPages = 0;
+  }
+
+  /** @protected */
+  _discardLoaded(pdfDocument) {
+    if (pdfDocument && pdfDocument !== this.pdfDocument) {
+      pdfDocument.destroy?.();
+    }
+  }
+
+  /**
+   * Destroys the loaded document, if any.
+   * @private
+   */
+  _destroyDocument() {
+    const pdfDocument = this.pdfDocument;
+    this.pdfDocument = null;
+    this._pageSize = null;
+    if (this._renderTask) {
+      this._renderTask.cancel?.();
+      this._renderTask = null;
+    }
+    if (pdfDocument) {
+      Promise.resolve(pdfDocument.destroy?.()).catch(() => {});
+    }
+  }
+
+  /**
+   * Destroys the loading task in progress, if any.
+   * @private
+   */
+  _destroyLoadingTask() {
+    const loadingTask = this._loadingTask;
+    this._loadingTask = null;
+    if (loadingTask) {
+      Promise.resolve(loadingTask.destroy?.()).catch(() => {});
+    }
+  }
+
+  /** @protected */
+  _defaultDownloadName() {
+    return 'document.pdf';
   }
 
   /** @protected */
@@ -243,7 +357,7 @@ export class DilePdfViewer extends DileViewerBase {
     // A white page, as on screen: PDF pages have no background of their own.
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    await pdfPage.render({ canvasContext: ctx, viewport }).promise;
+    await pdfPage.render({ canvas: null, canvasContext: ctx, viewport }).promise;
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The page could not be converted to PNG'))), 'image/png');
     });
@@ -349,8 +463,9 @@ export class DilePdfViewer extends DileViewerBase {
       return;
     }
     const renderId = ++this._renderId;
-    const pdfPage = await this.pdfDocument.getPage(this.page);
-    if (renderId !== this._renderId) {
+    const pdfDocument = this.pdfDocument;
+    const pdfPage = await pdfDocument.getPage(this.page);
+    if (renderId !== this._renderId || pdfDocument !== this.pdfDocument) {
       return;
     }
     const pageSize = pdfPage.getViewport({ scale: 1 });
@@ -375,7 +490,7 @@ export class DilePdfViewer extends DileViewerBase {
     this._applyZoomAnchor();
     this._updatePannable();
     const renderTask = pdfPage.render({
-      canvasContext: canvas.getContext('2d'),
+      canvas,
       viewport,
       transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : undefined,
     });
@@ -508,14 +623,14 @@ export class DilePdfViewer extends DileViewerBase {
 
   /** @protected */
   renderViewerContent() {
-    return html`<canvas id="canvas" role="img" aria-label="${this.getPageInfoText()}" ?hidden=${this.loading || !!this.errorMessage}></canvas>`;
+    return html`<canvas id="canvas" role="img" aria-label="${this.getPageInfoText()}" ?hidden=${this.loading || !!this.errorMessage || !this.pdfDocument}></canvas>`;
   }
 
   /** Goes to the previous page, if any, and dispatches `dile-pdf-viewer-page-changed`. */
   previousPage() {
     if (this.page > 1) {
       this.page -= 1;
-      this.dispatchPageChanged();
+      this._dispatchPageChanged();
     }
   }
 
@@ -523,7 +638,7 @@ export class DilePdfViewer extends DileViewerBase {
   nextPage() {
     if (this.page < this.numPages) {
       this.page += 1;
-      this.dispatchPageChanged();
+      this._dispatchPageChanged();
     }
   }
 
@@ -531,7 +646,7 @@ export class DilePdfViewer extends DileViewerBase {
   firstPage() {
     if (this.page > 1) {
       this.page = 1;
-      this.dispatchPageChanged();
+      this._dispatchPageChanged();
     }
   }
 
@@ -539,12 +654,15 @@ export class DilePdfViewer extends DileViewerBase {
   lastPage() {
     if (this.numPages && this.page < this.numPages) {
       this.page = this.numPages;
-      this.dispatchPageChanged();
+      this._dispatchPageChanged();
     }
   }
 
-  /** Dispatches `dile-pdf-viewer-page-changed` with the current page. */
-  dispatchPageChanged() {
+  /**
+   * Dispatches `dile-pdf-viewer-page-changed` with the current page.
+   * @private
+   */
+  _dispatchPageChanged() {
     this._dispatch('page-changed', { page: this.page, numPages: this.numPages });
   }
 

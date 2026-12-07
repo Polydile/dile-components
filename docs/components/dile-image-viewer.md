@@ -39,7 +39,7 @@ Any image format the browser can show is supported (PNG, JPG, GIF, WebP, AVIF, S
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `src` | `String` | `""` | URL of the image. Changing it loads the new image. |
+| `src` | `String` | `""` | URL of the image. Changing it loads the new image; empty, the viewer shows nothing. |
 | `alt` | `String` | `""` | Alternative text of the image, for assistive technologies. |
 | `filename` | `String` | `""` | File name used to download the image. When empty, the name in `src` is used. |
 | `scale` | `Number` | `1` | Zoom level, relative to the size that fits the image in the viewer: at `1` the whole image is visible. Range: `0.25` to `5`, in steps of `0.25`. |

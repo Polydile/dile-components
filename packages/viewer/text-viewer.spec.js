@@ -40,6 +40,29 @@ describe('dile-text-viewer', () => {
     expect(page(el).querySelector('b')).toBeNull();
   });
 
+  it('shows nothing when src is set to an empty string', async () => {
+    mockFetch('Some text');
+    const { el } = await renderViewer();
+    el.src = '';
+    await el.updateComplete;
+    await el.updateComplete;
+
+    expect(el.loading).toBe(false);
+    expect(el.text).toBeNull();
+    expect(page(el).hidden).toBe(true);
+    expect(el.shadowRoot.querySelector('.Notice')).toBeNull();
+  });
+
+  it('does not show the loading notice without src', async () => {
+    document.body.innerHTML = '<dile-text-viewer></dile-text-viewer>';
+    const el = document.body.querySelector('dile-text-viewer');
+    await el.updateComplete;
+    await el.updateComplete;
+
+    expect(el.loading).toBe(false);
+    expect(el.shadowRoot.querySelector('.Notice')).toBeNull();
+  });
+
   it('shows an error notice when the file cannot be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mockFetch('', { ok: false });

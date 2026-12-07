@@ -8,6 +8,12 @@ Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). O
 
 - `@dile/ui` and `@dile/iconlib` are now peer dependencies, no longer in `dependencies`: install them in your project (`npm i @dile/ui @dile/iconlib`), so the app shares one copy and its custom elements are registered once.
 - Needs `@dile/ui` 4. The `language` of the viewers has no default value any more (it was `"en"`): when it is not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English). On a page with `<html lang="es">` the interface is now in Spanish. Set `language="en"` to keep it in English.
+- PDF.js updated from `pdfjs-dist` 4 to 6 (`^6.5.438`). The `^4.0.0` range allowed the 4.0 and 4.1 versions, affected by CVE-2024-4367 (arbitrary JavaScript execution when opening a malicious PDF). PDF.js 6 needs a modern browser.
+- `dile-pdf-viewer` imports PDF.js the first time a PDF is loaded, not when the module is imported: importing `@dile/viewer` (its `index.js`) to use `detectViewerType()` or `DileViewerBase` no longer downloads PDF.js. The worker URL is only set when the app has not set `GlobalWorkerOptions.workerSrc` before.
+- An empty `src` shows nothing in every viewer: a viewer without `src` no longer shows the loading notice forever, and setting `src` to `""` removes the file shown (before, the previous file stayed, with copy, share and download active). `loading` is `false` without `src`.
+- `dile-pdf-viewer`: `filename` has no default value (it was `"document.pdf"`), as in the other viewers: the download takes the name in `src`, and `"document.pdf"` only for `blob:` and `data:` URLs. `dile-viewer` no longer passes `"document.pdf"` either. Set `filename` to keep a fixed name.
+- Internal members renamed with `_`: `isComponentFocused`, `announcer`, `keyHandler` and `handleKeyPress()` of the viewers, and `dispatchPageChanged()` of `dile-pdf-viewer`. They were documented as private.
+- `DileViewerBase`: viewers implement `_clearLoaded()`, called when `src` is empty, and can implement `_discardLoaded(result)` (the result of a load dropped because a newer one started) and `_defaultDownloadName()`. `_cancelLoad()` drops the load in progress.
 - The package was renamed from `@dile/pdf-viewer` to `@dile/viewer`, as it now has several viewers. `@dile/pdf-viewer` is deprecated on npm: its last version (0.3.1) only re-exports this one, and it is no longer in the repository.
 
 ### Added
@@ -31,6 +37,7 @@ Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). O
 
 ### Fixed
 
-- `@dile/ui` is declared as a dependency. The viewers imported its i18n mixin without declaring it, so installs that did not have `@dile/ui` for another reason failed.
+- `dile-pdf-viewer` released no memory of PDF.js: the documents are now destroyed when `src` changes, when a load is dropped because `src` changed while loading, and when the component is removed from the page (the PDF is loaded again if it is added back).
+- Calling `loadDocument()` again with the same `src` while a load was in progress could apply the results of both loads: only the last one is applied.
 - In full screen, the canvas area did not fill the screen when the page styled the viewer with `display: block` (styles of the page win over `:host`), so a `--dile-*-viewer-canvas-max-height` still seemed to apply. The full screen layout now always applies.
 - When a file failed to load before the translations were imported, `errorMessage` was `undefined` and no notice was shown. Now there is always a message, translated when the translations arrive or the language changes.

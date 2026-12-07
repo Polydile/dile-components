@@ -78,7 +78,7 @@ The loader is only called the first time a file of that language is shown. The e
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `src` | `String` | `""` | URL of the file. Changing it loads the new file. |
+| `src` | `String` | `""` | URL of the file. Changing it loads the new file; empty, the viewer shows nothing. |
 | `filename` | `String` | `""` | File name used to download the file. When empty, the name in `src` is used. |
 | `scale` | `Number` | `1` | Zoom of the font size. Range: `0.5` to `3`, in steps of `0.1`. |
 | `text` | `String` | `null` | Text of the loaded file (read only). |

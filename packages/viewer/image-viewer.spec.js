@@ -52,6 +52,18 @@ describe('dile-image-viewer', () => {
     expect(el.shadowRoot.querySelector('.Stage').hidden).toBe(false);
   });
 
+  it('shows nothing when src is set to an empty string', async () => {
+    const { el } = await renderViewer();
+    el.src = '';
+    await el.updateComplete;
+    await el.updateComplete;
+
+    expect(el.loading).toBe(false);
+    expect(el.naturalWidth).toBe(0);
+    expect(el.shadowRoot.querySelector('.Stage').hidden).toBe(true);
+    expect(el.shadowRoot.querySelector('.Notice')).toBeNull();
+  });
+
   it('shows an error notice and dispatches dile-image-viewer-error when the image fails to load', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     document.body.innerHTML = '<dile-image-viewer src="data:image/png;base64,broken"></dile-image-viewer>';
@@ -360,7 +372,7 @@ describe('dile-image-viewer', () => {
       expect(await el.copy()).toBe(false);
 
       expect((await failed).detail.error.message).toContain('CORS');
-      expect(el.announcer.textContent).toBe('Could not copy to the clipboard.');
+      expect(el._announcer.textContent).toBe('Could not copy to the clipboard.');
     });
 
     it('copies with the C key and shows a check in the button for a moment', async () => {
@@ -375,7 +387,7 @@ describe('dile-image-viewer', () => {
 
       expect(clipboard.write).toHaveBeenCalledTimes(1);
       expect(copyButton(el).querySelector('dile-lucide-icon-check')).toBeTruthy();
-      expect(el.announcer.textContent).toBe('Copied to the clipboard.');
+      expect(el._announcer.textContent).toBe('Copied to the clipboard.');
       await vi.waitFor(() => expect(copyButton(el).querySelector('dile-lucide-icon-copy')).toBeTruthy(), { timeout: 3000 });
     });
 
@@ -466,7 +478,7 @@ describe('dile-image-viewer', () => {
 
       expect(await el.share()).toBe(false);
       expect((await failed).detail.error.name).toBe('NotAllowedError');
-      expect(el.announcer.textContent).toBe('Could not share the file.');
+      expect(el._announcer.textContent).toBe('Could not share the file.');
     });
   });
 

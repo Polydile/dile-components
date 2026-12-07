@@ -42,14 +42,15 @@ Use the component:
 
 ### Properties
 
-- **src**: String, URL to the PDF file to display. Required for the viewer to load. Changing it to a different URL loads the new document and goes back to page `1` (unless `page` changes at the same time).
-- **filename**: String, name of the PDF file for download. Default: `"document.pdf"`
+- **src**: String, URL to the PDF file to display. Changing it to a different URL loads the new document and goes back to page `1` (unless `page` changes at the same time). Empty (the default), the viewer shows nothing: setting it to `""` removes the document shown.
+- **filename**: String, name of the PDF file for download. Default: `""`: the name in `src` is used, or `"document.pdf"` for `blob:` and `data:` URLs.
 - **page**: Number, current page to display. Default: `1`. Must be between 1 and `numPages`.
 - **numPages**: Number (read-only), total number of pages in the PDF document.
 - **scale**: Number, zoom level: at `1` the page is drawn at its size in PDF points as CSS pixels. Default: `1.2`. Range: 0.5 to 3. Increments of 0.2. With `fit`, the component sets it to the scale that fits the page (see [Fitting the page](#fitting-the-page)).
 - **fit**: String, fits the page to the canvas area: `"width"` (the page fills the width), `"page"` (the whole page is visible) or empty (default: the page is drawn at `scale`). Its value does not change when the user zooms.
 - **loading**: Boolean (read-only), indicates if the PDF is being loaded.
 - **errorMessage**: String (read-only), error message if PDF loading failed.
+- **pdfDocument**: Object (read-only), the PDF.js document (`PDFDocumentProxy`) loaded, or `null`. The component destroys it when `src` changes or the component is removed from the page.
 - **language**: String, interface language. Supported: `"en"`, `"es"`. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`), falling back to English.
 - **hideDownload**: Boolean, attribute `hide-download`. Does not render the download button of the toolbar, for apps that already have their own. The `download()` method still works. Default: `false`.
 - **hideFullscreen**: Boolean, attribute `hide-fullscreen`. Does not render the full screen button of the toolbar. It is not rendered either when the browser does not allow full screen. Default: `false`.
@@ -150,6 +151,13 @@ When the page does not fit in the canvas area, for example after zooming in, you
 - Screen reader support for all controls
 - High contrast toolbar and canvas for visibility
 - Minimum touch target size (44×44 px) for all buttons
+
+### PDF.js
+
+The viewer uses [PDF.js](https://mozilla.github.io/pdf.js/) (`pdfjs-dist` 6). It is imported the first time a PDF is loaded, so importing the component, or the `index.js` of the package, does not download it.
+
+- The worker of PDF.js is loaded from `pdfjs-dist/build/pdf.worker.min.mjs`. To serve it from another URL, set `GlobalWorkerOptions.workerSrc` of `pdfjs-dist` before the first PDF loads: the component keeps it.
+- The document loaded is destroyed when `src` changes and when the component is removed from the page, so PDF.js releases its memory. If the component is added back, it loads the PDF again.
 
 ## CSS Custom Properties
 

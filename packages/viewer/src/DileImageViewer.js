@@ -153,6 +153,13 @@ export class DileImageViewer extends DileViewerBase {
   }
 
   /** @protected */
+  _clearLoaded() {
+    this._imageSrc = '';
+    this.naturalWidth = 0;
+    this.naturalHeight = 0;
+  }
+
+  /** @protected */
   _isLoaded() {
     return !!this._imageSrc;
   }

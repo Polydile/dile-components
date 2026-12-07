@@ -230,7 +230,7 @@ export class DileViewer extends DileI18nMixin(LitElement) {
         return html`
           <dile-pdf-viewer
             src="${this._shownSrc}"
-            filename="${this.filename || 'document.pdf'}"
+            filename="${this.filename}"
             page="${ifDefined(this.page)}"
             scale="${ifDefined(this.scale)}"
             fit="${ifDefined(this.fit)}"

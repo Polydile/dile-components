@@ -259,13 +259,10 @@ export class DileWebViewer extends DileViewerBase {
   }
 
   /** @protected */
-  _onSrcChanged() {
-    // Without `src` nothing is loaded: remove the page shown.
-    if (!this.src) {
-      this._resolveFrameLoad = null;
-      this._urlRejected = false;
-      this.resolvedUrl = '';
-    }
+  _clearLoaded() {
+    this._resolveFrameLoad = null;
+    this._urlRejected = false;
+    this.resolvedUrl = '';
   }
 
   /** @protected */

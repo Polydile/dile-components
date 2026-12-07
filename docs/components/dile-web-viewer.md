@@ -66,7 +66,7 @@ Your own app may also need to allow the site in its Content Security Policy (`fr
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `src` | `String` | `""` | URL of the page: `http:`, `https:` or `blob:`, absolute or relative to the page. Changing it loads the new page. |
+| `src` | `String` | `""` | URL of the page: `http:`, `https:` or `blob:`, absolute or relative to the page. Changing it loads the new page; empty, the viewer shows nothing. |
 | `label` | `String` | `""` | Accessible name of the iframe. For `blob:` URLs it is also the text of the toolbar (otherwise the toolbar shows the host of the page). |
 | `sandbox` | `String` | `""` | Tokens of the `sandbox` attribute of the iframe, separated by spaces. See [Sandbox tokens](#sandbox-tokens). Changing it (or `allow`, or `referrerPolicy`) reloads the page, as the browsers only apply them on navigation. |
 | `allow` | `String` | `""` | Permissions policy of the iframe (`allow` attribute), e.g. `"fullscreen; clipboard-write"`. |

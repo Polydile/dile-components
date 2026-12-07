@@ -172,6 +172,11 @@ export class DileTextViewer extends DileViewerBase {
     this.text = text;
   }
 
+  /** @protected */
+  _clearLoaded() {
+    this.text = null;
+  }
+
   updated(changedProperties) {
     super.updated(changedProperties);
     if (['text', 'syntax', 'filename', 'src'].some((name) => changedProperties.has(name))) {

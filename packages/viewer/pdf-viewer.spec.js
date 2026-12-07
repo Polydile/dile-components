@@ -21,6 +21,7 @@ describe('dile-pdf-viewer', () => {
         render: () => ({ promise: Promise.resolve() }),
       })),
       getData: vi.fn(async () => new Uint8Array([1, 2, 3, 4])),
+      destroy: vi.fn(async () => {}),
     };
   }
 
@@ -365,7 +366,7 @@ describe('dile-pdf-viewer', () => {
     mockSuccessfulLoad({ numPages: 3 });
     const el = await renderViewer();
 
-    expect(el.isComponentFocused).toBe(false);
+    expect(el._isComponentFocused).toBe(false);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
     expect(el.page).toBe(1);
@@ -407,6 +408,43 @@ describe('dile-pdf-viewer', () => {
     expect(clickedAnchor).toBeTruthy();
     expect(clickedAnchor.download).toBe('report.pdf');
     expect(clickedAnchor.href).toContain('blob:');
+  });
+
+  it('renders the page on the canvas of the component with the canvas parameter of PDF.js', async () => {
+    const render = vi.fn(() => ({ promise: Promise.resolve() }));
+    const doc = createFakePdfDocument();
+    doc.getPage = vi.fn(async () => ({
+      getViewport: ({ scale }) => ({ width: 200 * scale, height: 300 * scale }),
+      render,
+    }));
+    mockGetDocument.mockReturnValue({ promise: Promise.resolve(doc) });
+    const el = await renderViewer();
+
+    const params = render.mock.calls.at(-1)[0];
+    expect(params.canvas).toBe(el.shadowRoot.querySelector('canvas'));
+    expect(params.canvasContext).toBeUndefined();
+  });
+
+  describe('download name', () => {
+    async function downloadName(el) {
+      let clickedAnchor = null;
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+        clickedAnchor = this;
+      });
+      await el.download();
+      return clickedAnchor.download;
+    }
+
+    it('takes the name from src when filename is empty', async () => {
+      const el = await renderViewer('src="/files/annual%20report.pdf?v=2"');
+      expect(el.filename).toBe('');
+      expect(await downloadName(el)).toBe('annual report.pdf');
+    });
+
+    it('uses "document.pdf" when src has no name', async () => {
+      const el = await renderViewer('src="blob:http://localhost/1234"');
+      expect(await downloadName(el)).toBe('document.pdf');
+    });
   });
 
   describe('hide-download', () => {
@@ -938,6 +976,86 @@ describe('dile-pdf-viewer', () => {
 
       expect(el.numPages).toBe(7);
     });
+
+    it('destroys the previous document when src changes', async () => {
+      const first = mockSuccessfulLoad();
+      const el = await renderViewer();
+
+      const second = mockSuccessfulLoad();
+      const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+      el.src = 'other.pdf';
+      await opened;
+
+      expect(first.destroy).toHaveBeenCalledTimes(1);
+      expect(second.destroy).not.toHaveBeenCalled();
+      expect(el.pdfDocument).toBe(second);
+    });
+
+    it('destroys a document whose load was dropped, and stops its loading task', async () => {
+      const el = await renderViewer();
+      const slow = createDeferred();
+      const slowTask = { promise: slow.promise, destroy: vi.fn(async () => {}) };
+      mockGetDocument.mockReturnValueOnce(slowTask);
+      el.src = 'slow.pdf';
+      await el.updateComplete;
+      await vi.waitFor(() => expect(mockGetDocument).toHaveBeenCalledTimes(2));
+
+      mockSuccessfulLoad();
+      const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+      el.src = 'fast.pdf';
+      await opened;
+      expect(slowTask.destroy).toHaveBeenCalled();
+
+      const late = createFakePdfDocument({ numPages: 9 });
+      slow.resolve(late);
+      await vi.waitFor(() => expect(late.destroy).toHaveBeenCalled());
+    });
+
+    it('shows nothing when src is set to an empty string', async () => {
+      const doc = mockSuccessfulLoad({ numPages: 4 });
+      const el = await renderViewer();
+      el.src = '';
+      await el.updateComplete;
+      await el.updateComplete;
+
+      expect(doc.destroy).toHaveBeenCalled();
+      expect(el.pdfDocument).toBeNull();
+      expect(el.numPages).toBe(0);
+      expect(el.loading).toBe(false);
+      expect(el.errorMessage).toBe('');
+      expect(el.shadowRoot.querySelector('canvas').hidden).toBe(true);
+      expect(el.shadowRoot.querySelector('.Notice')).toBeNull();
+    });
+
+    it('does not show the loading notice without src', async () => {
+      document.body.innerHTML = '<dile-pdf-viewer></dile-pdf-viewer>';
+      const el = document.body.querySelector('dile-pdf-viewer');
+      await waitForTranslations(el);
+      await el.updateComplete;
+
+      expect(el.loading).toBe(false);
+      expect(el.shadowRoot.querySelector('.Notice')).toBeNull();
+      expect(mockGetDocument).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('disconnection', () => {
+    it('destroys the document when disconnected and loads it again when connected back', async () => {
+      const doc = mockSuccessfulLoad();
+      const el = await renderViewer();
+
+      el.remove();
+      expect(doc.destroy).toHaveBeenCalledTimes(1);
+      expect(el.pdfDocument).toBeNull();
+
+      const again = mockSuccessfulLoad();
+      const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+      document.body.appendChild(el);
+      await opened;
+
+      expect(mockGetDocument).toHaveBeenCalledTimes(2);
+      expect(el.pdfDocument).toBe(again);
+    });
   });
   describe('copy and share', () => {
     const stubs = [];
@@ -993,7 +1111,7 @@ describe('dile-pdf-viewer', () => {
       expect(clipboard.items[0].type).toBe('image/png');
       const bitmap = await createImageBitmap(clipboard.items[0]);
       expect([bitmap.width, bitmap.height]).toEqual([400, 600]);
-      expect(el.announcer.textContent).toBe('Copied to the clipboard.');
+      expect(el._announcer.textContent).toBe('Copied to the clipboard.');
     });
 
     it('copies with the C key, labels the button and mentions the key in the shortcuts', async () => {
@@ -1032,7 +1150,7 @@ describe('dile-pdf-viewer', () => {
       expect(await el.copy()).toBe(false);
 
       expect((await failed).detail.error.name).toBe('NotAllowedError');
-      expect(el.announcer.textContent).toBe('Could not copy to the clipboard.');
+      expect(el._announcer.textContent).toBe('Could not copy to the clipboard.');
     });
 
     it('hides the copy button with hide-copy and when the clipboard cannot be written', async () => {
