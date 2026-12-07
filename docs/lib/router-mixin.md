@@ -17,7 +17,7 @@ This mixin installs in your application’s root component and separates routing
 Import the mixin into the root component:
 
 ```javascript
-import { DileAppRouter } from '@dile/lib';
+import { DileAppRouter } from '@dile/lib/router.js';
 ```
 
 ## Implement the mixin
@@ -111,6 +111,8 @@ export const routes = [
 ### dile-lib-navigate events
 
 While the component that implements this mixin is connected, it listens for `dile-lib-navigate` events on `document` (the event is dispatched there, not on the elements that request the navigation). This handler detects programmatic navigation requests from other components: it pushes the URL to the history, goes to the route and sets the document title when one is given.
+
+The URL can have a query string and a hash (`goToUrl('/games?page=2#top')`): they stay in the location, and the route is matched with the pathname. The navigations run in order: if one is requested while another is still in progress (for example, while a lazy `enter()` is importing its component), it runs after it, so the page shown is always the one of the last URL requested.
 
 These handlers are essential so components like [**DileRouterLink**](/lib/router-link-component/) and the [**DileAppNavigate**](/lib/navigate-mixin/) mixin from **@dile/lib** can trigger the routing system and navigate to other pages.
 

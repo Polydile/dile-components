@@ -34,7 +34,7 @@ This action allows you to show a positive (success) feedback message in the stor
 
 ```javascript
 import { store } from '../redux/store.js';
-import { positiveFeedback } from '@dile/lib';
+import { positiveFeedback } from '@dile/lib/redux.js';
 
 store.dispatch(positiveFeedback('Record saved successfully'));
 ```
@@ -45,7 +45,7 @@ This action allows you to show a negative (error) feedback message in the store.
 
 ```javascript
 import { store } from '../redux/store.js';
-import { negativeFeedback } from '@dile/lib';
+import { negativeFeedback } from '@dile/lib/redux.js';
 
 store.dispatch(negativeFeedback('An error occurred while saving'));
 ```
@@ -56,7 +56,7 @@ This action allows you to show a neutral (informational) feedback message in the
 
 ```javascript
 import { store } from '../redux/store.js';
-import { neutralFeedback } from '@dile/lib';
+import { neutralFeedback } from '@dile/lib/redux.js';
 
 store.dispatch(neutralFeedback('Please wait while processing'));
 ```
@@ -67,7 +67,7 @@ This action activates the loading state. Useful for indicating that an operation
 
 ```javascript
 import { store } from '../redux/store.js';
-import { startLoading } from '@dile/lib';
+import { startLoading } from '@dile/lib/redux.js';
 
 store.dispatch(startLoading());
 ```
@@ -78,7 +78,7 @@ This action deactivates the loading state. It should be executed when the operat
 
 ```javascript
 import { store } from '../redux/store.js';
-import { stopLoading } from '@dile/lib';
+import { stopLoading } from '@dile/lib/redux.js';
 
 store.dispatch(stopLoading());
 ```
@@ -88,13 +88,13 @@ store.dispatch(stopLoading());
 This action displays a modal message with customization options. It expects an object with the following properties:
 
 - `message` (string): The message to display  
-- `label` (string, optional): The button text (defaults to "Close")  
-- `icon` (string, optional): The icon name ('info', 'warning', 'success', 'error')  
-- `iconClass` (string, optional): Custom CSS class for the icon  
+- `label` (string, optional): The button text. Without it, the button shows "Close" in the language of the page (the `modal.close` text of `@dile/ui`)  
+- `icon` (string, optional): The icon name ('info', 'warning', 'success', 'error'), or a `"family.name"` string of `@dile/iconlib`. The state keeps the name, so it stays serializable; `DileAppModalFeedback` turns it into the icon  
+- `iconClass` (string, optional): CSS class for the icon, instead of the one of the named icon (`neutral`, `warning`, `success` or `error`, which set its color)  
 
 ```javascript
 import { store } from '../redux/store.js';
-import { modalMessage } from '@dile/lib';
+import { modalMessage } from '@dile/lib/redux.js';
 
 store.dispatch(modalMessage({
   message: 'Operation completed successfully',
@@ -109,7 +109,7 @@ This action closes the feedback modal.
 
 ```javascript
 import { store } from '../redux/store.js';
-import { modalClose } from '@dile/lib';
+import { modalClose } from '@dile/lib/redux.js';
 
 store.dispatch(modalClose());
 ```

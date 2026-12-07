@@ -1,6 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { feedbackSlice } from '@dile/lib';
-import { userSlice } from '@dile/lib';
+import { feedbackSlice, userSlice } from '@dile/lib/redux.js';
 
 export const store = configureStore({
   reducer: {

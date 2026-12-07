@@ -48,7 +48,7 @@ This action stores the user data in the store. It expects an object containing t
 
 ```javascript
 import { store } from '../redux/store.js';
-import { storeUser } from '@dile/lib';
+import { storeUser } from '@dile/lib/redux.js';
 
 store.dispatch(storeUser(user));
 ```
@@ -59,7 +59,7 @@ This action removes the user data from the store and marks the user as logged ou
 
 ```javascript
 import { store } from '../redux/store.js';
-import { removeUser } from '@dile/lib';
+import { removeUser } from '@dile/lib/redux.js';
 
 store.dispatch(removeUser());
 ```
@@ -70,7 +70,7 @@ This action stores the authentication token in the store. It expects the token a
 
 ```javascript
 import { store } from '../redux/store.js';
-import { storeToken } from '@dile/lib';
+import { storeToken } from '@dile/lib/redux.js';
 
 store.dispatch(storeToken(token));
 ```
@@ -81,7 +81,7 @@ This action marks the user state as initialized. It’s useful to indicate that 
 
 ```javascript
 import { store } from '../redux/store.js';
-import { setInitialized } from '@dile/lib';
+import { setInitialized } from '@dile/lib/redux.js';
 
 store.dispatch(setInitialized());
 ```

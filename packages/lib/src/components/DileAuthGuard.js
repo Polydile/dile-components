@@ -7,7 +7,8 @@ import '@dile/ui/components/spinner/spinner-block.js';
  * Factory of a guard component connected to the Redux store: it shows its content only to logged-in
  * users. While the user state is not initialized it shows a spinner; once initialized, it renders the
  * slot if `state.user.isLoggedIn` and `validateAdditionalRules()` pass, otherwise it navigates to
- * `guestRedirectUrl`. Call it with your store and register the tag yourself:
+ * `guestRedirectUrl` (once per connection; if the user logs out later, it hides the content and redirects
+ * again). Call it with your store and register the tag yourself:
  * `customElements.define('dile-auth-guard', DileAuthGuard(store))`.
  *
  * @param {object} store - The Redux store of the application, with the `user` slice of `@dile/lib`.
@@ -49,9 +50,9 @@ export const DileAuthGuard = (store) => class extends DileAppNavigate(DileState(
     `;
   }
 
-  firstUpdated() {
-    const currentState = this.getState();
-    this.stateChanged(currentState);
+  connectedCallback() {
+    this._redirected = false;
+    super.connectedCallback();
   }
 
   /**
@@ -59,14 +60,17 @@ export const DileAuthGuard = (store) => class extends DileAppNavigate(DileState(
    * @param {object} state - The Redux state.
    */
   stateChanged(state) {
-    if(!state) return;
-    if (state.user.isInitialized) {
-      if(state.user.isLoggedIn && this.validateAdditionalRules(state)) {
-        this.loaded = true;
-      } else {
+    if (!state?.user?.isInitialized) return;
+    if (state.user.isLoggedIn && this.validateAdditionalRules(state)) {
+      this.loaded = true;
+      this._redirected = false;
+    } else {
+      this.loaded = false;
+      if (!this._redirected) {
+        this._redirected = true;
         this.goToUrl(this.guestRedirectUrl, this.pageTitle);
       }
-    } 
+    }
   }
 
   /**

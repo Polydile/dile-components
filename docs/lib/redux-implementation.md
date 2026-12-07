@@ -16,6 +16,14 @@ The **@dile/lib** package requires Redux and Redux Toolkit to unlock its full po
 
 > Redux is sometimes called overly complex for what it offers, but since Redux Toolkit appeared, things have simplified greatly. We don’t consider it problematic and value its benefits.
 
+## Installation
+
+`@reduxjs/toolkit` is a peer dependency of **@dile/lib**: install it in your project, so the store you create with `configureStore()` and the slices of **@dile/lib** share one copy of Redux Toolkit.
+
+```bash
+npm i @dile/lib @dile/ui @reduxjs/toolkit
+```
+
 ## Redux slices
 
 To simplify Redux integration in applications, we now have [Redux Toolkit](https://redux-toolkit.js.org/), which eliminates most boilerplate code.
@@ -29,7 +37,7 @@ This Redux Toolkit slice offers utilities for managing dialog components.
 Import it like this:
 
 ```javascript
-import { feedbackSlice } from '@dile/lib';
+import { feedbackSlice } from '@dile/lib/redux.js';
 ```
 
 To interact with feedback actions in your application components, implement the [DileFeedback mixin](/lib/feedback-mixin/), which provides methods to manage various dialog types and loading states.
@@ -43,7 +51,7 @@ This slice enables the typical state needed to store the application user.
 Import it like this:
 
 ```javascript
-import { userSlice } from '@dile/lib';
+import { userSlice } from '@dile/lib/redux.js';
 ```
 
 For more information about this slice, see the [**Redux User Slice**](/lib/redux-user-slice/) page.
@@ -57,8 +65,7 @@ Here’s the code to configure the store using Redux Toolkit and **@dile/lib** s
 
 ```javascript
 import { configureStore } from '@reduxjs/toolkit';
-import { feedbackSlice } from '@dile/lib';
-import { userSlice } from '@dile/lib';
+import { feedbackSlice, userSlice } from '@dile/lib/redux.js';
 
 export const store = configureStore({
   reducer: {

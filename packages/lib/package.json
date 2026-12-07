@@ -3,6 +3,8 @@
   "version": "1.5.5",
   "description": "Common App libraries, mixins and helpers",
   "main": "index.js",
+  "type": "module",
+  "sideEffects": false,
   "customElements": "custom-elements.json",
   "scripts": {
     "test": "test",
@@ -27,11 +29,11 @@
   "dependencies": {
     "@dile/icons": "^2.5.3",
     "@lit-labs/router": "^0.1.4",
-    "@reduxjs/toolkit": "^2.5.1",
     "lit": "^2.7.0 || ^3.0.0"
   },
   "peerDependencies": {
-    "@dile/ui": "^3.31.0"
+    "@dile/ui": "^3.31.0",
+    "@reduxjs/toolkit": "^2.5.1"
   },
   "gitHead": "63290ee41360dbeb54ac9515347274b9aef653b0"
 }

@@ -31,7 +31,7 @@ You need to provide the store you want the component to connect to as an argumen
 Here’s an example code snippet:
 
 ```javascript
-import { DileAppLoading } from "@dile/lib";
+import { DileAppLoading } from "@dile/lib/app-loading.js";
 import { store } from "../../redux/store.js";
 
 

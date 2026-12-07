@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { store } from '../redux/store.js';
-import { modalMessage } from '@dile/lib';
+import { modalMessage } from '@dile/lib/redux.js';
 import { FeedbackMixin } from '../mixins/FeedbackMixin.js';
 
 export class DemoApp extends FeedbackMixin(LitElement) {
@@ -90,7 +90,7 @@ export class DemoApp extends FeedbackMixin(LitElement) {
   }
 
   openModalWarning() {
-    this.modalFeedback('This is a warning message!!', 'Close', 'warning');
+    this.modalFeedback('This is a warning message!!', undefined, 'warning');
   }
 
   openModalSuccess() {
@@ -98,7 +98,7 @@ export class DemoApp extends FeedbackMixin(LitElement) {
   }
 
   openModalError() {
-    this.modalFeedback('An error status code was received performing this operation', 'Close', 'error');
+    this.modalFeedback('An error status code was received performing this operation', undefined, 'error');
   }
 
   openModalInfo() {

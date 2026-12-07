@@ -4,7 +4,7 @@ const MODAL_DEFAULT_MESSAGE = {
   message: '',
   icon: null,
   iconClass: null,
-  label: 'Close',
+  label: null,
   items: [],
 }
 

@@ -17,7 +17,7 @@ The `DileAppNavigate` mixin from `@dile/lib` provides a method to programmatical
 Import the mixin as follows:
 
 ```javascript
-import { DileAppNavigate } from '@dile/lib';
+import { DileAppNavigate } from '@dile/lib/navigate.js';
 ```
 
 Apply it to your component class:

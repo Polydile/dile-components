@@ -28,7 +28,7 @@ You need to pass the store you want the component to connect with to the factory
 Here's an example:
 
 ```javascript
-import { DileAppModalFeedback } from "@dile/lib";
+import { DileAppModalFeedback } from "@dile/lib/app-modal-feedback.js";
 import { store } from "../../redux/store.js";
 
 customElements.define('dile-app-modal', DileAppModalFeedback(store));
@@ -57,5 +57,9 @@ Then, use it by adding its tag — in this case `'dile-app-modal'` — to your H
 ```
 
 That’s all! The component will be active, waiting for modal feedback messages to appear.
+
+### Close button text
+
+When the message has no `label`, the close button shows "Close" in the language of the page, like the default texts of `@dile/ui`: the closest `lang` attribute, `setDefaultLanguage()`, the `lang` of the document, then English. English and Spanish are bundled; add languages or change the text with the `modal.close` entry of `DILE_TEXTS` (`@dile/ui/lib/language/texts.js`).
 
 > Since the component is linked with the Redux store, there’s no need for additional bindings to receive data from other components in the app. You can trigger it using the methods provided by the [Feedback Mixin](/lib/feedback-mixin/) (such as `modalFeedback()` and `closeModalFeedback()`).

@@ -24,7 +24,7 @@ Here's an example:
 
 ```javascript
 import { store } from '../redux/store.js';
-import { DileState } from '@dile/lib';
+import { DileState } from '@dile/lib/state.js';
 
 export class DileApp extends DileState(store)(LitElement) {
    stateChanged(state) {

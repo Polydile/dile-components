@@ -3,12 +3,16 @@ import { DileState } from '../lib/DileState.js';
 import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/button/button.js';
+import { dileText } from '@dile/ui/lib/language/texts.js';
 import { modalClose } from '../redux/feedback-slice.js';
+import { resolveFeedbackIcon } from '../lib/feedbackIcons.js';
 
 /**
  * Factory of a modal component connected to the Redux store: it shows the messages dispatched with
  * `modalFeedback()` of the `DileFeedback` mixin (message, optional icon and list of items, close button)
- * and closes with `closeModalFeedback()`. Call it with your store and register the tag yourself:
+ * and closes with `closeModalFeedback()`. Without a `label`, the close button shows "Close" in the
+ * language of the page (the `modal.close` text of `DILE_TEXTS`, `@dile/ui/lib/language/texts.js`).
+ * Call it with your store and register the tag yourself:
  * `customElements.define('dile-app-modal', DileAppModalFeedback(store))`.
  *
  * @param {object} store - The Redux store of the application, with the `feedback` slice of `@dile/lib`.
@@ -57,7 +61,7 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
 
   static get properties() {
     return {
-      /** Message of the store (`state.feedback.modalMessage`): `{ message, label, icon, iconClass, items }`. Set from the store. */
+      /** Message of the store (`state.feedback.modalMessage`): `{ message, label, icon, iconClass, items }`, where `icon` is a name (`info`, `warning`, `success`, `error` or a `"family.name"` string of `@dile/iconlib`). Set from the store. */
       incomingMsg: { type: Object },
       /** Whether the modal is open (`state.feedback.modalOpened`). Set from the store. */
       modalOpened: { type: Boolean },
@@ -106,11 +110,12 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
    * @protected
    */
   get modalElement() {
+      const icon = resolveFeedbackIcon(this.incomingMsg?.icon, this.incomingMsg?.iconClass);
       return html`
         <dile-modal id="modal" blocking @dile-modal-closed=${this.close}>
           <div class="content">
-            ${this.incomingMsg?.icon
-              ? html`<div class="icon"><dile-icon class="${this.incomingMsg.iconClass}" .icon="${this.incomingMsg.icon}"></dile-icon></div>`
+            ${icon
+              ? html`<div class="icon"><dile-icon class="${icon.iconClass}" .icon="${icon.icon}"></dile-icon></div>`
               : ''
             }
             
@@ -124,7 +129,7 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
             </div>
           </div>
           <div class="actions">
-            <dile-button class="cancel" @click="${this.close}">${this.incomingMsg?.label}</dile-button>
+            <dile-button class="cancel" @click="${this.close}">${this.incomingMsg?.label ?? dileText(this, 'modal.close')}</dile-button>
           </div>
         </dile-modal>
       `

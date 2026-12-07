@@ -32,7 +32,7 @@ hasMarkdown: false
   <aside class="catalog-hero-aside">
     <h3>Getting started</h3>
     <p>
-      Install <code>@dile/lib</code>, then follow the Redux and routing guides below. Or skip the
+      Install <code>@dile/lib</code> with its peer dependencies (<code>npm i @dile/lib @dile/ui @reduxjs/toolkit</code>), then follow the Redux and routing guides below. Or skip the
       setup entirely and scaffold a starter app with the CLI.
     </p>
     <p class="pill-links">
@@ -89,6 +89,30 @@ hasMarkdown: false
   components, and mixins is still much faster than building the equivalent from scratch — the
   benefits easily justify the extra dependencies.
 </dile-info-box>
+
+<h2 id="import-paths">Import paths</h2>
+
+<p>
+  Import each piece from its own entry point, so your app loads only what it uses. <code>@dile/lib</code>
+  alone exports everything: bundlers drop what you don't use, but without a bundler (browser ESM, import
+  maps, the dev server of Vite) it loads Redux Toolkit, the router and several <code>@dile/ui</code> components.
+</p>
+
+<table>
+  <thead><tr><th>Entry point</th><th>Exports</th><th>Loads</th></tr></thead>
+  <tbody>
+    <tr><td><code>@dile/lib/redux.js</code></td><td><code>feedbackSlice</code>, <code>userSlice</code> and their actions</td><td>Redux Toolkit</td></tr>
+    <tr><td><code>@dile/lib/state.js</code></td><td><code>DileState</code></td><td>Nothing</td></tr>
+    <tr><td><code>@dile/lib/feedback.js</code></td><td><code>DileFeedback</code></td><td>The feedback slice</td></tr>
+    <tr><td><code>@dile/lib/navigate.js</code></td><td><code>DileAppNavigate</code></td><td>Nothing</td></tr>
+    <tr><td><code>@dile/lib/router.js</code></td><td><code>DileAppRouter</code></td><td><code>@lit-labs/router</code></td></tr>
+    <tr><td><code>@dile/lib/router-link.js</code></td><td><code>DileRouterLink</code></td><td>Lit</td></tr>
+    <tr><td><code>@dile/lib/app-feedback.js</code></td><td><code>DileAppFeedback</code></td><td><code>dile-toast</code></td></tr>
+    <tr><td><code>@dile/lib/app-loading.js</code></td><td><code>DileAppLoading</code></td><td><code>dile-spinner-modal</code></td></tr>
+    <tr><td><code>@dile/lib/app-modal-feedback.js</code></td><td><code>DileAppModalFeedback</code>, <code>resolveFeedbackIcon</code>, <code>FEEDBACK_ICONS</code></td><td><code>dile-modal</code>, <code>dile-icon</code>, <code>dile-button</code></td></tr>
+    <tr><td><code>@dile/lib/auth-guard.js</code></td><td><code>DileAuthGuard</code></td><td><code>dile-spinner-block</code></td></tr>
+  </tbody>
+</table>
 
 <h2>Modules and components in this package</h2>
 

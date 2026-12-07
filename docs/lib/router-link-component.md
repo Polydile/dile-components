@@ -22,7 +22,7 @@ To use this component you need:
 First, import and register the component in your application:
 
 ```javascript
-import { DileRouterLink } from '@dile/lib';
+import { DileRouterLink } from '@dile/lib/router-link.js';
 
 customElements.define('dile-router-link', DileRouterLink);
 ```
@@ -30,7 +30,7 @@ customElements.define('dile-router-link', DileRouterLink);
 Then you can use it in your templates as a replacement for a standard anchor element:
 
 ```html
-<dile-router-link href="/games" title="Games section">
+<dile-router-link href="/games" pageTitle="Games section">
   Go to games
 </dile-router-link>
 ```
@@ -42,13 +42,13 @@ When the user clicks the link, the component prevents the default browser naviga
 The **DileRouterLink** component exposes the following public properties:
 
 - `href` (String): Target URL or path to navigate to when the link is clicked.  
-- `title` (String): Optional title or label for the navigation. It is forwarded to the navigation method and can be used by your routing system (for example, to set the document title).
+- `pageTitle` (String): Optional document title to set after navigating. It is forwarded to the navigation method. It is not named `title` so the browser doesn't show it as a tooltip over the link (before 2.0 it was `title`).
 - `name` (String): Optional name or identifier for the link. This value is included in the `dile-router-link-clicked` event detail.
 
 Example with both properties:
 
 ```html:preview
-<dile-router-link href="/videos/123" title="Video details">
+<dile-router-link href="/videos/123" pageTitle="Video details">
   View video
 </dile-router-link>
 ```
@@ -62,7 +62,7 @@ The **DileRouterLink** component dispatches the following custom event:
   - `bubbles: true` - The event bubbles up through the DOM tree.
   - `detail` - Contains an object with the following properties:
     - `href`: The target URL or path.
-    - `title`: The navigation title.
+    - `pageTitle`: The document title to set.
     - `name`: The link's identifier.
 
 Example listener:
@@ -96,6 +96,8 @@ Example:
 **DileRouterLink** extends the [**DileAppNavigate** mixin](/lib/navigate-mixin/), which provides the `goToUrl()` method to trigger navigation through the application’s routing system. On click, the component:
 
 1. Prevents the default browser navigation.  
-2. Calls `this.goToUrl(this.href, this.title)` to dispatch a navigation request (for example, by firing a `dile-lib-navigate` event handled by the root router).
+2. Calls `this.goToUrl(this.href, this.pageTitle)` to dispatch a navigation request (for example, by firing a `dile-lib-navigate` event handled by the root router).
+
+Clicks with a modifier key (Ctrl, Cmd, Shift or Alt) are left to the browser, so the user can open the link in a new tab or window as with any other link: in that case the component doesn't dispatch `dile-router-link-clicked` and doesn't navigate.
 
 This makes **DileRouterLink** an ideal building block for navigation in SPA applications using the routing utilities from **@dile/lib**.

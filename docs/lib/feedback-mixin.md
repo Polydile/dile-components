@@ -24,7 +24,7 @@ Here’s an example:
 
 ```javascript
 import { store } from '../redux/store.js';
-import { DileFeedback } from '@dile/lib';
+import { DileFeedback } from '@dile/lib/feedback.js';
 
 export class DileApp extends DileFeedback(store)(LitElement) {
    // Component code
@@ -93,19 +93,23 @@ this.startLoading();
 this.stopLoading();
 ```
 
-### modalFeedback(message, label = "Close", icon = null)
+### modalFeedback(message, label, icon = null, items = [])
 
 - **Description**: Opens a feedback modal with the provided message. Optionally sets the close button label and a predefined icon.  
 - **Parameters**:  
   - `message` (String): Text to display in the modal.  
-  - `label` (String, optional): Close button text. Default: `"Close"`.  
-  - `icon` (String, optional): Icon name to display. Available icons: `'info'`, `'warning'`, `'success'`, `'error'`. If a valid name is provided, the modal shows the corresponding icon.  
+  - `label` (String, optional): Close button text. Without it, the button shows "Close" in the language of the page, resolved like the default texts of `@dile/ui` (the closest `lang` attribute, `setDefaultLanguage()`, the `lang` of the document, then English). Pass `undefined` to keep the translated text when you set an icon.  
+  - `icon` (String, optional): Icon name to display. Available icons: `'info'`, `'warning'`, `'success'`, `'error'`. It also accepts a `"family.name"` string of `@dile/iconlib` (e.g. `'lucide.bell'`; import its module, `@dile/iconlib/lucide-icons/bell.js`). The store keeps the name, not the icon.  
+  - `items` (Array of strings, optional): List of items shown below the message.  
 
 **Example**:
 
 ```javascript
 // Modal with success icon and custom label
 this.modalFeedback('Saved successfully', 'OK', 'success');
+
+// Translated "Close" label with a warning icon
+this.modalFeedback('Check the data', undefined, 'warning');
 ```
 
 ### closeModalFeedback()

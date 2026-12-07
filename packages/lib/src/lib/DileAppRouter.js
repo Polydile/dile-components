@@ -38,20 +38,21 @@ export const DileAppRouter = (superclass) => class extends superclass {
 
   /**
    * Handles a `dile-lib-navigate` event: pushes the URL to the history, goes to the route and sets the document title.
+   * The URL can have a query string and a hash: the route is matched with its pathname. Navigations run
+   * in order: one requested while another is in progress (e.g. a redirection from an `enter()` callback)
+   * runs after it, so the last one requested wins.
    * @param {CustomEvent} e - The event, with `detail` `{ url, title }`.
    */
   programaticNavigation(e) {
-    const title = e.detail.title;
-    const url = e.detail.url;
-    history.pushState(
-      null, 
-      title || 'App', 
-      url);
-    setTimeout(() => this._routes.goto(e.detail.url), 100);
-
+    const { url, title } = e.detail;
+    const pathname = new URL(url, window.location.href).pathname;
+    history.pushState(null, '', url);
     if(title) {
       document.title = title;
     }
+    this._pendingNavigation = (this._pendingNavigation ?? Promise.resolve())
+      .then(() => this._routes.goto(pathname))
+      .catch((error) => console.error(error));
   }
 
   connectedCallback() {

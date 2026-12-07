@@ -28,7 +28,7 @@ You need to pass the store you want the component to connect with to the factory
 Here’s an example:
 
 ```javascript
-import { DileAppFeedback } from "@dile/lib";
+import { DileAppFeedback } from "@dile/lib/app-feedback.js";
 import { store } from "../../redux/store.js";
 
 customElements.define('dile-app-toast', DileAppFeedback(store));
