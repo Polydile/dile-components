@@ -2,9 +2,9 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.0.0 - 2026-12-07
 
-Needs the next version of `@dile/ui` to receive the messages of the form.
+Major version (4.0.0): it needs `@dile/ui` 4 and resolves the language of its components from the page. Follow the upgrade guide below.
 
 ### Upgrading from 3.x
 

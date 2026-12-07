@@ -84,7 +84,7 @@ const SECTIONS = [
 ];
 
 // General pages written in Markdown, copied to md/general/.
-const GENERAL_MD_PAGES = ['colors.md', 'ai-skill.md', 'contribute.md'];
+const GENERAL_MD_PAGES = ['colors.md', 'ai-skill.md', 'contribute.md', 'upgrading.md'];
 
 // Pages written in HTML. Their built output (_site) is converted to Markdown.
 // `stopAtHeading` drops the rest of the page (e.g. a catalog listing that llms.txt already has).
@@ -459,6 +459,7 @@ function generateLlmsTxt(pages) {
     `- [How to use Dile Components](${BASE_URL}md/general/how-to-use.md): packages, install, import and use a component, dev servers and bundlers.`,
     `- [Theming](${BASE_URL}md/general/theming.md): the shared CSS custom properties that theme every component, and light/dark themes.`,
     `- [Colors](${BASE_URL}md/general/colors.md): the full list of color tokens.`,
+    `- [Upgrading to Dile Components 4](${BASE_URL}md/general/upgrading.md): how to upgrade from @dile/ui 3 and the packages released with it (crud 3, utils 4, editor 4, lib 2, viewer 1), with links to the upgrade guide of each package.`,
     `- [AI Skill](${BASE_URL}md/general/ai-skill.md): Agent Skill to use Dile Components from coding agents.`,
     `- [Contribute](${BASE_URL}md/general/contribute.md): how to contribute to the repository.`,
     '',

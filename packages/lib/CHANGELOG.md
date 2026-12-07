@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 2.0.0 - 2026-12-07
 
 Major version (2.0.0), for `@dile/ui` 4.
 

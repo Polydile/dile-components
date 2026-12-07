@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 3.0.0 - 2026-12-07
 
 Major version (3.0.0): it needs `@dile/ui` 4 and renames the `title` property of four components. Follow the upgrade guide below, and the one of `@dile/ui` 4 (`packages/ui/CHANGELOG.md`).
 

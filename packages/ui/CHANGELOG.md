@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.0.0 - 2026-12-07
 
 Major version (4.0.0): it removes deprecated components and fixes names that could only be fixed by breaking compatibility. Follow the upgrade guide below.
 

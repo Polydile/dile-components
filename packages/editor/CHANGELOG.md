@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.0.0 - 2026-12-07
 
 Major version (4.0.0): it needs `@dile/ui` 4, renames the events of the link and image dialogs and removes a misspelled CSS custom property. Follow the upgrade guide below, and the one of `@dile/ui` 4 (`packages/ui/CHANGELOG.md`, "Upgrading from 3.x") if you use its components in your own code.
 
