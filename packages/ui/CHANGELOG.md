@@ -39,6 +39,24 @@ Search your code (JavaScript, HTML templates and CSS) for every old name in thes
 
 The other methods of `dile-inline-feedback` (`positiveFeedback()`, `negativeFeedback()`, `neutralFeedback()`, their `...WithDelay()` versions, `clear()` and `clearAfterDelay()`) keep their names.
 
+#### `title` is now `heading`
+
+The `title` property of these components was also the native `title` attribute of HTML, so the browser showed it as a tooltip over the whole component (and `dile-accordion-item` reflected it, so it appeared even when set from JavaScript). It is renamed to `heading`, in the attribute (`heading="..."`) and in the property (`.heading=${...}`, `el.heading = ...`). Nothing else changes: same rendering and styles. The `title` slot of `dile-card` and the `--dile-*-title-*` CSS custom properties keep their names.
+
+| Component | Before | Now |
+|---|---|---|
+| `dile-accordion-item` | `title` | `heading` |
+| `dile-card` | `title`, `titleLevel` (attribute `titlelevel`) | `heading`, `headingLevel` (attribute `headinglevel`) |
+| `dile-card-slide` | `title`, `titleLevel` | `heading`, `headingLevel` |
+| `dile-confirm-text` | `title` | `heading` |
+| `dile-info-box` | `title` | `heading` |
+| `dile-modal-help` | `title` | `heading` |
+| `dile-progress-bar` | `title` | `heading` |
+| `dile-radio-group-dialog` | `title` | `heading` |
+| `dile-timer` | `title` | `heading` |
+
+A `title` left on these elements is not an error: it becomes a plain native `title` again (a tooltip), and the component shows no heading. Search your templates for `<dile-card title=`, `<dile-info-box title=`... and for `.title` on these elements.
+
 #### Renamed CSS custom properties
 
 | Component | Before | Now |

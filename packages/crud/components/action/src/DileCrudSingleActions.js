@@ -66,7 +66,7 @@ export class DileCrudSingleActions extends DileCrudActions {
     return html`
       ${visibleActions.length > 0
         ? html`
-          <dile-card title="${this.translations.element_actions}">
+          <dile-card heading="${this.translations.element_actions}">
             <dile-box-selector 
                 class="action-list" 
                 attrForSelected="name"

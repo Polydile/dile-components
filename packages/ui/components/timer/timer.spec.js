@@ -25,7 +25,18 @@ describe('dile-timer', () => {
   });
 
   it('renders the title when provided', async () => {
-    const el = await renderTimer('<dile-timer title="Countdown"></dile-timer>');
+    const el = await renderTimer('<dile-timer heading="Countdown"></dile-timer>');
     expect(el.shadowRoot.querySelector('.title').textContent.trim()).toBe('Countdown');
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    document.body.innerHTML = '<dile-timer heading="My heading"></dile-timer>';
+    const el = document.body.querySelector('dile-timer');
+    await el.updateComplete;
+    expect(el.heading).toBe('My heading');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.textContent).toContain('My heading');
+    document.body.innerHTML = '';
   });
 });

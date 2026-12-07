@@ -53,7 +53,7 @@ hasMarkdown: false
 </p>
 
 <div class="components-grid">
-  <dile-card shadow-md title="1. Required fields" class="component-card">
+  <dile-card shadow-md heading="1. Required fields" class="component-card">
     <p class="component-card-element"><dile-iconlib icon="lucide.text-cursor-input"></dile-iconlib></p>
     <p class="component-summary">
       Fields with the <code>required</code> attribute must have a value, in any
@@ -63,7 +63,7 @@ hasMarkdown: false
       <code><dile-phosphor-icon-package></dile-phosphor-icon-package> @dile/ui</code>
     </div>
   </dile-card>
-  <dile-card shadow-md title="2. Fields' own errors" class="component-card">
+  <dile-card shadow-md heading="2. Fields' own errors" class="component-card">
     <p class="component-card-element"><dile-iconlib icon="lucide.message-square-warning"></dile-iconlib></p>
     <p class="component-summary">
       Each field reports what only it can detect: an impossible date, an incomplete mask, an invalid
@@ -73,7 +73,7 @@ hasMarkdown: false
       <code><dile-phosphor-icon-package></dile-phosphor-icon-package> @dile/ui</code>
     </div>
   </dile-card>
-  <dile-card shadow-md title="3. Rules" class="component-card">
+  <dile-card shadow-md heading="3. Rules" class="component-card">
     <p class="component-card-element"><dile-iconlib icon="lucide.shield-check"></dile-iconlib></p>
     <p class="component-summary">
       More than 30 rules inspired by Laravel, custom and asynchronous rules, and live validation while
@@ -213,7 +213,7 @@ const { valid, errors } = await form.validate();</code></pre>
               <a href="{{ component.url }}" class="component-card-link">
                 <dile-card
                   shadow-md
-                  title="{{ component.data.title }}"
+                  heading="{{ component.data.title }}"
                   class="component-card"
                 >
                   <p class="component-card-element"><code>{{ component.data.element }}</code></p>

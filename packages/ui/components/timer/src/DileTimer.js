@@ -59,8 +59,8 @@ export class DileTimer extends LitElement {
         autoStart: { type: Boolean },
         /** Time format: `"mm:ss"` or `"hh:mm:ss"`. Hours are always shown when the remaining time is one hour or more. */
         format: { type: String },
-        /** Title shown above the time display. */
-        title: { type: String },
+        /** Title shown above the time display (it was `title` up to version 3). */
+        heading: { type: String },
         /** Subtitle shown below the title. */
         subtitle: { type: String },
         /** Shows the Start / Pause / Reset buttons. */
@@ -83,7 +83,7 @@ export class DileTimer extends LitElement {
         this.tick = 250;
         this.autoStart = false;
         this.format = "mm:ss";
-        this.title = "";
+        this.heading = "";
         this.subtitle = "";
         this.controls = false;
         this.startText = "Start";
@@ -203,10 +203,10 @@ export class DileTimer extends LitElement {
     }
 
     get _headerTemplate() {
-        if (!this.title && !this.subtitle) return "";
+        if (!this.heading && !this.subtitle) return "";
         return html`
         <header>
-            ${this.title ? html`<p class="title">${this.title}</p>` : ""}
+            ${this.heading ? html`<p class="title">${this.heading}</p>` : ""}
             ${this.subtitle ? html`<p class="subtitle">${this.subtitle}</p>` : ""}
         </header>`;
     }

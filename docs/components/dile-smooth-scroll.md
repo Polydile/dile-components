@@ -13,7 +13,7 @@ Web Component to create smooth scrolls on the page document or in a element scro
 
 This package also provides a mixin to implement scrollin API functions to any component you create.
 
-<dile-info-box title="Just need a smooth-scrolling anchor link?">
+<dile-info-box heading="Just need a smooth-scrolling anchor link?">
   For a plain <code>&lt;a href="#section"&gt;</code> you don't need this component at all — add
   <code>scroll-behavior: smooth</code> to your CSS (ideally inside
   <code>@media (prefers-reduced-motion: no-preference)</code> so it respects that accessibility

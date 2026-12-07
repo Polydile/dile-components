@@ -32,7 +32,7 @@ After that you can use the dile-confirm-text tag, with a code like this:
 ```html
 <dile-confirm-text 
   id="deleteConfirm"
-  title="Delete Account"
+  heading="Delete Account"
   acceptLabel="Delete"
   cancelLabel="Cancel">
   <p>Are you sure you want to permanently delete your account?</p>
@@ -44,7 +44,7 @@ The user will see the content you place inside the `<dile-confirm-text>` tag, pl
 ## Properties
 
 - **opened**: Boolean property to change the confirm modal state. false closes the dialog, true opens it.
-- **title**: The title displayed at the top of the modal dialog.
+- **heading**: The title displayed at the top of the modal dialog. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **cancelLabel**: The text for the cancel button.
 - **acceptLabel**: The text for the accept button.
 - **blocking**: Make an answer mandatory, so clicks outside the dialog do not close the confirm box.
@@ -112,7 +112,7 @@ class BasicConfirmComponent extends LitElement {
     return html`
       <dile-confirm-text 
         id="deleteConfirm"
-        title="Delete Account"
+        heading="Delete Account"
         acceptLabel="Delete"
         cancelLabel="Cancel">
         <p>Are you sure you want to permanently delete your account? This action cannot be undone.</p>
@@ -183,7 +183,7 @@ class StyledConfirmTextComponent extends LitElement {
     return html`
       <dile-confirm-text 
         id="archiveConfirm"
-        title="Archive All Data"
+        heading="Archive All Data"
         confirmationText="ARCHIVE"
         inputLabel="Type ARCHIVE to confirm archiving all data"
         inputMessage="This action will archive all your data. It cannot be easily undone."

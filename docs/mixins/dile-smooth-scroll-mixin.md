@@ -16,7 +16,7 @@ This Mixin includes all methods related to scroll the entire document area. Thes
 - smoothScrollBy(top, left)
 - smoothScrollElementIntoView(element)
 
-<dile-info-box title="Just need a smooth-scrolling anchor link?">
+<dile-info-box heading="Just need a smooth-scrolling anchor link?">
   For a plain <code>&lt;a href="#section"&gt;</code> you don't need this mixin at all — add
   <code>scroll-behavior: smooth</code> to your CSS (ideally inside
   <code>@media (prefers-reduced-motion: no-preference)</code> so it respects that accessibility

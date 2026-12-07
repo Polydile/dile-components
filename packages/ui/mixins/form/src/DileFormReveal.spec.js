@@ -34,17 +34,17 @@ class RevealAccordionForm extends DileForm(LitElement) {
   render() {
     return html`
       <dile-accordion>
-        <dile-accordion-item title="One" id="item1">
+        <dile-accordion-item heading="One" id="item1">
           <div slot="accordion-item-content">
             <dile-input name="a" label="A"></dile-input>
           </div>
         </dile-accordion-item>
-        <dile-accordion-item title="Two" id="item2">
+        <dile-accordion-item heading="Two" id="item2">
           <div slot="accordion-item-content">
             <dile-input name="b" label="B" required></dile-input>
           </div>
         </dile-accordion-item>
-        <dile-accordion-item title="Three" id="item3">
+        <dile-accordion-item heading="Three" id="item3">
           <div slot="accordion-item-content">
             <dile-input name="c" label="C" required></dile-input>
           </div>
@@ -60,7 +60,7 @@ if (!customElements.get('reveal-accordion-form')) {
 class RevealMiscForm extends DileForm(LitElement) {
   render() {
     return html`
-      <dile-card-slide title="Card" id="card">
+      <dile-card-slide heading="Card" id="card">
         <dile-input name="card_field" label="Card field" required></dile-input>
       </dile-card-slide>
       <dile-tabs selectorId="revealtabs" attrForSelected="name" selected="one">

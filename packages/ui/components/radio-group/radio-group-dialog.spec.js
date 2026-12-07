@@ -15,7 +15,7 @@ describe('dile-radio-group-dialog', () => {
   }
 
   it('renders the title and description', async () => {
-    const el = await renderRadioGroupDialog('title="Select Option" description="Choose one option below"');
+    const el = await renderRadioGroupDialog('heading="Select Option" description="Choose one option below"');
 
     expect(el.shadowRoot.querySelector('.dialog-title').textContent).toBe('Select Option');
     expect(el.shadowRoot.querySelector('.dialog-description').textContent).toBe('Choose one option below');
@@ -27,7 +27,7 @@ describe('dile-radio-group-dialog', () => {
       { value: 'b', label: 'Option B', description: 'Second option' },
     ];
 
-    const el = await renderRadioGroupDialog('title="Select Option"', dialogItems);
+    const el = await renderRadioGroupDialog('heading="Select Option"', dialogItems);
 
     const items = el.shadowRoot.querySelectorAll('.radio-item-wrapper');
     expect(items.length).toBe(2);
@@ -62,7 +62,7 @@ describe('dile-radio-group-dialog', () => {
   });
 
   it('exposes radiogroup and radio roles with the accessible name wired up', async () => {
-    const el = await renderRadioGroupDialog('title="Select Option"', [
+    const el = await renderRadioGroupDialog('heading="Select Option"', [
       { value: 'a', label: 'Option A' },
       { value: 'b', label: 'Option B' },
     ]);
@@ -174,5 +174,16 @@ describe('dile-radio-group-dialog', () => {
       expect(elementChanged).not.toHaveBeenCalled();
       expect(groupChanged).not.toHaveBeenCalled();
     });
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    document.body.innerHTML = '<dile-radio-group-dialog heading="My heading"></dile-radio-group-dialog>';
+    const el = document.body.querySelector('dile-radio-group-dialog');
+    await el.updateComplete;
+    expect(el.heading).toBe('My heading');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.textContent).toContain('My heading');
+    document.body.innerHTML = '';
   });
 });

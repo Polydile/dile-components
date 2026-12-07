@@ -96,8 +96,8 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
     return {
       /** Shows a close button that hides the box. */
       showCloseButton: { type: Boolean },
-      /** Title shown above the content. Note it is also the native `title` attribute (tooltip). */
-      title: { type: String },
+      /** Title shown above the content (it was `title` up to version 3). */
+      heading: { type: String },
       /** Uses the warning icon instead of the info icon (when no custom `icon` is set). */
       isError: { type: Boolean},
       /** Custom icon template (e.g. from `@dile/icons`) replacing the info / warning icon. */
@@ -112,8 +112,8 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
           <div class="content">
             <span class="info">${this.showIcon(this.isError, this.icon)}</span>
             <main>
-              ${this.title
-                  ? html`<div class="title">${this.title}</div>`
+              ${this.heading
+                  ? html`<div class="title">${this.heading}</div>`
                   : ''
               }
               <slot></slot>

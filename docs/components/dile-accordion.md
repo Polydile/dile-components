@@ -36,7 +36,7 @@ Use the component.
 
 ```html
 <dile-accordion>
-  <dile-accordion-item title="Title for accordion item 1">
+  <dile-accordion-item heading="Title for accordion item 1">
     <div slot="accordion-item-content">
       ...Content...
     </div>
@@ -54,7 +54,7 @@ To prevent flickering of the content inserted in the slot, you can do the follow
 1. Add `dile-cloak` attribute to the `dile-accordion-item` component:
 
 ```html
-<dile-accordion-item dile-cloak title="Accordion item 1 title">
+<dile-accordion-item dile-cloak heading="Accordion item 1 title">
   <div slot="accordion-item-content">Content here</div>
 </dile-accordion-item>
 ```
@@ -76,7 +76,7 @@ The component itself will display the content once it is loaded, which means the
 Properties for `<dile-accordion-item>`:
 
 - **opened**: Set the state of the component between opened and closed. Boolean property. Default: `false`
-- **title**: Defines the text shown in the button header. String property.
+- **heading**: Defines the text shown in the button header. String property. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 
 ## Methods
 
@@ -194,7 +194,7 @@ Custom property | Description | Default
 ### Basic accordion item
 
 ```html:preview
-<dile-accordion-item title="Accordion item 1 title">
+<dile-accordion-item heading="Accordion item 1 title">
   <div slot="accordion-item-content">
     <p>This is the expandable content. It can contain any HTML elements.</p>
     <p>Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
@@ -230,7 +230,7 @@ Custom property | Description | Default
   }
 </style>
 
-<dile-accordion-item id="isolated-custom" dile-cloak title="Accordion item with custom styles">
+<dile-accordion-item id="isolated-custom" dile-cloak heading="Accordion item with custom styles">
   <div slot="accordion-item-content">
     <p>This is a customized accordion item with gradient backgrounds and rounded corners.</p>
     <p>You can customize colors, spacing, borders, shadows and more using CSS variables.</p>
@@ -246,19 +246,19 @@ Custom property | Description | Default
 
 ```html:preview
 <dile-accordion>
-  <dile-accordion-item title="FAQ: What is this component?">
+  <dile-accordion-item heading="FAQ: What is this component?">
     <div slot="accordion-item-content">
       <p>This is a web component accordion that displays expandable and collapsible content sections.</p>
       <p>Only one section can be open at a time when using the dile-accordion container.</p>
     </div>
   </dile-accordion-item>
-  <dile-accordion-item title="FAQ: Is it accessible?">
+  <dile-accordion-item heading="FAQ: Is it accessible?">
     <div slot="accordion-item-content">
       <p>Yes! This component is fully accessible and meets WCAG 2.1/2.2 Level AA standards.</p>
       <p>It supports keyboard navigation, screen readers, and has visible focus indicators.</p>
     </div>
   </dile-accordion-item>
-  <dile-accordion-item title="FAQ: How do I customize it?">
+  <dile-accordion-item heading="FAQ: How do I customize it?">
     <div slot="accordion-item-content">
       <p>You can customize the accordion using CSS custom properties for colors, spacing, borders, and more.</p>
       <p>See the CSS customization section above for all available variables.</p>
@@ -305,13 +305,13 @@ Custom property | Description | Default
 </style>
 
 <dile-accordion id="custom">
-  <dile-accordion-item class="custom-item" dile-cloak title="Section 1: Features">
+  <dile-accordion-item class="custom-item" dile-cloak heading="Section 1: Features">
     <div slot="accordion-item-content">
       <p>This customized accordion demonstrates how to use CSS variables to create different styles.</p>
       <p>Notice the red icon when opened and green when closed, custom focus outline color, and more.</p>
     </div>
   </dile-accordion-item>
-  <dile-accordion-item class="custom-item" dile-cloak title="Section 2: Accessibility">
+  <dile-accordion-item class="custom-item" dile-cloak heading="Section 2: Accessibility">
     <div slot="accordion-item-content">
       <p>Try navigating with the keyboard (Tab to focus, Space/Enter to toggle).</p>
       <p>The focus outline is clearly visible and customizable via --dile-accordion-item-button-focus-outline.</p>

@@ -161,8 +161,8 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
   ];
 
   static properties = {
-    /** Text shown in the header button. */
-    title: { type: String, reflect: true },
+    /** Text shown in the header button (it was `title` up to version 3). */
+    heading: { type: String, reflect: true },
     /** Whether the content is expanded. Changing it opens or closes the item with an animation. */
     opened: { type: Boolean, reflect: true },
   };
@@ -170,7 +170,7 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
   constructor(){
     super();
     this.opened = false;
-    this.title = '';
+    this.heading = '';
     /** @private The element of the expandable content. */
     this.expandableContent = null;
     /** @private Unique id used for the ARIA relationships of the button and the content. */
@@ -219,7 +219,7 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
         aria-controls="${contentId}"
       >
         <div class="buttonContent">
-          <span>${this.title}</span>
+          <span>${this.heading}</span>
           <span class="icon ${this.opened ? 'opened' : ''}" aria-hidden="true">${arrowDropDownIcon}</span>
         </div>
       </button>
@@ -257,7 +257,7 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
   /** @private Announces the expanded state through a temporary live region. */
   announceOpenState() {
     // Create a live region announcement for screen reader users
-    const announcement = `${this.title} section expanded`;
+    const announcement = `${this.heading} section expanded`;
     const liveRegion = document.createElement('div');
     liveRegion.setAttribute('role', 'status');
     liveRegion.setAttribute('aria-live', 'polite');

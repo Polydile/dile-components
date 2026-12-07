@@ -14,7 +14,7 @@ describe('dile-confirm-text', () => {
   }
 
   it('renders the title and an input to type the confirmation text', async () => {
-    const el = await renderConfirmText('<dile-confirm-text title="Delete item">This cannot be undone</dile-confirm-text>');
+    const el = await renderConfirmText('<dile-confirm-text heading="Delete item">This cannot be undone</dile-confirm-text>');
     expect(el.shadowRoot.querySelector('.title').textContent.trim()).toBe('Delete item');
     expect(el.shadowRoot.querySelector('dile-input')).toBeTruthy();
   });
@@ -51,5 +51,16 @@ describe('dile-confirm-text', () => {
     await el.updateComplete;
     expect(el.inputLabel).toBe('Custom label');
     expect(el.wrongTextMessage).toBe('Custom error');
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    document.body.innerHTML = '<dile-confirm-text heading="My heading"></dile-confirm-text>';
+    const el = document.body.querySelector('dile-confirm-text');
+    await el.updateComplete;
+    expect(el.heading).toBe('My heading');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.textContent).toContain('My heading');
+    document.body.innerHTML = '';
   });
 });

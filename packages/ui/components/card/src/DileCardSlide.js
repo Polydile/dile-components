@@ -9,7 +9,7 @@ import '@dile/iconlib/dile-iconlib.js';
  * Collapsible `dile-card`: the title is a button that expands or collapses the main content and
  * the footer with a slide animation. It also opens itself when a form reveals an errored field
  * inside it (`dile-reveal` event). It keeps the card styles, shadow and `grey` attributes, but it
- * has no `title` slot and no top icon: the `title` property is required to show the toggle.
+ * has no `title` slot and no top icon: the `heading` property is required to show the toggle.
  *
  * @slot - Default slot: the main content of the card.
  * @slot footer - Footer of the card. Collapses with the main content.
@@ -133,12 +133,12 @@ export class DileCardSlide extends DileSlideDown(DileCard) {
 
   get titleTemplate() {
     // Render a heading wrapper with a button inside so keyboard and semantics are correct.
-    return this.title
+    return this.heading
       ? html`
-        <div class="card-title" role="heading" aria-level="${this.titleLevel}">
+        <div class="card-title" role="heading" aria-level="${this.headingLevel}">
           <button @click="${this.toggle}" class="${this.opened ? 'opened' : ''}" aria-expanded="${this.opened ? 'true' : 'false'}" aria-controls="${this._contentId}">
             ${this.decorativeIcon ? html`<dile-iconlib class="decorative-icon" icon=${this.decorativeIcon} aria-hidden="true"></dile-iconlib>` : ''}
-            <span class="card-title-text">${this.title}</span>
+            <span class="card-title-text">${this.heading}</span>
             <dile-icon .icon=${this.icon}></dile-icon>
           </button>
         </div>`

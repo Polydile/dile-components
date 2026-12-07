@@ -22,7 +22,18 @@ describe('dile-progress-bar', () => {
   });
 
   it('renders the title when set', async () => {
-    const el = await renderProgressBar('<dile-progress-bar title="Loading"></dile-progress-bar>');
+    const el = await renderProgressBar('<dile-progress-bar heading="Loading"></dile-progress-bar>');
     expect(el.shadowRoot.querySelector('.progress-bar-title').textContent.trim()).toBe('Loading');
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    document.body.innerHTML = '<dile-progress-bar heading="My heading"></dile-progress-bar>';
+    const el = document.body.querySelector('dile-progress-bar');
+    await el.updateComplete;
+    expect(el.heading).toBe('My heading');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.textContent).toContain('My heading');
+    document.body.innerHTML = '';
   });
 });

@@ -20,7 +20,7 @@ describe('dile-info-box', () => {
   });
 
   it('renders the title when set', async () => {
-    const el = await renderInfoBox('<dile-info-box title="Heads up">Some info</dile-info-box>');
+    const el = await renderInfoBox('<dile-info-box heading="Heads up">Some info</dile-info-box>');
     const title = el.shadowRoot.querySelector('.title');
     expect(title).toBeTruthy();
     expect(title.textContent.trim()).toBe('Heads up');
@@ -34,5 +34,16 @@ describe('dile-info-box', () => {
     await el.updateComplete;
 
     expect(el.shadowRoot.querySelector('.close button')).toBeTruthy();
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    document.body.innerHTML = '<dile-info-box heading="My heading"></dile-info-box>';
+    const el = document.body.querySelector('dile-info-box');
+    await el.updateComplete;
+    expect(el.heading).toBe('My heading');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.textContent).toContain('My heading');
+    document.body.innerHTML = '';
   });
 });

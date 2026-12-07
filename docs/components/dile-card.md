@@ -28,7 +28,7 @@ import '@dile/ui/components/card/card.js';
 Use the component
 
 ```html
-<dile-card shadow-md title="Welcome to this card">
+<dile-card shadow-md heading="Welcome to this card">
   <div>
     This card has title and main body
   </div>
@@ -43,13 +43,13 @@ Use the component
 This component has three slots.
 
 - **main slot** (unnamed slot): for the card main content.
-- **title slot**: custom title (e.g. your own heading element). When it has content, it replaces the `title` property.
+- **title slot**: custom title (e.g. your own heading element). When it has content, it replaces the `heading` property.
 - **footer slot**: card footer.
 
 ## Properties
 
-- **title**: Card title, string (optional).
-- **titleLevel**: Heading level for the title (default: 2), number (optional).
+- **heading**: Card title, string (optional). Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
+- **headingLevel**: Heading level for the title (default: 2), number (optional). Attribute `headinglevel`. Up to version 3 it was `titleLevel`.
 - **icon**: Icon to display above the title. Icon naming and import follows [dile-iconlib](/icons/dile-iconlib/) conventions with format "family.icon" (e.g., "tabler.activity-heartbeat", "phosphor.balloon"). The icon component must be imported by the consumer, string (optional).
 
 ## Styling Attributes
@@ -132,7 +132,7 @@ Custom property | Description | Default
     margin: 1.2rem;
   }
 </style>
-<dile-card shadow-xl title="Welcome to this card">This card has title and main body</dile-card>
+<dile-card shadow-xl heading="Welcome to this card">This card has title and main body</dile-card>
 ```
 
 ### Card with title, footer and main content
@@ -143,7 +143,7 @@ Custom property | Description | Default
     margin: 1.2rem;
   }
 </style>
-<dile-card shadow-md title="Welcome to this card">
+<dile-card shadow-md heading="Welcome to this card">
   <div>
     This card has title and main body
   </div>
@@ -171,7 +171,7 @@ Custom property | Description | Default
     color: #666;
   }
 </style>
-<dile-card shadow-none title="I am a styled card" class="styled">
+<dile-card shadow-none heading="I am a styled card" class="styled">
   Styled card main content
   <span slot="footer" class="footer-styled">
     Footer content
@@ -187,7 +187,7 @@ Custom property | Description | Default
     margin: 1.2rem;
   }
 </style>
-<dile-card grey shadow-md title="Grey styled card">
+<dile-card grey shadow-md heading="Grey styled card">
   This card has a grey background with the grey attribute
   <div slot="footer">
     <a href="#">Action link</a>
@@ -222,7 +222,7 @@ Custom property | Description | Default
     }
   }
 </style>
-<dile-card class="responsive-card" title="Shadow responsive">
+<dile-card class="responsive-card" heading="Shadow responsive">
   The shadow of this card has a responsive change.
 </dile-card>
 ```
@@ -238,7 +238,7 @@ Custom property | Description | Default
     margin: 1.2rem;
   }
 </style>
-<dile-card shadow-md icon="tabler.activity-heartbeat" title="Health Stats">
+<dile-card shadow-md icon="tabler.activity-heartbeat" heading="Health Stats">
   Card with icon above the title, aligned to the left.
 </dile-card>
 ```
@@ -254,7 +254,7 @@ Custom property | Description | Default
     margin: 1.2rem;
   }
 </style>
-<dile-card shadow-md icon="phosphor.balloon" title="Special Offer">
+<dile-card shadow-md icon="phosphor.balloon" heading="Special Offer">
   This card displays an icon above the title with footer content
   <div slot="footer">
     <a href="#">Learn more</a>
@@ -278,7 +278,7 @@ Custom property | Description | Default
         --dile-card-icon-color: #2d9f4f;
   }
 </style>
-<dile-card shadow-lg icon="material.add-box" title="Add Item" class="icon-styled">
+<dile-card shadow-lg icon="material.add-box" heading="Add Item" class="icon-styled">
   The icon appearance can be customized using dile-iconlib CSS variables. The consumer is responsible for importing the icon component.
 </dile-card>
 ```

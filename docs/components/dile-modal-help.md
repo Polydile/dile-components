@@ -34,7 +34,7 @@ import '@dile/ui/components/modal/modal-help';
 To use the component, we can customize the text label or the icon. Additionally, we will introduce the help content to be displayed in the dialog box via a slot.
 
 ```html
-<dile-modal-help title="Some information">
+<dile-modal-help heading="Some information">
   <p>Lorem ipsum dolor sit amet...</p>
   <p>Pariatur vero impedit!</p>
 </dile-modal-help>
@@ -44,7 +44,7 @@ To use the component, we can customize the text label or the icon. Additionally,
 
 - **label**: Button text.
 - **icon**: HTML template of the icon
-- **title**: Modal box heading
+- **heading**: Modal box heading. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **onlyIcon**: Boolean. If true the open interface only shows an icon
 
 ## Methods
@@ -77,7 +77,7 @@ Custom property | Description | Default
 <script type="module">
 import '@dile/ui/components/modal/modal-help';
 </script>
-<dile-modal-help label="Some information" title="Information modal help">
+<dile-modal-help label="Some information" heading="Information modal help">
   <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima aut ipsa laborum deserunt, fuga culpa hic quod, dolor nostrum consectetur laudantium dignissimos accusantium et repellendus illum quis aliquam earum ab!</p>
   <p>Pariatur vero impedit repudiandae labore mod!</p>
 </dile-modal-help>

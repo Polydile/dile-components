@@ -63,19 +63,19 @@
 
             <h2>Basic slide card</h2>
             <p>Click the title to expand or collapse the content.</p>
-            <dile-card-slide title="Click me to expand">
+            <dile-card-slide heading="Click me to expand">
                 This is the card body. It slides in and out smoothly when the
                 title is clicked.
             </dile-card-slide>
 
             <h2>Slide card opened by default</h2>
-            <dile-card-slide title="I start opened" opened>
+            <dile-card-slide heading="I start opened" opened>
                 This card starts in the opened state. You can click the title to
                 collapse it.
             </dile-card-slide>
 
             <h2>Slide card with footer</h2>
-            <dile-card-slide title="Card with footer" shadow-md>
+            <dile-card-slide heading="Card with footer" shadow-md>
                 Main content of the card with a footer section below.
                 <div slot="footer">
                     <a href="#">Footer action</a>
@@ -84,7 +84,7 @@
 
             <h2>Styled slide card</h2>
             <dile-card-slide
-                title="Styled collapsible card"
+                heading="Styled collapsible card"
                 class="styled-slide"
             >
                 Customized appearance using CSS custom properties.
@@ -98,7 +98,7 @@
             </p>
             <dile-card-slide
                 id="custom-icon-card"
-                title="Card with arrow-right icon"
+                heading="Card with arrow-right icon"
             >
                 This card uses a custom icon instead of the default chevron.
             </dile-card-slide>
@@ -110,7 +110,7 @@
                 doesn't rotate when opening/closing.
             </p>
             <dile-card-slide
-                title="Card with decorative star"
+                heading="Card with decorative star"
                 decorativeIcon="lucide.star"
             >
                 This card has a decorative star icon on the left side. The icon
@@ -118,7 +118,7 @@
             </dile-card-slide>
 
             <dile-card-slide
-                title="Card with heart icon"
+                heading="Card with heart icon"
                 decorativeIcon="lucide.heart"
                 style="--dile-card-slide-decorative-icon-color: #e74c3c;"
             >
@@ -126,7 +126,7 @@
             </dile-card-slide>
 
             <dile-card-slide
-                title="Settings"
+                heading="Settings"
                 decorativeIcon="material.settings"
                 style="--dile-card-slide-decorative-icon-size: 28px;"
             >
@@ -144,7 +144,7 @@
             </div>
             <dile-card-slide
                 id="controlled-card"
-                title="Programmatically controlled card"
+                heading="Programmatically controlled card"
                 shadow-lg
             >
                 This card is controlled by the buttons above via

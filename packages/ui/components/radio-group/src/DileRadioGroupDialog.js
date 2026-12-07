@@ -10,7 +10,7 @@ const NAVIGATION_KEYS = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Hom
  * Radio group shown as a card: an optional title and description, and a list of options, each one
  * with a label and an optional description, built from `dialogItems` (no slotted radios). It
  * extends `dile-radio-group`, so it has the same value, form and validation API. The `label`
- * property is not rendered: use `title`. The card can also be styled with the `dile-card`
+ * property is not rendered: use `heading`. The card can also be styled with the `dile-card`
  * custom properties.
  *
  * @cssprop --dile-radio-group-dialog-background-color - Background color of the card. Defaults to `--dile-background-color`, then `#fff`.
@@ -143,8 +143,8 @@ export class DileRadioGroupDialog extends DileRadioGroup {
   static get properties() {
     return {
       ...super.properties,
-      /** Title shown at the top of the card. It names the radiogroup. */
-      title: { type: String },
+      /** Title shown at the top of the card (it was `title` up to version 3). It names the radiogroup. */
+      heading: { type: String },
       /** Text shown under the title. It describes the radiogroup. */
       description: { type: String },
       /** Options, as `[{ value, label, description }]`: `value` and `label` are required, `description` is optional. */
@@ -154,7 +154,7 @@ export class DileRadioGroupDialog extends DileRadioGroup {
 
   constructor() {
     super();
-    this.title = '';
+    this.heading = '';
     this.description = '';
     this.dialogItems = [];
   }
@@ -162,8 +162,8 @@ export class DileRadioGroupDialog extends DileRadioGroup {
   render() {
     return html`
       <dile-card>
-        ${this.title
-          ? html`<h2 class="dialog-title" id="${this._id}-title">${this.title}</h2>`
+        ${this.heading
+          ? html`<h2 class="dialog-title" id="${this._id}-title">${this.heading}</h2>`
           : ''
         }
         ${this.description
@@ -173,7 +173,7 @@ export class DileRadioGroupDialog extends DileRadioGroup {
         <div
           class="radio-items"
           role="radiogroup"
-          aria-labelledby="${ifDefined(this.title ? `${this._id}-title` : undefined)}"
+          aria-labelledby="${ifDefined(this.heading ? `${this._id}-title` : undefined)}"
           aria-describedby="${ifDefined(this.getGroupDescribedBy())}"
           aria-invalid="${this.errored ? 'true' : 'false'}"
           aria-disabled="${this.disabled ? 'true' : 'false'}"

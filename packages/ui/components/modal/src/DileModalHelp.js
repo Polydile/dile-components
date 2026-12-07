@@ -64,8 +64,8 @@ export class DileModalHelp extends LitElement {
         label: { type: String },
         /** Icon of the button, as a Lit `TemplateResult` (e.g. an icon of `@dile/icons`). Defaults to `helpIcon`. */
         icon: { type: Object },
-        /** Heading shown at the top of the modal box. No heading when empty. */
-        title: { type: String },
+        /** Heading shown at the top of the modal box (it was `title` up to version 3). No heading when empty. */
+        heading: { type: String },
         /** Shows only a rounded icon instead of the button with its label. Attribute: `onlyicon`. */
         onlyIcon: { type: Boolean },
       };
@@ -90,8 +90,8 @@ export class DileModalHelp extends LitElement {
             }
             <dile-modal id="elmodal" showCloseIcon>
                 <div class="content">
-                    ${this.title
-                        ? html`<h1>${this.title}</h1>`
+                    ${this.heading
+                        ? html`<h1>${this.heading}</h1>`
                         : ''
                     }
                     <slot></slot>

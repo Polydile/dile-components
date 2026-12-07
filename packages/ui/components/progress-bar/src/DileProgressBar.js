@@ -68,8 +68,8 @@ export class DileProgressBar extends LitElement {
   }
 
   static properties = {
-    /** Title shown above the bar. No title when empty. */
-    title: { type: String },
+    /** Title shown above the bar (it was `title` up to version 3). No title when empty. */
+    heading: { type: String },
     /** Progress percentage, from `0` to `100`. It sets the width of the bar and is shown as text inside it (hidden when `0`). */
     value: { type: Number },
     /** Animates the bar from zero width when it is first rendered. */
@@ -78,7 +78,7 @@ export class DileProgressBar extends LitElement {
 
   constructor() {
     super();
-    this.title = "";
+    this.heading = "";
     this.value = 0;
   }
 
@@ -91,8 +91,8 @@ export class DileProgressBar extends LitElement {
    * @protected
    */
   get titleTemplate() {
-    return this.title
-      ? html`<p class="progress-bar-title">${this.title}</p>`
+    return this.heading
+      ? html`<p class="progress-bar-title">${this.heading}</p>`
       : "";
   }
 

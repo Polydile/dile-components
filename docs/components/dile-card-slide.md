@@ -28,7 +28,7 @@ import '@dile/ui/components/card/card-slide.js';
 Use the component
 
 ```html
-<dile-card-slide title="Click to expand" shadow-md>
+<dile-card-slide heading="Click to expand" shadow-md>
   <div>This content slides in and out when the title is clicked.</div>
   <div slot="footer">
     <a href="#">Footer action</a>
@@ -43,11 +43,11 @@ This component has two slots, inherited from `dile-card`.
 - **main slot** (unnamed slot): card main content.
 - **footer slot**: card footer (also collapses with the main content).
 
-Unlike `dile-card`, it does not render the `title` slot nor the top icon: the title always comes from the `title` property, and the `icon` property is the toggle indicator (use `decorativeIcon` for an icon next to the title).
+Unlike `dile-card`, it does not render the `title` slot nor the top icon: the title always comes from the `heading` property, and the `icon` property is the toggle indicator (use `decorativeIcon` for an icon next to the title).
 
 ## Properties
 
-- **title**: Card title, string. The title acts as the toggle trigger and is required for the chevron to appear.
+- **heading**: Card title, string. The title acts as the toggle trigger and is required for the chevron to appear. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **opened**: Boolean. Controls whether the card is expanded. Default: `false`.
 - **icon**: Object. The icon displayed as the toggle indicator. Accepts any icon from `@dile/icons`. Default: `arrowDropDownIcon`.
 - **decorativeIcon**: String. Optional decorative icon on the left side of the title, in the `dile-iconlib` format `family.name` (e.g., `"lucide.star"`, `"material.settings"`). The decorative icon does not rotate when the card opens or closes. Default: `undefined` (no decorative icon).
@@ -101,7 +101,7 @@ All `--dile-card-*` custom properties from `dile-card` are also available.
     margin: 1.2rem;
   }
 </style>
-<dile-card-slide title="Click me to expand">
+<dile-card-slide heading="Click me to expand">
   This is the card body. It slides in and out smoothly when the title is clicked.
 </dile-card-slide>
 ```
@@ -114,7 +114,7 @@ All `--dile-card-*` custom properties from `dile-card` are also available.
     margin: 1.2rem;
   }
 </style>
-<dile-card-slide title="I start opened" opened>
+<dile-card-slide heading="I start opened" opened>
   This card starts in the expanded state. Click the title to collapse it.
 </dile-card-slide>
 ```
@@ -127,7 +127,7 @@ All `--dile-card-*` custom properties from `dile-card` are also available.
     margin: 1.2rem;
   }
 </style>
-<dile-card-slide title="Card with footer" shadow-md>
+<dile-card-slide heading="Card with footer" shadow-md>
   Main content of the card with a footer section below.
   <div slot="footer">
     <a href="#">Footer action</a>
@@ -153,7 +153,7 @@ All `--dile-card-*` custom properties from `dile-card` are also available.
     --dile-card-slide-icon-color: rgb(106, 34, 148);
   }
 </style>
-<dile-card-slide title="Styled collapsible card" class="styled-slide">
+<dile-card-slide heading="Styled collapsible card" class="styled-slide">
   Customized appearance using CSS custom properties.
   <span slot="footer">Footer content</span>
 </dile-card-slide>
@@ -171,7 +171,7 @@ All `--dile-card-*` custom properties from `dile-card` are also available.
   import { arrowRightIcon } from '@dile/icons';
   document.querySelector('#custom-icon-demo').icon = arrowRightIcon;
 </script>
-<dile-card-slide id="custom-icon-demo" title="Card with a custom icon">
+<dile-card-slide id="custom-icon-demo" heading="Card with a custom icon">
   This card uses a custom icon from <code>@dile/icons</code> instead of the default chevron.
 </dile-card-slide>
 ```
@@ -193,7 +193,7 @@ All `--dile-card-*` custom properties from `dile-card` are also available.
   <button onclick="document.getElementById('prog-card').open()">Open</button>
   <button onclick="document.getElementById('prog-card').close()">Close</button>
 </div>
-<dile-card-slide id="prog-card" title="Programmatically controlled card" shadow-lg>
+<dile-card-slide id="prog-card" heading="Programmatically controlled card" shadow-lg>
   This card is controlled by the buttons above via <code>open()</code> and <code>close()</code> methods.
 </dile-card-slide>
 ```
@@ -220,13 +220,13 @@ The decorative icon is optional and displays on the left side of the title using
     --dile-card-slide-decorative-icon-size: 28px;
   }
 </style>
-<dile-card-slide title="Card with decorative star" decorativeIcon="lucide.star">
+<dile-card-slide heading="Card with decorative star" decorativeIcon="lucide.star">
   This card has a decorative star icon on the left side that stays in place when opening/closing.
 </dile-card-slide>
-<dile-card-slide title="Red heart" decorativeIcon="lucide.heart" class="red-icon">
+<dile-card-slide heading="Red heart" decorativeIcon="lucide.heart" class="red-icon">
   This card has a red heart icon with custom color styling.
 </dile-card-slide>
-<dile-card-slide title="Settings" decorativeIcon="material.settings" class="large-icon">
+<dile-card-slide heading="Settings" decorativeIcon="material.settings" class="large-icon">
   This card uses a Material icon with custom size.
 </dile-card-slide>
 ```

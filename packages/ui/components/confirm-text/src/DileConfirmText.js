@@ -45,8 +45,8 @@ export class DileConfirmText extends DileConfirm {
   static get properties() {
     return {
       ...super.properties,
-      /** Title shown at the top of the dialog. */
-      title: { type: String },
+      /** Title shown at the top of the dialog (it was `title` up to version 3). */
+      heading: { type: String },
       /**
        * Text the user must type to confirm. The default `inputLabel` and `wrongTextMessage` are built
        * from it and follow its changes, unless you set them. Attribute `confirmationtext`.
@@ -101,7 +101,7 @@ export class DileConfirmText extends DileConfirm {
         ?opened="${this.opened}" 
         id="modal" 
         @dile-modal-background-closed="${this.cancel}">
-        ${this.title ? html`<div class="title">${this.title}</div>` : ''}
+        ${this.heading ? html`<div class="title">${this.heading}</div>` : ''}
         <div class="content">
           <slot></slot>
           <dile-input 

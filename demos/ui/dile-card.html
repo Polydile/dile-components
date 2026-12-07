@@ -65,10 +65,10 @@
     
     <h2>Card with title</h2>
     
-    <dile-card shadow-xl title="Welcome to this card">This card has title and main body</dile-card>
+    <dile-card shadow-xl heading="Welcome to this card">This card has title and main body</dile-card>
 
     <h2>Grey Card</h2>
-    <dile-card shadow-lg title="I am a grey card" grey>This card has title and main body</dile-card>
+    <dile-card shadow-lg heading="I am a grey card" grey>This card has title and main body</dile-card>
 
     <script>
       //create a handler for click in the grey card
@@ -84,7 +84,7 @@
 
     <h2>Card with title, footer and main content</h2>
     
-    <dile-card shadow-md title="Welcome to this card">
+    <dile-card shadow-md heading="Welcome to this card">
       <div>
         This card has title and main body
       </div>
@@ -94,7 +94,7 @@
     </dile-card>
     
     <h2>Styled card</h2>
-    <dile-card shadow-none title="I am a styled card" class="styled">
+    <dile-card shadow-none heading="I am a styled card" class="styled">
       Styled card main content
       <span slot="footer" class="footer-styled">
         Footer content
@@ -103,17 +103,17 @@
   
     <h2>Responsive card</h2>
     <p>
-      <dile-card class="responsive-card" title="Shadow responsive">The shadow of this card has a responsive change.</dile-card>
+      <dile-card class="responsive-card" heading="Shadow responsive">The shadow of this card has a responsive change.</dile-card>
     </p>
 
     <h2>Card with icon</h2>
     <p>
-      <dile-card shadow-md icon="tabler.activity-heartbeat" title="Health Stats">Card with icon above title</dile-card>
+      <dile-card shadow-md icon="tabler.activity-heartbeat" heading="Health Stats">Card with icon above title</dile-card>
     </p>
 
     <h2>Card with icon and footer</h2>
     <p>
-      <dile-card shadow-md icon="phosphor.balloon" title="Special Offer">
+      <dile-card shadow-md icon="phosphor.balloon" heading="Special Offer">
         This card displays an icon above the title
         <div slot="footer">
           <a href="#">Learn more</a>
@@ -132,7 +132,7 @@
       }
     </style>
     <p>
-      <dile-card shadow-lg icon="material.add-box" title="Add Item" class="icon-styled">
+      <dile-card shadow-lg icon="material.add-box" heading="Add Item" class="icon-styled">
         You can style the icon using the dile-iconlib CSS variables
       </dile-card>
     </p>

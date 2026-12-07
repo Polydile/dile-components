@@ -41,7 +41,7 @@ Use the component.
 * **tick**: `Number`. Tick interval in milliseconds (how often it updates and emits the tick event). Default is `250`.
 * **autoStart**: `Boolean`. If `true`, the timer starts automatically the first time `duration` changes.
 * **format**: `String`. Time format. Supported values are `"mm:ss"` and `"hh:mm:ss"`. Default is `"mm:ss"`.
-* **title**: `String`. Title displayed above the timer.
+* **heading**: `String`. Title displayed above the timer. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 * **subtitle**: `String`. Subtitle displayed below the title.
 * **controls**: `Boolean`. Displays the Start / Pause / Reset buttons.
 * **startText**: `String`. Text for the start button (`start-text`). Default is `"Start"`.
@@ -126,7 +126,7 @@ Use the component.
   import '@dile/ui/components/timer/timer.js';
 </script>
 
-<dile-timer duration="120000" controls title="Break" subtitle="Take a short rest"></dile-timer>
+<dile-timer duration="120000" controls heading="Break" subtitle="Take a short rest"></dile-timer>
 ```
 
 > **Note:** You can force the `"hh:mm:ss"` format using `format="hh:mm:ss"`.

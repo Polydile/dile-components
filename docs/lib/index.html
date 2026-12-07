@@ -47,7 +47,7 @@ hasMarkdown: false
 <p>This package provides a set of core features for applications, including:</p>
 
 <div class="components-grid">
-  <dile-card shadow-md title="Redux slices" class="component-card">
+  <dile-card shadow-md heading="Redux slices" class="component-card">
     <p class="component-card-element"><dile-iconlib icon="lucide.database"></dile-iconlib></p>
     <p class="component-summary">Ready-made slices for managing basic application features:</p>
     <ul>
@@ -55,7 +55,7 @@ hasMarkdown: false
       <li><code>FeedbackSlice</code>, for feedback messages and loading states</li>
     </ul>
   </dile-card>
-  <dile-card shadow-md title="Store-connected components" class="component-card">
+  <dile-card shadow-md heading="Store-connected components" class="component-card">
     <p class="component-card-element"><dile-iconlib icon="lucide.bell"></dile-iconlib></p>
     <p class="component-summary">Components that work directly with the Redux store:</p>
     <ul>
@@ -63,7 +63,7 @@ hasMarkdown: false
       <li>Components for showing loading indicators</li>
     </ul>
   </dile-card>
-  <dile-card shadow-md title="Routing helpers" class="component-card">
+  <dile-card shadow-md heading="Routing helpers" class="component-card">
     <p class="component-card-element"><dile-iconlib icon="lucide.route"></dile-iconlib></p>
     <p class="component-summary">Components that help with routing system features:</p>
     <ul>
@@ -71,7 +71,7 @@ hasMarkdown: false
       <li>Link components that trigger the routing system when clicked</li>
     </ul>
   </dile-card>
-  <dile-card shadow-md title="Utility mixins" class="component-card">
+  <dile-card shadow-md heading="Utility mixins" class="component-card">
     <p class="component-card-element"><dile-iconlib icon="lucide.puzzle"></dile-iconlib></p>
     <p class="component-summary">Mixins that remove boilerplate from common app tasks:</p>
     <ul>
@@ -82,7 +82,7 @@ hasMarkdown: false
   </dile-card>
 </div>
 
-<dile-info-box title="Key dependencies">
+<dile-info-box heading="Key dependencies">
   Unlike most Dile Components, which work independently of any stack beyond Web Components and
   Lit, <code>@dile/lib</code> requires <strong>Redux and Redux Toolkit</strong> and
   <strong>Lit Router</strong> to unlock its full potential. Starting a new app with these modules,
@@ -140,7 +140,7 @@ hasMarkdown: false
               <a href="{{ component.url }}" class="component-card-link">
                 <dile-card
                   shadow-md
-                  title="{{ component.data.title }}"
+                  heading="{{ component.data.title }}"
                   class="component-card"
                 >
                   <p class="component-card-element"><code>{{ component.data.element }}</code></p>

@@ -15,7 +15,7 @@ import '@dile/iconlib/dile-iconlib.js';
  * @attr shadow-xl - Extra large shadow.
  * @attr shadow-2xl - Extra extra large shadow.
  * @slot - Default slot: the main content of the card.
- * @slot title - Custom title (e.g. your own heading element). Replaces the `title` property.
+ * @slot title - Custom title (e.g. your own heading element). Replaces the `heading` property.
  * @slot footer - Footer of the card, shown under a separator. Not rendered when empty.
  * @cssprop [--dile-card-padding-y=1rem] - Vertical padding of the icon, title, main content and footer.
  * @cssprop [--dile-card-padding-x=1rem] - Horizontal padding of the icon, title, main content and footer.
@@ -125,10 +125,10 @@ export class DileCard extends LitElement {
 
     static get properties() {
       return {
-        /** Title of the card. Ignored when the `title` slot has content. */
-        title: { type: String },
-        /** Heading level (`aria-level`) of the title. Attribute `titlelevel`. */
-        titleLevel: { type: Number },
+        /** Title of the card (it was `title` up to version 3). Ignored when the `title` slot has content. */
+        heading: { type: String },
+        /** Heading level (`aria-level`) of the title (it was `titleLevel` up to version 3). Attribute `headinglevel`. */
+        headingLevel: { type: Number },
         /**
          * Icon shown above the title, in the dile-iconlib `"family.name"` format (e.g. `"lucide.star"`).
          * Import its glyph separately.
@@ -139,7 +139,7 @@ export class DileCard extends LitElement {
 
     constructor() {
       super();
-      this.titleLevel = 2; // sensible default to avoid forcing h1 in page context
+      this.headingLevel = 2; // sensible default to avoid forcing h1 in page context
     }
 
     render() {
@@ -171,9 +171,9 @@ export class DileCard extends LitElement {
         return html`<div class="${titleClass}"><slot name="title"></slot></div>`;
       }
 
-      if (this.title) {
+      if (this.heading) {
         const titleClass = this.icon ? 'card-title card-title-with-icon' : 'card-title';
-        return html`<div class="${titleClass}" role="heading" aria-level="${this.titleLevel}">${this.title}</div>`;
+        return html`<div class="${titleClass}" role="heading" aria-level="${this.headingLevel}">${this.heading}</div>`;
       }
       return '';
     }

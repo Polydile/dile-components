@@ -35,7 +35,7 @@ Use the component.
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `title` | `String` | `""` | Configure a title for the info box. |
+| `heading` | `String` | `""` | Configure a title for the info box. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip. |
 | `showCloseButton` | `Boolean` | `false` | When true the box will display a close icon. |
 | `isError` | `Boolean` | `false` | When true the box icon will be a warning icon. |
 | `icon` | `Object` | `null` | Custom icon to display instead of the default info or warning icon. |
@@ -71,7 +71,7 @@ You can customize it using CSS Custom Properties.
 ### Default box with title
 
 ```html:preview
-<dile-info-box class="with-title" title="Hi from dile-components">
+<dile-info-box class="with-title" heading="Hi from dile-components">
   Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ea et aspernatur aliquam est deserunt illum explicabo quis id aut nulla.
 </dile-info-box>
 ```
@@ -97,7 +97,7 @@ You can customize it using CSS Custom Properties.
   --dile-info-box-title-text-color: #ffa;
 }
 </style>
-<dile-info-box showCloseButton class="styled" title="I am the title!">
+<dile-info-box showCloseButton class="styled" heading="I am the title!">
   Lorem ipsum dolor sit amet consectetur, adipisicing elit. Officiis quae at sequi! Earum tenetur dolorum, eaque deserunt nam cumque aut repellendus aliquid dolorem, numquam quo impedit praesentium explicabo quis. Sequi?
 </dile-info-box>
 ```
@@ -116,7 +116,7 @@ You can customize it using CSS Custom Properties.
   --dile-info-box-close-icon-color: #fff;
 }
 </style>
-<dile-info-box isError showCloseButton class="stylederror" title="Error found!">
+<dile-info-box isError showCloseButton class="stylederror" heading="Error found!">
   Lorem ipsum dolor sit amet consectetur, adipisicing elit. Officiis quae at sequi! Earum tenetur dolorum, eaque deserunt nam cumque aut repellendus aliquid dolorem, numquam quo impedit praesentium explicabo quis. Sequi?
 </dile-info-box>
 ```

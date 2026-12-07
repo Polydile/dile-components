@@ -29,7 +29,7 @@ Use the component
 
 ```html
 <dile-progress-bar
-  title="I am a styled progress bar and animated"
+  heading="I am a styled progress bar and animated"
   class="styled"
   value="80"
   animated
@@ -38,7 +38,7 @@ Use the component
 
 ## Properties
 
-- **title**: Progress bar title, string (optional).
+- **heading**: Progress bar title, string (optional). Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **value**: Progress bar percentage, number.
 - **animated**: Boolean property to display an animated progress bar. If it's true the progress bar has a animation on the component initialization
 
@@ -87,7 +87,7 @@ You can customize it using CSS Custom Properties.
     margin: 1.2rem;
   }
 </style>
-<dile-progress-bar title="Title of progress bar"></dile-progress-bar>
+<dile-progress-bar heading="Title of progress bar"></dile-progress-bar>
 ```
 
 ### Progress bar with title and percentage
@@ -99,7 +99,7 @@ You can customize it using CSS Custom Properties.
   }
 </style>
 <dile-progress-bar
-  title="Title of progress bar with percentage"
+  heading="Title of progress bar with percentage"
   value="80"
 ></dile-progress-bar>
 ```
@@ -123,7 +123,7 @@ You can customize it using CSS Custom Properties.
   }
 </style>
 <dile-progress-bar
-  title="I am a styled progress bar"
+  heading="I am a styled progress bar"
   class="styled"
   value="80"
 ></dile-progress-bar>
@@ -140,7 +140,7 @@ You can customize it using CSS Custom Properties.
 <h2>Styled progress bar and animated</h2>
 <dile-progress-bar
   animated
-  title="I am a styled progress bar and animated"
+  heading="I am a styled progress bar and animated"
   class="styled"
   value="80"
 ></dile-progress-bar>

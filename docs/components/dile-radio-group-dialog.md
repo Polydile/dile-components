@@ -30,7 +30,7 @@ Use the component with `dialogItems` array.
 ```html
 <dile-radio-group-dialog
   name="plan"
-  title="Select Your Plan"
+  heading="Select Your Plan"
   description="Choose the plan that best fits your needs"
   .dialogItems=${[
     { value: 'basic', label: 'Basic Plan' },
@@ -45,7 +45,7 @@ Use the component with `dialogItems` array.
 ### Component Properties
 
 - **name**: Element name attribute
-- **title**: *(Optional)* Main title displayed at the top of the dialog
+- **heading**: *(Optional)* Main title displayed at the top of the dialog. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
 - **description**: *(Optional)* Descriptive text displayed below the title
 - **value**: *(Optional)* The currently selected radio value
 - **dialogItems**: Array of option objects with the following structure:
@@ -71,7 +71,7 @@ This component inherits all behavior from `dile-radio-group`, including:
 - Custom event dispatching
 - Error handling and validation support
 
-The options are built from `dialogItems`: the default slot of `dile-radio-group` is not rendered, so slotted `dile-radio` elements are ignored. The inherited `label` property is not rendered either: use `title`.
+The options are built from `dialogItems`: the default slot of `dile-radio-group` is not rendered, so slotted `dile-radio` elements are ignored. The inherited `label` property is not rendered either: use `heading`.
 
 ## Custom Events
 
@@ -122,7 +122,7 @@ class BasicDialogExample extends LitElement {
     return html`
       <dile-radio-group-dialog
         name="plan"
-        title="Select Your Plan"
+        heading="Select Your Plan"
         description="Choose the plan that best fits your needs"
         .dialogItems=${[
           { value: 'basic', label: 'Basic Plan' },
@@ -150,7 +150,7 @@ class DescriptionsExample extends LitElement {
     return html`
       <dile-radio-group-dialog
         name="service"
-        title="Choose a Service"
+        heading="Choose a Service"
         description="Select the service that meets your requirements"
         .dialogItems=${[
           { 
@@ -191,7 +191,7 @@ class InitialValueExample extends LitElement {
       <dile-radio-group-dialog
         name="frequency"
         value="monthly"
-        title="Billing Frequency"
+        heading="Billing Frequency"
         .dialogItems=${[
           { value: 'monthly', label: 'Monthly Billing' },
           { value: 'quarterly', label: 'Quarterly Billing' },
@@ -219,7 +219,7 @@ class DisabledExample extends LitElement {
       <dile-radio-group-dialog
         disabled
         name="disabled-demo"
-        title="This Dialog is Disabled"
+        heading="This Dialog is Disabled"
         description="You cannot select any option here"
         .dialogItems=${[
           { value: 'opt1', label: 'Option 1' },
@@ -261,7 +261,7 @@ class StyledExample extends LitElement {
       <dile-radio-group-dialog
         class="styled-dialog"
         name="theme"
-        title="Select Your Theme"
+        heading="Select Your Theme"
         description="Customize your interface appearance"
         .dialogItems=${[
           { 
@@ -303,7 +303,7 @@ class ErrorStateExample extends LitElement {
         id="group"
         hideErrorOnInput
         name="demo"
-        title="Select an Option"
+        heading="Select an Option"
         .dialogItems=${[
           { value: 'a', label: 'Option A' },
           { value: 'b', label: 'Option B' }

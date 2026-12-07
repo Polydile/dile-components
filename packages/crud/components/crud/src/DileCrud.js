@@ -350,7 +350,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
     get helpTemplate() {
         return html`
             <dile-modal-help 
-                title="${this.helpLabelComputed(this.config.labels.helpTitle, this.translations)}"
+                heading="${this.helpLabelComputed(this.config.labels.helpTitle, this.translations)}"
                 label="${this.helpLabelComputed(this.config.labels.helpButtonLabel, this.translations)}"
             >${this.config.templates.help()}</dile-modal-help>`
     }

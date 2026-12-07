@@ -22,11 +22,22 @@ describe('dile-modal-help', () => {
   });
 
   it('opens the inner modal on open()', async () => {
-    const el = await renderModalHelp('<dile-modal-help title="Info">Help content</dile-modal-help>');
+    const el = await renderModalHelp('<dile-modal-help heading="Info">Help content</dile-modal-help>');
     el.open();
     await el.elmodal.updateComplete;
 
     expect(el.elmodal.opened).toBe(true);
     expect(el.shadowRoot.querySelector('h1').textContent.trim()).toBe('Info');
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    document.body.innerHTML = '<dile-modal-help heading="My heading"></dile-modal-help>';
+    const el = document.body.querySelector('dile-modal-help');
+    await el.updateComplete;
+    expect(el.heading).toBe('My heading');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.textContent).toContain('My heading');
+    document.body.innerHTML = '';
   });
 });

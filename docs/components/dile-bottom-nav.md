@@ -341,7 +341,7 @@ The bar is placed in the `footer` slot of the card, with the `static` attribute,
     border-bottom: none;
   }
 </style>
-<dile-card class="nav-card" title="My music">
+<dile-card class="nav-card" heading="My music">
   <dile-pages selectorId="cardnav" attrForSelected="name" selected="home">
     <section name="home">
       <h3>Home</h3>

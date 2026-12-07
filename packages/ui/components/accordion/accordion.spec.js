@@ -29,7 +29,7 @@ describe('DileAccordion - Accessibility', () => {
     it('should have region role with aria-label on container', async () => {
       const { accordion } = await renderAccordionGroup(`
         <dile-accordion>
-          <dile-accordion-item title="Item 1">
+          <dile-accordion-item heading="Item 1">
             <div slot="accordion-item-content">Content 1</div>
           </dile-accordion-item>
         </dile-accordion>
@@ -43,7 +43,7 @@ describe('DileAccordion - Accessibility', () => {
 
     it('button should have aria-expanded attribute', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Expandable">
+        <dile-accordion-item heading="Expandable">
           <div slot="accordion-item-content">Content</div>
         </dile-accordion-item>
       `);
@@ -59,7 +59,7 @@ describe('DileAccordion - Accessibility', () => {
 
     it('button should have aria-controls pointing to content', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Item">
+        <dile-accordion-item heading="Item">
           <div slot="accordion-item-content">Content</div>
         </dile-accordion-item>
       `);
@@ -74,7 +74,7 @@ describe('DileAccordion - Accessibility', () => {
 
     it('content region should have aria-labelledby pointing to button', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Section Title">
+        <dile-accordion-item heading="Section Title">
           <div slot="accordion-item-content">Content</div>
         </dile-accordion-item>
       `);
@@ -87,7 +87,7 @@ describe('DileAccordion - Accessibility', () => {
 
     it('icon should be hidden from screen readers with aria-hidden', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Item">
+        <dile-accordion-item heading="Item">
           <div slot="accordion-item-content">Content</div>
         </dile-accordion-item>
       `);
@@ -100,7 +100,7 @@ describe('DileAccordion - Accessibility', () => {
   describe('Keyboard Navigation', () => {
     it('button should be keyboard focusable', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Item">
+        <dile-accordion-item heading="Item">
           <div slot="accordion-item-content">Content</div>
         </dile-accordion-item>
       `);
@@ -113,7 +113,7 @@ describe('DileAccordion - Accessibility', () => {
 
     it('button should toggle on click', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Item">
+        <dile-accordion-item heading="Item">
           <div slot="accordion-item-content">Content</div>
         </dile-accordion-item>
       `);
@@ -131,7 +131,7 @@ describe('DileAccordion - Accessibility', () => {
   describe('Focus Management', () => {
     it('should have visible focus outline (focus-visible)', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Item">
+        <dile-accordion-item heading="Item">
           <div slot="accordion-item-content">Content</div>
         </dile-accordion-item>
       `);
@@ -155,7 +155,7 @@ describe('DileAccordion - Accessibility', () => {
   describe('Live Region Announcements', () => {
     it('should dispatch live region announcement on expand', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Settings">
+        <dile-accordion-item heading="Settings">
           <div slot="accordion-item-content">Expanded content</div>
         </dile-accordion-item>
       `);
@@ -174,7 +174,7 @@ describe('DileAccordion - Accessibility', () => {
   describe('Content Visibility & Structure', () => {
     it('content should be hidden when closed', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Item">
+        <dile-accordion-item heading="Item">
           <div slot="accordion-item-content">Hidden Content</div>
         </dile-accordion-item>
       `);
@@ -186,7 +186,7 @@ describe('DileAccordion - Accessibility', () => {
 
     it('content should be visible when opened', async () => {
       const el = await renderAccordion(`
-        <dile-accordion-item title="Item" opened>
+        <dile-accordion-item heading="Item" opened>
           <div slot="accordion-item-content">Visible Content</div>
         </dile-accordion-item>
       `);
@@ -204,10 +204,10 @@ describe('DileAccordion - Accessibility', () => {
     it('only one item should be open at a time (mutually exclusive)', async () => {
       const { accordion, items } = await renderAccordionGroup(`
         <dile-accordion>
-          <dile-accordion-item title="Item 1">
+          <dile-accordion-item heading="Item 1">
             <div slot="accordion-item-content">Content 1</div>
           </dile-accordion-item>
-          <dile-accordion-item title="Item 2">
+          <dile-accordion-item heading="Item 2">
             <div slot="accordion-item-content">Content 2</div>
           </dile-accordion-item>
         </dile-accordion>
@@ -233,10 +233,10 @@ describe('DileAccordion - Accessibility', () => {
     it('each accordion item should have unique IDs', async () => {
       const { items } = await renderAccordionGroup(`
         <dile-accordion>
-          <dile-accordion-item title="Item 1">
+          <dile-accordion-item heading="Item 1">
             <div slot="accordion-item-content">Content 1</div>
           </dile-accordion-item>
-          <dile-accordion-item title="Item 2">
+          <dile-accordion-item heading="Item 2">
             <div slot="accordion-item-content">Content 2</div>
           </dile-accordion-item>
         </dile-accordion>
@@ -249,5 +249,16 @@ describe('DileAccordion - Accessibility', () => {
       expect(button2Id).toBeTruthy();
       expect(button1Id).not.toBe(button2Id);
     });
+  });
+
+  it('shows the heading without setting the native title attribute (no tooltip)', async () => {
+    document.body.innerHTML = '<dile-accordion-item heading="My heading"></dile-accordion-item>';
+    const el = document.body.querySelector('dile-accordion-item');
+    await el.updateComplete;
+    expect(el.heading).toBe('My heading');
+    expect(el.hasAttribute('title')).toBe(false);
+    expect(el.title).toBe('');
+    expect(el.shadowRoot.textContent).toContain('My heading');
+    document.body.innerHTML = '';
   });
 });
