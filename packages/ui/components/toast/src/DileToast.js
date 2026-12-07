@@ -1,13 +1,18 @@
 import { LitElement, html, css } from "lit";
 import { repeat } from "lit/directives/repeat.js";
+import { showInTopLayer, hideFromTopLayer } from "../../../lib/top-layer/top-layer.js";
 
 /**
  * Stack of feedback messages (toasts) fixed at the bottom left of the viewport. Each message
  * hides itself after `duration`. Call `open(text, toastType)` to show a message.
+ * While it has messages, the component is shown in the browser top layer (Popover API), so the
+ * toasts are painted over the opened modals (`dile-modal`, `dile-spinner-modal`). While a modal is
+ * opened the rest of the page is inert: the toasts are visible, but their close icon cannot be
+ * clicked until the modal closes.
  *
  * @fires dile-toast-closed-by-user - When the user dismisses a toast with its close icon (only with `showCloseIcon`). `detail`: `{ message }`: the closed message object (`id`, `text`, `toastType`...). Bubbles and is composed.
  * @cssprop [--dile-toast-bottom=20px] - Distance between the toasts and the bottom of the viewport.
- * @cssprop [--dile-toast-z-index=1001] - z-index of the toasts.
+ * @cssprop [--dile-toast-z-index=1001] - z-index of the toasts. Only used in browsers without the Popover API: elsewhere the toasts are in the top layer, over everything.
  * @cssprop [--dile-toast-success-color=#27ae60] - Background color of `success` toasts.
  * @cssprop [--dile-toast-error-color=#e74c3c] - Background color of `error` toasts.
  * @cssprop [--dile-toast-neutral-color=#303030] - Background color of `neutral` toasts.
@@ -54,8 +59,42 @@ export class DileToast extends LitElement {
         bottom: var(--dile-toast-bottom, 20px);
         left: 15px;
         z-index: var(--dile-toast-z-index, 1001);
+        /* Resets the browser styles of the popover. */
+        top: auto;
+        right: auto;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        border: none;
+        overflow: visible;
+        color: inherit;
+        background: transparent;
       }
     `;
+  }
+
+  updated(changedProperties) {
+    super.updated(changedProperties);
+    if (changedProperties.has("messages")) {
+      if (this.messages.length) {
+        showInTopLayer(this);
+      } else {
+        hideFromTopLayer(this);
+      }
+    }
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.hasUpdated && this.messages.length) {
+      showInTopLayer(this);
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    hideFromTopLayer(this);
   }
 
   render() {

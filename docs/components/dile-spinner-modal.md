@@ -11,6 +11,8 @@ tags: spinner
 
 This is an adaptation of the [dile-spinner](/components/dile-spinner) element using a modal box, blocking the interface of the rest of the page when the spinner is active.
 
+The layer is a native `<dialog>` opened with `showModal()`. While the spinner is active it is painted in the browser top layer, also over an opened [dile-modal](/components/dile-modal/), and the rest of the page is inert: no clicks, no focus and no Escape. When it becomes inactive the focus returns to the element that had it. The toasts and messages opened before it ([dile-toast](/components/dile-toast/), [dile-toast-persistent](/components/dile-toast-persistent/), [dile-message](/components/dile-message/)) are raised over it.
+
 ## Installation
 
 ```bash

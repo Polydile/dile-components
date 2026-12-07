@@ -25,14 +25,34 @@ describe('dile-toast', () => {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  it('applies the bottom and z-index custom properties to the fixed host', async () => {
+  it('applies the bottom custom property to the fixed host', async () => {
     const el = await renderToast(
-      '<dile-toast style="--dile-toast-bottom: 80px; --dile-toast-z-index: 500"></dile-toast>'
+      '<dile-toast duration="10000" style="--dile-toast-bottom: 80px"></dile-toast>'
     );
+    await openAndGetItem(el, 'Hello');
     const styles = getComputedStyle(el);
 
     expect(styles.bottom).toBe('80px');
-    expect(styles.zIndex).toBe('500');
+    expect(styles.left).toBe('15px');
+    expect(styles.position).toBe('fixed');
+  });
+
+  it('is shown in the top layer only while it has messages', async () => {
+    const el = await renderToast('<dile-toast duration="50"></dile-toast>');
+    expect(el.matches(':popover-open')).toBe(false);
+
+    await openAndGetItem(el, 'Hello');
+    expect(el.getAttribute('popover')).toBe('manual');
+    expect(el.matches(':popover-open')).toBe(true);
+
+    await expect.poll(() => el.matches(':popover-open'), { timeout: 2000 }).toBe(false);
+  });
+
+  it('leaves the top layer when it is removed from the document', async () => {
+    const el = await renderToast('<dile-toast duration="10000"></dile-toast>');
+    await openAndGetItem(el, 'Hello');
+    el.remove();
+    expect(el.matches(':popover-open')).toBe(false);
   });
 
   it('does not render a close icon by default', async () => {
