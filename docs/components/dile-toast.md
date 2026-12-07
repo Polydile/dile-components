@@ -50,6 +50,12 @@ toastElement.open('This is a success toast!!', 'success');
 
 - **dile-toast-closed-by-user**: fired when the user manually closes a toast using the close icon (only available when `showCloseIcon` is `true`). `event.detail.message` contains the closed message object (`id`, `text`, `toastType`).
 
+## Top layer
+
+While it has messages, the toast stack is shown in the browser top layer with the Popover API, so it is painted over everything, also over the opened [dile-modal](/components/dile-modal/) and [dile-spinner-modal](/components/dile-spinner-modal/) boxes, whatever their `z-index`. A modal box opened later raises it again over itself.
+
+While a modal box is opened the rest of the page is inert: the toasts are visible, but their close icons cannot be clicked until the modal box closes.
+
 ## Style customization
 
 The background color of the toast depends on the status of the message. You can customize it using the CSS custom properties bellow.
@@ -62,7 +68,7 @@ Custom property | Description | Default
 --dile-toast-text-color | Text color | #fff
 --dile-toast-width | With of the toast element | 280px
 --dile-toast-padding | Padding for the toasts | 10px 15px
---dile-toast-z-index | z-index for the toasts | 1001
+--dile-toast-z-index | z-index for the toasts. Only used in browsers without the Popover API | 1001
 --dile-toast-bottom | Distance between the toasts and the bottom of the viewport | 20px
 --dile-toast-font-weight | Messages font weight | normal
 --dile-toast-font-size | Messages font size | 1em

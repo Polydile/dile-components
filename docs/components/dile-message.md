@@ -91,6 +91,14 @@ document.addEventListener("DOMContentLoaded", function(event) {
 
 - **dile-message-closed-by-user**: This event is dispatched when the component closes by a user click on the close icon (or by calling `closeByUser()`). The `detail` is the `dile-message` element itself. It does not bubble.
 
+## Top layer
+
+While it is opened, a message with a fixed position (`top`, `bottom` or `right-bottom`) is shown in the browser top layer with the Popover API, so it is painted over everything, also over the opened [dile-modal](/components/dile-modal/) and [dile-spinner-modal](/components/dile-spinner-modal/) boxes, whatever their `z-index`. A modal box opened later raises it again over itself.
+
+While a modal box is opened the rest of the page is inert: the message is visible, but its close icon cannot be clicked until the modal box closes.
+
+With `position="relative"` the message flows in its container and does not use the top layer.
+
 ## Style customization
 
 You can customize the message box interface by using the CSS custom properties bellow.
@@ -104,7 +112,7 @@ Custom property | Description | Default
 --dile-message-right-bottom-separation | Botton and right separation when message position is right-bottom | 1.5rem
 --dile-message-right-bottom-width | Message with when message position is right-bottom | 80vw
 --dile-message-right-bottom-max-width | Message max-with when message position is right-bottom | 400px
---dile-message-z-index | Message layer z-index | 1
+--dile-message-z-index | Message layer z-index. Only used with `position="relative"` or in browsers without the Popover API | 1
 
 ## dile-message demos
 

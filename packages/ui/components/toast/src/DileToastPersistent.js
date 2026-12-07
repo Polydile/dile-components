@@ -1,15 +1,20 @@
 import { LitElement, html, css } from "lit";
+import { showInTopLayer, hideFromTopLayer } from "../../../lib/top-layer/top-layer.js";
 
 /**
  * Toast that stays on the screen until it is closed. Its content is the slotted markup.
  * Fixed at the bottom of the viewport (left by default), or inline with the `inline` attribute.
+ * While it is opened (and not `inline`), it is shown in the browser top layer (Popover API), so it
+ * is painted over the opened modals (`dile-modal`, `dile-spinner-modal`). While a modal is opened
+ * the rest of the page is inert: the toast is visible, but its content cannot be clicked until the
+ * modal closes.
  *
  * @fires overlay-opened - When the toast opens. No `detail`. Bubbles and is composed.
  * @fires overlay-closed - When the toast closes. No `detail`. Bubbles and is composed.
  * @slot - Default slot: the content of the toast.
  * @cssprop [--dile-toast-persistent-background-color=#0e6ff5] - Background color of the toast.
  * @cssprop [--dile-toast-persistent-color=#fff] - Text color of the toast.
- * @cssprop [--dile-toast-persistent-z-index=999] - z-index of the toast.
+ * @cssprop [--dile-toast-persistent-z-index=999] - z-index of the toast. Only used with `inline` or in browsers without the Popover API: elsewhere the toast is in the top layer, over everything.
  * @cssprop [--dile-toast-persistent-width=300px] - Width of the toast.
  * @cssprop [--dile-toast-persistent-max-width=300px] - Maximum width of the toast.
  * @cssprop [--dile-toast-persistent-border-radius=0] - Border radius of the toast.
@@ -32,6 +37,16 @@ export class DileToastPersistent extends LitElement {
         width: var(--dile-toast-persistent-width, 300px);
         box-sizing: border-box;
         pointer-events: none;
+        /* Resets the browser styles of the popover. */
+        top: auto;
+        right: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        border: none;
+        overflow: visible;
+        color: inherit;
+        background: transparent;
       }
       :host([right]) {
         left: auto;
@@ -109,6 +124,18 @@ export class DileToastPersistent extends LitElement {
     this.inline = false;
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.hasUpdated && this.opened && !this.inline) {
+      showInTopLayer(this);
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    hideFromTopLayer(this);
+  }
+
   firstUpdated() {
     this._toastEl = this.shadowRoot.getElementById('toast');
     if (this.openOnInit) {
@@ -117,6 +144,13 @@ export class DileToastPersistent extends LitElement {
   }
 
   updated(changedProperties) {
+    if (changedProperties.has('inline') && changedProperties.get('inline') !== undefined) {
+      if (this.inline) {
+        hideFromTopLayer(this);
+      } else if (this.opened) {
+        showInTopLayer(this);
+      }
+    }
     if (changedProperties.has('opened')) {
       if (this.opened) {
         this._show();
@@ -142,6 +176,9 @@ export class DileToastPersistent extends LitElement {
   }
 
   _show() {
+    if (!this.inline) {
+      showInTopLayer(this);
+    }
     this._toastEl.style.display = 'block';
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -157,6 +194,7 @@ export class DileToastPersistent extends LitElement {
     setTimeout(() => {
       if (!this.opened) {
         this._toastEl.style.display = 'none';
+        hideFromTopLayer(this);
       }
     }, 500);
   }

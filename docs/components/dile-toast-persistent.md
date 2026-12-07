@@ -56,6 +56,12 @@ Once you have the toast, you can use the `open()` and `close()` methods to show 
 - **overlay-opened**: dispatched when the toast opens.
 - **overlay-closed**: dispatched when the toast closes.
 
+## Top layer
+
+While it is opened (and not `inline`), the toast is shown in the browser top layer with the Popover API, so it is painted over everything, also over the opened [dile-modal](/components/dile-modal/) and [dile-spinner-modal](/components/dile-spinner-modal/) boxes, whatever their `z-index`. A modal box opened later raises it again over itself.
+
+While a modal box is opened the rest of the page is inert: the toast is visible, but its content cannot be clicked until the modal box closes.
+
 ## Style customization
 
 You can customize the toast interface by using the CSS custom properties below.
@@ -64,7 +70,7 @@ Custom property | Description | Default
 ----------------|-------------|---------
 --dile-toast-persistent-background-color | Toast background color | #0e6ff5
 --dile-toast-persistent-color | Toast text color | #fff
---dile-toast-persistent-z-index | Toast z-index | 999
+--dile-toast-persistent-z-index | Toast z-index. Only used with `inline` or in browsers without the Popover API | 999
 --dile-toast-persistent-width | Toast width | 300px
 --dile-toast-persistent-max-width | Toast max width | 300px
 --dile-toast-persistent-border-radius | Toast border radius | 0

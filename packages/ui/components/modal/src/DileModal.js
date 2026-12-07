@@ -1,13 +1,11 @@
 import { LitElement, html, css } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import '../../icon/icon.js';
-import { closeIcon } from '@dile/icons/index.js'
-import { DileCloseOnEscPressed } from '../../../mixins/close-on-esc-pressed/index.js'
+import { clearIcon } from '@dile/icons/index.js'
+import { raiseTopLayerPopovers } from '../../../lib/top-layer/top-layer.js';
 
-// Opened modals, in opening order. The last one is the topmost modal.
+// Opened modals, in opening order. Used to lock the page scroll while any modal is opened.
 const openedModals = [];
-// Escape keydown events already handled by a modal.
-const handledEscEvents = new WeakSet();
 // Inline styles of the document before locking the page scroll.
 let scrollLockBackup = null;
 
@@ -35,42 +33,53 @@ function updateScrollLock() {
 
 /**
  * Modal dialog box that shows its content over a dark background layer, with a fade animation.
- * It moves the focus inside when it opens and returns it when it closes, locks the page scroll
- * while any modal is opened, and closes with Escape (only the topmost modal), a click on the
- * background (unless `blocking`) or the optional close icon.
+ * It is a native `<dialog>` opened with `showModal()`: it is painted in the browser top layer
+ * (over the rest of the page, whatever its `z-index`), and the rest of the page is inert while
+ * it is opened, so the focus cannot leave it. It moves the focus inside when it opens and returns
+ * it when it closes, locks the page scroll while any modal is opened, and closes with Escape
+ * (only the topmost modal), a click on the background (unless `blocking`) or the optional close icon.
  *
  * @fires dile-modal-opened - When the modal becomes opened, by `open()` or by setting `opened`. `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @fires dile-modal-closed - When the modal becomes closed for any reason: `close()`, setting `opened`, a click on the background, Escape or the close icon. `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @fires dile-modal-background-closed - When the modal closes because the user clicked the background layer (after `dile-modal-closed`). `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @slot - Content of the modal box.
+ * @csspart dialog - The native `<dialog>` element: the full-screen background layer.
+ * @csspart content - The content box.
+ * @csspart close-button - The close icon button (with `showCloseIcon`).
  * @cssprop [--dile-modal-width=280px] - Width of the content layer.
  * @cssprop [--dile-modal-min-width=250px] - Minimum width of the content layer.
- * @cssprop [--dile-modal-max-width=100vw] - Maximum width of the content layer.
+ * @cssprop [--dile-modal-max-width=calc(100vw - 2rem)] - Maximum width of the content layer. The default leaves a margin on small screens.
  * @cssprop [--dile-modal-height=auto] - Height of the content area.
  * @cssprop [--dile-modal-min-height=auto] - Minimum height of the content layer.
  * @cssprop [--dile-modal-max-height=90vh] - Maximum height of the content area, which scrolls beyond it.
- * @cssprop [--dile-modal-border-radius=15px] - Border radius of the content layer.
+ * @cssprop [--dile-modal-border-radius=14px] - Border radius of the content layer.
  * @cssprop [--dile-modal-content-background-color=#fff] - Background color of the content layer.
  * @cssprop [--dile-modal-content-text-color=#303030] - Text color of the content.
  * @cssprop [--dile-modal-content-padding=1em] - Padding of the content layer.
- * @cssprop [--dile-modal-content-shadow-displacement=6px] - Horizontal and vertical offset of the content shadow.
- * @cssprop [--dile-modal-content-shadow-blur=16px] - Blur of the content shadow.
- * @cssprop [--dile-modal-content-shadow-color=#000] - Color of the content shadow.
+ * @cssprop [--dile-modal-content-shadow-displacement=10px] - Vertical offset of the content shadow.
+ * @cssprop [--dile-modal-content-shadow-blur=30px] - Blur of the content shadow.
+ * @cssprop [--dile-modal-content-shadow-color=rgba(0, 0, 0, 0.35)] - Color of the content shadow.
+ * @cssprop --dile-modal-content-box-shadow - Whole `box-shadow` of the content layer. Takes precedence over the three shadow properties above.
  * @cssprop [--dile-modal-background-color=rgba(30, 30, 30, 0.8)] - Color of the background layer.
- * @cssprop [--dile-modal-z-index=100] - `z-index` of the background layer.
- * @cssprop [--dile-modal-content-z-index=101] - `z-index` of the content layer.
- * @cssprop [--dile-modal-animation-duration=0.3s] - Duration of the fade animation. With `0s` the modal opens and closes immediately.
+ * @cssprop [--dile-modal-backdrop-filter=none] - `backdrop-filter` of the background layer, applied to the page behind the modal, e.g. `blur(4px)`.
+ * @cssprop [--dile-modal-z-index=100] - Deprecated: the modal is in the top layer, over everything. Only used during the fade-out in browsers that cannot keep the closing dialog in the top layer.
+ * @cssprop [--dile-modal-content-z-index=101] - Deprecated: no effect, the content is inside the dialog, in the top layer.
+ * @cssprop [--dile-modal-animation-duration=0.3s] - Duration of the fade animation and the scale of the content. With `0s` the modal opens and closes immediately.
+ * @cssprop [--dile-modal-content-start-scale=0.96] - Scale of the content when the opening animation starts and the closing one ends. `1` removes the scale effect. Not applied with `prefers-reduced-motion`.
  * @cssprop [--dile-modal-close-icon-color=#888] - Color of the close icon.
- * @cssprop [--dile-modal-close-icon-size=24px] - Size of the close icon.
- * @cssprop [--dile-modal-close-icon-top=5px] - Top position of the close icon.
- * @cssprop [--dile-modal-close-icon-right=18px] - Right position of the close icon.
+ * @cssprop [--dile-modal-close-icon-size=20px] - Size of the close icon.
+ * @cssprop --dile-modal-close-icon-hover-color - Color of the close icon on hover. Defaults to `--dile-modal-close-icon-color` if it is set, then `#303030`.
+ * @cssprop [--dile-modal-close-button-size=32px] - Width and height of the round close button.
+ * @cssprop [--dile-modal-close-button-hover-background-color=rgba(0, 0, 0, 0.07)] - Background of the close button on hover.
+ * @cssprop --dile-modal-close-button-focus-color - Color of the focus ring of the close button. Defaults to `--dile-primary-color`, then `#2962FF`.
+ * @cssprop [--dile-modal-close-icon-top=8px] - Top position of the close button.
+ * @cssprop [--dile-modal-close-icon-right=8px] - Right position of the close button.
  * @cssprop [--dile-modal-close-icon-cursor=pointer] - Cursor of the close icon.
  * @cssprop [--dile-modal-extra-top-separation-when-icon=10px] - Extra top padding of the content when the close icon is shown.
  */
-export class DileModal extends DileCloseOnEscPressed(LitElement) {
+export class DileModal extends LitElement {
   static get properties() {
     return {
-      _toChange: { state: true },
       /**
        * Whether the modal box is opened. Setting it (or the attribute) opens or closes the modal
        * exactly like `open()` and `close()`, with the animation and the events.
@@ -97,7 +106,6 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
 
   constructor() {
     super();
-    this._toChange = false;
     this._opened = false;
     this.showCloseIcon = false;
     this.blocking = false;
@@ -118,45 +126,93 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
           );
         }
         .closeicon {
-          --dile-icon-color: var( --dile-modal-close-icon-color, #888);
-          --dile-icon-size: var(--dile-modal-close-icon-size, 24px);
+          --dile-icon-color: var(--dile-modal-close-icon-color, #888);
+          --dile-icon-size: var(--dile-modal-close-icon-size, 20px);
+          transition: color 0.15s;
         }
-        section {
+        dialog {
           position: fixed;
-          left: 0;
-          top: 0;
+          inset: 0;
+          width: 100vw;
           height: 100vh;
           height: 100dvh;
-          width: 100vw;
-          display: none;
-          transition: opacity var(--dile-modal-animation-duration, 0.3s) ease-in;
+          max-width: none;
+          max-height: none;
+          margin: 0;
+          padding: 0;
+          border: none;
+          overflow: visible;
           align-items: center;
           justify-content: center;
+          color: inherit;
           z-index: var(--dile-modal-z-index, 100);
           background-color: var(
             --dile-modal-background-color,
             rgba(30, 30, 30, 0.8)
           );
+          -webkit-backdrop-filter: var(--dile-modal-backdrop-filter, none);
+          backdrop-filter: var(--dile-modal-backdrop-filter, none);
+          opacity: 0;
+          /* overlay and display keep the dialog painted in the top layer during the fade-out. */
+          transition-property: opacity, overlay, display;
+          transition-duration: var(--dile-modal-animation-duration, 0.3s);
+          transition-timing-function: ease-in;
+          transition-behavior: allow-discrete;
+        }
+        dialog[open] {
+          display: flex;
+          opacity: 1;
+        }
+        @starting-style {
+          dialog[open] {
+            opacity: 0;
+          }
+          dialog[open] .content {
+            transform: scale(var(--dile-modal-content-start-scale, 0.96));
+          }
+        }
+        dialog:not([open]) {
+          pointer-events: none;
+        }
+        dialog::backdrop {
+          background: transparent;
+        }
+        dialog:focus {
+          outline: none;
         }
         .content {
           display: block;
           position: relative;
-          z-index: var(--dile-modal-content-z-index, 101);
           width: var(--dile-modal-width, 280px);
           min-width: var(--dile-modal-min-width, 250px);
-          max-width: var(--dile-modal-max-width, 100vw);
+          max-width: var(--dile-modal-max-width, calc(100vw - 2rem));
+          transform: scale(var(--dile-modal-content-start-scale, 0.96));
+          transition: transform var(--dile-modal-animation-duration, 0.3s) ease-out;
           height: auto;
           min-height: var(--dile-modal-min-height, auto);
           color: var(--dile-modal-content-text-color, #303030);
           background-color: var(--dile-modal-content-background-color, #fff);
-          box-shadow: var(--dile-modal-content-shadow-displacement, 6px)
-            var(--dile-modal-content-shadow-displacement, 6px)
-            var(--dile-modal-content-shadow-blur, 16px)
-            var(--dile-modal-content-shadow-color, #000);
-          border-radius: var(--dile-modal-border-radius, 15px);
+          box-shadow: var(
+            --dile-modal-content-box-shadow,
+            0 var(--dile-modal-content-shadow-displacement, 10px)
+              var(--dile-modal-content-shadow-blur, 30px)
+              var(--dile-modal-content-shadow-color, rgba(0, 0, 0, 0.35))
+          );
+          border-radius: var(--dile-modal-border-radius, 14px);
           padding: var(--dile-modal-content-padding, 1em) 0
             var(--dile-modal-content-padding, 1em)
             var(--dile-modal-content-padding, 1em);
+        }
+        /* none, not scale(1): a transform would be the containing block of the fixed
+           overlays inside the content (selects, menus...), misplacing them. */
+        dialog[open] .content {
+          transform: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .content {
+            transform: none;
+            transition: none;
+          }
         }
         article {
           overflow: auto;
@@ -164,32 +220,37 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
           height: var(--dile-modal-height, auto);
           max-height: var(--dile-modal-max-height, 90vh);
         }
-        .transparent {
-          opacity: 0;
-          pointer-events: none;
-        }
-        .opaque {
-          opacity: 1;
-          display: flex !important;
-        }
-        .opened {
-          display: flex !important;
-        }
         .content:focus {
           outline: none;
         }
         .closebutton {
           position: absolute;
           display: inline-flex;
-          top: var(--dile-modal-close-icon-top, 5px);
-          right: var(--dile-modal-close-icon-right, 18px);
+          align-items: center;
+          justify-content: center;
+          top: var(--dile-modal-close-icon-top, 8px);
+          right: var(--dile-modal-close-icon-right, 8px);
           z-index: 1002;
+          width: var(--dile-modal-close-button-size, 32px);
+          height: var(--dile-modal-close-button-size, 32px);
           padding: 0;
           margin: 0;
           border: none;
-          background: none;
+          border-radius: 50%;
+          background: transparent;
           color: inherit;
           cursor: var(--dile-modal-close-icon-cursor, pointer);
+          transition: background-color 0.15s;
+        }
+        .closebutton:hover {
+          background-color: var(--dile-modal-close-button-hover-background-color, rgba(0, 0, 0, 0.07));
+        }
+        .closebutton:hover .closeicon {
+          --dile-icon-color: var(--dile-modal-close-icon-hover-color, var(--dile-modal-close-icon-color, #303030));
+        }
+        .closebutton:focus-visible {
+          outline: 2px solid var(--dile-modal-close-button-focus-color, var(--dile-primary-color, #2962FF));
+          outline-offset: 2px;
         }
         .contentIconSeparation {
           padding-top: var(--dile-modal-extra-top-separation-when-icon, 10px);
@@ -200,47 +261,28 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
 
   render() {
     return html`
-      <section
-        class="${this.getModalClass(this.opened, this._toChange)}"
-        @click="${this._backgroundModalClick}"
-        @transitionend="${this.animationEnd}"
+      <dialog
         id="backgroundmodal"
+        part="dialog"
+        tabindex="-1"
+        aria-label="${ifDefined(this.label)}"
+        @click="${this._backgroundModalClick}"
+        @keydown="${this._onKeydown}"
+        @cancel="${this._onCancel}"
+        @close="${this._onDialogClose}"
       >
-        <div
-          class="content"
-          role="dialog"
-          aria-modal="true"
-          aria-label="${ifDefined(this.label)}"
-          tabindex="-1"
-        >
+        <div class="content" part="content" tabindex="-1">
           ${this.showCloseIcon
-            ? html`<button type="button" class="closebutton" aria-label="${this.closeLabel}" @click="${this.close}">
-                <dile-icon .icon="${closeIcon}" class="closeicon"></dile-icon>
+            ? html`<button type="button" class="closebutton" part="close-button" aria-label="${this.closeLabel}" @click="${this.close}">
+                <dile-icon .icon="${clearIcon}" class="closeicon"></dile-icon>
               </button>`
             : ""}
           <article class="${this.showCloseIcon ? "contentIconSeparation" : ""}">
             <slot></slot>
           </article>
         </div>
-      </section>
+      </dialog>
     `;
-  }
-
-  /** @private Returns the CSS classes of the background layer for the current animation state. */
-  getModalClass(opened, _toChange) {
-    if (!opened && !_toChange) {
-      return "transparent";
-    }
-    if (opened && _toChange) {
-      return "transparent opened";
-    }
-    if (opened && !_toChange) {
-      return "opaque";
-    }
-    if (!opened && _toChange) {
-      return "transparent opened";
-    }
-    return '';
   }
 
   get opened() {
@@ -269,8 +311,18 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     this.opened = true;
   }
 
+  /** Closes the modal box with the fade-out animation. */
+  close() {
+    this.opened = false;
+  }
+
+  get _dialog() {
+    return this.shadowRoot?.getElementById('backgroundmodal') ?? null;
+  }
+
   _backgroundModalClick(e) {
-    if (!this.blocking && e.target && e.target.getAttribute("id") === "backgroundmodal") {
+    // The content box covers the dialog except for the background layer around it.
+    if (!this.blocking && e.target === e.currentTarget) {
       this.close();
       this.dispatchEvent(
         new CustomEvent("dile-modal-background-closed", {
@@ -282,32 +334,44 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     }
   }
 
-  /** Closes the modal box with the fade-out animation. */
-  close() {
-    this.opened = false;
+  // Escape pressed inside the modal. Handled on keydown, and not only by the native close
+  // request (cancel event), which some embedded browsers (like the VS Code one) do not send.
+  // preventDefault() cancels the close request, and tells a dile-modal that contains this one
+  // that the key is already handled. Content that handles Escape itself (a menu, a select...)
+  // calls preventDefault() and the modal stays opened.
+  _onKeydown(e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || !this.opened) {
+      return;
+    }
+    e.preventDefault();
+    this.close();
+  }
+
+  // Other close requests (like the Android back button), or Escape when the focus is not
+  // inside the dialog.
+  _onCancel(e) {
+    e.preventDefault();
+    this.close();
+  }
+
+  // The dialog was closed by the browser (a close request that cannot be canceled,
+  // a form with method="dialog"...): syncs the opened property.
+  _onDialogClose() {
+    if (this._silentClose) {
+      this._silentClose = false;
+      return;
+    }
+    if (this.opened && this.isConnected && !this._dialog?.open) {
+      this.opened = false;
+    }
   }
 
   _startOpening() {
-    this._clearCloseTimeout();
-    this._removeFromOpenedModals();
+    this._previousFocus = this._getDeepActiveElement();
     if (this.isConnected) {
       this._addToOpenedModals();
     }
-    this._toChange = true;
-    this._cancelOpenFrame();
-    // Waits for the layer to be painted with opacity 0, so the fade-in transition runs.
-    this.updateComplete.then(() => {
-      this._openFrame = requestAnimationFrame(() => {
-        this._openFrame = requestAnimationFrame(() => {
-          this._openFrame = null;
-          if (this.opened) {
-            this._toChange = false;
-          }
-        });
-      });
-    });
-    this._previousFocus = this._getDeepActiveElement();
-    this.updateComplete.then(() => this._focusContent());
+    this._showDialog();
     this.dispatchEvent(
       new CustomEvent("dile-modal-opened", {
         bubbles: true,
@@ -317,28 +381,57 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     );
   }
 
-  _cancelOpenFrame() {
-    if (this._openFrame) {
-      cancelAnimationFrame(this._openFrame);
-      this._openFrame = null;
+  // Opens the native dialog as modal. Before the first render (or while disconnected)
+  // it is opened later, by updated().
+  _showDialog() {
+    const dialog = this._dialog;
+    if (!this.opened) {
+      this._pendingShow = false;
+      return;
+    }
+    if (!dialog || !this.isConnected) {
+      this._pendingShow = true;
+      return;
+    }
+    this._pendingShow = false;
+    if (dialog.open) {
+      if (dialog.matches(':modal')) {
+        return;
+      }
+      this._silentClose = true;
+      dialog.close();
+    }
+    dialog.showModal();
+    // Toasts and messages opened before this modal go back over it.
+    raiseTopLayerPopovers();
+    this._focusContent();
+  }
+
+  updated(changedProperties) {
+    super.updated(changedProperties);
+    if (this._pendingShow) {
+      this._showDialog();
     }
   }
 
-  // Moves the focus inside the modal, unless the content already took it.
+  // Moves the focus inside the modal, unless the slotted content already took it
+  // (for example an element with the autofocus attribute).
   _focusContent() {
-    if (!this.opened || this.matches(':focus-within')) {
+    if (!this.opened) {
       return;
     }
-    this.shadowRoot.querySelector('.content')?.focus({ preventScroll: true });
+    const active = document.activeElement;
+    if (active && active !== this && this.contains(active)) {
+      return;
+    }
+    this._dialog?.querySelector('.content')?.focus({ preventScroll: true });
   }
 
   // Returns the focus to the element that had it before opening the modal.
-  _restoreFocus() {
+  _restoreFocus(focusWasInside) {
     const previousFocus = this._previousFocus;
     this._previousFocus = null;
-    const active = this._getDeepActiveElement();
-    const focusLost = !active || active === document.body;
-    if (!previousFocus?.isConnected || !(focusLost || this.matches(':focus-within'))) {
+    if (!previousFocus?.isConnected || !focusWasInside) {
       return;
     }
     previousFocus.focus({ preventScroll: true });
@@ -353,11 +446,16 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
   }
 
   _startClosing() {
-    this._cancelOpenFrame();
     this._removeFromOpenedModals();
-    this._toChange = true;
-    this._restoreFocus();
-    this._scheduleCloseEnd();
+    const active = this._getDeepActiveElement();
+    const focusWasInside = !active || active === document.body || this.matches(':focus-within');
+    const dialog = this._dialog;
+    if (dialog?.open) {
+      // The fade-out runs after close(): the CSS transition keeps the dialog painted.
+      this._silentClose = true;
+      dialog.close();
+    }
+    this._restoreFocus(focusWasInside);
     this.dispatchEvent(
       new CustomEvent("dile-modal-closed", {
         bubbles: true,
@@ -382,73 +480,23 @@ export class DileModal extends DileCloseOnEscPressed(LitElement) {
     }
   }
 
-  // Only the topmost modal reacts to the Esc key.
-  /**
-   * Closes the modal when Escape is pressed, only if it is the topmost opened modal.
-   * @param {KeyboardEvent} e - The keydown event.
-   */
-  escClose(e) {
-    if (e.key !== "Escape" || !this.opened || handledEscEvents.has(e)) {
-      return;
-    }
-    if (openedModals[openedModals.length - 1] !== this) {
-      return;
-    }
-    handledEscEvents.add(e);
-    this.close();
-  }
-
-  /** @private Handles the end of the fade animation and releases the background layer. */
-  animationEnd(e) {
-    if (e && (e.target !== e.currentTarget || e.propertyName !== 'opacity')) {
-      return;
-    }
-    this._clearCloseTimeout();
-    this._toChange = false;
-  }
-
   connectedCallback() {
     super.connectedCallback();
     if (this.opened) {
       this._addToOpenedModals();
+      // updated() opens the dialog again.
+      this._pendingShow = true;
+      this.requestUpdate();
     }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._clearCloseTimeout();
-    this._cancelOpenFrame();
     this._removeFromOpenedModals();
-  }
-
-  // transitionend is not fired when the transition duration is 0 (or the
-  // transition is interrupted), so the background layer is also released by a timer.
-  _scheduleCloseEnd() {
-    this._clearCloseTimeout();
-    const duration = this._getAnimationDuration();
-    if (duration <= 0) {
-      this.animationEnd();
-      return;
+    const dialog = this._dialog;
+    if (dialog?.open) {
+      this._silentClose = true;
+      dialog.close();
     }
-    this._closeTimeout = setTimeout(() => this.animationEnd(), duration + 50);
-  }
-
-  _clearCloseTimeout() {
-    if (this._closeTimeout) {
-      clearTimeout(this._closeTimeout);
-      this._closeTimeout = null;
-    }
-  }
-
-  _getAnimationDuration() {
-    const section = this.shadowRoot?.querySelector('section');
-    if (!section) {
-      return 0;
-    }
-    const durations = getComputedStyle(section).transitionDuration.split(',');
-    return Math.max(...durations.map((value) => {
-      const time = parseFloat(value) || 0;
-      return value.trim().endsWith('ms') ? time : time * 1000;
-    }));
   }
 }

@@ -10,6 +10,10 @@
     import "@dile/ui/components/modal/modal.js";
     import "@dile/utils/components/datepicker/datepicker.js";
     import '@dile/ui/components/button/button.js';
+    import '@dile/ui/components/toast/toast.js';
+    import '@dile/ui/components/toast/toast-persistent.js';
+    import '@dile/ui/components/message/message.js';
+    import '@dile/ui/components/spinner/spinner-modal.js';
   </script>
   <style>
 
@@ -87,13 +91,34 @@
       <p>This modal box has a overlay element. Click on the calendar icon to open it.</p>
       <p><dile-datepicker name="date" label="Date only for demo purpouses"></dile-datepicker></p>
     </dile-modal>
-  
+
+    <dile-modal class="modalbox" id="elmodal6" showCloseIcon>
+      <h2>Feedback over the modal</h2>
+      <p>Toasts, messages and the modal spinner are shown in the top layer, over the modal box.</p>
+      <p>
+        <dile-button id="showtoast">Show toast</dile-button>
+        <dile-button id="showmessage">Show message</dile-button>
+        <dile-button id="showspinner">Spinner (2s)</dile-button>
+        <dile-button id="opennested">Open nested modal</dile-button>
+      </p>
+    </dile-modal>
+
+    <dile-modal class="modalbox" id="elmodal7">
+      <p>I am a nested modal box. Esc closes only me.</p>
+    </dile-modal>
+
+    <dile-toast id="demotoast" showCloseIcon></dile-toast>
+    <dile-toast-persistent id="demotoastpersistent" right>Persistent toast, opened before the modal</dile-toast-persistent>
+    <dile-message id="demomessage" position="top"></dile-message>
+    <dile-spinner-modal id="demospinner"></dile-spinner-modal>
+
     <section class="buttons">
       <dile-button id="modalregular">Open regular modal</dile-button>
       <dile-button id="modalstyled">Open styled modal</dile-button>
       <dile-button id="modalcursor">Open cursor modal</dile-button>
       <dile-button id="modalblocking">Open blocking modal</dile-button>
       <dile-button id="modaloverlay">Open modal with other overlay element inside</dile-button>
+      <dile-button id="modalfeedback">Open modal with feedback over it</dile-button>
     </section>
     
     <script>
@@ -119,6 +144,30 @@
         document.getElementById("modaloverlay").addEventListener("click", function () {
           modal5.open();
         });       
+
+        document.getElementById("modalfeedback").addEventListener("click", function () {
+          document.getElementById("demotoastpersistent").open();
+          document.getElementById("elmodal6").open();
+        });
+        document.getElementById("elmodal6").addEventListener("dile-modal-closed", function (e) {
+          if (e.detail.id === "elmodal6") {
+            document.getElementById("demotoastpersistent").close();
+          }
+        });
+        document.getElementById("showtoast").addEventListener("click", function () {
+          document.getElementById("demotoast").open("Toast over the modal box", "success");
+        });
+        document.getElementById("showmessage").addEventListener("click", function () {
+          document.getElementById("demomessage").openMessage("Message over the modal box");
+        });
+        document.getElementById("showspinner").addEventListener("click", function () {
+          const spinner = document.getElementById("demospinner");
+          spinner.active = true;
+          setTimeout(() => spinner.active = false, 2000);
+        });
+        document.getElementById("opennested").addEventListener("click", function () {
+          document.getElementById("elmodal7").open();
+        });
 
         document.querySelectorAll('.modalbox').forEach( modal => {
           modal.addEventListener('dile-modal-closed', function(e) {

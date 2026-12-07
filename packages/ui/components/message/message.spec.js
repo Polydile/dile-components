@@ -39,4 +39,27 @@ describe('dile-message', () => {
     expect(closed).toBe(true);
     expect(el.opened).toBe(false);
   });
+
+  it('shows a fixed message in the top layer while it is opened', async () => {
+    const el = await renderMessage('<dile-message></dile-message>');
+    const box = el.shadowRoot.getElementById('message');
+    expect(box.matches(':popover-open')).toBe(false);
+
+    el.openMessage('Hello');
+    expect(box.matches(':popover-open')).toBe(true);
+    await el.updateComplete;
+    expect(getComputedStyle(box).bottom).toBe('0px');
+
+    el.close();
+    await expect.poll(() => box.matches(':popover-open'), { timeout: 2000 }).toBe(false);
+  });
+
+  it('does not use the top layer with position relative', async () => {
+    const el = await renderMessage('<dile-message position="relative"></dile-message>');
+    el.openMessage('Hello');
+    await el.updateComplete;
+    const box = el.shadowRoot.getElementById('message');
+    expect(box.hasAttribute('popover')).toBe(false);
+    expect(getComputedStyle(box).position).toBe('relative');
+  });
 });

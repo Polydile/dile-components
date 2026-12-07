@@ -450,6 +450,8 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
 
   _closeOnEsc(e) {
     // Only the menu closes: a modal or drawer that contains it stays opened until the next Escape.
+    // preventDefault() also cancels the close request of a native <dialog> (dile-modal).
+    e.preventDefault();
     e.stopPropagation();
     this.close();
   }

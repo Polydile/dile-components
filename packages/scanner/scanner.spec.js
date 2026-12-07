@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './scanner.js';
 import {
   documentCanvas,
@@ -443,7 +444,7 @@ describe('dile-scanner', () => {
     const cancelled = vi.fn();
     el.addEventListener('dile-document-scan-cancelled', cancelled);
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await userEvent.keyboard('{Escape}');
 
     expect(cancelled).toHaveBeenCalledTimes(1);
     expect(query(el, 'dile-modal').opened).toBe(false);

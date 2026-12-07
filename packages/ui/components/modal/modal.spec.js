@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './modal.js';
+import '../toast/toast.js';
 
 describe('dile-modal', () => {
   afterEach(() => {
@@ -13,20 +15,23 @@ describe('dile-modal', () => {
     return el;
   }
 
+  const dialogOf = (el) => el.shadowRoot.querySelector('dialog');
+
   it('renders closed by default with slotted content', async () => {
     const el = await renderModal('<dile-modal>Modal content</dile-modal>');
     expect(el.opened).toBe(false);
     expect(el.textContent.trim()).toBe('Modal content');
-    expect(el.shadowRoot.querySelector('section').classList.contains('opaque')).toBe(false);
+    expect(dialogOf(el).open).toBe(false);
   });
 
-  it('opens the modal via open()', async () => {
+  it('opens a native modal dialog via open()', async () => {
     const el = await renderModal('<dile-modal>Modal content</dile-modal>');
     el.open();
     await el.updateComplete;
 
     expect(el.opened).toBe(true);
-    expect(el.shadowRoot.querySelector('section').classList.contains('opened')).toBe(true);
+    expect(dialogOf(el).open).toBe(true);
+    expect(dialogOf(el).matches(':modal')).toBe(true);
   });
 
   it('closes and dispatches dile-modal-closed via close()', async () => {
@@ -41,64 +46,14 @@ describe('dile-modal', () => {
     await el.updateComplete;
 
     expect(el.opened).toBe(false);
+    expect(dialogOf(el).open).toBe(false);
     expect(closed).toBe(true);
   });
 
-  it('releases the background layer immediately when the animation duration is 0s', async () => {
-    const el = await renderModal('<dile-modal style="--dile-modal-animation-duration: 0s">Modal content</dile-modal>');
-    el.open();
+  it('opens a modal that has the opened attribute from the start', async () => {
+    const el = await renderModal('<dile-modal opened>Modal content</dile-modal>');
     await el.updateComplete;
-
-    el.close();
-    await el.updateComplete;
-
-    const section = el.shadowRoot.querySelector('section');
-    expect(getComputedStyle(section).display).toBe('none');
-  });
-
-  it('releases the background layer after the close animation even without transitionend', async () => {
-    const el = await renderModal('<dile-modal style="--dile-modal-animation-duration: 0.1s">Modal content</dile-modal>');
-    el.open();
-    await el.updateComplete;
-
-    el.close();
-    await el.updateComplete;
-    const section = el.shadowRoot.querySelector('section');
-    expect(getComputedStyle(section).pointerEvents).toBe('none');
-
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    await el.updateComplete;
-    expect(getComputedStyle(section).display).toBe('none');
-  });
-
-  it('ignores transitionend events coming from inner elements', async () => {
-    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
-    el.open();
-    await el.updateComplete;
-    el.close();
-    await el.updateComplete;
-
-    const section = el.shadowRoot.querySelector('section');
-    const content = el.shadowRoot.querySelector('.content');
-    content.dispatchEvent(new TransitionEvent('transitionend', { bubbles: true, propertyName: 'opacity' }));
-    await el.updateComplete;
-
-    expect(section.classList.contains('opened')).toBe(true);
-  });
-
-  it('dispatches dile-modal-closed and animates when the opened property is set to false', async () => {
-    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
-    el.opened = true;
-    await el.updateComplete;
-
-    let closed = false;
-    el.addEventListener('dile-modal-closed', () => { closed = true; });
-
-    el.opened = false;
-    await el.updateComplete;
-
-    expect(closed).toBe(true);
-    expect(el.shadowRoot.querySelector('section').classList.contains('opened')).toBe(true);
+    expect(dialogOf(el).matches(':modal')).toBe(true);
   });
 
   it('opens and closes through the opened attribute', async () => {
@@ -109,10 +64,12 @@ describe('dile-modal', () => {
     el.setAttribute('opened', '');
     await el.updateComplete;
     expect(el.opened).toBe(true);
+    expect(dialogOf(el).open).toBe(true);
 
     el.removeAttribute('opened');
     await el.updateComplete;
     expect(el.opened).toBe(false);
+    expect(dialogOf(el).open).toBe(false);
     expect(closed).toBe(true);
   });
 
@@ -127,12 +84,33 @@ describe('dile-modal', () => {
     expect(el.opened).toBe(true);
   });
 
+  it('closes on a click on the background, dispatching dile-modal-background-closed', async () => {
+    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+    el.open();
+    let backgroundClosed = false;
+    el.addEventListener('dile-modal-background-closed', () => { backgroundClosed = true; });
+
+    el.shadowRoot.querySelector('.content').click();
+    expect(el.opened).toBe(true);
+
+    dialogOf(el).click();
+    expect(el.opened).toBe(false);
+    expect(backgroundClosed).toBe(true);
+  });
+
+  it('does not close a blocking modal on a click on the background', async () => {
+    const el = await renderModal('<dile-modal blocking>Modal content</dile-modal>');
+    el.open();
+    dialogOf(el).click();
+    expect(el.opened).toBe(true);
+  });
+
   it('closes a blocking modal when Esc is pressed', async () => {
     const el = await renderModal('<dile-modal blocking>Modal content</dile-modal>');
     el.open();
     await el.updateComplete;
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await userEvent.keyboard('{Escape}');
     await el.updateComplete;
 
     expect(el.opened).toBe(false);
@@ -147,20 +125,80 @@ describe('dile-modal', () => {
     first.open();
     second.open();
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await userEvent.keyboard('{Escape}');
     expect(second.opened).toBe(false);
     expect(first.opened).toBe(true);
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await userEvent.keyboard('{Escape}');
     expect(first.opened).toBe(false);
   });
 
-  it('exposes the content as an accessible modal dialog', async () => {
-    const el = await renderModal('<dile-modal label="Settings">Modal content</dile-modal>');
-    const dialog = el.shadowRoot.querySelector('[role="dialog"]');
+  it('closes with an Escape keydown inside the modal, without the native close request', async () => {
+    const el = await renderModal('<dile-modal><input id="field"></dile-modal>');
+    el.open();
+    const field = document.getElementById('field');
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true }));
+    expect(el.opened).toBe(false);
+  });
 
-    expect(dialog).not.toBeNull();
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
+  it('stays opened when the content handles Escape with preventDefault()', async () => {
+    const el = await renderModal('<dile-modal><input id="field"></dile-modal>');
+    el.open();
+    const field = document.getElementById('field');
+    field.addEventListener('keydown', (e) => e.preventDefault());
+    field.focus();
+
+    await userEvent.keyboard('{Escape}');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(el.opened).toBe(true);
+  });
+
+  it('closes only the inner modal when a modal is nested inside another one', async () => {
+    document.body.innerHTML = '<dile-modal id="outer">Outer<dile-modal id="inner"><input id="field"></dile-modal></dile-modal>';
+    const outer = document.getElementById('outer');
+    const inner = document.getElementById('inner');
+    await outer.updateComplete;
+    await inner.updateComplete;
+    outer.open();
+    inner.open();
+    document.getElementById('field').focus();
+
+    await userEvent.keyboard('{Escape}');
+    expect(inner.opened).toBe(false);
+    expect(outer.opened).toBe(true);
+  });
+
+  it('syncs the opened property when the browser closes the dialog', async () => {
+    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+    el.open();
+    let closed = false;
+    el.addEventListener('dile-modal-closed', () => { closed = true; });
+
+    dialogOf(el).close();
+    await expect.poll(() => el.opened).toBe(false);
+    expect(closed).toBe(true);
+  });
+
+  it('makes the rest of the page inert while opened', async () => {
+    document.body.innerHTML = '<button id="outside">Outside</button><dile-modal>Modal content</dile-modal>';
+    const outside = document.getElementById('outside');
+    const el = document.querySelector('dile-modal');
+    await el.updateComplete;
+
+    el.open();
+    outside.focus();
+    expect(document.activeElement).not.toBe(outside);
+
+    el.close();
+    outside.focus();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('exposes the dialog with its accessible name', async () => {
+    const el = await renderModal('<dile-modal label="Settings">Modal content</dile-modal>');
+    const dialog = dialogOf(el);
+
+    expect(dialog.tagName).toBe('DIALOG');
     expect(dialog.getAttribute('aria-label')).toBe('Settings');
   });
 
@@ -176,8 +214,53 @@ describe('dile-modal', () => {
     expect(el.opened).toBe(false);
   });
 
+  it('renders the close button as a round part with the plain close icon', async () => {
+    const el = await renderModal('<dile-modal showCloseIcon>Modal content</dile-modal>');
+    el.open();
+    await el.updateComplete;
+
+    const button = el.shadowRoot.querySelector('[part="close-button"]');
+    expect(button).not.toBeNull();
+    const styles = getComputedStyle(button);
+    expect(styles.width).toBe('32px');
+    expect(styles.height).toBe('32px');
+    expect(styles.borderRadius).toBe('50%');
+    const iconPath = button.querySelector('dile-icon').shadowRoot.querySelector('path:last-child').getAttribute('d');
+    expect(iconPath.startsWith('M19 6.41')).toBe(true);
+  });
+
+  it('applies the close button size custom property', async () => {
+    const el = await renderModal('<dile-modal showCloseIcon style="--dile-modal-close-button-size: 40px">Modal content</dile-modal>');
+    el.open();
+    await el.updateComplete;
+    expect(getComputedStyle(el.shadowRoot.querySelector('.closebutton')).width).toBe('40px');
+  });
+
+  it('leaves the content without transform once opened, so inner fixed overlays are placed right', async () => {
+    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+    el.open();
+    const content = el.shadowRoot.querySelector('.content');
+    await expect.poll(() => getComputedStyle(content).transform).toBe('none');
+  });
+
+  it('uses a soft default shadow and accepts a whole box-shadow override', async () => {
+    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+    el.open();
+    const content = el.shadowRoot.querySelector('.content');
+    expect(getComputedStyle(content).boxShadow).toBe('rgba(0, 0, 0, 0.35) 0px 10px 30px 0px');
+
+    el.style.setProperty('--dile-modal-content-box-shadow', 'none');
+    expect(getComputedStyle(content).boxShadow).toBe('none');
+  });
+
+  it('applies the backdrop filter custom property to the background layer', async () => {
+    const el = await renderModal('<dile-modal style="--dile-modal-backdrop-filter: blur(4px)">Modal content</dile-modal>');
+    el.open();
+    expect(getComputedStyle(dialogOf(el)).backdropFilter).toBe('blur(4px)');
+  });
+
   it('moves the focus into the modal and restores it on close', async () => {
-    document.body.innerHTML = '<button id="opener">Open</button><dile-modal>Modal content</dile-modal>';
+    document.body.innerHTML = '<button id="opener">Open</button><dile-modal showCloseIcon>Modal content</dile-modal>';
     const opener = document.getElementById('opener');
     const el = document.querySelector('dile-modal');
     await el.updateComplete;
@@ -189,6 +272,13 @@ describe('dile-modal', () => {
 
     el.close();
     expect(document.activeElement).toBe(opener);
+  });
+
+  it('keeps the focus on slotted content with autofocus', async () => {
+    const el = await renderModal('<dile-modal><input id="field" autofocus></dile-modal>');
+    el.open();
+    await el.updateComplete;
+    expect(document.activeElement).toBe(document.getElementById('field'));
   });
 
   it('keeps the focus on content focused by the user when opening', async () => {
@@ -217,8 +307,14 @@ describe('dile-modal', () => {
     el.open();
     await el.updateComplete;
 
-    const section = el.shadowRoot.querySelector('section');
-    await expect.poll(() => section.classList.contains('opaque')).toBe(true);
+    await expect.poll(() => getComputedStyle(dialogOf(el)).opacity).toBe('1');
+  });
+
+  it('is hidden right away when the animation duration is 0s', async () => {
+    const el = await renderModal('<dile-modal style="--dile-modal-animation-duration: 0s">Modal content</dile-modal>');
+    el.open();
+    el.close();
+    expect(getComputedStyle(dialogOf(el)).display).toBe('none');
   });
 
   it('locks the page scroll while any modal is opened', async () => {
@@ -239,12 +335,43 @@ describe('dile-modal', () => {
     expect(root.style.overflow).toBe('');
   });
 
-  it('unlocks the page scroll when an opened modal is removed from the document', async () => {
+  it('unlocks the page scroll and closes the dialog when an opened modal is removed from the document', async () => {
     const el = await renderModal('<dile-modal>Modal content</dile-modal>');
     el.open();
     expect(document.documentElement.style.overflow).toBe('hidden');
 
     el.remove();
     expect(document.documentElement.style.overflow).toBe('');
+    expect(dialogOf(el).open).toBe(false);
+    expect(el.opened).toBe(true);
+  });
+
+  it('opens the dialog again when an opened modal is connected again', async () => {
+    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+    el.open();
+    el.remove();
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(dialogOf(el).matches(':modal')).toBe(true);
+    expect(el.opened).toBe(true);
+  });
+
+  it('raises the toasts opened before the modal over it', async () => {
+    document.body.innerHTML = '<dile-toast duration="10000"></dile-toast><dile-modal>Modal content</dile-modal>';
+    const toast = document.querySelector('dile-toast');
+    const el = document.querySelector('dile-modal');
+    await el.updateComplete;
+    toast.open('Saved');
+    await toast.updateComplete;
+    expect(toast.matches(':popover-open')).toBe(true);
+
+    // The top layer is ordered by opening time: the toast is shown again after the dialog.
+    const toggles = [];
+    toast.addEventListener('beforetoggle', (e) => toggles.push(e.newState));
+    el.open();
+
+    expect(toggles).toEqual(['closed', 'open']);
+    expect(toast.matches(':popover-open')).toBe(true);
   });
 });
