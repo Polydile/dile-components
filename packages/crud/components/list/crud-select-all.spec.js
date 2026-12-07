@@ -123,7 +123,7 @@ describe('dile-crud-select-all keyboard access', () => {
   const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
   async function openWithKeyboard(el) {
-    const trigger = el.shadowRoot.querySelector('dile-button-icon');
+    const trigger = el.shadowRoot.querySelector('dile-button');
     await trigger.updateComplete;
     trigger.shadowRoot.querySelector('button').focus();
     await userEvent.keyboard('{Enter}');
@@ -191,7 +191,7 @@ describe('dile-crud-select-all checkbox color', () => {
   });
 
   function triggerIconColor(el) {
-    const trigger = el.shadowRoot.querySelector('dile-button-icon[slot="trigger"]');
+    const trigger = el.shadowRoot.querySelector('dile-button[slot="trigger"]');
     return getComputedStyle(trigger).getPropertyValue('--dile-button-icon-color').trim();
   }
 

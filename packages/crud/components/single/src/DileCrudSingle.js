@@ -1,7 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { formStyles } from '../../../styles/form-styles.js';
 import '@dile/ui/components/button/button.js';
-import '@dile/ui/components/button/button-icon.js';
 import '@dile/ui/components/select/select.js';
 import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/pages/pages.js';
@@ -136,7 +135,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
       .action-controller {
           margin-left: 0.5rem;
       }
-      .actions dile-button-icon {
+      dile-button.edit-action {
         --dile-button-font-size: var(--dile-crud-list-options-font-size, 1rem);
         --dile-button-font-weight: var(--dile-crud-list-options-font-weight, bold);
         --dile-button-text-transform: var(--dile-crud-list-options-text-transform, none);
@@ -144,7 +143,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
         --dile-button-padding-y: var(--dile-crud-list-options-padding-y, 0.5rem);
         --dile-button-padding-x: var(--dile-crud-list-options-padding-x, 0.8rem);
       }
-      dile-button-icon.action-controller {
+      dile-button.action-controller {
         --dile-button-font-size: var(--dile-crud-list-options-font-size, 1rem);
         --dile-button-font-weight: var(--dile-crud-list-options-font-weight, bold);
         --dile-button-text-transform: var(--dile-crud-list-options-text-transform, none);
@@ -212,7 +211,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
           border-radius: var(--dile-crud-single-sidebar-actions-border-radius, 0.5rem);
           background-color: var(--dile-crud-single-sidebar-actions-background-color, var(--dile-primary-dark-color, #d7d353));
           --dile-button-width: 100%;
-          /* Inherited by every button in the column, including the dile-button-icon
+          /* Inherited by every button in the column, including the dile-button
              rendered by dile-crud-list-options inside dile-crud-actions. */
           --dile-button-justify-content: var(--dile-crud-single-group-action-justify-content, center);
           --dile-button-text-align: var(--dile-crud-single-group-action-text-align, center);
@@ -422,9 +421,9 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     return html`
       <div class="actions" @action-success=${this.actionSuccess}>
           ${!this.config?.customization?.disableEdit ? html`
-            <dile-button-icon .icon="${editIcon}" @click=${this.edit}>
+            <dile-button class="edit-action" .icon="${editIcon}" @click=${this.edit}>
               ${this.startUpdateLabelComputed(this.config.labels.startUpdateAction, this.translations)}
-            </dile-button-icon>
+            </dile-button>
           ` : ''}
           ${this.directActionsTemplate}
           ${this.config?.customization?.disableListActionsOnSingleComponent ? '' : this.actionsTemplate}

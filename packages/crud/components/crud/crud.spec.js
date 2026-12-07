@@ -386,7 +386,7 @@ describe('dile-crud list/grid view switch', () => {
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const switchButtons = [...el.shadowRoot.querySelectorAll('dile-button-icon')]
+    const switchButtons = [...el.shadowRoot.querySelectorAll('dile-button')]
       .filter((btn) => /view/i.test(btn.textContent));
     expect(switchButtons.length).toBe(0);
   });
@@ -405,7 +405,7 @@ describe('dile-crud list/grid view switch', () => {
     expect(el._viewMode).toBe('item');
     expect(el.listElement.viewMode).toBe('item');
 
-    const switchButton = [...el.shadowRoot.querySelectorAll('dile-button-icon')]
+    const switchButton = [...el.shadowRoot.querySelectorAll('dile-button')]
       .find((btn) => /view/i.test(btn.textContent));
     expect(switchButton).toBeTruthy();
     expect(switchButton.textContent.trim()).toBe('Grid view');
@@ -416,20 +416,20 @@ describe('dile-crud list/grid view switch', () => {
     expect(el._viewMode).toBe('grid');
     expect(el.listElement.viewMode).toBe('grid');
 
-    const switchButtonAfter = [...el.shadowRoot.querySelectorAll('dile-button-icon')]
+    const switchButtonAfter = [...el.shadowRoot.querySelectorAll('dile-button')]
       .find((btn) => /view/i.test(btn.textContent));
     expect(switchButtonAfter.textContent.trim()).toBe('List view');
   });
 
-  it('does not render the switch button when customization.disableListWiewSwitch is true', async () => {
-    const config = buildConfig({ customization: { disableListWiewSwitch: true } });
+  it('does not render the switch button when customization.disableListViewSwitch is true', async () => {
+    const config = buildConfig({ customization: { disableListViewSwitch: true } });
 
     const el = document.createElement('dile-crud');
     el.config = config;
     document.body.appendChild(el);
     await el.updateComplete;
 
-    const switchButtons = [...el.shadowRoot.querySelectorAll('dile-button-icon')]
+    const switchButtons = [...el.shadowRoot.querySelectorAll('dile-button')]
       .filter((btn) => /view/i.test(btn.textContent));
     expect(switchButtons.length).toBe(0);
     expect(el.listElement.viewMode).toBe('item');

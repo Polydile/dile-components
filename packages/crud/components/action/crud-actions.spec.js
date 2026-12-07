@@ -45,6 +45,33 @@ describe('dile-crud-actions limit', () => {
   });
 });
 
+describe('dile-crud-actions labels', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function createWithActions(actions, language) {
+    const el = document.createElement('dile-crud-actions');
+    el.language = language;
+    el.actions = actions;
+    el.formActionsTemplate = () => html``;
+    el.actionIds = [1];
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(el.translations.select_matching).toBeTruthy());
+    await el.updateComplete;
+    return [...el.shadowRoot.querySelectorAll('option')].map(option => option.textContent.trim());
+  }
+
+  it('translates the label of a DeleteAction without label', async () => {
+    expect(await createWithActions([{ name: 'DeleteAction' }], 'es')).toEqual(['Borrar']);
+  });
+
+  it('keeps the label of the action when it is set', async () => {
+    expect(await createWithActions([{ name: 'DeleteAction', label: 'Delete countries' }, { name: 'Publish', label: 'Publish' }], 'es'))
+      .toEqual(['Delete countries', 'Publish']);
+  });
+});
+
 // ---- Validation of the action forms ----
 
 import { LitElement } from 'lit';

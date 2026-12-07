@@ -166,6 +166,18 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
   }
 
   /**
+   * Label of an action: its `label`, or the translated `delete_label` for a `DeleteAction` without one.
+   * @param {{ name: string, label?: string }} action
+   * @returns {string}
+   * @protected
+   */
+  actionLabel(action) {
+    if (!action) return '';
+    if (action.label) return action.label;
+    return action.name === 'DeleteAction' ? (this.translations?.delete_label ?? 'Delete') : action.name;
+  }
+
+  /**
    * Template of the select with the available actions.
    * @protected
    */
@@ -173,7 +185,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
     return html`
       <dile-select>
           <select slot="select">
-              ${this.actions.map(action => html`<option value="${action.name}">${action.label}</option>`)}
+              ${this.actions.map(action => html`<option value="${action.name}">${this.actionLabel(action)}</option>`)}
           </select>
       </dile-select>
     `;

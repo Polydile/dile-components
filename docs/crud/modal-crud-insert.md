@@ -56,7 +56,7 @@ Please refer to [dile-crud-insert documentation](/crud/crud-insert/) for inherit
 
 ## CSS Custom Properties
 
-This component inherits styles from `dile-crud-insert`, `dile-modal`, `dile-button` and `dile-button-icon`.
+This component inherits styles from `dile-crud-insert`, `dile-modal` and `dile-button`.
 
 Custom property | Description | Default
 ----------------|-------------|---------

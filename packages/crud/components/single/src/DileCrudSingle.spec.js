@@ -544,7 +544,7 @@ describe('DileCrudSingle full width list actions', () => {
     expect(actions.hasAttribute('full-width')).toBe(true);
     await listOptions.updateComplete;
     expect(listOptions.hasAttribute('full-width')).toBe(true);
-    const button = listOptions.shadowRoot.querySelector('dile-button-icon');
+    const button = listOptions.shadowRoot.querySelector('dile-button');
     const trigger = listOptions.shadowRoot.querySelector('div[slot="trigger"]');
     expect(getComputedStyle(button).display).toBe('block');
     expect(Math.round(trigger.getBoundingClientRect().width)).toBe(Math.round(listOptions.getBoundingClientRect().width));
@@ -553,7 +553,7 @@ describe('DileCrudSingle full width list actions', () => {
   it('keeps the list actions button centered by default', async () => {
     const { listOptions } = await createCrudSingle('sidebar');
     await listOptions.updateComplete;
-    const inner = listOptions.shadowRoot.querySelector('dile-button-icon').shadowRoot.querySelector('button');
+    const inner = listOptions.shadowRoot.querySelector('dile-button').shadowRoot.querySelector('button');
     expect(getComputedStyle(inner).justifyContent).toBe('center');
   });
 
@@ -562,7 +562,7 @@ describe('DileCrudSingle full width list actions', () => {
     el.style.setProperty('--dile-crud-single-group-action-justify-content', 'flex-start');
     el.style.setProperty('--dile-crud-single-group-action-text-align', 'start');
     await listOptions.updateComplete;
-    const inner = listOptions.shadowRoot.querySelector('dile-button-icon').shadowRoot.querySelector('button');
+    const inner = listOptions.shadowRoot.querySelector('dile-button').shadowRoot.querySelector('button');
     expect(getComputedStyle(inner).justifyContent).toBe('flex-start');
     expect(getComputedStyle(inner).textAlign).toBe('start');
   });
@@ -624,10 +624,10 @@ describe('DileCrudSingle group action text transform', () => {
     const listOptions = crudActions.shadowRoot.querySelector('dile-crud-list-options');
     await listOptions.updateComplete;
     const buttons = {
-      edit: root.querySelector('.actions dile-button-icon'),
+      edit: root.querySelector('.actions dile-button.edit-action'),
       direct: root.querySelector('dile-button.action-controller'),
       grouped: root.querySelector('dile-button.group-action'),
-      listOptions: listOptions.shadowRoot.querySelector('dile-button-icon'),
+      listOptions: listOptions.shadowRoot.querySelector('dile-button'),
       run: crudActions.shadowRoot.querySelector('dile-crud-list-options > dile-button'),
     };
     await Promise.all(Object.values(buttons).map(b => b.updateComplete));

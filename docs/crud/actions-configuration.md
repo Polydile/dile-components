@@ -45,7 +45,8 @@ The properties to define are:
   name: 'DeleteAction',
 
   // REQUIRED: A human-readable label displayed to the user in the action selection interface.
-  // This text appears on buttons or selection items.
+  // This text appears on buttons or selection items. Optional only for a list action named
+  // DeleteAction: without a label it shows the translated "Delete" of the CRUD.
   label: 'Delete board games',
 
   // OPTIONAL: Boolean flag indicating whether this action is destructive (e.g., deletion, permanent changes).

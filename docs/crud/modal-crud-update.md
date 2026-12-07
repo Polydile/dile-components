@@ -58,7 +58,7 @@ Please refer to [dile-crud-update documentation](/crud/crud-update/) for inherit
 
 ## CSS Custom Properties
 
-This component inherits styles from `dile-crud-update`, `dile-modal`, `dile-button` and `dile-button-icon`.
+This component inherits styles from `dile-crud-update`, `dile-modal` and `dile-button`.
 
 Custom property | Description | Default
 ----------------|-------------|---------

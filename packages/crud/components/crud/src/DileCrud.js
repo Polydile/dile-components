@@ -5,6 +5,7 @@ import '@dile/ui/components/select/select.js';
 import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/modal/modal-help.js';
 import '@dile/ui/components/icon/icon.js';
+import '@dile/ui/components/button/button.js';
 import '../../item-delete/crud-item-delete.js';
 import '../../item-restore/crud-item-restore.js';
 import '../../list/crud-list.js';
@@ -107,14 +108,14 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 display: flex;
                 justify-content: flex-end;
             }
-            .insertButtonContainer dile-button-icon {
+            .insertButtonContainer dile-button {
                 --dile-button-padding-y: var(--dile-crud-insert-button-padding-y, 0.5rem);
                 --dile-button-padding-x: var(--dile-crud-insert-button-padding-x, 0.8rem);
                 --dile-button-font-size: var(--dile-crud-insert-button-font-size, 1rem);
                 --dile-icon-size: var(--dile-crud-insert-icon-size, 24px);
                 --dile-button-icon-separation: var(--dile-crud-insert-icon-separation, 0.3rem);
             }
-            .view-switch dile-button-icon {
+            .view-switch dile-button {
                 display: none;
                 --dile-button-background-color: var(--dile-crud-view-switch-background-color, var(--dile-primary-color, #7BB93D));
                 --dile-button-text-color: var(--dile-crud-view-switch-text-color, var(--dile-on-primary-color, #fff));
@@ -136,7 +137,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 outline-offset: 2px;
             }
             @media (min-width: 605px) {
-                .view-switch dile-button-icon {
+                .view-switch dile-button {
                     display: block;
                 }
                 .view-switch dile-icon {
@@ -287,9 +288,9 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
     get insertButtomTemplate() {
         return html`
             <div class="insertButtonContainer">
-                <dile-button-icon @click="${this.openInsert}" .icon="${addIcon}">
+                <dile-button @click="${this.openInsert}" .icon="${addIcon}">
                     ${this.insertLabelComputed(this.config.labels.insertAction, this.translations)}
-                </dile-button-icon>
+                </dile-button>
             </div>
         `
     }
@@ -444,12 +445,12 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                     @click=${this.toggleListView}
                     @keydown=${this.viewSwitchIconKeydown}
                 ></dile-icon>
-                <dile-button-icon
+                <dile-button
                     @click=${this.toggleListView}
                     .icon=${icon}
                 >
                     ${label}
-                </dile-button-icon>
+                </dile-button>
             </div>
         `
     }

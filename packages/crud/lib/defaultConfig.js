@@ -33,7 +33,7 @@ export const defaultConfig = {
     disableFilter: true,
     disableHelp: true,
     disableListActionsOnSingleComponent: false,
-    disableListWiewSwitch: false,
+    disableListViewSwitch: false,
     singleLayout: 'stacked',
   },
   responseAdapter: new ResponseApiAdapter(),
@@ -56,7 +56,6 @@ export const defaultConfig = {
   actions: {
     list: [
       {
-        label: 'Delete',
         name: 'DeleteAction',
         destructive: true,
       }

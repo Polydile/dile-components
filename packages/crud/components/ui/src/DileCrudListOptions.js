@@ -1,6 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/icon/icon.js';
-import '@dile/ui/components/button/button-icon.js';
+import '@dile/ui/components/button/button.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 
 /**
@@ -33,7 +33,7 @@ export class DileCrudListOptions extends LitElement {
                 background: var(--dile-primary-light-color);
                 color: var(--dile-on-primary-light-color);
             }
-            dile-button-icon {
+            dile-button {
                 display: none;
                 --dile-primary-color: var(--dile-crud-action-color, #888);
                 --dile-on-primary-color: var(--dile-on-crud-action-color, #fff);
@@ -54,7 +54,7 @@ export class DileCrudListOptions extends LitElement {
                 outline-offset: 2px;
             }
             @media (min-width: 605px) {
-                dile-button-icon {
+                dile-button {
                     display: block;
                 }   
                 dile-icon {
@@ -69,7 +69,7 @@ export class DileCrudListOptions extends LitElement {
                 flex: 1;
                 min-width: 0;
             }
-            :host([full-width]) dile-button-icon {
+            :host([full-width]) dile-button {
                 display: block;
                 --dile-button-width: 100%;
             }
@@ -111,7 +111,7 @@ export class DileCrudListOptions extends LitElement {
                         .icon="${this.icon}"
                         @keydown=${this.iconKeydown}
                     ></dile-icon>
-                    <dile-button-icon label="${this.label}" .icon="${this.icon}" gray>${this.label}</dile-button-icon>
+                    <dile-button label="${this.label}" .icon="${this.icon}" gray>${this.label}</dile-button>
                 </div>
                 <div class="content" slot="content">
                     <slot></slot>
@@ -121,7 +121,7 @@ export class DileCrudListOptions extends LitElement {
     }
 
     // The small-screen dile-icon has no native focus/activation support, unlike the
-    // real <button> inside dile-button-icon shown at wider widths, so it needs its
+    // real <button> inside dile-button shown at wider widths, so it needs its
     // own keyboard handling; the resulting click bubbles up to dile-menu-overlay's
     // trigger listener the same way a pointer click already does.
     /** @private Opens the menu with Enter or Space on the icon-only button. */

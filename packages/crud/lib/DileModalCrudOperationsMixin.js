@@ -2,7 +2,6 @@ import { css, html } from 'lit';
 import { formStyles } from '../styles/form-styles.js';
 import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/button/button.js';
-import '@dile/ui/components/button/button-icon.js';
 
 /**
  * Turns a CRUD form component (`dile-crud-insert`, `dile-crud-update`) into a modal version:
@@ -67,7 +66,7 @@ export const DileModalCrudOperationsMixin = (superclass) => class extends superc
   get openModalTrigger() {
     return html`
       ${this.openModalIcon
-        ? html`<dile-button-icon @click=${this.openModal} .icon=${this.openModalIcon}>${this.openModalLabel}</dile-button-icon>`
+        ? html`<dile-button @click=${this.openModal} .icon=${this.openModalIcon}>${this.openModalLabel}</dile-button>`
         : html`<dile-button @click=${this.openModal}>${this.openModalLabel}</dile-button>`
       }
     `

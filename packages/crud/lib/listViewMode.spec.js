@@ -49,11 +49,11 @@ describe('listViewMode', () => {
     expect(canSwitchListView(both)).toBe(true);
   });
 
-  it('disallows switching when customization.disableListWiewSwitch is true', () => {
+  it('disallows switching when customization.disableListViewSwitch is true', () => {
     const config = new CrudConfigBuilder('https://example.test/api', {
       grid: { columns: [{ field: 'id', header: 'ID' }] },
       templates: { item: () => html`` },
-      customization: { disableListWiewSwitch: true },
+      customization: { disableListViewSwitch: true },
     }).getConfig();
 
     expect(canSwitchListView(config)).toBe(false);

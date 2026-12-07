@@ -464,7 +464,7 @@ The item view is shown **by default**. Clicking the button switches to the grid 
 
 If only one of the two views is configured for a resource, the switch button never appears — there's nothing to switch between, and that single view always renders, exactly as before this feature existed.
 
-Set `customization.disableListWiewSwitch` to `true` to suppress the button even when both views are configured, for example if you want to force one view and drive `viewMode` some other way.
+Set `customization.disableListViewSwitch` to `true` to suppress the button even when both views are configured, for example if you want to force one view and drive `viewMode` some other way.
 
 ### Responsive behavior
 

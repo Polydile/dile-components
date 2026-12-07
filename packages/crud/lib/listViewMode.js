@@ -13,5 +13,5 @@ export function hasItemView(config) {
 export function canSwitchListView(config) {
   return hasGridView(config)
     && hasItemView(config)
-    && !config?.customization?.disableListWiewSwitch;
+    && !config?.customization?.disableListViewSwitch;
 }

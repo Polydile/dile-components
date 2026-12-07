@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import '@dile/ui/components/button/button-icon.js';
+import '@dile/ui/components/button/button.js';
 import { checkboxBlankIcon, arrowDropDownIcon, checkboxCheckedIcon, closeIcon } from '@dile/icons';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
@@ -16,13 +16,13 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
     return css`
       :host {
         display: block;
-        /* The outer value, read here because the rule below sets the same property on dile-button-icon */
+        /* The outer value, read here because the rule below sets the same property on dile-button */
         --_dile-crud-select-all-outer-button-icon-color: var(--dile-button-icon-color, var(--dile-on-primary-color, #ffffff));
       }
       .drop {
         --dile-icon-size: var(--dile-crud-select-all-checkbox-size, 1.5rem);
       }
-      dile-button-icon {
+      dile-button {
         display: flex;
         align-items: center;
         --dile-button-icon-color: var(--dile-crud-select-all-checkbox-color, var(--_dile-crud-select-all-outer-button-icon-color));
@@ -34,13 +34,13 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
         --dile-button-padding-x: var(--dile-crud-list-options-padding-x, 0.8rem);
       }
 
-      dile-button-icon div {
+      dile-button div {
         max-width: 130px;
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
       }
-      dile-button-icon div {
+      dile-button div {
         margin-right: 0.5rem;
         display: inline-block;
       }
@@ -154,10 +154,10 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
   get elementTemplate() {
     return html`
         <dile-menu-overlay>
-          <dile-button-icon no-wrap small .icon="${this.selectIcon(this.mainChecked)}" slot="trigger">
+          <dile-button no-wrap small .icon="${this.selectIcon(this.mainChecked)}" slot="trigger">
             <div>${this.translations.select} <span class="desk">${this.translations.all}</span></div>
             <dile-icon .icon=${arrowDropDownIcon} class="drop"></dile-icon>
-          </dile-button-icon>
+          </dile-button>
           <div slot="content" class="content">
             ${this.disablePagination
               ? ''

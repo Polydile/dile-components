@@ -50,7 +50,7 @@ export class DileCrudSingleActionDispatcher extends DileCrudActions {
       <dile-button
         class="${this.actionIds.length > 0 ? 'visible' : 'hide'}"
         @click=${this.showAction}
-      >${this.currentAction ? this.currentAction.label : ''}</dile-button>
+      >${this.actionLabel(this.currentAction)}</dile-button>
     `;
   }
 

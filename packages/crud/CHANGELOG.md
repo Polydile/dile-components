@@ -31,22 +31,36 @@ A `title` left on these elements is not an error: it becomes a plain native `tit
 
 The components of `@dile/ui` that `@dile/crud` uses changed too (for example `dile-card`, `dile-modal-help` and `dile-confirm-text` use `heading` instead of `title`): see the upgrade guide of `@dile/ui` 4 if you use them in your forms or templates.
 
+#### `customization.disableListWiewSwitch` is now `disableListViewSwitch`
+
+The key of the resource configuration that hides the list/grid switch button had a typo. It is renamed to `customization.disableListViewSwitch`, and the old name is not read any more: a `disableListWiewSwitch: true` left in your configuration is ignored, and the switch button shows again when both views are configured. Search your configurations for `disableListWiewSwitch`.
+
 #### Language of the texts
 
 The `language` property of the components has no default value any more (it was `"en"`). When it is not set, the language is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. **On a page with `<html lang="es">`, the texts of the CRUD are now in Spanish.** Set `language="en"` to keep them in English. A `language` set on a component (also `"en"`) is handed to its form for the validation messages; without one, the form keeps the language of the page.
 
 #### Import paths: always the full file
 
-`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/crud'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/crud/lib/CrudConfigBuilder`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, and a future `exports` map would stop accepting the short ones:
+`package.json` no longer has `"main": "index.js"`: that file never existed, so `import '@dile/crud'` failed anyway. Import each module by its full path, with the extension. The paths without `.js` and the directory paths (`@dile/crud/lib/CrudConfigBuilder`) only worked because bundlers like Vite or webpack complete them: Node in ESM mode, browsers with import maps and some CDNs don't. They still work with those bundlers, but the docs and demos now use the full paths, which work everywhere:
 
 | Before | Now |
 |---|---|
 | `@dile/crud/lib/CrudConfigBuilder` | `@dile/crud/lib/CrudConfigBuilder.js` |
 | `@dile/crud/components/single/crud-single` | `@dile/crud/components/single/crud-single.js` |
 
+#### Removed duplicate entry points
+
+Two files of `components/crud/` only repeated the registration of another file, and are removed:
+
+| Removed | Use instead |
+|---|---|
+| `@dile/crud/components/crud/crud-single.js` | `@dile/crud/components/single/crud-single.js` (`dile-crud-single`) |
+| `@dile/crud/components/crud/delete-action.js` | `@dile/crud/components/action/crud-delete-action.js` (`dile-crud-delete-action`) |
+
 ### Changed
 
 - The icon properties that took a Lit template (`icon` of `dile-crud-list-options`, `listIcon` of `dile-many-relation`, `actionIcon` and `cancelIcon` of `dile-ajax-form`, `openModalIcon` of `dile-modal-crud-insert` / `dile-modal-crud-update`) also accept a `"family.name"` string of `@dile/iconlib`, as the `icon` of `dile-icon` in `@dile/ui` 4. Import the module of the icon.
+- The buttons with an icon (insert and list/grid switch of `dile-crud`, edit of `dile-crud-single`, `dile-crud-list-options`, `dile-crud-select-all` and the open button of `dile-modal-crud-insert` / `dile-modal-crud-update`) are `dile-button` instead of the deprecated `dile-button-icon` of `@dile/ui` 4. The `--dile-button-icon-*` custom properties keep working. Only the default hover color of the icon changes: it follows the hover text color of the button (`--dile-button-hover-text-color`, then `--dile-on-primary-light-color`) instead of `--dile-on-primary-light-color`, then `#888`. If you style these buttons with a `dile-button-icon` selector in your CSS, use `dile-button`.
 - `@dile/icons` is declared as a dependency: some components import it, and it only resolved because `@dile/ui` installed it.
 - Needs `@dile/ui` 4. `dile-data-grid` no longer dispatches `item-checkbox-changed`: `dile-crud-list` listens to `dile-data-grid-item-selected` from the grid (`config.grid.columns` or a `dile-data-grid` in `templates.grid`) and dispatches `item-checkbox-changed` (`detail`: `{ checked, itemId }`) itself, so `dile-crud` and your listeners keep working. `dile-crud-list-item` still dispatches `item-checkbox-changed`.
 - `dile-select-ajax-simple` overrides `emitChange()` instead of the deprecated `emmitChange()` of `@dile/ui` 4. If you extend it and override `emmitChange()`, rename your override to `emitChange()`.
@@ -62,12 +76,12 @@ The `language` property of the components has no default value any more (it was 
 
 ### Fixed
 
+- The default batch action (`DeleteAction` of `config.actions.list`) showed "Delete" in every language. It has no `label` in the default configuration any more, and `dile-crud-actions` / `dile-crud-single-action-dispatcher` show the translated `delete_label` for a `DeleteAction` without one. A `label` you set is kept.
 - `components/item-restore/index.js` exports `DileCrudItemRestore`. It re-exported a `DileCrudItemDelete` from a file that does not exist, so importing it failed.
 - `dile-relation-checker`: `--relation-checker-title-color` had no effect (invalid CSS).
 - `dile-crud-list`: `--dile-crud-data-grid-margin-top` had no effect (invalid CSS). The documented 0.25rem top margin of the data grid is applied now.
 - `dile-crud-page-size`: the label of the select was always in Spanish. It is translated now (`page_size_label` key).
 - `dile-crud-list`: `setPageSize()` stores the page size as a number (the `page-size-changed` event still sends a string).
-- `components/crud/crud-single.js` imported a file that does not exist. It now loads `dile-crud-single` from `components/single/crud-single.js`.
 
 ## 2.18.0 - 2026-11-29
 
