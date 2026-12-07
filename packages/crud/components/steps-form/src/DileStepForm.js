@@ -165,6 +165,7 @@ export class DileStepForm extends LitElement {
         ?sendDataAsFormData=${this.sendDataAsFormData}
         @ajax-success="${this.doSuccessSave}"
         @ajax-error="${this.doErrorSave}"
+        .responseAdapter=${this.adapter}
       ></dile-ajax>
       <slot name="form"></slot>
       <dile-step-next-prev

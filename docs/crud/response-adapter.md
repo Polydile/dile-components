@@ -49,7 +49,7 @@ Here are the methods you can adapt in your custom `responseAdapter` class:
 
 - **getMessage()**: Returns any message included in the API response, such as a success or error message. This method should return a string with the feedback message sent by the API in response to a request, if the API sends any message.
 
-- **getValidationErrors()**: A method that returns the array of validation errors that occurred in response to an insert or update operation on a resource. See below more details of the errors array format.
+- **getValidationErrors()**: A method that returns the validation errors of a failed request (insert, update, actions...) as `{ field: message }`. `dile-ajax` uses it too, to build the `errors` of its `ajax-error` event. In error responses, `this.response` is `{ message, data, errors, status }`: `data` is the server response and `errors` its untouched `errors` property. See below more details of the errors format.
 
 - **getElementList()**: Returns a list of elements from the API response, on GET operations on the root of a resource Should return an array of element objets.
 
@@ -69,28 +69,30 @@ Here are the methods you can adapt in your custom `responseAdapter` class:
 
 By overriding these methods, you can ensure that the custom `responseAdapter` works seamlessly with your specific API's structure and data formats.
 
-#### Validation Errors Array format
+#### Validation Errors format
 
-The format of the validation errors returned by the `getValidationErrors()` method should be an object similar to the following example:
+The `getValidationErrors()` method must return an object with one message per field, the same shape as the errors of the frontend validation:
 
 ```json
 {
-  "name": [
-    "The name field is required."
-  ],
-  "slug": [
-    "The slug field is required."
-  ],
-  "continent": [
-    "The continent field is required."
-  ]
+  "name": "The name field is required.",
+  "slug": "The slug field is required."
 }
 ```
 
-The names of the properties must match the `name` attribute of the form fields corresponding to the error. The errors are specified in an array of strings.
+The names of the properties must match the `name` attribute of the form fields corresponding to the error. Return `{}` when there are no errors.
 
-> This validation error format is used by popular validation systems, such as the one implemented in the Laravel framework.
+The default `ResponseApiAdapter` reads the `errors` property of the response, the format of Laravel, where each field has an array of messages, and keeps the first message of each field:
 
+```json
+{
+  "message": "The name field is required. (and 1 more error)",
+  "errors": {
+    "name": ["The name field is required."],
+    "slug": ["The slug field is required."]
+  }
+}
+```
 
 #### Pagination Data format
 
@@ -113,7 +115,7 @@ To use the custom `responseAdapter`, you need to instantiate an object of the cl
 
 ### Using the Custom `responseAdapter` in Simple Components
 
-For core components, like `dile-ajax-form` or atomic operations like `dile-crud-insert`, you can pass the custom response adapter through a component property.
+For core components, like `dile-ajax`, `dile-ajax-form` or atomic operations like `dile-crud-insert`, you can pass the custom response adapter through a component property.
 
 First, you need to create an instance of this object, for example, in the constructor of the component where you want to use the CRUD components:
 

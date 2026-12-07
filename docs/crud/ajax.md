@@ -55,7 +55,8 @@ Once the method is invoked, the response will be received in one of the two cust
 - **statusSuccessCodes**: Array, the list of http response codes handled as success by this component. By default is [200, 201, 202].
 - **language**: String, the feedback messages language. Available 'en', 'es'. Fallback to 'en'.
 - **sendDataAsFormData**: Boolean, default false. If sendDataAsFormData property is set to true, the `dile-ajax` component will send a formData object instead of a JSON object. Arrays of files are appended as multiple `key[]` entries (for example, `{ files: [file1, file2] }` is sent as two `files[]` entries). Other array values are sent as a single entry.
-- **getValidationErrors**: Object, a function that receives the full response data and returns the validation errors. See the explanation below on providing validation errors.
+- **responseAdapter**: Object, the [response adapter](/crud/response-adapter/) that reads the validation errors of 400 and 422 responses. Default: an instance of `ResponseApiAdapter`, which returns `{ field: message }`. See [Providing validation errors](#providing-validation-errors).
+- **getValidationErrors**: Object, *deprecated*, use `responseAdapter`. A function that receives the full response data and returns the validation errors. When it is set, it is used instead of the adapter.
 - **responseType**: String, default empty. When set to `'blob'`, the response is treated as binary data instead of JSON. See the [File downloads (blob)](#file-downloads-blob) section below.
 
 ### Methods
@@ -89,7 +90,7 @@ The component dispatches custom events to notify the lifecycle of the HTTP reque
     ```
 
     - `message` is an human readable description of the error. To make the description the component try to reach a `message` property on the server response. If this property exists, then the component will use it as the message. If this property does not exists, then the component creates a standar descripcion based on the HTTP status code.
-    - `errors` is an array of errors, generally usable for validation purpouses. `data` is the entire JSON response. 
+    - `errors` are the validation errors of 400 and 422 responses, as `{ field: message }` (the same shape as the frontend validation errors), read with the `responseAdapter`. For other errors it is an empty array.
     - `data` is the complete server response JSON content.
     - `status` is the HTTP status code from the error response (e.g., 400, 404, 500), or `null` if there was no response.
 
@@ -145,17 +146,36 @@ The component will attempt to provide the client with a complete list of validat
 
 In this response, there are two properties. First, a `message` property that provides an overall description of the validation issue. Then, an `errors` property that contains the details of the validation errors.
 
-> For the `dile-ajax` component, the format of the `errors` property’s value doesn’t matter. However, for more complex CRUD components to display specific validation errors next to each field that failed validation, the `errors` property should be an object where each property name corresponds to the field with an error, and each value is an array containing the errors found for that field.
+The component reads the errors with its `responseAdapter`, the same piece `dile-ajax-form` uses, and delivers them in `detail.errors` as `{ field: message }`. When a field has an array of messages, as in Laravel, it keeps the first one:
 
-If the REST API we’re working with does not send the `message` property in the JSON response, the `dile-ajax` component will send a generic error message.
-
-If the REST API does not send the `errors` property as expected, we can use the component’s `getValidationErrors` property to help `dile-ajax` locate where the errors are.
-
-```html
-<dile-ajax .getValidationErrors=${(data) => data.result.validationErrors}></dile-ajax>
+```javascript
+ajax.addEventListener('ajax-error', (e) => {
+  console.log(e.detail.errors.name); // "The name field is required."
+  console.log(e.detail.data.errors.name); // all the messages of the field
+});
 ```
 
-As shown, we simply bind a function to the `getValidationErrors` property, which receives the complete JSON response from the server and returns the path to the validation errors array provided by the API.
+This is the same shape as the errors of the frontend validation, so `form.showErrors(e.detail.errors)` shows them in the fields. The original response is still in `detail.data` when you need every message.
+
+If the REST API does not send the `message` property in the JSON response, the `dile-ajax` component will send a generic error message.
+
+If the REST API sends the errors in another place or format, provide a custom adapter that extends `ResponseApiAdapter` and overrides `getValidationErrors()`. Its `response` is the same object that `dile-ajax-form` and the rest of the CRUD components give to the adapter: `{ message, data, errors, status }`, where `data` is the server response and `errors` its untouched `errors` property. So the same adapter works for all of them.
+
+```javascript
+import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
+
+class MyAdapter extends ResponseApiAdapter {
+  getValidationErrors() {
+    return this.response.data.result?.validationErrors ?? {};
+  }
+}
+```
+
+```html
+<dile-ajax .responseAdapter=${new MyAdapter()}></dile-ajax>
+```
+
+> The `getValidationErrors` property, a function that receives the response data and returns the errors, still works and wins over the adapter, but it is deprecated.
 
 ## File downloads (blob)
 

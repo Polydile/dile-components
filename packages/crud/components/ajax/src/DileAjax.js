@@ -1,6 +1,7 @@
 import { LitElement, html } from 'lit';
 import { DileAxios } from '../../../lib/DileAxios.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
+import { ResponseApiAdapter } from '../../../lib/ResponseApiAdapter.js';
 
 /**
  * Non-visual component that makes declarative Ajax requests with Axios. Configure it with attributes,
@@ -9,7 +10,7 @@ import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
  * @fires dile-ajax-request-start - Right before the request is sent. No `detail`. Bubbles and is composed.
  * @fires dile-ajax-request-end - When the request finishes, with success or error. No `detail`. Bubbles and is composed.
  * @fires ajax-success - When the response has a status in `statusSuccessCodes`. `detail`: the JSON returned by the server or, with `responseType="blob"`, `{ blob, filename, contentType }` (`filename` from the `Content-Disposition` header, `'download'` when missing). Does not bubble.
- * @fires ajax-error - When the request fails or the status is not a success code. `detail`: `{ message, data, errors, status }`: a human readable `message` (the server `message` or a translated one by status), the response `data`, the validation `errors` (from `getValidationErrors()` on 400 and 422, `[]` otherwise) and the HTTP `status` (`null` without response). Does not bubble.
+ * @fires ajax-error - When the request fails or the status is not a success code. `detail`: `{ message, data, errors, status }`: a human readable `message` (the server `message` or a translated one by status), the response `data`, the validation `errors` on 400 and 422 as `{ field: message }`, read with `responseAdapter.getValidationErrors()` (Laravel arrays keep their first message; all of them are still in `data`), `[]` on other errors, and the HTTP `status` (`null` without response). Does not bubble.
  * @fires ajax-response - When any response arrives, success or error. `detail`: `{ response }`: the full Axios response. Bubbles and is composed.
  * @fires dile-ajax-raw-error - When the request fails, before any processing. `detail`: `{ error, response, status }`: the Axios `error`, the Axios `response` (`null` on network failure) and the HTTP `status` (or `null`). Bubbles and is composed.
  */
@@ -28,7 +29,12 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
       statusSuccessCodes: { type: Array },
       /** When `true`, `data` is sent as `FormData` instead of JSON. Arrays of files are appended as several `key[]` entries. */
       sendDataAsFormData: { type: Boolean },
-      /** Function that receives the response data of a 400 / 422 error and returns its validation errors. Default: `(data) => data.errors`. */
+      /** Adapter (`ResponseApiAdapter`) that reads the validation errors of 400 / 422 responses. It receives the response data with `setResponse()` and returns `{ field: message }` from `getValidationErrors()`. */
+      responseAdapter: { type: Object },
+      /**
+       * Function that receives the response data of a 400 / 422 error and returns its validation errors. When set, it is used instead of the `responseAdapter`.
+       * @deprecated Use `responseAdapter`.
+       */
       getValidationErrors: { type: Object },
     }
   }
@@ -38,9 +44,23 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
     this.method = 'post';
     this.url = '';
     this.statusSuccessCodes = [200, 201, 202];
-    this.getValidationErrors = (data) => {
-      return data.errors
+    this.responseAdapter = new ResponseApiAdapter();
+  }
+
+  /**
+   * Validation errors of a 400 / 422 error: the result of `getValidationErrors(data)` when it is set, of `responseAdapter.getValidationErrors()` otherwise.
+   * The adapter receives in `setResponse()` the same object its owner components get as the `ajax-error` detail, with the server errors untouched: `{ message, data, errors, status }`.
+   * @param {string} message - The error message.
+   * @param {Object} data - The response data.
+   * @param {number} status - The HTTP status code.
+   * @returns {Object<string, string>} `{ field: message }` with the default adapter.
+   */
+  computeValidationErrors(message, data, status) {
+    if (typeof this.getValidationErrors === 'function') {
+      return this.getValidationErrors(data);
     }
+    this.responseAdapter.setResponse({ message, data, errors: data?.errors, status });
+    return this.responseAdapter.getValidationErrors();
   }
 
   /** Body sent in non-`get` requests: the prepared `FormData` when `sendDataAsFormData` is set, `data` (or `{}`) otherwise. */
@@ -136,10 +156,16 @@ export class DileAjax extends DileAxios(DileI18nMixin(LitElement)) {
       const status = res.status;
       switch (status) {
         case 422: 
-          this.dispatchError(res.data.message || this.translations.http_422, res.data, this.getValidationErrors(res.data), status);
+          {
+            const message = res.data.message || this.translations.http_422;
+            this.dispatchError(message, res.data, this.computeValidationErrors(message, res.data, status), status);
+          }
           break;
         case 400: 
-          this.dispatchError(res.data.message || this.translations.http_400, res.data, this.getValidationErrors(res.data), status);
+          {
+            const message = res.data.message || this.translations.http_400;
+            this.dispatchError(message, res.data, this.computeValidationErrors(message, res.data, status), status);
+          }
           break;
         case 404:
           this.dispatchError(res.data.message || this.translations.http_404, res.data, [], status);

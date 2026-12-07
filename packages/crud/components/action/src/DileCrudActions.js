@@ -140,6 +140,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
             url="${this.endpoint}/action"
             @ajax-success="${this.doSuccessAction}"
             @ajax-error="${this.doErrorAction}"
+            .responseAdapter=${this.responseAdapter}
         ></dile-ajax>
     `;
   }

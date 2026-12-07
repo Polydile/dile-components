@@ -254,6 +254,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
                 @ajax-success="${this.doSuccessGet}"
                 @ajax-error="${this.doErrorGet}"
                 language="${this.language}"
+                .responseAdapter=${this.responseAdapter}
             ></dile-ajax>
             <dile-ajax
                 id="ajaxsave"
@@ -262,6 +263,7 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
                 @ajax-success="${this.doSuccessSave}"
                 @ajax-error="${this.doErrorSave}"
                 language="${this.language}"
+                .responseAdapter=${this.responseAdapter}
                 ?sendDataAsFormData=${this.sendDataAsFormData}
             ></dile-ajax>
         `
