@@ -23,11 +23,7 @@ Today a `"family.name"` string doesn't load its icon: the app imports `@dile/ico
 
 About 50 source files import `@dile/icons` (ui, crud, editor, lib). `@dile/utils` is done: since 4.0 it uses iconlib strings and no longer depends on `@dile/icons`. Replace the templates with `"family.name"` strings of the same Material glyphs, and check that they look the same (the color moves from `fill` to `currentColor`; check CSS that targets `path` or `svg`). Examples: the close icon of `dile-modal` (`packages/ui/components/modal/src/DileModal.js`), the info / warning / close icons of `dile-info-box`, the file icons of `dile-file-preview` (`fileIcon`), and the icons that `@dile/crud` passes to `dile-crud-list-options` and to `dile-button` (`DileCrudFilters.js`, `DileCrudSortForm.js`, `DileCrudPageSize.js`, `DileCrudActions.js`, `DileCrud.js`, `DileCrudSingle.js`, `DileCrudSelectAll.js`, `DileCrudPaginationNavButton.js`, `DileModalCrudOperationsMixin.js`). `draft` has no Material equivalent in iconlib (only `drafts`).
 
-### 3. Stop using `dile-button-icon` internally
-
-`dile-button-icon` is deprecated in 4.0 and is removed in the next major (`remove-4x-deprecated-names.md`), but `@dile/crud` still uses it: `DileCrud.js`, `DileCrudSingle.js`, `DileCrudList.js`, `DileCrudSelectAll.js` and `DileCrudItemActions.js`. Replace it with `dile-button` (same `icon`, which accepts templates) and check that the look and the CSS custom properties stay the same. It must be done before the removal. `@dile/ui` no longer uses it (`dile-modal-help` and `dile-order-switch` moved to `dile-button` in 4.0).
-
-### 4. Optional, later
+### 3. Optional, later
 
 - A build plugin (separate package) that scans templates and HTML for `icon="family.name"` and adds the imports, like unplugin-icons: no runtime cost and no flash.
 - iconlib 3.0 (a major of iconlib): a data registry (`registerIcon('lucide.timer', svg)` and one renderer) instead of ~25,000 custom element definitions. Lighter modules and a cheaper lookup.
