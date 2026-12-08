@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-progress-ring component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/progress-ring/progress-ring.js";
+    import "@dile/ui/components/button/button.js";
+    import { doneIcon } from "@dile/icons";
+    import { render } from "lit";
+
+    const animated = document.getElementById('animated');
+    document.getElementById('add').addEventListener('click', () => {
+      animated.value = Math.min(animated.value + 10, 100);
+    });
+    document.getElementById('reset').addEventListener('click', () => {
+      animated.value = 0;
+    });
+    render(doneIcon, document.getElementById('icon'));
+  </script>
+  <style>
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .large {
+      --dile-progress-ring-size: 120px;
+      --dile-progress-ring-stroke-width: 10px;
+      --dile-progress-ring-value-font-size: 1.5rem;
+    }
+    .success {
+      --dile-progress-ring-color: #2e7d32;
+      --dile-progress-ring-track-color: #c8e6c9;
+      --dile-progress-ring-value-color: #2e7d32;
+    }
+    .error {
+      --dile-progress-ring-color: #c62828;
+      --dile-progress-ring-track-color: #ffcdd2;
+    }
+    .butt {
+      --dile-progress-ring-linecap: butt;
+      --dile-progress-ring-size: 64px;
+      --dile-progress-ring-stroke-width: 14px;
+    }
+    .parts::part(indicator) {
+      stroke: #ff9800;
+    }
+    .parts::part(value) {
+      font-family: monospace;
+    }
+    #icon svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-progress-ring component</h1>
+
+    <h2>Basic progress rings</h2>
+    <div class="row">
+      <dile-progress-ring label="Progress at 0%"></dile-progress-ring>
+      <dile-progress-ring value="25" label="Progress at 25%"></dile-progress-ring>
+      <dile-progress-ring value="50" label="Progress at 50%"></dile-progress-ring>
+      <dile-progress-ring value="100" label="Complete"></dile-progress-ring>
+    </div>
+
+    <h2>Showing the percentage</h2>
+    <div class="row">
+      <dile-progress-ring value="72" show-value label="Disk usage"></dile-progress-ring>
+      <dile-progress-ring class="large" value="38" show-value label="Monthly quota"></dile-progress-ring>
+    </div>
+
+    <h2>Value with max and centre slot</h2>
+    <div class="row">
+      <dile-progress-ring value="3" max="5" label="Step 3 of 5">3/5</dile-progress-ring>
+      <dile-progress-ring class="success" value="1" max="1" label="Upload complete"><span id="icon"></span></dile-progress-ring>
+    </div>
+
+    <h2>Changing the value</h2>
+    <div class="row">
+      <dile-progress-ring id="animated" class="large" show-value label="Demo progress"></dile-progress-ring>
+      <dile-button id="add">Add 10%</dile-button>
+      <dile-button id="reset">Reset</dile-button>
+    </div>
+
+    <h2>Styled progress rings</h2>
+    <div class="row">
+      <dile-progress-ring class="success" value="90" show-value label="Success"></dile-progress-ring>
+      <dile-progress-ring class="error" value="40" show-value label="Error"></dile-progress-ring>
+      <dile-progress-ring class="butt" value="65" label="Butt linecap"></dile-progress-ring>
+      <dile-progress-ring class="parts" value="55" show-value label="Styled with CSS parts"></dile-progress-ring>
+    </div>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>
