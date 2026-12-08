@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="../css/style.css">
   <script type="module">
     import '@dile/ui/components/avatar/avatar.js'
+    import '@dile/iconlib/lucide-icons/user-round.js';
+    import '@dile/iconlib/material-icons/face.js';
+    import '@dile/iconlib/phosphor-icons/robot-bold.js';
   </script>
   <style>
     .styled {
@@ -40,11 +43,29 @@
       <dile-avatar src="../images/loto.png"></dile-avatar>
     </p>
 
+    <h2>Avatar with an iconlib icon</h2>
+    <p>
+      <dile-avatar icon="lucide.user-round"></dile-avatar>
+      <dile-avatar icon="material.face" darkicon></dile-avatar>
+      <dile-avatar icon="phosphor.robot-bold" style="--dile-avatar-icon-color: #936; --dile-avatar-icon-size: 26px;"></dile-avatar>
+    </p>
+
+    <h2>Image that fails to load (falls back to the initial or the icon)</h2>
+    <p>
+      <dile-avatar src="../images/not-found.jpg" initial="Laura" alt="Laura"></dile-avatar>
+      <dile-avatar src="../images/not-found.jpg" icon="lucide.user-round"></dile-avatar>
+    </p>
+
+    <h2>Square avatar</h2>
+    <p>
+      <dile-avatar src="../images/random-user-21.jpg" alt="User" style="--dile-avatar-size: 48px; --dile-avatar-border-radius: 8px;"></dile-avatar>
+    </p>
+
     <h2>styled avatars</h2>
     <p style="line-height: 50px;">
       <dile-avatar class="styled"></dile-avatar> 
-      <dile-avatar class="styled styled2" darkIcon></dile-avatar> 
-      <dile-avatar src="./images/random-user-21.jpg"  class="styled"></dile-avatar>
+      <dile-avatar class="styled styled2" darkicon></dile-avatar> 
+      <dile-avatar src="../images/random-user-21.jpg" class="styled"></dile-avatar>
       <dile-avatar initial="i" class="styled"></dile-avatar> 
     </p>
 
