@@ -98,4 +98,42 @@ describe('dile-avatar', () => {
     const el = await renderAvatar('<dile-avatar style="--dile-avatar-border-radius: 4px"></dile-avatar>');
     expect(getComputedStyle(el.shadowRoot.querySelector('#img')).borderTopLeftRadius).toBe('4px');
   });
+
+  it('keeps the initial property value and shows only its first letter by default', async () => {
+    const el = await renderAvatar('<dile-avatar initial="Ana López"></dile-avatar>');
+    expect(el.initial).toBe('Ana López');
+    expect(el.shadowRoot.querySelector('.initial').textContent.trim()).toBe('A');
+  });
+
+  it('shows the first letters of the first and last words with letters="2"', async () => {
+    const el = await renderAvatar('<dile-avatar initial="ana maría lópez" letters="2"></dile-avatar>');
+    const div = el.shadowRoot.querySelector('.initial');
+    expect(div.textContent.trim()).toBe('al');
+    expect(getComputedStyle(div).textTransform).toBe('uppercase');
+    expect(div.classList.contains('two-letters')).toBe(true);
+  });
+
+  it('shows the first two letters of a single word with letters="2"', async () => {
+    const el = await renderAvatar('<dile-avatar initial="Miguel" letters="2"></dile-avatar>');
+    expect(el.shadowRoot.querySelector('.initial').textContent.trim()).toBe('Mi');
+  });
+
+  it('reduces the font size with two letters', async () => {
+    const el = await renderAvatar('<dile-avatar initial="Ana López" letters="2"></dile-avatar>');
+    const div = el.shadowRoot.querySelector('.initial');
+    expect(parseFloat(getComputedStyle(div).fontSize)).toBeCloseTo(15.12, 1);
+    expect(div.scrollWidth).toBeLessThanOrEqual(div.clientWidth);
+  });
+
+  it('uses --dile-avatar-two-letters-font-size with two letters', async () => {
+    const el = await renderAvatar('<dile-avatar initial="Ana López" letters="2" style="--dile-avatar-two-letters-font-size: 12px"></dile-avatar>');
+    expect(getComputedStyle(el.shadowRoot.querySelector('.initial')).fontSize).toBe('12px');
+  });
+
+  it('keeps the one letter font size when letters="2" but there is a single letter', async () => {
+    const el = await renderAvatar('<dile-avatar initial="X" letters="2"></dile-avatar>');
+    const div = el.shadowRoot.querySelector('.initial');
+    expect(div.classList.contains('two-letters')).toBe(false);
+    expect(getComputedStyle(div).fontSize).toBe('22px');
+  });
 });

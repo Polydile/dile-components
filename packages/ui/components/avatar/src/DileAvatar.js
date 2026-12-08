@@ -1,4 +1,4 @@
-import { LitElement, html, css, svg, nothing } from "lit";
+import { LitElement, html, css, svg } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import '@dile/iconlib/dile-iconlib.js';
 
@@ -6,9 +6,9 @@ import '@dile/iconlib/dile-iconlib.js';
 const DEFAULT_ICON_PATH = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z';
 
 /**
- * Round user avatar that shows, in order of preference, an image, the initial letter of the user
- * name, an icon of `@dile/iconlib`, or a default user icon. When the image fails to load, the
- * avatar falls back to the initial or the icon.
+ * Round user avatar that shows, in order of preference, an image, the initials of the user name
+ * (one or two letters, see `letters`), an icon of `@dile/iconlib`, or a default user icon. When the
+ * image fails to load, the avatar falls back to the initials or the icon.
  *
  * @cssprop [--dile-avatar-size=36px] - Width, height and line height of the avatar.
  * @cssprop --dile-avatar-border-radius - Border radius of the avatar. Defaults to `--dile-avatar-size` (a circle). Use `0` or `8px` for a square avatar.
@@ -16,6 +16,7 @@ const DEFAULT_ICON_PATH = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S
  * @cssprop --dile-avatar-color - Color of the initial letter. Defaults to `--dile-on-secondary-color`, then `#888`.
  * @cssprop --dile-avatar-font-family - Font family of the initial letter. Defaults to `Arial, sans-serif`.
  * @cssprop --dile-avatar-font-size - Font size of the initial letter. Defaults to `calc(var(--dile-avatar-size) - var(--dile-avatar-font-size-subtract))`, `22px` with the default values.
+ * @cssprop --dile-avatar-two-letters-font-size - Font size of the initials when `letters` is `2`. Defaults to 42% of `--dile-avatar-size`, `15px` with the default size.
  * @cssprop [--dile-avatar-font-size-subtract=14px] - Length subtracted from `--dile-avatar-size` to calculate the default font size. It needs a length unit (e.g. `10px`), as it goes into a `calc()`.
  * @cssprop --dile-avatar-icon-color - Color of the default user icon and the `icon`. Defaults to `#fff`, or `#303030` with `darkicon`.
  * @cssprop --dile-avatar-icon-size - Size of the `icon`. Defaults to 60% of `--dile-avatar-size`. The default user icon always fills the avatar.
@@ -48,6 +49,10 @@ export class DileAvatar extends LitElement {
         --dile-icon-color: var(--dile-avatar-icon-color, #fff);
         --dile-icon-size: var(--dile-avatar-icon-size, calc(var(--dile-avatar-size, 36px) * 0.6));
       }
+      .initial.two-letters {
+        font-size: var(--dile-avatar-two-letters-font-size, calc(var(--dile-avatar-size, 36px) * 0.42));
+        letter-spacing: -0.02em;
+      }
       :host([darkicon]) div {
         --dile-icon-color: var(--dile-avatar-icon-color, #303030);
       }
@@ -72,8 +77,17 @@ export class DileAvatar extends LitElement {
     return {
       /** URL of the user image. When empty, or when it fails to load, the initial or the icon is shown. */
       src: { type: String },
-      /** Initial letter of the user name, shown when there is no `src`. Only the first character of the string is used. */
+      /**
+       * User name (or its initials) shown when there is no `src`. The avatar displays its first letter, or
+       * two letters when `letters` is `2`.
+       */
       initial: { type: String },
+      /**
+       * Number of letters displayed from `initial`: `1` (default) or `2`. With `2`, the letters are the first
+       * letter of the first and the last word (`"Ana María López"` → `AL`), or the first two letters when
+       * `initial` is a single word (`"Ana"` → `AN`). The font size is reduced to fit them.
+       */
+      letters: { type: Number },
       /**
        * Icon shown when there is no image nor initial, in the dile-iconlib `"family.name"` format (e.g. `"lucide.user"`).
        * The glyph must be imported separately. When empty, the default user icon is shown.
@@ -90,6 +104,7 @@ export class DileAvatar extends LitElement {
     super();
     this.src = "";
     this.initial = "";
+    this.letters = 1;
     this.icon = "";
     this.darkIcon = false;
     this._imageError = false;
@@ -101,17 +116,11 @@ export class DileAvatar extends LitElement {
     }
   }
 
-  updated(changedProperties) {
-    if (changedProperties.has("initial") && typeof this.initial == "string" && this.initial.length > 1) {
-      this.initial = this.initial.charAt(0);
-    }
-  }
-
   render() {
     return html`<div
         id="img"
         role="img"
-        class=${this._mode}
+        class="${this._mode}${this._mode === 'initial' && Array.from(this._initials).length > 1 ? ' two-letters' : ''}"
         aria-label=${ifDefined(this.alt || undefined)}
       >${this._content}</div>`;
   }
@@ -119,7 +128,7 @@ export class DileAvatar extends LitElement {
   /** @private Kind of content displayed: `image`, `initial`, `icon` or `default-icon`. */
   get _mode() {
     if (this.src && !this._imageError) return 'image';
-    if (this.initial) return 'initial';
+    if (this._initials) return 'initial';
     if (this.icon) return 'icon';
     return 'default-icon';
   }
@@ -130,12 +139,25 @@ export class DileAvatar extends LitElement {
       case 'image':
         return html`<img src=${this.src} alt="" @error=${this._onImageError}>`;
       case 'initial':
-        return this.initial.charAt(0);
+        return this._initials;
       case 'icon':
         return html`<dile-iconlib icon=${this.icon}></dile-iconlib>`;
       default:
         return svg`<svg class="default-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d=${DEFAULT_ICON_PATH}/></svg>`;
     }
+  }
+
+  /** @private Letters displayed from `initial`, according to `letters`. */
+  get _initials() {
+    const text = typeof this.initial === 'string' ? this.initial.trim() : '';
+    if (!text) return '';
+    const chars = (word) => Array.from(word);
+    if (Number(this.letters) !== 2) return chars(text)[0];
+    const words = text.split(/\s+/);
+    if (words.length > 1) {
+      return chars(words[0])[0] + chars(words[words.length - 1])[0];
+    }
+    return chars(text).slice(0, 2).join('');
   }
 
   /** @private */

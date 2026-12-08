@@ -3,7 +3,7 @@ title: Avatar
 package: '@dile/ui'
 element: '&lt;dile-avatar&gt;'
 status: stable
-summary: User avatar component displaying images, initials, an iconlib icon or a default icon. Highly customizable with CSS variables for sizing and colors.
+summary: User avatar component displaying images, one or two initials, an iconlib icon or a default icon. Highly customizable with CSS variables for sizing and colors.
 ---
 
 # dile-avatar
@@ -11,7 +11,7 @@ summary: User avatar component displaying images, initials, an iconlib icon or a
 This is a web component to create a user avatar interface that can be configured on diferent ways. In order of preference:
 
 - User image file
-- Initial letter of the name
+- Initials of the name (one or two letters)
 - An icon of [@dile/iconlib](/icons/dile-iconlib/), set in the `icon` property
 - Default avatar icon
 
@@ -39,7 +39,8 @@ Use the component:
 ## Properties
 
 - **src**: the route of the user image file. If it fails to load, the initial or the icon is shown instead.
-- **initial**: Initial letter of the user name. If initial is a string with more than one character, then only the first letter is used.
+- **initial**: User name (or its initials). The avatar displays its first letter, or two letters when `letters` is `2`.
+- **letters**: Number of letters displayed from `initial`: `1` (default) or `2`. With `2`, the letters are the first letter of the first and the last word (`"Ana María López"` → `AL`), or the first two letters when `initial` is a single word (`"Ana"` → `AN`). The font size is reduced to fit them (see `--dile-avatar-two-letters-font-size`).
 - **icon**: Icon shown when there is no image nor initial, in the [dile-iconlib](/icons/dile-iconlib/) `"family.name"` format (e.g. `"lucide.user"`). The glyph must be imported separately. When empty, the default user icon is shown.
 - **alt**: Accessible name of the avatar (e.g. the user name).
 - **darkIcon**: Boolean (attribute `darkicon`, reflected). Draws the default user icon and the `icon` in dark (`#303030`) instead of white.
@@ -70,6 +71,7 @@ Custom property | Description | Default
 --dile-avatar-color | Color for the initial letter | --dile-on-secondary-color or #888
 --dile-avatar-font-family | Font family for the initial letter | Arial, sans-serif
 --dile-avatar-font-size | Font size for the initial letter | Calculated as size - 14px
+--dile-avatar-two-letters-font-size | Font size of the initials when `letters` is `2` | 42% of --dile-avatar-size (15px with the default size)
 --dile-avatar-font-size-subtract | Length to subtract from the avatar size to calculate the font size (it needs a unit, e.g. `10px`) | 14px
 --dile-avatar-icon-color | Color of the default user icon and the `icon` | #fff (#303030 with `darkicon`)
 --dile-avatar-icon-size | Size of the `icon` (the default user icon always fills the avatar) | 60% of --dile-avatar-size
@@ -88,6 +90,14 @@ Custom property | Description | Default
 
 ```html:preview
 <dile-avatar initial="julian"></dile-avatar>
+```
+
+### Avatar with two letters
+
+```html:preview
+<dile-avatar initial="Ana María López" letters="2"></dile-avatar>
+<dile-avatar initial="Miguel" letters="2"></dile-avatar>
+<dile-avatar initial="Laura Gómez" letters="2" style="--dile-avatar-size: 56px;"></dile-avatar>
 ```
 
 ### Avatar without configuration
