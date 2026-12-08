@@ -247,6 +247,17 @@ describe('dile-tree-view', () => {
     expect(empty.querySelector('.empty-branch').textContent).toBe('Nothing here');
   });
 
+  it('translates the default empty branch text to the language of the element', async () => {
+    let el = await render('expanded="empty"');
+    expect(itemByLabel(el, 'Empty folder').querySelector('.empty-branch').textContent).toBe('Empty');
+    el = await render('lang="es" expanded="empty"');
+    expect(itemByLabel(el, 'Empty folder').querySelector('.empty-branch').textContent).toBe('Vacío');
+    el = await render('lang="es" expanded="empty" empty-branch-text="Nada"');
+    expect(itemByLabel(el, 'Empty folder').querySelector('.empty-branch').textContent).toBe('Nada');
+    el = await render('lang="es" expanded="empty" empty-branch-text=""');
+    expect(itemByLabel(el, 'Empty folder').querySelector('.empty-branch')).toBeNull();
+  });
+
   it('shows the empty text when there are no nodes', async () => {
     const el = await render('empty-text="No files"', []);
     expect(el.shadowRoot.querySelector('[role="tree"]')).toBeNull();
