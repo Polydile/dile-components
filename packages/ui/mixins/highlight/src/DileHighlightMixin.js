@@ -1,8 +1,8 @@
+import { parseDuration, prefersReducedMotion, scrollTargetIntoView } from '../../../lib/motion/motion.js';
+
 const DEFAULT_DURATION = 1200;
 const DEFAULT_SIZE = '4px';
 const DEFAULT_COLOR = 'currentColor';
-const SCROLL_END_TIMEOUT = 800;
-const DEFAULT_SCROLL_OPTIONS = { behavior: 'smooth', block: 'center' };
 
 /**
  * Parses a `--dile-highlight-duration` value into milliseconds.
@@ -10,40 +10,7 @@ const DEFAULT_SCROLL_OPTIONS = { behavior: 'smooth', block: 'center' };
  * Returns the default duration (1200) for invalid or non-positive values.
  */
 export function parseHighlightDuration(value) {
-  const match = /^([+-]?(?:\d+\.?\d*|\.\d+))(ms|s)?$/i.exec(String(value ?? '').trim());
-  if (!match) return DEFAULT_DURATION;
-  const amount = parseFloat(match[1]) * (match[2]?.toLowerCase() === 's' ? 1000 : 1);
-  return Number.isFinite(amount) && amount > 0 ? amount : DEFAULT_DURATION;
-}
-
-function prefersReducedMotion() {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function isFullyVisible(element) {
-  if (typeof element.getBoundingClientRect !== 'function') return false;
-  const rect = element.getBoundingClientRect();
-  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-  const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-  return rect.top >= 0 && rect.left >= 0 && rect.bottom <= viewportHeight && rect.right <= viewportWidth;
-}
-
-/** Resolves on the next `scrollend` (when supported) or after a timeout, whichever comes first. */
-function waitForScrollEnd(timeout = SCROLL_END_TIMEOUT) {
-  return new Promise((resolve) => {
-    const supportsScrollEnd = 'onscrollend' in window;
-    let timer;
-    const done = () => {
-      clearTimeout(timer);
-      if (supportsScrollEnd) window.removeEventListener('scrollend', done, true);
-      resolve();
-    };
-    if (supportsScrollEnd) {
-      // Capture phase so non-bubbling scrollend events from scroll containers are caught too.
-      window.addEventListener('scrollend', done, true);
-    }
-    timer = setTimeout(done, timeout);
-  });
+  return parseDuration(value, DEFAULT_DURATION);
 }
 
 /**
@@ -86,20 +53,9 @@ export const DileHighlightMixin = (superclass) => class extends superclass {
 
     const reduceMotion = prefersReducedMotion();
 
-    if (scroll && typeof target.scrollIntoView === 'function') {
-      const scrollOptions = {
-        ...DEFAULT_SCROLL_OPTIONS,
-        ...(typeof scroll === 'object' ? scroll : {}),
-      };
-      if (reduceMotion) scrollOptions.behavior = 'auto';
-
-      const mustWait = scrollOptions.behavior === 'smooth' && !isFullyVisible(target);
-      const scrollEnd = mustWait ? waitForScrollEnd() : null;
-      target.scrollIntoView(scrollOptions);
-      if (scrollEnd) {
-        await scrollEnd;
-        if (request !== this._highlightRequest) return null;
-      }
+    if (scroll) {
+      await scrollTargetIntoView(target, scroll, reduceMotion);
+      if (request !== this._highlightRequest) return null;
     }
 
     if (typeof target.animate !== 'function') return null;

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dile-nudge-mixin demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .demo-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    nudge-card-demo {
+      max-width: 360px;
+    }
+
+    .rotated {
+      transform: rotate(-3deg);
+      --dile-nudge-intensity: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Mixin dile-nudge-mixin demo</h1>
+
+    <h2>Animations</h2>
+    <div class="demo-actions" id="animations"></div>
+    <div class="demo-actions">
+      <label>Intensity <input id="intensity" type="range" min="0.25" max="2.5" step="0.25" value="1"></label>
+      <span id="intensity-value">1</span>
+    </div>
+    <nudge-card-demo id="card"></nudge-card-demo>
+
+    <h2>Inner target</h2>
+    <p>Only the password field moves after a wrong attempt (any password other than "secret").</p>
+    <nudge-login-demo></nudge-login-demo>
+
+    <h2>Element with its own transform</h2>
+    <p>The card keeps its rotation while it moves, because the movement is added on top.</p>
+    <div class="demo-actions">
+      <button id="nudge-rotated" type="button">Wobble rotated card</button>
+    </div>
+    <nudge-card-demo class="rotated" id="rotated"></nudge-card-demo>
+
+    <br>
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+
+  <script type="module">
+    import { LitElement, html, css } from 'lit';
+    import { DileNudgeMixin, nudgeAnimationNames } from '@dile/ui/mixins/nudge/index.js';
+
+    class NudgeCardDemo extends DileNudgeMixin(LitElement) {
+      static styles = css`
+        :host {
+          display: block;
+          margin: 1rem 0;
+          padding: 1.25rem;
+          border: 1px solid #d0d7de;
+          border-radius: 14px;
+          background: white;
+          box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+        }
+      `;
+
+      render() {
+        return html`<strong>I'm a card</strong><p>Click a button to move me.</p>`;
+      }
+    }
+    customElements.define('nudge-card-demo', NudgeCardDemo);
+
+    class NudgeLoginDemo extends DileNudgeMixin(LitElement) {
+      static styles = css`
+        :host {
+          display: block;
+        }
+
+        input {
+          display: block;
+          margin-bottom: 0.75rem;
+          padding: 0.5rem;
+        }
+
+        .error {
+          color: #c62828;
+        }
+      `;
+
+      static properties = {
+        error: { type: Boolean },
+      };
+
+      get nudgeTarget() {
+        return this.shadowRoot.querySelector('input');
+      }
+
+      login(e) {
+        e.preventDefault();
+        this.error = this.nudgeTarget.value !== 'secret';
+        if (this.error) this.nudge();
+      }
+
+      render() {
+        return html`
+          <form @submit=${this.login}>
+            <input type="password" placeholder="Password">
+            <button>Log in</button>
+            <span class="error">${this.error ? 'Wrong password' : ''}</span>
+          </form>
+        `;
+      }
+    }
+    customElements.define('nudge-login-demo', NudgeLoginDemo);
+
+    const card = document.getElementById('card');
+    const intensity = document.getElementById('intensity');
+    const animations = document.getElementById('animations');
+
+    intensity.addEventListener('input', () => {
+      document.getElementById('intensity-value').textContent = intensity.value;
+    });
+
+    for (const name of nudgeAnimationNames) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.addEventListener('click', () => card.nudge({ animation: name, intensity: Number(intensity.value) }));
+      animations.append(button);
+    }
+
+    document.getElementById('nudge-rotated').addEventListener('click', () => {
+      document.getElementById('rotated').nudge({ animation: 'wobble' });
+    });
+  </script>
+</body>
+
+</html>
