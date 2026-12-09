@@ -1,8 +1,8 @@
 import { html, css, LitElement } from "lit";
 
 /**
- * Five-star rating. Displays a value from 0 to 5 (floats are shown with empty, half or
- * full stars) and, unless `readonly` is set, lets the user pick a new rating by clicking a star.
+ * Five-star rating. Displays a value from 0 to 5 (by default, floats are rounded to the nearest empty,
+ * half or full star; `halfThreshold` and `fullThreshold` change it) and, unless `readonly` is set, lets the user pick a new rating by clicking a star.
  *
  * @fires dile-rating-selected - When the user clicks a star (not fired with `readonly`). Bubbles and is composed. `detail`: `{ value }`: the new rating, from 1 to 5.
  * @cssprop [--dile-rating-gap=0] - Space between the stars.
@@ -13,12 +13,14 @@ import { html, css, LitElement } from "lit";
 export class DileRating extends LitElement {
   static get properties() {
     return {
-      /** Rating from 0 to 5. `0` means an undefined rating. Float values are displayed rounded to empty, half or full stars. */
+      /** Rating from 0 to 5. `0` means an undefined rating. Float values are displayed rounded to the nearest empty, half or full star. Values out of range are displayed clamped to 0..5, and `null` or a non-numeric value is displayed as `0`. */
       value: { type: Number },
       /** When `true`, the rating is read-only: it shows the value but the user cannot change it. Up to version 3 it was `disableChanges`. */
       readonly: { type: Boolean, reflect: true },
-      _mouseInside: { type: Boolean },
-      _starValues: { type: Array },
+      /** Minimum fill of a star (from 0 to 1) to show it as a half star. Below it, the star is empty. The default, `0.25`, rounds to the nearest empty or half star. */
+      halfThreshold: { type: Number },
+      /** Minimum fill of a star (from 0 to 1) to show it as a full star. Below it, the star is half (or empty, under `halfThreshold`). The default, `0.75`, rounds to the nearest half or full star. */
+      fullThreshold: { type: Number },
       _temporalValue: { type: Number },
     };
   }
@@ -48,29 +50,36 @@ export class DileRating extends LitElement {
 
   constructor() {
     super();
-    this._mouseInside = false;
     this.readonly = false;
     this.value = 0;
-    this._starValues = [1, 1, 1, 1, 1];
+    this.halfThreshold = 0.25;
+    this.fullThreshold = 0.75;
   }
 
-  updated(changedProperties) {
-    if (changedProperties.has('value') || changedProperties.has('_temporalValue')) {
-      setTimeout(() => this.updateStarValues(), 100);
+  willUpdate(changedProperties) {
+    // A new value (clicked or set from outside) ends the hover preview. Touch devices
+    // emulate mouseenter on tap but never send mouseleave, so the preview would stay forever.
+    if (changedProperties.has('value')) {
+      this._temporalValue = undefined;
+    }
+    if (changedProperties.has('readonly') && this.readonly) {
+      this._temporalValue = undefined;
     }
   }
 
   render() {
+    const displayedValue = this.normalizeValue(this._temporalValue ?? this.value);
     return html`
       <section 
-        @mouseenter=${this.doMouseEnter}
         @mouseleave=${this.doMouseLeave}
-        class="${this.value === 0 && this._temporalValue === undefined ? 'undefined' : ''} ${this.readonly ? '' : 'interactive'}"
+        class="${displayedValue === 0 ? 'undefined' : ''} ${this.readonly ? '' : 'interactive'}"
       >
-        ${this._starValues.map((value, index) => html`
+        ${this.generateValuesArray(displayedValue).map((value, index) => html`
           <dile-star 
             value="${value}" 
             index="${index}"
+            .halfBreak=${this.halfThreshold}
+            .completeBreak=${this.fullThreshold}
             @dile-star-selected=${this.starSelected}
             @dile-star-enter=${this.starEnter}
           ></dile-star>
@@ -79,13 +88,13 @@ export class DileRating extends LitElement {
     `;
   }
 
-  /** @private Recomputes the fill of each star from the value or the hovered star. */
-  updateStarValues() {
-    if (this._mouseInside) {
-      this._starValues = this.generateValuesArray(this._temporalValue);  
-    } else {
-      this._starValues = this.generateValuesArray(this.value);  
+  /** @private Clamps a rating to 0..5. `null`, `undefined` and `NaN` become 0. */
+  normalizeValue(value) {
+    const number = Number(value);
+    if (value === null || value === undefined || Number.isNaN(number)) {
+      return 0;
     }
+    return Math.min(Math.max(number, 0), 5);
   }
 
   /** @private Converts a rating into the fill (0 to 1) of each of the 5 stars. */
@@ -117,21 +126,15 @@ export class DileRating extends LitElement {
     }
   }
 
-  /** @private Handles the pointer entering a star. */
+  /** @private Shows the hover preview up to the star under the pointer. */
   starEnter(e) {
-    this._temporalValue = e.detail.index + 1;
-  }
-
-  /** @private Handles the pointer entering the stars. */
-  doMouseEnter() {
     if (! this.readonly) {
-      this._mouseInside = true;
+      this._temporalValue = e.detail.index + 1;
     }
   }
 
-  /** @private Handles the pointer leaving the stars. */
+  /** @private Ends the hover preview when the pointer leaves the stars. */
   doMouseLeave() {
-    this._mouseInside = false;
     this._temporalValue = undefined;
   }
 }

@@ -4,6 +4,9 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+- `dile-rating`: the stars no longer show full for 100 ms on the first render and after each change. With `readonly`, hovering no longer changes the color. Values out of range are shown clamped to 0..5, and `null` or a non-numeric value is shown as an undefined rating. The hover preview ends when `value` changes, so it no longer gets stuck on touch devices.
+- `dile-rating`: float values now round each star to the nearest empty, half or full star, as the docs said: the full-star threshold went from 0.6 to 0.75, so `2.65` shows 2.5 stars instead of 3.
+- `dile-rating`: new `halfThreshold` (default `0.25`) and `fullThreshold` (default `0.75`) properties: the minimum fill of a star to show it as a half or a full star.
 - `dile-message`: new CSS custom properties `--dile-message-right-bottom-bottom` and `--dile-message-right-bottom-right` to set the bottom or the right separation of `position="right-bottom"` separately. Both default to `--dile-message-right-bottom-separation`, so nothing changes if you don't use them.
 
 ## 4.0.0 - 2026-12-07

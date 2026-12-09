@@ -40,7 +40,7 @@ export class DileStar extends LitElement {
     super();
     this.value = 0.4;
     this.halfBreak = 0.25;
-    this.completeBreak = 0.6;
+    this.completeBreak = 0.75;
   }
 
   render() {

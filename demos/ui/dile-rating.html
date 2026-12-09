@@ -10,7 +10,11 @@
     import "@dile/ui/components/rating/rating.js";
   </script>
   <style>
-    
+    .float-value {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
   </style>
 </head>
 <body>
@@ -31,19 +35,20 @@
       })
     </script>
 
-    <h2>Disable changes implementation</h2>
-    <dile-rating id="rating2"  value="3" readonly></dile-rating>
-    <p id="msg2"></p>
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        let textElement = document.getElementById('msg2');
-        let rating = document.getElementById("rating2");
-        textElement.textContent = `The rating is ${rating.value}`;
-        rating.addEventListener('dile-rating-selected', function (e) {
-          textElement.textContent = `The rating is ${e.detail.value}`;
-        })
-      })
-    </script>
+    <h2>Read-only rating</h2>
+    <p>With <code>readonly</code> the user can't change the rating, so <code>dile-rating-selected</code> never fires.</p>
+    <dile-rating id="rating2" value="3" readonly></dile-rating>
+
+    <h2>Float values</h2>
+    <p>Each star is rounded to the nearest empty, half or full star.</p>
+    <div class="float-value"><dile-rating value="2.2" readonly></dile-rating> 2.2</div>
+    <div class="float-value"><dile-rating value="2.5" readonly></dile-rating> 2.5</div>
+    <div class="float-value"><dile-rating value="2.8" readonly></dile-rating> 2.8</div>
+
+    <h2>Custom thresholds</h2>
+    <p><code>halfThreshold="0.5"</code> and <code>fullThreshold="0.9"</code>.</p>
+    <div class="float-value"><dile-rating value="3.4" halfThreshold="0.5" fullThreshold="0.9" readonly></dile-rating> 3.4</div>
+    <div class="float-value"><dile-rating value="3.85" halfThreshold="0.5" fullThreshold="0.9" readonly></dile-rating> 3.85</div>
 
     <footer><a href="../index.html">Back</a></footer>
   </div>
