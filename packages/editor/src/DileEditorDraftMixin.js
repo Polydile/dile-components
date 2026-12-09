@@ -41,28 +41,28 @@ export const draftPromptStyles = css`
     fill: currentColor;
   }
   .draft-prompt button {
-    --button-color: var(--dile-editor-draft-prompt-button-color, var(--dile-editor-draft-prompt-color, #a14f00));
+    --_dile-editor-draft-button-color: var(--dile-editor-draft-prompt-button-color, var(--dile-editor-draft-prompt-color, #a14f00));
     font: inherit;
     font-size: 0.9em;
     font-weight: bold;
     text-transform: uppercase;
     line-height: inherit;
-    color: var(--button-color);
+    color: var(--_dile-editor-draft-button-color);
     background-color: var(--dile-editor-draft-prompt-button-background-color, var(--dile-background-color, #ffffff));
-    border: 1px solid var(--button-color);
+    border: 1px solid var(--_dile-editor-draft-button-color);
     border-radius: 4px;
     padding: 1px 8px;
     cursor: pointer;
   }
   .draft-prompt button.recover {
     color: var(--dile-editor-draft-prompt-recover-text-color, #ffffff);
-    background-color: var(--button-color);
+    background-color: var(--_dile-editor-draft-button-color);
   }
   .draft-prompt button:hover {
     filter: brightness(0.92);
   }
   .draft-prompt button:focus-visible {
-    outline: 2px solid var(--button-color);
+    outline: 2px solid var(--_dile-editor-draft-button-color);
     outline-offset: 2px;
   }
 `;

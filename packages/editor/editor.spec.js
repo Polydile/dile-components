@@ -2,6 +2,8 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { undo, closeHistory } from 'prosemirror-history';
 import './editor.js';
+import * as entry from './index.js';
+import { ToolbarImage } from './index.js';
 
 describe('dile-editor', () => {
   afterEach(() => {
@@ -1295,5 +1297,68 @@ describe('dile-editor inner events do not leave the editor', () => {
     await wait(100);
     expect(el.value).toContain('![An image](https://example.com/a.png)');
     expect(received).toEqual([]);
+  });
+});
+
+describe('dile-editor 4.x parity', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderEditor(html = '<dile-editor></dile-editor>') {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-editor');
+    await el.updateComplete;
+    await vi.waitFor(() => expect(el.shadowRoot.querySelector('dile-editor-markdown .ProseMirror')).toBeTruthy());
+    return el;
+  }
+
+  it('reflects errored as an attribute', async () => {
+    const el = await renderEditor();
+    expect(el.hasAttribute('errored')).toBe(false);
+    el.errored = true;
+    await el.updateComplete;
+    expect(el.hasAttribute('errored')).toBe(true);
+  });
+
+  it('does not throw when focus() is called before the first render', () => {
+    const el = document.createElement('dile-editor');
+    expect(() => el.focus()).not.toThrow();
+    el.viewSelected = 'markdown';
+    expect(() => el.focus()).not.toThrow();
+  });
+
+  it('focuses the textarea of the markdown view', async () => {
+    const el = await renderEditor('<dile-editor viewSelected="markdown"></dile-editor>');
+    el.focus({ preventScroll: true });
+    expect(el.shadowRoot.activeElement).toBe(el.shadowRoot.getElementById('eltextarea'));
+  });
+
+  it('passes the resolved language to the dialogTemplate of a custom item, and its later changes', async () => {
+    const languages = [];
+    const item = new ToolbarImage({
+      commandName: 'image',
+      icon: '<svg></svg>',
+      dialogTemplate: (language) => { languages.push(language); return ''; },
+    });
+    document.body.innerHTML = '<div lang="de"><dile-editor></dile-editor></div>';
+    const el = document.body.querySelector('dile-editor');
+    el.additionalCommands = { toolbarItems: [item] };
+    await el.updateComplete;
+    await vi.waitFor(() => expect(languages.length).toBeGreaterThan(0));
+    expect(languages.every((language) => language === 'de')).toBe(true);
+
+    el.language = 'es';
+    await vi.waitFor(() => expect(languages.at(-1)).toBe('es'));
+  });
+
+  it('exports the toolbar extension API from the package entry point', () => {
+    expect(entry.ToolbarItem).toBeTypeOf('function');
+    expect(entry.ToolbarLink).toBeTypeOf('function');
+    expect(entry.ToolbarImage).toBeTypeOf('function');
+    expect(entry.boldCommand).toBeTypeOf('function');
+    expect(entry.headingCommandCreator(2)).toBeTypeOf('function');
+    expect(entry.DileEditorImageDialog).toBe(customElements.get('dile-editor-image-dialog'));
+    expect(entry.DileEditorLinkDialog).toBe(customElements.get('dile-editor-link-dialog'));
   });
 });

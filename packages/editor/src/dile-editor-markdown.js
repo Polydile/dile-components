@@ -381,7 +381,7 @@ export class DileEditorMarkdown extends DileI18nMixin(LitElement) {
   }
 
   focus() {
-    this.view.focus();
+    this.view?.focus();
   }
 }
 if (!customElements.get('dile-editor-markdown')) {

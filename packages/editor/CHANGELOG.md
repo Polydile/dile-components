@@ -2,6 +2,27 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- The `@dile/editor` entry point exports the toolbar extension API: `ToolbarItem`, `ToolbarLink`, `ToolbarImage`, the ProseMirror commands of the default options (`boldCommand`, `headingCommandCreator`, `setLinkCommand`...) and the `DileEditorImageDialog` / `DileEditorLinkDialog` classes. Import them from `@dile/editor` instead of the `src/` paths, which keep working.
+- `errored` is reflected as an attribute, like in `dile-textarea`: `dile-editor[errored]` works in CSS.
+- `focus(options)` passes the options of `HTMLElement.focus()` to the Markdown textarea.
+- CSS custom property `--dile-editor-views-nav-selected-background-color` (default `transparent`): background of the selected view tab. With a `transparent` line color, the selected tab looks like a pill.
+- CSS custom property `--dile-editor-views-nav-tabs-margin` (default `0 0 0.3rem 0`): margin of the view tabs inside the views bar.
+- CSS custom property `--dile-editor-views-nav-tab-padding` (default `8px 8px 2px 6px`): padding of each view tab.
+
+### Fixed
+
+- The image dialog opened with the URL and alt text of a cancelled use: now its fields are empty unless the selection is an image.
+- The `dialogTemplate(language)` of a custom toolbar item received an empty string when `dile-editor` had no `language`: now it gets the language resolved from the page (and the later changes of `language`).
+- `focus()` threw a `TypeError` when it was called before the first render: now it does nothing.
+
+### Docs
+
+- The `icon` of a `ToolbarItem` can also be the `"family.name"` string of an `@dile/iconlib` icon (`'lucide.house'`), as `dile-icon` renders it.
+
 ## 4.0.0 - 2026-12-07
 
 Major version (4.0.0): it needs `@dile/ui` 4, renames the events of the link and image dialogs and removes a misspelled CSS custom property. Follow the upgrade guide below, and the one of `@dile/ui` 4 (`packages/ui/CHANGELOG.md`, "Upgrading from 3.x") if you use its components in your own code.

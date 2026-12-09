@@ -44,6 +44,18 @@ describe('dile-editor-toolbar-item', () => {
     expect(buttonOf(el).getAttribute('aria-label')).toBe('Cursiva');
   });
 
+  it('passes the resolved language to dialogTemplate when it has no language', async () => {
+    document.body.innerHTML = '<div lang="fr"><dile-editor-toolbar-item></dile-editor-toolbar-item></div>';
+    const el = document.body.querySelector('dile-editor-toolbar-item');
+    const languages = [];
+    el.item = { icon: '<svg></svg>', commandName: 'image', dialog: 'imageDialog', dialogTemplate: (language) => { languages.push(language); return ''; } };
+    await el.updateComplete;
+    expect(languages.at(-1)).toBe('fr');
+    el.language = 'es';
+    await el.updateComplete;
+    expect(languages.at(-1)).toBe('es');
+  });
+
   it('uses the label of the item, or its commandName when there is no translation', async () => {
     let el = await renderItem({ icon: '<svg></svg>', commandName: 'custom', label: 'undo' });
     expect(buttonOf(el).getAttribute('aria-label')).toBe('Undo');

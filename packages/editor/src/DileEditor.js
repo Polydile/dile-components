@@ -51,6 +51,9 @@ import { readSlotMarkdown } from './slot-content.js';
  * @cssprop --dile-editor-views-nav-color - Text color of the view tabs. Defaults to `--dile-link-color`, then `#106eda`.
  * @cssprop --dile-editor-views-nav-selected-color - Text color of the selected view tab. Defaults to `--dile-on-background-color`, then `#0f4e96`.
  * @cssprop --dile-editor-views-nav-selected-line-color - Line color of the selected view tab. Defaults to `--dile-link-color`, then `#0f4e96`.
+ * @cssprop [--dile-editor-views-nav-selected-background-color=transparent] - Background color of the selected view tab. With a color and a `transparent` line color, the selected tab looks like a pill.
+ * @cssprop [--dile-editor-views-nav-tabs-margin=0 0 0.3rem 0] - Margin of the view tabs inside the views bar. With a pill style, `0.4rem 0 0 0` leaves space above the tabs and joins the selected tab to the bottom border.
+ * @cssprop [--dile-editor-views-nav-tab-padding=8px 8px 2px 6px] - Padding of each view tab, between its text and its edges (the selected line goes below it).
  * @cssprop [--dile-editor-toolbar-background-color=transparent] - Background color of the toolbar.
  * @cssprop --dile-editor-toolbar-border - Bottom border of the toolbar. Defaults to `1px solid` with the text color at 20%.
  * @cssprop --dile-editor-toolbar-separator-color - Color of the line that separates the block selector and the undo buttons from the format buttons. Defaults to the text color at 25%.
@@ -103,10 +106,10 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
         --dile-tab-text-color: var(--dile-editor-views-nav-color, var(--dile-link-color, #106eda));
         --dile-tab-background-color: transparent;
         --dile-tab-selected-text-color: var(--dile-editor-views-nav-selected-color, var(--dile-on-background-color, #0f4e96));
-        --dile-tab-selected-background-color: transparent;
+        --dile-tab-selected-background-color: var(--dile-editor-views-nav-selected-background-color, transparent);
         --dile-tab-selected-line-color: var(--dile-editor-views-nav-selected-line-color, var(--dile-link-color, #0f4e96));
         --dile-tab-font-size: 0.8em;
-        --dile-tab-padding: 8px 8px 2px 6px;
+        --dile-tab-padding: var(--dile-editor-views-nav-tab-padding, 8px 8px 2px 6px);
         --dile-tab-selected-line-height: 2px;
         
     }
@@ -280,7 +283,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
       }
 
       dile-tabs {
-        margin-bottom: 0.3rem;
+        margin: var(--dile-editor-views-nav-tabs-margin, 0 0 0.3rem 0);
       }
 
       /* Both views share the same height: the minimum, and the maximum with internal scroll */
@@ -374,7 +377,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
       viewSelected: { type: String },
 
       /** Shows the error styles and sets `aria-invalid` on the Markdown textarea and the rich editor. */
-      errored: { type: Boolean },
+      errored: { type: Boolean, reflect: true },
 
       /** Message displayed below the editor (an error message when `errored`). The textarea and the rich editor point to it with `aria-describedby`. */
       message: { type: String },
@@ -581,7 +584,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
       }
       <main>
         ${this.label
-          ? html`<label id="label" part="label" class="field-label" @click=${this.focus}>${this.label}</label>`
+          ? html`<label id="label" part="label" class="field-label" @click=${() => this.focus()}>${this.label}</label>`
           : ""
         }
         <section part="field" class="for-input ${this.errored ? 'errored' : ''} ${this.isDisabled ? 'disabled' : ''}">
@@ -628,7 +631,7 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
         ._menuConfig=${this._menuConfig}
         @dile-editor-markdown-initialized=${this.setInitialized}
         .additionalCommands=${this.additionalCommands}
-        language="${this.language}"
+        .language=${this.language}
         ?required=${this.required}
         labelledby=${this.label ? 'label' : ''}
         .accessibleLabel=${this.label ? '' : (this.translations.editor_label || '')}
@@ -776,12 +779,15 @@ export class DileEditor extends DileEditorDraftMixin(DileI18nMixin(DileNativeVal
     this.findDraft();
   }
 
-  /** Moves the focus to the editor of the selected view. */
-  focus() {
+  /**
+   * Moves the focus to the editor of the selected view. Before the first render it does nothing.
+   * @param {FocusOptions} [options] - Options of `HTMLElement.focus()`, passed to the Markdown textarea.
+   */
+  focus(options) {
     if(this.viewSelected == 'design') {
-      this.editor.focus();
+      this.editor?.focus();
     } else {
-      this.textarea.focus();
+      this.textarea?.focus(options);
     }
   }
 }

@@ -112,8 +112,8 @@ export class DileEditorImageDialog extends EditorDialogMixin(DileI18nMixin(LitEl
     return this.shadowRoot.getElementById('alt')
   }
   /**
-   * Opens the dialog. When the editor selection is an image, the fields are filled with its `src` and `alt`.
-   * The view gets the focus back when the dialog closes. The file field is shown when the editor can
+   * Opens the dialog. When the editor selection is an image, the fields are filled with its `src` and `alt`;
+   * otherwise they are empty (the values of a cancelled use are not kept). The view gets the focus back when the dialog closes. The file field is shown when the editor can
    * upload images.
    * @param {EditorView} view - The ProseMirror view of the editor.
    */
@@ -122,7 +122,10 @@ export class DileEditorImageDialog extends EditorDialogMixin(DileI18nMixin(LitEl
     if (view?.state.selection instanceof NodeSelection && view.state.selection.node.type == schema.nodes.image) {
       let attrs = view.state.selection.node.attrs
       this.srcInput.value = attrs.src;
-      this.altInput.value = attrs.alt;
+      this.altInput.value = attrs.alt || '';
+    } else {
+      this.srcInput.value = '';
+      this.altInput.value = '';
     }
     this.openDialog(view);
   }

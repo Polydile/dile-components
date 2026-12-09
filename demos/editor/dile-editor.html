@@ -13,7 +13,14 @@
    .styled {
     --dile-editor-background-color: #ffc;
     --dile-editor-views-nav-background-color: orange;
-    --dile-editor-views-nav-color: #ffc;
+    --dile-editor-views-nav-color: rgb(110, 60, 0);
+    --dile-editor-views-nav-selected-color: rgb(110, 60, 0);
+    --dile-editor-views-nav-selected-background-color: #ffc;
+    --dile-editor-views-nav-selected-line-color: transparent;
+    --dile-editor-views-nav-tabs-margin: 0.4rem 0 0 0;
+    --dile-editor-views-nav-tab-padding: 4px 10px 2px 10px;
+    --dile-tab-text-transform: none;
+    --dile-tab-font-weight: 600;
     --dile-editor-toolbar-background-color: #f4f4f4;
     --dile-editor-toolbar-color: rgb(171, 111, 0);
     --dile-input-color: rgb(171, 111, 0);
@@ -208,13 +215,9 @@ The colors come from the **theme tokens**, like `--dile-on-background-color`.
     <h2>Editor with custom option</h2>
     <script type="module">
       import { LitElement, html, css } from 'lit';
-      import { ToolbarItem, ToolbarImage } from '@dile/editor/src/prosemirror/toolbar-item.js'
-      import { homeIcon, editIcon } from '@dile/icons';
-      import {
-        boldCommand,
-        headingCommandCreator,
-        linkCommand,
-      } from '@dile/editor/src/prosemirror/markdown-commands.js';
+      import { ToolbarItem, ToolbarImage, boldCommand, headingCommandCreator } from '@dile/editor';
+      import { editIcon } from '@dile/icons';
+      import '@dile/iconlib/lucide-icons/house.js';
       export class DileEditorCustomized extends LitElement {
         static styles = [
           css`
@@ -229,14 +232,13 @@ The colors come from the **theme tokens**, like `--dile-on-background-color`.
           const newBold = new ToolbarItem({
             command: boldCommand,
             commandName: 'bold',
-            icon: homeIcon,
+            icon: 'lucide.house',
             label: 'Bold (custom)',
             shortcut: 'Mod-b',
           });
           // With its own dialog (dialogTemplate): it needs id="imageDialog", open(view) and the
           // dile-editor-image-dialog-accept event. Without dialogTemplate it opens the image dialog of the editor.
           const newImage = new ToolbarImage({
-            command: linkCommand,
             commandName: 'image',
             icon: editIcon,
             dialogTemplate:(language) => html`<dile-editor-image-dialog language="${language}" id="imageDialog"></dile-editor-image-dialog>`,

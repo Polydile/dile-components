@@ -42,6 +42,20 @@ describe('dile-editor-image-dialog', () => {
     expect(detail).toEqual({ src: 'https://example.com/img.png', alt: 'An image' });
   });
 
+  it('empties the fields of a cancelled use when it opens again without a selected image', async () => {
+    const el = await renderDialog();
+    el.open({ state: { selection: {} } });
+    el.srcInput.value = 'https://example.com/old.png';
+    el.altInput.value = 'Old image';
+    el.close();
+
+    el.open({ state: { selection: {} } });
+
+    expect(el.srcInput.value).toBe('');
+    expect(el.altInput.value).toBe('');
+    expect(el.srcInput.hasAttribute('aria-invalid')).toBe(false);
+  });
+
   describe('accessibility', () => {
     function waitForReady(el) {
       return new Promise((resolve) => el.menu.addEventListener('dile-overlay-ready', resolve, { once: true }));

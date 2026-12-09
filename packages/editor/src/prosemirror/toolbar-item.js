@@ -9,7 +9,9 @@ import { canLink, getLinkRange, linkActive, removeLinkCommand } from './link-com
  * - `command`: ProseMirror command `(state, dispatch, view) => boolean`.
  * - `commandName`: name of the command. `disableToolbarItems` only accepts the names of the default
  *   items: an additional item with one of those names is disabled with it.
- * - `icon`: icon of the button (an icon of `@dile/icons`).
+ * - `icon`: icon of the button, rendered by `dile-icon`: an icon object of `@dile/icons` (`boldIcon`), or the
+ *   `"family.name"` string of an `@dile/iconlib` icon (`"lucide.house"`), whose module must be imported
+ *   (`@dile/iconlib/lucide-icons/house.js`).
  * - `label` (optional): translation key, or text, of the accessible name and tooltip of the button.
  *   Defaults to `commandName`.
  * - `shortcut` (optional): keyboard shortcut shown in the tooltip, in ProseMirror keymap notation (`"Mod-b"`).
@@ -17,7 +19,8 @@ import { canLink, getLinkRange, linkActive, removeLinkCommand } from './link-com
  *   button (`aria-pressed`) that is pressed while the selection has the mark.
  * - `isPressed` (optional): `(state) => boolean`, for toggle commands that are not marks (like the
  *   blockquote). When set, the button is a toggle button pressed while it returns `true`.
- * - `dialogTemplate` (optional): `(language) => TemplateResult` of a dialog opened by the button. Only
+ * - `dialogTemplate` (optional): `(language) => TemplateResult` of a dialog opened by the button. It receives
+ *   the language of the editor, already resolved (`"en"`, `"es"`...) when `dile-editor` has no `language`. Only
  *   for items that open a dialog (`ToolbarLink`, `ToolbarImage`). The
  *   dialog needs the `id` of the item `dialog` (`linkDialog` for `ToolbarLink`, `imageDialog` for
  *   `ToolbarImage`) and an `open(view)` method. Without it, `ToolbarLink` and `ToolbarImage` open the

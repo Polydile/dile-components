@@ -42,7 +42,7 @@ This is a markdown editor.
 - **label**: Label for this editor. It is the accessible name of the Markdown textarea and the rich editor surface (`aria-labelledby`). Without a label they get a translated default `aria-label`.
 - **required**: Boolean, the label shows the required indicator and the Markdown textarea and the rich editor surface get `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 - **viewSelected**: Selected view. It can be `"design"` (default) to show the rich editor or `"markdown"` to show the Markdown code in a regular textarea. It can be set as an attribute or changed from code at any time: the view tabs follow it.
-- **errored**: boolean property to show error styles. It also sets `aria-invalid="true"` on the Markdown textarea and the rich editor surface.
+- **errored**: boolean property to show error styles. It also sets `aria-invalid="true"` on the Markdown textarea and the rich editor surface. Reflected as an attribute, so `dile-editor[errored]` works in CSS.
 - **message**: Message displayed below the editor. The textarea and the rich editor surface point to it with `aria-describedby`.
 - **hideErrorOnInput**: Boolean, clears the error state and the message when the user types in either view.
 - **disabled**: Boolean, disables the editor: the content cannot be edited or focused, the toolbar is hidden and the view tabs do not respond. A disabled ancestor `<fieldset>` or form disables it too. Disabled editors are not validated, by `DileForm` or by the native form validation.
@@ -69,7 +69,7 @@ Read-only properties:
 ### Methods
 
 - **clearError()**: Remove errored state.
-- **focus()**: Moves the focus to the editor of the selected view.
+- **focus(options)**: Moves the focus to the editor of the selected view. The `options` of `HTMLElement.focus()` are passed to the Markdown textarea. Before the first render it does nothing.
 - **updateEditorContent(value)**: Loads the Markdown code `value` into both views (rich editor and textarea) without changing the `value` property. If the rich editor is not initialized yet, the content is applied as soon as it is. Setting `value` already calls it. Content loaded from code is not added to the undo history of the rich editor, while the edits made in the Markdown textarea can be undone from the rich editor.
 - **clear()**: Empties the editor. It also deletes the stored draft, except while a recovery offer is pending. [DileForm](/mixins/dile-form-mixin/) calls it from `clearData()` and from `setData()` for `null` values.
 - **clearDraft()**: Deletes the stored draft and the pending recovery offer. Call it after the content is sent.
@@ -130,6 +130,9 @@ Custom property | Description | Default
 --dile-editor-views-nav-color | Editor views selector text color | --dile-link-color, then #106eda
 --dile-editor-views-nav-selected-color | Editor views selected view text color | --dile-on-background-color, then #0f4e96
 --dile-editor-views-nav-selected-line-color | Editor views selected view line color | --dile-link-color, then #0f4e96
+--dile-editor-views-nav-selected-background-color | Editor views selected view background color (with a transparent line color, the selected tab looks like a pill) | transparent
+--dile-editor-views-nav-tabs-margin | Margin of the view tabs inside the views bar (`0.4rem 0 0 0` joins a pill-style selected tab to the bottom border) | 0 0 0.3rem 0
+--dile-editor-views-nav-tab-padding | Padding of each view tab, between its text and its edges | 8px 8px 2px 6px
 --dile-editor-toolbar-background-color | Toolbar background color | transparent
 --dile-editor-toolbar-border | Bottom border of the toolbar | 1px solid, text color at 20%
 --dile-editor-toolbar-separator-color | Line between the format buttons and the block selector | Text color at 25%
@@ -354,33 +357,30 @@ The object to be added consists of three properties, all optional, where you can
 
 To create new commands, it is necessary to use the mechanisms provided by Prosemirror, the WYSIWYG editor creation framework that `dile-editor` is based on. However, thanks to the code classes provided in the `dile-editor` component itself, it is possible to create basic commands with a bit more ease.
 
-Let’s look at a code example to achieve this.
+Let’s look at a code example to achieve this. The classes, commands and dialogs of the toolbar are exported by the `@dile/editor` entry point: `ToolbarItem`, `ToolbarLink`, `ToolbarImage`, the ProseMirror commands of the default options (`boldCommand`, `italicCommand`, `codeMarkCommand`, `headingCommandCreator(level)`, `setParagraphCommand`, `setCodeCommand`, `setUnorderedListCommand`, `setOrderedListCommand`, `blockquoteCommand`, `horizontalRuleCommand`, `sinkCommand`, `liftCommand`, `liftListItemCommand`, `setLinkCommand`, `removeLinkCommand`...) and `DileEditorImageDialog` / `DileEditorLinkDialog`.
 
 A `ToolbarItem` is created with these options:
 
 - **command**: the ProseMirror command, `(state, dispatch, view) => boolean`. Called without `dispatch` it tells whether the command applies, which enables or disables the button.
 - **commandName**: name of the command. `disableToolbarItems` only accepts the [default option names](#toolbar-option-names-for-disabling): an additional command with one of those names (like `bold` in the example below) is disabled with that option.
-- **icon**: icon of the button, like the icons of [@dile/icons](/icons/icon-catalog/).
+- **icon**: icon of the button, rendered by `dile-icon`. Two forms: an icon object of [@dile/icons](/icons/icon-catalog/) (`editIcon`), or the `"family.name"` string of a [dile-iconlib](/icons/dile-iconlib/) icon (`'lucide.house'`), whose glyph you import (`import '@dile/iconlib/lucide-icons/house.js'`).
 - **label** (optional): accessible name and tooltip of the button. A translation key of the editor (`bold`, `italic`...) or any text. Defaults to `commandName`.
 - **shortcut** (optional): keyboard shortcut shown in the tooltip, in ProseMirror notation (`"Mod-b"`). It does not create the key binding.
 - **mark** (optional): ProseMirror mark type that the command toggles. The button becomes a toggle button, pressed while the selection has the mark.
 - **isPressed** (optional): `(state) => boolean`, for toggle commands that are not marks. The button becomes a toggle button, pressed while it returns `true`.
-- **dialogTemplate** (optional, `ToolbarImage` and `ToolbarLink` only): `(language) => TemplateResult` with your own dialog, opened by the button. See [Custom dialogs](#custom-dialogs).
+- **dialogTemplate** (optional, `ToolbarImage` and `ToolbarLink` only): `(language) => TemplateResult` with your own dialog, opened by the button. `language` is the language of the editor, already resolved from the page (`"en"`, `"es"`...) when `dile-editor` has no `language`. See [Custom dialogs](#custom-dialogs).
 
 `ToolbarImage` and `ToolbarLink` items open the image and link dialogs of the editor (the same dialogs of the default buttons, one per editor), so they need no `command` nor `dialogTemplate`. Items created with a `dialogTemplate` open their own dialog.
 
 ```javascript
-import { ToolbarItem, ToolbarImage } from '@dile/editor/src/prosemirror/toolbar-item.js';
-import { homeIcon, editIcon } from '@dile/icons';
-import {
-  boldCommand,
-  headingCommandCreator,
-} from '@dile/editor/src/prosemirror/markdown-commands.js';
+import { ToolbarItem, ToolbarImage, boldCommand, headingCommandCreator } from '@dile/editor';
+import { editIcon } from '@dile/icons';
+import '@dile/iconlib/lucide-icons/house.js';
 
 const newBold = new ToolbarItem({
   command: boldCommand,
   commandName: 'bold',
-  icon: homeIcon,
+  icon: 'lucide.house',
   label: 'Bold (custom)',
   shortcut: 'Mod-b',
 });
@@ -421,7 +421,8 @@ The toolbar listens to the event on the item, applies it to the editor and stops
 The dialogs of the editor, `dile-editor-image-dialog` and `dile-editor-link-dialog`, follow this contract, so they can be the `dialogTemplate` of an item too:
 
 ```javascript
-import '@dile/editor/src/dile-editor-image-dialog.js';
+import { ToolbarImage } from '@dile/editor';
+import { photoIcon } from '@dile/icons';
 
 const myImage = new ToolbarImage({
   commandName: 'image',
@@ -430,7 +431,7 @@ const myImage = new ToolbarImage({
 });
 ```
 
-Both have a `language` property (resolved from the page when it is not set), `open(view)`, `close()` and `accept()` methods, and dispatch `dile-editor-image-dialog-accept` / `dile-editor-link-dialog-accept`. `dile-editor` imports them, so they are registered once the editor is imported.
+Both have a `language` property (resolved from the page when it is not set), `open(view)`, `close()` and `accept()` methods, and dispatch `dile-editor-image-dialog-accept` / `dile-editor-link-dialog-accept`. `dile-editor` imports them, so they are registered once the editor (or the `@dile/editor` entry point) is imported.
 
 ## dile-editor demos
 
@@ -546,10 +547,15 @@ Write something, reload the page and come back to this demo: the editor offers t
 <style>
   .styled {
   --dile-editor-background-color: #ffc;
-  --dile-editor-views-nav-background-color: rgb(171, 111, 0);
-  --dile-editor-views-nav-color: #ffc;
-  --dile-editor-views-nav-selected-color: #fff;
-  --dile-editor-views-nav-selected-line-color: #fff;
+  --dile-editor-views-nav-background-color: orange;
+  --dile-editor-views-nav-color: rgb(110, 60, 0);
+  --dile-editor-views-nav-selected-color: rgb(110, 60, 0);
+  --dile-editor-views-nav-selected-background-color: #ffc;
+  --dile-editor-views-nav-selected-line-color: transparent;
+  --dile-editor-views-nav-tabs-margin: 0.4rem 0 0 0;
+  --dile-editor-views-nav-tab-padding: 4px 10px 2px 10px;
+  --dile-tab-text-transform: none;
+  --dile-tab-font-weight: 600;
   --dile-editor-toolbar-background-color: #f4f4f4;
   --dile-editor-toolbar-color: rgb(171, 111, 0);
   --dile-input-color: rgb(171, 111, 0);
@@ -571,12 +577,9 @@ Do you like them?
 ```html:preview
 <script type="module">
   import { LitElement, html, css } from 'lit';
-  import { ToolbarItem, ToolbarImage } from '@dile/editor/src/prosemirror/toolbar-item.js'
-  import { homeIcon, photoIcon } from '@dile/icons';
-  import {
-    boldCommand,
-    headingCommandCreator,
-  } from '@dile/editor/src/prosemirror/markdown-commands.js';
+  import { ToolbarItem, ToolbarImage, boldCommand, headingCommandCreator } from '@dile/editor';
+  import { photoIcon } from '@dile/icons';
+  import '@dile/iconlib/lucide-icons/house.js';
   export class DileEditorCustomized extends LitElement {
     static styles = [
       css`
@@ -591,7 +594,7 @@ Do you like them?
       const newBold = new ToolbarItem({
         command: boldCommand,
         commandName: 'bold',
-        icon: homeIcon,
+        icon: 'lucide.house',
         label: 'Bold (custom)',
         shortcut: 'Mod-b',
       });

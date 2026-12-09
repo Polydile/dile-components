@@ -96,7 +96,7 @@ export class DileEditorToolbarItem extends DileI18nMixin(LitElement) {
         @mousedown=${this.keepEditorFocus}
         @click=${this.doCommand}
       ><dile-icon .icon=${this.item.icon}></dile-icon></button>
-      ${this.item.dialogTemplate ? this.item.dialogTemplate(this.language) : ''}
+      ${this.item.dialogTemplate ? this.item.dialogTemplate(this.resolvedLanguage) : ''}
     `;
   }
 
