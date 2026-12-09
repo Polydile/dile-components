@@ -40,4 +40,12 @@ describe('dile-box-selector-item', () => {
     expect(style.borderTopWidth).toBe('4px');
     expect(style.borderTopColor).toBe('rgb(255, 0, 0)');
   });
+
+  it('uses --dile-box-selector-item-border-width with the theme color', async () => {
+    const el = await renderItem('<dile-box-selector-item label="Option A" style="--dile-primary-dark-color: rgb(26, 76, 122); --dile-box-selector-item-border-width: 3px"></dile-box-selector-item>');
+    const style = getComputedStyle(el);
+    expect(style.borderTopStyle).toBe('solid');
+    expect(style.borderTopWidth).toBe('3px');
+    expect(style.borderTopColor).toBe('rgb(26, 76, 122)');
+  });
 });

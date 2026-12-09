@@ -48,7 +48,8 @@ Set them on `dile-box-selector-item` (or any ancestor).
 
 Custom property | Description | Default
 ----------------|-------------|--------
---dile-box-selector-item-border | Border of the box (the whole `border` shorthand) | 1px solid var(--dile-primary-dark-color, #ccc)
+--dile-box-selector-item-border | Border of the box (the whole `border` shorthand) | var(--dile-box-selector-item-border-width, 1px) solid var(--dile-primary-dark-color, #ccc)
+--dile-box-selector-item-border-width | Border width, when `--dile-box-selector-item-border` is not set | 1px
 --dile-box-selector-item-background-color | Background color of the box | var(--dile-primary-color, #fff)
 --dile-box-selector-item-color | Text color of the box | var(--dile-on-primary-color, #303030)
 --dile-box-selector-item-border-radius | Border radius of the box | 0.5rem
