@@ -45,6 +45,33 @@
     <div class="float-value"><dile-rating value="2.5" readonly></dile-rating> 2.5</div>
     <div class="float-value"><dile-rating value="2.8" readonly></dile-rating> 2.8</div>
 
+    <h2>Half stars, clearing and max</h2>
+    <dile-rating label="Half stars (allowHalf)" allowHalf value="2.5"></dile-rating>
+    <dile-rating label="Click the selected star again to clear it (allowClear)" allowClear value="3"></dile-rating>
+    <dile-rating label="Ten stars (max=10)" max="10" value="7"></dile-rating>
+
+    <h2>Keyboard and accessibility</h2>
+    <p>Focus the stars with Tab and use the arrow keys, Home, End and Delete.</p>
+    <dile-rating label="Quality" allowClear allowHalf></dile-rating>
+    <dile-rating label="Disabled" disabled value="2"></dile-rating>
+
+    <h2>Form field</h2>
+    <form id="form">
+      <dile-rating label="Rate the service" name="service" required hideErrorOnInput></dile-rating>
+      <button>Send</button>
+      <button type="reset">Reset</button>
+    </form>
+    <p id="msgForm"></p>
+    <script>
+      document.getElementById('form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('msgForm').textContent = 'Sent: ' + JSON.stringify(Object.fromEntries(new FormData(e.target)));
+      });
+    </script>
+
+    <h2>Hover color</h2>
+    <dile-rating style="--dile-rating-hover-color: #9bf" accessibleLabel="Hover color"></dile-rating>
+
     <h2>Custom thresholds</h2>
     <p><code>halfThreshold="0.5"</code> and <code>fullThreshold="0.9"</code>.</p>
     <div class="float-value"><dile-rating value="3.4" halfThreshold="0.5" fullThreshold="0.9" readonly></dile-rating> 3.4</div>

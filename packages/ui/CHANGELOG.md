@@ -7,6 +7,13 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-rating`: the stars no longer show full for 100 ms on the first render and after each change. With `readonly`, hovering no longer changes the color. Values out of range are shown clamped to 0..5, and `null` or a non-numeric value is shown as an undefined rating. The hover preview ends when `value` changes, so it no longer gets stuck on touch devices.
 - `dile-rating`: float values now round each star to the nearest empty, half or full star, as the docs said: the full-star threshold went from 0.6 to 0.75, so `2.65` shows 2.5 stars instead of 3.
 - `dile-rating`: new `halfThreshold` (default `0.25`) and `fullThreshold` (default `0.75`) properties: the minimum fill of a star to show it as a half or a full star.
+- `dile-rating` is now an accessible form field:
+  - Interactive, it has the `slider` role with a translated `aria-valuetext` ("3 of 5"), is focusable and has keyboard support (arrows, Home, End, and Delete / Backspace with `allowClear`). Read-only, it has the `img` role. New `label` and `accessibleLabel` properties name it.
+  - Form associated, with `name`, `required`, `disabled`, `message`, `errored`, `hideErrorOnInput`, `isEmpty()` (`0` is empty) and `clear()`. It dispatches `element-changed` when the value changes; `dile-rating-selected` is still dispatched when the user picks a rating.
+  - New `max` (number of stars, default 5), `allowClear` (click the selected star again to reset to 0) and `allowHalf` (pick half stars) properties.
+  - `value` is reflected as an attribute.
+  - Pointer events instead of mouse events: touch no longer shows a hover preview. New `--dile-rating-hover-color` for the preview, and `--dile-rating-focus-ring-width`, `--dile-rating-focus-ring-color` and `--dile-rating-focus-ring-offset` for the focus ring.
+  - The stars are now inside a `div` (it was a `section`), with `display: inline-flex`; the host is `display: block` (it was `flex`).
 - `dile-message`: new CSS custom properties `--dile-message-right-bottom-bottom` and `--dile-message-right-bottom-right` to set the bottom or the right separation of `position="right-bottom"` separately. Both default to `--dile-message-right-bottom-separation`, so nothing changes if you don't use them.
 
 ## 4.0.0 - 2026-12-07
