@@ -24,4 +24,20 @@ describe('dile-box-selector-item', () => {
     await el.updateComplete;
     expect(el.selected).toBe(false);
   });
+
+  it('keeps a 1px solid border when the theme sets --dile-primary-dark-color', async () => {
+    const el = await renderItem('<dile-box-selector-item label="Option A" style="--dile-primary-dark-color: rgb(26, 76, 122)"></dile-box-selector-item>');
+    const style = getComputedStyle(el);
+    expect(style.borderTopStyle).toBe('solid');
+    expect(style.borderTopWidth).toBe('1px');
+    expect(style.borderTopColor).toBe('rgb(26, 76, 122)');
+  });
+
+  it('uses --dile-box-selector-item-border as the whole border', async () => {
+    const el = await renderItem('<dile-box-selector-item label="Option A" style="--dile-primary-dark-color: rgb(26, 76, 122); --dile-box-selector-item-border: 4px dashed rgb(255, 0, 0)"></dile-box-selector-item>');
+    const style = getComputedStyle(el);
+    expect(style.borderTopStyle).toBe('dashed');
+    expect(style.borderTopWidth).toBe('4px');
+    expect(style.borderTopColor).toBe('rgb(255, 0, 0)');
+  });
 });

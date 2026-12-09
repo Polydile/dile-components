@@ -4,9 +4,12 @@ import { DileSelectableItem } from "../../../mixins/selectable/index.js";
 /**
  * Box option of `dile-box-selector`: shows its `label` and asks for its selection on click.
  *
- * @cssprop [--dile-primary-color=#fff] - Background color of the box.
- * @cssprop [--dile-on-primary-color=#303030] - Text color of the box.
- * @cssprop [--dile-primary-dark-color=1px solid #ccc] - Border of the box (the whole `border` shorthand).
+ * @cssprop [--dile-box-selector-item-background-color=var(--dile-primary-color, #fff)] - Background color of the box.
+ * @cssprop [--dile-box-selector-item-color=var(--dile-on-primary-color, #303030)] - Text color of the box.
+ * @cssprop [--dile-box-selector-item-border=1px solid var(--dile-primary-dark-color, #ccc)] - Border of the box (the whole `border` shorthand).
+ * @cssprop [--dile-primary-color=#fff] - Background color of the box, when `--dile-box-selector-item-background-color` is not set.
+ * @cssprop [--dile-on-primary-color=#303030] - Text color of the box, when `--dile-box-selector-item-color` is not set.
+ * @cssprop [--dile-primary-dark-color=#ccc] - Border color of the box, when `--dile-box-selector-item-border` is not set.
  * @cssprop [--dile-box-selector-item-border-radius=0.5rem] - Border radius of the box.
  * @cssprop [--dile-box-selector-item-padding=0.8rem] - Padding of the box.
  * @cssprop [--dile-box-selector-item-text-align=center] - Text alignment of the label.
@@ -18,9 +21,9 @@ export class DileBoxSelectorItem extends DileSelectableItem(LitElement) {
     return css`
       :host {
         cursor: pointer;
-        background-color: var(--dile-primary-color, #fff);
-        color: var(--dile-on-primary-color, #303030);
-        border: var(--dile-primary-dark-color, 1px solid #ccc);
+        background-color: var(--dile-box-selector-item-background-color, var(--dile-primary-color, #fff));
+        color: var(--dile-box-selector-item-color, var(--dile-on-primary-color, #303030));
+        border: var(--dile-box-selector-item-border, 1px solid var(--dile-primary-dark-color, #ccc));
         border-radius: var(--dile-box-selector-item-border-radius, 0.5rem);
         padding: var(--dile-box-selector-item-padding, 0.8rem);
         text-align: var(--dile-box-selector-item-text-align, center);

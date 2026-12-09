@@ -42,6 +42,20 @@ Use the component.
 </dile-box-selector>
 ```
 
+## CSS custom properties
+
+Set them on `dile-box-selector-item` (or any ancestor).
+
+Custom property | Description | Default
+----------------|-------------|--------
+--dile-box-selector-item-border | Border of the box (the whole `border` shorthand) | 1px solid var(--dile-primary-dark-color, #ccc)
+--dile-box-selector-item-background-color | Background color of the box | var(--dile-primary-color, #fff)
+--dile-box-selector-item-color | Text color of the box | var(--dile-on-primary-color, #303030)
+--dile-box-selector-item-border-radius | Border radius of the box | 0.5rem
+--dile-box-selector-item-padding | Padding of the box | 0.8rem
+--dile-box-selector-item-text-align | Text alignment of the label | center
+--dile-box-selector-item-font-weight | Font weight of the label | normal
+
 ## Not Documented
 
 This component has not been fully documented yet, as it may not provide significant utility on its own. We primarily use it to present available actions for resources in a REST API within the [dile-crud-single component](/crud/crud-single/).
