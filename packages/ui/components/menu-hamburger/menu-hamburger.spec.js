@@ -87,4 +87,44 @@ describe('dile-menu-hamburger', () => {
     await hamburger.updateComplete;
     expect(button.getAttribute('aria-label')).toBe('Secciones');
   });
+
+  describe('Focus management', () => {
+    async function openWithKeyboard() {
+      const el = await renderMenuHamburger(`
+        <dile-menu-hamburger><nav slot="menu"><a id="a" href="#">A</a><a id="b" href="#">B</a></nav></dile-menu-hamburger>
+        <button id="out">Out</button>
+      `);
+      const button = page.getByRole('button', { name: 'Navigation menu' }).element();
+      button.focus();
+      await userEvent.keyboard('{Enter}');
+      await el.updateComplete;
+      const drawer = el.shadowRoot.querySelector('dile-app-drawer');
+      await drawer.updateComplete;
+      expect(drawer.shadowRoot.activeElement).toBe(drawer.shadowRoot.querySelector('.menu'));
+      return { el, button };
+    }
+
+    it('Tab and Shift+Tab cycle through the menu while it is open', async () => {
+      await openWithKeyboard();
+
+      const visited = [];
+      for (const keys of ['{Tab}', '{Tab}', '{Tab}', '{Shift>}{Tab}{/Shift}']) {
+        await userEvent.keyboard(keys);
+        visited.push(document.activeElement.id);
+      }
+
+      expect(visited).toEqual(['a', 'b', 'a', 'b']);
+    });
+
+    it('returns the focus to the hamburger button when it closes', async () => {
+      const { el, button } = await openWithKeyboard();
+      await userEvent.keyboard('{Tab}');
+
+      await userEvent.keyboard('{Escape}');
+      await el.updateComplete;
+
+      expect(el.opened).toBe(false);
+      await expect.poll(() => button.getRootNode().activeElement).toBe(button);
+    });
+  });
 });

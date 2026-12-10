@@ -19,6 +19,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-modal`: closing the file picker of an `<input type="file">` of the content without choosing a file no longer closes the modal.
 - `dile-hamburger`: the inner button has `aria-expanded`, which follows `active`, and a new `accessibleLabel` property names it. The default name is now "Navigation menu" (it was "Open navigation menu"), translated to the language of the component.
 - `dile-menu-hamburger`: the hamburger is a single button for screen readers, which announces whether the menu is open. The role and the ARIA attributes of the inner `dile-hamburger` element, which made a button inside a button, are removed. New `accessibleLabel` property; the default name is "Navigation menu" (it was "Open main menu").
+- `dile-app-drawer`: the focus trap and the return of the focus now work when the content or the trigger are inside other components, as in `dile-menu-hamburger`: Tab no longer leaves the open menu, and closing it returns the focus to the hamburger button. Shift+Tab just after opening, or a hidden or disabled element at the end of the content, no longer let the focus out either.
 
 ## 4.0.0 - 2026-12-07
 

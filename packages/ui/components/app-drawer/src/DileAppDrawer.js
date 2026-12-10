@@ -4,6 +4,50 @@ import { DileCloseOnEscPressed } from '../../../mixins/close-on-esc-pressed/inde
 export const DILE_APP_DRAWER_EVENT_CLOSE_OUTSIDE = 'dile-app-drawer-click-outside';
 export const DILE_APP_DRAWER_EVENT_CLOSED = 'dile-app-drawer-closed';
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'area[href]',
+  'button',
+  'input:not([type="hidden"])',
+  'select',
+  'textarea',
+  'details > summary:first-of-type',
+  'audio[controls]',
+  'video[controls]',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]',
+].join(',');
+
+// The focused element, also when it is inside shadow roots.
+function getDeepActiveElement() {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active;
+}
+
+// The element and its descendants in the order they are rendered (and tabbed): it goes into
+// the elements assigned to the slots, even if they are forwarded, and into the shadow roots.
+function getRenderedElements(element) {
+  if (element.inert) {
+    return [];
+  }
+  const children = element.localName === 'slot'
+    ? element.assignedElements({ flatten: true })
+    : (element.shadowRoot ?? element).children;
+  return [element, ...Array.from(children).flatMap((child) => getRenderedElements(child))];
+}
+
+function isTabbable(element) {
+  return element.matches(FOCUSABLE_SELECTOR)
+    && !element.matches(':disabled')
+    && !(element.hasAttribute('tabindex') && element.tabIndex < 0)
+    // With delegatesFocus the focus goes to an element of the shadow root, not to the host.
+    && !element.shadowRoot?.delegatesFocus
+    && element.checkVisibility({ visibilityProperty: true });
+}
+
 /**
  * Application drawer (menu layer) that slides in from the top or from the left, with an optional
  * modal overlay. It traps the focus while opened, restores it to the trigger element when closed,
@@ -186,7 +230,7 @@ export class DileAppDrawer extends DileCloseOnEscPressed(LitElement) {
   }
 
   _openDrawer() {
-    this._triggerElement = document.activeElement;
+    this._triggerElement = getDeepActiveElement();
     this.shadowRoot.querySelector('.menu').focus();
     this._focusTrapActive = true;
     document.addEventListener('keydown', this._handleKeyDown);
@@ -203,42 +247,22 @@ export class DileAppDrawer extends DileCloseOnEscPressed(LitElement) {
     }
   }
 
-  _getFocusableElements() {
-    const focusableSelector = `
-      button:not([disabled]),
-      [href],
-      input:not([disabled]),
-      select:not([disabled]),
-      textarea:not([disabled]),
-      [tabindex]:not([tabindex="-1"]):not([disabled]),
-      [role="button"]:not([aria-disabled="true"])
-    `;
-    return Array.from(this.querySelectorAll(focusableSelector)).filter(el => {
-      return el.offsetParent !== null;
-    });
-  }
-
+  // Focus trap: the browser moves the focus between the elements of the drawer, and this
+  // method only acts when the next Tab would leave it.
   _handleKeyDown(e) {
-    if (!this._focusTrapActive || e.key !== 'Tab') return;
-    
-    const focusableElements = this._getFocusableElements();
-    if (focusableElements.length === 0) return;
-    
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-    const activeElement = document.activeElement;
-    
-    const focusIsInsideDrawer = focusableElements.includes(activeElement);
+    if (!this._focusTrapActive || e.key !== 'Tab' || e.defaultPrevented) return;
+
+    const elements = getRenderedElements(this.shadowRoot.querySelector('.menu'));
+    const activeIndex = elements.indexOf(getDeepActiveElement());
+    const focusIsInsideDrawer = activeIndex !== -1;
     if (!focusIsInsideDrawer) return;
-    
-    if (e.shiftKey && activeElement === firstElement) {
-      e.preventDefault();
-      lastElement.focus();
-    }
-    else if (!e.shiftKey && activeElement === lastElement) {
-      e.preventDefault();
-      firstElement.focus();
-    }
+
+    const pending = e.shiftKey ? elements.slice(0, activeIndex) : elements.slice(activeIndex + 1);
+    if (pending.some(isTabbable)) return;
+
+    e.preventDefault();
+    const tabbables = elements.filter(isTabbable);
+    tabbables.at(e.shiftKey ? -1 : 0)?.focus();
   }
 
   _documentClose() {

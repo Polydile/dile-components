@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './app-drawer.js';
 import { DILE_APP_DRAWER_EVENT_CLOSED, DILE_APP_DRAWER_EVENT_CLOSE_OUTSIDE } from './index.js';
 
@@ -257,6 +258,115 @@ describe('dile-app-drawer', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
 
       expect(document.activeElement).toBe(outside);
+    });
+
+    describe('with the keyboard', () => {
+      async function renderOpened(content) {
+        document.body.innerHTML = `
+          <button id="before">Before</button>
+          <dile-app-drawer>${content}</dile-app-drawer>
+          <button id="after">After</button>
+        `;
+        const el = document.querySelector('dile-app-drawer');
+        await el.updateComplete;
+        document.querySelector('#before').focus();
+        el.open();
+        await el.updateComplete;
+        return el;
+      }
+
+      it('cycles through the content in both directions', async () => {
+        await renderOpened('<a id="a" href="#">A</a><button id="b">B</button>');
+
+        const visited = [];
+        for (const keys of ['{Tab}', '{Tab}', '{Tab}', '{Shift>}{Tab}{/Shift}', '{Shift>}{Tab}{/Shift}']) {
+          await userEvent.keyboard(keys);
+          visited.push(document.activeElement.id);
+        }
+
+        expect(visited).toEqual(['a', 'b', 'a', 'b', 'a']);
+      });
+
+      it('Shift+Tab just after opening goes to the last element, not out of the drawer', async () => {
+        await renderOpened('<a id="a" href="#">A</a><button id="b">B</button>');
+
+        await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+
+        expect(document.activeElement.id).toBe('b');
+      });
+
+      it('keeps the focus in a drawer without focusable content', async () => {
+        const el = await renderOpened('<p>Text</p>');
+
+        await userEvent.keyboard('{Tab}');
+        expect(document.activeElement).toBe(el);
+
+        await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+        expect(document.activeElement).toBe(el);
+      });
+
+      it('ignores the elements that cannot be focused at the end of the content', async () => {
+        await renderOpened(`
+          <a id="a" href="#">A</a>
+          <a id="b" href="#">B</a>
+          <button disabled>Disabled</button>
+          <fieldset disabled><input></fieldset>
+          <button tabindex="-1">Not in the tab order</button>
+          <button style="display: none">Not displayed</button>
+          <button style="visibility: hidden">Hidden</button>
+          <div inert><button>Inert</button></div>
+        `);
+        document.querySelector('#b').focus();
+
+        await userEvent.keyboard('{Tab}');
+
+        expect(document.activeElement.id).toBe('a');
+      });
+
+      it('does not enter the content of a closed details', async () => {
+        await renderOpened(`
+          <a id="a" href="#">A</a>
+          <details><summary id="summary">More</summary><a href="#">Hidden link</a></details>
+        `);
+        document.querySelector('#summary').focus();
+
+        await userEvent.keyboard('{Tab}');
+
+        expect(document.activeElement.id).toBe('a');
+      });
+
+      it('cycles when the last element is inside a shadow root', async () => {
+        const el = await renderOpened('<a id="a" href="#">A</a><div id="host"></div>');
+        const root = el.querySelector('#host').attachShadow({ mode: 'open' });
+        root.innerHTML = '<button>1</button><button>2</button>';
+        const [one, two] = root.querySelectorAll('button');
+
+        await userEvent.keyboard('{Tab}{Tab}');
+        expect(root.activeElement).toBe(one);
+        await userEvent.keyboard('{Tab}');
+        expect(root.activeElement).toBe(two);
+        await userEvent.keyboard('{Tab}');
+        expect(document.activeElement.id).toBe('a');
+        await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+        expect(root.activeElement).toBe(two);
+      });
+    });
+
+    it('restores focus to a trigger inside a shadow root', async () => {
+      document.body.innerHTML = '<div id="host"></div><dile-app-drawer><a href="#">A</a></dile-app-drawer>';
+      const root = document.querySelector('#host').attachShadow({ mode: 'open' });
+      root.innerHTML = '<button>Open</button>';
+      const trigger = root.querySelector('button');
+      const el = document.querySelector('dile-app-drawer');
+      await el.updateComplete;
+
+      trigger.focus();
+      el.open();
+      await el.updateComplete;
+      expect(root.activeElement).toBeNull();
+
+      await userEvent.keyboard('{Escape}');
+      await expect.poll(() => root.activeElement).toBe(trigger);
     });
   });
 });
