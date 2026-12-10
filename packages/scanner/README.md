@@ -8,7 +8,7 @@ Everything runs on the client: no backend needed. The component does not upload 
 npm i @dile/scanner @dile/ui @dile/iconlib
 ```
 
-`@dile/ui` (4.x) and `@dile/iconlib` are peer dependencies: your project installs them, so the app shares one copy of their custom elements.
+`@dile/ui` (4.3.0 or later) and `@dile/iconlib` are peer dependencies: your project installs them, so the app shares one copy of their custom elements.
 
 ```html
 <dile-scanner multipage max-bytes="5242880"></dile-scanner>
