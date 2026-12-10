@@ -1,2 +1,4 @@
 __screenshots__/
 *.spec.js
+*.test.js
+*-test-helpers.js
