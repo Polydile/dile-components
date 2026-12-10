@@ -2,6 +2,13 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Fixes
+
+- `DileAppRouter`: all the navigations run in order now, not only the ones of `goToUrl()`: also the initial page load, the back and forward buttons and the clicks on links. Before, a `goToUrl()` called while the initial route was still loading (e.g. to redirect the user from `/` to another page) could finish first, and the initial route replaced its page under the URL of the other. An `enter()` callback must not wait for `this._routes.goto()`, which now waits for the navigation in progress: redirect with `goToUrl()`.
+- `DileAppRouter`: a `goToUrl()` called synchronously by the `enter()` of the initial route was lost. Now it redirects.
+
 ## 2.0.0 - 2026-12-07
 
 Major version (2.0.0), for `@dile/ui` 4.
