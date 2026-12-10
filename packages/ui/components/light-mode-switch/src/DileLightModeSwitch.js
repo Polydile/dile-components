@@ -1,5 +1,6 @@
 import { LitElement, html, css } from "lit";
 import { darkMode, lightMode } from "../../../../icons/index.js";
+import { dileText } from '../../../lib/language/texts.js';
 import '../../switch/switch.js';
 import '../../icon/icon.js';
 
@@ -57,6 +58,8 @@ export class DileLightModeSwitch extends LitElement {
       darkMode: { type: Boolean, reflect: true },
       /** Synchronizes several switches on the page: the ones with the same non-empty `syncName` share the state. */
       syncName: { type: String },
+      /** Accessible name of the switch, which is on in dark mode. Default: "Dark mode", translated to the language of the element (see `DILE_TEXTS`). Attribute `accessiblelabel`. */
+      accessibleLabel: { type: String },
     };
   }
 
@@ -133,7 +136,11 @@ export class DileLightModeSwitch extends LitElement {
     return html`
       <section>
         <dile-icon .icon="${this.darkMode ? darkMode : lightMode }" @click=${this.toggle}></dile-icon>
-        <dile-switch ?checked="${this.darkMode}" @element-changed=${this.change}></dile-switch>
+        <dile-switch
+          ?checked="${this.darkMode}"
+          .accessibleLabel=${this.accessibleLabel || dileText(this, 'lightModeSwitch.label')}
+          @element-changed=${this.change}
+        ></dile-switch>
       </section>
     `;
   }

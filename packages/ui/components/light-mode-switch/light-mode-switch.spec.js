@@ -58,4 +58,35 @@ describe('dile-light-mode-switch', () => {
     expect(el.darkMode).toBe(false);
     expect(document.documentElement.classList.contains('my-dark')).toBe(false);
   });
+
+  describe('accessible name', () => {
+    async function renderControl(html) {
+      const el = await renderLightModeSwitch(html);
+      const innerSwitch = el.shadowRoot.querySelector('dile-switch');
+      await innerSwitch.updateComplete;
+      return { el, innerSwitch, control: innerSwitch.shadowRoot.querySelector('[role="switch"]') };
+    }
+
+    it('is "Dark mode" by default, whatever the state is', async () => {
+      const { el, innerSwitch, control } = await renderControl('<dile-light-mode-switch></dile-light-mode-switch>');
+      expect(control.getAttribute('aria-label')).toBe('Dark mode');
+      expect(control.getAttribute('aria-checked')).toBe('false');
+
+      el.toggle();
+      await el.updateComplete;
+      await innerSwitch.updateComplete;
+      expect(control.getAttribute('aria-label')).toBe('Dark mode');
+      expect(control.getAttribute('aria-checked')).toBe('true');
+    });
+
+    it('is translated to the language of the element', async () => {
+      const { control } = await renderControl('<dile-light-mode-switch lang="es"></dile-light-mode-switch>');
+      expect(control.getAttribute('aria-label')).toBe('Modo oscuro');
+    });
+
+    it('can be changed with accessibleLabel', async () => {
+      const { control } = await renderControl('<dile-light-mode-switch accessibleLabel="Night theme"></dile-light-mode-switch>');
+      expect(control.getAttribute('aria-label')).toBe('Night theme');
+    });
+  });
 });
