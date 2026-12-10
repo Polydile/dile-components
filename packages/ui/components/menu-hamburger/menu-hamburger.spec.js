@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import './menu-hamburger.js';
 
 describe('dile-menu-hamburger', () => {
@@ -54,5 +55,36 @@ describe('dile-menu-hamburger', () => {
     el.toggle();
     await el.updateComplete;
     expect(closed).toBe(1);
+  });
+
+  it('has a single button, which tells whether the menu is open', async () => {
+    const el = await renderMenuHamburger('<dile-menu-hamburger><nav slot="menu">Links</nav></dile-menu-hamburger>');
+    const hamburger = el.shadowRoot.querySelector('dile-hamburger');
+    expect(hamburger.hasAttribute('role')).toBe(false);
+    expect(hamburger.getAttributeNames().filter((name) => name.startsWith('aria-'))).toEqual([]);
+    expect(page.getByRole('button').elements()).toHaveLength(1);
+
+    const button = page.getByRole('button', { name: 'Navigation menu' }).element();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    await hamburger.updateComplete;
+    expect(el.opened).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('names the button with accessibleLabel or in the language of the page', async () => {
+    const el = await renderMenuHamburger('<div lang="es"><dile-menu-hamburger><nav slot="menu">Links</nav></dile-menu-hamburger></div>');
+    const hamburger = el.shadowRoot.querySelector('dile-hamburger');
+    await hamburger.updateComplete;
+    const button = hamburger.shadowRoot.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('Menú de navegación');
+
+    el.accessibleLabel = 'Secciones';
+    await el.updateComplete;
+    await hamburger.updateComplete;
+    expect(button.getAttribute('aria-label')).toBe('Secciones');
   });
 });

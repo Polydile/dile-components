@@ -1,9 +1,10 @@
 import { html, css, LitElement } from "lit";
+import { dileText } from "../../../lib/language/texts.js";
 
 /**
  * Hamburger menu icon with an animated transition between the closed (three lines) and
  * open ("X") states, controlled by `active`. It renders a `<button>` but does not handle
- * the click itself: the parent toggles `active`.
+ * the click itself: the parent toggles `active`, which also sets the `aria-expanded` of the button.
  *
  * @cssprop --dile-on-primary-color - Color of the lines. Takes precedence over `--dile-hamburger-color`.
  * @cssprop [--dile-hamburger-color=#000] - Color of the lines, used when `--dile-on-primary-color` is not set.
@@ -24,6 +25,8 @@ export class DileHamburger extends LitElement {
     return {
       /** Shows the open ("X") state when `true` and the hamburger lines when `false`. */
       active: { type: Boolean },
+      /** Accessible name of the button. Default: "Navigation menu", translated to the language of the element (see `DILE_TEXTS`). Attribute `accessiblelabel`. */
+      accessibleLabel: { type: String },
     };
   }
 
@@ -166,7 +169,8 @@ export class DileHamburger extends LitElement {
       <button
         class="hamburger hamburger--squeeze ${this.active ? "is-active" : ""}"
         type="button"
-        aria-label="Open navigation menu"
+        aria-label="${this.accessibleLabel || dileText(this, "hamburger.label")}"
+        aria-expanded="${this.active ? "true" : "false"}"
       >
         <span class="hamburger-box">
           <span class="hamburger-inner"></span>

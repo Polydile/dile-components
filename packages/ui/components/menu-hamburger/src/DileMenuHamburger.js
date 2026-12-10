@@ -35,7 +35,9 @@ export class DileMenuHamburger extends LitElement {
       hamburgerAlwaysVisible: {
         type: Boolean,
         reflect: true
-      }
+      },
+      /** Accessible name of the hamburger button. Default: "Navigation menu", translated to the language of the element (see `DILE_TEXTS`). Attribute `accessiblelabel`. */
+      accessibleLabel: { type: String }
     };
   }
 
@@ -86,11 +88,7 @@ export class DileMenuHamburger extends LitElement {
       <dile-hamburger 
         @click="${this.toggle}" 
         ?active="${this.opened}"
-        aria-label="Open main menu"
-        aria-expanded="${this.opened}"
-        aria-controls="drawer"
-        aria-haspopup="dialog"
-        role="button">
+        .accessibleLabel="${this.accessibleLabel}">
       </dile-hamburger>
       <dile-app-drawer 
         id="drawer" 

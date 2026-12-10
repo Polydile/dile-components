@@ -42,9 +42,13 @@ Use the component.
 ## Properties
 
 - **active**: Boolean. Controls the icon state (`true` = active/open, `false` = inactive/closed).
+- **accessibleLabel**: String. Accessible name of the button for screen readers. Defaults to `"Navigation menu"`, translated to the language of the component. Exposed via `accessiblelabel`.
 
-## Customization
+## Accessibility
 
+The component renders a native `<button>`, named by `accessibleLabel`. Its `aria-expanded` follows `active`, so screen readers announce whether the menu is open. Don't add `role` or ARIA attributes to `<dile-hamburger>` itself: the element that gets the focus is the inner button.
+
+The name should not depend on the state ("Navigation menu", not "Open menu"), because the state is already announced.
 
 ## Customization
 

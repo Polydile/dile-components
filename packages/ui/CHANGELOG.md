@@ -17,6 +17,8 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-message`: new CSS custom properties `--dile-message-right-bottom-bottom` and `--dile-message-right-bottom-right` to set the bottom or the right separation of `position="right-bottom"` separately. Both default to `--dile-message-right-bottom-separation`, so nothing changes if you don't use them.
 - `dile-modal`: new cancelable `dile-modal-close-request` event, dispatched when the user asks to close the modal (Escape, Android back button, background click or close icon). With `preventDefault()` the modal stays opened, e.g. to confirm before losing unsaved changes.
 - `dile-modal`: closing the file picker of an `<input type="file">` of the content without choosing a file no longer closes the modal.
+- `dile-hamburger`: the inner button has `aria-expanded`, which follows `active`, and a new `accessibleLabel` property names it. The default name is now "Navigation menu" (it was "Open navigation menu"), translated to the language of the component.
+- `dile-menu-hamburger`: the hamburger is a single button for screen readers, which announces whether the menu is open. The role and the ARIA attributes of the inner `dile-hamburger` element, which made a button inside a button, are removed. New `accessibleLabel` property; the default name is "Navigation menu" (it was "Open main menu").
 
 ## 4.0.0 - 2026-12-07
 

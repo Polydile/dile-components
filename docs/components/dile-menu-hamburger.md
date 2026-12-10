@@ -43,6 +43,7 @@ Use the component.
 - **opened**: Boolean property. Defines the state of the component between opened and closed. 
 - **direction**: Defines the animation and direction to open the menu. String property one of `"top"` or `"left"`. Default is `"top"`.
 - **hamburgerAlwaysVisible**: Boolean property. If true, makes the hamburger icon always visible by setting its z-index property.
+- **accessibleLabel**: String. Accessible name of the hamburger button for screen readers. Defaults to `"Navigation menu"`, translated to the language of the component. Exposed via `accessiblelabel`.
 
 ## Methods
 
@@ -75,7 +76,7 @@ And then use the `dile-cloak` attribute in the menu layer to hide it. On the com
 
 This component combines accessible patterns from both `dile-hamburger` and `dile-app-drawer` components:
 
-- **ARIA attributes**: The hamburger button includes semantic labels (`aria-label`, `aria-expanded`, `aria-controls`, `aria-haspopup="dialog"`) for assistive technologies.
+- **ARIA attributes**: The hamburger button has an accessible name (`accessibleLabel`) and `aria-expanded`, so screen readers announce whether the menu is open.
 - **Keyboard navigation**:
   - Press **Space** or **Enter** to toggle the menu
   - Press **Escape** to close the menu
