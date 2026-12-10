@@ -15,6 +15,8 @@ Notable changes of the package. Older versions are only recorded in the git hist
   - Pointer events instead of mouse events: touch no longer shows a hover preview. New `--dile-rating-hover-color` for the preview, and `--dile-rating-focus-ring-width`, `--dile-rating-focus-ring-color` and `--dile-rating-focus-ring-offset` for the focus ring.
   - The stars are now inside a `div` (it was a `section`), with `display: inline-flex`; the host is `display: block` (it was `flex`).
 - `dile-message`: new CSS custom properties `--dile-message-right-bottom-bottom` and `--dile-message-right-bottom-right` to set the bottom or the right separation of `position="right-bottom"` separately. Both default to `--dile-message-right-bottom-separation`, so nothing changes if you don't use them.
+- `dile-modal`: new cancelable `dile-modal-close-request` event, dispatched when the user asks to close the modal (Escape, Android back button, background click or close icon). With `preventDefault()` the modal stays opened, e.g. to confirm before losing unsaved changes.
+- `dile-modal`: closing the file picker of an `<input type="file">` of the content without choosing a file no longer closes the modal.
 
 ## 4.0.0 - 2026-12-07
 

@@ -61,7 +61,8 @@ const SIZE_FALLBACKS = [
  *
  * It does not upload anything: when the user saves, it dispatches
  * `dile-document-scanned` with the files and closes. Closing it without saving
- * dispatches `dile-document-scan-cancelled`. Open it with `open()`.
+ * dispatches `dile-document-scan-cancelled`. With scanned pages, Escape and the
+ * Android back button ask for confirmation first. Open it with `open()`.
  *
  * The texts are in English or Spanish (`SCANNER_TEXTS`), following `language`
  * or, when it is not set, the language of the page. `labels` changes any of them.
@@ -72,7 +73,7 @@ const SIZE_FALLBACKS = [
  * ```
  *
  * @fires dile-document-scanned - When the user saves; the scanner closes afterwards. `detail`: with `output="pdf"`, `{ file, pages }`: `file` is the PDF `File`; with `output="images"`, `{ files, pages }`: `files` is a `File[]` with one JPEG per page. In both cases `pages` is a `File[]` with the JPEG of each page. Bubbles and is composed.
- * @fires dile-document-scan-cancelled - When the scanner closes without saving (Cancel button, Esc key or `close()`). No `detail`. Bubbles and is composed.
+ * @fires dile-document-scan-cancelled - When the scanner closes without saving (Cancel button, Esc key or `close()`). With scanned pages the Esc key asks first, and the event is dispatched only if the user discards them. No `detail`. Bubbles and is composed.
  * @cssprop --dile-scanner-accent-color - Color of the corner handles and the document edges, also the fill of the size bar. Defaults to `--dile-primary-color`, then `#6366f1`.
  * @cssprop [--dile-scanner-mask-color=rgba(15, 23, 42, 0.45)] - Mask over the area outside the document in the corner editor.
  * @cssprop [--dile-scanner-editor-height=min(62dvh, 640px)] - Height of the corner editor.
@@ -207,6 +208,15 @@ export class DileScanner extends LitElement {
         --dile-button-hover-text-color: var(--dile-scanner-outline-button-color, var(--_fg));
         --dile-button-border-width: 1px;
         --dile-button-font-weight: normal;
+      }
+      /* The size of the scanner does not apply to the confirmation. */
+      #discardmodal {
+        --dile-modal-width: min(90vw, 400px);
+        --dile-modal-height: auto;
+        --dile-modal-border-radius: var(--dile-scanner-modal-border-radius, 15px);
+      }
+      .scanner:focus {
+        outline: none;
       }
       .file-input {
         display: none;
@@ -485,6 +495,10 @@ export class DileScanner extends LitElement {
     };
   }
 
+  get _discardModal() {
+    return this.shadowRoot?.getElementById("discardmodal") ?? null;
+  }
+
   get _modal() {
     return this.shadowRoot?.getElementById("modal") ?? null;
   }
@@ -521,11 +535,12 @@ export class DileScanner extends LitElement {
   }
 
   /**
-   * Closes the scanner, discarding the pages. Dispatches the cancel event when
+   * Closes the scanner, discarding the pages without asking. Dispatches the cancel event when
    * it was opened.
    */
   close() {
     this._openRequest = null;
+    this._discardModal?.close();
     this._modal?.close();
   }
 
@@ -554,9 +569,10 @@ export class DileScanner extends LitElement {
         blocking
         label=${labels.title}
         @dile-modal-opened=${this._stopModalEvent}
+        @dile-modal-close-request=${this._onCloseRequest}
         @dile-modal-closed=${this._onModalClosed}
       >
-        <div class="scanner">
+        <div class="scanner" tabindex="-1">
           <h2>${labels.title}</h2>
           ${this._step === "pages" && this.multipage && !this._busy
             ? html`<p class="subtitle">
@@ -577,6 +593,21 @@ export class DileScanner extends LitElement {
             ? html`<p class="message error" role="alert">${this._message}</p>`
             : nothing}
         </div>
+      </dile-modal>
+      <dile-modal
+        id="discardmodal"
+        blocking
+        @dile-modal-opened=${this._stopModalEvent}
+        @dile-modal-closed=${this._onDiscardModalClosed}
+      >
+        <h2 slot="title">${labels.discardTitle}</h2>
+        <p>${labels.discardText}</p>
+        <dile-button slot="footer" class="secondary" icon="lucide.trash-2" @click=${this.close}
+          >${labels.discard}</dile-button
+        >
+        <dile-button slot="footer" @click=${this._keepScanning}
+          >${labels.keepScanning}</dile-button
+        >
       </dile-modal>
       <input
         id="camerainput"
@@ -1155,6 +1186,28 @@ export class DileScanner extends LitElement {
     e.stopPropagation();
   }
 
+  // Escape or the Android back button. The Cancel button and close() don't ask.
+  _onCloseRequest(e) {
+    if (this._pages.length > 0) {
+      e.preventDefault();
+      this._discardModal.open();
+    }
+  }
+
+  _keepScanning() {
+    this._discardModal.close();
+  }
+
+  _onDiscardModalClosed(e) {
+    this._stopModalEvent(e);
+    // The focus can be nowhere when the button that had it is gone (the one
+    // that accepted the corners). Without the focus inside, the browser may
+    // close the dialog on the next Escape without letting us cancel it.
+    if (this._modal.opened && !this.shadowRoot.activeElement) {
+      this.shadowRoot.querySelector(".scanner").focus({ preventScroll: true });
+    }
+  }
+
   _onModalClosed(e) {
     this._stopModalEvent(e);
     const saved = this._saved;
@@ -1171,6 +1224,7 @@ export class DileScanner extends LitElement {
 
   _reset() {
     this._session++;
+    this._discardModal?.close();
     this._destroyEditor();
     this._pages.forEach((page) => URL.revokeObjectURL(page.url));
     this._pages = [];

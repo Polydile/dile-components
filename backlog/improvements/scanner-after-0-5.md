@@ -31,19 +31,13 @@ Proposal: in `mlOptions()`, pass `new URL(mlAssetsUrl, document.baseURI).href`, 
 - The analyzer emits a spurious module-level `variable key` for `src/scanner-engine.js`, apparently from `const key = mlAssetsUrl` inside `loadMl()`. Rename or inline it and check the manifest again.
 - The internal helper modules (`image-utils`, `pdf-builder`, `scanner-engine`, `corner-editor-styles`) appear in the manifest. Only `DileScanner`, `DEFAULT_LABELS` and `SCANNER_TEXTS` are exported in `index.js`. Consider excluding `src/*` helpers in the analyzer config, or leave them if harmless.
 
-## 3. Escape discards every scanned page without asking
-
-`dile-modal` is `blocking`, which only stops closing by clicking the background. Escape and the Android back button still close the scanner, and `_onModalClosed()` discards every page (documented behaviour: `dile-document-scan-cancelled`). With several pages scanned, one key press loses the work.
-
-Options: ask for confirmation when there are pages (e.g. with `dile-confirm` of `@dile/ui`, with texts in `SCANNER_TEXTS`), or make Escape cancel only the adjust step when it is shown. `dile-modal` lets content handle Escape: call `preventDefault()` on the `keydown` and the modal stays open (see `_onKeydown` in `packages/ui/components/modal/src/DileModal.js`). The Android back button arrives as a `cancel` event of the `<dialog>`, which the modal handles itself, so check that case too. Update the docs (Events section) and the spec "dispatches the cancel event when closed with the Esc key".
-
-## 4. Busy state and page count are not announced
+## 3. Busy state and page count are not announced
 
 In `render()` the `.busy` block (spinner and `labels.processing`) and the `.subtitle` page count ("3 pages scanned") are not live regions. Screen readers don't hear that processing started, ended or that a page was added. Errors are already announced (`role="alert"`).
 
 Proposal: `role="status"` on `.busy`, or a single visually hidden live region that announces "Processing…" and the new page count. Spec: check the role/text of the region.
 
-## 5. Manual check on iOS Safari: file inputs from the native dialog
+## 4. Manual check on iOS Safari: file inputs from the native dialog
 
 Since `@dile/ui` 4, `dile-modal` is a native `<dialog>` opened with `showModal()`, so everything outside it is inert. The scanner's file inputs (`#camerainput`, `#galleryinput`) are siblings of `dile-modal` in the shadow root, outside the dialog. The buttons inside the dialog call `input.click()` on them.
 

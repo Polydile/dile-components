@@ -168,6 +168,58 @@ describe('dile-modal', () => {
     expect(outer.opened).toBe(true);
   });
 
+  it('dispatches a cancelable dile-modal-close-request on every request of the user to close', async () => {
+    const el = await renderModal('<dile-modal showcloseicon>Modal content</dile-modal>');
+    const requests = [];
+    const backgroundClosed = [];
+    const keepOpened = (e) => {
+      requests.push(e.detail);
+      e.preventDefault();
+    };
+    el.addEventListener('dile-modal-close-request', keepOpened);
+    el.addEventListener('dile-modal-background-closed', (e) => backgroundClosed.push(e));
+    el.open();
+    await el.updateComplete;
+    const dialog = el.shadowRoot.querySelector('dialog');
+
+    await userEvent.keyboard('{Escape}');
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    dialog.click();
+    el.shadowRoot.querySelector('.closebutton').click();
+
+    expect(requests).toEqual([el, el, el, el]);
+    expect(backgroundClosed).toHaveLength(0);
+    expect(el.opened).toBe(true);
+    expect(dialog.open).toBe(true);
+
+    el.removeEventListener('dile-modal-close-request', keepOpened);
+    await userEvent.keyboard('{Escape}');
+    expect(el.opened).toBe(false);
+  });
+
+  it('does not dispatch dile-modal-close-request when closed by code', async () => {
+    const el = await renderModal('<dile-modal>Modal content</dile-modal>');
+    let requests = 0;
+    el.addEventListener('dile-modal-close-request', (e) => {
+      requests++;
+      e.preventDefault();
+    });
+    el.open();
+    el.close();
+    expect(el.opened).toBe(false);
+    el.opened = true;
+    el.opened = false;
+    expect(el.opened).toBe(false);
+    expect(requests).toBe(0);
+  });
+
+  it('stays opened when the file picker of a file input of the content is cancelled', async () => {
+    const el = await renderModal('<dile-modal><input id="field" type="file"></dile-modal>');
+    el.open();
+    document.getElementById('field').dispatchEvent(new Event('cancel', { bubbles: true }));
+    expect(el.opened).toBe(true);
+  });
+
   it('syncs the opened property when the browser closes the dialog', async () => {
     const el = await renderModal('<dile-modal>Modal content</dile-modal>');
     el.open();

@@ -450,6 +450,96 @@ describe('dile-scanner', () => {
     expect(query(el, 'dile-modal').opened).toBe(false);
   });
 
+  it('asks before discarding the scanned pages with the Esc key', async () => {
+    const el = await openScanner('multipage');
+    const cancelled = vi.fn();
+    const modalEvents = vi.fn();
+    el.addEventListener('dile-document-scan-cancelled', cancelled);
+    ['dile-modal-opened', 'dile-modal-closed'].forEach((name) => el.addEventListener(name, modalEvents));
+    await scanFiles(el, [await documentFile(), await documentFile()]);
+    const discardModal = query(el, '#discardmodal');
+
+    // Esc again in the confirmation goes back to the scanner, every time.
+    for (let i = 0; i < 2; i++) {
+      await userEvent.keyboard('{Escape}');
+      expect(discardModal.opened).toBe(true);
+      expect(discardModal.textContent).toContain('Everything you have scanned will be lost.');
+      await userEvent.keyboard('{Escape}');
+      expect(discardModal.opened).toBe(false);
+      expect(query(el, '#modal').opened).toBe(true);
+      expect(query(el, '#modal').contains(el.shadowRoot.activeElement)).toBe(true);
+    }
+
+    await userEvent.keyboard('{Escape}');
+    const [discard, keep] = discardModal.querySelectorAll('dile-button');
+    keep.click();
+    expect(discardModal.opened).toBe(false);
+    expect(pages(el)).toHaveLength(2);
+    expect(cancelled).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Escape}');
+    discard.click();
+    await el.updateComplete;
+    expect(cancelled).toHaveBeenCalledTimes(1);
+    expect(discardModal.opened).toBe(false);
+    expect(query(el, '#modal').opened).toBe(false);
+    expect(pages(el)).toHaveLength(0);
+    expect(modalEvents).not.toHaveBeenCalled();
+  });
+
+  it('asks before discarding the pages while another one is being adjusted', async () => {
+    const el = await openScanner('multipage');
+    await scanFiles(el, [await documentFile()]);
+    selectFiles(el, [await documentFile()]);
+    await waitForEditor(el);
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(query(el, '#discardmodal').opened).toBe(true);
+    expect(query(el, '#modal').opened).toBe(true);
+  });
+
+  it('asks on the native close request, like the Android back button', async () => {
+    const el = await openScanner();
+    await scanFiles(el, [await documentFile()]);
+
+    query(el, '#modal').shadowRoot.querySelector('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+
+    expect(query(el, '#discardmodal').opened).toBe(true);
+    expect(query(el, '#modal').opened).toBe(true);
+  });
+
+  it('does not ask with the Cancel button nor with close()', async () => {
+    const el = await openScanner();
+    const cancelled = vi.fn();
+    el.addEventListener('dile-document-scan-cancelled', cancelled);
+    await scanFiles(el, [await documentFile()]);
+    button(el, 'x').click();
+    expect(cancelled).toHaveBeenCalledTimes(1);
+
+    await el.open();
+    await scanFiles(el, [await documentFile()]);
+    await userEvent.keyboard('{Escape}');
+    expect(query(el, '#discardmodal').opened).toBe(true);
+    el.close();
+    expect(cancelled).toHaveBeenCalledTimes(2);
+    expect(query(el, '#discardmodal').opened).toBe(false);
+  });
+
+  it('closes the confirmation when the document is saved behind it', async () => {
+    const el = await openScanner();
+    await scanFiles(el, [await documentFile()]);
+    const scanned = nextEvent(el, 'dile-document-scanned');
+    button(el, 'check').click();
+    query(el, '#modal').shadowRoot.querySelector('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(query(el, '#discardmodal').opened).toBe(true);
+
+    await scanned;
+
+    expect(query(el, '#discardmodal').opened).toBe(false);
+    expect(query(el, '#modal').opened).toBe(false);
+  });
+
   it('does not dispatch the cancel event after saving', async () => {
     const el = await openScanner();
     const cancelled = vi.fn();

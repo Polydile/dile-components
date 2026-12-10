@@ -101,6 +101,19 @@ When the modal opens, the focus moves into it (unless an element of the content 
 
 Escape closes the topmost modal box. If an element of the content handles Escape itself (a menu, a select...), it calls `preventDefault()` on the `keydown` event and the modal box stays opened.
 
+To keep the modal box opened when the user would lose something (unsaved changes, for example), cancel the `dile-modal-close-request` event:
+
+```javascript
+modal.addEventListener('dile-modal-close-request', (e) => {
+  if (hasUnsavedChanges()) {
+    e.preventDefault();
+    confirmDiscard.open();
+  }
+});
+```
+
+The browser can limit this: if the user goes back twice on Android without touching the page in between, Chrome closes the dialog without asking.
+
 ## Methods
 
 - **open**: Use it to open the modal box
@@ -109,6 +122,7 @@ Escape closes the topmost modal box. If an element of the content handles Escape
 ## Events
 
 - **dile-modal-opened**: Dispatched when the modal box becomes opened, by calling the open() method or by setting the `opened` property or attribute to true.
+- **dile-modal-close-request**: Dispatched when the user asks to close the modal box: Esc key, Android back button, a click in the background layer or on the close icon. It is cancelable: with `preventDefault()` the modal box stays opened. It is not dispatched by the `close()` method nor by setting the `opened` property or attribute. `detail` is the modal element. It does not bubble, so listen to it on the `dile-modal` itself.
 - **dile-modal-closed**: Dispatched when the modal box becomes closed on any reason: by calling the close() method, by setting the `opened` property or attribute to false, by a click in the background modal, Esc key pressed or by a click on the close icon.
 - **dile-modal-background-closed**: Dispatched when the modal box is closed because the user clicks in the background layer.
 

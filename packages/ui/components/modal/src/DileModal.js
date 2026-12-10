@@ -45,6 +45,7 @@ function updateScrollLock() {
  * with the same behaviour, events and methods as the centred box.
  *
  * @fires dile-modal-opened - When the modal becomes opened, by `open()` or by setting `opened`. `detail`: the `dile-modal` element itself. Bubbles and is composed.
+ * @fires dile-modal-close-request - When the user asks to close the modal: Escape, the Android back button, a click on the background or the close icon. It is cancelable: with `preventDefault()` the modal stays opened. Not dispatched by `close()` nor by setting `opened`. `detail`: the `dile-modal` element itself. It does not bubble.
  * @fires dile-modal-closed - When the modal becomes closed for any reason: `close()`, setting `opened`, a click on the background, Escape or the close icon. `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @fires dile-modal-background-closed - When the modal closes because the user clicked the background layer (after `dile-modal-closed`). `detail`: the `dile-modal` element itself. Bubbles and is composed.
  * @slot - Content of the modal box. It scrolls when it does not fit.
@@ -385,7 +386,7 @@ export class DileModal extends LitElement {
       >
         <div class="content" part="content" tabindex="-1">
           ${this.showCloseIcon
-            ? html`<button type="button" class="closebutton" part="close-button" aria-label="${(this.closeLabel ?? dileText(this, 'modal.close'))}" @click="${this.close}">
+            ? html`<button type="button" class="closebutton" part="close-button" aria-label="${(this.closeLabel ?? dileText(this, 'modal.close'))}" @click="${this._requestClose}">
                 <dile-icon .icon="${clearIcon}" class="closeicon"></dile-icon>
               </button>`
             : ""}
@@ -457,10 +458,25 @@ export class DileModal extends LitElement {
     return this.shadowRoot?.getElementById('backgroundmodal') ?? null;
   }
 
+  // The user asks to close the modal: the app can keep it opened by canceling the event.
+  // Returns whether the modal was closed.
+  _requestClose() {
+    // It does not bubble: a modal that contains this one must not cancel its closing.
+    const accepted = this.dispatchEvent(
+      new CustomEvent("dile-modal-close-request", {
+        cancelable: true,
+        detail: this,
+      })
+    );
+    if (accepted) {
+      this.close();
+    }
+    return accepted;
+  }
+
   _backgroundModalClick(e) {
     // The content box covers the dialog except for the background layer around it.
-    if (!this.blocking && e.target === e.currentTarget) {
-      this.close();
+    if (!this.blocking && e.target === e.currentTarget && this._requestClose()) {
       this.dispatchEvent(
         new CustomEvent("dile-modal-background-closed", {
           bubbles: true,
@@ -481,14 +497,19 @@ export class DileModal extends LitElement {
       return;
     }
     e.preventDefault();
-    this.close();
+    this._requestClose();
   }
 
   // Other close requests (like the Android back button), or Escape when the focus is not
   // inside the dialog.
   _onCancel(e) {
+    // Closing the file picker of a file input of the content also dispatches a cancel
+    // event, which bubbles up to here: it is not a request to close the modal.
+    if (e.target !== e.currentTarget) {
+      return;
+    }
     e.preventDefault();
-    this.close();
+    this._requestClose();
   }
 
   // The dialog was closed by the browser (a close request that cannot be canceled,

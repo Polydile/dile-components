@@ -90,7 +90,7 @@ With `output="images"` and no `filename`, each page that comes from a chosen ima
 ## Methods
 
 - **open(files)**: Opens the scanner with an empty document. `files` is optional: an array or `FileList` of images. With it, the capture step is skipped and each image goes through the corner adjustment, one after another, as if the user had chosen them with "Choose image" (only the first one without `multipage`). Cancelling the adjustment of an image skips it. Useful to straighten images the user already selected somewhere else, such as a file input or a drop zone. It returns a promise resolved when the scanner is opened. It can be called right after creating the element: before its first render it waits for it.
-- **close()**: Closes the scanner discarding the pages. Dispatches `dile-document-scan-cancelled` when the scanner was opened. Called while `open()` waits for the first render, it cancels the opening.
+- **close()**: Closes the scanner discarding the pages, without asking. Dispatches `dile-document-scan-cancelled` when the scanner was opened. Called while `open()` waits for the first render, it cancels the opening.
 
 The `resolvedLanguage` getter returns the two-letter code of the language of the texts (see [Language](#language)).
 
@@ -102,7 +102,7 @@ Both events bubble and are composed.
   - With `output="pdf"`: `detail` is `{ file, pages }`, where `file` is the PDF (`File`).
   - With `output="images"`: `detail` is `{ files, pages }`, where `files` is a `File[]` with one JPEG per page.
   - In both cases `pages` contains the JPEG of each page (`File[]`).
-- **dile-document-scan-cancelled**: Dispatched when the scanner is closed without saving (Cancel button, Esc key or `close()`). No `detail`.
+- **dile-document-scan-cancelled**: Dispatched when the scanner is closed without saving (Cancel button, Esc key or `close()`). No `detail`. When there are scanned pages, the Esc key and the Android back button ask for confirmation first, and the event is dispatched only if the user discards the document. The Cancel button and `close()` don't ask.
 
 The internal `dile-modal-opened` and `dile-modal-closed` events of the modal are stopped inside the component.
 
@@ -150,7 +150,7 @@ The English texts are exported as `DEFAULT_LABELS` (the same object as `SCANNER_
 import { DEFAULT_LABELS } from '@dile/scanner';
 ```
 
-Available keys: `title`, `captureHint`, `takePhoto`, `chooseImage`, `addPhoto`, `addImage`, `retakePhoto`, `replaceImage`, `adjustHint`, `notDetected`, `reset`, `useFullImage`, `accept`, `cancel`, `confirm`, `page`, `pageOf`, `pageScanned`, `pagesScanned`, `documentSize`, `rotate`, `adjust`, `moveBefore`, `moveAfter`, `remove`, `processing`, `readError`, `processError`, `sizeLimitReached`, `tooBig`, `sizeOf`, `filenamePrefix`, `topLeftCorner`, `topRightCorner`, `bottomRightCorner`, `bottomLeftCorner`.
+Available keys: `title`, `captureHint`, `takePhoto`, `chooseImage`, `addPhoto`, `addImage`, `retakePhoto`, `replaceImage`, `adjustHint`, `notDetected`, `reset`, `useFullImage`, `accept`, `cancel`, `confirm`, `page`, `pageOf`, `pageScanned`, `pagesScanned`, `documentSize`, `rotate`, `adjust`, `moveBefore`, `moveAfter`, `remove`, `processing`, `readError`, `processError`, `sizeLimitReached`, `tooBig`, `sizeOf`, `filenamePrefix`, `discardTitle`, `discardText`, `discard`, `keepScanning`, `topLeftCorner`, `topRightCorner`, `bottomRightCorner`, `bottomLeftCorner`.
 
 The `title` is also the accessible name of the dialog. The corner labels are used as the `aria-label` of the editor handles. With `multipage`, the subtitle is the number of pages followed by `pageScanned` or `pagesScanned` ("3 pages scanned"), each card shows `page`, the number, `pageOf` and the total ("Page 2 of 3"), and the save button adds the number of pages to `confirm` ("Save document (3)").
 

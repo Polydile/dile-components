@@ -2,6 +2,16 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Changed
+
+- With scanned pages, Escape and the Android back button no longer discard them right away: the scanner asks for confirmation. The Cancel button and `close()` work as before. It uses the new `dile-modal-close-request` event of `dile-modal`: with a version of `@dile/ui` without it, the scanner closes without asking, as before.
+
+### Added
+
+- Texts of the confirmation, in `labels` and `SCANNER_TEXTS`: `discardTitle`, `discardText`, `discard` and `keepScanning`.
+
 ## 0.5.0 - 2026-12-07
 
 ### Changed
