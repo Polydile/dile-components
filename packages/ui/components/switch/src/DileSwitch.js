@@ -83,6 +83,13 @@ export class DileSwitch extends DileCheckbox {
         checkedLabel: { type: String },
         /** Label shown when unchecked, with `useReactiveLabels`. Attribute: `uncheckedlabel`. */
         uncheckedLabel: { type: String },
+        /**
+         * Accessible name of the switch, when no visible text says what it turns on or off: a switch
+         * without label, or with `useReactiveLabels` and labels that only tell the state ("Yes" / "No").
+         * With `useReactiveLabels` the current label becomes the description. Ignored when there is
+         * slotted text, which already names the switch. Attribute `accessiblelabel`.
+         */
+        accessibleLabel: { type: String },
       };
     }
 
@@ -97,8 +104,9 @@ export class DileSwitch extends DileCheckbox {
                     aria-disabled="${this.disabled ? 'true' : 'false'}"
                     aria-required="${ifDefined(this.required ? 'true' : undefined)}"
                     aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
-                    aria-labelledby="${ifDefined(this._hasLabel ? `${this._id}-label` : undefined)}"
-                    aria-describedby="${ifDefined(this.message ? `${this._id}-message` : undefined)}"
+                    aria-label="${ifDefined(this._ariaLabel)}"
+                    aria-labelledby="${ifDefined(this._hasLabel && !this._ariaLabel ? `${this._id}-label` : undefined)}"
+                    aria-describedby="${ifDefined(this._describedBy)}"
                     tabindex="${this.disabled ? '-1' : '0'}"
                   ></button>
               </section>
@@ -117,6 +125,25 @@ export class DileSwitch extends DileCheckbox {
     /** True when there is a visible text to use as the accessible name of the switch */
     get _hasLabel() {
         return this.useReactiveLabels ? true : this._hasInner;
+    }
+
+    /** aria-label of the switch: accessibleLabel, unless the slotted text already names it */
+    get _ariaLabel() {
+        return this.accessibleLabel && (this.useReactiveLabels || !this._hasInner)
+            ? this.accessibleLabel
+            : undefined;
+    }
+
+    /** Ids of the description: the reactive label, when it is not the accessible name, and the message */
+    get _describedBy() {
+        const ids = [];
+        if (this._ariaLabel && this.useReactiveLabels) {
+            ids.push(`${this._id}-label`);
+        }
+        if (this.message) {
+            ids.push(`${this._id}-message`);
+        }
+        return ids.length ? ids.join(' ') : undefined;
     }
 
     /** @private Template of the state-dependent label. */

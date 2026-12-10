@@ -40,6 +40,8 @@ export class DileAjaxSwitch extends LitElement {
       checkedLabel: { type: String },
       /** Label shown when the switch is off. */
       uncheckedLabel: { type: String },
+      /** Accessible name of the switch: what it turns on or off. Needed when `checkedLabel` and `uncheckedLabel` only tell the state ("Yes" / "No"). The current label becomes the description. Attribute `accessiblelabel`. */
+      accessibleLabel: { type: String },
       /** Reflected. `true` while a request is running: the switch is disabled and a spinner is shown. */
       loading: { type: Boolean, reflect: true },
       /** HTTP method of the request: `get`, `post`, `put`, `delete` or `patch`. */
@@ -72,6 +74,7 @@ export class DileAjaxSwitch extends LitElement {
           useReactiveLabels
           checkedLabel="${this.checkedLabel}"
           uncheckedLabel="${this.uncheckedLabel}"
+          .accessibleLabel=${this.accessibleLabel}
           @dile-switch-changed=${this.save}
         ></dile-switch>
         <dile-spinner-icon ?active=${this.loading}></dile-spinner-icon>

@@ -100,6 +100,39 @@ describe('dile-switch accessibility', () => {
     expect(control(el).hasAttribute('aria-labelledby')).toBe(false);
   });
 
+  it('is named by accessibleLabel and described by the reactive label', async () => {
+    const el = await renderSwitch('<dile-switch useReactiveLabels checkedLabel="Yes" uncheckedLabel="No" accessibleLabel="Published"></dile-switch>');
+    const sw = control(el);
+    const description = () => el.shadowRoot.getElementById(sw.getAttribute('aria-describedby')).textContent.trim();
+    expect(sw.getAttribute('aria-label')).toBe('Published');
+    expect(sw.hasAttribute('aria-labelledby')).toBe(false);
+    expect(description()).toBe('No');
+
+    el.checked = true;
+    await el.updateComplete;
+    expect(sw.getAttribute('aria-label')).toBe('Published');
+    expect(description()).toBe('Yes');
+  });
+
+  it('keeps the reactive label in the description when there is a message', async () => {
+    const el = await renderSwitch('<dile-switch useReactiveLabels checkedLabel="Yes" uncheckedLabel="No" accessibleLabel="Published" message="Wrong"></dile-switch>');
+    const [label, message] = control(el).getAttribute('aria-describedby').split(' ').map((id) => el.shadowRoot.getElementById(id));
+    expect(label.textContent.trim()).toBe('No');
+    expect(message.getAttribute('message')).toBe('Wrong');
+  });
+
+  it('is named by accessibleLabel without a label', async () => {
+    const el = await renderSwitch('<dile-switch accessibleLabel="Published"></dile-switch>');
+    expect(control(el).getAttribute('aria-label')).toBe('Published');
+    expect(control(el).hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('ignores accessibleLabel when there is slotted text', async () => {
+    const el = await renderSwitch('<dile-switch accessibleLabel="Published">Notifications</dile-switch>');
+    expect(control(el).hasAttribute('aria-label')).toBe(false);
+    expect(control(el).hasAttribute('aria-labelledby')).toBe(true);
+  });
+
   it('marks disabled and required states', async () => {
     const el = await renderSwitch('<dile-switch disabled required>Terms</dile-switch>');
     const sw = control(el);

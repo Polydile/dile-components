@@ -40,6 +40,7 @@ Use the component.
 - **useReactiveLabels**: Boolean, this property indicates that the component have to use the switch reactive labels (`checkedLabel` and `uncheckedLabels`).
 - **checkedLabel**: The label to the checked state (when `useReactiveLabels` is set to `true`)
 - **uncheckedLabel**: The label to the unchecked state (when `useReactiveLabels` is set to `true`)
+- **accessibleLabel**: String, accessible name of the switch when no visible text says what it turns on or off: a switch without label, or with reactive labels that only tell the state ("Yes" / "No"). Ignored when there is slotted text. Exposed via `accessiblelabel`.
 - **message**: A message shown under the switch (used by forms to show validation errors).
 - **errored**: Boolean, marks the switch as errored: the message gets the error style and the control gets `aria-invalid="true"`.
 - **hideErrorOnInput**: Boolean, hides the error message when the user toggles the switch.
@@ -57,7 +58,8 @@ There is a special ```value``` property. This is not a actual component property
 ### Accessibility
 
 - The focusable control is a `<button>` with `role="switch"` and `aria-checked`, so screen readers announce it as a switch and its on/off state.
-- It is named with `aria-labelledby` by its text: the slotted content or, with `useReactiveLabels`, the current `checkedLabel` / `uncheckedLabel`. Without text it has no accessible name, so provide one.
+- It is named with `aria-labelledby` by its text: the slotted content or, with `useReactiveLabels`, the current `checkedLabel` / `uncheckedLabel`. Without text, set `accessibleLabel` to name it.
+- With `useReactiveLabels`, labels like "Yes" / "No" don't say what the switch is for. Set `accessibleLabel` too: it becomes the accessible name (`aria-label`) and the current label is announced as the description.
 - `aria-disabled`, `aria-required` and `aria-invalid` (when `errored`) reflect the field state. A disabled switch is removed from the tab order.
 - When there is a `message`, the control is linked to it with `aria-describedby`.
 - Keyboard: Space and Enter toggle the switch.
@@ -93,6 +95,14 @@ Custom property | Description | Default
 
 ```html:preview
 <dile-switch name="name"></dile-switch>
+```
+
+## Reactive labels
+
+The labels only tell the state, so `accessibleLabel` names the switch for screen readers.
+
+```html:preview
+<dile-switch useReactiveLabels checkedLabel="Yes" uncheckedLabel="No" accessibleLabel="Published"></dile-switch>
 ```
 
 ## Disabled switch
