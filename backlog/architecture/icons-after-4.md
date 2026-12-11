@@ -16,7 +16,47 @@ Done since then:
 - Drop `@dile/icons` from the `dependencies` of `@dile/ui` (5.0), `@dile/crud`, `@dile/editor` and `@dile/lib`. Nothing imports it, but removing it can break the apps that use it without installing it. The specs still use it for template icons: move it to the dev dependencies of the root.
 - Deprecate `@dile/icons` on npm.
 
-### 2. Optional, later
+### 2. Optional, to evaluate later
 
-- A build plugin (separate package) that scans templates and HTML for `icon="family.name"` and adds the imports, like unplugin-icons: no runtime cost and no flash.
-- iconlib 3.0 (a major of iconlib): a data registry (`registerIcon('lucide.timer', svg)` and one renderer) instead of ~25,000 custom element definitions. Lighter modules and a cheaper lookup.
+Two independent ideas. Neither is needed now: the icon loader already removes much of the work of importing icons by hand.
+
+#### A build plugin that adds the imports
+
+Today an icon needs its name and its import:
+
+```js
+import '@dile/iconlib/lucide-icons/house.js';
+
+html`<dile-icon icon="lucide.house"></dile-icon>`
+```
+
+With the plugin (a separate package, like unplugin-icons) only `icon="lucide.house"` is written: at build time it scans the templates and the HTML for `icon="family.name"` and adds the imports.
+
+| | Icon loader (done) | Build plugin (idea) |
+|---|---|---|
+| When it acts | In the browser, when the icon is shown | At build time |
+| Visible effect | The icon can take a moment to appear | Shown from the start |
+| Needs a bundler | No | Yes |
+| Dynamic names (`icon=${item.icon}`) | Yes, if the loader can import them | No: the name is not written in the code |
+
+Because of the last row, apps with icon names that come from data still need the loader or manual imports.
+
+**Worth it if** there are apps built with a bundler that write many fixed icons.
+
+#### iconlib 3.0: a data registry (major of iconlib)
+
+Today each icon is a custom element: `house.js` defines a class and registers `<dile-lucide-icon-house>`. There are ~25,000 modules like that, although an app only loads the ones it imports. The idea is that each module only has the drawing, and one element renders them all:
+
+```js
+// Now: a class and a tag per icon
+class DileIconlibHouse extends DileBaseIcon { /* ... */ }
+customElements.define('dile-lucide-icon-house', DileIconlibHouse);
+
+// 3.0: only the data
+registerIcon('lucide.house', '<svg>...</svg>');
+```
+
+- Pros: somewhat smaller modules, and fewer elements in the page (no element inside another for each icon).
+- Cons: tags like `<dile-lucide-icon-house>` would disappear, unless a compatibility layer keeps them. That is why it needs a major version. `icon="lucide.house"` would not change.
+
+**Worth it if** a real weight or performance problem is measured: with a few dozen icons per app the gain would be small.
