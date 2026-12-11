@@ -1,12 +1,14 @@
 import { LitElement, html, css } from 'lit';
 import '../../icon/icon.js';
+import { showInTopLayer, hideFromTopLayer } from '../../../lib/top-layer/top-layer.js';
 
 /**
  * Shows a short message that floats up and fades out above the slotted element, for
  * quick feedback like "Copied!" or "Saved". Call `show()` to display it; several
  * calls in a row stack with a small delay.
  *
- * The floating message is appended to `document.body`. Its CSS custom properties are
+ * The floating message is appended to `document.body` and shown in the browser top layer (Popover API), so it
+ * is painted over the opened modals (`dile-modal`, `dile-spinner-modal`). Its CSS custom properties are
  * read from the component when the message is created.
  *
  * @slot - The element the message is anchored to (the first child element is used to compute the position).
@@ -120,7 +122,13 @@ export class DileFloatingFeedback extends LitElement {
       padding: padding,
       borderRadius: borderRadius,
       animation: `dile-floating-feedback-animation ${this.duration}ms ease-out forwards`,
-      animationDelay: delay + 'ms'
+      animationDelay: delay + 'ms',
+      // Reset the browser styles of the popover
+      right: 'auto',
+      bottom: 'auto',
+      margin: '0',
+      border: 'none',
+      overflow: 'visible'
     });
 
     // Create content container (flexbox if there's an icon)
@@ -173,10 +181,12 @@ export class DileFloatingFeedback extends LitElement {
 
     // Add to document body
     document.body.appendChild(floatingElement);
+    showInTopLayer(floatingElement);
 
     // Remove element after animation completes
     const totalTime = this.duration + delay;
     setTimeout(() => {
+      hideFromTopLayer(floatingElement);
       floatingElement.remove();
       this.activeInstances.delete(instanceId);
     }, totalTime);

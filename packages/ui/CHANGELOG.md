@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-floating-feedback`, `dile-copy-text`: the message is shown in the browser top layer (Popover API), so it is painted over an opened `dile-modal`. It was hidden behind the modal.
+
 ## 4.3.1 - 2026-12-11
 
 - `dile-hamburger`: the inner button has `aria-expanded`, which follows `active`, and a new `accessibleLabel` property names it. The default name is now "Navigation menu" (it was "Open navigation menu"), translated to the language of the component.

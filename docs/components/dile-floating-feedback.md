@@ -11,6 +11,8 @@ tags: feedback
 
 Web Component that displays a floating feedback message above the component with optional icon support.
 
+The message is shown in the browser top layer (Popover API), so it is also visible over an opened `dile-modal`.
+
 ## Installation
 
 ```bash

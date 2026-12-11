@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import './floating-feedback.js';
+import '../modal/modal.js';
 import { doneIcon } from '@dile/icons/index.js';
 import '@dile/iconlib/material-icons/done.js';
 
@@ -28,6 +29,37 @@ describe('dile-floating-feedback', () => {
     el.show();
 
     expect(document.body.querySelector('.dile-floating-feedback-text')).toBeTruthy();
+  });
+});
+
+describe('dile-floating-feedback over a modal', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    const styles = document.getElementById('dile-floating-feedback-styles');
+    if (styles) styles.remove();
+  });
+
+  it('shows the message in the top layer, next to its anchor, and removes it', async () => {
+    document.body.innerHTML = `
+      <dile-modal>
+        <dile-floating-feedback feedback="Copied!" duration="100"><button>Copy</button></dile-floating-feedback>
+      </dile-modal>`;
+    const modal = document.body.querySelector('dile-modal');
+    await modal.updateComplete;
+    modal.open();
+    await modal.updateComplete;
+
+    const el = document.body.querySelector('dile-floating-feedback');
+    el.show();
+
+    const message = document.body.querySelector('.dile-floating-feedback-text');
+    expect(message.matches(':popover-open')).toBe(true);
+    const anchor = el.querySelector('button').getBoundingClientRect();
+    expect(parseFloat(getComputedStyle(message).top)).toBeCloseTo(anchor.top, 0);
+    expect(getComputedStyle(message).borderTopWidth).toBe('0px');
+    expect(getComputedStyle(message).marginTop).toBe('0px');
+
+    await vi.waitFor(() => expect(message.isConnected).toBe(false));
   });
 });
 
