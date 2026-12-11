@@ -1,6 +1,6 @@
 {
   "name": "@dile/ui",
-  "version": "4.3.0",
+  "version": "4.3.1",
   "description": "UI Core components from dile-components.",
   "customElements": "custom-elements.json",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@dile/utils",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Utility Components of Diverse Uses Based on the Lit Library and Web Components Standard.",
   "customElements": "custom-elements.json",
   "scripts": {

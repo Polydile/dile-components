@@ -1,6 +1,6 @@
 {
   "name": "@dile/editor",
-  "version": "4.1.1",
+  "version": "4.1.2",
   "description": "Flexible Web Component for rich text editing with WYSIWYG and Markdown support. Easy to integrate, customizable UI, powered by ProseMirror.",
   "keywords": [
     "markdown",
