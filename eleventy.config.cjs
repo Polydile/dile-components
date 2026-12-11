@@ -14,9 +14,10 @@ const path = require('path');
 const fs = require('fs-extra');
 const markdownIt = require('markdown-it');
 const markdownItAttrs = require('markdown-it-attrs');
+const headingIds = require('./docs/_utilities/heading-ids.cjs');
 
 module.exports = async function(eleventyConfig) {
-  const md = markdownIt({ html: true }).use(markdownItAttrs);
+  const md = markdownIt({ html: true }).use(markdownItAttrs).use(headingIds);
   eleventyConfig.setLibrary('md', md);
 
   const EleventyPluginVite = (await import("@11ty/eleventy-plugin-vite")).default;

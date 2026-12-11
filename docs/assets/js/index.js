@@ -115,3 +115,12 @@ document.addEventListener('DOMContentLoaded', function() {
     el.removeAttribute('dile-cloak');
   });
 })
+
+// The components change the height of the page while they load, after the browser has started to scroll
+// to the section of the URL: scroll again once they are ready. Going back or reloading keeps its position.
+window.addEventListener('load', () => {
+  const [navigation] = performance.getEntriesByType('navigation');
+  if (location.hash && navigation?.type === 'navigate') {
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
+  }
+});
