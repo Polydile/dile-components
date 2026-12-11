@@ -2,11 +2,14 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## 4.4.0 - 2026-12-11
+
+- Deprecated `dile-social-icon`: use `dile-icon` with the brand icons of `@dile/iconlib` (`icon="tabler.brand-github"`, importing `@dile/iconlib/tabler-icons/brand-github.js`), and `--dile-icon-color` / `--dile-icon-size`. It still works in 4.x, logs no warning and will be removed in the next major version. See the [migration](https://dile-components.com/components/dile-social-icon/#migrating-to-dile-icon).
+
 ## 4.3.3 - 2026-12-11
 
 - `dile-input-mask`: the letters and digits of the fixed text of the mask, like the prefix of `+34 000 000 000`, are no longer mixed with `value` when typing, deleting or pasting. A pasted text can have the prefix or not. If you removed the prefix from `value` in your code, remove that workaround.
 - `dile-input-mask`: a backslash in `mask` makes the next character fixed text, so `A`, `a`, `X`, `x` and `0` can be used in it: `+3\0 000`, `E\xt 000`. If a mask has a backslash as a separator, write it twice.
-- Deprecated `dile-social-icon`: use `dile-icon` with the brand icons of `@dile/iconlib` (`icon="tabler.brand-github"`, importing `@dile/iconlib/tabler-icons/brand-github.js`), and `--dile-icon-color` / `--dile-icon-size`. It still works in 4.x, logs no warning and will be removed in the next major version. See the [migration](https://dile-components.com/components/dile-social-icon/#migrating-to-dile-icon).
 
 ## 4.3.2 - 2026-12-11
 
