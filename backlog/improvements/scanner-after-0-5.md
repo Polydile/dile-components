@@ -11,7 +11,7 @@
 - Tests: `scanner.spec.js`, `scanner-ml.spec.js`, `scanner-ml-loading.spec.js` (Vitest browser mode, `npx vitest run packages/scanner`), helpers in `test/scanner-test-helpers.js`.
 - Docs: `docs/components/dile-scanner.md`. Demo: `demos/scanner/dile-scanner.html`. Changelog: `packages/scanner/CHANGELOG.md`.
 
-These items came out of the review before the 0.5.0 release (the release that moved to `@dile/ui` 4). None of them is breaking. Delete each section when it is solved, and the file when all are.
+These items came out of the review before the 0.5.0 release (the release that moved to `@dile/ui` 4). None of them is breaking. Checked again at 0.6.1: the four are still pending. Delete each section when it is solved, and the file when all are.
 
 ## 1. A relative `mlAssetsUrl` breaks the ML runtime
 
@@ -39,6 +39,6 @@ Proposal: `role="status"` on `.busy`, or a single visually hidden live region th
 
 ## 4. Manual check on iOS Safari: file inputs from the native dialog
 
-Since `@dile/ui` 4, `dile-modal` is a native `<dialog>` opened with `showModal()`, so everything outside it is inert. The scanner's file inputs (`#camerainput`, `#galleryinput`) are siblings of `dile-modal` in the shadow root, outside the dialog. The buttons inside the dialog call `input.click()` on them.
+Since `@dile/ui` 4, `dile-modal` is a native `<dialog>` opened with `showModal()`, so everything outside it is inert. The scanner's file inputs (`#camerainput`, `#galleryinput`) are siblings of its two `dile-modal` in the shadow root, outside the dialog. The buttons inside the dialog call `input.click()` on them.
 
 This was checked in Chromium with Playwright, and the file chooser opens. It was not checked in Safari (iOS and macOS) or Firefox. On a phone, check that "Take photo" opens the camera and "Choose image" opens the gallery (build + `vite preview --host`, see the Tips of the docs page). If a browser blocks it, move the inputs inside `dile-modal` (inside the slotted content).

@@ -38,7 +38,8 @@ Subclass, not composition: `class DileCrudTreeView extends DileAxios(DileTreeVie
 
 ### Changes needed in `dile-tree-view` first
 
-- ~~**Restoring an expanded lazy branch**~~: done. `dile-tree-view` now loads a lazy branch whenever it ends up expanded and visible (the `expanded` property, a node's `expanded` flag, or data changes), with one request per branch and the same events.
+`dile-tree-view` already loads a lazy branch whenever it ends up expanded and visible (the `expanded` property, a node's `expanded` flag, or data changes), with one request per branch. Only this is missing:
+
 - **Reloading a branch:** a `reloadBranch(value)` method in `dile-tree-view`, tracked in `backlog/improvements/tree-view-reload-branch.md`.
 
 ## Proposed API

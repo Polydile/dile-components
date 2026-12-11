@@ -10,10 +10,12 @@
 
 ## Proposed change
 
-Render the radios as one group: either all the `<input type="radio" name=...>` in the shadow root of `dile-rating-scale-question` (the option element only draws the circle), or `role="radiogroup"` / `role="radio"` with `aria-checked` and roving `tabindex`. Use the `fieldset` that already exists with a `legend` from the question text.
+Render the radios as one group: either all the `<input type="radio" name=...>` in the shadow root of `dile-rating-scale-question` (the option element only draws the circle), or `role="radiogroup"` / `role="radio"` with `aria-checked` and roving `tabindex`. Keep the `fieldset` and the `legend` with the `label` that it already has.
 
 ## Constraints
 
 - No major needed: `name`, `value`, `element-changed` and the CSS custom properties stay the same. The `@internal` option element can change.
-- `getValidationAnchor()` / focus in the question (around line 305) reads the first option's inner input: update it.
+- The `el` getter of the question (the control the browser points to on a validation error) reads the inner input of the first option, and `doSelection()` sets `selected` in each option: update them.
+- The options in the middle have no text (`getOptions()` only labels the ends and the neutral one): give every radio an accessible name.
+- `disabled` is only checked when the value changes: disable the radios too.
 - Update `rating-scale-question.spec.js` (keyboard, roles) and the docs.

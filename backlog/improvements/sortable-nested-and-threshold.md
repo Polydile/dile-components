@@ -4,7 +4,7 @@
 
 `dile-sortable` lives in `packages/ui/components/sortable/` (`src/DileSortable.js`, test `sortable.spec.js`, docs `docs/components/dile-sortable.md`, demo `demos/ui/dile-sortable.html`). It reorders its direct light DOM children by a `data-sortable-handle` (which can be inside an item's shadow DOM), previews with transforms and emits `dile-sortable-change` `{ from, to }`. Keyboard: Alt+↑/↓ on a focused handle.
 
-These improvements are independent from the reordering of `dile-tree-view` (its `sortable` property), which has its own implementation. Both share the low-level drag mechanics in `packages/ui/lib/drag/pointerDrag.js` (pointer capture, threshold, autoscroll): the threshold already exists there (`startPointerDrag(host, e, { threshold })`), so `dile-sortable` only has to pass it.
+These improvements are independent from the reordering of `dile-tree-view` (its `sortable` property), which has its own implementation. Both share the low-level drag mechanics in `packages/ui/lib/drag/pointerDrag.js` (pointer capture, threshold, autoscroll): the threshold already exists there (`startPointerDrag(host, e, { threshold })`), so `dile-sortable` has to pass it and move its own `preventDefault()` and drag state after the threshold (see `onRelease`).
 
 ## Problems
 

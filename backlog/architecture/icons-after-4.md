@@ -13,7 +13,8 @@ Done since then:
 
 ### 1. Next major versions
 
-- Drop `@dile/icons` from the `dependencies` of `@dile/ui` (5.0), `@dile/crud`, `@dile/editor` and `@dile/lib`. Nothing imports it, but removing it can break the apps that use it without installing it. The specs still use it for template icons: move it to the dev dependencies of the root.
+- Drop `@dile/icons` from the `dependencies` of `@dile/ui` (5.0), `@dile/crud`, `@dile/editor` and `@dile/lib`. The components don't import it, but removing it can break the apps that use it without installing it. Some specs still use it for template icons: move it to the dev dependencies of the root.
+- Before that (no major needed), stop using it in the docs and the demos, which still teach it: `grep -rlE "from ['\"]@dile/icons" docs demos --exclude-dir=_site`. Use `"family.name"` strings and keep one example with an inline Lit template. `docs/icons/material-icons-legacy.md` stays until the package is retired.
 - Deprecate `@dile/icons` on npm.
 
 ### 2. Optional, to evaluate later
