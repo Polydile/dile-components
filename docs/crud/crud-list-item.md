@@ -217,6 +217,7 @@ The item component accepts the following CSS custom properties to customize its 
 | `--dile-crud-list-item-width` | Width for the item container | `100%` |
 | `--dile-crud-list-item-padding` | Padding for list items | `0.5rem 0.5rem` (mobile) / `0.5rem 1rem` (550px+) |
 | `--dile-crud-list-item-line-separator` | Border style between items | `1px solid #ddd` |
+| `--dile-crud-list-item-last-line-separator` | Bottom border of the last item. Use `none` to keep the line only between items | `--dile-crud-list-item-line-separator`, then `1px solid #ddd` |
 | `--dile-crud-list-item-action-button-background-color` | Background color for action buttons | `transparent` |
 | `--dile-crud-list-item-action-button-border-color` | Border color for action buttons | `transparent` |
 | `--dile-crud-list-item-action-button-hover-background-color` | Hover background color for action buttons | `var(--dile-neutral-color)` fallback to `#f1f5f9` |

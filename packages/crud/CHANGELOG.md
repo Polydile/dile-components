@@ -7,6 +7,8 @@ Notable changes of the package. Older versions are only recorded in the git hist
 ### Added
 
 - Image library of a REST resource: `dile-crud-image-library` (grid of images with upload, selection and deletion), `dile-crud-image-library-dialog` (modal to pick an image and save its alternative text, with the contract of the image dialog of `dile-editor`) and `createImageLibraryUploader()` (an `imageUploader` for `dile-editor` that uploads to the same resource). The REST contract is in the docs page "Image library". Import them from `@dile/crud/components/image-library/`.
+- `dile-crud-list`: `--dile-crud-list-padding` custom property (default `0 0 1rem 0`): the padding of the list, whose bottom space was fixed.
+- `dile-crud-list-item`: `--dile-crud-list-item-last-line-separator` custom property: the bottom border of the last item. Set it to `none` to keep the line only between the items. Without it, the last item looks like the others.
 
 ### Changed
 

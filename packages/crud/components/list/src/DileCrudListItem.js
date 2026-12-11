@@ -17,6 +17,7 @@ import '../crud-item-actions.js';
  * @cssprop [--dile-crud-list-item-width=100%] - Width of the host.
  * @cssprop --dile-crud-list-item-padding - Padding of the item. Defaults to `0.5rem 0.5rem`, and `0.5rem 1rem` from 550px.
  * @cssprop [--dile-crud-list-item-line-separator=1px solid #ddd] - Bottom border between items.
+ * @cssprop --dile-crud-list-item-last-line-separator - Bottom border of the last item. Defaults to `--dile-crud-list-item-line-separator`, then `1px solid #ddd`.
  */
 export class DileCrudListItem extends LitElement {
   static styles = [
@@ -33,6 +34,9 @@ export class DileCrudListItem extends LitElement {
         align-items: center;
         padding: var(--dile-crud-list-item-padding, 0.5rem 0.5rem);
         border-bottom: var(--dile-crud-list-item-line-separator, 1px solid #ddd);
+      }
+      :host(:last-child) section {
+        border-bottom: var(--dile-crud-list-item-last-line-separator, var(--dile-crud-list-item-line-separator, 1px solid #ddd));
       }
       dile-checkbox {
         margin-right: 0.5rem;

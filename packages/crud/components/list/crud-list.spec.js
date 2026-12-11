@@ -589,6 +589,52 @@ describe('dile-crud-list initial sort from config', () => {
   });
 });
 
+describe('dile-crud-list item separators and padding', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function createList(style = {}) {
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.config = new CrudConfigBuilder('https://example.test/api/customers', {
+      templates: { item: (item) => html`<span>${item.name}</span>` },
+    }).getConfig();
+    el.elements = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }];
+    el.loading = false;
+    Object.entries(style).forEach(([name, value]) => el.style.setProperty(name, value));
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const items = [...el.shadowRoot.querySelectorAll('dile-crud-list-item')];
+    await Promise.all(items.map((item) => item.updateComplete));
+    const borders = items.map((item) => getComputedStyle(item.shadowRoot.querySelector('section')).borderBottomWidth);
+    return { el, borders };
+  }
+
+  it('shows the separator in every item and keeps the bottom space by default', async () => {
+    const { el, borders } = await createList();
+
+    expect(borders).toEqual(['1px', '1px', '1px']);
+    expect(getComputedStyle(el).padding).toBe('0px 0px 16px');
+  });
+
+  it('uses --dile-crud-list-item-line-separator also in the last item', async () => {
+    const { borders } = await createList({ '--dile-crud-list-item-line-separator': '3px solid red' });
+
+    expect(borders).toEqual(['3px', '3px', '3px']);
+  });
+
+  it('removes only the last separator with --dile-crud-list-item-last-line-separator', async () => {
+    const { el, borders } = await createList({
+      '--dile-crud-list-item-last-line-separator': 'none',
+      '--dile-crud-list-padding': '0',
+    });
+
+    expect(borders).toEqual(['1px', '1px', '0px']);
+    expect(getComputedStyle(el).padding).toBe('0px');
+  });
+});
+
 describe('dile-crud-list select all', () => {
   afterEach(() => {
     document.body.innerHTML = '';

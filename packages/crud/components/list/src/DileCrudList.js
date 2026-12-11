@@ -32,6 +32,7 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @fires crud-pagination-next - From the pagination links, when the user clicks the next page button. The list loads the next page itself; listen to it to react to the navigation. Bubbles and is composed. No `detail`.
  * @fires dile-chip-icon-click - From the active filter chips, when the user clicks the close icon of a chip. Bubbles and is composed. `detail`: `{ name }`: the name of the filter (`"keyword"` for the search keyword).
  * @cssprop --dile-background-color - Background color of the list. Defaults to `#ffffff`.
+ * @cssprop [--dile-crud-list-padding=0 0 1rem 0] - Padding of the list.
  * @cssprop --dile-crud-list-summary-background-color - Background color of the summary bar. Defaults to `--dile-primary-light-color`, then `#999`.
  * @cssprop --dile-crud-list-summary-color - Text color of the summary bar. Defaults to `--dile-on-primary-light-color`, then `#fff`.
  * @cssprop --dile-primary-light-color - Theme color used as the background of the summary bar.
@@ -83,7 +84,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
         css`
             :host {
                 display: block;
-                padding: 0 0 1rem 0;
+                padding: var(--dile-crud-list-padding, 0 0 1rem 0);
                 background-color: var(--dile-background-color, #ffffff);
             }
             

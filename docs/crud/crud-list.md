@@ -97,6 +97,7 @@ You can customize it using CSS Custom Properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------
+--dile-crud-list-padding | Padding of the list | 0 0 1rem 0
 --dile-crud-list-summary-background-color | Background color of the summary section | var(--dile-primary-light-color, #999)
 --dile-crud-list-summary-color | Text color of the summary section | var(--dile-on-primary-light-color, #fff)
 --dile-crud-list-summary-font-size | Font size of the summary section | 0.8rem
