@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.0.3 - 2026-12-11
 
 - `dile-datepicker`: new `valueFormat` property. With `valueFormat="iso"` the field still shows the date in the format of the locale, but `value` (and the data of the forms) is always `YYYY-MM-DD`. The default, `"locale"`, doesn't change.
 
