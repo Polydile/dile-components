@@ -1,7 +1,8 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '../../icon/icon.js';
-import { searchIcon, clearIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/search.js';
+import '@dile/iconlib/material-icons/clear.js';
 import { dileText } from '../../../lib/language/texts.js';
 
 /**
@@ -197,7 +198,7 @@ export class DileInputSearch extends LitElement {
               ?disabled="${this.disabled}"
             >
               <dile-icon 
-                .icon="${this.value.length ? clearIcon : searchIcon}"
+                .icon="${this.value.length ? 'material.clear' : 'material.search'}"
                 aria-hidden="true"
               ></dile-icon>
             </button>

@@ -23,6 +23,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - The `icon` of a `ToolbarItem` can also be the `"family.name"` string of an `@dile/iconlib` icon (`'lucide.house'`), as `dile-icon` renders it.
 
+### Changed
+
+- The internal icons come from `@dile/iconlib` instead of `@dile/icons`, with the same look. The `icon` of the default toolbar items is a `"material.name"` string. `@dile/iconlib` is now a peer dependency, as it already was of `@dile/ui` 4.
+
 ## 4.0.0 - 2026-12-07
 
 Major version (4.0.0): it needs `@dile/ui` 4, renames the events of the link and image dialogs and removes a misspelled CSS custom property. Follow the upgrade guide below, and the one of `@dile/ui` 4 (`packages/ui/CHANGELOG.md`, "Upgrading from 3.x") if you use its components in your own code.

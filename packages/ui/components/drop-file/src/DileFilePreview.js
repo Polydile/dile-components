@@ -1,5 +1,10 @@
 import { LitElement, html, css } from 'lit';
-import { clearIcon, imageIcon, pdfIcon, videocamIcon, draftIcon, folderZipIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/clear.js';
+import '@dile/iconlib/material-icons/image.js';
+import '@dile/iconlib/material-icons/picture-as-pdf.js';
+import '@dile/iconlib/material-icons/videocam.js';
+import '@dile/iconlib/material-icons/folder-zip.js';
+import { draftIcon } from '../../../lib/icons/icons.js';
 import '../../icon/icon.js';
 import { dileText } from '../../../lib/language/texts.js';
 
@@ -67,7 +72,10 @@ export class DileFilePreview extends LitElement {
       fileName: { type: String },
       /** Extension of `fileName`, in lower case. Calculated when `fileName` changes. */
       fileExtension: { type: String },
-      /** Icon of the file type. Calculated from `fileExtension` when `fileName` changes. */
+      /**
+       * Icon of the file type, as the `icon` of `dile-icon`. Calculated from `fileExtension` when `fileName` changes.
+       * @type {string|import('lit').TemplateResult}
+       */
       fileIcon:  { type: Object },
       /** Text shown before the name, followed by a colon (e.g. `"Selected file"`). Attribute `selectedfilelabel`. Default: "Selected file", translated to the language of the element (see `DILE_TEXTS`). */
       selectedFileLabel: { type: String },
@@ -80,19 +88,19 @@ export class DileFilePreview extends LitElement {
     this.availableExtensions = [
       {
         extensions: ['png', 'jpg', 'jpeg', 'gif'],
-        icon: imageIcon, 
+        icon: 'material.image',
       },
       {
         extensions: ['pdf'],
-        icon: pdfIcon, 
+        icon: 'material.picture-as-pdf',
       },
       {
         extensions: ['mp4', 'avi', 'mkv', 'mov'],
-        icon: videocamIcon,
+        icon: 'material.videocam',
       },
       {
         extensions: ['zip', 'gz', 'rar'],
-        icon: folderZipIcon,
+        icon: 'material.folder-zip',
       },
     ]
   }
@@ -108,7 +116,7 @@ export class DileFilePreview extends LitElement {
               type="button"
               aria-label="${dileText(this, 'dropFile.remove', { name: this.fileName })}"
               @click=${this.dispatchClear}
-            ><dile-icon class="clearicon" .icon="${clearIcon}"></dile-icon></button>
+            ><dile-icon class="clearicon" icon="material.clear"></dile-icon></button>
           </div>
         `
         : ''

@@ -1,6 +1,9 @@
 import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/button/button.js';
-import { checkboxBlankIcon, arrowDropDownIcon, checkboxCheckedIcon, closeIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/check-box-outline-blank.js';
+import '@dile/iconlib/material-icons/arrow-drop-down.js';
+import '@dile/iconlib/material-icons/check-box.js';
+import '@dile/iconlib/material-icons/highlight-off.js';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
@@ -156,7 +159,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
         <dile-menu-overlay>
           <dile-button no-wrap small .icon="${this.selectIcon(this.mainChecked)}" slot="trigger">
             <div>${this.translations.select} <span class="desk">${this.translations.all}</span></div>
-            <dile-icon .icon=${arrowDropDownIcon} class="drop"></dile-icon>
+            <dile-icon icon="material.arrow-drop-down" class="drop"></dile-icon>
           </dile-button>
           <div slot="content" class="content">
             ${this.disablePagination
@@ -218,7 +221,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
         aria-disabled=${disabled ? 'true' : 'false'}
         @click=${disabled ? null : this.clearSelection}
       >
-        <dile-icon .icon=${closeIcon} class="drop"></dile-icon>
+        <dile-icon icon="material.highlight-off" class="drop"></dile-icon>
         <span class="label">${this.translations.clear_selection}${disabled ? '' : ` (${this.selectedCount})`}</span>
       </button>
     `;
@@ -233,7 +236,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
   }
 
   selectIcon(checked) {
-    return checked ? checkboxCheckedIcon : checkboxBlankIcon;
+    return checked ? 'material.check-box' : 'material.check-box-outline-blank';
   }
 
   checkPageItems(e) {

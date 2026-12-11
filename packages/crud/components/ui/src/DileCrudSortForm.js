@@ -2,7 +2,7 @@ import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/order-switch/order-switch.js';
 import '@dile/ui/components/radio-group/radio-group.js';
 import '@dile/ui/components/radio-group/radio.js';
-import { sortIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/sort.js';
 import '../crud-list-options.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
@@ -86,7 +86,7 @@ export class DileCrudSortForm extends DileI18nMixin(LitElement) {
 
   render() {
     return html`
-        <dile-crud-list-options class="action-controller" .icon="${sortIcon}" label="${this.translations.sort_label}">
+        <dile-crud-list-options class="action-controller" icon="material.sort" label="${this.translations.sort_label}">
             <dile-radio-group 
                 name="selector" 
                 @dile-radio-group-changed=${this.radioGroupChanged}

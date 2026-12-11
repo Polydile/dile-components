@@ -4,7 +4,7 @@ import '@dile/iconlib/lucide-icons/clock.js';
 import '../../menu-overlay/menu-overlay.js';
 import '../../wheel-picker/wheel-picker.js';
 import '../../icon/icon.js';
-import { doneIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/done.js';
 import { resolveLanguage, resolveLanguageCode } from '../../../lib/language/language.js';
 import { dileText } from '../../../lib/language/texts.js';
 import {
@@ -564,7 +564,7 @@ export class DileTimePicker extends DileInputIcon {
             title="${(this.acceptLabel ?? dileText(this, 'timePicker.accept', undefined, this.language || this.locale))}"
             @click=${this.accept}
           >
-            <dile-icon rounded .icon=${doneIcon}></dile-icon>
+            <dile-icon rounded icon="material.done"></dile-icon>
           </button>
         </div>
       </div>

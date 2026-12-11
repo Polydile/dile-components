@@ -36,6 +36,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-tooltip`: it only adds a tab stop (`tabindex="0"`) when its content has no focusable element. With a button or a link, also inside another component, there were two tab stops for one control. The tooltip text is now the accessible description of the element that gets the focus, so screen readers read it. `dile-input-icon` gets the fix too.
 - `dile-chip-tooltip`: the chip is the focusable element, described by `message`. Without `label`, `message` is its accessible name.
 - `dile-tooltip`, `dile-chip-tooltip`: the `--dile-tooltip-focus-outline-*` custom properties had no effect, and now they style the focus outline. The default color is `--dile-on-background-color`, then `#303030` (it was documented as `#12c9e9`, with too little contrast on white).
+- All the components: the internal icons come from `@dile/iconlib` instead of `@dile/icons`, with the same look. If your tests look for an `svg` in the shadow root of `dile-icon`, `dile-info-box`, `dile-accordion-item` or `dile-data-grid`, it is now inside a `dile-iconlib`. `fileIcon` of `dile-file-preview` is a `"material.name"` string, except for the generic file icon. `@dile/icons` is still a dependency during 4.x, for the apps that import it without installing it.
 
 ## 4.0.0 - 2026-12-07
 

@@ -3,7 +3,7 @@
 Components, mixins and helpers to build complete applications with Dile Components: state management with Redux Toolkit, routing and user feedback (toasts, loading and modal messages).
 
 ```bash
-npm install @dile/lib @dile/ui @reduxjs/toolkit
+npm install @dile/lib @dile/ui @dile/iconlib @reduxjs/toolkit
 ```
 
 Import each piece from its entry point (`@dile/lib/state.js`, `@dile/lib/redux.js`, `@dile/lib/app-modal-feedback.js`...) so the app loads only what it uses: see [Import paths](https://dile-components.com/lib/#import-paths).

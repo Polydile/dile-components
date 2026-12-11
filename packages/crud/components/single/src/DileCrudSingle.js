@@ -4,7 +4,7 @@ import '@dile/ui/components/button/button.js';
 import '@dile/ui/components/select/select.js';
 import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/pages/pages.js';
-import { editIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/edit.js';
 import { DileCrudMixin } from '../../../lib/DileCrudMixin.js';
 import '../../crud/crud.js';
 import '../../detail/crud-detail.js';
@@ -421,7 +421,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
     return html`
       <div class="actions" @action-success=${this.actionSuccess}>
           ${!this.config?.customization?.disableEdit ? html`
-            <dile-button class="edit-action" .icon="${editIcon}" @click=${this.edit}>
+            <dile-button class="edit-action" icon="material.edit" @click=${this.edit}>
               ${this.startUpdateLabelComputed(this.config.labels.startUpdateAction, this.translations)}
             </dile-button>
           ` : ''}

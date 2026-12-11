@@ -1,5 +1,5 @@
 import { html, css } from 'lit';
-import { draftIcon } from '@dile/icons';
+import { draftIcon } from './icons.js';
 import {
   readDraft,
   writeDraft,

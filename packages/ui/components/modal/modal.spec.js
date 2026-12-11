@@ -277,8 +277,7 @@ describe('dile-modal', () => {
     expect(styles.width).toBe('32px');
     expect(styles.height).toBe('32px');
     expect(styles.borderRadius).toBe('50%');
-    const iconPath = button.querySelector('dile-icon').shadowRoot.querySelector('path:last-child').getAttribute('d');
-    expect(iconPath.startsWith('M19 6.41')).toBe(true);
+    expect(button.querySelector('dile-icon').icon).toBe('material.clear');
   });
 
   it('applies the close button size custom property', async () => {

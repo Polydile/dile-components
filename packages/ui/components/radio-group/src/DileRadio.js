@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { radioCheckedIcon, circleBorderIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/radio-button-checked.js';
+import '@dile/iconlib/material-icons/radio-button-unchecked.js';
 import '../../icon/icon.js';
 
 /**
@@ -160,6 +161,6 @@ export class DileRadio extends LitElement {
      * @protected
      */
     computeIcon(selected) {
-        return selected ? radioCheckedIcon : circleBorderIcon;
+        return selected ? 'material.radio-button-checked' : 'material.radio-button-unchecked';
     }
 }

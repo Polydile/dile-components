@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { doneIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/done.js';
 import '../../icon/icon.js';
 
 /**
@@ -179,7 +179,7 @@ export class DileRatingScaleOption extends LitElement {
                 <label>
                     <input type="radio" >
                     <span class="radio_tick ${this.size} ${this.color}">
-                        <span class="radio_spinner"><dile-icon class="${this.checked()}" .icon="${doneIcon}"></dile-icon></span>
+                        <span class="radio_spinner"><dile-icon class="${this.checked()}" icon="material.done"></dile-icon></span>
                     </span>
                     <span class="radio_label">${this.label}</span>
                 </label>

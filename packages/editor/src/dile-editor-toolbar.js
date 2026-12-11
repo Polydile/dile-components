@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { notesIcon } from '@dile/icons'
+import '@dile/iconlib/material-icons/notes.js';
 import './dile-editor-toolbar-item.js';
 import './dile-editor-link-dialog.js';
 import './dile-editor-image-dialog.js';
@@ -327,7 +327,7 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
       ${this.blockItems
         ? html `
           <div class="blocks">
-            <dile-icon .icon=${notesIcon}></dile-icon>
+            <dile-icon icon="material.notes"></dile-icon>
             <dile-select 
               id="blockselect" 
               name="blockselect" 

@@ -32,6 +32,7 @@
     "lit": "^2.7.0 || ^3.0.0"
   },
   "peerDependencies": {
+    "@dile/iconlib": "^2.1.1",
     "@dile/ui": "^4.0.0",
     "@reduxjs/toolkit": "^2.5.1"
   },

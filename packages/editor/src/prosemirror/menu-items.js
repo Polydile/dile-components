@@ -1,19 +1,17 @@
 import { undo, redo } from "prosemirror-history";
-import {
-  formatBoldIcon,
-  formatItalicIcon,
-  codeIcon,
-  redoIcon,
-  undoIcon,
-  formatIndentDecreaseIcon,
-  formatIndentIncreaseIcon,
-  formatQuoteIcon,
-  formatListBulletedIcon,
-  formatListNumberedIcon,
-  insertLinkIcon,
-  linkOffIcon,
-  imageIcon,
-} from '@dile/icons';
+import '@dile/iconlib/material-icons/format-bold.js';
+import '@dile/iconlib/material-icons/format-italic.js';
+import '@dile/iconlib/material-icons/code.js';
+import '@dile/iconlib/material-icons/redo.js';
+import '@dile/iconlib/material-icons/undo.js';
+import '@dile/iconlib/material-icons/format-indent-decrease.js';
+import '@dile/iconlib/material-icons/format-indent-increase.js';
+import '@dile/iconlib/material-icons/format-quote.js';
+import '@dile/iconlib/material-icons/format-list-bulleted.js';
+import '@dile/iconlib/material-icons/format-list-numbered.js';
+import '@dile/iconlib/material-icons/insert-link.js';
+import '@dile/iconlib/material-icons/link-off.js';
+import '@dile/iconlib/material-icons/image.js';
 import {
   boldCommand,
   italicCommand,
@@ -39,41 +37,41 @@ export const getToolbarItems = (config, additionalItems) => [
     commandName: 'bold',
     mark: schema.marks.strong,
     shortcut: 'Mod-b',
-    icon: formatBoldIcon,
+    icon: 'material.format-bold',
   }),
   new ToolbarItem({
     command: italicCommand,
     commandName: 'italic',
     mark: schema.marks.em,
     shortcut: 'Mod-i',
-    icon: formatItalicIcon,
+    icon: 'material.format-italic',
   }),
   new ToolbarItem({
     command: codeMarkCommand,
     commandName: 'code_mark',
     mark: schema.marks.code,
     shortcut: 'Mod-`',
-    icon: codeIcon,
+    icon: 'material.code',
   }),
   new ToolbarLink({
     commandName: 'link',
     shortcut: 'Mod-k',
-    icon: insertLinkIcon,
+    icon: 'material.insert-link',
   }),
   new ToolbarRemoveLink({
     commandName: 'removeLink',
-    icon: linkOffIcon,
+    icon: 'material.link-off',
   }),
   new ToolbarImage({
     commandName: 'image',
-    icon: imageIcon,
+    icon: 'material.image',
   }),
   new ToolbarItem({
     command: blockquoteCommand,
     commandName: 'blockquote',
     shortcut: 'Ctrl->',
     isPressed: inBlockquote,
-    icon: formatQuoteIcon,
+    icon: 'material.format-quote',
   }),
   new ToolbarItem({
     command: horizontalRuleCommand,
@@ -85,25 +83,25 @@ export const getToolbarItems = (config, additionalItems) => [
     command: setUnorderedListCommand,
     commandName: 'unordered_list',
     shortcut: 'Shift-Ctrl-8',
-    icon: formatListBulletedIcon,
+    icon: 'material.format-list-bulleted',
   }),
   new ToolbarItem({
     command: setOrderedListCommand,
     commandName: 'ordered_list',
     shortcut: 'Shift-Ctrl-9',
-    icon: formatListNumberedIcon,
+    icon: 'material.format-list-numbered',
   }),
   new ToolbarItem({
     command: liftCommand,
     commandName: 'lift',
     shortcut: 'Mod-[',
-    icon: formatIndentDecreaseIcon,
+    icon: 'material.format-indent-decrease',
   }),
   new ToolbarItem({
     command: sinkCommand,
     commandName: 'sink',
     shortcut: 'Mod-]',
-    icon: formatIndentIncreaseIcon,
+    icon: 'material.format-indent-increase',
   }),
   ...additionalItems,
 ].filter(item => config[item.commandName] !== false);
@@ -113,13 +111,13 @@ export const getUndoItems = (config, additionalItems) => [
     command: undo,
     commandName: 'undo',
     shortcut: 'Mod-z',
-    icon: undoIcon,
+    icon: 'material.undo',
   }),
   new ToolbarItem({
     command: redo,
     commandName: 'redo',
     shortcut: 'Shift-Mod-z',
-    icon: redoIcon,
+    icon: 'material.redo',
   }),
   ...additionalItems,
 ].filter(item => config[item.commandName] !== false);

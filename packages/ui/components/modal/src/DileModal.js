@@ -1,7 +1,7 @@
 import { LitElement, html, css } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import '../../icon/icon.js';
-import { clearIcon } from '@dile/icons/index.js'
+import '@dile/iconlib/material-icons/clear.js';
 import { raiseTopLayerPopovers } from '../../../lib/top-layer/top-layer.js';
 import { dileText } from '../../../lib/language/texts.js';
 
@@ -387,7 +387,7 @@ export class DileModal extends LitElement {
         <div class="content" part="content" tabindex="-1">
           ${this.showCloseIcon
             ? html`<button type="button" class="closebutton" part="close-button" aria-label="${(this.closeLabel ?? dileText(this, 'modal.close'))}" @click="${this._requestClose}">
-                <dile-icon .icon="${clearIcon}" class="closeicon"></dile-icon>
+                <dile-icon icon="material.clear" class="closeicon"></dile-icon>
               </button>`
             : ""}
           <header

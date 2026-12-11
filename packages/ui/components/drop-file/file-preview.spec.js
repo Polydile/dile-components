@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import './file-preview.js';
 import { DileFilePreview } from './index.js';
-import { pdfIcon, draftIcon } from '@dile/icons';
+import { draftIcon } from '../../lib/icons/icons.js';
 
 describe('dile-file-preview', () => {
   afterEach(() => {
@@ -40,7 +40,7 @@ describe('dile-file-preview', () => {
     const el = await renderFilePreview('<dile-file-preview fileName="Report.PDF"></dile-file-preview>');
     await el.updateComplete;
     expect(el.fileExtension).toBe('pdf');
-    expect(el.fileIcon).toBe(pdfIcon);
+    expect(el.fileIcon).toBe('material.picture-as-pdf');
     el.fileName = 'notes.txt';
     await el.updateComplete;
     expect(el.fileIcon).toBe(draftIcon);

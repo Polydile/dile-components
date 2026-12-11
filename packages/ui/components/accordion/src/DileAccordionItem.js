@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
-import { arrowDropDownIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/dile-iconlib.js';
+import '@dile/iconlib/material-icons/arrow-drop-down.js';
 import { DileSlideDown } from '@dile/ui/mixins/slide-down/index.js';
 
 /**
@@ -105,10 +106,10 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
         overflow: hidden;
       }
 
-      span.icon svg{
-        fill: var(--dile-accordion-item-button-icon-closed-color, var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, var(--dile-accordion-item-color, var(--dile-on-primary-color, white)))));
+      span.icon dile-iconlib{
+        --dile-icon-size: 24px;
+        --dile-icon-color: var(--dile-accordion-item-button-icon-closed-color, var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, var(--dile-accordion-item-color, var(--dile-on-primary-color, white)))));
         scale: 1.8;
-        transition: fill .3s ease-in-out;
       }
 
       span.icon{
@@ -120,8 +121,8 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
         transform: rotate(180deg);
       }
 
-      span.icon.opened svg{
-        fill: var(--dile-accordion-item-button-icon-opened-color, var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, var(--dile-accordion-item-color, var(--dile-on-primary-color, white)))));
+      span.icon.opened dile-iconlib{
+        --dile-icon-color: var(--dile-accordion-item-button-icon-opened-color, var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, var(--dile-accordion-item-color, var(--dile-on-primary-color, white)))));
       }
 
       .contentContainer{
@@ -221,7 +222,7 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
       >
         <div class="buttonContent">
           <span>${this.heading}</span>
-          <span class="icon ${this.opened ? 'opened' : ''}" aria-hidden="true">${arrowDropDownIcon}</span>
+          <span class="icon ${this.opened ? 'opened' : ''}" aria-hidden="true"><dile-iconlib icon="material.arrow-drop-down"></dile-iconlib></span>
         </div>
       </button>
 

@@ -1,5 +1,5 @@
 import { LitElement, html, css } from "lit";
-import { darkMode, lightMode } from "../../../../icons/index.js";
+import { darkModeIcon, lightModeIcon } from '../../../lib/icons/icons.js';
 import { dileText } from '../../../lib/language/texts.js';
 import '../../switch/switch.js';
 import '../../icon/icon.js';
@@ -135,7 +135,7 @@ export class DileLightModeSwitch extends LitElement {
   render() {
     return html`
       <section>
-        <dile-icon .icon="${this.darkMode ? darkMode : lightMode }" @click=${this.toggle}></dile-icon>
+        <dile-icon .icon="${this.darkMode ? darkModeIcon : lightModeIcon}" @click=${this.toggle}></dile-icon>
         <dile-switch
           ?checked="${this.darkMode}"
           .accessibleLabel=${this.accessibleLabel || dileText(this, 'lightModeSwitch.label')}

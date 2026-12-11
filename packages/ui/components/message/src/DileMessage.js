@@ -1,7 +1,7 @@
 import { html, css, LitElement } from "lit";
 import { DileSlideDown } from "../../../mixins/slide-down/index.js";
 import '../../icon/icon.js';
-import { closeIcon } from '@dile/icons/index.js'
+import '@dile/iconlib/material-icons/highlight-off.js';
 import { dileText } from '../../../lib/language/texts.js';
 import { showInTopLayer, hideFromTopLayer } from '../../../lib/top-layer/top-layer.js';
 
@@ -196,7 +196,7 @@ export class DileMessage extends DileSlideDown(LitElement) {
             }
           </div>
           <button type="button" class="icon" aria-label="${dileText(this, 'message.close')}" @click="${this.closeByUser}">
-            <dile-icon .icon="${closeIcon}"></dile-icon>
+            <dile-icon icon="material.highlight-off"></dile-icon>
           </button>
         </section>
       </div>

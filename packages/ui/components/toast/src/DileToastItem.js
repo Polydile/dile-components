@@ -1,5 +1,5 @@
 import { LitElement, html, css } from "lit";
-import { clearIcon } from "@dile/icons/index.js";
+import '@dile/iconlib/material-icons/clear.js';
 import "../../icon/icon.js";
 import { dileText } from "../../../lib/language/texts.js";
 
@@ -105,7 +105,7 @@ export class DileToastItem extends LitElement {
               aria-label="${dileText(this, "toast.close")}"
               @click="${this.closeByUser}"
             >
-              <dile-icon .icon="${clearIcon}"></dile-icon>
+              <dile-icon icon="material.clear"></dile-icon>
             </button>`
           : ""}
       </div>

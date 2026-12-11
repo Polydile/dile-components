@@ -19,7 +19,11 @@ describe('dile-info-box', () => {
   it('renders the slotted content and a default info icon', async () => {
     const el = await renderInfoBox('<dile-info-box>Some info</dile-info-box>');
     expect(el.textContent.trim()).toBe('Some info');
-    expect(el.shadowRoot.querySelector('.info dile-icon, .info svg')).toBeTruthy();
+    expect(el.shadowRoot.querySelector('.info dile-iconlib').icon).toBe('material.info');
+
+    el.isError = true;
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('.info dile-iconlib').icon).toBe('material.warning');
   });
 
   it('renders the title when set', async () => {

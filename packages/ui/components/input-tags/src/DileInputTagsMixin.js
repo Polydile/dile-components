@@ -1,5 +1,5 @@
 import { html, css, nothing } from 'lit';
-import { addIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/add.js';
 import '../../chip/chip.js';
 import '../../icon/icon.js';
 import { normalize } from '../../input-suggestions/src/normalize.js';
@@ -194,7 +194,7 @@ export const DileInputTagsMixin = (superclass) =>
           ?disabled=${this.disabled || !this.typedText}
           @click=${this.onAddClick}
         >
-          <dile-icon .icon=${addIcon} aria-hidden="true"></dile-icon>
+          <dile-icon icon="material.add" aria-hidden="true"></dile-icon>
         </button>
       `;
     }

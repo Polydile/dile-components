@@ -11,6 +11,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 ### Changed
 
 - `dile-ajax-form`: with `actionIcon` and `cancelIcon`, the actions are now native buttons (they were `<a href="#">` links), named by the text of the submit and cancel buttons. They are disabled while the form is being sent, like the buttons with text: before, a second click sent the form again.
+- All the components: the internal icons come from `@dile/iconlib` instead of `@dile/icons`, with the same look.
 
 ## 3.0.0 - 2026-12-07
 

@@ -21,7 +21,9 @@ import '../../action/crud-single-action-dispatcher.js';
 import { formStyles } from '../../../styles/form-styles.js';
 import { DileCrudMixin } from '../../../lib/DileCrudMixin.js';
 import { crudStyles } from '../../../styles/crud-styles.js';
-import { addIcon, appsIcon, listIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/add.js';
+import '@dile/iconlib/material-icons/apps.js';
+import '@dile/iconlib/material-icons/list.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 import { canSwitchListView } from '../../../lib/listViewMode.js';
 
@@ -288,7 +290,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
     get insertButtomTemplate() {
         return html`
             <div class="insertButtonContainer">
-                <dile-button @click="${this.openInsert}" .icon="${addIcon}">
+                <dile-button @click="${this.openInsert}" icon="material.add">
                     ${this.insertLabelComputed(this.config.labels.insertAction, this.translations)}
                 </dile-button>
             </div>
@@ -433,7 +435,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         const label = this._viewMode === 'grid'
             ? this.listViewLabelComputed(this.config.labels.listViewAction, this.translations)
             : this.gridViewLabelComputed(this.config.labels.gridViewAction, this.translations);
-        const icon = this._viewMode === 'grid' ? listIcon : appsIcon;
+        const icon = this._viewMode === 'grid' ? 'material.list' : 'material.apps';
         return html`
             <div class="view-switch action-controller">
                 <dile-icon

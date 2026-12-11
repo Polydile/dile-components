@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
-import { doubleArrowLeftIcon, doubleArrowRightIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/keyboard-double-arrow-left.js';
+import '@dile/iconlib/material-icons/keyboard-double-arrow-right.js';
 import '@dile/ui/components/icon/icon.js';
 
 /**
@@ -42,7 +43,7 @@ export class DileCrudPaginationNavButton extends LitElement {
             <dile-icon 
                 rounded 
                 class="${this.disabled ? 'disabled' : ''}" 
-                .icon="${this.direction == 'right' ? doubleArrowRightIcon : doubleArrowLeftIcon}"
+                .icon="${this.direction == 'right' ? 'material.keyboard-double-arrow-right' : 'material.keyboard-double-arrow-left'}"
             ></dile-icon>
         `;
     }

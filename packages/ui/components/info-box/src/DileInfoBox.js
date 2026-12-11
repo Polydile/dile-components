@@ -1,6 +1,9 @@
 import { LitElement, html, css } from 'lit';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
-import { closeIcon, infoIcon, warningIcon, iconStyles } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/highlight-off.js';
+import '@dile/iconlib/material-icons/info.js';
+import '@dile/iconlib/material-icons/warning.js';
+import { iconStyles } from '../../../lib/icons/icons.js';
 import '@dile/iconlib/dile-iconlib.js';
 import { dileText } from '../../../lib/language/texts.js';
 
@@ -127,7 +130,7 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
           ${this.showCloseButton 
             ? html`
               <div class="close">
-                <button type="button" aria-label="${dileText(this, 'infoBox.close')}" @click="${this.close}">${closeIcon}</button>
+                <button type="button" aria-label="${dileText(this, 'infoBox.close')}" @click="${this.close}"><dile-iconlib icon="material.highlight-off"></dile-iconlib></button>
               </div>` : ''}
         </section>
       </div>
@@ -149,11 +152,9 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
    * @param {string|import('lit').TemplateResult} [icon] - Custom icon: a `"family.name"` string or a template.
    */
   showIcon(isError, icon = null) {
-    if (typeof icon === 'string' && icon)
-      return html`<dile-iconlib icon="${icon}"></dile-iconlib>`;
-    if(icon)
-      return icon;
-    else 
-      return isError ? html`${warningIcon}` : html`${infoIcon}`;
+    const shownIcon = icon || (isError ? 'material.warning' : 'material.info');
+    return typeof shownIcon === 'string'
+      ? html`<dile-iconlib icon="${shownIcon}"></dile-iconlib>`
+      : shownIcon;
   }
 }

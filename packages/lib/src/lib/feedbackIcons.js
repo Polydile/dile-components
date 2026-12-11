@@ -1,14 +1,17 @@
-import { infoIcon, warningIcon, doneIcon, errorIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/info.js';
+import '@dile/iconlib/material-icons/warning.js';
+import '@dile/iconlib/material-icons/done.js';
+import '@dile/iconlib/material-icons/error-outline.js';
 
 /**
  * Icons of the feedback modal, by the name stored in `state.feedback.modalMessage.icon`.
  * The store keeps only the name (serializable data): the component turns it into the icon.
  */
 export const FEEDBACK_ICONS = {
-  info: { icon: infoIcon, iconClass: 'neutral' },
-  warning: { icon: warningIcon, iconClass: 'warning' },
-  success: { icon: doneIcon, iconClass: 'success' },
-  error: { icon: errorIcon, iconClass: 'error' },
+  info: { icon: 'material.info', iconClass: 'neutral' },
+  warning: { icon: 'material.warning', iconClass: 'warning' },
+  success: { icon: 'material.done', iconClass: 'success' },
+  error: { icon: 'material.error-outline', iconClass: 'error' },
 };
 
 /**

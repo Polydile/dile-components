@@ -1,5 +1,5 @@
 import { html, css, LitElement } from "lit";
-import { iconStyles } from '@dile/icons/index.js';
+import { iconStyles } from '../../../lib/icons/icons.js';
 import '@dile/iconlib/dile-iconlib.js';
 
 /**

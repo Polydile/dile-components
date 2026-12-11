@@ -1,7 +1,8 @@
 import { LitElement, css } from 'lit';
 import { html, unsafeStatic } from 'lit/static-html.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
-import { addIcon, clearIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/add.js';
+import '@dile/iconlib/material-icons/clear.js';
 import '../../ajax/ajax.js';
 import '../../ajax-select-crud/ajax-select-crud.js';
 import '@dile/ui/components/icon/icon.js';
@@ -286,7 +287,7 @@ export class DileManyRelation extends DileI18nMixin(LitElement) {
             ?disabled="${!this._selectedId}"
             title="${this.addRelationLabelComputed(this.addRelationLabel, this.translations)}"
             @click="${this._addSelectedItem}"
-          ><dile-icon .icon="${addIcon}"></dile-icon></button>
+          ><dile-icon icon="material.add"></dile-icon></button>
         ` : ''}
       </div>
 
@@ -303,7 +304,7 @@ export class DileManyRelation extends DileI18nMixin(LitElement) {
                   ?disabled="${this._removingItemId === item[this.idProperty]}"
                   @click="${() => this._removeItem(item)}"
                   title="${this.translations?.delete_label ?? 'Delete'}"
-                ><dile-icon .icon="${clearIcon}"></dile-icon></button>
+                ><dile-icon icon="material.clear"></dile-icon></button>
               </div>
             `)
       }

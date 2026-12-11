@@ -5,7 +5,8 @@ import '../../spinner/spinner-icon.js';
 import '../../icon/icon.js';
 import '../select-overlay.js';
 import '../../input/input-search.js';
-import { searchIcon, clearIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/search.js';
+import '@dile/iconlib/material-icons/clear.js';
 import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
 import { labelStyles } from '../../input/src/label-styles.js';
 import { messageStyles } from '../../input/src/message-styles.js';
@@ -440,9 +441,9 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
                 aria-label="${(this.clearSearchLabel ?? dileText(this, 'select.clearSearch'))}"
                 ?disabled=${this.disabled}
                 @click=${this.onIconClick}
-              ><dile-icon .icon="${clearIcon}" aria-hidden="true"></dile-icon></button>
+              ><dile-icon icon="material.clear" aria-hidden="true"></dile-icon></button>
             `
-            : html`<dile-icon .icon="${searchIcon}" aria-hidden="true"></dile-icon>`
+            : html`<dile-icon icon="material.search" aria-hidden="true"></dile-icon>`
         }
       </div>
       <div class="visually-hidden" role="status" aria-live="polite">${this._liveAnnouncement}</div>

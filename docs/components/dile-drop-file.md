@@ -145,7 +145,7 @@ It renders nothing while `fileName` is empty. The icon depends on the extension:
 - **fileName**: String. Name of the file. Its extension chooses the icon.
 - **selectedFileLabel**: String. Text shown before the name, followed by a colon. Defaults to `"Selected file"`, translated to the language of the component.
 - **fileExtension**: String. Extension of `fileName` in lower case, calculated when `fileName` changes.
-- **fileIcon**: Object. Icon of the file type, calculated when `fileName` changes.
+- **fileIcon**: Icon of the file type (a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) or a Lit template), calculated when `fileName` changes.
 
 ### Custom Events
 

@@ -2,7 +2,7 @@ import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/button/button.js';
-import { clearIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/clear.js';
 import '../../ajax-form/ajax-form.js';
 import '../crud-image-library.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
@@ -166,7 +166,7 @@ export class DileCrudImageLibraryDialog extends DileI18nMixin(LitElement) {
         <div class="header">
           <span>${this.heading || t.image_library_heading}</span>
           <button class="close" title="${t.image_library_close}" aria-label="${t.image_library_close}" @click=${this.close}>
-            <dile-icon .icon=${clearIcon}></dile-icon>
+            <dile-icon icon="material.clear"></dile-icon>
           </button>
         </div>
         <div class="body">

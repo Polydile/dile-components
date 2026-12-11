@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { moreVertIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/more-vert.js';
 import '@dile/ui/components/confirm/confirm.js';
 import '@dile/ui/components/select/select.js';
 import '@dile/ui/components/spinner/spinner-modal.js';
@@ -151,7 +151,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
    */
   get actionListTemplate() {
     return html`
-            <dile-crud-list-options .fullWidth=${this.fullWidth} .icon="${moreVertIcon}" label="${this.translations.actions_label}" class="${this.actionIds.length > 0 ? 'visible' : 'hide'}">
+            <dile-crud-list-options .fullWidth=${this.fullWidth} icon="material.more-vert" label="${this.translations.actions_label}" class="${this.actionIds.length > 0 ? 'visible' : 'hide'}">
                 <p>${this.actionIds.length} ${this.actionIds.length == 1 ? this.translations.element_label : this.translations.element_plural_label}</p>
                 ${this.exceedsLimit
                   ? html`<p class="limit">${this.translations.action_limit_exceeded(this.actionIds.length, this.maxItems)}</p>`

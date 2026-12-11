@@ -1,6 +1,6 @@
 import { html, css, LitElement } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
-import { arrowDropUpLargeIcon, arrowDropDownLargeIcon } from '@dile/icons';
+import { arrowDropUpLargeIcon, arrowDropDownLargeIcon } from '../../../lib/icons/icons.js';
 import '../../icon/icon.js'
 
 /**

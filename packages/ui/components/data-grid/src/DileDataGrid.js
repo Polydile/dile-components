@@ -1,5 +1,7 @@
 import { html, css, LitElement } from 'lit';
-import { arrowDropUpIcon, arrowDropDownIcon } from '@dile/icons';
+import '@dile/iconlib/dile-iconlib.js';
+import '@dile/iconlib/material-icons/arrow-drop-up.js';
+import '@dile/iconlib/material-icons/arrow-drop-down.js';
 import '../../checkbox/checkbox.js';
 import { dileText } from '../../../lib/language/texts.js';
 
@@ -189,10 +191,10 @@ export class DileDataGrid extends LitElement {
         color: var(--dile-data-grid-sort-icon-active-color, #2563eb);
       }
 
-      .sort-icon svg {
-        width: 100%;
-        height: 100%;
-        fill: currentColor;
+      .sort-icon dile-iconlib {
+        display: block;
+        --dile-icon-size: 1.1rem;
+        --dile-icon-color: currentColor;
       }
 
       tbody tr {
@@ -675,11 +677,11 @@ export class DileDataGrid extends LitElement {
       return html`<span class="sort-icon" aria-hidden="true"></span>`;
     }
 
-    const icon = this.sortDirection === 'asc' ? arrowDropUpIcon : arrowDropDownIcon;
+    const icon = this.sortDirection === 'asc' ? 'material.arrow-drop-up' : 'material.arrow-drop-down';
 
     return html`
       <span class="sort-icon active" aria-hidden="true">
-        ${icon}
+        <dile-iconlib icon="${icon}"></dile-iconlib>
       </span>
     `;
   }

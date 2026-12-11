@@ -1,6 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import './star.js';
-import { starIcon, starBorderIcon, starHalfIcon } from '@dile/icons/index.js';
 
 describe('dile-star', () => {
   afterEach(() => {
@@ -38,12 +37,12 @@ describe('dile-star', () => {
       expect(visible.length).toBe(1);
       return visible[0].icon;
     };
-    expect(await iconFor(0)).toBe(starBorderIcon);
-    expect(await iconFor(0.2)).toBe(starBorderIcon);
-    expect(await iconFor(0.3)).toBe(starHalfIcon);
-    expect(await iconFor(0.65)).toBe(starHalfIcon);
-    expect(await iconFor(0.8)).toBe(starIcon);
-    expect(await iconFor(1)).toBe(starIcon);
+    expect(await iconFor(0)).toBe('material.star-border');
+    expect(await iconFor(0.2)).toBe('material.star-border');
+    expect(await iconFor(0.3)).toBe('material.star-half');
+    expect(await iconFor(0.65)).toBe('material.star-half');
+    expect(await iconFor(0.8)).toBe('material.grade');
+    expect(await iconFor(1)).toBe('material.grade');
   });
 
   it('defaults to an empty star', async () => {

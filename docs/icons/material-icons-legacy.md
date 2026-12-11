@@ -6,7 +6,7 @@ tags: material-legacy
 
 # icons (Legacy)
 
-> **Legacy implementation.** This page documents the original `@dile/icons` package: a small, curated set of Material icons exposed as Lit templates. It's kept for backward compatibility with components that still depend on it (like [dile-chip-tooltip](/components/dile-chip-tooltip/)).
+> **Legacy implementation.** This page documents the original `@dile/icons` package: a small, curated set of Material icons exposed as Lit templates. The Dile components no longer use it: it's kept for the apps that import its icons.
 >
 > For new projects, use the [full Material Icons Web Components implementation](/icons/material-icons/) instead, which covers the whole Material Icons library (2000+ icons) as framework-agnostic Custom Elements, following the same pattern as [Lucide Icons](/icons/lucide-icons/) and [FontAwesome Icons](/icons/fontawesome-icons/).
 

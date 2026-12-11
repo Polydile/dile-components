@@ -3,7 +3,7 @@ import '../../ajax/ajax.js';
 import '@dile/ui/components/drop-file/drop-file.js';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/spinner/spinner.js';
-import { deleteIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/delete.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 import { ResponseApiAdapter } from '../../../lib/ResponseApiAdapter.js';
 import { toLibraryImage } from './mapImage.js';
@@ -330,7 +330,7 @@ export class DileCrudImageLibrary extends DileI18nMixin(LitElement) {
             aria-label="${t.image_library_delete}"
             @click=${() => this._confirmingDeleteId = image.id}
           >
-            <dile-icon .icon=${deleteIcon}></dile-icon>
+            <dile-icon icon="material.delete"></dile-icon>
           </button>
         `}
         ${this._confirmingDeleteId == image.id ? this.confirmTemplate(image) : ''}

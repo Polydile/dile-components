@@ -1,6 +1,6 @@
 import { html, css, LitElement } from "lit";
 import { DileEmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
-import { switchLeftIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/switch-left.js';
 import '../../button/button.js';
 import { dileText } from '../../../lib/language/texts.js';
 
@@ -104,7 +104,7 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmitChange(LitElemen
     return html`
       <div>
         <dile-button
-          .icon=${switchLeftIcon}
+          icon="material.switch-left"
           class="${this.value}"
           .label=${this._iconLabel}
           @click=${this.toggle}

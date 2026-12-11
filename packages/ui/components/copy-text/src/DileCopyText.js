@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import { contentCopyIcon } from '@dile/icons';
+import { contentCopyIcon } from '../../../lib/icons/icons.js';
 import '../../floating-feedback/floating-feedback.js';
 import { dileText } from '../../../lib/language/texts.js';
 

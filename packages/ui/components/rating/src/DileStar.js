@@ -1,6 +1,8 @@
 import { LitElement, html, css } from 'lit';
 import '../../icon/icon.js';
-import { starIcon, starBorderIcon, starHalfIcon } from '@dile/icons/index.js';
+import '@dile/iconlib/material-icons/grade.js';
+import '@dile/iconlib/material-icons/star-border.js';
+import '@dile/iconlib/material-icons/star-half.js';
 
 /**
  * One star of `dile-rating`, displayed empty, half or full depending on its `value`.
@@ -62,9 +64,9 @@ export class DileStar extends LitElement {
         @pointerenter=${this.doPointerMove}
         @pointermove=${this.doPointerMove}
       >
-        <dile-icon class="empty" .icon=${starBorderIcon} ?hidden=${icon !== starBorderIcon}></dile-icon>
-        <dile-icon class="half" .icon=${starHalfIcon} ?hidden=${icon !== starHalfIcon}></dile-icon>
-        <dile-icon class="full" .icon=${starIcon} ?hidden=${icon !== starIcon}></dile-icon>
+        <dile-icon class="empty" icon="material.star-border" ?hidden=${icon !== 'material.star-border'}></dile-icon>
+        <dile-icon class="half" icon="material.star-half" ?hidden=${icon !== 'material.star-half'}></dile-icon>
+        <dile-icon class="full" icon="material.grade" ?hidden=${icon !== 'material.grade'}></dile-icon>
       </span>
     `;
   }
@@ -96,10 +98,10 @@ export class DileStar extends LitElement {
   /** @private Returns the icon for the given fill. */
   computeIcon(value, halfBreak, completeBreak) {
     if(value < halfBreak) {
-      return starBorderIcon;
+      return 'material.star-border';
     } else if(value < completeBreak) {
-      return starHalfIcon;
+      return 'material.star-half';
     }
-    return starIcon;
+    return 'material.grade';
   }
 }

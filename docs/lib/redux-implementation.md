@@ -21,7 +21,7 @@ The **@dile/lib** package requires Redux and Redux Toolkit to unlock its full po
 `@reduxjs/toolkit` is a peer dependency of **@dile/lib**: install it in your project, so the store you create with `configureStore()` and the slices of **@dile/lib** share one copy of Redux Toolkit.
 
 ```bash
-npm i @dile/lib @dile/ui @reduxjs/toolkit
+npm i @dile/lib @dile/ui @dile/iconlib @reduxjs/toolkit
 ```
 
 ## Redux slices

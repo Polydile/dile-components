@@ -2,7 +2,8 @@ import { html, css, LitElement } from "lit";
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
 import { DileNativeValidity, DileEmitChange } from '../../../mixins/form/index.js';
-import { checkboxBlankIcon, checkboxCheckedIcon } from '@dile/icons';
+import '@dile/iconlib/material-icons/check-box-outline-blank.js';
+import '@dile/iconlib/material-icons/check-box.js';
 import '../../icon/icon.js';
 import '../../input/input-message.js';
 
@@ -191,14 +192,14 @@ export class DileCheckbox extends DileNativeValidity(DileEmitChange(LitElement))
    * @protected
    */
   get checkedIcon() {
-    return html`<dile-icon .icon="${checkboxCheckedIcon}"></dile-icon>`;
+    return html`<dile-icon icon="material.check-box"></dile-icon>`;
   }
   /**
    * Template of the unchecked icon. Subclasses can override it.
    * @protected
    */
   get unCheckedIcon() {
-    return html`<dile-icon .icon="${checkboxBlankIcon}"></dile-icon>`;
+    return html`<dile-icon icon="material.check-box-outline-blank"></dile-icon>`;
   }
 
   /** @private Toggles the checkbox when Space is pressed. */
