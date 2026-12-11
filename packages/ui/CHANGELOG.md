@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.3.2 - 2026-12-11
 
 - `dile-floating-feedback`, `dile-copy-text`: the message is shown in the browser top layer (Popover API), so it is painted over an opened `dile-modal`. It was hidden behind the modal.
 
