@@ -5,6 +5,8 @@ Notable changes of the package. Older versions are only recorded in the git hist
 ## Unreleased
 
 - `dile-rating-scale-question`: the options are a group of radios for the keyboard and screen readers. Tab stops only in the selected option, the arrow keys select the previous or the next one, each option has an accessible name and is announced as checked, and a disabled question can't be focused. New `--dile-rating-scale-option-focus-outline` custom property for the outline of the focused option. An initial `value` is shown at once, without the previous delay.
+- `dile-tree-view`: hovering a label cut with an ellipsis shows its full text as a tooltip.
+- `dile-tree-view`: right to left support. With `dir="rtl"` on the tree or an ancestor, Right and Left swap their actions (also with Alt and when dragging between levels), the chevrons are mirrored and the selection bar is on the right.
 
 ## 4.4.0 - 2026-12-11
 

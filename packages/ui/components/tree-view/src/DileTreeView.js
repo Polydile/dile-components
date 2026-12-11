@@ -45,6 +45,9 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * Node object: `{ value, label, icon, expandedIcon, badge, disabled, expanded,
  * lazy, children }`.
  *
+ * Labels that don't fit are cut with an ellipsis and show their full text as a tooltip on hover. With
+ * `dir="rtl"` on the tree or an ancestor, Right and Left swap their actions and the chevrons are mirrored.
+ *
  * It is a form field: with a `name`, the selected value is sent by native forms
  * (one entry per value in multiple mode) and works with `DileForm` (`required`,
  * `errored`, `message`, `element-changed`).
@@ -239,7 +242,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       .selected > .row {
         background-color: var(--dile-tree-view-selected-background-color, var(--dile-primary-color, rgba(2, 132, 199, 0.18)));
         color: var(--dile-tree-view-selected-text-color, var(--dile-on-primary-color, inherit));
-        box-shadow: inset var(--dile-tree-view-selected-indicator-width, 0px) 0 0 var(--dile-tree-view-selected-indicator-color, var(--dile-secondary-color, #0284c7));
+        box-shadow: inset calc(var(--dile-tree-view-selected-indicator-width, 0px) * var(--inline-direction, 1)) 0 0 var(--dile-tree-view-selected-indicator-color, var(--dile-secondary-color, #0284c7));
         font-weight: var(--dile-tree-view-selected-font-weight, 600);
         border-radius: var(--dile-tree-view-selected-border-radius, var(--dile-tree-view-row-border-radius, 6px));
         --dile-icon-color: var(--dile-tree-view-selected-icon-color, var(--dile-tree-view-icon-color, currentColor));
@@ -267,6 +270,16 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       }
       .expanded > .row .toggle dile-iconlib {
         transform: rotate(90deg);
+      }
+      /* Right to left: the chevron points to the start of the row, and the selection bar is on the right */
+      :host(:dir(rtl)) {
+        --inline-direction: -1;
+      }
+      :host(:dir(rtl)) .toggle dile-iconlib {
+        transform: scaleX(-1);
+      }
+      :host(:dir(rtl)) .expanded > .row .toggle dile-iconlib {
+        transform: scaleX(-1) rotate(90deg);
       }
       .node-icon {
         flex: none;
@@ -903,6 +916,23 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     this.shadowRoot.querySelector(`li[data-uid="${entry.uid}"]`)?.focus();
   }
 
+  /** True when the tree is shown right to left (`dir="rtl"` on it or on an ancestor). */
+  _isRtl() {
+    return getComputedStyle(this).direction === 'rtl';
+  }
+
+  /** Distance from the inline start of the container to the inline start of `rect`, in both directions. */
+  _inlineOffset(rect, container) {
+    return this._isRtl() ? container.right - rect.right : rect.left - container.left;
+  }
+
+  /** Shows the full text of a truncated label as a tooltip. */
+  _updateLabelTitle(e) {
+    const label = e.currentTarget;
+    if (label.scrollWidth > label.clientWidth) label.title = label.textContent;
+    else label.removeAttribute('title');
+  }
+
   _entryFromEvent(e) {
     const li = e.target.closest?.('li[role="treeitem"]');
     if (!li) return null;
@@ -918,6 +948,10 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     if (this.isDisabled) return;
     const entry = this._entryFromEvent(e);
     if (!entry) return;
+    // In right to left, ArrowRight goes to the start of the row and ArrowLeft to its end.
+    const key = this._isRtl() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      ? (e.key === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft')
+      : e.key;
     if (this.sortable && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
       e.stopPropagation();
@@ -925,17 +959,17 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       else this._moveByKeyboard(entry, e.key === 'ArrowUp' ? -1 : 1);
       return;
     }
-    if (this.sortable && this._isTreeMode() && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (this.sortable && this._isTreeMode() && e.altKey && (key === 'ArrowLeft' || key === 'ArrowRight')) {
       e.preventDefault();
       e.stopPropagation();
-      this._moveTreeByKeyboard(entry, e.key);
+      this._moveTreeByKeyboard(entry, key);
       return;
     }
     const visible = this._visibleEntries();
     const index = visible.indexOf(entry);
     let handled = true;
 
-    switch (e.key) {
+    switch (key) {
       case 'ArrowDown':
         if (index < visible.length - 1) this._focusEntry(visible[index + 1], true);
         break;
@@ -1078,7 +1112,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     const li = this._liOf(drag.entry);
     const row = li.querySelector(':scope > .row');
     const label = row.querySelector('.node-label').getBoundingClientRect();
-    drag.indicatorStart = Math.max(0, label.left - container.left);
+    drag.indicatorStart = Math.max(0, this._inlineOffset(label, container));
     drag.li = li;
     li.classList.add('dragging');
     this.toggleAttribute('data-dragging', true);
@@ -1160,7 +1194,8 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     const row = this._liOf(entry)?.querySelector(':scope > .row');
     if (!row) return null;
     const rect = row.getBoundingClientRect();
-    return { entry, top: rect.top, bottom: rect.bottom, height: rect.height, start: row.querySelector('.toggle').getBoundingClientRect().left };
+    const toggle = row.querySelector('.toggle').getBoundingClientRect();
+    return { entry, top: rect.top, bottom: rect.bottom, height: rect.height, start: this._isRtl() ? toggle.right : toggle.left };
   }
 
   /**
@@ -1210,7 +1245,8 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       if (!measured) break;
       candidates.push(measured);
     }
-    const chosen = candidates.find((candidate) => candidate.start <= clientX) || candidates[candidates.length - 1];
+    const rtl = this._isRtl();
+    const chosen = candidates.find((candidate) => (rtl ? candidate.start >= clientX : candidate.start <= clientX)) || candidates[candidates.length - 1];
     return {
       parent: chosen.entry.parent,
       index: this._indexWithout(this._siblings(chosen.entry), dragged, chosen.entry) + 1,
@@ -1238,7 +1274,8 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     }
     const container = this.shadowRoot.querySelector('.container').getBoundingClientRect();
     indicator.style.top = `${target.line.y - container.top}px`;
-    indicator.style.insetInlineStart = `${Math.max(0, target.line.start - container.left)}px`;
+    const lineStart = this._isRtl() ? container.right - target.line.start : target.line.start - container.left;
+    indicator.style.insetInlineStart = `${Math.max(0, lineStart)}px`;
     indicator.hidden = false;
   }
 
@@ -1542,7 +1579,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
             ${isBranch ? html`<dile-iconlib icon="lucide.chevron-right"></dile-iconlib>` : nothing}
           </span>
           ${icon ? html`<dile-iconlib class="node-icon" part="icon" icon=${icon} aria-hidden="true"></dile-iconlib>` : nothing}
-          <span class="node-label" part="label">${entry.label}</span>
+          <span class="node-label" part="label" @pointerenter=${this._updateLabelTitle}>${entry.label}</span>
           ${entry.badge ? html`<span class="badge" part="badge">${entry.badge}</span>` : nothing}
           ${typeof this.contentRenderer === 'function' ? this.contentRenderer(entry.node) : nothing}
           ${loading ? html`<dile-spinner-icon active aria-hidden="true"></dile-spinner-icon>` : nothing}

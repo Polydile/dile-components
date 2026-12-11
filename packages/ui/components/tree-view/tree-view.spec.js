@@ -568,6 +568,62 @@ describe('dile-tree-view', () => {
     expect(treeItems(el).length).toBe(3);
   });
 
+  it('shows the full text of a truncated label as a tooltip', async () => {
+    const el = await render('', [
+      { value: 'long', label: 'A very long label that does not fit in the width of the tree' },
+      { value: 'short', label: 'Short' },
+    ]);
+    el.style.width = '150px';
+    await el.updateComplete;
+    const [long, short] = treeItems(el).map((li) => row(li).querySelector('.node-label'));
+    long.dispatchEvent(new PointerEvent('pointerenter'));
+    short.dispatchEvent(new PointerEvent('pointerenter'));
+    expect(long.title).toBe('A very long label that does not fit in the width of the tree');
+    expect(short.hasAttribute('title')).toBe(false);
+
+    el.style.width = '800px';
+    long.dispatchEvent(new PointerEvent('pointerenter'));
+    expect(long.hasAttribute('title')).toBe(false);
+  });
+
+  describe('right to left', () => {
+    async function renderRtl(attrs = '') {
+      document.body.innerHTML = `<div dir="rtl"><dile-tree-view ${attrs}></dile-tree-view></div>`;
+      const el = document.body.querySelector('dile-tree-view');
+      el.items = ITEMS;
+      await el.updateComplete;
+      return el;
+    }
+
+    it('swaps ArrowLeft and ArrowRight', async () => {
+      const el = await renderRtl();
+      treeItems(el)[0].focus();
+      await key(el, 'ArrowRight');
+      expect(el.expanded).toEqual([]);
+      await key(el, 'ArrowLeft'); // expand
+      expect(el.expanded).toEqual(['docs']);
+      await key(el, 'ArrowLeft'); // first child
+      expect(focused(el)).toBe('CV.pdf');
+      await key(el, 'ArrowRight'); // to parent
+      expect(focused(el)).toBe('Documents');
+      await key(el, 'ArrowRight'); // collapse
+      expect(el.expanded).toEqual([]);
+    });
+
+    it('mirrors the chevron and puts the selection bar on the right', async () => {
+      const el = await renderRtl('value="notes"');
+      el.style.setProperty('--dile-tree-view-selected-indicator-width', '3px');
+      const chevron = row(itemByLabel(el, 'Documents')).querySelector('.toggle dile-iconlib');
+      expect(getComputedStyle(chevron).transform).toBe('matrix(-1, 0, 0, 1, 0, 0)');
+      expect(getComputedStyle(row(itemByLabel(el, 'Notes.txt'))).boxShadow).toMatch(/ -3px 0px 0px 0px inset$/);
+
+      el.expanded = ['docs'];
+      await el.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      expect(getComputedStyle(chevron).transform).toBe('matrix(0, 1, 1, 0, 0, 0)');
+    });
+  });
+
   describe('sortable', () => {
     const handle = (li) => row(li).querySelector('.handle');
     const centerY = (li) => {
@@ -789,6 +845,38 @@ describe('dile-tree-view', () => {
           { toParentValue: 'archive', toIndex: 1 },
           { toParentValue: 'docs', toIndex: 3 },
           { toParentValue: null, toIndex: 1 },
+        ]);
+      });
+
+      it('chooses the level with the pointer x in right to left', async () => {
+        document.body.innerHTML = '<div dir="rtl"><dile-tree-view sortable sortable-mode="tree" expanded="docs,archive"></dile-tree-view></div>';
+        const el = document.body.querySelector('dile-tree-view');
+        el.items = ITEMS;
+        await el.updateComplete;
+        const events = listenMoves(el);
+        const toggleRight = (label) => () => row(itemByLabel(el, label)).querySelector('.toggle').getBoundingClientRect().right - 2;
+        await drag(el, 'Notes.txt', bottomOf(el, 'Old.txt', toggleRight('Old.txt')));
+        await drag(el, 'Notes.txt', bottomOf(el, 'Old.txt', toggleRight('Archive')));
+        await drag(el, 'Notes.txt', bottomOf(el, 'Old.txt', toggleRight('Documents')));
+        expect(events.map(({ toParentValue, toIndex }) => ({ toParentValue, toIndex }))).toEqual([
+          { toParentValue: 'archive', toIndex: 1 },
+          { toParentValue: 'docs', toIndex: 3 },
+          { toParentValue: null, toIndex: 1 },
+        ]);
+      });
+
+      it('swaps Alt+ArrowLeft and Alt+ArrowRight in right to left', async () => {
+        document.body.innerHTML = '<div dir="rtl"><dile-tree-view sortable sortable-mode="tree"></dile-tree-view></div>';
+        const el = document.body.querySelector('dile-tree-view');
+        el.items = ITEMS;
+        await el.updateComplete;
+        const events = listenMoves(el);
+        itemByLabel(el, 'Empty folder').focus();
+        await altKey(el, 'ArrowRight');
+        expect(events).toEqual([]);
+        await altKey(el, 'ArrowLeft');
+        expect(events.map(short)).toEqual([
+          { value: 'empty', fromParentValue: null, fromIndex: 1, toParentValue: 'docs', toIndex: 3 },
         ]);
       });
 

@@ -320,14 +320,16 @@ The component follows the [WAI-ARIA tree view pattern](https://www.w3.org/WAI/AR
 - `role="tree"` (with `aria-multiselectable` in multiple mode), `role="treeitem"` nodes and `role="group"` for the children of each branch. Each node exposes `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` (branches only), `aria-selected` (unless `selection="none"`), `aria-disabled` and `aria-busy` while loading.
 - A single tab stop (roving tabindex): the focused node, else the first selected node, else the first node.
 - Selection is shown with a bolder label, not only with color. A start bar can be added with `--dile-tree-view-selected-indicator-width`.
+- Long labels are cut with an ellipsis. Hovering a cut label shows its full text as a tooltip; screen readers always read the full label.
+- Right to left: with `dir="rtl"` on the tree or an ancestor, the chevrons point to the start of the row, the selection bar is on the right, and Right and Left swap their actions (also with Alt and in the drag and drop between levels).
 - Give the tree a name: `label` shows a visible label (clicking it moves the focus to the tree); without a visible label, use `accessibleLabel`.
 - As a form field, the tree exposes `aria-required` when `required`, `aria-invalid="true"` when `errored`, and `aria-describedby` pointing to the message.
 
 Key | Action
 ----|-------
 Down / Up | Next / previous visible node
-Right | Expands a closed branch; on an open branch, moves to its first child
-Left | Collapses an open branch; otherwise moves to the parent
+Right | Expands a closed branch; on an open branch, moves to its first child (Left in right to left)
+Left | Collapses an open branch; otherwise moves to the parent (Right in right to left)
 Home / End | First / last visible node
 Enter / Space | Selects the node (toggles it in multiple mode); with `selection="none"`, toggles the branch
 `*` | Expands all sibling branches of the focused node

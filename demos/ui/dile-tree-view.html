@@ -178,6 +178,22 @@
       <div id="dile-form-log" class="log-panel">getData() will appear here</div>
     </div>
 
+    <div class="demo-block">
+      <h2>8. Right to left</h2>
+      <p>Left expands a branch and Right collapses it. Hover the long label to read it.</p>
+      <div dir="rtl" lang="ar" style="max-width: 280px">
+        <dile-tree-view accessibleLabel="الملفات" value="report" style="--dile-tree-view-selected-indicator-width: 3px">
+          <dile-tree-node value="docs" label="المستندات" icon="lucide.folder" expanded-icon="lucide.folder-open" expanded>
+            <dile-tree-node value="report" label="تقرير المبيعات السنوي للفروع الإقليمية والدولية.pdf" icon="lucide.file"></dile-tree-node>
+            <dile-tree-node value="notes" label="ملاحظات.txt" icon="lucide.file"></dile-tree-node>
+          </dile-tree-node>
+          <dile-tree-node value="images" label="الصور" icon="lucide.folder" expanded-icon="lucide.folder-open">
+            <dile-tree-node value="logo" label="الشعار.png" icon="lucide.file"></dile-tree-node>
+          </dile-tree-node>
+        </dile-tree-view>
+      </div>
+    </div>
+
   </div>
 
   <script type="module">
