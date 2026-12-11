@@ -78,8 +78,10 @@ html.dark-theme .app-menu .nav-box {
 .app-menu p {
   margin: 0 0 0.15rem;
 }
-dile-social-icon {
+.actionsnav dile-icon {
   margin: 0 0.25rem;
+  --dile-icon-color: var(--dile-on-primary-color);
+  --dile-icon-size: var(--docs-header-icon-size);
 }
 
 .actionsnav a, .actionsnav {

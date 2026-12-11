@@ -1,8 +1,7 @@
 html {
   --dile-nav-column-gap: 0.25rem;
   --dile-hamburger-padding-x: 0.15rem;
-  --dile-social-icon-color: var(--dile-on-primary-color);
-  --dile-social-icon-size: 1.2rem;
+  --docs-header-icon-size: 1.2rem;
   --dile-hamburger-active-color: #000;
   --dile-form-separator-color: var(--dile-secondary-color);
   --dile-form-separator-text-color: var(--dile-secondary-color);

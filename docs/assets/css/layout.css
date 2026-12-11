@@ -162,7 +162,7 @@ table a code, table code {
 @media(min-width: 380px) {
   body {
     --dile-nav-padding-x: 1rem;
-    --dile-social-icon-size: 1.5rem;
+    --docs-header-icon-size: 1.5rem;
   }
   main, .footer {
     padding-right: 1rem;
@@ -181,7 +181,7 @@ table a code, table code {
     --dile-hamburger-line-size: 4px;
     --dile-hamburger-line-separation: -8px;
     --dile-nav-padding-y: 0.5rem;
-    --dile-social-icon-size: 1.6rem;
+    --docs-header-icon-size: 1.6rem;
   }
 
   .darkmodedesktop {
@@ -211,7 +211,7 @@ table a code, table code {
 @media(min-width: 1000px) {
   body {
     --dile-nav-padding-y: 0.7rem;
-    --dile-social-icon-size: 2rem;
+    --docs-header-icon-size: 2rem;
   }
   dile-nav span.site-name a {
     font-size: 1.4rem;

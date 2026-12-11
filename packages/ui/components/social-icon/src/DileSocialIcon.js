@@ -6,6 +6,8 @@ import { icons } from './icons.js';
  * Icon of a social network or service, from a short built-in set of SVG icons
  * (legacy set: `dile-iconlib` offers many more).
  *
+ * @deprecated Use `dile-icon` with the brand icons of `@dile/iconlib` (`icon="tabler.brand-github"`). Removed in the next major version.
+ *
  * @cssprop [--dile-social-icon-color=#888] - Icon color.
  * @cssprop [--dile-social-icon-size=24px] - Icon width and height.
  */
