@@ -435,6 +435,134 @@ describe('dile-datepicker', () => {
   });
 });
 
+describe('dile-datepicker valueFormat="iso"', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderIso(attributes = '', wrap = (html) => html) {
+    document.body.innerHTML = wrap(`<dile-datepicker name="date" locale="es-ES" valueFormat="iso" ${attributes}></dile-datepicker>`);
+    const el = document.body.querySelector('dile-datepicker');
+    await el.updateComplete;
+    return el;
+  }
+
+  const input = (el) => el.shadowRoot.querySelector('input');
+
+  async function type(el, text) {
+    input(el).value = text;
+    input(el).dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+  }
+
+  it('shows the date in the format of the locale and keeps the ISO value', async () => {
+    const el = await renderIso('value="2026-12-25"');
+    expect(input(el).value).toBe('25/12/2026');
+    expect(el.value).toBe('2026-12-25');
+
+    el.value = '2026-03-05T00:00:00.000000Z';
+    await el.updateComplete;
+    expect(input(el).value).toBe('05/03/2026');
+    expect(el.value).toBe('2026-03-05');
+
+    el.value = '07/04/2026';
+    await el.updateComplete;
+    expect(input(el).value).toBe('07/04/2026');
+    expect(el.value).toBe('2026-04-07');
+  });
+
+  it('does not rewrite the text while typing, and formats it on blur', async () => {
+    const el = await renderIso();
+    for (const text of ['5', '5/3', '5/3/2', '5/3/20', '5/3/202', '5/3/2026']) {
+      await type(el, text);
+      expect(input(el).value).toBe(text);
+    }
+    expect(el.value).toBe('2026-03-05');
+
+    input(el).dispatchEvent(new FocusEvent('blur'));
+    await el.updateComplete;
+    expect(input(el).value).toBe('05/03/2026');
+    expect(el.value).toBe('2026-03-05');
+  });
+
+  it('formats on blur a text that gives the same date as before', async () => {
+    const el = await renderIso('value="2026-03-05"');
+    await type(el, '5-3-2026');
+    expect(input(el).value).toBe('5-3-2026');
+
+    input(el).dispatchEvent(new FocusEvent('blur'));
+    await el.updateComplete;
+    expect(input(el).value).toBe('05/03/2026');
+  });
+
+  it('keeps an invalid text in the value, so that it is not valid nor empty', async () => {
+    const el = await renderIso('validateDate');
+    await type(el, '31/02/2026');
+    input(el).dispatchEvent(new FocusEvent('blur'));
+    await el.updateComplete;
+
+    expect(el.value).toBe('31/02/2026');
+    expect(input(el).value).toBe('31/02/2026');
+    expect(el.errored).toBe(true);
+
+    await type(el, '');
+    expect(el.value).toBe('');
+  });
+
+  it('gives the ISO date of the day selected in the calendar, in the event and in native forms', async () => {
+    const el = await renderIso('', (html) => `<form>${html}</form>`);
+    const values = [];
+    el.addEventListener('element-changed', (e) => values.push(e.detail.value));
+
+    el.calendar.dispatchEvent(new CustomEvent('dile-calendar-date-selected', { detail: { selectedDate: new Date(2026, 11, 25) } }));
+    await el.updateComplete;
+
+    expect(input(el).value).toBe('25/12/2026');
+    expect(values).toEqual(['2026-12-25']);
+    expect(new FormData(document.querySelector('form')).get('date')).toBe('2026-12-25');
+  });
+
+  it('shows the initial date again when the form is reset, also if the same date was typed', async () => {
+    const el = await renderIso('value="2026-03-05"', (html) => `<form>${html}</form>`);
+    await type(el, '5/3/26');
+    document.querySelector('form').reset();
+    await el.updateComplete;
+
+    expect(el.value).toBe('2026-03-05');
+    expect(input(el).value).toBe('05/03/2026');
+  });
+
+  it('validates the limits and marks the date in the calendar', async () => {
+    const el = await renderIso('minDate="2026-03-10" value="2026-03-05"');
+    expect(el.getDateValidation().reason).toBe('beforeMin');
+
+    el.value = '2026-03-12';
+    await el.updateComplete;
+    expect(el.getDateValidation().valid).toBe(true);
+    el.syncCalendarWithValue();
+    expect(el.calendar.selectedDate.getDate()).toBe(12);
+  });
+
+  it('sets and gets ISO dates in a DileForm without converting them', async () => {
+    class DatepickerIsoForm extends DileForm(LitElement) {
+      render() {
+        return html`<dile-datepicker name="date" locale="es-ES" valueFormat="iso"></dile-datepicker>`;
+      }
+    }
+    if (!customElements.get('datepicker-iso-form')) {
+      customElements.define('datepicker-iso-form', DatepickerIsoForm);
+    }
+    document.body.innerHTML = '<datepicker-iso-form></datepicker-iso-form>';
+    const form = document.body.firstElementChild;
+    await form.setData({ date: '2026-12-25' });
+    const el = form.shadowRoot.querySelector('dile-datepicker');
+    await el.updateComplete;
+
+    expect(input(el).value).toBe('25/12/2026');
+    expect(form.getData()).toEqual({ date: '2026-12-25' });
+  });
+});
+
 describe('dile-datepicker getValidationError', () => {
   afterEach(() => {
     document.body.innerHTML = '';

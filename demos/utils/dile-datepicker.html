@@ -134,6 +134,20 @@
       });
     </script>
 
+    <h2>ISO value</h2>
+    <p>With <code>valueFormat="iso"</code> the field shows the date in the format of the locale, but its value is <code>YYYY-MM-DD</code>.</p>
+    <p>
+      <dile-datepicker name="isodate" id="isodate" label="ISO value" valueFormat="iso" value="2026-12-25"></dile-datepicker>
+    </p>
+    <p>Value: <strong id="isodate-value"></strong></p>
+    <script type="module">
+      const isoDate = document.getElementById('isodate');
+      const isoValue = document.getElementById('isodate-value');
+      const showValue = () => { isoValue.textContent = isoDate.value; };
+      isoDate.addEventListener('element-changed', showValue);
+      showValue();
+    </script>
+
     <h2>Disabled datepicker</h2>
     <p>
       <dile-datepicker name="disabelddatepicker" disabled id="disabelddatepicker">Disabled datepicker</dile-datepicker>

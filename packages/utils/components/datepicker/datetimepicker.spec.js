@@ -51,6 +51,15 @@ describe('dile-datetimepicker', () => {
     expect(el.shadowRoot.querySelector('.time-layer')).toBeNull();
   });
 
+  it('keeps the time of its value with the valueFormat inherited from dile-datepicker', async () => {
+    document.body.innerHTML = '<dile-datetimepicker valueFormat="iso" value="2026-12-25 10:30:00"></dile-datetimepicker>';
+    const el = document.body.firstElementChild;
+    await el.updateComplete;
+
+    expect(el.value).toBe('2026-12-25 10:30:00');
+    expect(el.shadowRoot.querySelector('input').value).toBe('2026-12-25 10:30:00');
+  });
+
   it('passes minDate, maxDate and disableDates to the dile-calendar child', async () => {
     const el = await renderDatetimepicker('<dile-datetimepicker minDate="2024-03-10" maxDate="2024-03-20"></dile-datetimepicker>');
     const disableDates = () => false;

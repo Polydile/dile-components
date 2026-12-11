@@ -5,7 +5,7 @@ import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/iconlib/lucide-icons/calendar.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 
-import { formatDate, parseDate, parseIsoDate, dayKey, resolveDateLocale, toCalendarDate } from './date-utils.js';
+import { formatDate, parseDate, parseIsoDate, dayKey, resolveDateLocale, toCalendarDate, toIsoDate } from './date-utils.js';
 
 export { toCalendarDate };
 
@@ -68,10 +68,11 @@ const VALIDATION_MESSAGES = {
 /**
  * Localized date input with a calendar in an overlay. It extends `dile-input-icon` (all its properties,
  * events and custom properties apply) and opens a `dile-calendar` from the icon button. The value is a
- * text date in the numeric format of the `locale` (`"YYYY-MM-DD"` values are also read). It can limit
+ * text date in the numeric format of the `locale` (`"YYYY-MM-DD"` values are also read). With
+ * `valueFormat="iso"` the field looks the same but the value is always `"YYYY-MM-DD"`. It can limit
  * the dates (`minDate`, `maxDate`, `disableDates`) and validate the typed text (`validateDate`).
  *
- * @fires element-changed - When the value changes (typed or selected in the calendar). Bubbles and is composed. `detail`: `{ name, value }`, the `name` of the field and the new text `value`.
+ * @fires element-changed - When the value changes (typed or selected in the calendar). Bubbles and is composed. `detail`: `{ name, value }`, the `name` of the field and the new `value`.
  * @fires dile-enter-pressed - When the user presses Enter in the input. No `detail`.
  * @fires enter-pressed - Deprecated: same as `dile-enter-pressed`, dispatched too during 4.x. Removed in the next major version.
  * @fires dile-input-icon-clicked - When the icon button is clicked (inherited from `dile-input-icon`). Bubbles and is composed. `detail`: `{ icon, value }`, the icon and the current text value.
@@ -142,6 +143,12 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
       weekdayHeaderNotation: { type: String },
       /** Language of this datepicker (e.g. `"es-ES"`), used by the calendar and to write and read the text value. When empty, the language of the page (see `resolvedLocale`). */
       locale: { type: String },
+      /**
+       * Format of `value`: `"locale"` (the text shown in the field, e.g. `"25/12/2026"`) or `"iso"`
+       * (`"2026-12-25"`, while the field still shows the date in the format of the locale). With
+       * `"iso"`, a text that is not a valid date stays in `value` as it was typed.
+       */
+      valueFormat: { type: String },
       /** Horizontal position of the overlay (see `dile-menu-overlay`), e.g. `"under_right"`. */
       horizontalAlign: { type: String },
       /** Vertical position of the overlay (see `dile-menu-overlay`), e.g. `"center"` or `"bottom"`. */
@@ -176,6 +183,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     this.icon = 'lucide.calendar';
     this.firstDayOfWeek = 0;
     this.weekdayHeaderNotation = 'short';
+    this.valueFormat = 'locale';
     this.validateDate = false;
     this.validationMessages = {};
     this.calendarMessages = {};
@@ -193,6 +201,78 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     }
     if (changedProperties.has('maxDate')) {
       this._calendarMaxDate = toCalendarDate(this.maxDate);
+    }
+    if (this.usesIsoValue && (changedProperties.has('value') || changedProperties.has('valueFormat'))) {
+      this.value = this._textToValue(this.value);
+    }
+  }
+
+  /**
+   * Whether `value` is a `"YYYY-MM-DD"` date instead of the text shown in the field.
+   * @protected
+   */
+  get usesIsoValue() {
+    return this.valueFormat === 'iso';
+  }
+
+  /**
+   * Value of a text: its ISO date with `valueFormat="iso"`, or the same text when it isn't a valid date.
+   * @private
+   */
+  _textToValue(text) {
+    const date = this.usesIsoValue ? valueToDate(text, this.resolvedLocale) : undefined;
+    return date ? toIsoDate(date) : text;
+  }
+
+  /**
+   * With `valueFormat="iso"` keeps the text being typed in the field and writes its date in the value.
+   * @protected
+   */
+  _input(e) {
+    super._input(e);
+    if (this.usesIsoValue) {
+      const text = e.target.value;
+      this.value = this._textToValue(text);
+      this._typed = { text, value: this.value };
+      this.requestUpdate();
+    }
+  }
+
+  /**
+   * Text shown in the field for a value: with `valueFormat="iso"`, the text being typed or the date in
+   * the format of the locale.
+   * @protected
+   */
+  computeValue(value) {
+    if (this.usesIsoValue) {
+      if (this._typed && this._typed.value === value) {
+        return this._typed.text;
+      }
+      const date = valueToDate(value, this.resolvedLocale);
+      if (date) {
+        return formatDate(date, this.resolvedLocale);
+      }
+    }
+    return super.computeValue(value);
+  }
+
+  /**
+   * Called by the browser when the owner form is reset.
+   * @protected
+   */
+  formResetCallback() {
+    this._forgetTypedText();
+    super.formResetCallback();
+  }
+
+  /**
+   * Shows the date of the value instead of the text that was typed.
+   * @private
+   */
+  _forgetTypedText() {
+    if (this._typed) {
+      this._typed = undefined;
+      this.requestUpdate();
     }
   }
 
@@ -293,7 +373,8 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
    * @private
    */
   showDate(e) {
-    this.value = this.dateToValue(e.detail.selectedDate);
+    this._forgetTypedText();
+    this.value = this._textToValue(this.dateToValue(e.detail.selectedDate));
     if (this.validateDate) {
       this.validate();
     }
@@ -304,7 +385,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
   }
 
   /**
-   * Text written in the input for a date selected in the calendar.
+   * Text shown in the input for a date selected in the calendar.
    * @param {Date} date
    * @returns {string}
    */
@@ -318,12 +399,13 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
    */
   doBlur(e) {
     super.doBlur?.(e);
+    this._forgetTypedText();
     if (!this.validateDate) {
       return;
     }
     if (this.validate()) {
       const { date } = this.getDateValidation();
-      const normalized = date ? this.dateToValue(date) : undefined;
+      const normalized = date ? this._textToValue(this.dateToValue(date)) : undefined;
       if (normalized && normalized !== this.value) {
         this.value = normalized;
       }

@@ -54,6 +54,32 @@ The text value is a numeric date in the order of the locale, with 2-digit days a
 
 The texts of the calendar for assistive technologies (navigation buttons, unavailable days) can be changed with `calendarMessages`, as described in [dile-calendar](/components/dile-calendar/#localization).
 
+## Format of the value
+
+By default `value` is the text shown in the field, so it depends on the locale. Set `valueFormat="iso"` to get the same date always as `YYYY-MM-DD`, the format that most APIs expect. The user still sees and types the date in the format of the locale.
+
+```html:preview
+<script type="module">
+  import '@dile/utils/components/datepicker/datepicker.js';
+  const isoDatepicker = document.getElementById('isoDatepicker');
+  const isoOutput = document.getElementById('isoDatepickerValue');
+  const showIsoValue = () => { isoOutput.textContent = isoDatepicker.value; };
+  isoDatepicker.addEventListener('element-changed', showIsoValue);
+  showIsoValue();
+</script>
+<dile-datepicker id="isoDatepicker" name="hired_at" label="Start date" valueFormat="iso" value="2026-12-25"></dile-datepicker>
+<p>Value: <code id="isoDatepickerValue"></code></p>
+```
+
+With `valueFormat="iso"`:
+
+- The ISO date is used everywhere the value is: the `value` property, the `element-changed` event, the data of a native form and `getData()` of a [DileForm](/mixins/dile-form-mixin/).
+- The value can be set as `YYYY-MM-DD`, with a time after it that is ignored (`2026-12-25T00:00:00.000000Z`, without changing the day because of the time zone), or in the format of the locale.
+- A text that is not a valid date stays in `value` as it was typed, so the [validation](#validating-typed-dates) reports it instead of sending an empty date.
+- When the field loses the focus, a valid date is shown in the format of the locale, also without `validateDate`.
+
+`dile-datetimepicker` has its own format, with the time, and ignores this property.
+
 ## Limiting the selectable dates
 
 Use `minDate` and `maxDate` to set the first and last dates that can be selected in the calendar. Days outside the range are disabled, the navigation arrows stop at the limits, the calendar opens on an allowed month, and the month and year columns only offer allowed values.
@@ -132,6 +158,7 @@ In addition, the datepicker has this extra properties:
 - **maxYear**: last year of the year column in the month and year selection. It doesn't limit the selectable dates (use `maxDate`). Default: current year + 100.
 - **weekdayHeaderNotation**: notation of the weekday names in the calendar header: `"long"` (Thursday), `"short"` (Thu) or `"narrow"` (T). `"narrow"` is useful on narrow screens. Default: `"short"`.
 - **locale**: language of this datepicker (for example `"es-ES"`), used by the calendar and to write and read the text value. Default: the language of the page: the closest `lang` attribute (or a `DileForm` with `language`), [`setDefaultLanguage()`](/validation/messages/#language-of-the-messages) of `@dile/ui`, the `lang` of the document, or `en-GB` when there is none. The language in use is in the `resolvedLocale` getter. Up to version 3 only the `lang` of the document was read.
+- **valueFormat**: format of `value`: `"locale"` (the text shown in the field) or `"iso"` (`YYYY-MM-DD`, see [Format of the value](#format-of-the-value)). Default: `"locale"`.
 - **minDate**: first selectable date. Accepts a `Date` object or a `"YYYY-MM-DD"` string (read as a local date). Default: no limit (internally January 1 of year 1).
 - **maxDate**: last selectable date. Same formats as `minDate`. Default: no limit.
 - **validateDate**: when present, validates the typed date on blur, shows an error message and rewrites valid dates in the format of the locale. Default: `false`.
@@ -155,7 +182,7 @@ The inner `dile-calendar` also offers **openMonthYearPicker(column)** (`'month'`
 
 ## Events
 
-- **element-changed**: Dispatched when the value changes (typed or selected in the calendar). Inherited from [dile-input](/components/dile-input/). The detail object contains the `name` of the field and the new text `value`.
+- **element-changed**: Dispatched when the value changes (typed or selected in the calendar). Inherited from [dile-input](/components/dile-input/). The detail object contains the `name` of the field and the new `value`.
 - **dile-enter-pressed**: Dispatched when the user presses Enter in the input. Inherited from [dile-input](/components/dile-input/). It does not bubble and has no `detail`. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 - **dile-input-icon-clicked**: Dispatched when the calendar icon button is clicked. Inherited from [dile-input-icon](/components/dile-input-icon/). The detail object contains the `icon` and the current text `value`.
 

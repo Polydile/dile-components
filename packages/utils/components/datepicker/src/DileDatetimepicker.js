@@ -498,6 +498,14 @@ export class DileDatetimepicker extends DileDatepicker {
   }
 
   /**
+   * The value of this component has its own format, with the time: `valueFormat` has no effect.
+   * @protected
+   */
+  get usesIsoValue() {
+    return false;
+  }
+
+  /**
    * Text written in the value for a date: `"YYYY-MM-DD"` (the time is added by `showDate()`).
    * @param {Date} date
    * @returns {string}
