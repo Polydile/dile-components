@@ -2,7 +2,19 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.1.2 - 2026-12-11
+
+### Changed
+
+- The internal icons come from `@dile/iconlib` instead of `@dile/icons`, with the same look. The `icon` of the default toolbar items is a `"material.name"` string. `@dile/iconlib` is now a peer dependency, as it already was of `@dile/ui` 4.
+
+## 4.1.1 - 2026-12-10
+
+### Changed
+
+- The npm package no longer includes the test files.
+
+## 4.1.0 - 2026-12-09
 
 ### Added
 
@@ -22,10 +34,6 @@ Notable changes of the package. Older versions are only recorded in the git hist
 ### Docs
 
 - The `icon` of a `ToolbarItem` can also be the `"family.name"` string of an `@dile/iconlib` icon (`'lucide.house'`), as `dile-icon` renders it.
-
-### Changed
-
-- The internal icons come from `@dile/iconlib` instead of `@dile/icons`, with the same look. The `icon` of the default toolbar items is a `"material.name"` string. `@dile/iconlib` is now a peer dependency, as it already was of `@dile/ui` 4.
 
 ## 4.0.0 - 2026-12-07
 

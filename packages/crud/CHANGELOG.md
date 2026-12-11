@@ -2,11 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 3.2.3 - 2026-12-11
 
 ### Added
 
-- Image library of a REST resource: `dile-crud-image-library` (grid of images with upload, selection and deletion), `dile-crud-image-library-dialog` (modal to pick an image and save its alternative text, with the contract of the image dialog of `dile-editor`) and `createImageLibraryUploader()` (an `imageUploader` for `dile-editor` that uploads to the same resource). The REST contract is in the docs page "Image library". Import them from `@dile/crud/components/image-library/`.
 - `dile-crud-list`: `--dile-crud-list-padding` custom property (default `0 0 1rem 0`): the padding of the list, whose bottom space was fixed.
 - `dile-crud-list-item`: `--dile-crud-list-item-last-line-separator` custom property: the bottom border of the last item. Set it to `none` to keep the line only between the items. Without it, the last item looks like the others.
 
@@ -14,6 +13,30 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - `dile-ajax-form`: with `actionIcon` and `cancelIcon`, the actions are now native buttons (they were `<a href="#">` links), named by the text of the submit and cancel buttons. They are disabled while the form is being sent, like the buttons with text: before, a second click sent the form again.
 - All the components: the internal icons come from `@dile/iconlib` instead of `@dile/icons`, with the same look.
+
+## 3.2.2 - 2026-12-10
+
+### Changed
+
+- The npm package no longer includes the test files.
+
+## 3.2.1 - 2026-12-10
+
+### Added
+
+- `dile-ajax-switch`: new `accessibleLabel` property, the accessible name of a switch whose labels only tell the state ("Yes" / "No"). It needs `@dile/ui` 4.2.1.
+
+## 3.2.0 - 2026-12-08
+
+### Added
+
+- `placement` in the `insertOperation` and `updateOperation` config, and in `dile-modal-crud-insert` and `dile-modal-crud-update`: with `end` or `start`, the form is shown in a side sheet. It needs `@dile/ui` 4.1.
+
+## 3.1.0 - 2026-12-07
+
+### Added
+
+- Image library of a REST resource: `dile-crud-image-library` (grid of images with upload, selection and deletion), `dile-crud-image-library-dialog` (modal to pick an image and save its alternative text, with the contract of the image dialog of `dile-editor`) and `createImageLibraryUploader()` (an `imageUploader` for `dile-editor` that uploads to the same resource). The REST contract is in the docs page "Image library". Import them from `@dile/crud/components/image-library/`.
 
 ## 3.0.0 - 2026-12-07
 

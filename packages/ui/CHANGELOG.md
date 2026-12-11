@@ -2,21 +2,8 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.3.1 - 2026-12-11
 
-- `dile-rating`: the stars no longer show full for 100 ms on the first render and after each change. With `readonly`, hovering no longer changes the color. Values out of range are shown clamped to 0..5, and `null` or a non-numeric value is shown as an undefined rating. The hover preview ends when `value` changes, so it no longer gets stuck on touch devices.
-- `dile-rating`: float values now round each star to the nearest empty, half or full star, as the docs said: the full-star threshold went from 0.6 to 0.75, so `2.65` shows 2.5 stars instead of 3.
-- `dile-rating`: new `halfThreshold` (default `0.25`) and `fullThreshold` (default `0.75`) properties: the minimum fill of a star to show it as a half or a full star.
-- `dile-rating` is now an accessible form field:
-  - Interactive, it has the `slider` role with a translated `aria-valuetext` ("3 of 5"), is focusable and has keyboard support (arrows, Home, End, and Delete / Backspace with `allowClear`). Read-only, it has the `img` role. New `label` and `accessibleLabel` properties name it.
-  - Form associated, with `name`, `required`, `disabled`, `message`, `errored`, `hideErrorOnInput`, `isEmpty()` (`0` is empty) and `clear()`. It dispatches `element-changed` when the value changes; `dile-rating-selected` is still dispatched when the user picks a rating.
-  - New `max` (number of stars, default 5), `allowClear` (click the selected star again to reset to 0) and `allowHalf` (pick half stars) properties.
-  - `value` is reflected as an attribute.
-  - Pointer events instead of mouse events: touch no longer shows a hover preview. New `--dile-rating-hover-color` for the preview, and `--dile-rating-focus-ring-width`, `--dile-rating-focus-ring-color` and `--dile-rating-focus-ring-offset` for the focus ring.
-  - The stars are now inside a `div` (it was a `section`), with `display: inline-flex`; the host is `display: block` (it was `flex`).
-- `dile-message`: new CSS custom properties `--dile-message-right-bottom-bottom` and `--dile-message-right-bottom-right` to set the bottom or the right separation of `position="right-bottom"` separately. Both default to `--dile-message-right-bottom-separation`, so nothing changes if you don't use them.
-- `dile-modal`: new cancelable `dile-modal-close-request` event, dispatched when the user asks to close the modal (Escape, Android back button, background click or close icon). With `preventDefault()` the modal stays opened, e.g. to confirm before losing unsaved changes.
-- `dile-modal`: closing the file picker of an `<input type="file">` of the content without choosing a file no longer closes the modal.
 - `dile-hamburger`: the inner button has `aria-expanded`, which follows `active`, and a new `accessibleLabel` property names it. The default name is now "Navigation menu" (it was "Open navigation menu"), translated to the language of the component.
 - `dile-menu-hamburger`: the hamburger is a single button for screen readers, which announces whether the menu is open. The role and the ARIA attributes of the inner `dile-hamburger` element, which made a button inside a button, are removed. New `accessibleLabel` property; the default name is "Navigation menu" (it was "Open main menu").
 - `dile-app-drawer`: the focus trap and the return of the focus now work when the content or the trigger are inside other components, as in `dile-menu-hamburger`: Tab no longer leaves the open menu, and closing it returns the focus to the hamburger button. Shift+Tab just after opening, or a hidden or disabled element at the end of the content, no longer let the focus out either.
@@ -41,6 +28,49 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-input-mask`: the keys that don't type anything (Escape, F5, Page Down...) are no longer blocked when the mask is full.
 - `dile-input-mask`: Backspace no longer gets stuck in the separators, which were added again when deleting them: it also deletes the character before them.
 - Deprecated `dile-input-number-mask`: use `dile-input-mask` with the same `mask`, `lazySeparators` and `minChars="1"`. It still works in 4.x, logs no warning and will be removed in the next major version. See the [migration](https://dile-components.com/components/dile-input-mask/#migrating-from-dile-input-number-mask).
+
+## 4.3.0 - 2026-12-10
+
+- `dile-modal`: new cancelable `dile-modal-close-request` event, dispatched when the user asks to close the modal (Escape, Android back button, background click or close icon). With `preventDefault()` the modal stays opened, e.g. to confirm before losing unsaved changes.
+- `dile-modal`: closing the file picker of an `<input type="file">` of the content without choosing a file no longer closes the modal.
+- The npm package no longer includes the test files.
+
+## 4.2.1 - 2026-12-10
+
+- `dile-switch`: new `accessibleLabel` property, the accessible name of a switch without label or whose labels only tell the state ("Yes" / "No").
+- `dile-light-mode-switch`: its switch has an accessible name, "Dark mode" in the language of the component. The new `accessibleLabel` property changes it.
+
+## 4.2.0 - 2026-12-09
+
+- `dile-rating`: the stars no longer show full for 100 ms on the first render and after each change. With `readonly`, hovering no longer changes the color. Values out of range are shown clamped to 0..5, and `null` or a non-numeric value is shown as an undefined rating. The hover preview ends when `value` changes, so it no longer gets stuck on touch devices.
+- `dile-rating`: float values now round each star to the nearest empty, half or full star, as the docs said: the full-star threshold went from 0.6 to 0.75, so `2.65` shows 2.5 stars instead of 3.
+- `dile-rating`: new `halfThreshold` (default `0.25`) and `fullThreshold` (default `0.75`) properties: the minimum fill of a star to show it as a half or a full star.
+- `dile-rating` is now an accessible form field:
+  - Interactive, it has the `slider` role with a translated `aria-valuetext` ("3 of 5"), is focusable and has keyboard support (arrows, Home, End, and Delete / Backspace with `allowClear`). Read-only, it has the `img` role. New `label` and `accessibleLabel` properties name it.
+  - Form associated, with `name`, `required`, `disabled`, `message`, `errored`, `hideErrorOnInput`, `isEmpty()` (`0` is empty) and `clear()`. It dispatches `element-changed` when the value changes; `dile-rating-selected` is still dispatched when the user picks a rating.
+  - New `max` (number of stars, default 5), `allowClear` (click the selected star again to reset to 0) and `allowHalf` (pick half stars) properties.
+  - `value` is reflected as an attribute.
+  - Pointer events instead of mouse events: touch no longer shows a hover preview. New `--dile-rating-hover-color` for the preview, and `--dile-rating-focus-ring-width`, `--dile-rating-focus-ring-color` and `--dile-rating-focus-ring-offset` for the focus ring.
+  - The stars are now inside a `div` (it was a `section`), with `display: inline-flex`; the host is `display: block` (it was `flex`).
+- `dile-box-selector-item`: the border was lost when the theme set `--dile-primary-dark-color`.
+- `dile-box-selector-item`: new CSS custom properties `--dile-box-selector-item-border`, `--dile-box-selector-item-border-width`, `--dile-box-selector-item-background-color` and `--dile-box-selector-item-color`.
+
+## 4.1.1 - 2026-12-08
+
+- `dile-avatar`: new `letters` property. With `letters="2"` it shows two initials, with the size of the new `--dile-avatar-two-letters-font-size`. `initial` keeps its full value instead of being cut to one letter.
+
+## 4.1.0 - 2026-12-08
+
+- New component `dile-progress-ring`: circular progress indicator, with `value`, `max`, `showValue` and a slot in the centre.
+- New mixin `DileNudgeMixin`: `nudge()` plays a short movement to draw attention to an element (`shake`, `bounce`, `pulse`, `wobble`, `swing` or `jello`).
+- `dile-modal`: new `placement` property. With `end` or `start`, the content is a side sheet on that edge, with the new CSS custom properties `--dile-modal-sheet-width`, `--dile-modal-sheet-max-width` and `--dile-modal-sheet-border-radius`.
+- `dile-modal`: new `title` and `footer` slots, fixed over and under the scrollable content, with the new CSS custom properties `--dile-modal-header-*` and `--dile-modal-footer-*`.
+- `dile-modal`: the close button and the content padding are on the right side in right-to-left pages.
+- `dile-avatar`: new `icon` property (a `"family.name"` string of `@dile/iconlib`) and new CSS custom properties `--dile-avatar-border-radius`, `--dile-avatar-icon-color`, `--dile-avatar-icon-size` and `--dile-avatar-object-fit`. If the image fails to load, the initial or the icon is shown.
+
+## 4.0.1 - 2026-12-07
+
+- `dile-message`: new CSS custom properties `--dile-message-right-bottom-bottom` and `--dile-message-right-bottom-right` to set the bottom or the right separation of `position="right-bottom"` separately. Both default to `--dile-message-right-bottom-separation`, so nothing changes if you don't use them.
 
 ## 4.0.0 - 2026-12-07
 

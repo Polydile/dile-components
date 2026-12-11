@@ -2,6 +2,10 @@
 
 Notable changes of the package.
 
+## 0.2.1 - 2026-12-10
+
+- The npm package no longer includes the test files.
+
 ## 0.2.0 - 2026-12-07
 
 ### Added

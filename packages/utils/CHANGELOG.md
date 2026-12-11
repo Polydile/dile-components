@@ -2,9 +2,13 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.0.2 - 2026-12-11
 
 - `dile-network`: the close icon is now a native button, usable with the keyboard and named "Close" in the language of the component.
+
+## 4.0.1 - 2026-12-10
+
+- The npm package no longer includes the test files.
 
 ## 4.0.0 - 2026-12-07
 

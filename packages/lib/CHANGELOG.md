@@ -2,16 +2,18 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 2.0.2 - 2026-12-11
+
+### Changed
+
+- `FEEDBACK_ICONS` uses `"material.name"` strings of `@dile/iconlib` instead of templates of `@dile/icons`, with the same look. `@dile/iconlib` is now a peer dependency, as it already was of `@dile/ui` 4.
+
+## 2.0.1 - 2026-12-10
 
 ### Fixes
 
 - `DileAppRouter`: all the navigations run in order now, not only the ones of `goToUrl()`: also the initial page load, the back and forward buttons and the clicks on links. Before, a `goToUrl()` called while the initial route was still loading (e.g. to redirect the user from `/` to another page) could finish first, and the initial route replaced its page under the URL of the other. An `enter()` callback must not wait for `this._routes.goto()`, which now waits for the navigation in progress: redirect with `goToUrl()`.
 - `DileAppRouter`: a `goToUrl()` called synchronously by the `enter()` of the initial route was lost. Now it redirects.
-
-### Changed
-
-- `FEEDBACK_ICONS` uses `"material.name"` strings of `@dile/iconlib` instead of templates of `@dile/icons`, with the same look. `@dile/iconlib` is now a peer dependency, as it already was of `@dile/ui` 4.
 
 ## 2.0.0 - 2026-12-07
 

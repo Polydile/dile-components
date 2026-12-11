@@ -2,12 +2,17 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 0.6.1 - 2026-12-11
+
+### Changed
+
+- Needs `@dile/ui` 4.3.0 or later.
+
+## 0.6.0 - 2026-12-10
 
 ### Changed
 
 - With scanned pages, Escape and the Android back button no longer discard them right away: the scanner asks for confirmation. The Cancel button and `close()` work as before. It uses the new `dile-modal-close-request` event of `dile-modal`.
-- Needs `@dile/ui` 4.3.0 or later.
 
 ### Added
 
