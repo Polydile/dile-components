@@ -1,52 +1,9 @@
 import { LitElement, html, css } from "lit";
 import { DileCloseOnEscPressed } from '../../../mixins/close-on-esc-pressed/index.js';
+import { getDeepActiveElement, getRenderedElements, isTabbable } from '../../../lib/focus/focus.js';
 
 export const DILE_APP_DRAWER_EVENT_CLOSE_OUTSIDE = 'dile-app-drawer-click-outside';
 export const DILE_APP_DRAWER_EVENT_CLOSED = 'dile-app-drawer-closed';
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'area[href]',
-  'button',
-  'input:not([type="hidden"])',
-  'select',
-  'textarea',
-  'details > summary:first-of-type',
-  'audio[controls]',
-  'video[controls]',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[tabindex]',
-].join(',');
-
-// The focused element, also when it is inside shadow roots.
-function getDeepActiveElement() {
-  let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement;
-  }
-  return active;
-}
-
-// The element and its descendants in the order they are rendered (and tabbed): it goes into
-// the elements assigned to the slots, even if they are forwarded, and into the shadow roots.
-function getRenderedElements(element) {
-  if (element.inert) {
-    return [];
-  }
-  const children = element.localName === 'slot'
-    ? element.assignedElements({ flatten: true })
-    : (element.shadowRoot ?? element).children;
-  return [element, ...Array.from(children).flatMap((child) => getRenderedElements(child))];
-}
-
-function isTabbable(element) {
-  return element.matches(FOCUSABLE_SELECTOR)
-    && !element.matches(':disabled')
-    && !(element.hasAttribute('tabindex') && element.tabIndex < 0)
-    // With delegatesFocus the focus goes to an element of the shadow root, not to the host.
-    && !element.shadowRoot?.delegatesFocus
-    && element.checkVisibility({ visibilityProperty: true });
-}
 
 /**
  * Application drawer (menu layer) that slides in from the top or from the left, with an optional

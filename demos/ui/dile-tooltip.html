@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/style.css">
   <script type="module">
     import "@dile/ui/components/tooltip/tooltip.js";
+    import "@dile/ui/components/button/button.js";
   </script>
 
   <style>
@@ -37,6 +38,13 @@
     <h2>Regular tooltip</h2>
     <p style="text-align:center;">
       <dile-tooltip class="custom">Hi, I have a nice tooltip</dile-tooltip>
+    </p>
+
+    <h2>Tooltip of a focusable element</h2>
+    <p style="text-align:center;">
+      <dile-tooltip tooltip="I describe a button"><button>Native button</button></dile-tooltip>
+      <dile-tooltip tooltip="I describe a dile-button"><dile-button>dile-button</dile-button></dile-tooltip>
+      <dile-tooltip tooltip="You cannot do it now"><button disabled>Disabled button</button></dile-tooltip>
     </p>
 
     <h2>Position tooltip</h2>

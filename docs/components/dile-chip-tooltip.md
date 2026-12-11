@@ -33,9 +33,9 @@ Use the component.
 
 ## Properties
 
-- **message**: Tooltip message.
+- **message**: Tooltip message. Screen readers read it as the description of the chip or, without `label`, as its name.
 - **position**: This property sets the orientation where the tooltiptext will be displayed, we have 4 values: top, left, right, bottom. By default is bottom. if you set a position that doesn't exist the position will be top.
-- **label**: Label for the chip.
+- **label**: Label for the chip. It is also its accessible name.
 - **icon**: Icon of the chip: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`). Default: `"material.info"`.
 - **arrow**: Boolean property that adds an arrow design to the tooltip. By default is false.
 - **fadeIn**: Boolean property that adds a fade in animation to the tooltip. By default is true.
@@ -60,7 +60,7 @@ Custom property | Description | Default
 --dile-on-primary-color | Chip text color | #fff
 --dile-primary-dark-color | Dark primary color fallback | #14644f
 --dile-tooltip-focus-outline-width | Focus indicator outline width | 2px
---dile-tooltip-focus-outline-color | Focus indicator outline color | #12c9e9
+--dile-tooltip-focus-outline-color | Focus indicator outline color | --dile-on-background-color or #303030
 --dile-tooltip-focus-outline-offset | Focus indicator outline offset | 2px
 
 

@@ -48,7 +48,7 @@ The `dile-tooltip` component has the properties bellow:
 
 ## Keyboard Support
 
-- **Tab**: The tooltip container is focusable by default (`tabindex="0"`), so users can navigate to it with Tab key
+- **Tab**: When the content has a focusable element (a button, a link, a component like `dile-button`...), that element is the only tab stop. When it has none (plain text, an icon, a disabled button), the tooltip container gets `tabindex="0"`, so users can navigate to it with the Tab key. It is updated when the content changes
 - **Escape**: Close the tooltip when focused
 - The tooltip is automatically displayed on focus and hidden on blur
 - Works with any content in the slot, whether it's focusable or not
@@ -58,8 +58,9 @@ The `dile-tooltip` component has the properties bellow:
 The `dile-tooltip` component is built with accessibility in mind and meets WCAG 2.2 AA standards:
 
 - **Keyboard Navigation**: Fully keyboard accessible with Tab navigation and Escape key support
-- **ARIA Support**: Includes `role="tooltip"` and `aria-hidden` attributes for screen reader compatibility
-- **Focus Visibility**: Clear visual focus indicator (customizable via CSS custom properties)
+- **Text linked to the trigger**: Screen readers read the tooltip text as the description of the element that gets the focus. The focusable elements of the content get it in `aria-description`, unless they already have one or the tooltip only repeats their name. With `aria-describedby` in the element, browsers ignore `aria-description`: include the tooltip text in your own description
+- **The tooltip is not a name**: An icon button still needs its own accessible name (`aria-label`, or `label` in `dile-button`)
+- **Focus Visibility**: Clear visual focus indicator, customizable via CSS custom properties when the tooltip itself has the focus. A focusable element of the content shows its own one
 - **Motion Preferences**: Respects user's `prefers-reduced-motion` setting by disabling animations
 - **Viewport Management**: Uses fixed positioning to ensure tooltips remain visible even in containers with `overflow: hidden`
 
@@ -79,10 +80,21 @@ Custom property | Description | Default
 --dile-tooltip-font-weight | The font weight of the tooltip | normal
 --dile-tooltip-text-align | Text align for the tooltip | center
 --dile-tooltip-focus-outline-width | Focus indicator outline width | 2px
---dile-tooltip-focus-outline-color | Focus indicator outline color | #12c9e9
+--dile-tooltip-focus-outline-color | Focus indicator outline color | --dile-on-background-color or #303030
 --dile-tooltip-focus-outline-offset | Focus indicator outline offset | 2px
 
 ## dile-tooltip demos
+
+### Tooltip of a button
+
+The button is the only tab stop, and the tooltip is its description.
+
+```html:preview
+<script type="module">
+  import '@dile/ui/components/button/button.js';
+</script>
+<dile-tooltip tooltip="The changes are published now" position="right" arrow><dile-button>Save</dile-button></dile-tooltip>
+```
 
 ### Default tooltips
 

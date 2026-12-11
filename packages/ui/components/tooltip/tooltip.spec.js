@@ -1,5 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { LitElement, html } from 'lit';
 import './tooltip.js';
+import '../button/button.js';
 
 describe('dile-tooltip', () => {
   afterEach(() => {
@@ -28,5 +31,166 @@ describe('dile-tooltip', () => {
     await el.updateComplete;
 
     expect(el.shadowRoot.querySelector('.tooltiptext').classList.contains('show')).toBe(true);
+  });
+});
+
+describe('dile-tooltip focus and description', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function settle(el) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await el.updateComplete;
+  }
+
+  async function renderTooltip(markup) {
+    document.body.innerHTML = `${markup}<button id="after">After</button>`;
+    const el = document.body.querySelector('dile-tooltip');
+    await settle(el);
+    return el;
+  }
+
+  const trigger = (el) => el.shadowRoot.querySelector('.tooltip');
+  const isShown = (el) => el.shadowRoot.querySelector('.tooltiptext').classList.contains('show');
+
+  it('adds a tab stop described by the tooltip when the content is not focusable', async () => {
+    const el = await renderTooltip('<dile-tooltip tooltip="Help">Text <b>bold</b></dile-tooltip>');
+    const text = el.shadowRoot.getElementById(trigger(el).getAttribute('aria-describedby'));
+    expect(text.textContent).toBe('Help');
+
+    await userEvent.keyboard('{Tab}');
+    await el.updateComplete;
+    expect(el.shadowRoot.activeElement).toBe(trigger(el));
+    expect(isShown(el)).toBe(true);
+
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement.id).toBe('after');
+  });
+
+  it('does not add a tab stop to a button, which is described by the tooltip', async () => {
+    const el = await renderTooltip('<dile-tooltip tooltip="Help"><button id="save">Save</button></dile-tooltip>');
+    const button = document.getElementById('save');
+    expect(trigger(el).hasAttribute('tabindex')).toBe(false);
+    expect(trigger(el).hasAttribute('aria-describedby')).toBe(false);
+    expect(button.getAttribute('aria-description')).toBe('Help');
+
+    await userEvent.keyboard('{Tab}');
+    await el.updateComplete;
+    expect(document.activeElement).toBe(button);
+    expect(isShown(el)).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    await el.updateComplete;
+    expect(isShown(el)).toBe(false);
+
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement.id).toBe('after');
+  });
+
+  it('finds the button inside another component', async () => {
+    const el = await renderTooltip('<dile-tooltip tooltip="Help"><dile-button>Save</dile-button></dile-tooltip>');
+    const inner = document.querySelector('dile-button').shadowRoot.querySelector('button');
+    expect(trigger(el).hasAttribute('tabindex')).toBe(false);
+    expect(inner.getAttribute('aria-description')).toBe('Help');
+  });
+
+  it('finds the button of a component defined later', async () => {
+    const el = await renderTooltip('<dile-tooltip tooltip="Help"><tooltip-late-button></tooltip-late-button></dile-tooltip>');
+    expect(trigger(el).getAttribute('tabindex')).toBe('0');
+
+    customElements.define('tooltip-late-button', class extends LitElement {
+      render() {
+        return html`<button>Late</button>`;
+      }
+    });
+    await settle(el);
+    expect(trigger(el).hasAttribute('tabindex')).toBe(false);
+    expect(document.querySelector('tooltip-late-button').shadowRoot.querySelector('button').getAttribute('aria-description')).toBe('Help');
+  });
+
+  it('adds the tab stop while the button is disabled', async () => {
+    const el = await renderTooltip('<dile-tooltip tooltip="Not allowed"><button id="save" disabled>Save</button></dile-tooltip>');
+    const button = document.getElementById('save');
+    expect(trigger(el).getAttribute('tabindex')).toBe('0');
+
+    button.disabled = false;
+    await settle(el);
+    expect(trigger(el).hasAttribute('tabindex')).toBe(false);
+    expect(button.getAttribute('aria-description')).toBe('Not allowed');
+
+    button.disabled = true;
+    await settle(el);
+    expect(trigger(el).getAttribute('tabindex')).toBe('0');
+    expect(button.hasAttribute('aria-description')).toBe(false);
+  });
+
+  it('checks the content when it is shown after being hidden', async () => {
+    const el = await renderTooltip('<div id="box" style="display: none"><dile-tooltip tooltip="Help"><button id="save">Save</button></dile-tooltip></div>');
+    document.getElementById('box').style.display = '';
+    await settle(el);
+    expect(trigger(el).hasAttribute('tabindex')).toBe(false);
+    expect(document.getElementById('save').getAttribute('aria-description')).toBe('Help');
+  });
+
+  it('updates the description with the tooltip and removes it from the elements taken out', async () => {
+    const el = await renderTooltip('<dile-tooltip tooltip="One"><button id="save">Save</button></dile-tooltip>');
+    const button = document.getElementById('save');
+    el.tooltip = 'Two';
+    await settle(el);
+    expect(button.getAttribute('aria-description')).toBe('Two');
+
+    document.body.append(button);
+    await settle(el);
+    expect(button.hasAttribute('aria-description')).toBe(false);
+
+    el.append(button);
+    await settle(el);
+    expect(button.getAttribute('aria-description')).toBe('Two');
+    el.remove();
+    expect(button.hasAttribute('aria-description')).toBe(false);
+    document.body.append(el);
+    await settle(el);
+    expect(button.getAttribute('aria-description')).toBe('Two');
+  });
+
+  it('respects the description of the element and does not repeat its name', async () => {
+    const el = await renderTooltip(`<dile-tooltip tooltip="Delete">
+      <button id="described" aria-description="Mine">x</button>
+      <button id="named" aria-label="Delete">x</button>
+    </dile-tooltip>`);
+    expect(document.getElementById('described').getAttribute('aria-description')).toBe('Mine');
+    expect(document.getElementById('named').hasAttribute('aria-description')).toBe(false);
+
+    el.tooltip = 'Delete the item';
+    await settle(el);
+    expect(document.getElementById('described').getAttribute('aria-description')).toBe('Mine');
+    expect(document.getElementById('named').getAttribute('aria-description')).toBe('Delete the item');
+  });
+});
+
+describe('dile-tooltip focus outline', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function focusedOutline(style) {
+    document.body.innerHTML = `<dile-tooltip style="${style}" label="Info" message="Help" tooltip="Help">Text</dile-tooltip>`;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await userEvent.keyboard('{Tab}');
+    const target = document.body.firstElementChild.shadowRoot.querySelector('.tooltip');
+    expect(target.matches(':focus-visible')).toBe(true);
+    const { outlineStyle, outlineWidth, outlineColor, outlineOffset } = getComputedStyle(target);
+    return [outlineStyle, outlineWidth, outlineColor, outlineOffset];
+  }
+
+  it('has a default and follows the theme color', async () => {
+    expect(await focusedOutline('')).toEqual(['solid', '2px', 'rgb(48, 48, 48)', '2px']);
+    expect((await focusedOutline('--dile-on-background-color: rgb(250, 250, 250)'))[2]).toBe('rgb(250, 250, 250)');
+  });
+
+  it('uses the custom properties', async () => {
+    expect(await focusedOutline('--dile-tooltip-focus-outline-width: 4px; --dile-tooltip-focus-outline-color: rgb(1, 2, 3); --dile-tooltip-focus-outline-offset: 5px'))
+      .toEqual(['solid', '4px', 'rgb(1, 2, 3)', '5px']);
   });
 });

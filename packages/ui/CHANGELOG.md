@@ -33,6 +33,9 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-number-picker`, `dile-number-picker-element`: the input is a `spinbutton`, and the up and down arrow keys change the value. `label` is now the accessible name of the input, which had none; the new `accessibleLabel` property names it when there is no visible label.
 - `dile-order-switch`: the icon button has an accessible name with the label and the current order, e.g. "Name: Ascending order".
 - `dile-info-box`: the close button has an accessible name, "Close". The content of a closed box is now `inert`, so the focus doesn't go into it.
+- `dile-tooltip`: it only adds a tab stop (`tabindex="0"`) when its content has no focusable element. With a button or a link, also inside another component, there were two tab stops for one control. The tooltip text is now the accessible description of the element that gets the focus, so screen readers read it. `dile-input-icon` gets the fix too.
+- `dile-chip-tooltip`: the chip is the focusable element, described by `message`. Without `label`, `message` is its accessible name.
+- `dile-tooltip`, `dile-chip-tooltip`: the `--dile-tooltip-focus-outline-*` custom properties had no effect, and now they style the focus outline. The default color is `--dile-on-background-color`, then `#303030` (it was documented as `#12c9e9`, with too little contrast on white).
 
 ## 4.0.0 - 2026-12-07
 
