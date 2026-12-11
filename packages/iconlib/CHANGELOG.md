@@ -2,6 +2,14 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- Icon loader: `setIconLoader((family, name) => ...)` of `@dile/iconlib/icon-loader.js` registers a function that loads the icons whose module is not imported, so `icon="family.name"` works without importing each icon. Without a loader nothing changes.
+- `createUrlIconLoader(baseUrl)` of `@dile/iconlib/url-icon-loader.js`: ready-made loader that imports the icons from a CDN or a folder, for sites without a bundler.
+- `dile-icon-badge` warns in the console when the module of its icon is not imported, like `dile-iconlib`.
+
 ## 2.2.0 - 2026-12-07
 
 ### Added

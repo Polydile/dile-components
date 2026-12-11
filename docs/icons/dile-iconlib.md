@@ -66,9 +66,57 @@ Set the `icon` attribute to the compound `family.name` string:
 
 This enables dynamic icon switching via data-bound strings — including switching between icon *libraries*, not just icon names — ideal for lists or conditional rendering that mixes icon sets.
 
+## Loading the icons automatically
+
+Importing each icon by hand is the default, so your app only has the icons it uses. To skip those imports, register an icon loader once in your app. It receives the family and the name of every icon rendered without its module, in `dile-iconlib`, `dile-icon-badge`, the family elements and any Dile component with an `icon` property, and it imports the module:
+
+```javascript
+import { setIconLoader } from '@dile/iconlib/icon-loader.js';
+
+setIconLoader((family, name) => /* import the module of the icon */);
+```
+
+The space of the icon is kept empty while it loads. Icons already imported don't go through the loader, and if it doesn't load one, the console names the module to import. `setIconLoader(null)` removes the loader.
+
+### Without a bundler, or from a CDN
+
+`createUrlIconLoader()` imports each icon by its URL. Use it with a CDN or with a folder of your site that has the files of `@dile/iconlib`:
+
+```javascript
+import { setIconLoader } from '@dile/iconlib/icon-loader.js';
+import { createUrlIconLoader } from '@dile/iconlib/url-icon-loader.js';
+
+setIconLoader(createUrlIconLoader('https://cdn.jsdelivr.net/npm/@dile/iconlib@2/'));
+```
+
+### With any bundler
+
+List the icons that can appear. Each one goes to its own file, loaded only when it is shown:
+
+```javascript
+const icons = {
+  'lucide.house': () => import('@dile/iconlib/lucide-icons/house.js'),
+  'material.receipt': () => import('@dile/iconlib/material-icons/receipt.js'),
+};
+
+setIconLoader((family, name) => icons[`${family}.${name}`]?.());
+```
+
+### With Vite
+
+`import.meta.glob` writes that list for you:
+
+```javascript
+const icons = import.meta.glob('/node_modules/@dile/iconlib/lucide-icons/{house,heart,user}.js');
+
+setIconLoader((family, name) => icons[`/node_modules/@dile/iconlib/${family}-icons/${name}.js`]?.());
+```
+
+> Avoid a whole family (`lucide-icons/*.js`), or an `import()` with a variable path: the bundler creates a file for each one of its thousands of icons.
+
 ## Attributes
 
-- **icon**: String combining the family and the icon name as `family.name`, e.g. `"lucide.house"`, `"material.receipt"`, `"fontawesome.microsoft"`, `"phosphor.house-bold"`, `"tabler.heart-filled"`, `"remixicon.heart-line"`. Supported families: `lucide`, `material`, `fontawesome`, `phosphor`, `tabler`, `remixicon`. For Phosphor, the weight (`bold`, `duotone`, `fill`, `light`, `thin`) is part of the name suffix; a bare name like `phosphor.house` uses the regular weight. For Tabler, the `-filled` suffix selects the filled variant; a bare name like `tabler.heart` uses the outline variant. For Remix Icon, most names carry a `-line`/`-fill` suffix (e.g. `remixicon.heart-line`); a small set of utility icons have no suffix at all. If the family isn't recognized, a warning is logged to the console and nothing is rendered; if `icon` is omitted, a default icon (`lucide.dot`) is shown. If the module of the icon hasn't been imported, its space is kept empty and the console names the module to import (once per icon); the icon appears as soon as the module is loaded. The `icon` attribute and the `icon` property both update the element.
+- **icon**: String combining the family and the icon name as `family.name`, e.g. `"lucide.house"`, `"material.receipt"`, `"fontawesome.microsoft"`, `"phosphor.house-bold"`, `"tabler.heart-filled"`, `"remixicon.heart-line"`. Supported families: `lucide`, `material`, `fontawesome`, `phosphor`, `tabler`, `remixicon`. For Phosphor, the weight (`bold`, `duotone`, `fill`, `light`, `thin`) is part of the name suffix; a bare name like `phosphor.house` uses the regular weight. For Tabler, the `-filled` suffix selects the filled variant; a bare name like `tabler.heart` uses the outline variant. For Remix Icon, most names carry a `-line`/`-fill` suffix (e.g. `remixicon.heart-line`); a small set of utility icons have no suffix at all. If the family isn't recognized, a warning is logged to the console and nothing is rendered; if `icon` is omitted, a default icon (`lucide.dot`) is shown. If the module of the icon hasn't been imported and there is no [icon loader](#loading-the-icons-automatically), its space is kept empty and the console names the module to import (once per icon); the icon appears as soon as the module is loaded. The `icon` attribute and the `icon` property both update the element.
 - **rounded**: Boolean attribute for a button-like, circular background.
 
 > To find the specific name of each icon, search the [Icon Catalog](../icon-catalog/), or check the [Lucide icons](../lucide-icons/), [Material icons](../material-icons/), [FontAwesome icons](../fontawesome-icons/), [Phosphor icons](../phosphor-icons/), [Tabler icons](../tabler-icons/) or [Remix Icon icons](../remixicon-icons/) web components pages.

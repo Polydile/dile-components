@@ -32,6 +32,15 @@ You can also use the icon libraries together with other frontend tools like Vite
 import '@dile/iconlib/lucide-icons/bird.js';
 ```
 
+To use `icon="family.name"` without importing each icon, register an [icon loader](https://dile-components.com/icons/dile-iconlib/#loading-the-icons-automatically):
+
+```javascript
+import { setIconLoader } from '@dile/iconlib/icon-loader.js';
+import { createUrlIconLoader } from '@dile/iconlib/url-icon-loader.js';
+
+setIconLoader(createUrlIconLoader('https://cdn.jsdelivr.net/npm/@dile/iconlib@2/'));
+```
+
 ## Customization
 
 Icons support attributes:

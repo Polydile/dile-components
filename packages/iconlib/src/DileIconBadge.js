@@ -1,7 +1,9 @@
 import { badgeStyles } from './badgeStyles.js';
+import { requestIcon } from './iconLoader.js';
 
 /**
- * Badge with an icon of any family of `@dile/iconlib` and a text. The icon module must be imported.
+ * Badge with an icon of any family of `@dile/iconlib` and a text. Import the icon module, or register an icon
+ * loader (`setIconLoader()` of `@dile/iconlib/icon-loader.js`).
  *
  * @attr {string} icon - Icon in the `family.name` format (e.g. `"lucide.house"`, `"material.check-circle"`). Defaults to `lucide.dot` when removed.
  * @attr {string} variant - Style variant: `primary`, `secondary`, `success`, `warning`, `error`, `danger` or `soft`. When empty, the base colors.
@@ -42,6 +44,17 @@ export class DileIconBadge extends HTMLElement {
     /** @ignore */
     this.shadowRoot.adoptedStyleSheets = [badgeStyles];
     this.render();
+  }
+
+  connectedCallback() {
+    this.#requestIcon();
+  }
+
+  #requestIcon() {
+    const tag = this.isConnected ? this.getTagName() : null;
+    if (tag) {
+      requestIcon(tag);
+    }
   }
 
   /** Icon in the `family.name` format (e.g. `"lucide.house"`). Reflected to the `icon` attribute. */
@@ -110,6 +123,7 @@ export class DileIconBadge extends HTMLElement {
         </div>
       </div>
     `;
+    this.#requestIcon();
   }
 
   static get observedAttributes() {

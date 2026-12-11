@@ -1,11 +1,13 @@
 import { iconStylesNamedIcons } from "./iconStyles.js";
+import { requestIcon } from "./iconLoader.js";
 
 /**
  * Base class of the family icon elements (`dile-lucide-icon`, `dile-material-icon`...): renders the icon
  * element of the family whose name is in the `icon` attribute (`<dile-lucide-icon icon="house">` renders
- * `dile-lucide-icon-house`). The icon module must be imported: while it is not, the space of the icon is
- * kept empty and, if it is still missing after the current task, a warning names the module to import. The
- * icon appears as soon as its module is loaded. The styling comes from the rendered icon.
+ * `dile-lucide-icon-house`). Import the icon module, or register an icon loader (`setIconLoader()` of
+ * `@dile/iconlib/icon-loader.js`) that loads it. While it is not loaded, the space of the icon is kept empty
+ * and, if it is missing after the current task and there is no loader, a warning names the module to import.
+ * The icon appears as soon as its module is loaded. The styling comes from the rendered icon.
  *
  * @attr {string} icon - Name of the icon in the family (e.g. `"house"`).
  * @attr {boolean} rounded - Shows a circular background behind the icon.
@@ -16,28 +18,6 @@ import { iconStylesNamedIcons } from "./iconStyles.js";
  * @cssprop [--dile-icon-rounded-background-color=#eee] - Background color of the circle when `rounded` is set.
  * @cssprop [--dile-icon-rounded-padding=0.5rem] - Padding of the circle when `rounded` is set.
  */
-const warnedTags = new Set();
-
-/**
- * Warns once per icon when its element is still not defined after the current task, so icons
- * imported later in the same module graph don't warn.
- * @param {string} tag - Tag name of the icon element.
- */
-function warnIfMissing(tag) {
-  if (warnedTags.has(tag) || customElements.get(tag)) {
-    return;
-  }
-  setTimeout(() => {
-    if (warnedTags.has(tag) || customElements.get(tag)) {
-      return;
-    }
-    warnedTags.add(tag);
-    const match = /^dile-([a-z]+)-icon-(.+)$/.exec(tag);
-    const module = match ? `@dile/iconlib/${match[1]}-icons/${match[2]}.js` : 'its module';
-    console.warn(`dile-iconlib: the icon element <${tag}> is not defined. Import "${module}" to show it.`);
-  });
-}
-
 export class DileIconWrapperBase extends HTMLElement {
   constructor(defaultIcon = '', family = null) {
     super();
@@ -86,7 +66,7 @@ export class DileIconWrapperBase extends HTMLElement {
       ? `<${tag} ${this.rounded ? 'rounded' : ''} class="flex"></${tag}>`
       : '';
     if (tag) {
-      warnIfMissing(tag);
+      requestIcon(tag);
     }
   }
 

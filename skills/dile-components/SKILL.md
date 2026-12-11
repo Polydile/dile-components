@@ -83,7 +83,7 @@ Live demo sources: https://github.com/Polydile/dile-components/tree/master/demos
 
 - **Events**: the names are not uniform (`element-changed`, `dile-selected-changed`, `ajax-success`...). Take them from the "Events" section of the component page; never assume a native `change`/`input` event.
 - **Properties vs attributes**: they are Lit components. Strings, numbers and booleans can go as attributes; arrays, objects and functions must be set as JS properties (Lit `.prop=${value}`, a property assignment in vanilla JS, a property binding in your framework).
-- **Icons**: components that accept an icon name use the `family.name` format of `dile-iconlib` (`lucide.house`, `tabler.heart-filled`). The icon module itself is not loaded for you: import it too (`import '@dile/iconlib/lucide-icons/house.js';`). See https://dile-components.com/md/icons/dile-iconlib.md and the icon catalog page to find names.
+- **Icons**: components that accept an icon name use the `family.name` format of `dile-iconlib` (`lucide.house`, `tabler.heart-filled`). The icon module itself is not loaded for you: import it too (`import '@dile/iconlib/lucide-icons/house.js';`). See https://dile-components.com/md/icons/dile-iconlib.md and the icon catalog page to find names. To avoid importing each one, register a loader once with `setIconLoader()` of `@dile/iconlib/icon-loader.js` (see the `dile-iconlib` docs).
 - **Theming**: set the shared tokens (`--dile-primary-color`, `--dile-on-primary-color`, `--dile-background-color`...) on `:root`, and each component's own variables only when needed. See the theming guide above.
 
 ## Forms and validation
