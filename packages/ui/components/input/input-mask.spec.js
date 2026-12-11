@@ -444,6 +444,133 @@ describe('dile-input-mask deleting separators', () => {
   });
 });
 
+describe('dile-input-mask with letters or digits in the fixed text', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(attributes) {
+    document.body.innerHTML = `<dile-input-mask name="phone" ${attributes}></dile-input-mask>`;
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+    el.focus();
+    const input = el.shadowRoot.querySelector('input');
+    input.setSelectionRange(input.value.length, input.value.length);
+    return { el, input };
+  }
+
+  // Replaces the selection like a paste: one edit with the whole text
+  const insertText = (text) => document.execCommand('insertText', false, text);
+
+  it('keeps the fixed digits out of the value while typing', async () => {
+    for (const attributes of ['mask="+34 000 000"', 'mask="+34 000 000" lazySeparators']) {
+      const { el, input } = await render(attributes);
+      await userEvent.keyboard('612345');
+      expect(el.value).toBe('612345');
+      expect(input.value).toBe('+34 612 345');
+    }
+  });
+
+  it('accepts a value that starts like the prefix', async () => {
+    for (const attributes of ['mask="34 000 000"', 'mask="34 000 000" lazySeparators']) {
+      const { el, input } = await render(attributes);
+      await userEvent.keyboard('343434');
+      expect(el.value).toBe('343434');
+      expect(input.value).toBe('34 343 434');
+    }
+  });
+
+  it('Backspace deletes the value and leaves the prefix', async () => {
+    const { el, input } = await render('mask="+34 000 000" value="6123"');
+    const values = [];
+    for (let i = 0; i < 5; i++) {
+      await userEvent.keyboard('{Backspace}');
+      values.push(el.value);
+    }
+    expect(values).toEqual(['612', '61', '6', '', '']);
+    expect(input.value).toBe('+34 ');
+  });
+
+  it('edits in the middle of the value', async () => {
+    const { el, input } = await render('mask="+34 000 000" value="61245"');
+    input.setSelectionRange(7, 7);
+    await userEvent.keyboard('3');
+    expect(el.value).toBe('612345');
+    expect(input.selectionStart).toBe(9);
+
+    input.setSelectionRange(5, 5);
+    await userEvent.keyboard('{Delete}');
+    expect(el.value).toBe('62345');
+    expect(input.selectionStart).toBe(5);
+
+    input.setSelectionRange(0, 0);
+    await userEvent.keyboard('9');
+    expect(el.value).toBe('962345');
+    expect(input.selectionStart).toBe(5);
+  });
+
+  it('replaces the selected text, also with a digit of the prefix', async () => {
+    const { el, input } = await render('mask="34 000" value="612"');
+    input.select();
+    await userEvent.keyboard('3');
+    expect(el.value).toBe('3');
+    expect(input.value).toBe('34 3');
+
+    input.select();
+    await userEvent.keyboard('{Delete}');
+    expect(el.value).toBe('');
+  });
+
+  it('accepts a pasted text with the prefix or without it', async () => {
+    const texts = ['612345678', '612 345 678', '+34 612 345 678', ' +34612345678', '34612345678', '34 612-345-678'];
+    for (const attributes of ['mask="+34 000 000 000"', 'mask="+34 000 000 000" lazySeparators']) {
+      for (const text of texts) {
+        const { el, input } = await render(attributes);
+        insertText(text);
+        expect(el.value, text).toBe('612345678');
+        expect(input.value, text).toBe('+34 612 345 678');
+
+        input.select();
+        insertText(text);
+        expect(el.value, `${text} over the previous value`).toBe('612345678');
+      }
+    }
+  });
+
+  it('keeps the pasted digits that are like the prefix when they fit in the mask', async () => {
+    const { el } = await render('mask="+34 000 000 000"');
+    insertText('345678901');
+    expect(el.value).toBe('345678901');
+  });
+
+  it('supports fixed letters in the middle and at the end of the mask', async () => {
+    const { el, input } = await render('mask="XX REF XX kg"');
+    await userEvent.keyboard('refe');
+    expect(el.value).toBe('REFE');
+    expect(input.value).toBe('RE REF FE kg');
+
+    await userEvent.keyboard('{Backspace}');
+    expect(el.value).toBe('REF');
+
+    input.select();
+    insertText('AB ref CD kg');
+    expect(el.value).toBe('ABCD');
+  });
+
+  it('a backslash makes the next character fixed text', async () => {
+    const phone = await render('mask="+3\\0 000" language="en"');
+    await userEvent.keyboard('301');
+    expect(phone.el.value).toBe('301');
+    expect(phone.input.value).toBe('+30 301');
+    expect(phone.el.getValidationError()).toBe('');
+
+    const extension = await render('mask="E\\xt\\\\000" language="en"');
+    await userEvent.keyboard('12');
+    expect(extension.input.value).toBe('Ext\\12');
+    expect(extension.el.getValidationError()).toBe('Invalid format. Expected: 3 digits.');
+  });
+});
+
 describe('dile-input-mask getValidationError', () => {
   afterEach(() => {
     document.body.innerHTML = '';

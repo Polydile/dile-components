@@ -2,6 +2,11 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-input-mask`: the letters and digits of the fixed text of the mask, like the prefix of `+34 000 000 000`, are no longer mixed with `value` when typing, deleting or pasting. A pasted text can have the prefix or not. If you removed the prefix from `value` in your code, remove that workaround.
+- `dile-input-mask`: a backslash in `mask` makes the next character fixed text, so `A`, `a`, `X`, `x` and `0` can be used in it: `+3\0 000`, `E\xt 000`. If a mask has a backslash as a separator, write it twice.
+
 ## 4.3.2 - 2026-12-11
 
 - `dile-floating-feedback`, `dile-copy-text`: the message is shown in the browser top layer (Popover API), so it is painted over an opened `dile-modal`. It was hidden behind the modal.

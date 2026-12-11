@@ -1,3 +1,13 @@
+const SLOT_TYPES = {
+  A: 'letterUpper',
+  a: 'letterLower',
+  X: 'alphanumUpper',
+  x: 'alphanumLower',
+  0: 'digit',
+};
+
+const ALPHANUMERIC = /[a-zA-Z0-9]/;
+
 /**
  * Generic mask pattern that supports letters (A/a/X/x), numbers (0), and literal characters.
  * Pattern definition:
@@ -6,12 +16,14 @@
  *   'X' = letter or digit - will be transformed to UPPERCASE if letter
  *   'x' = letter or digit - will be transformed to lowercase if letter
  *   '0' = digit only (0-9)
- *   other chars = fixed literal characters in the mask (added only when next block is filled)
+ *   other chars = fixed literal characters in the mask
+ *   '\\' = the next character is fixed text, also when it is one of the above ('+3\\0 000')
  *
  * Examples:
  *   'aa00 0000 0000 0000 0000' = IBAN format (lowercase letters + digits with lazy spaces)
  *   'AA-XXXX-0000-0000' = Mixed format with lazy separators
  *   '(000) 000-0000' = US phone format
+ *   '+34 000 000 000' = Phone with a fixed prefix
  */
 export class MaskPattern {
   constructor(pattern, language = 'en', lazySeparators = false) {
@@ -23,21 +35,16 @@ export class MaskPattern {
 
   parsePattern() {
     this.patternMap = [];
-    
+
     for (let i = 0; i < this.pattern.length; i++) {
       const char = this.pattern[i];
-      if (char === 'A') {
-        this.patternMap.push({ type: 'letterUpper', index: i });
-      } else if (char === 'a') {
-        this.patternMap.push({ type: 'letterLower', index: i });
-      } else if (char === 'X') {
-        this.patternMap.push({ type: 'alphanumUpper', index: i });
-      } else if (char === 'x') {
-        this.patternMap.push({ type: 'alphanumLower', index: i });
-      } else if (char === '0') {
-        this.patternMap.push({ type: 'digit', index: i });
+      if (char === '\\' && i + 1 < this.pattern.length) {
+        i++;
+        this.patternMap.push({ type: 'literal', char: this.pattern[i] });
+      } else if (SLOT_TYPES[char]) {
+        this.patternMap.push({ type: SLOT_TYPES[char] });
       } else {
-        this.patternMap.push({ type: 'literal', char, index: i });
+        this.patternMap.push({ type: 'literal', char });
       }
     }
   }
@@ -60,35 +67,101 @@ export class MaskPattern {
   }
 
   maskIt(value) {
-    let masked = '';
+    return this.getMaskedChars(value).map(({ char }) => char).join('');
+  }
+
+  /**
+   * Characters of the masked value. `slot` is true for the ones of the value and false for the
+   * fixed text of the mask, which can also have letters and digits.
+   * @param {string} value - value without literals
+   * @returns {{ char: string, slot: boolean }[]}
+   */
+  getMaskedChars(value) {
+    const masked = [];
     let slotIndex = 0; // Position in input slots (non-literals only)
-    
-    for (let i = 0; i < this.patternMap.length; i++) {
-      const patternInfo = this.patternMap[i];
-      
-      if (patternInfo.type === 'literal') {
-        if (this.lazySeparators) {
-          // Lazy literals: only add if there are more input characters to fill slots after this literal
-          if (slotIndex < value.length) {
-            masked += patternInfo.char;
-          }
-        } else {
-          // Normal behavior: always add the literal
-          masked += patternInfo.char;
-        }
-      } else {
-        // This is an input slot position
-        if (slotIndex < value.length) {
-          masked += value[slotIndex];
-          slotIndex++;
-        } else {
-          // No more input characters, stop
-          break;
-        }
+
+    for (const { type, char } of this.patternMap) {
+      if (type !== 'literal') {
+        if (slotIndex >= value.length) break;
+        masked.push({ char: value[slotIndex], slot: true });
+        slotIndex++;
+      } else if (!this.lazySeparators || slotIndex < value.length) {
+        // Lazy literals are only added if there are more characters to fill the slots after them
+        masked.push({ char, slot: false });
       }
     }
-    
+
     return masked;
+  }
+
+  /**
+   * Characters of the value in a text typed or pasted after the first `slotIndex` positions.
+   * The text can come with the fixed letters and digits of the mask or without them: they are
+   * removed when they come with the symbols of the mask around them ("+34612" for "+34 000"), or
+   * when the text doesn't fit in the mask with them.
+   * @param {string} text
+   * @param {number} [slotIndex] - positions of the mask already filled before the text
+   * @param {number} [available] - positions of the mask that the text can fill
+   * @returns {string} value without literals
+   */
+  unmask(text, slotIndex = 0, available = this.getTotalCharactersExpected()) {
+    if (!this.hasFixedCharacters()) {
+      return this.getCleanValue(text);
+    }
+
+    let value = '';
+    let rest = text.trimStart();
+    let filled = 0;
+    let literals = '';
+
+    for (const { type, char } of this.patternMap) {
+      if (type === 'literal') {
+        literals += char;
+        continue;
+      }
+      if (filled >= slotIndex) {
+        rest = this.removeFixedText(rest, literals, available - value.length);
+        const next = [...rest].findIndex((c) => this.getCleanValue(c));
+        if (next === -1) return value;
+        value += rest[next];
+        rest = rest.slice(next + 1);
+      }
+      filled++;
+      literals = '';
+    }
+
+    return value + this.getCleanValue(rest);
+  }
+
+  /**
+   * Removes a block of literals from the start of the text, if the text has it.
+   * @private
+   */
+  removeFixedText(text, literals, available) {
+    if (!ALPHANUMERIC.test(literals)) return text;
+
+    let position = 0;
+    let hasSeparators = false;
+    let missesSymbols = false;
+    for (const char of literals) {
+      if (ALPHANUMERIC.test(char)) {
+        if (text[position]?.toLowerCase() !== char.toLowerCase()) return text;
+        position++;
+      } else if (text[position] === char) {
+        position++;
+        hasSeparators = true;
+      } else if (char !== ' ') {
+        missesSymbols = true;
+      }
+    }
+
+    const isMasked = hasSeparators && !missesSymbols;
+    return isMasked || this.getCleanValue(text).length > available ? text.slice(position) : text;
+  }
+
+  /** True when the fixed text of the mask has letters or digits, like the prefix of "+34 000" */
+  hasFixedCharacters() {
+    return this.patternMap.some(({ type, char }) => type === 'literal' && ALPHANUMERIC.test(char));
   }
 
   /**

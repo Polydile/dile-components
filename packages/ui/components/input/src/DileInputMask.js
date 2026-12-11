@@ -3,9 +3,9 @@ import { MaskPattern } from './MaskPattern.js';
 import { resolveLanguageCode } from '../../../lib/language/language.js';
 
 /**
- * `dile-input` that formats the text with a mask of letters, digits and literal
- * separators (IBAN, codes, phone numbers...). `value` holds the characters without the
- * separators; `maskedValue` the text shown. On blur it shows an error when a character
+ * `dile-input` that formats the text with a mask of letters, digits and fixed text, like
+ * separators or a prefix (IBAN, codes, phone numbers...). `value` holds the characters without
+ * the fixed text; `maskedValue` the text shown. On blur it shows an error when a character
  * breaks the mask; for `DileForm` and native validity an incomplete value is an error too.
  * When the mask only has digits (`0`), letters cannot be typed and are removed from pasted text.
  */
@@ -16,8 +16,8 @@ export class DileInputMask extends DileInput {
       ...super.properties,
       /**
        * Mask pattern: `A` uppercase letter, `a` lowercase letter, `X` letter (uppercased) or digit,
-       * `x` letter (lowercased) or digit, `0` digit. Any other character is a literal separator
-       * (e.g. `"AA00 XXXX XXXX"`).
+       * `x` letter (lowercased) or digit, `0` digit. Any other character is fixed text
+       * (e.g. `"AA00 XXXX XXXX"`, `"+34 000 000 000"`). A backslash makes the next character fixed text: `"+3\0 000"`.
        */
       mask: { type: String },
       /** The value formatted with the mask, as shown in the input. Read only: computed from `value`. Attribute `maskedvalue`. */
@@ -56,6 +56,10 @@ export class DileInputMask extends DileInput {
   firstUpdated() {
     super.firstUpdated();
     this.createMaskController(this.mask);
+    // The text of the input doesn't say what was selected when it was replaced.
+    this.el.addEventListener('beforeinput', (e) => {
+      this._selectionBeforeInput = e.target.selectionStart;
+    });
   }
 
   doKeydown(e) {
@@ -118,8 +122,10 @@ export class DileInputMask extends DileInput {
     const inputValue = inputElement.value;
     const oldCursorPos = inputElement.selectionStart;
     
-    let beforeCursor = this.maskController.getCleanValue(inputValue.slice(0, oldCursorPos));
-    const afterCursor = this.maskController.getCleanValue(inputValue.slice(oldCursorPos));
+    const edit = this.getEditedText(inputValue, oldCursorPos);
+    const afterCursor = edit.after;
+    const available = this.maxChars - edit.before.length - afterCursor.length;
+    let beforeCursor = edit.before + this.maskController.unmask(edit.inserted, edit.before.length, available);
     if (/^delete.*Backward$/.test(e.inputType) && beforeCursor + afterCursor === this.content) {
       // Only a separator was deleted, and the mask would add it again: delete the character before it.
       beforeCursor = beforeCursor.slice(0, -1);
@@ -141,27 +147,52 @@ export class DileInputMask extends DileInput {
   }
 
   /**
+   * Compares the text of the input with the masked text it had before the edit, to know which
+   * characters belong to the value and which ones are fixed text of the mask.
+   * @param {string} text - Text of the input after the edit.
+   * @param {number} cursor - Position of the cursor after the edit.
+   * @returns {{ before: string, inserted: string, after: string }} Kept characters of the value,
+   *   before and after the edit, and the text typed or pasted between them.
+   * @private
+   */
+  getEditedText(text, cursor) {
+    const previous = this.maskController.getMaskedChars(this.content);
+    const previousText = previous.map(({ char }) => char).join('');
+    const selectionStart = this._selectionBeforeInput ?? Infinity;
+    this._selectionBeforeInput = undefined;
+
+    const textAfter = text.slice(cursor);
+    if (!previousText.endsWith(textAfter)) {
+      // The whole text was replaced from code
+      return { before: '', inserted: text.slice(0, cursor), after: this.maskController.getCleanValue(textAfter) };
+    }
+
+    const end = previousText.length - textAfter.length;
+    const maxStart = Math.min(selectionStart, cursor, end);
+    let start = 0;
+    while (start < maxStart && text[start] === previousText[start]) start++;
+
+    const valueOf = (chars) => this.maskController.getCleanValue(
+      chars.filter(({ slot }) => slot).map(({ char }) => char).join(''),
+    );
+    return {
+      before: valueOf(previous.slice(0, start)),
+      inserted: text.slice(start, cursor),
+      after: valueOf(previous.slice(end)),
+    };
+  }
+
+  /**
    * Restores cursor position after formatting the value.
-   * Positions it based on the count of alphanumeric characters entered.
+   * Positions it based on the count of characters of the value before it, without the fixed text.
    * @protected
    */
   restoreCursorPosition(inputElement, oldValue, oldCursorPos) {
     const beforeCursor = oldValue.substring(0, oldCursorPos);
-    const cleanCharsBeforeCursor = this.maskController.getCleanValue(beforeCursor).length;
-
-    let charsFound = 0;
-    let newCursorPos = 0;
-
-    for (let i = 0; i < this.maskedValue.length; i++) {
-      if (/[a-zA-Z0-9]/.test(this.maskedValue[i])) {
-        if (charsFound === cleanCharsBeforeCursor) {
-          newCursorPos = i;
-          break;
-        }
-        charsFound++;
-      }
-      newCursorPos = i + 1;
-    }
+    const charsBeforeCursor = this.maskController.getCleanValue(beforeCursor).length;
+    const slots = this.maskController.getMaskedChars(this.content)
+      .flatMap(({ slot }, position) => (slot ? [position] : []));
+    const newCursorPos = slots[charsBeforeCursor] ?? this.maskedValue.length;
 
     inputElement.setSelectionRange(newCursorPos, newCursorPos);
   }
