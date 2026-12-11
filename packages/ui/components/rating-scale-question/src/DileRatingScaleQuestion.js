@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { DileEmitChange, DileFieldMessage, DileNativeValidity } from '../../../mixins/form/index.js';
 import { messageStyles } from '../../input/src/message-styles.js';
 import { requiredIndicatorStyles } from '../../input/src/label-styles.js';
@@ -6,7 +7,8 @@ import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Form-associated rating scale question (agree / neutral / disagree style), with 3, 5 or 7
- * points, a label and a help / error message below it.
+ * points, a label and a help / error message below it. The options are a group of radios: Tab
+ * reaches the selected one (or the first one) and the arrow keys select the previous or the next one.
  *
  * @fires dile-rating-scale-question-changed - When the value changes after the first render. Bubbles and is composed. `detail`: `{ name, value }`: the `name` of the question and the new `value`.
  * @cssprop [--dile-rating-scale-color-left=#4db6ac] - Color of the left options and caption.
@@ -17,6 +19,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-rating-scale-option-size-small=28px] - Size of the third circles.
  * @cssprop [--dile-rating-scale-option-size-smaller=25px] - Size of the innermost circles.
  * @cssprop [--dile-rating-scale-option-checked-color=#fff] - Color of the check icon of the selected option.
+ * @cssprop [--dile-rating-scale-option-focus-outline=2px solid #4A90E2] - Outline of the circle of the focused option.
  * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
  * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
@@ -194,7 +197,6 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
       this.internals.setFormValue(this.value === undefined || this.value === null ? null : String(this.value));
     }
     if(changedProperties.has('value') && this.init) {
-      this.doSelection(this.value);
       this.emitChange();
       this.dispatchChangeEvent();
     }
@@ -203,11 +205,6 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
   firstUpdated() {
     this._defaultValue = this.value;
     this.init = true;
-    if(this.value !== undefined) {
-      setTimeout(() => {
-        this.doSelection(this.value);
-      }, 200);
-    }
   }
 
   /** @private Caption of the left end, the property or the translated default. */
@@ -228,12 +225,23 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
   render() {
     this.getOptions();
     return html`<fieldset @dile-rating-scale-option-selected=${this.changeValue}>
-                    <legend><span class="field-label">${this.label}</span></legend>
+                    <legend><span class="field-label" id="label">${this.label}</span></legend>
                     <div class="group_options">
                     <div class="caption-desktop text-leftColor">${this._leftLabel}</div>
-                    <div class="radios">
-                      ${this.options.map( (option) => html`
-                            <dile-rating-scale-option label="${option.label}" value="${option.value}" size="${option.size}" color="${option.color}"></dile-rating-scale-option>`
+                    <div class="radios" role="radiogroup" aria-labelledby="label" @keydown=${this.onKeydown}>
+                      ${this.options.map((option, index) => html`
+                            <dile-rating-scale-option
+                              role="radio"
+                              aria-checked="${this.isSelected(option) ? 'true' : 'false'}"
+                              aria-label="${option.label || String(index + 1)}"
+                              aria-disabled="${ifDefined(this.disabled ? 'true' : undefined)}"
+                              tabindex="${index === this.tabbableIndex ? '0' : '-1'}"
+                              ?selected=${this.isSelected(option)}
+                              label="${option.label}"
+                              value="${option.value}"
+                              size="${option.size}"
+                              color="${option.color}"
+                            ></dile-rating-scale-option>`
                       )}
                     </div>
                     <div class="caption-desktop text-rightColor">${this._rightLabel}</div>
@@ -300,26 +308,47 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
     }
   }
 
-  /** Inner control the browser points to when it reports a validation error */
+  /** Inner control the browser points to when it reports a validation error: the option that Tab reaches */
   get el() {
-    return this.shadowRoot?.querySelector('dile-rating-scale-option')?.shadowRoot?.querySelector('input') ?? null;
+    return this.shadowRoot?.querySelectorAll('dile-rating-scale-option')[this.tabbableIndex] ?? null;
+  }
+
+  /** @private True when the option is the selected one. */
+  isSelected(option) {
+    return this.value !== undefined && this.value !== null && String(option.value) === String(this.value);
+  }
+
+  /** @private Index of the option that Tab reaches: the selected one or the first one. -1 when disabled. */
+  get tabbableIndex() {
+    if (this.disabled) {
+      return -1;
+    }
+    const selected = (this.options ?? []).findIndex((option) => this.isSelected(option));
+    return selected === -1 ? 0 : selected;
+  }
+
+  /** @private Keyboard of a radio group: the arrows select the previous or the next option, Space the focused one. */
+  async onKeydown(e) {
+    const options = [...this.shadowRoot.querySelectorAll('dile-rating-scale-option')];
+    const current = options.indexOf(e.target);
+    if (current === -1 || this.disabled) {
+      return;
+    }
+    const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, ' ': 0 };
+    if (!(e.key in steps)) {
+      return;
+    }
+    e.preventDefault();
+    const next = options[(current + steps[e.key] + options.length) % options.length];
+    next.select();
+    await this.updateComplete;
+    next.focus();
   }
 
   /** Called by the browser when the owner form is reset: restores the initial value */
   formResetCallback() {
     super.formResetCallback?.();
     this.value = this._defaultValue;
-  }
-
-  /** @private Marks the option with the given value as selected. */
-  doSelection(newValue) {
-    this.shadowRoot.querySelectorAll('dile-rating-scale-option').forEach(option => {
-      if (option.value === newValue) {
-        option.selected = true;
-      } else {
-        option.selected = false;
-      }
-    });
   }
 
   /** @private Dispatches the `dile-rating-scale-question-changed` event. */

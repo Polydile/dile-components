@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-rating-scale-question`: the options are a group of radios for the keyboard and screen readers. Tab stops only in the selected option, the arrow keys select the previous or the next one, each option has an accessible name and is announced as checked, and a disabled question can't be focused. New `--dile-rating-scale-option-focus-outline` custom property for the outline of the focused option. An initial `value` is shown at once, without the previous delay.
+
 ## 4.4.0 - 2026-12-11
 
 - Deprecated `dile-social-icon`: use `dile-icon` with the brand icons of `@dile/iconlib` (`icon="tabler.brand-github"`, importing `@dile/iconlib/tabler-icons/brand-github.js`), and `--dile-icon-color` / `--dile-icon-size`. It still works in 4.x, logs no warning and will be removed in the next major version. See the [migration](https://dile-components.com/components/dile-social-icon/#migrating-to-dile-icon).

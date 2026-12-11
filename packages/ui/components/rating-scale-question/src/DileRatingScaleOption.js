@@ -3,7 +3,8 @@ import '@dile/iconlib/material-icons/done.js';
 import '../../icon/icon.js';
 
 /**
- * One circle of the scale of `dile-rating-scale-question`.
+ * One circle of the scale of `dile-rating-scale-question`. The question gives it the role, the
+ * accessible name and the `tabindex` of a radio.
  *
  * @internal
  * @fires dile-rating-scale-option-selected - When the option is clicked. Bubbles and is composed. `detail`: `{ value }`: the `value` of the option.
@@ -15,12 +16,18 @@ import '../../icon/icon.js';
  * @cssprop [--dile-rating-scale-option-size-small=28px] - Size of the third circles.
  * @cssprop [--dile-rating-scale-option-size-smaller=25px] - Size of the innermost circles.
  * @cssprop [--dile-rating-scale-option-checked-color=#fff] - Color of the check icon of the selected option.
+ * @cssprop [--dile-rating-scale-option-focus-outline=2px solid #4A90E2] - Outline of the circle of the focused option.
  */
 export class DileRatingScaleOption extends LitElement {
     static styles = [
         css`
             :host {
                 display: block;
+                outline: none;
+            }
+            :host(:focus-visible) .radio_tick {
+                outline: var(--dile-rating-scale-option-focus-outline, 2px solid #4A90E2);
+                outline-offset: 2px;
             }
             span {
                 display: block;
@@ -28,7 +35,6 @@ export class DileRatingScaleOption extends LitElement {
             }
             label {
                 position: relative;
-                overflow: hidden;
                 cursor: pointer;
                 display: flex;
                 flex-wrap: wrap;
@@ -108,8 +114,11 @@ export class DileRatingScaleOption extends LitElement {
             }
             .radio_label {
                 position: absolute;
-                width: 30px;
-                height: 30px;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
                 opacity: 0;
                 display: inline-flex;
                 align-items: center;
@@ -177,7 +186,6 @@ export class DileRatingScaleOption extends LitElement {
         return html`
             <span @click=${this.select}>
                 <label>
-                    <input type="radio" >
                     <span class="radio_tick ${this.size} ${this.color}">
                         <span class="radio_spinner"><dile-icon class="${this.checked()}" icon="material.done"></dile-icon></span>
                     </span>

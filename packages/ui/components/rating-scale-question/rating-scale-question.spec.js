@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './rating-scale-question.js';
 
 describe('dile-rating-scale-question', () => {
@@ -113,5 +114,80 @@ describe('dile-rating-scale-question scale', () => {
     expect(es.scaleLeftLabel).toBeUndefined();
     expect(captions(es)).toEqual(['De acuerdo', 'En desacuerdo']);
     expect(captions(en)).toEqual(['Agree', 'Disagree']);
+  });
+});
+
+describe('dile-rating-scale-question as a group of radios', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(attributes = '') {
+    document.body.innerHTML = `<button id="before">Before</button><dile-rating-scale-question name="q1" label="How satisfied are you?" ${attributes}></dile-rating-scale-question><button id="after">After</button>`;
+    const el = document.body.querySelector('dile-rating-scale-question');
+    await el.updateComplete;
+    return { el, options: [...el.shadowRoot.querySelectorAll('dile-rating-scale-option')] };
+  }
+
+  const tabbable = (options) => options.filter((option) => option.getAttribute('tabindex') === '0');
+
+  it('is a radiogroup named by the label, with a name for every radio', async () => {
+    const { el, options } = await render('scalePoint="3"');
+    const group = el.shadowRoot.querySelector('[role="radiogroup"]');
+    expect(el.shadowRoot.getElementById(group.getAttribute('aria-labelledby')).textContent).toBe('How satisfied are you?');
+    expect(options.map((option) => option.getAttribute('role'))).toEqual(['radio', 'radio', 'radio']);
+    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual(['Agree', 'Neutral', 'Disagree']);
+
+    const seven = await render();
+    expect(seven.options.map((option) => option.getAttribute('aria-label'))).toEqual(['Agree', '2', '3', 'Neutral', '5', '6', 'Disagree']);
+  });
+
+  it('shows the initial value as checked, and Tab only stops in the checked option', async () => {
+    const { options } = await render('value="-3"');
+    expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false', 'false', 'true', 'false', 'false']);
+    expect(options[4].selected).toBe(true);
+    expect(tabbable(options)).toEqual([options[4]]);
+
+    document.getElementById('before').focus();
+    await userEvent.tab();
+    expect(document.activeElement.shadowRoot.activeElement).toBe(options[4]);
+    await userEvent.tab();
+    expect(document.activeElement.id).toBe('after');
+  });
+
+  it('Tab reaches the first option when there is no answer', async () => {
+    const { options } = await render();
+    expect(tabbable(options)).toEqual([options[0]]);
+  });
+
+  it('the arrows select the next or the previous option, and wrap around', async () => {
+    const { el, options } = await render('scalePoint="3"');
+    const changes = [];
+    el.addEventListener('dile-rating-scale-question-changed', (e) => changes.push(e.detail.value));
+    options[0].focus();
+
+    await userEvent.keyboard(' ');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{ArrowLeft}');
+    await el.updateComplete;
+
+    expect(changes).toEqual(['3', '0', '-3', '3', '-3']);
+    expect(el.shadowRoot.activeElement).toBe(options[2]);
+    expect(options[2].getAttribute('aria-checked')).toBe('true');
+    expect(tabbable(options)).toEqual([options[2]]);
+  });
+
+  it('can not be focused or changed when disabled', async () => {
+    const { el, options } = await render('disabled value="3"');
+    expect(tabbable(options)).toEqual([]);
+    expect(options.every((option) => option.getAttribute('aria-disabled') === 'true')).toBe(true);
+
+    options[2].shadowRoot.querySelector('span').click();
+    options[0].focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await el.updateComplete;
+    expect(el.value).toBe('3');
   });
 });

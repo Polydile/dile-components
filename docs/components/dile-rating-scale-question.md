@@ -62,6 +62,13 @@ Up to version 3 these properties were `scale_left_label`, `scale_right_label`, `
 - In a [DileForm](/mixins/dile-form-mixin/#validation), `validate()` checks `required` and shows the error below the question.
 - The component is a form-associated element: inside a native `<form>` its value is sent with its `name`, an unanswered required question blocks the submit and a form reset restores the initial value. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 
+## Accessibility
+
+- The options are a group of radios (`role="radiogroup"`), named by `label`. Each option is announced with its position ("2 of 7") and whether it is checked.
+- The options of the ends and the neutral one are named with their captions (`scaleLeftLabel`, `scaleNeutralLabel`, `scaleRightLabel`). The rest are named with their position: "2", "3"...
+- Tab reaches only the selected option, or the first one when there is no answer. The arrow keys select the previous or the next option, and Space selects the focused one.
+- With `disabled`, the options can't be focused or selected.
+
 ## Custom events
 
 - **dile-rating-scale-question-changed**: Is dispatched when the value changes. In the event detail will emit the element ```name``` and ```value```properties.
@@ -78,6 +85,7 @@ Custom property | Description | Default
 --dile-rating-scale-option-size-small | Small circle size | 28px
 --dile-rating-scale-option-size-smaller | Smaller circle size | 25px
 --dile-rating-scale-option-checked-color | Checked icon color |  #fff
+--dile-rating-scale-option-focus-outline | Outline of the circle of the focused option | 2px solid #4A90E2
 
 ## dile-rating-scale-question demos
 
