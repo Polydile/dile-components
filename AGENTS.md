@@ -48,6 +48,7 @@ When implementing a new component, follow these conventions:
 5. Use the existing component documentation files as a base for style and structure.
 6. Follow the naming and file organization patterns already used by existing components in the repository.
 7. Keep the documentation concise, practical, and aligned with the existing docs format.
+8. Add it to the `CHANGELOG.md` of its package (see [Changelogs](#changelogs)).
 
 ## Development workflow
 
@@ -61,6 +62,25 @@ When implementing a new component, follow these conventions:
   - Default values or behavior changes
   - Error handling or validation
 - **Keep the component JSDoc in sync too**: it feeds the `custom-elements.json` each package publishes (see below).
+
+## Changelogs
+
+Each published package has a `CHANGELOG.md` (except `@dile/icons` and `@dile/image-cropper`). The user publishes with Lerna, which doesn't touch them, so agents keep them up to date.
+
+**In every change**: when it is visible to the users of a package (new component, mixin, property, event, slot, CSS custom property or part; changed behavior or default; fix; deprecation; new peer dependency), add an entry to `## Unreleased` in the same change. Create the section at the top if it doesn't exist. Follow the format of the file: one bullet per change, starting with the component, that says what changes for the user and what to do if something can break. Internal refactors, tests, docs and demos don't need an entry.
+
+**When finishing a task** that changes a package, tell the user in the final message what is pending before publishing, if anything:
+
+- The packages with entries in `## Unreleased`, and the kind of version each one needs: patch for fixes, minor for new features or deprecations, major for breaking changes.
+- Anything else to do first, like raising the minimum version of a peer dependency when a package uses something new of another one.
+
+**When the user asks to prepare a release** (or says they are going to publish):
+
+1. For each package, review the commits since its last tag (`git log @dile/ui@<version>..HEAD -- packages/ui`) and add the entries that are missing.
+2. Propose the next version of each package with changes. Once the user confirms it, rename `## Unreleased` to `## <version> - <YYYY-MM-DD>`.
+3. Remind the user to choose those same versions in Lerna. Never publish, tag or push.
+
+**If `## Unreleased` has entries that are already published** (they are in the `CHANGELOG.md` of a tag: `git show @dile/ui@<version>:packages/ui/CHANGELOG.md`), move them to the section of the first version that has them, with the date of its tag, and tell the user.
 
 ## Component JSDoc (Custom Elements Manifest)
 
