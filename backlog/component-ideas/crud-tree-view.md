@@ -34,13 +34,11 @@ Subclass, not composition: `class DileCrudTreeView extends DileAxios(DileTreeVie
 
 - Composition would mean re-exposing `value`, `selection`, `expanded`, the methods and the events of the inner tree, which duplicates the API and moves the events across a shadow boundary. A subclass inherits all of that.
 - The root load assigns `this.items` with the mapped nodes. Lazy branches use the existing mechanism: the subclass gives `loadChildren` a default in the constructor (`(node) => this.loadNodeChildren(node)`), so `dile-tree-view-load`, the spinner, `aria-busy`, `setChildren` and `dile-tree-view-load-error` are all reused as they are. A `loadChildren` set by the developer replaces the default, and that is fine.
-- The subclass adds its own render states around `super.render()`: loading and error messages for the root request, like list-lite does. The empty state reuses `emptyText`.
+- The root request sets the inherited `loading` property while it runs. The subclass only adds the error message around `super.render()`, like list-lite does. The empty state reuses `emptyText`.
 
 ### Changes needed in `dile-tree-view` first
 
-`dile-tree-view` already loads a lazy branch whenever it ends up expanded and visible (the `expanded` property, a node's `expanded` flag, or data changes), with one request per branch. Only this is missing:
-
-- **Reloading a branch:** a `reloadBranch(value)` method in `dile-tree-view`, tracked in `backlog/improvements/tree-view-reload-branch.md`.
+Nothing is missing. `dile-tree-view` already loads a lazy branch whenever it ends up expanded and visible (the `expanded` property, a node's `expanded` flag, or data changes), with one request per branch. It also has `reloadBranch(value)`, to load a branch again, and a `loading` property (spinner, `loadingText`, `aria-busy`) that the root request can use instead of its own loading state.
 
 ## Proposed API
 
@@ -79,7 +77,7 @@ Simple props first, with function props to override each step, as in list-lite:
 
 - **Root:** a `loading` state with a spinner (reuse `dile-spinner` as list-lite does), and an `ajaxError` state showing `ajaxErrorMessage`. Dispatch `dile-tree-view-load-error` with `{ value: null, node: null, error }` so there is one error event for the whole tree.
 - **Branches:** reuse `dile-tree-view-load` / `dile-tree-view-load-error` exactly as `dile-tree-view` dispatches them. A failed branch collapses, and expanding it again retries (it stays "not loaded").
-- **Methods:** `refresh()` (reload the root; the selection is kept, since `dile-tree-view` does not prune it) and `reloadBranch(value)` (see "Changes needed").
+- **Methods:** `refresh()` (reload the root; the selection is kept, since `dile-tree-view` does not prune it) and `reloadBranch(value)` (inherited from `dile-tree-view`).
 - Do not show an error per branch in the row for now; the event is enough, and the app can show a toast.
 
 ### Search and filtering

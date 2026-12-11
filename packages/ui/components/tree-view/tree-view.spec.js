@@ -448,6 +448,120 @@ describe('dile-tree-view', () => {
       expect(itemByLabel(el, 'Child 1')).toBeDefined();
       expect(loads).toEqual(['remote']);
     });
+
+    describe('reloadBranch()', () => {
+      const loaderOf = (versions) => {
+        const calls = [];
+        return {
+          calls,
+          loader: async (node) => {
+            calls.push(node.value);
+            return versions[calls.length - 1];
+          },
+        };
+      };
+      const v1 = [{ value: 'r1', label: 'Child 1' }, { value: 'r2', label: 'Child 2' }];
+      const v2 = [{ value: 'r2', label: 'Child 2 renamed' }, { value: 'r3', label: 'Child 3' }];
+
+      it('loads an expanded branch again, keeping the selection and the original items', async () => {
+        const items = [{ value: 'remote', label: 'Remote', lazy: true }];
+        const { calls, loader } = loaderOf([v1, v2]);
+        const { el, loads } = await renderLazy('expanded="remote" value="r2"', items, loader);
+        expect(itemByLabel(el, 'Child 1')).toBeDefined();
+
+        expect(el.reloadBranch('remote')).toBe(true);
+        await el.updateComplete;
+        await tick();
+        await el.updateComplete;
+
+        expect(calls).toEqual(['remote', 'remote']);
+        expect(loads).toEqual(['remote', 'remote']);
+        expect(itemByLabel(el, 'Child 1')).toBeUndefined();
+        expect(itemByLabel(el, 'Child 2 renamed').getAttribute('aria-selected')).toBe('true');
+        expect(el.value).toBe('r2');
+        expect(items[0].children).toBeUndefined();
+      });
+
+      it('loads a collapsed branch when it is expanded again', async () => {
+        const { calls, loader } = loaderOf([v1, v2]);
+        const { el } = await renderLazy('expanded="remote"', [{ value: 'remote', label: 'Remote', lazy: true }], loader);
+        el.collapse('remote');
+        el.reloadBranch('remote');
+        await el.updateComplete;
+        await tick();
+        expect(calls).toEqual(['remote']);
+        el.expand('remote');
+        await el.updateComplete;
+        await tick();
+        await el.updateComplete;
+        expect(calls).toEqual(['remote', 'remote']);
+        expect(itemByLabel(el, 'Child 3')).toBeDefined();
+      });
+
+      it('does nothing while the branch is loading, and returns false for nodes that are not lazy', async () => {
+        const { calls, loader } = deferredLoader();
+        const { el } = await renderLazy('expanded="remote"', [{ value: 'remote', label: 'Remote', lazy: true }, { value: 'leaf', label: 'Leaf' }], loader);
+        expect(el.reloadBranch('remote')).toBe(true);
+        await el.updateComplete;
+        await tick();
+        expect(calls.length).toBe(1);
+        expect(el.reloadBranch('leaf')).toBe(false);
+        expect(el.reloadBranch('missing')).toBe(false);
+      });
+
+      it('reloads markup branches and moves the focus of a dropped child to the branch', async () => {
+        document.body.innerHTML = `
+          <dile-tree-view expanded="lazy">
+            <dile-tree-node value="lazy" label="Lazy" lazy loaded>
+              <dile-tree-node value="old" label="Old child"></dile-tree-node>
+            </dile-tree-node>
+          </dile-tree-view>`;
+        const el = document.body.querySelector('dile-tree-view');
+        el.loadChildren = async () => [{ value: 'new', label: 'New child' }];
+        await el.updateComplete;
+        itemByLabel(el, 'Old child').focus();
+
+        el.reloadBranch('lazy');
+        await new Promise((r) => setTimeout(r, 20));
+        await el.updateComplete;
+
+        const branch = el.querySelector('dile-tree-node[value="lazy"]');
+        expect([...branch.children].map((child) => child.getAttribute('label'))).toEqual(['New child']);
+        expect(branch.hasAttribute('loaded')).toBe(true);
+        expect(focused(el)).toBe('Lazy');
+      });
+    });
+  });
+
+  describe('loading', () => {
+    it('shows a spinner and the loading text instead of the empty text', async () => {
+      const el = await render('loading empty-text="No nodes"', []);
+      const loading = el.shadowRoot.querySelector('[part="loading"]');
+      expect(loading.getAttribute('role')).toBe('status');
+      expect(loading.textContent.trim()).toBe('Loading...');
+      expect(loading.querySelector('dile-spinner-icon')).not.toBe(null);
+      expect(el.shadowRoot.querySelector('.empty')).toBe(null);
+
+      el.loading = false;
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector('[part="loading"]')).toBe(null);
+      expect(el.shadowRoot.querySelector('.empty').textContent).toBe('No nodes');
+    });
+
+    it('keeps the nodes visible and marks the tree as busy', async () => {
+      const el = await render('loading lang="es"');
+      expect(el.shadowRoot.querySelector('[role="tree"]').getAttribute('aria-busy')).toBe('true');
+      expect(treeItems(el).length).toBe(3);
+      expect(el.shadowRoot.querySelector('[part="loading"]').textContent.trim()).toBe('Cargando...');
+
+      el.loadingText = '';
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector('[part="loading"]').textContent.trim()).toBe('');
+      el.loading = false;
+      await el.updateComplete;
+      expect(el.shadowRoot.querySelector('[role="tree"]').hasAttribute('aria-busy')).toBe(false);
+      expect(el.hasAttribute('loading')).toBe(false);
+    });
   });
 
   it('builds the tree from dile-tree-node child elements', async () => {

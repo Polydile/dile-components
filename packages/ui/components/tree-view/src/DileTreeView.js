@@ -68,6 +68,7 @@ const isEmptyValue = (value) => value === undefined || value === null || value =
  * @csspart badge - The badge of a node.
  * @csspart empty-branch - The text shown inside an expanded branch without children.
  * @csspart empty - The text shown when the tree has no nodes.
+ * @csspart loading - The spinner and text shown while `loading`.
  * @csspart handle - The drag handle of each row in a `sortable` tree.
  * @csspart drop-indicator - The line that shows where a dragged node will be dropped.
  * @csspart container - The box of the tree (border, background and padding), outlined when `errored`.
@@ -172,6 +173,10 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       emptyBranchText: { type: String, attribute: 'empty-branch-text' },
       /** Text shown when the tree has no nodes. */
       emptyText: { type: String, attribute: 'empty-text' },
+      /** Shows that the nodes are loading (e.g. while the app fetches the root nodes): a spinner and `loadingText` instead of `emptyText`, and `aria-busy` on the tree. Nodes already shown stay visible, under the spinner. Reflected. */
+      loading: { type: Boolean, reflect: true },
+      /** Text shown next to the spinner while `loading`. Empty string to show only the spinner. Default: "Loading...", translated to the language of the element (see `DILE_TEXTS`). */
+      loadingText: { type: String, attribute: 'loading-text' },
       /** Optional async function `(node) => children[]` used to load lazy branches. */
       loadChildren: { attribute: false },
       /** Optional function `(node) => TemplateResult` to render complementary content after the label. */
@@ -321,6 +326,14 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       .empty {
         padding: var(--dile-tree-view-row-padding-y, 0.25rem) var(--dile-tree-view-row-padding-x, 0.5rem);
       }
+      .loading {
+        display: flex;
+        align-items: center;
+        gap: var(--dile-tree-view-row-gap, 0.4rem);
+        padding: var(--dile-tree-view-row-padding-y, 0.25rem) var(--dile-tree-view-row-padding-x, 0.5rem);
+        color: var(--dile-tree-view-empty-color, inherit);
+        font-size: var(--dile-tree-view-empty-font-size, 0.875em);
+      }
       /* The box is the container, not the host, so the label and the message stay outside it. */
       .container {
         position: relative;
@@ -418,6 +431,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     this.internals = this.attachInternals();
     this.expandOnClick = false;
     this.emptyText = '';
+    this.loading = false;
     this.loadChildren = undefined;
     this.contentRenderer = undefined;
     this.sortable = false;
@@ -428,6 +442,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     this._announcement = '';
     this._drag = null;
     this._refocusKey = null;
+    this._refocusBranch = null;
     this._focusedKey = null;
     this._loading = new Set();
     this._inFlight = new Set();
@@ -779,18 +794,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     this._loading.delete(key);
     this.requestUpdate();
     if (this._usesItems) {
-      const target = entry.node;
-      const replace = (nodes) => nodes.map((node) => {
-        if (node === target) return { ...node, children };
-        if (node && Array.isArray(node.children)) {
-          const replaced = replace(node.children);
-          if (replaced.some((child, i) => child !== node.children[i])) {
-            return { ...node, children: replaced };
-          }
-        }
-        return node;
-      });
-      this.items = replace(this.items);
+      this._replaceItem(entry.node, (node) => ({ ...node, children }));
     } else if (entry.node.element) {
       const el = entry.node.element;
       el.querySelectorAll(`:scope > ${NODE_TAG}`).forEach((child) => child.remove());
@@ -798,6 +802,50 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
       el.setAttribute(el.hasAttribute('lazy') ? 'loaded' : 'branch', '');
     }
     return true;
+  }
+
+  /**
+   * Loads the children of a lazy branch again, e.g. after the data changed on the server. The
+   * branch goes back to "not loaded" (its children are dropped) and, when it is expanded and
+   * visible, loads through the usual path (`dile-tree-view-load`, `loadChildren`). A collapsed
+   * branch loads when it is expanded. The selected and expanded values of its descendants are
+   * kept, so they apply again to the nodes that come back. Nothing happens while the branch is
+   * loading. With `items`, a new array is assigned to `items` (the original objects are not mutated);
+   * with markup, the child `dile-tree-node` elements and the `loaded` attribute are removed.
+   * @param {string} value - Value of the lazy branch.
+   * @returns {boolean} `false` when there is no lazy branch with that value.
+   */
+  reloadBranch(value) {
+    const key = String(value);
+    const entry = this._index.get(key);
+    if (!entry?.lazy) return false;
+    if (this._loading.has(key) || entry.children === null) return true;
+    if (this._focusedKey !== null && this._isDescendant(this._index.get(this._focusedKey), key)) {
+      this._refocusBranch = key;
+    }
+    if (this._usesItems) {
+      this._replaceItem(entry.node, ({ children, ...node }) => node);
+    } else if (entry.node.element) {
+      const el = entry.node.element;
+      el.querySelectorAll(`:scope > ${NODE_TAG}`).forEach((child) => child.remove());
+      el.removeAttribute('loaded');
+    }
+    return true;
+  }
+
+  /** Assigns to `items` a new array where `target` is replaced with `change(target)`, copying its ancestors. */
+  _replaceItem(target, change) {
+    const replace = (nodes) => nodes.map((node) => {
+      if (node === target) return change(node);
+      if (node && Array.isArray(node.children)) {
+        const replaced = replace(node.children);
+        if (replaced.some((child, i) => child !== node.children[i])) {
+          return { ...node, children: replaced };
+        }
+      }
+      return node;
+    });
+    this.items = replace(this.items);
   }
 
   _createNodeElement(node) {
@@ -838,6 +886,12 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     this._valueInitialized = true;
     if (this._refocusKey !== null && (changedProperties.has('items') || changedProperties.has('_markupVersion'))) {
       this._restoreFocusAfterMove();
+    }
+    // A reloaded branch takes the focus that one of its dropped children had.
+    if (this._refocusBranch && (changedProperties.has('items') || changedProperties.has('_markupVersion'))) {
+      const branch = this._index.get(this._refocusBranch);
+      this._refocusBranch = null;
+      if (branch) this._focusEntry(branch, true);
     }
     // Visible expanded branches that wait for their children start loading, whatever
     // expanded them: expand(), the expanded property or attribute, a node's own
@@ -1499,12 +1553,16 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     const messageTemplate = this.message
       ? html`<dile-input-message id="message" message=${this.message} ?errored=${this.errored}></dile-input-message>`
       : nothing;
+    const loadingText = this.loadingText ?? dileText(this, 'treeView.loading');
+    const loadingTemplate = this.loading
+      ? html`<div class="loading" part="loading" role="status"><dile-spinner-icon active aria-hidden="true"></dile-spinner-icon>${loadingText ? html`<span>${loadingText}</span>` : nothing}</div>`
+      : nothing;
     if (!this._roots.length) {
-      if (!this.emptyText) return html`${labelTemplate}${messageTemplate}`;
+      if (!this.emptyText && !this.loading) return html`${labelTemplate}${messageTemplate}`;
       return html`
         ${labelTemplate}
         <div class="container ${this.errored ? 'errored' : ''}" part="container">
-          <div class="empty" part="empty">${this.emptyText}</div>
+          ${this.loading ? loadingTemplate : html`<div class="empty" part="empty">${this.emptyText}</div>`}
         </div>
         ${messageTemplate}
       `;
@@ -1512,6 +1570,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
     return html`
       ${labelTemplate}
       <div class="container ${this.errored ? 'errored' : ''}" part="container">
+        ${loadingTemplate}
         <ul
           role="tree"
           part="tree"
@@ -1522,6 +1581,7 @@ export class DileTreeView extends DileNativeValidity(DileEmitChange(LitElement))
           aria-required=${ifDefined(this.required ? 'true' : undefined)}
           aria-invalid=${ifDefined(this.errored ? 'true' : undefined)}
           aria-describedby=${ifDefined(this.message ? 'message' : undefined)}
+          aria-busy=${ifDefined(this.loading ? 'true' : undefined)}
           @keydown=${this._onKeyDown}
           @focusin=${this._onFocusIn}
         >

@@ -111,8 +111,12 @@
 
     <div class="demo-block">
       <h2>3. Lazy branches</h2>
-      <p>Children load after one second. "Failing folder" rejects, so the branch closes again.</p>
-      <dile-tree-view id="lazy-tree" class="framed" accessibleLabel="Remote files"></dile-tree-view>
+      <p>The root nodes and the children load after one second. "Failing folder" rejects, so the branch closes again.</p>
+      <dile-tree-view id="lazy-tree" class="framed" accessibleLabel="Remote files" loading></dile-tree-view>
+      <p style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button type="button" id="btn-reload-root">Reload the root nodes</button>
+        <button type="button" id="btn-reload-server">Reload "Remote server"</button>
+      </p>
       <div id="lazy-log" class="log-panel">Load events will appear here</div>
     </div>
 
@@ -289,11 +293,22 @@
     const lazyTree = document.getElementById('lazy-tree');
     const lazyLog = document.getElementById('lazy-log');
     let counter = 0;
-    lazyTree.items = [
-      { value: 'server', label: 'Remote server', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
-      { value: 'void', label: 'Empty remote folder', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
-      { value: 'fail', label: 'Failing folder', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
-    ];
+    const loadRoot = () => {
+      lazyTree.loading = true;
+      setTimeout(() => {
+        lazyTree.items = [
+          { value: 'server', label: 'Remote server', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
+          { value: 'void', label: 'Empty remote folder', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
+          { value: 'fail', label: 'Failing folder', icon: 'lucide.folder', expandedIcon: 'lucide.folder-open', lazy: true },
+        ];
+        lazyTree.loading = false;
+      }, 1000);
+    };
+    loadRoot();
+    document.getElementById('btn-reload-root').addEventListener('click', loadRoot);
+    document.getElementById('btn-reload-server').addEventListener('click', () => {
+      if (!lazyTree.reloadBranch('server')) lazyLog.textContent = 'The root nodes are not loaded yet';
+    });
     lazyTree.loadChildren = (node) => new Promise((resolve, reject) => {
       setTimeout(() => {
         if (node.value === 'fail') return reject(new Error('Server error'));

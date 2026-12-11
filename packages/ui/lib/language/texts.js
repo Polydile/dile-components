@@ -66,6 +66,7 @@ export const DILE_TEXTS = {
     'timer.reset': 'Reset',
     'toast.close': 'Close',
     'treeView.emptyBranch': 'Empty',
+    'treeView.loading': 'Loading...',
   },
   es: {
     'chip.remove': 'Quitar',
@@ -118,6 +119,7 @@ export const DILE_TEXTS = {
     'timer.reset': 'Reiniciar',
     'toast.close': 'Cerrar',
     'treeView.emptyBranch': 'Vacío',
+    'treeView.loading': 'Cargando...',
   },
 };
 

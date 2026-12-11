@@ -84,9 +84,24 @@ tree.loadChildren = async (node) => {
 };
 ```
 
-Once loaded, the branch keeps its children, so collapsing and expanding again does not load them again.
+Once loaded, the branch keeps its children, so collapsing and expanding again does not load them again. To load them again (e.g. after the data changed on the server), call `reloadBranch(value)`: the branch drops its children and, if it is expanded, loads at once through the same path. The selection and the expanded state of its descendants are kept, so they apply again to the nodes that come back.
+
+```javascript
+await saveFolder(folder);
+tree.reloadBranch(folder.parentId);
+```
 
 A lazy branch loads whenever it ends up expanded and visible (all its ancestors expanded), not only through `expand()`: from the initial `expanded` property or attribute, from a node's own `expanded: true`, or from a later change to `expanded` or to the data, such as a lazy node that appears inside a branch that is already expanded. In every case `dile-tree-view-load` is dispatched, because a load starts. A lazy branch listed in `expanded` inside a collapsed ancestor waits until it becomes visible.
+
+### Loading the root nodes
+
+While the app fetches the root nodes, set `loading`: the tree shows a spinner with `loadingText` ("Loading...", translated) instead of `emptyText`, and the tree gets `aria-busy="true"`. When the tree already has nodes (a refresh), they stay visible under the spinner.
+
+```javascript
+tree.loading = true;
+tree.items = await fetchRootFolders();
+tree.loading = false;
+```
 
 There is only one request per branch while it loads. With `loadChildren`, collapsing and expanding the branch during the request does not start another one. Without `loadChildren`, collapsing the branch clears its loading state, so the next expansion dispatches `dile-tree-view-load` again. If `loadChildren` fails, the branch collapses and is not retried until it is expanded again.
 
@@ -199,6 +214,8 @@ It also works inside a [DileForm](/mixins/dile-form-mixin/) like the other Dile 
 | `expandOnClick` | `Boolean` | `false` | Clicking a branch row selects it and also toggles it. Exposed via `expand-on-click`. |
 | `emptyBranchText` | `String` | `"Empty"`, translated | Text shown inside an expanded branch without children. Empty string to show nothing. Exposed via `empty-branch-text`. |
 | `emptyText` | `String` | `""` | Text shown when the tree has no nodes. Exposed via `empty-text`. |
+| `loading` | `Boolean` | `false` | Shows a spinner and `loadingText` (instead of `emptyText`) and sets `aria-busy` on the tree, e.g. while the root nodes load. The nodes already shown stay visible. Reflected. See [Loading the root nodes](#loading-the-root-nodes). |
+| `loadingText` | `String` | `"Loading..."`, translated | Text next to the spinner while `loading`. Empty string to show only the spinner. Exposed via `loading-text`. |
 | `loadChildren` | `Function` | `undefined` | Async `(node) => children[]` to load lazy branches. |
 | `contentRenderer` | `Function` | `undefined` | `(node) => TemplateResult` to render complementary content after the label. |
 | `sortable` | `Boolean` | `false` | Lets the user reorder the nodes among their siblings with a drag handle or Alt + ↑ / Alt + ↓. See [Sortable nodes](#sortable-nodes). |
@@ -226,6 +243,7 @@ Setting `value`, `expanded` or `items` from outside does not dispatch events. Wh
 - **clear()**: Unselects every node (`[]` in multiple mode, `''` otherwise).
 - **clearError()**: Sets `errored` to `false` and `message` to `''`.
 - **checkValidity()**, **reportValidity()**, **setCustomValidity(message)**: The native constraint validation API, from [DileNativeValidity](/validation/dile-native-validity-mixin/).
+- **reloadBranch(value)**: Loads the children of a lazy branch again. The branch drops its children and, when it is expanded and visible, loads through the usual path (`dile-tree-view-load`, `loadChildren`); a collapsed branch loads when it is expanded. Selected and expanded values of its descendants are kept. Nothing happens while the branch is loading. With `items`, a new array is assigned to `items`; with markup, the child `<dile-tree-node>` elements and the `loaded` attribute are removed. Returns `false` when there is no lazy branch with that value.
 - **setChildren(value, children)**: Sets the children of a branch and clears its loading state. With `items`, a new array is assigned to `items` (your objects are not mutated); with markup, `<dile-tree-node>` elements are appended.
 
 ## Events
@@ -253,6 +271,7 @@ tree.addEventListener('dile-tree-view-selection-changed', (e) => {
 - **row**: the row of each node (also `row-selected` on selected rows).
 - **icon**, **label**, **badge**: parts of a row.
 - **empty-branch**, **empty**: empty texts.
+- **loading**: the spinner and text shown while `loading`.
 - **handle**: the drag handle of each row in a `sortable` tree.
 - **drop-indicator**: the line that shows where a dragged node will be dropped.
 - **container**: the box of the tree (border, background and padding), outlined when `errored`.
