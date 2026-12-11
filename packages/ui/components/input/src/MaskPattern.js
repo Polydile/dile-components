@@ -187,8 +187,14 @@ export class MaskPattern {
     return description;
   }
 
+  /** True when all the positions of the mask are digits: letters can never be valid */
+  isDigitsOnly() {
+    return this.patternMap.every(({ type }) => type === 'digit' || type === 'literal');
+  }
+
+  /** Characters that can be typed in the mask: digits and, unless all the positions are digits, letters */
   getCleanValue(maskedValue) {
-    return maskedValue.replace(/[^a-zA-Z0-9]/g, '');
+    return maskedValue.replace(this.isDigitsOnly() ? /[^0-9]/g : /[^a-zA-Z0-9]/g, '');
   }
 
   /**

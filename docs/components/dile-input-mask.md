@@ -55,6 +55,10 @@ The mask pattern defines which characters are expected at each position:
 - **`0`** (digit): Accepts only digits (0-9)
 - **Other characters**: Fixed literal characters (separators like spaces, hyphens) added "lazily" - only when the next block is being filled
 
+### Masks of digits
+
+When all the positions of the mask are digits (`0`), like a phone or a card number, letters can't be typed and are removed from the pasted text. In masks that also have letters, a character of the wrong kind is accepted while typing and the error is shown on blur.
+
 ### Lazy Separator Behavior
 
 Separators (like `-`, `/`, or spaces) are only added when the user begins typing the next block, not immediately. This is especially useful for **variable-length formats** like IBANs:
@@ -272,6 +276,25 @@ The mask only checks the format of each position. To check the check digits or t
 ></dile-input-mask>
 ```
 
+### Phone or Card Number
+
+```html:preview
+<dile-input-mask
+  name="phone"
+  label="Phone"
+  placeholder="12 345-67-89"
+  mask="00 000-00-00"
+  lazySeparators
+></dile-input-mask>
+<dile-input-mask
+  name="card"
+  label="Card number"
+  placeholder="16 digits"
+  mask="0000 0000 0000 0000"
+  lazySeparators
+></dile-input-mask>
+```
+
 ### License Plate
 
 ```html:preview
@@ -304,6 +327,8 @@ With `lazySeparators`, the separators only appear when the next block starts:
 - Type `ESWSWQ0000` → displays `ES-WSWQ-0000`
 
 Compare this to the default behavior where separators appear immediately (`ES-` when typing just `ES`).
+
+In both modes, deleting a separator with Backspace also deletes the character before it.
 
 ## Form Submission Example
 
@@ -402,12 +427,20 @@ input.focus();
 input.clearError();
 ```
 
-## Differences from dile-input-number-mask
+## Migrating from dile-input-number-mask
 
-| Feature | dile-input-mask | dile-input-number-mask |
-|---------|-----------------|------------------------|
-| Letter support | ✅ Yes | ❌ No |
-| Number-only masks | ✅ Yes | ✅ Yes |
-| Mixed alphanumeric | ✅ Yes | ❌ No |
-| Generic patterns | ✅ Yes | ❌ Number-focused |
-| Use case | IBAN, postcodes, codes | Phone, card numbers |
+`dile-input-number-mask` is deprecated and will be removed in the next major version. Replace it with `dile-input-mask`, with the same `mask`:
+
+```html
+<!-- Before -->
+<dile-input-number-mask name="phone" label="Phone" mask="00 000-00-00"></dile-input-number-mask>
+
+<!-- Now -->
+<dile-input-mask name="phone" label="Phone" mask="00 000-00-00" lazySeparators minChars="1"></dile-input-mask>
+```
+
+- Import `@dile/ui/components/input/input-mask.js` instead of `input-number-mask.js`.
+- `lazySeparators` shows each separator when the next digit is typed, like `dile-input-number-mask`. Without it, separators appear as soon as the previous block is complete.
+- `minChars="1"` accepts incomplete values. Remove it to let the form validation ask for all the digits of the mask, which `dile-input-number-mask` never did.
+- The letters `A`, `a`, `X` and `x` are positions of the mask, so they can't be fixed text: `Ext 000` is not a valid replacement.
+- `value`, `maskedValue`, the events, the methods and the CSS custom properties are the same.

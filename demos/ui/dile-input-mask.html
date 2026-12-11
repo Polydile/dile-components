@@ -157,6 +157,28 @@
       ></dile-input-mask>
     </p>
 
+    <h2>Masks of digits</h2>
+    <p>
+      <dile-input-mask
+        name="phone"
+        label="Phone - Pattern: 00 000-00-00"
+        placeholder="Letters can't be typed"
+        mask="00 000-00-00"
+        lazySeparators
+      ></dile-input-mask>
+    </p>
+
+    <p>
+      <dile-input-mask
+        name="extension"
+        label="Pre-filled, any length - Pattern: 0*00*0"
+        value="123"
+        mask="0*00*0"
+        lazySeparators
+        minChars="1"
+      ></dile-input-mask>
+    </p>
+
     <h2>Other mask examples</h2>
     <p>
       <dile-input-mask 

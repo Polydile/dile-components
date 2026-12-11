@@ -7,6 +7,7 @@ import { resolveLanguageCode } from '../../../lib/language/language.js';
  * separators (IBAN, codes, phone numbers...). `value` holds the characters without the
  * separators; `maskedValue` the text shown. On blur it shows an error when a character
  * breaks the mask; for `DileForm` and native validity an incomplete value is an error too.
+ * When the mask only has digits (`0`), letters cannot be typed and are removed from pasted text.
  */
 export class DileInputMask extends DileInput {
 
@@ -117,7 +118,13 @@ export class DileInputMask extends DileInput {
     const inputValue = inputElement.value;
     const oldCursorPos = inputElement.selectionStart;
     
-    const cleanValue = this.maskController.getCleanValue(inputValue).slice(0, this.maxChars);
+    let beforeCursor = this.maskController.getCleanValue(inputValue.slice(0, oldCursorPos));
+    const afterCursor = this.maskController.getCleanValue(inputValue.slice(oldCursorPos));
+    if (/^delete.*Backward$/.test(e.inputType) && beforeCursor + afterCursor === this.content) {
+      // Only a separator was deleted, and the mask would add it again: delete the character before it.
+      beforeCursor = beforeCursor.slice(0, -1);
+    }
+    const cleanValue = (beforeCursor + afterCursor).slice(0, this.maxChars);
     const transformedValue = this.maskController.transformValue(cleanValue);
 
     this.content = transformedValue;
@@ -126,7 +133,7 @@ export class DileInputMask extends DileInput {
 
     inputElement.value = this.maskedValue;
 
-    this.restoreCursorPosition(inputElement, inputValue, oldCursorPos);
+    this.restoreCursorPosition(inputElement, beforeCursor, beforeCursor.length);
 
     if (this.hideErrorOnInput && this.errored) {
       this.clearError();
@@ -140,7 +147,7 @@ export class DileInputMask extends DileInput {
    */
   restoreCursorPosition(inputElement, oldValue, oldCursorPos) {
     const beforeCursor = oldValue.substring(0, oldCursorPos);
-    const cleanCharsBeforeCursor = beforeCursor.replace(/[^a-zA-Z0-9]/g, '').length;
+    const cleanCharsBeforeCursor = this.maskController.getCleanValue(beforeCursor).length;
 
     let charsFound = 0;
     let newCursorPos = 0;
@@ -170,10 +177,10 @@ export class DileInputMask extends DileInput {
 
     const key = e.key;
 
-    if (this.isAllowedCharacter(key, inputElement)) return;
+    // Keys with a name (Backspace, Tab, Escape, F5...) don't type any character.
+    if (!key || key.length > 1) return;
 
-    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab', 'Enter'];
-    if (allowedKeys.includes(key)) return;
+    if (this.isAllowedCharacter(key, inputElement)) return;
 
     if (e.ctrlKey || e.metaKey) return;
 
@@ -264,14 +271,14 @@ export class DileInputMask extends DileInput {
   }
 
   /**
-   * Whether a typed key is a letter or digit that still fits in the mask.
+   * Whether a typed key is a letter (if the mask has any) or a digit, and still fits in the mask.
    * @param {string} char - The key.
    * @param {HTMLInputElement} inputElement - The native input.
    * @returns {boolean}
    * @protected
    */
   isAllowedCharacter(char, inputElement) {
-    if (/[a-zA-Z0-9]/.test(char)) {
+    if (this.maskController.getCleanValue(char)) {
       // If there's a selection, user is replacing text, so allow it
       if (inputElement.selectionStart !== inputElement.selectionEnd) {
         return true;

@@ -3,7 +3,7 @@ title: Input Number Mask
 package: '@dile/ui'
 element: '&lt;dile-input-number-mask&gt;'
 status: stable
-summary: Numeric input with automatic formatting via mask patterns. Separates user editable values from formatted display values.
+summary: "Deprecated: use dile-input-mask, which also accepts masks of digits. Numeric input with automatic formatting via mask patterns. Separates user editable values from formatted display values."
 tags: input
 ---
 
@@ -18,6 +18,8 @@ A web component that creates a customized numeric input field with automatic for
   mask="00 000-00-00"
 ></dile-input-number-mask>
 ```
+
+> **Deprecated in version 4.** Use [dile-input-mask](/components/dile-input-mask/#migrating-from-dile-input-number-mask), which accepts the same masks. `dile-input-number-mask` still works during 4.x and will be removed in the next major version.
 
 ## Install
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './input-mask.js';
 
 describe('dile-input-mask', () => {
@@ -328,6 +329,118 @@ describe('dile-input-mask', () => {
     el.value = null;
     await el.updateComplete;
     expect(el.maskedValue).toBe('');
+  });
+});
+
+describe('dile-input-mask with a mask of digits', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(attributes) {
+    document.body.innerHTML = `<dile-input-mask name="phone" ${attributes}></dile-input-mask>`;
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+    return el;
+  }
+
+  it('does not accept letters from the keyboard', async () => {
+    const el = await render('mask="00 000-00" lazySeparators');
+    el.focus();
+    await userEvent.keyboard('1a2b3');
+    expect(el.value).toBe('123');
+    expect(el.maskedValue).toBe('12 3');
+  });
+
+  it('removes the letters of the pasted text and keeps the cursor after it', async () => {
+    const el = await render('mask="00 000-00" lazySeparators');
+    const input = el.shadowRoot.querySelector('input');
+    input.value = 'ab12cd34';
+    input.setSelectionRange(6, 6);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await el.updateComplete;
+    expect(el.value).toBe('1234');
+    expect(input.value).toBe('12 34');
+    expect(input.selectionStart).toBe(3);
+  });
+
+  it('is an error when the value set from code has letters', async () => {
+    const el = await render('mask="0000" value="12AB" language="en"');
+    expect(el.getValidationError()).toContain('expected a digit');
+  });
+
+  it('accepts incomplete values with minChars="1", like dile-input-number-mask', async () => {
+    expect((await render('mask="00 000-00" value="123"')).getValidationError()).not.toBe('');
+    expect((await render('mask="00 000-00" value="123" minChars="1"')).getValidationError()).toBe('');
+  });
+
+  it('only blocks the keys that type characters once the mask is full', async () => {
+    const el = await render('mask="00" value="12"');
+    const isBlocked = (key) => {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true, composed: true });
+      el.shadowRoot.querySelector('input').dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(isBlocked('3')).toBe(true);
+    for (const key of ['Escape', 'F5', 'PageDown', 'Backspace', 'Tab']) {
+      expect(isBlocked(key), key).toBe(false);
+    }
+  });
+});
+
+describe('dile-input-mask deleting separators', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function render(attributes) {
+    document.body.innerHTML = `<dile-input-mask name="code" ${attributes}></dile-input-mask>`;
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+    el.focus();
+    return { el, input: el.shadowRoot.querySelector('input') };
+  }
+
+  it('Backspace deletes the whole value, through the separators', async () => {
+    for (const attributes of ['mask="AA--00 AA"', 'mask="AA--00 AA" lazySeparators']) {
+      const { el, input } = await render(attributes);
+      await userEvent.keyboard('ab12c');
+      expect(input.value).toBe('AB--12 C');
+
+      const values = [];
+      for (let i = 0; i < 5; i++) {
+        await userEvent.keyboard('{Backspace}');
+        values.push(el.value);
+      }
+      expect(values).toEqual(['AB12', 'AB1', 'AB', 'A', '']);
+      expect(input.value).toBe('');
+    }
+  });
+
+  it('Backspace after a separator in the middle deletes the character before it', async () => {
+    const { el, input } = await render('mask="AA-0000" value="AB1234" lazySeparators');
+    input.setSelectionRange(3, 3);
+    await userEvent.keyboard('{Backspace}');
+    expect(el.value).toBe('A1234');
+    expect(input.selectionStart).toBe(1);
+  });
+
+  it('Delete before a separator moves over it, and then deletes the next character', async () => {
+    const { el, input } = await render('mask="00-0000" value="123456"');
+    input.setSelectionRange(2, 2);
+    await userEvent.keyboard('{Delete}');
+    expect(el.value).toBe('123456');
+    expect(input.selectionStart).toBe(3);
+    await userEvent.keyboard('{Delete}');
+    expect(el.value).toBe('12456');
+  });
+
+  it('keeps the value when there is nothing before the separator', async () => {
+    const { el, input } = await render('mask="(000) 000" value="123456"');
+    input.setSelectionRange(1, 1);
+    await userEvent.keyboard('{Backspace}');
+    expect(el.value).toBe('123456');
+    expect(input.value).toBe('(123) 456');
   });
 });
 

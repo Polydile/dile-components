@@ -33,6 +33,7 @@ grep -rln -E "Up to version 3 (it was|they were) \`(overlay|enter|accordion|pass
 ### Deprecated components
 
 - `dile-button-icon` (`packages/ui/components/button/src/DileButtonIcon.js`, `button-icon.js`, exported from `components/button/index.js`): `dile-button` accepts the same `icon` values. It logs no warning. No component of the library uses it any more (`@dile/crud`, `dile-modal-help` and `dile-order-switch` moved to `dile-button` in 4.0): check it again with a grep before removing it.
+- `dile-input-number-mask` (`packages/ui/components/input/src/DileInputNumberMask.js`, `input-number-mask.js`, exported from `components/input/index.js`): `dile-input-mask` with `lazySeparators` and `minChars="1"`. It logs no warning. `src/Mask.js` is only used by it.
 
 ### Property aliases
 
@@ -46,6 +47,7 @@ In the next major version of `@dile/ui`:
 2. Remove the `@fires <old-name> - Deprecated: ...` JSDoc lines, in the dispatching files and in the components that document them: `DileSelectorOverlay.js`, `DileDropFile.js`, and in `@dile/utils` `DileDatepicker.js` and `DileInputPhone.js`.
 3. Delete `packages/ui/mixins/form/src/DileEmmitChange.js`, its export in `packages/ui/mixins/form/index.js`, and the `emmitChange()` method of `DileEmitChange.js`.
 4. Delete `dile-button-icon` (class, registration file, export, spec, docs page `docs/components/dile-button-icon.md` and its demo), after checking nothing in the repository uses it.
+   Delete `dile-input-number-mask` too (class, `src/Mask.js`, registration file, export, spec, docs page, demo, its import in `docs/assets/js/index.js` and its entry in `demos/index.html`), its mention in `docs/components/dile-input.md`, and the migration section of `docs/components/dile-input-mask.md`.
 5. Remove the `locale` property of `dile-time-picker` and every `this.language || this.locale` (use `this.language`), and its test in `time-picker.spec.js` ("still reads the deprecated locale").
 6. Update the tests that check the deprecated names (in `@dile/utils`: the deprecated-name tests of `country-select.spec.js` and the "event names" describe of `datepicker/calendar.spec.js`): the "event names" describes in the specs of `input`, `otp-input`, `password`, `accordion`, `drop-file/file-preview`, `menu-overlay`, `toast/toast-persistent`, and the legacy test of `packages/ui/mixins/form/src/DileEmitChange.spec.js`. They should check that only the new name is dispatched.
 7. Remove the "Up to version 3 it was ..." notes about these events in `docs/` (see the grep above), the note about `DileEmmitChange` in `docs/mixins/dile-emit-change-mixin.md` and the note about `locale` in `docs/components/dile-time-picker.md`.

@@ -5,6 +5,8 @@ import { Mask } from './Mask.js';
  * `dile-input` for numeric codes with a fixed format (phones, postal codes...). Only
  * digits can be typed; they fill the `0` positions of the mask. `value` holds the digits
  * only; `maskedValue` the text shown.
+ *
+ * @deprecated Use `dile-input-mask` with the same `mask`, `lazySeparators` and `minChars="1"`. Removed in the next major version.
  */
 export class DileInputNumberMask extends DileInput {
 

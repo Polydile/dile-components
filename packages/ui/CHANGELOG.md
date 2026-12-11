@@ -37,6 +37,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-chip-tooltip`: the chip is the focusable element, described by `message`. Without `label`, `message` is its accessible name.
 - `dile-tooltip`, `dile-chip-tooltip`: the `--dile-tooltip-focus-outline-*` custom properties had no effect, and now they style the focus outline. The default color is `--dile-on-background-color`, then `#303030` (it was documented as `#12c9e9`, with too little contrast on white).
 - All the components: the internal icons come from `@dile/iconlib` instead of `@dile/icons`, with the same look. If your tests look for an `svg` in the shadow root of `dile-icon`, `dile-info-box`, `dile-accordion-item` or `dile-data-grid`, it is now inside a `dile-iconlib`. `fileIcon` of `dile-file-preview` is a `"material.name"` string, except for the generic file icon. `@dile/icons` is still a dependency during 4.x, for the apps that import it without installing it.
+- `dile-input-mask`: when all the positions of the mask are digits (`0`), letters can't be typed and are removed from the pasted text. They were accepted and shown as an error on blur.
+- `dile-input-mask`: the keys that don't type anything (Escape, F5, Page Down...) are no longer blocked when the mask is full.
+- `dile-input-mask`: Backspace no longer gets stuck in the separators, which were added again when deleting them: it also deletes the character before them.
+- Deprecated `dile-input-number-mask`: use `dile-input-mask` with the same `mask`, `lazySeparators` and `minChars="1"`. It still works in 4.x, logs no warning and will be removed in the next major version. See the [migration](https://dile-components.com/components/dile-input-mask/#migrating-from-dile-input-number-mask).
 
 ## 4.0.0 - 2026-12-07
 

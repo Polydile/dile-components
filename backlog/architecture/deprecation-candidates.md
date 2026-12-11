@@ -6,7 +6,6 @@ During the review for @dile/ui 4.0 these components were found to overlap with o
 
 ## Candidates
 
-- **`dile-input-number-mask`** (`packages/ui/components/input/input-number-mask.js`): a subset of `dile-input-mask`. Check that `dile-input-mask` covers every option before deprecating, and document the equivalent configuration.
 - **`dile-select-ajax`** (`packages/ui/components/select/select-ajax.js`): overlaps with `dile-select-ajax-overlay`. `@dile/crud` uses it: migrate crud first.
 - **`dile-social-icon`** (`packages/ui/components/social-icon/`): legacy, covered by `@dile/iconlib` (brand icons of the families it ships).
 
