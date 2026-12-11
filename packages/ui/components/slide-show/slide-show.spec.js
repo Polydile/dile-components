@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './slide-show.js';
 
 describe('dile-slide-show', () => {
@@ -15,11 +16,11 @@ describe('dile-slide-show', () => {
 
   it('renders closed by default with the showLabel text', async () => {
     const el = await renderSlideShow('<dile-slide-show>Content</dile-slide-show>');
-    const link = el.shadowRoot.querySelector('a');
+    const button = el.shadowRoot.querySelector('button');
 
-    expect(link).toBeTruthy();
-    expect(link.textContent.trim()).toBe('Open');
-    expect(link.classList.contains('showmoreclose')).toBe(true);
+    expect(button).toBeTruthy();
+    expect(button.textContent.trim()).toBe('Open');
+    expect(button.classList.contains('showmoreclose')).toBe(true);
   });
 
   it('opens and shows the hideLabel text', async () => {
@@ -27,8 +28,29 @@ describe('dile-slide-show', () => {
     el.toggle();
     await el.updateComplete;
 
-    const link = el.shadowRoot.querySelector('a');
-    expect(link.textContent.trim()).toBe('Close it');
-    expect(link.classList.contains('showmoreopen')).toBe(true);
+    const button = el.shadowRoot.querySelector('button');
+    expect(button.textContent.trim()).toBe('Close it');
+    expect(button.classList.contains('showmoreopen')).toBe(true);
+  });
+});
+
+describe('dile-slide-show control', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is a button that toggles the content with Enter and Space', async () => {
+    document.body.innerHTML = '<dile-slide-show>Content</dile-slide-show>';
+    const el = document.body.querySelector('dile-slide-show');
+    await el.updateComplete;
+    const button = el.shadowRoot.querySelector('button');
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    expect(button.textContent.trim()).toBe('Close');
+    await userEvent.keyboard(' ');
+    await el.updateComplete;
+    expect(button.textContent.trim()).toBe('Open');
   });
 });

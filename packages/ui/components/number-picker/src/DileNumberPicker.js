@@ -7,7 +7,7 @@ import { messageStyles } from '../../input/src/message-styles.js';
 /**
  * Form field to pick an integer with a text input and increment / decrement arrows, with a label
  * and a message. Supports `min`, `max`, `step`, a maximum number of digits and leading zeros.
- * It is form-associated and works inside `dile-form`.
+ * The up and down arrow keys change the value too. It is form-associated and works inside `dile-form`.
  *
  * @fires dile-number-picker-value-changed - From the inner `dile-number-picker-element`, when its value changes (also on the first render). `detail`: the new formatted value, a string (with leading zeros when `leadingZeros` is set). Bubbles and is composed.
  * @cssprop [--dile-number-picker-icon-size=16px] - Size of the increment / decrement icons.
@@ -67,6 +67,8 @@ export class DileNumberPicker extends DileNativeValidity(DileEmitChange(LitEleme
       
       /** Label to the element */
       label: { type: String },
+      /** Accessible name of the input when there is no visible `label`. */
+      accessibleLabel: { type: String },
 
       /** Marks the field as required: shows the required indicator in the label and sets aria-required */
       required: { type: Boolean, reflect: true },
@@ -122,6 +124,7 @@ export class DileNumberPicker extends DileNativeValidity(DileEmitChange(LitEleme
                 ?focusOnStart=${this.focusOnStart}
                 ?errored=${this.errored}
                 ?required=${this.required}
+                .accessibleLabel=${this.label || this.accessibleLabel}
                 .accessibleDescription=${this.message || undefined}
                 min=${this._numericMin(this.min)}
                 max=${this._numericMax(this.max)}

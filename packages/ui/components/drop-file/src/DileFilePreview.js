@@ -5,13 +5,13 @@ import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Preview of a selected file: an icon for its type (from the extension of `fileName`), the
- * `selectedFileLabel` and the name, and a remove icon. `dile-drop-file` shows one per selected
+ * `selectedFileLabel` and the name, and a remove button. `dile-drop-file` shows one per selected
  * file; it can also be used alone. It renders nothing while `fileName` is empty.
  *
  * Icons by extension: `png`, `jpg`, `jpeg`, `gif` (image); `pdf`; `mp4`, `avi`, `mkv`, `mov` (video);
  * `zip`, `gz`, `rar` (compressed); any other, a generic file icon.
  *
- * @fires dile-file-preview-clear - When the user clicks the remove icon. `detail`: `{ fileName }`: the name of the file. Bubbles and is composed.
+ * @fires dile-file-preview-clear - When the user clicks the remove button. `detail`: `{ fileName }`: the name of the file. Bubbles and is composed.
  * @fires dile-file-clear - Deprecated: same as `dile-file-preview-clear`, dispatched too during 4.x. Removed in the next major version.
  * @cssprop [--dile-file-preview-margin-top=7px] - Space above the preview.
  * @cssprop [--dile-file-preview-background-color=#eee] - Background of the preview.
@@ -43,6 +43,14 @@ export class DileFilePreview extends LitElement {
       div span {
         flex-grow: 1;
         margin: 0 0.75rem;
+      }
+      button {
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
       }
       .clearicon {
         --dile-icon-color: var(--dile-file-preview-clear-icon-color, #39f);
@@ -96,7 +104,11 @@ export class DileFilePreview extends LitElement {
           <div>
             <dile-icon class="fileicon" .icon=${this.fileIcon}></dile-icon>
             <span>${(this.selectedFileLabel ?? dileText(this, 'dropFile.selectedFile'))}: ${this.fileName}</span>
-            <a href="#" @click=${this.dispatchClear}><dile-icon class="clearicon" .icon="${clearIcon}"></dile-icon></a>
+            <button
+              type="button"
+              aria-label="${dileText(this, 'dropFile.remove', { name: this.fileName })}"
+              @click=${this.dispatchClear}
+            ><dile-icon class="clearicon" .icon="${clearIcon}"></dile-icon></button>
           </div>
         `
         : ''
@@ -122,8 +134,7 @@ export class DileFilePreview extends LitElement {
     return extensionMatch ? extensionMatch.icon : draftIcon;
   }
 
-  dispatchClear(e) {
-    e.preventDefault();
+  dispatchClear() {
     for (const name of ['dile-file-preview-clear', 'dile-file-clear']) {
       // 'dile-file-clear' is the deprecated name, dispatched too during 4.x.
       this.dispatchEvent(new CustomEvent(name, {

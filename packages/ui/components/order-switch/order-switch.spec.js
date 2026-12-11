@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './order-switch.js';
 
 describe('dile-order-switch', () => {
@@ -18,7 +19,7 @@ describe('dile-order-switch', () => {
 
     expect(el.value).toBe('asc');
     expect(el.shadowRoot.querySelector('dile-button')).toBeTruthy();
-    expect(el.shadowRoot.querySelector('a').textContent.trim()).toBe('Name');
+    expect(el.shadowRoot.querySelector('button').textContent.trim()).toBe('Name');
   });
 
   it('toggles between asc and desc', async () => {
@@ -35,7 +36,7 @@ describe('dile-order-switch', () => {
     let receivedDetail = null;
     el.addEventListener('element-changed', (e) => { receivedDetail = e.detail; });
 
-    el.shadowRoot.querySelector('a').click();
+    el.shadowRoot.querySelector('button').click();
     await el.updateComplete;
 
     expect(el.value).toBe('asc'); // unchanged
@@ -48,7 +49,7 @@ describe('dile-order-switch', () => {
     let receivedDetail = null;
     el.addEventListener('element-changed', (e) => { receivedDetail = e.detail; });
 
-    el.shadowRoot.querySelector('a').click();
+    el.shadowRoot.querySelector('button').click();
     await el.updateComplete;
 
     expect(el.value).toBe('desc'); // toggled
@@ -81,5 +82,52 @@ describe('dile-order-switch in native forms', () => {
     expect(el.value).toBe('desc');
     expect(el.willValidate).toBe(true);
     expect(el.checkValidity()).toBe(true);
+  });
+});
+
+describe('dile-order-switch label', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is a button that works with the keyboard', async () => {
+    document.body.innerHTML = '<dile-order-switch name="name" label="Name" selected></dile-order-switch>';
+    const el = document.body.querySelector('dile-order-switch');
+    await el.updateComplete;
+
+    el.shadowRoot.querySelector('button').focus();
+    await userEvent.keyboard(' ');
+
+    expect(el.value).toBe('desc');
+  });
+
+  it('is not rendered without a label', async () => {
+    document.body.innerHTML = '<dile-order-switch name="name"></dile-order-switch>';
+    const el = document.body.querySelector('dile-order-switch');
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('button')).toBeNull();
+  });
+});
+
+describe('dile-order-switch icon button', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is named by the label and the current order', async () => {
+    document.body.innerHTML = '<dile-order-switch label="Name"></dile-order-switch><dile-order-switch lang="es"></dile-order-switch>';
+    const [el, spanish] = document.body.querySelectorAll('dile-order-switch');
+    await spanish.updateComplete;
+    const name = async (element) => {
+      const button = element.shadowRoot.querySelector('dile-button');
+      await button.updateComplete;
+      return button.shadowRoot.querySelector('button').getAttribute('aria-label');
+    };
+    expect(await name(el)).toBe('Name: Ascending order');
+    expect(await name(spanish)).toBe('Orden ascendente');
+
+    el.toggle();
+    await el.updateComplete;
+    expect(await name(el)).toBe('Name: Descending order');
   });
 });

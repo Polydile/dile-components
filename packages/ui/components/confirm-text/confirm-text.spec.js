@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './confirm-text.js';
 
 describe('dile-confirm-text', () => {
@@ -76,5 +77,30 @@ describe('dile-confirm-text', () => {
     expect(el.title).toBe('');
     expect(el.shadowRoot.textContent).toContain('My heading');
     document.body.innerHTML = '';
+  });
+});
+
+describe('dile-confirm-text buttons', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('are native buttons, activated with the keyboard', async () => {
+    document.body.innerHTML = '<dile-confirm-text>Sure?</dile-confirm-text>';
+    const el = document.body.querySelector('dile-confirm-text');
+    await el.updateComplete;
+    const events = [];
+    el.addEventListener('dile-confirm-accepted', () => events.push('accepted'));
+    el.addEventListener('dile-confirm-cancelled', () => events.push('cancelled'));
+    el.open();
+
+    el.shadowRoot.getElementById('eltext').value = 'CONFIRM';
+    el.shadowRoot.querySelector('button.accept').focus();
+    await userEvent.keyboard('{Enter}');
+    el.open();
+    el.shadowRoot.querySelector('button.cancel').focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(events).toEqual(['accepted', 'cancelled']);
   });
 });

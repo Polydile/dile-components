@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-network`: the close icon is now a native button, usable with the keyboard and named "Close" in the language of the component.
+
 ## 4.0.0 - 2026-12-07
 
 Major version (4.0.0): it needs `@dile/ui` 4 and resolves the language of its components from the page. Follow the upgrade guide below.

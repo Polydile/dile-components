@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './modal-help.js';
 
 describe('dile-modal-help', () => {
@@ -85,5 +86,24 @@ describe('dile-modal-help onlyicon', () => {
     await el.updateComplete;
     const dileIcon = el.shadowRoot.querySelector('dile-icon[rounded]');
     expect(dileIcon.icon).toBe('material.help');
+  });
+});
+
+describe('dile-modal-help onlyicon button', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is named by label and opens the help with the keyboard', async () => {
+    document.body.innerHTML = '<dile-modal-help onlyicon label="About prices">Help</dile-modal-help>';
+    const el = document.body.querySelector('dile-modal-help');
+    await el.updateComplete;
+    const button = el.shadowRoot.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('About prices');
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(el.elmodal.opened).toBe(true);
   });
 });

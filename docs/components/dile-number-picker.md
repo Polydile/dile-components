@@ -57,11 +57,16 @@ Use the component.
 * **required**: When true, the label shows the required indicator and the inner input gets `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
 * **focusOnStart**: When true, the input will get focus automatically after rendering.
 * **name**: Name for the input to use in the form submits.
-* **label**: Label displayed.
+* **label**: Label displayed. It is also the accessible name of the inner input.
+* **accessibleLabel**: Accessible name of the inner input when there is no visible `label`.
 * **message**: Message displayed. It is also set as the accessible description (`aria-description`) of the inner input, so screen readers read it on focus.
 * **errored**: When `errored` is set to true the component shows an error state and the inner input gets `aria-invalid="true"`.
 * **hideErrorOnInput**: Removes error state when the user interacts with the element changing it's value.
 
+
+## Keyboard
+
+The input is a `spinbutton`: the up and down arrow keys add or subtract `step`, like the arrow icons. Screen readers announce the value and its limits.
 
 ## Methods
 
@@ -71,7 +76,7 @@ Use the component.
 
 ## Events
 
-- **dile-number-picker-value-changed**: Dispatched when the value changes (typing, the arrows or setting `value`), and also once on the first render with the initial value. It is dispatched once per change: input that formats to the same value (for example a letter, which is removed) does not dispatch it again. Bubbles and is composed.
+- **dile-number-picker-value-changed**: Dispatched when the value changes (typing, the arrow icons or keys, or setting `value`), and also once on the first render with the initial value. It is dispatched once per change: input that formats to the same value (for example a letter, which is removed) does not dispatch it again. Bubbles and is composed.
   The event detail is the new formatted value as a `String` (with leading zeros when `leadingZeros` is set), not a `Number`: use `Number(e.detail)` if you need a number.
 
 ```javascript

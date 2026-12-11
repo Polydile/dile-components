@@ -5,9 +5,10 @@ import '../../icon/icon.js'
 
 /**
  * Minimal integer picker: a text input with increment / decrement arrows, without label or message.
+ * The input is a `spinbutton`: the up and down arrow keys change the value like the arrow icons.
  * It is the base of `dile-number-picker` and can be used alone inside other components.
  *
- * @fires dile-number-picker-value-changed - When the value changes by typing, the arrows or the `value` property, and on the first render. Dispatched once per change: a new value that formats to the last dispatched one (e.g. a typed letter, removed by the cleaning) does not dispatch it again. `detail`: the new formatted value, a string (with leading zeros when `leadingZeros` is set). Bubbles and is composed.
+ * @fires dile-number-picker-value-changed - When the value changes by typing, the arrows (icons or keys) or the `value` property, and on the first render. Dispatched once per change: a new value that formats to the last dispatched one (e.g. a typed letter, removed by the cleaning) does not dispatch it again. `detail`: the new formatted value, a string (with leading zeros when `leadingZeros` is set). Bubbles and is composed.
  * @cssprop [--dile-number-picker-icon-size=16px] - Size of the increment / decrement icons.
  * @cssprop [--dile-number-picker-icon-color=#888] - Color of the increment / decrement icons.
  * @cssprop [--dile-number-picker-padding=0.15rem 0.25rem] - Padding of the input.
@@ -111,6 +112,8 @@ export class DileNumberPickerElement extends LitElement {
       disabled: { type: Boolean },
       /** Accessible description of the input, applied as aria-description (e.g. the validation message of the parent field) */
       accessibleDescription: { type: String },
+      /** Accessible name of the input, applied as aria-label (e.g. the label of the parent field) */
+      accessibleLabel: { type: String },
     };
   }
 
@@ -150,18 +153,39 @@ export class DileNumberPickerElement extends LitElement {
         <input 
           type="text" 
           id="elinput"
+          role="spinbutton"
           @input=${this._onInput}
+          @keydown=${this._onKeydown}
           ?disabled=${this.disabled}
+          aria-label=${ifDefined(this.accessibleLabel || undefined)}
+          aria-valuenow=${ifDefined(this._ariaValueNow)}
+          aria-valuemin=${typeof this.min === 'number' ? this.min : 0}
+          aria-valuemax=${typeof this.max === 'number' ? this.max : Math.pow(10, this.digits) - 1}
           aria-invalid=${ifDefined(this.errored ? 'true' : undefined)}
           aria-required=${ifDefined(this.required ? 'true' : undefined)}
           aria-description=${ifDefined(this.accessibleDescription || undefined)}
         >
-        <div class="controls">
+        <div class="controls" aria-hidden="true">
           <dile-icon .icon=${arrowDropUpLargeIcon} @click=${this.increment}></dile-icon>
           <dile-icon .icon=${arrowDropDownLargeIcon} @click=${this.decrement}></dile-icon>
         </div>
       </section>
     `;
+  }
+
+  get _ariaValueNow() {
+    const number = parseInt(this.value, 10);
+    return Number.isNaN(number) ? undefined : number;
+  }
+
+  _onKeydown(e) {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (e.key === 'ArrowUp') {
+      this.increment();
+    } else {
+      this.decrement();
+    }
   }
 
   _onInput(e) {

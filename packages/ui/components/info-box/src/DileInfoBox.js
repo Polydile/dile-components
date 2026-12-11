@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { DileSlideDown } from '../../../mixins/slide-down/index.js';
 import { closeIcon, infoIcon, warningIcon, iconStyles } from '@dile/icons/index.js';
 import '@dile/iconlib/dile-iconlib.js';
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Information box with an icon (info, warning or a custom one), an optional title and
@@ -126,7 +127,7 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
           ${this.showCloseButton 
             ? html`
               <div class="close">
-                <button @click="${this.close}">${closeIcon}</button>
+                <button type="button" aria-label="${dileText(this, 'infoBox.close')}" @click="${this.close}">${closeIcon}</button>
               </div>` : ''}
         </section>
       </div>
@@ -136,6 +137,8 @@ export class DileInfoBox  extends DileSlideDown(LitElement) {
   /** Hides the box with a slide up animation. */
   close() {
     let elem = this.shadowRoot.getElementById('box');
+    // Closed, the box has no height but it is still rendered: inert keeps the focus out of it.
+    elem.inert = true;
     this.slideHide(elem);
   }
 

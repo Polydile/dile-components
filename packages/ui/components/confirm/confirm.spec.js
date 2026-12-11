@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './confirm.js';
 
 describe('dile-confirm', () => {
@@ -53,5 +54,49 @@ describe('dile-confirm', () => {
 
     el.shadowRoot.querySelector('.accept').click();
     expect(acceptCount).toBe(2);
+  });
+});
+
+describe('dile-confirm buttons', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('are native buttons, activated with the keyboard', async () => {
+    document.body.innerHTML = '<dile-confirm>Are you sure?</dile-confirm>';
+    const el = document.body.querySelector('dile-confirm');
+    await el.updateComplete;
+    const events = [];
+    el.addEventListener('dile-confirm-accepted', () => events.push('accepted'));
+    el.addEventListener('dile-confirm-cancelled', () => events.push('cancelled'));
+
+    el.open();
+    expect(el.shadowRoot.querySelector('.accept').localName).toBe('button');
+    el.shadowRoot.querySelector('.accept').focus();
+    await userEvent.keyboard('{Enter}');
+    el.open();
+    el.shadowRoot.querySelector('.cancel').focus();
+    await userEvent.keyboard(' ');
+
+    expect(events).toEqual(['accepted', 'cancelled']);
+  });
+
+  it('are announced as disabled and keep the focus while processing', async () => {
+    document.body.innerHTML = '<dile-confirm dontCloseOnAccept>Are you sure?</dile-confirm>';
+    const el = document.body.querySelector('dile-confirm');
+    await el.updateComplete;
+    let accepted = 0;
+    el.addEventListener('dile-confirm-accepted', () => { accepted++; });
+    el.open();
+    const accept = el.shadowRoot.querySelector('.accept');
+    accept.focus();
+
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    expect(accept.getAttribute('aria-disabled')).toBe('true');
+    expect(el.shadowRoot.activeElement).toBe(accept);
+
+    await userEvent.keyboard('{Enter}');
+    expect(accepted).toBe(1);
   });
 });

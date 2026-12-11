@@ -70,6 +70,17 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
             :host([hidefeedback]) dile-inline-feedback {
                 display: none;
             }
+            .iconbutton {
+                padding: 0;
+                border: none;
+                background: none;
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+            }
+            .iconbutton:disabled {
+                cursor: not-allowed;
+            }
             .actionIcon {
                 --dile-icon-color: var(--action-icon-color, var(--dile-primary-color, #674cdc));
             }
@@ -112,12 +123,12 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
         /** Reflected. Shows the form and the action buttons in a row, without the feedback messages. */
         inline: { type: Boolean, reflect: true },
         /**
-         * Icon shown instead of the submit button, as the `icon` of `dile-icon`: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template.
+         * Icon shown instead of the text of the submit button (its accessible name), as the `icon` of `dile-icon`: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template.
          * @type {string|import('lit').TemplateResult}
          */
         actionIcon: { type: String },
         /**
-         * Icon shown instead of the cancel button, as the `icon` of `dile-icon`: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template.
+         * Icon shown instead of the text of the cancel button (its accessible name), as the `icon` of `dile-icon`: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template.
          * @type {string|import('lit').TemplateResult}
          */
         cancelIcon: { type: String },
@@ -234,12 +245,12 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
             return html`
                 <div class="actions">
                     ${this.actionIcon 
-                        ? html`<a href="#" ?disabled=${this._loading} @click=${this.doActionHandler}><dile-icon .icon=${this.actionIcon} class="actionIcon" style="opacity: ${this._loading ? 0.6 : 1}"></dile-icon></a>`
+                        ? html`<button type="button" class="iconbutton" aria-label=${this.actionLabelComputed(this.actionLabel, this.translations, this.operation)} ?disabled=${this._loading} @click=${this.doActionHandler}><dile-icon .icon=${this.actionIcon} class="actionIcon" style="opacity: ${this._loading ? 0.6 : 1}"></dile-icon></button>`
                         : html`<dile-button .loading=${this._loading} @click=${this.doActionHandler}>${this.actionLabelComputed(this.actionLabel, this.translations, this.operation)}</dile-button>`
                     }
                     ${this.showCancelButton ? 
                         this.cancelIcon 
-                            ? html`<a href="#" ?disabled=${this._loading} @click=${this.doCancel}><dile-icon .icon=${this.cancelIcon} class="cancelIcon" style="opacity: ${this._loading ? 0.6 : 1}"></dile-icon></a>`
+                            ? html`<button type="button" class="iconbutton" aria-label=${this.cancelLabelComputed(this.cancelLabel, this.translations)} ?disabled=${this._loading} @click=${this.doCancel}><dile-icon .icon=${this.cancelIcon} class="cancelIcon" style="opacity: ${this._loading ? 0.6 : 1}"></dile-icon></button>`
                             : html`<dile-button .loading=${this._loading} class="cancel_button" @click=${this.doCancel}>${this.cancelLabelComputed(this.cancelLabel, this.translations)}</dile-button>`
                         : ''
                     }

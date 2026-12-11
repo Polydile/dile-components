@@ -2,6 +2,7 @@ import { html, css, LitElement } from "lit";
 import { DileSlideDown } from "../../../mixins/slide-down/index.js";
 import '../../icon/icon.js';
 import { closeIcon } from '@dile/icons/index.js'
+import { dileText } from '../../../lib/language/texts.js';
 import { showInTopLayer, hideFromTopLayer } from '../../../lib/top-layer/top-layer.js';
 
 /**
@@ -68,6 +69,12 @@ export class DileMessage extends DileSlideDown(LitElement) {
           }
         }
         .icon {
+          flex-shrink: 0;
+          padding: 0;
+          border: none;
+          background: none;
+          font: inherit;
+          color: inherit;
           cursor: pointer;
           display: flex;
           flex-direction: column;
@@ -176,9 +183,10 @@ export class DileMessage extends DileSlideDown(LitElement) {
     }, 700);
   }
 
+  // Closed, the message has no height but it is still rendered: inert keeps the focus out of it.
   render() {
     return html`
-      <div id="message">
+      <div id="message" ?inert="${!this.opened}">
         <section>
           <div class="content">
             ${
@@ -187,9 +195,9 @@ export class DileMessage extends DileSlideDown(LitElement) {
                 : html`<slot></slot>`
             }
           </div>
-          <dile-icon .icon="${closeIcon}" class="icon" @click="${this.closeByUser}">
-            
-          </dile-icon>
+          <button type="button" class="icon" aria-label="${dileText(this, 'message.close')}" @click="${this.closeByUser}">
+            <dile-icon .icon="${closeIcon}"></dile-icon>
+          </button>
         </section>
       </div>
     `;

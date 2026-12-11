@@ -37,7 +37,7 @@ This component cheks the network status and can display a message in a overlay l
 - **onLine**: this is only a boolean component property (can`t be setted from outside by an attribute) to inform the network status.
 - **showOffLineStatus**: boolean, if it's true, then the component shows a message when offline mode is detected.
 - **offLineLabel**: string con configure the offline message text. It is necessary to have a true value on this property to show the offline message.
-- **showCloseIcon**: a icon to closes the overlay layer message.
+- **showCloseIcon**: an icon to close the overlay layer message. It is a button named "Close" for screen readers, translated to the language of the component.
 
 ## Useful methods
 

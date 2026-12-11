@@ -276,4 +276,26 @@ describe('dile-ajax-form action and cancel icons', () => {
 
     expect(el.shadowRoot.querySelector('.actions dile-button')).toBeNull();
   });
+
+  it('renders the icons as named buttons, disabled while the form is being sent', async () => {
+    document.body.innerHTML = `
+      <dile-ajax-form operation="insert" endpoint="/api/items" language="en" actionIcon="material.save" cancelIcon="material.close" actionLabel="Add item" showCancelButton>
+        <ajax-form-test-form id="form"></ajax-form-test-form>
+      </dile-ajax-form>`;
+    const el = document.body.querySelector('dile-ajax-form');
+    await el.updateComplete;
+    const [action, cancel] = el.shadowRoot.querySelectorAll('.actions button');
+    expect(action.getAttribute('aria-label')).toBe('Add item');
+    await expect.poll(() => cancel.getAttribute('aria-label')).toBe('Cancel');
+
+    let canceled = 0;
+    el.addEventListener('form-canceled', () => { canceled++; });
+    cancel.click();
+    expect(canceled).toBe(1);
+
+    el._loading = true;
+    await el.updateComplete;
+    expect(action.disabled).toBe(true);
+    expect(cancel.disabled).toBe(true);
+  });
 });

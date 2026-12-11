@@ -9,7 +9,7 @@ tags: utils
 
 # dile-copy-text
 
-Web Component that provides a clickable link to copy text to the clipboard with visual feedback.
+Web Component that provides a clickable text (a native button, so it works with the keyboard) to copy text to the clipboard with visual feedback.
 
 ## Installation
 
@@ -62,11 +62,11 @@ You can customize it using CSS Custom Properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-copy-text-color | Link text color | inherit
---dile-copy-text-text-decoration | Link text decoration | none
---dile-copy-text-hover-color | Link color on hover | #0066cc
---dile-copy-text-hover-text-decoration | Link text decoration on hover | underline
---dile-copy-text-focus-outline | Link focus outline | 2px solid #0066cc
+--dile-copy-text-color | Text color | inherit
+--dile-copy-text-text-decoration | Text decoration | none
+--dile-copy-text-hover-color | Text color on hover | #0066cc
+--dile-copy-text-hover-text-decoration | Text decoration on hover | underline
+--dile-copy-text-focus-outline | Focus outline | 2px solid #0066cc
 --dile-copy-text-transition-duration | Animation duration | 0.3s
 
 ## dile-copy-text demos

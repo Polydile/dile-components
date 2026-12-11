@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { closeIcon } from '@dile/icons/index.js';
 import './icon-switch.js';
 import '@dile/iconlib/material-icons/done.js';
@@ -60,5 +61,37 @@ describe('dile-icon-switch icon kinds', () => {
     await dileIcon.updateComplete;
     expect(dileIcon.shadowRoot.querySelector('svg')).toBeTruthy();
     expect(dileIcon.shadowRoot.querySelector('dile-iconlib')).toBeNull();
+  });
+});
+
+describe('dile-icon-switch accessibility', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is a named toggle button that works with the keyboard', async () => {
+    document.body.innerHTML = '<dile-icon-switch name="fav" accessibleLabel="Favorite"></dile-icon-switch>';
+    const el = document.body.querySelector('dile-icon-switch');
+    await el.updateComplete;
+    const button = el.shadowRoot.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('Favorite');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    expect(el.active).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+
+    await userEvent.keyboard(' ');
+    expect(el.active).toBe(false);
+  });
+
+  it('is named by name without accessibleLabel', async () => {
+    document.body.innerHTML = '<dile-icon-switch name="fav"></dile-icon-switch><dile-icon-switch></dile-icon-switch>';
+    const [named, unnamed] = document.body.querySelectorAll('dile-icon-switch');
+    await unnamed.updateComplete;
+    expect(named.shadowRoot.querySelector('button').getAttribute('aria-label')).toBe('fav');
+    expect(unnamed.shadowRoot.querySelector('button').hasAttribute('aria-label')).toBe(false);
   });
 });

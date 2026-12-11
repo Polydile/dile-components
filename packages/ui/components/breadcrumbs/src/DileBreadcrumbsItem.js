@@ -2,7 +2,7 @@ import { LitElement, html, css } from 'lit';
 
 /**
  * Item of a `dile-breadcrumbs` trail. With `href` it is a link; with `name` (and no `href`) it is
- * shown as a link and dispatches `dile-breadcrumbs-click` instead of navigating; with neither, it
+ * shown as a link, but it is a button that dispatches `dile-breadcrumbs-click` instead of navigating; with neither, it
  * is plain text.
  *
  * @fires dile-breadcrumbs-click - When the user clicks an item that has `name` and no `href`. `detail`: `{ name }`: the `name` of the item. Bubbles and is composed.
@@ -24,6 +24,13 @@ export class DileBreadcrumbsItem extends LitElement {
                 color: var(--dile-breadcrumbs-link-color, var(--dile-link-color, #39c));
             }  
             .named {
+                padding: 0;
+                border: none;
+                background: none;
+                font: inherit;
+                letter-spacing: inherit;
+                text-transform: inherit;
+                text-align: inherit;
                 cursor: pointer;
             }
         `
@@ -42,7 +49,9 @@ export class DileBreadcrumbsItem extends LitElement {
         return html`
             ${this.href 
                 ? html`<a href="${this.href}">${this.contentTemplate}</a>`
-                : html`<span class="${this.name ? 'named' : ''}" @click=${this.dispatchClick}>${this.contentTemplate}</span>`
+                : this.name
+                    ? html`<button type="button" class="named" @click=${this.dispatchClick}>${this.contentTemplate}</button>`
+                    : html`<span>${this.contentTemplate}</span>`
             }
         `;
     }
@@ -52,16 +61,14 @@ export class DileBreadcrumbsItem extends LitElement {
         return html`<slot></slot>`;
     }
 
-    /** @private Dispatches `dile-breadcrumbs-click` when the item has a `name`. */
-    dispatchClick(e) {
-        if(this.name) {
-            this.dispatchEvent(new CustomEvent('dile-breadcrumbs-click', { 
-                bubbles: true,
-                composed: true,
-                detail: {
-                    name: this.name,
-                }
-            }));
-        }
+    /** @private Dispatches `dile-breadcrumbs-click` with the `name` of the item. */
+    dispatchClick() {
+        this.dispatchEvent(new CustomEvent('dile-breadcrumbs-click', {
+            bubbles: true,
+            composed: true,
+            detail: {
+                name: this.name,
+            }
+        }));
     }
 }

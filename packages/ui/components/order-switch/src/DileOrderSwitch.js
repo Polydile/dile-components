@@ -2,7 +2,7 @@ import { html, css, LitElement } from "lit";
 import { DileEmitChange, DileNativeValidity } from '../../../mixins/form/index.js';
 import { switchLeftIcon } from '@dile/icons/index.js';
 import '../../button/button.js';
-
+import { dileText } from '../../../lib/language/texts.js';
 
 /**
  * Sort order switch: a rotating arrow icon that toggles the `value` between `"asc"` and `"desc"`,
@@ -73,7 +73,15 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmitChange(LitElemen
         align-items: center;
         display: flex;
       }
-      a {
+      button {
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        text-align: inherit;
+        cursor: pointer;
         color: inherit;
         text-decoration: var(--dile-order-switch-text-decoration, none);
       }
@@ -98,13 +106,22 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmitChange(LitElemen
         <dile-button
           .icon=${switchLeftIcon}
           class="${this.value}"
+          .label=${this._iconLabel}
           @click=${this.toggle}
         ></dile-button>
-        <a class="${this.selected ? 'text-selected' : ''}" href="#" @click=${this.onlyChange}>
-          ${this.label}
-        </a>
+        ${this.label
+          ? html`<button type="button" class="${this.selected ? 'text-selected' : ''}" @click=${this.onlyChange}>
+              ${this.label}
+            </button>`
+          : ''}
       </div>
     `;
+  }
+
+  /** Accessible name of the icon button: the label and the current order. */
+  get _iconLabel() {
+    const order = dileText(this, this.value === 'desc' ? 'orderSwitch.desc' : 'orderSwitch.asc');
+    return this.label ? `${this.label}: ${order}` : order;
   }
 
   updated(changedProperties) {
@@ -122,8 +139,7 @@ export class DileOrderSwitch extends DileNativeValidity(DileEmitChange(LitElemen
    * Handles the click on the label.
    * @private
    */
-  onlyChange(e) {
-    e.preventDefault();
+  onlyChange() {
     if (this.selected) {
       this.toggle();
     } else {

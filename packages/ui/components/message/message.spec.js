@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './message.js';
 
 describe('dile-message', () => {
@@ -16,7 +17,7 @@ describe('dile-message', () => {
   it('renders closed by default with a close icon', async () => {
     const el = await renderMessage('<dile-message></dile-message>');
     expect(el.opened).toBe(false);
-    expect(el.shadowRoot.querySelector('dile-icon.icon')).toBeTruthy();
+    expect(el.shadowRoot.querySelector('button.icon')).toBeTruthy();
   });
 
   it('opens and shows the message text via openMessage()', async () => {
@@ -33,7 +34,7 @@ describe('dile-message', () => {
     let closed = false;
     el.addEventListener('dile-message-closed-by-user', () => { closed = true; });
 
-    el.shadowRoot.querySelector('dile-icon.icon').click();
+    el.shadowRoot.querySelector('button.icon').click();
     await el.updateComplete;
 
     expect(closed).toBe(true);
@@ -70,5 +71,42 @@ describe('dile-message', () => {
     const box = el.shadowRoot.getElementById('message');
     expect(getComputedStyle(box).bottom).toBe('80px');
     expect(getComputedStyle(box).right).toBe('10px');
+  });
+});
+
+describe('dile-message close button', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('has a translated name and closes the message with the keyboard', async () => {
+    document.body.innerHTML = '<dile-message opened message="Hi"></dile-message><dile-message lang="es"></dile-message>';
+    const [el, spanish] = document.body.querySelectorAll('dile-message');
+    await spanish.updateComplete;
+    const button = el.shadowRoot.querySelector('button.icon');
+    expect(button.getAttribute('aria-label')).toBe('Close');
+    expect(spanish.shadowRoot.querySelector('button.icon').getAttribute('aria-label')).toBe('Cerrar');
+    let closed = 0;
+    el.addEventListener('dile-message-closed-by-user', () => { closed++; });
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(closed).toBe(1);
+    expect(el.opened).toBe(false);
+  });
+
+  it('cannot get the focus while the message is closed', async () => {
+    document.body.innerHTML = '<dile-message position="relative"></dile-message><button id="after">After</button>';
+    const el = document.body.querySelector('dile-message');
+    await el.updateComplete;
+
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement.id).toBe('after');
+
+    el.openMessage('Hi');
+    await el.updateComplete;
+    el.shadowRoot.querySelector('button.icon').focus();
+    expect(document.activeElement).toBe(el);
   });
 });

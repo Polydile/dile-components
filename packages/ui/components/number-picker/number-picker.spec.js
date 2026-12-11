@@ -78,3 +78,20 @@ describe('dile-number-picker required', () => {
     expect(inner.shadowRoot.getElementById('elinput').getAttribute('aria-required')).toBe('true');
   });
 });
+
+describe('dile-number-picker accessible name', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('names the input with label or, without it, with accessibleLabel', async () => {
+    document.body.innerHTML = '<dile-number-picker label="Units" accessibleLabel="Other"></dile-number-picker><dile-number-picker accessibleLabel="Quantity"></dile-number-picker>';
+    const names = [];
+    for (const el of document.body.querySelectorAll('dile-number-picker')) {
+      await el.updateComplete;
+      await el.el.updateComplete;
+      names.push(el.el.elinput.getAttribute('aria-label'));
+    }
+    expect(names).toEqual(['Units', 'Quantity']);
+  });
+});

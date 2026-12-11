@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './file-preview.js';
 import { DileFilePreview } from './index.js';
 import { pdfIcon, draftIcon } from '@dile/icons';
@@ -20,17 +21,17 @@ describe('dile-file-preview', () => {
     expect(el.shadowRoot.querySelector('div')).toBeNull();
   });
 
-  it('renders the file name and a clear link when fileName is set', async () => {
+  it('renders the file name and a clear button when fileName is set', async () => {
     const el = await renderFilePreview('<dile-file-preview fileName="report.pdf" selectedFileLabel="Selected"></dile-file-preview>');
     expect(el.shadowRoot.querySelector('div span').textContent).toContain('report.pdf');
   });
 
-  it('dispatches dile-file-preview-clear when the clear link is clicked', async () => {
+  it('dispatches dile-file-preview-clear when the clear button is clicked', async () => {
     const el = await renderFilePreview('<dile-file-preview fileName="report.pdf"></dile-file-preview>');
     let detail = null;
     el.addEventListener('dile-file-preview-clear', (e) => { detail = e.detail; });
 
-    el.shadowRoot.querySelector('a').click();
+    el.shadowRoot.querySelector('button').click();
 
     expect(detail).toEqual({ fileName: 'report.pdf' });
   });
@@ -61,8 +62,27 @@ describe('dile-file-preview clear event names', () => {
     document.body.addEventListener('dile-file-preview-clear', () => events.push('dile-file-preview-clear'));
     document.body.addEventListener('dile-file-clear', () => events.push('dile-file-clear'));
 
-    el.shadowRoot.querySelector('a').click();
+    el.shadowRoot.querySelector('button').click();
 
     expect(events).toEqual(['dile-file-preview-clear', 'dile-file-clear']);
+  });
+});
+
+describe('dile-file-preview clear button', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  it('names the file it removes, in the language of the page, and works with the keyboard', async () => {
+    document.body.innerHTML = '<dile-file-preview fileName="report.pdf"></dile-file-preview><dile-file-preview lang="es" fileName="report.pdf"></dile-file-preview>';
+    const [el, spanish] = document.body.querySelectorAll('dile-file-preview');
+    await spanish.updateComplete;
+    const button = el.shadowRoot.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('Remove report.pdf');
+    expect(spanish.shadowRoot.querySelector('button').getAttribute('aria-label')).toBe('Quitar report.pdf');
+
+    let cleared = 0;
+    el.addEventListener('dile-file-preview-clear', () => { cleared++; });
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(cleared).toBe(1);
   });
 });

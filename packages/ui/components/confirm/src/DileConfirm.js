@@ -35,11 +35,16 @@ export class DileConfirm extends LitElement {
         display: block;
       }
       .button {
+        margin: 4px;
+        border: none;
+        font: inherit;
+        letter-spacing: inherit;
+        white-space: nowrap;
+        cursor: pointer;
         border-radius: var(--dile-confirm-border-radius-button, 5px);
         padding: var(--dile-confirm-padding-button, 7px);
         font-size: var(--dile-confirm-font-size-button, 1em);
         text-transform: var(--dile-confirm-text-transform, uppercase);
-        text-decoration: none;
       }
       .cancel {
         background-color: var(--dile-confirm-cancel-button-color, #dc3545);
@@ -59,12 +64,7 @@ export class DileConfirm extends LitElement {
         margin-left: var(--dile-confirm-buttons-margin-left, 0);
         text-align: var(--dile-confirm-buttons-text-align, right);
       }
-      .actions a {
-        margin: 4px;
-        white-space: nowrap;
-        display: inline-block;
-      }
-      .actions a.disabled {
+      .button.disabled {
         opacity: 0.6;
         cursor: not-allowed;
         pointer-events: none;
@@ -99,6 +99,7 @@ export class DileConfirm extends LitElement {
     this._isProcessing = false;
   }
 
+  // While processing, the buttons use aria-disabled and not disabled, which would make them lose the focus.
   render() {
     return html`
       <dile-modal
@@ -109,25 +110,31 @@ export class DileConfirm extends LitElement {
       >
         <slot></slot>
         <div class="actions">
-          <a href="#" class="button cancel ${this._isProcessing ? 'disabled' : ''}" @click="${this._cancelHandler}"
-            >${(this.cancelLabel ?? dileText(this, 'confirm.cancel'))}</a
+          <button
+            type="button"
+            class="button cancel ${this._isProcessing ? 'disabled' : ''}"
+            aria-disabled="${this._isProcessing ? 'true' : 'false'}"
+            @click="${this._cancelHandler}"
+            >${(this.cancelLabel ?? dileText(this, 'confirm.cancel'))}</button
           >
-          <a href="#" class="button accept ${this._isProcessing ? 'disabled' : ''}" @click="${this._acceptHandler}"
-            >${(this.acceptLabel ?? dileText(this, 'confirm.accept'))}</a
+          <button
+            type="button"
+            class="button accept ${this._isProcessing ? 'disabled' : ''}"
+            aria-disabled="${this._isProcessing ? 'true' : 'false'}"
+            @click="${this._acceptHandler}"
+            >${(this.acceptLabel ?? dileText(this, 'confirm.accept'))}</button
           >
         </div>
       </dile-modal>
     `;
   }
 
-  _cancelHandler(e) {
-    e.preventDefault();
+  _cancelHandler() {
     if (this._isProcessing) return;
     this._isProcessing = true;
     this.cancel();
   }
-  _acceptHandler(e) {
-    e.preventDefault();
+  _acceptHandler() {
     if (this._isProcessing) return;
     this._isProcessing = true;
     this.accept();

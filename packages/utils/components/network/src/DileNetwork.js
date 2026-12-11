@@ -3,6 +3,7 @@ import '@dile/iconlib/material-icons/warning.js';
 import '@dile/iconlib/material-icons/highlight-off.js';
 import '@dile/ui/components/toast/toast-persistent.js';
 import '@dile/ui/components/icon/icon.js';
+import { dileText } from '@dile/ui/lib/language/texts.js';
 
 /**
  * Detects the network status (online / offline) and dispatches an event when it changes.
@@ -38,6 +39,11 @@ export class DileNetwork extends LitElement {
         --dile-icon-color: var(--dile-network-warning-icon-color, #fff);
       }
       .closeicon {
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        color: inherit;
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -106,7 +112,7 @@ export class DileNetwork extends LitElement {
               ${this.offLineLabel}
             </span>
             ${this.showCloseIcon
-              ? html`<span class="closeicon" @click=${this.closeToast}><dile-icon icon="material.highlight-off"></dile-icon></span>`
+              ? html`<button type="button" class="closeicon" aria-label="${dileText(this, 'modal.close')}" @click=${this.closeToast}><dile-icon icon="material.highlight-off"></dile-icon></button>`
               : ''
             }
           </div>

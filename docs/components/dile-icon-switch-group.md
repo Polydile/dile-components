@@ -27,9 +27,9 @@ import '@dile/ui/components/icon-switch/icon-switch-group.js';
 
 ```html
 <dile-icon-switch-group>
-  <dile-icon-switch .icon=${appsIcon} name="apps"></dile-icon-switch>
-  <dile-icon-switch .icon=${favoriteIcon} name="fav" active></dile-icon-switch>
-  <dile-icon-switch .icon=${doubleArrowRightIcon} name="arrow"></dile-icon-switch>
+  <dile-icon-switch .icon=${appsIcon} name="apps" accessibleLabel="Applications"></dile-icon-switch>
+  <dile-icon-switch .icon=${favoriteIcon} name="fav" accessibleLabel="Favorites" active></dile-icon-switch>
+  <dile-icon-switch .icon=${doubleArrowRightIcon} name="arrow" accessibleLabel="Next"></dile-icon-switch>
 </dile-icon-switch-group>
 ```
 
@@ -65,9 +65,9 @@ class MyComponent extends LitElement {
   render() {
     return html`
       <dile-icon-switch-group>
-        <dile-icon-switch .icon=${appsIcon} name="apps"></dile-icon-switch>
-        <dile-icon-switch .icon=${descriptionIcon} name="desc" active></dile-icon-switch>
-        <dile-icon-switch .icon=${starIcon} name="star"></dile-icon-switch>
+        <dile-icon-switch .icon=${appsIcon} name="apps" accessibleLabel="Applications"></dile-icon-switch>
+        <dile-icon-switch .icon=${descriptionIcon} name="desc" accessibleLabel="Description" active></dile-icon-switch>
+        <dile-icon-switch .icon=${starIcon} name="star" accessibleLabel="Featured"></dile-icon-switch>
       </dile-icon-switch-group>
     `
   }

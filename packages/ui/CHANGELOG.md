@@ -20,6 +20,19 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-hamburger`: the inner button has `aria-expanded`, which follows `active`, and a new `accessibleLabel` property names it. The default name is now "Navigation menu" (it was "Open navigation menu"), translated to the language of the component.
 - `dile-menu-hamburger`: the hamburger is a single button for screen readers, which announces whether the menu is open. The role and the ARIA attributes of the inner `dile-hamburger` element, which made a button inside a button, are removed. New `accessibleLabel` property; the default name is "Navigation menu" (it was "Open main menu").
 - `dile-app-drawer`: the focus trap and the return of the focus now work when the content or the trigger are inside other components, as in `dile-menu-hamburger`: Tab no longer leaves the open menu, and closing it returns the focus to the hamburger button. Shift+Tab just after opening, or a hidden or disabled element at the end of the content, no longer let the focus out either.
+- Actions that were `<a href="#">` links or icons with a click handler are now native buttons, reachable and usable with the keyboard. They look the same, and the events and the CSS custom properties don't change:
+  - `dile-confirm`, `dile-confirm-text`: the cancel and accept buttons. While an answer is being processed they have `aria-disabled`.
+  - `dile-file-preview` (and `dile-drop-file`): the remove button, named "Remove report.pdf".
+  - `dile-message`, `dile-toast`: the close button, named "Close". The content of a closed `dile-message` is now `inert`, so the focus doesn't go into it.
+  - `dile-modal-help` with `onlyIcon`: the icon button, named by `label`.
+  - `dile-order-switch`: the label. `dile-copy-text` and `dile-slide-show`: the control.
+  - `dile-icon-switch`: the icon, a toggle button with `aria-pressed`. The new `accessibleLabel` property names it; without it, the name is `name`.
+  - `dile-breadcrumbs-item` with `name` and no `href`: the item.
+
+  If your tests look for an `a` or a `dile-icon` with the click in the shadow root of these components, look for the `button` instead.
+- `dile-number-picker`, `dile-number-picker-element`: the input is a `spinbutton`, and the up and down arrow keys change the value. `label` is now the accessible name of the input, which had none; the new `accessibleLabel` property names it when there is no visible label.
+- `dile-order-switch`: the icon button has an accessible name with the label and the current order, e.g. "Name: Ascending order".
+- `dile-info-box`: the close button has an accessible name, "Close". The content of a closed box is now `inert`, so the focus doesn't go into it.
 
 ## 4.0.0 - 2026-12-07
 

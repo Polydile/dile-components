@@ -256,7 +256,7 @@ describe('dile-drop-file', () => {
 
       const preview = el.shadowRoot.querySelectorAll('dile-file-preview')[0];
       await preview.updateComplete;
-      preview.shadowRoot.querySelector('a').click();
+      preview.shadowRoot.querySelector('button').click();
       await el.updateComplete;
 
       expect(el.value.map(file => file.name)).toEqual(['b.txt']);

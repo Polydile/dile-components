@@ -128,7 +128,7 @@ Custom property | Description | Default
 
 ## dile-file-preview
 
-`dile-drop-file` shows each selected file with a `<dile-file-preview>`: an icon for the file type, a label with the name and a remove icon. You can also use it alone.
+`dile-drop-file` shows each selected file with a `<dile-file-preview>`: an icon for the file type, a label with the name and a remove button, named "Remove report.pdf" for screen readers (translated to the language of the component). You can also use it alone.
 
 ```javascript
 import "@dile/ui/components/drop-file/file-preview.js"
@@ -149,7 +149,7 @@ It renders nothing while `fileName` is empty. The icon depends on the extension:
 
 ### Custom Events
 
-- **dile-file-preview-clear**: Fired when the user clicks the remove icon. The detail object contains `fileName`. Bubbles and is composed. Up to version 3 it was `dile-file-clear`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-file-preview-clear**: Fired when the user clicks the remove button. The detail object contains `fileName`. Bubbles and is composed. Up to version 3 it was `dile-file-clear`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
 
 ### CSS Custom Properties
 

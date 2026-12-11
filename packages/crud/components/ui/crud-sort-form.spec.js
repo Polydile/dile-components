@@ -120,7 +120,7 @@ describe('dile-crud-sort-form', () => {
     let dispatchCount = 0;
     el.addEventListener('sort-changed', () => { dispatchCount++; });
 
-    el.shadowRoot.querySelector('dile-order-switch[name="year"]').shadowRoot.querySelector('a').click();
+    el.shadowRoot.querySelector('dile-order-switch[name="year"]').shadowRoot.querySelector('button').click();
     await el.updateComplete;
     await el.shadowRoot.querySelector('dile-radio-group').updateComplete;
 
@@ -142,7 +142,7 @@ describe('dile-crud-sort-form', () => {
     let receivedDetail = null;
     el.addEventListener('sort-changed', (e) => { receivedDetail = e.detail; });
 
-    el.shadowRoot.querySelector('dile-order-switch[name="year"]').shadowRoot.querySelector('a').click();
+    el.shadowRoot.querySelector('dile-order-switch[name="year"]').shadowRoot.querySelector('button').click();
     await el.updateComplete;
 
     expect(el.sortField).toBe('year');
@@ -163,7 +163,7 @@ describe('dile-crud-sort-form', () => {
     let receivedDetail = null;
     el.addEventListener('sort-changed', (e) => { receivedDetail = e.detail; });
 
-    const label = () => el.shadowRoot.querySelector('dile-order-switch[name="name"]').shadowRoot.querySelector('a');
+    const label = () => el.shadowRoot.querySelector('dile-order-switch[name="name"]').shadowRoot.querySelector('button');
 
     label().click();
     await el.updateComplete;

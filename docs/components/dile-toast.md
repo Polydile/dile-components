@@ -35,7 +35,7 @@ Use the component:
 
 - **duration**: number of milliseconds the toast will be visible on the page.
 - **messages**: Array of message objects. You will not use usually this property directly to create feedback messages, instead of that is preferable to use the open() method, to create the message object in the expected way for the component.
-- **showCloseIcon**: Boolean, default `false`. If `true`, each toast shows a close icon that lets the user dismiss it manually before its `duration` elapses.
+- **showCloseIcon**: Boolean, default `false`. If `true`, each toast shows a close icon that lets the user dismiss it manually before its `duration` elapses. The icon is a button named "Close" for screen readers, translated to the language of the component.
 
 ## Methods
 

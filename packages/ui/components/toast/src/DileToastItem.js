@@ -1,6 +1,7 @@
 import { LitElement, html, css } from "lit";
 import { clearIcon } from "@dile/icons/index.js";
 import "../../icon/icon.js";
+import { dileText } from "../../../lib/language/texts.js";
 
 /**
  * A single message of `dile-toast`. Used only inside `dile-toast`.
@@ -56,6 +57,12 @@ export class DileToastItem extends LitElement {
         flex-grow: 1;
       }
       .closeicon {
+        display: flex;
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        color: inherit;
         cursor: pointer;
         flex-shrink: 0;
         margin-left: 10px;
@@ -92,11 +99,14 @@ export class DileToastItem extends LitElement {
       >
         <span class="text">${this.msg.text}</span>
         ${this.showCloseIcon
-          ? html`<dile-icon
-              .icon="${clearIcon}"
+          ? html`<button
+              type="button"
               class="closeicon"
+              aria-label="${dileText(this, "toast.close")}"
               @click="${this.closeByUser}"
-            ></dile-icon>`
+            >
+              <dile-icon .icon="${clearIcon}"></dile-icon>
+            </button>`
           : ""}
       </div>
     `;

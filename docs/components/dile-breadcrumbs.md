@@ -53,7 +53,7 @@ You can use the component in two ways:
 ### dile-breadcrumbs-item
 
 - **href**: Optional href for the links
-- **name**: Optional name for the item. When the name property is used, the item dispays as a link, then, instead of navigate to the href location, the element dispatchs the custom event `dile-breadcrumbs-click`.
+- **name**: Optional name for the item. When the name property is used, the item is displayed as a link but it is a button, also usable with the keyboard: instead of navigating to a location, the element dispatches the custom event `dile-breadcrumbs-click`.
 
 ### Events
 

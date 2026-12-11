@@ -29,13 +29,13 @@
             html`
             <h2>Regular switch icon</h2>
             <p>
-              <dile-icon-switch .icon=${appsIcon}></dile-icon-switch>
+              <dile-icon-switch .icon=${appsIcon} accessibleLabel="Applications"></dile-icon-switch>
             </p>  
 
             <h2>Styled switch icon</h2>
             <p>
-              <dile-icon-switch .icon=${favoriteIcon} class="styled"></dile-icon-switch>
-              <dile-icon-switch .icon=${doubleArrowRightIcon} class="styled"></dile-icon-switch>
+              <dile-icon-switch .icon=${favoriteIcon} accessibleLabel="Favorites" class="styled"></dile-icon-switch>
+              <dile-icon-switch .icon=${doubleArrowRightIcon} accessibleLabel="Next" class="styled"></dile-icon-switch>
             </p>  
             `,
             document.querySelector('#icons')

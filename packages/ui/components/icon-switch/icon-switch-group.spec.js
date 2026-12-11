@@ -44,3 +44,24 @@ describe('dile-icon-switch-group', () => {
     expect(one.active).toBe(false);
   });
 });
+
+describe('dile-icon-switch-group pressed state', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('keeps the active switch pressed when it is clicked again', async () => {
+    document.body.innerHTML = '<dile-icon-switch-group><dile-icon-switch name="one" active></dile-icon-switch><dile-icon-switch name="two"></dile-icon-switch></dile-icon-switch-group>';
+    const [one, two] = document.body.querySelectorAll('dile-icon-switch');
+    await two.updateComplete;
+    const pressed = () => [one, two].map((el) => el.shadowRoot.querySelector('button').getAttribute('aria-pressed'));
+
+    one.shadowRoot.querySelector('button').click();
+    await one.updateComplete;
+    expect(pressed()).toEqual(['true', 'false']);
+
+    two.shadowRoot.querySelector('button').click();
+    await Promise.all([one.updateComplete, two.updateComplete]);
+    expect(pressed()).toEqual(['false', 'true']);
+  });
+});

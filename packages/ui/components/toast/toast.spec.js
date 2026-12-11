@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './toast.js';
 
 describe('dile-toast', () => {
@@ -74,7 +75,21 @@ describe('dile-toast', () => {
     const el = await renderToast('<dile-toast duration="10000" showCloseIcon></dile-toast>');
     const item = await openAndGetItem(el, 'Hello');
 
-    expect(item.shadowRoot.querySelector('dile-icon.closeicon')).toBeTruthy();
+    expect(item.shadowRoot.querySelector('button.closeicon')).toBeTruthy();
+  });
+
+  it('names the close button and closes the toast with the keyboard', async () => {
+    const el = await renderToast('<dile-toast duration="10000" showCloseIcon></dile-toast>');
+    const item = await openAndGetItem(el, 'Dismiss me');
+    const button = item.shadowRoot.querySelector('button.closeicon');
+    expect(button.getAttribute('aria-label')).toBe('Close');
+    let closed = 0;
+    el.addEventListener('dile-toast-closed-by-user', () => { closed++; });
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(closed).toBe(1);
   });
 
   it('closing a toast dispatches dile-toast-closed-by-user with the message detail', async () => {
@@ -84,7 +99,7 @@ describe('dile-toast', () => {
     let detail = null;
     el.addEventListener('dile-toast-closed-by-user', (e) => { detail = e.detail; });
 
-    item.shadowRoot.querySelector('dile-icon.closeicon').click();
+    item.shadowRoot.querySelector('button.closeicon').click();
     await el.updateComplete;
 
     expect(detail).toBeTruthy();
@@ -96,7 +111,7 @@ describe('dile-toast', () => {
     const el = await renderToast('<dile-toast duration="10000" showCloseIcon></dile-toast>');
     const item = await openAndGetItem(el, 'Dismiss me');
 
-    item.shadowRoot.querySelector('dile-icon.closeicon').click();
+    item.shadowRoot.querySelector('button.closeicon').click();
     await el.updateComplete;
     expect(item.shadowRoot.querySelector('div').classList.contains('hidden')).toBe(true);
 

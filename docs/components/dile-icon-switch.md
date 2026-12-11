@@ -28,7 +28,7 @@ import '@dile/ui/components/icon-switch/icon-switch.js';
 You need to provide the icon in a ```icon``` property.
 
 ```html
-<dile-icon-switch .icon="${appsIcon}"></dile-icon-switch>
+<dile-icon-switch .icon="${appsIcon}" accessibleLabel="Applications"></dile-icon-switch>
 ```
 
 Usualy the provided icon will be a lit-html template. How to include the icon is explained at the [dile-icon](/components/dile-icon/) documentation.
@@ -38,6 +38,9 @@ Usualy the provided icon will be a lit-html template. How to include the icon is
 - **name**: name of the switch element
 - **icon**: The icon: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`).
 - **active**: Boolean property with the switch state 
+- **accessibleLabel**: Accessible name of the switch, for screen readers. Set it always, because the icon has no text. Without it, the `name` is used.
+
+The switch is a toggle button (`aria-pressed`): it can also be activated with Enter or Space.
 
 ### Events
 
@@ -82,7 +85,7 @@ class MyComponent extends LitElement {
 
   render() {
     return html`
-      <dile-icon-switch class="apps" name="switch1" .icon=${appsIcon}></dile-icon-switch>
+      <dile-icon-switch class="apps" name="switch1" accessibleLabel="Applications" .icon=${appsIcon}></dile-icon-switch>
     `
   }
 }
@@ -127,9 +130,9 @@ class OtherComponent extends LitElement {
 
   render() {
     return html`
-      <dile-icon-switch .icon="${homeIcon}" id="icon1" class="styled">Polydile</dile-icon-switch>
-      <dile-icon-switch .icon="${helpIcon}" id="icon2" class="styled2">Polydile</dile-icon-switch>
-      <dile-icon-switch .icon="${receiptIcon}" id="icon3" class="styled3">Polydile</dile-icon-switch>
+      <dile-icon-switch .icon="${homeIcon}" id="icon1" accessibleLabel="Home" class="styled">Polydile</dile-icon-switch>
+      <dile-icon-switch .icon="${helpIcon}" id="icon2" accessibleLabel="Help" class="styled2">Polydile</dile-icon-switch>
+      <dile-icon-switch .icon="${receiptIcon}" id="icon3" accessibleLabel="Receipts" class="styled3">Polydile</dile-icon-switch>
     `
   }
 

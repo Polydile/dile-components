@@ -54,8 +54,14 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
       .inside {
         padding: var(--dile-slide-show-inside-padding, 1px 0);
       }
-      a {
+      button {
         display: block;
+        width: 100%;
+        border: none;
+        background: none;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
         cursor: pointer;
         padding: var(--dile-slide-show-nav-padding, 0.5rem 0 0 0);
         text-align: var(--dile-slide-show-align-control, left);
@@ -97,22 +103,16 @@ export class DileSlideShow extends DileSlideDown(LitElement) {
         <slot></slot>
       </div>
     </div> 
-    <a href="#" @click="${this.toggleHandler}" class="${this._opened ? 'showmoreopen' : 'showmoreclose'}" role="button" tabindex="0">
+    <button type="button" @click="${this.toggle}" class="${this._opened ? 'showmoreopen' : 'showmoreclose'}">
       <span>
         ${this._opened ? (this.hideLabel ?? dileText(this, 'slideShow.hide')) : (this.showLabel ?? dileText(this, 'slideShow.show'))}
       </span>
-    </a>
+    </button>
     `;
   }
 
   firstUpdated() {
     this.content = this.shadowRoot.getElementById('content');
-  }
-
-  /** @private Handles the click on the control. */
-  toggleHandler(e) {
-    e.preventDefault();
-    this.toggle();
   }
 
   /** Opens the content when closed and closes it when opened. */

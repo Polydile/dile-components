@@ -38,7 +38,14 @@ export class DileModalHelp extends LitElement {
                 padding-bottom: 0.5rem;
                 border-bottom: 1px solid var(--dile-primary-color, #2962FF);
             }
-            dile-icon {
+            .iconbutton {
+                display: flex;
+                padding: 0;
+                border: none;
+                border-radius: 50%;
+                background: none;
+                font: inherit;
+                color: inherit;
                 cursor: pointer;
             }
             .content {
@@ -60,7 +67,7 @@ export class DileModalHelp extends LitElement {
 
     static get properties() {
       return {
-        /** Text of the button that opens the help box. */
+        /** Text of the button that opens the help box. With `onlyIcon` it is not shown: it is the accessible name of the icon button. */
         label: { type: String },
         /**
          * Icon of the button: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. Default: `"material.help"`.
@@ -84,7 +91,11 @@ export class DileModalHelp extends LitElement {
     render() {
         return html`
             ${this.onlyIcon
-                ? html`<dile-icon .icon=${this.icon} @click=${this.open} rounded></dile-icon>`
+                ? html`
+                    <button type="button" class="iconbutton" aria-label=${this.label} @click=${this.open}>
+                        <dile-icon .icon=${this.icon} rounded></dile-icon>
+                    </button>
+                `
                 : html`
                     <dile-button
                         .icon=${this.icon}

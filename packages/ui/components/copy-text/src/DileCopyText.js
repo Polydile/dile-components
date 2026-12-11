@@ -23,19 +23,26 @@ export class DileCopyText extends LitElement {
         display: inline-block;
       }
 
-      a {
+      button {
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        text-align: inherit;
         cursor: pointer;
         text-decoration: var(--dile-copy-text-text-decoration, none);
         color: var(--dile-copy-text-color, inherit);
         transition: all var(--dile-copy-text-transition-duration, 0.3s) ease;
       }
 
-      a:hover {
+      button:hover {
         color: var(--dile-copy-text-hover-color, #0066cc);
         text-decoration: var(--dile-copy-text-hover-text-decoration, underline);
       }
 
-      a:focus {
+      button:focus {
         outline: var(--dile-copy-text-focus-outline, 2px solid #0066cc);
         outline-offset: 2px;
       }
@@ -71,31 +78,11 @@ export class DileCopyText extends LitElement {
         ?hideIcon=${this.hideIcon}
         .icon=${contentCopyIcon}
       >
-        <a
-          href="#"
-          role="button"
-          tabindex="0"
-          @click="${this.handleCopy}"
-          @keydown="${this.handleKeydown}"
-        >
+        <button type="button" @click="${this.copyToClipboard}">
           <slot></slot>
-        </a>
+        </button>
       </dile-floating-feedback>
     `;
-  }
-
-  /** @private Copies the content when the text is clicked. */
-  handleCopy(e) {
-    e.preventDefault();
-    this.copyToClipboard();
-  }
-
-  /** @private Copies the content with Enter or Space. */
-  handleKeydown(e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      this.copyToClipboard();
-    }
   }
 
   /**

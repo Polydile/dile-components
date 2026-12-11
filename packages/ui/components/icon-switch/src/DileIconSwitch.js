@@ -1,10 +1,12 @@
 import { html, css, LitElement } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
 import '../../icon/icon.js';
 
 /**
  * Icon that works as an on/off switch: clicking it toggles `active`, which changes its color.
+ * It is a toggle button (`aria-pressed`), also usable with the keyboard. Set `accessibleLabel` to name it.
  *
- * @fires dile-icon-switch-changed - When the user clicks the icon. Bubbles and is composed. `detail`: `{ active, name }`: the new `active` state and the `name` of the switch.
+ * @fires dile-icon-switch-changed - When the user clicks the icon or activates it with the keyboard. Bubbles and is composed. `detail`: `{ active, name }`: the new `active` state and the `name` of the switch.
  * @cssprop [--dile-icon-switch-inactive-color=#888] - Color of the icon when not active.
  * @cssprop [--dile-icon-switch-active-color=#7BB93D] - Color of the icon when active.
  * @cssprop [--dile-icon-size=24px] - Size of the icon (from `dile-icon`).
@@ -24,6 +26,8 @@ export class DileIconSwitch extends LitElement {
       },
       /** Name of the switch, sent in the `dile-icon-switch-changed` event. */
       name: { type: String },
+      /** Accessible name of the button, for screen readers. Defaults to `name`. */
+      accessibleLabel: { type: String },
     };
   }
 
@@ -43,19 +47,33 @@ export class DileIconSwitch extends LitElement {
           display: flex;
           align-items: center;
         }
+        button {
+          display: flex;
+          padding: 0;
+          border: none;
+          background: none;
+          cursor: pointer;
+        }
     `];
   }
 
   render() {
     return html`
       <div class="flex">
-        <dile-icon .icon="${this.icon}" @click=${this.clickHandler}></dile-icon>
+        <button
+          type="button"
+          aria-pressed="${this.active ? 'true' : 'false'}"
+          aria-label="${ifDefined(this.accessibleLabel || this.name || undefined)}"
+          @click=${this.clickHandler}
+        >
+          <dile-icon .icon="${this.icon}"></dile-icon>
+        </button>
       </div>
     `;
   }
 
   /**
-   * Handles the click on the icon: toggles `active` and dispatches `dile-icon-switch-changed`.
+   * Handles the click on the button: toggles `active` and dispatches `dile-icon-switch-changed`.
    * @private
    */
   clickHandler() {

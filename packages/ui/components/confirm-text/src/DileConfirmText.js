@@ -97,16 +97,15 @@ export class DileConfirmText extends DileConfirm {
             message="${this.inputMessage ?? dileText(this, 'confirmText.inputMessage')}"></dile-input>
           <dile-inline-feedback id="feedback"></dile-inline-feedback>
           <div class="actions">
-            <a href="#" class="button cancel" @click="${this._cancelHandler}">${(this.cancelLabel ?? dileText(this, 'confirm.cancel'))}</a>
-            <a href="#" class="button accept" @click="${this._acceptHandler}">${(this.acceptLabel ?? dileText(this, 'confirm.accept'))}</a>
+            <button type="button" class="button cancel" @click="${this._cancelHandler}">${(this.cancelLabel ?? dileText(this, 'confirm.cancel'))}</button>
+            <button type="button" class="button accept" @click="${this._acceptHandler}">${(this.acceptLabel ?? dileText(this, 'confirm.accept'))}</button>
           </div>
         </div>
       </dile-modal>
     `;
   }
 
-  _acceptHandler(e) {
-    e.preventDefault();
+  _acceptHandler() {
     this.feedback.clear();
     let text = this.shadowRoot.getElementById('eltext').value;
     if(text === '') {

@@ -101,8 +101,8 @@ The schema is handed to the form with `setValidationSchema(schema, { operation, 
 - **sendDataAsFormData**: Boolean, default false. If sendDataAsFormData property is set to true, the `dile-ajax-form` component will send a formData object to the server instead of a JSON object.
 - **showCancelButton**: Boolean, default false. If true, this componente renders a cancel button. If the cancel button is pressed the component will dispatch a `form-canceled` custom event.
 - **inline**: When this property is set to true, the form is displayed inline (in a row).
-- **actionIcon**: Icon shown instead of the submit button, as the `icon` property of `dile-icon`: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template.
-- **cancelIcon**: Icon shown instead of the cancel button, as the `icon` property of `dile-icon`: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template.
+- **actionIcon**: Icon shown instead of the text of the submit button, which is still its accessible name, as the `icon` property of `dile-icon`: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template.
+- **cancelIcon**: Icon shown instead of the text of the cancel button, which is still its accessible name, as the `icon` property of `dile-icon`: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template.
 - **disableClearAfterInsert**: Boolean, if set to `true`, the form will retain its input values after a successful insert operation. See additional details in the "Form cleanup after insert operations" section below.
 - **hideActions**: Boolean, default false. If the hideActions property is set to true, the `dile-ajax-form` component will not display the action buttons. In that case, you need to create your own action buttons and call the `doAction()` method to perform the required action.
 - **skipValidation**: Boolean, default false. Sends the form without calling its `validate()` method.

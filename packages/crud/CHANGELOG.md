@@ -8,6 +8,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - Image library of a REST resource: `dile-crud-image-library` (grid of images with upload, selection and deletion), `dile-crud-image-library-dialog` (modal to pick an image and save its alternative text, with the contract of the image dialog of `dile-editor`) and `createImageLibraryUploader()` (an `imageUploader` for `dile-editor` that uploads to the same resource). The REST contract is in the docs page "Image library". Import them from `@dile/crud/components/image-library/`.
 
+### Changed
+
+- `dile-ajax-form`: with `actionIcon` and `cancelIcon`, the actions are now native buttons (they were `<a href="#">` links), named by the text of the submit and cancel buttons. They are disabled while the form is being sent, like the buttons with text: before, a second click sent the form again.
+
 ## 3.0.0 - 2026-12-07
 
 Major version (3.0.0): it needs `@dile/ui` 4 and renames the `title` property of four components. Follow the upgrade guide below, and the one of `@dile/ui` 4 (`packages/ui/CHANGELOG.md`).

@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './copy-text.js';
 
 describe('dile-copy-text', () => {
@@ -13,10 +14,10 @@ describe('dile-copy-text', () => {
     return el;
   }
 
-  it('renders the slotted content inside a clickable link', async () => {
+  it('renders the slotted content inside a button', async () => {
     const el = await renderCopyText('<dile-copy-text content="hello">Copy me</dile-copy-text>');
-    const link = el.shadowRoot.querySelector('a');
-    expect(link).toBeTruthy();
+    const button = el.shadowRoot.querySelector('button');
+    expect(button).toBeTruthy();
     expect(el.textContent.trim()).toBe('Copy me');
   });
 
@@ -34,5 +35,26 @@ describe('dile-copy-text', () => {
     expect(detail).toEqual({ text: 'hello' });
 
     vi.unstubAllGlobals();
+  });
+});
+
+describe('dile-copy-text keyboard', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.unstubAllGlobals();
+  });
+
+  it('copies once with Enter and once with Space', async () => {
+    document.body.innerHTML = '<dile-copy-text content="hello">Copy me</dile-copy-text>';
+    const el = document.body.querySelector('dile-copy-text');
+    await el.updateComplete;
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+
+    el.shadowRoot.querySelector('button').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(writeText).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard(' ');
+    expect(writeText).toHaveBeenCalledTimes(2);
   });
 });

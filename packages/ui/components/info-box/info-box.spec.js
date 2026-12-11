@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './info-box.js';
 import { doneIcon } from '@dile/icons/index.js';
 import '@dile/iconlib/material-icons/done.js';
@@ -72,5 +73,31 @@ describe('dile-info-box icon kinds', () => {
     await el.updateComplete;
     expect(el.shadowRoot.querySelector('.info dile-iconlib')).toBeNull();
     expect(el.shadowRoot.querySelector('.info svg')).toBeTruthy();
+  });
+});
+
+describe('dile-info-box close button', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('has a translated name', async () => {
+    document.body.innerHTML = '<dile-info-box showCloseButton>Info</dile-info-box><dile-info-box showCloseButton lang="es">Info</dile-info-box>';
+    const [el, spanish] = document.body.querySelectorAll('dile-info-box');
+    await spanish.updateComplete;
+    expect(el.shadowRoot.querySelector('.close button').getAttribute('aria-label')).toBe('Close');
+    expect(spanish.shadowRoot.querySelector('.close button').getAttribute('aria-label')).toBe('Cerrar');
+  });
+
+  it('cannot get the focus once the box is closed', async () => {
+    document.body.innerHTML = '<dile-info-box showCloseButton>Info</dile-info-box>';
+    const el = document.body.querySelector('dile-info-box');
+    await el.updateComplete;
+    const button = el.shadowRoot.querySelector('.close button');
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+
+    button.focus();
+    expect(el.shadowRoot.activeElement).toBeNull();
   });
 });

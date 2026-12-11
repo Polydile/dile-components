@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", function(event) {
 - **opened**: If true the feedback box is in opened status.
 - **message**: Message to display. Remember that, if message='' or undefined, then the component will display the content comming from the slot.
 - **position**: Position of the message. Values accepted are "relative", "top", "bottom", "right-bottom". Default is "bottom". Note that "top", "bottom" and "right-bottom" render the message fixed to the viewport; use "relative" to show the message inline inside its containing element.
-- **hideCloseIcon**: If true the close icon will be hidden.
+- **hideCloseIcon**: If true the close icon will be hidden. The icon is a button named "Close" for screen readers, translated to the language of the component.
 
 ## Methods
 
