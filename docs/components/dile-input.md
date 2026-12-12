@@ -62,6 +62,8 @@ Use the component
 - **selectOnFocus**: always select the content of the input on focus
 - **message**: optionally, the input can display a message
 - **labelRight**: text placed on the right side of the input
+- **addonStart**: text shown in a box joined to the start of the input (left in left-to-right pages), like `@` or `https://`. Exposed via `addonstart`. See [Addons](#addons)
+- **addonEnd**: text shown in a box joined to the end of the input (right in left-to-right pages), like `@example.com` or `€`. Exposed via `addonend`
 - **hideErrorOnInput**: when true, the errored state turns off when the user changes the input element and the message is cleared
 - **focusOnStart**: when true, set application focus to this input component after initialization
 
@@ -78,6 +80,18 @@ In compact forms where the labels are shown once in a shared header (e.g. invoic
 ```
 
 All components extending `dile-input` (`dile-input-money`, `dile-input-number`, `dile-input-integer`, `dile-input-percentage`, `dile-input-icon`, `dile-input-mask`, `dile-input-number-mask`, `dile-input-phone`...) inherit this property.
+
+## Addons
+
+`addonStart` and `addonEnd` show a short text in a box joined to the input, sharing its border. They are optional and independent of `label`, so a field can have both, and can be used together.
+
+```html
+<dile-input name="user" accessibleLabel="Username" placeholder="Username" addonStart="@"></dile-input>
+<dile-input name="recipient" label="Recipient" placeholder="Recipient's username" addonEnd="@example.com"></dile-input>
+<dile-input name="site" label="Your site" addonStart="https://" addonEnd=".com"></dile-input>
+```
+
+They follow the direction of the page: with `dir="rtl"`, `addonStart` is on the right. The input is linked to the addons with `aria-describedby`, so screen readers read them with the field. Unlike `labelRight`, which is plain text next to the input, the addons are part of the field box. Style them with the `--dile-input-addon-*` custom properties or the `addon-start` and `addon-end` parts.
 
 ## Required fields
 
@@ -126,7 +140,7 @@ These behaviors are inherited by all the components extending `dile-input`.
 - With `label`, the `<label for>` names the input. Without it, use `accessibleLabel`.
 - When `errored` is true, the input gets `aria-invalid="true"`.
 - When `required` is true, the input gets `aria-required="true"`. The visual indicator is decorative.
-- When there is a `message`, the input is linked to it with `aria-describedby`, so screen readers read the message together with the field.
+- When there is a `message`, the input is linked to it with `aria-describedby`, so screen readers read the message together with the field. The `addonStart` and `addonEnd` texts are linked the same way.
 
 ## Extending dile-input
 
@@ -137,6 +151,7 @@ Components extending `DileInput` should reuse its templates instead of copying t
 - **inputTemplate**: the native input. Customize it through `inputType`, `inputModeValue`, `computeValue(value)`, `computeAutocomplete()` and the handlers `_input(e)`, `doKeydown(e)`, `doBlur(e)` and `doFocus(e)`.
 
 Override the handlers instead of adding listeners to the native input in `firstUpdated()`: the template keeps them working when the component is moved in the DOM. `element-changed` is dispatched automatically whenever `value` changes, so handlers only need to set `value`.
+- **inputGroupTemplate**: the input joined to its addons. Without addons it returns `inputTemplate`. The addons are rendered by `addonTemplate(text, position)`.
 - **fieldEndTemplate**: content after the input, inside the field row, like an action button (empty by default).
 - **labelRightTemplate**: the `labelRight` text.
 - **messageTemplate**: the message (from `DileFieldMessage`).
@@ -213,6 +228,16 @@ Custom property | Description | Default
 --dile-input-message-error-color | Message text color on errored state | #c00
 --dile-input-label-right-margin-left | Separation betweeen input and text placed on its right side | 10px
 --dile-input-label-right-font-size | Text placed on the right side size | 1.2em
+--dile-input-addon-background-color | Background color of the addons | #f3f4f6
+--dile-input-addon-color | Text color of the addons | --dile-input-color fallback to #303030
+--dile-input-addon-padding | Padding of the addons | 5px 12px
+--dile-input-addon-font-size | Font size of the addons | --dile-input-font-size fallback to 1em
+--dile-input-addon-border-color | Border color of the addons | --dile-input-border-color fallback to #888
+
+CSS part | Description
+---------|------------
+addon-start | The `addonStart` box
+addon-end | The `addonEnd` box
 
 ## dile-input demos
 
@@ -224,6 +249,14 @@ Custom property | Description | Default
   label="Name" 
   placeholder="Write your name"
 ></dile-input>
+```
+
+### Input with addons
+
+```html:preview
+<dile-input name="user" accessibleLabel="Username" placeholder="Username" addonStart="@"></dile-input>
+<dile-input name="recipient" accessibleLabel="Recipient's username" placeholder="Recipient's username" addonEnd="@example.com"></dile-input>
+<dile-input name="site" label="Your site" placeholder="mysite" addonStart="https://" addonEnd=".com"></dile-input>
 ```
 
 ### Table form with a shared header

@@ -4,6 +4,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+- `dile-input`: new `addonStart` and `addonEnd` properties, a text in a box joined to the start or the end of the input, like `@` or `@example.com`. They follow the direction of the page and are linked to the input with `aria-describedby`. New `--dile-input-addon-*` custom properties and `addon-start` / `addon-end` parts. Inherited by the components that extend `dile-input`.
 - `dile-rating-scale-question`: the options are a group of radios for the keyboard and screen readers. Tab stops only in the selected option, the arrow keys select the previous or the next one, each option has an accessible name and is announced as checked, and a disabled question can't be focused. New `--dile-rating-scale-option-focus-outline` custom property for the outline of the focused option. An initial `value` is shown at once, without the previous delay.
 - `dile-tree-view`: new `loading` property, for the time the app fetches the root nodes: it shows a spinner and `loadingText` ("Loading...", translated) instead of `emptyText`, and sets `aria-busy` on the tree. New `loading` part.
 - `dile-tree-view`: new `reloadBranch(value)` method, to load the children of a lazy branch again, keeping the selection and the expanded state of its descendants.

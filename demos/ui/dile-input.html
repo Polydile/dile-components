@@ -90,6 +90,16 @@
       <dile-input name="email" label="Email" required style="--dile-required-indicator: '(required)'; --dile-required-indicator-color: #c00;"></dile-input>
     </p>
 
+    <h2>Input with addons</h2>
+    <p>
+      <dile-input name="user" accessibleLabel="Username" placeholder="Username" addonStart="@"></dile-input>
+      <dile-input name="recipient" accessibleLabel="Recipient's username" placeholder="Recipient's username" addonEnd="@example.com"></dile-input>
+      <dile-input name="site" label="Your site" placeholder="mysite" addonStart="https://" addonEnd=".com"></dile-input>
+      <dile-input errored name="price" label="Price" addonEnd="€" message="Required field"></dile-input>
+      <dile-input disabled name="handle" label="Disabled" addonStart="@" value="dile"></dile-input>
+      <dile-input dir="rtl" name="rtl" label="Right to left" addonStart="@" addonEnd="ltd"></dile-input>
+    </p>
+
     <h2>Input errored with message</h2>
     <p>
       <dile-input errored name="name" label="Date" message="Format: mm/dd/yyyy"></dile-input>

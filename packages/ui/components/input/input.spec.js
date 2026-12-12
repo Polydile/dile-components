@@ -261,3 +261,45 @@ describe('dile-input enter event names', () => {
     expect(events).toEqual(['dile-enter-pressed', 'enter-pressed']);
   });
 });
+
+describe('dile-input addons', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderInput(html) {
+    document.body.innerHTML = html;
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    return el;
+  }
+
+  it('renders no addon by default', async () => {
+    const el = await renderInput('<dile-input></dile-input>');
+    expect(el.shadowRoot.querySelector('.addon')).toBeNull();
+    expect(el.shadowRoot.querySelector('.input-group')).toBeNull();
+  });
+
+  it('renders addonStart before the input and addonEnd after it', async () => {
+    const el = await renderInput('<dile-input addonstart="@" addonend="@example.com"></dile-input>');
+    const children = [...el.shadowRoot.querySelector('.input-group').children];
+    expect(children[0].textContent).toBe('@');
+    expect(children[0].getAttribute('part')).toBe('addon-start');
+    expect(children[1].tagName).toBe('INPUT');
+    expect(children[2].textContent).toBe('@example.com');
+    expect(children[2].getAttribute('part')).toBe('addon-end');
+  });
+
+  it('links the addons and the message with aria-describedby', async () => {
+    const el = await renderInput('<dile-input addonend="€" message="Price"></dile-input>');
+    const ids = el.shadowRoot.querySelector('input').getAttribute('aria-describedby').split(' ');
+    expect(ids).toContain('addon-end');
+    expect(ids).not.toContain('addon-start');
+    expect(ids.length).toBe(2);
+  });
+
+  it('marks the addons as errored', async () => {
+    const el = await renderInput('<dile-input addonstart="@" errored></dile-input>');
+    expect(el.shadowRoot.querySelector('.addon-start').classList.contains('errored')).toBe(true);
+  });
+});

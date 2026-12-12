@@ -36,6 +36,13 @@ import { messageStyles } from './message-styles.js';
  * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the input.
  * @cssprop [--dile-input-label-right-margin-left=10px] - Space between the input and the `labelRight` text.
  * @cssprop [--dile-input-label-right-font-size=1.2em] - Font size of the `labelRight` text.
+ * @cssprop [--dile-input-addon-background-color=#f3f4f6] - Background color of the `addonStart` and `addonEnd` boxes.
+ * @cssprop --dile-input-addon-color - Text color of the addons. Defaults to `--dile-input-color`, then `#303030`.
+ * @cssprop [--dile-input-addon-padding=5px 12px] - Padding of the addons.
+ * @cssprop --dile-input-addon-font-size - Font size of the addons. Defaults to `--dile-input-font-size`, then `1em`.
+ * @cssprop --dile-input-addon-border-color - Border color of the addons. Defaults to `--dile-input-border-color`, then `#888`.
+ * @csspart addon-start - The `addonStart` box.
+ * @csspart addon-end - The `addonEnd` box.
  * @cssprop [--dile-input-message-padding-top=4px] - Space between the input and the message.
  * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
@@ -88,6 +95,12 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
           /** Text placed on the right side of the input (e.g. a unit). Attribute `labelright`. */
           labelRight: { type: String },
 
+          /** Text shown in a box joined to the start of the input (left in left-to-right pages), like `@` or `https://`. Attribute `addonstart`. */
+          addonStart: { type: String },
+
+          /** Text shown in a box joined to the end of the input (right in left-to-right pages), like `@example.com` or `€`. Attribute `addonend`. */
+          addonEnd: { type: String },
+
           /** Clears the error (`errored` and `message`) when the user types. Attribute `hideerroroninput`. */
           hideErrorOnInput: { type: Boolean },
 
@@ -108,6 +121,8 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
         this.placeholder = '';
         this.label = '';
         this.labelRight = '';
+        this.addonStart = '';
+        this.addonEnd = '';
         this.value = '';
         this.disabled = false;
         this.required = false;
@@ -198,6 +213,50 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
               align-items: center;
               width: 100%;
             }
+            .input-group {
+              display: flex;
+              align-items: stretch;
+              flex-grow: 1;
+              min-width: 0;
+            }
+            .input-group input {
+              min-width: 0;
+            }
+            .addon {
+              display: flex;
+              align-items: center;
+              white-space: nowrap;
+              padding: var(--dile-input-addon-padding, 5px 12px);
+              font-size: var(--dile-input-addon-font-size, var(--dile-input-font-size, 1em));
+              line-height: var(--dile-input-line-height, 1.5em);
+              color: var(--dile-input-addon-color, var(--dile-input-color, #303030));
+              background-color: var(--dile-input-addon-background-color, #f3f4f6);
+              border: var(--dile-input-border-width, 1px) solid var(--dile-input-addon-border-color, var(--dile-input-border-color, #888));
+            }
+            .addon-start {
+              border-inline-end: none;
+              border-start-start-radius: var(--dile-input-border-radius, 5px);
+              border-end-start-radius: var(--dile-input-border-radius, 5px);
+            }
+            .addon-end {
+              border-inline-start: none;
+              border-start-end-radius: var(--dile-input-border-radius, 5px);
+              border-end-end-radius: var(--dile-input-border-radius, 5px);
+            }
+            .has-addon-start input {
+              border-start-start-radius: 0;
+              border-end-start-radius: 0;
+            }
+            .has-addon-end input {
+              border-start-end-radius: 0;
+              border-end-end-radius: 0;
+            }
+            .addon.errored {
+              border-color: var(--dile-input-error-border-color, #c00);
+            }
+            .addon.disabled {
+              border-color: var(--dile-input-disabled-border-color, #eee);
+            }
             .labelright {
               margin-left: var(--dile-input-label-right-margin-left, 10px);
               color: var(--dile-input-label-color, var(--dile-on-background-color, #59e));
@@ -213,7 +272,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
             ${this.labelTemplate}
             <section class="for-input">
               ${this.fieldStartTemplate}
-              ${this.inputTemplate}
+              ${this.inputGroupTemplate}
               ${this.fieldEndTemplate}
               ${this.labelRightTemplate}
             </section>
@@ -244,7 +303,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
           aria-label="${ifDefined(this.inputAriaLabel)}"
           aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
           aria-required="${ifDefined(this.required ? 'true' : undefined)}"
-          aria-describedby="${ifDefined(this.messageDescribedBy)}"
+          aria-describedby="${ifDefined(this.inputDescribedBy)}"
           placeholder="${this.placeholder}"
           ?disabled="${this.isDisabled}"
           ?readonly="${this.readonly}"
@@ -258,6 +317,40 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
           @focus="${this.doFocus}"
         />
       `;
+    }
+
+    /**
+     * The input with its `addonStart` and `addonEnd` boxes. Without addons it is just `inputTemplate`.
+     */
+    get inputGroupTemplate() {
+      if (!this.addonStart && !this.addonEnd) {
+        return this.inputTemplate;
+      }
+      const classes = [
+        'input-group',
+        this.addonStart ? 'has-addon-start' : '',
+        this.addonEnd ? 'has-addon-end' : '',
+      ].join(' ');
+      return html`
+        <div class=${classes}>
+          ${this.addonTemplate(this.addonStart, 'start')}
+          ${this.inputTemplate}
+          ${this.addonTemplate(this.addonEnd, 'end')}
+        </div>
+      `;
+    }
+
+    /**
+     * Template of an addon box. Override to customize it.
+     * @param {string} text - Text of the addon.
+     * @param {'start'|'end'} position - Side of the input.
+     */
+    addonTemplate(text, position) {
+      if (!text) {
+        return '';
+      }
+      const state = this.errored ? 'errored' : (this.isDisabled ? 'disabled' : '');
+      return html`<span id="addon-${position}" part="addon-${position}" class="addon addon-${position} ${state}">${text}</span>`;
     }
 
     /** Content placed inside the field row, before the input (e.g. a prefix selector) */
@@ -307,6 +400,16 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
     /** Id of the element describing the input (the message), if any */
     get messageDescribedBy() {
       return this.message ? FIELD_MESSAGE_ID : undefined;
+    }
+
+    /** Ids of the elements describing the input: the addons and the message */
+    get inputDescribedBy() {
+      const ids = [
+        this.addonStart ? 'addon-start' : '',
+        this.addonEnd ? 'addon-end' : '',
+        this.messageDescribedBy ?? '',
+      ].filter(Boolean);
+      return ids.length ? ids.join(' ') : undefined;
     }
 
     /** aria-label for the inner input: accessibleLabel, only when there is no visible label */
