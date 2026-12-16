@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '@dile/iconlib/material-icons/check.js';
+import '@dile/iconlib/material-icons/chevron-right.js';
 import '@dile/iconlib/material-icons/fiber-manual-record.js';
 import '../../icon/icon.js';
 
@@ -9,14 +10,24 @@ const ROLES = {
   radio: 'menuitemradio',
 };
 
+// Delays of the submenu with the mouse. The second one lets the pointer reach the submenu
+// in diagonal, over other items.
+const HOVER_OPEN_DELAY = 150;
+const HOVER_CLOSE_DELAY = 300;
+
+// Minimum distance between the submenu and the edges of the window.
+const VIEWPORT_MARGIN = 8;
+
 /**
  * Item of a `dile-menu`: an action, an option that can be checked or one option of a radio group,
- * depending on its `type`. With `href` it is a link. In a navigation, mark the item of the current
+ * depending on its `type`. With `href` it is a link, and with a `dile-menu` in the `submenu` slot it
+ * opens that menu next to it, with the mouse, Enter, Space or the right arrow key. In a navigation, mark the item of the current
  * page with the `aria-current="page"` attribute. The host is the element with the role and the focus, so it also
  * dispatches a native `click` when it is activated with the keyboard.
  *
- * @fires dile-menu-item-selected - When the user activates the item, with the mouse or with Enter / Space, unless it is `disabled`. Also for a radio item that was already checked. Bubbles and is composed. `detail`: `{ value, type, checked }`, with the new `checked` state (always `false` in action items).
+ * @fires dile-menu-item-selected - When the user activates the item, with the mouse or with Enter / Space, unless it is `disabled` or has a submenu. Also for a radio item that was already checked. Bubbles and is composed. `detail`: `{ value, type, checked }`, with the new `checked` state (always `false` in action items).
  * @slot - Label of the item. It can have an icon before the text.
+ * @slot submenu - A `dile-menu` with more options. The item only opens it: its `type` and `href` are ignored.
  * @cssprop [--dile-menu-item-color=inherit] - Text color.
  * @cssprop [--dile-menu-item-background-color=transparent] - Background color.
  * @cssprop --dile-menu-item-hover-color - Text color on hover and keyboard focus. Defaults to `--dile-menu-item-color`.
@@ -31,7 +42,19 @@ const ROLES = {
  * @cssprop [--dile-menu-item-gap=0.5rem] - Space between the check mark, the icon and the text.
  * @cssprop [--dile-menu-item-icon-size=1.25em] - Size of the check mark and of the `dile-icon` elements in the slot.
  * @cssprop [--dile-menu-item-focus-outline=2px solid currentColor] - Outline on keyboard focus.
+ * @cssprop [--dile-menu-item-shortcut-color=inherit] - Color of the shortcut.
+ * @cssprop [--dile-menu-item-shortcut-opacity=0.7] - Opacity of the shortcut.
+ * @cssprop [--dile-menu-item-shortcut-font-size=0.9em] - Font size of the shortcut.
+ * @cssprop --dile-menu-submenu-color - Text color of the submenu. Defaults to `--dile-menu-overlay-color`, then `#303030`.
+ * @cssprop --dile-menu-submenu-background-color - Background color of the submenu. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop --dile-menu-submenu-border-radius - Border radius of the submenu. Defaults to `--dile-menu-overlay-border-radius`, then `5px`.
+ * @cssprop --dile-menu-submenu-box-shadow - Box shadow of the submenu. Defaults to `--dile-menu-overlay-box-shadow`, then `0 0 20px rgba(102, 102, 102, 0.5)`.
+ * @cssprop [--dile-menu-submenu-min-width=180px] - Minimum width of the submenu.
+ * @cssprop [--dile-menu-submenu-z-index=999] - `z-index` of the submenu.
  * @csspart indicator - Space of the check mark, before the label.
+ * @csspart shortcut - The shortcut, after the label.
+ * @csspart submenu-icon - The arrow of an item with a submenu.
+ * @csspart submenu - The floating panel of the submenu.
  */
 export class DileMenuItem extends LitElement {
   static get styles() {
@@ -56,6 +79,7 @@ export class DileMenuItem extends LitElement {
         display: none;
       }
       :host(:hover:not([disabled])),
+      :host([aria-expanded="true"]),
       :host(:focus-visible) {
         color: var(--dile-menu-item-hover-color, var(--dile-menu-item-color, inherit));
         background-color: var(--dile-menu-item-hover-background-color, rgba(128, 128, 128, 0.15));
@@ -101,6 +125,42 @@ export class DileMenuItem extends LitElement {
         gap: var(--dile-menu-item-gap, 0.5rem);
         min-width: 0;
       }
+      .shortcut {
+        flex: none;
+        padding-inline-start: 1rem;
+        font-family: inherit;
+        font-size: var(--dile-menu-item-shortcut-font-size, 0.9em);
+        color: var(--dile-menu-item-shortcut-color, inherit);
+        opacity: var(--dile-menu-item-shortcut-opacity, 0.7);
+      }
+      .submenu-icon {
+        flex: none;
+      }
+      :host(:dir(rtl)) .submenu-icon {
+        transform: scaleX(-1);
+      }
+      /* The submenu is inside of the item, so it resets the styles of its hover and current states.
+         Fixed, to not be clipped by a container with scroll. Positioned by _positionSubmenu(). */
+      .submenu {
+        display: none;
+        position: fixed;
+        box-sizing: border-box;
+        z-index: var(--dile-menu-submenu-z-index, 999);
+        width: max-content;
+        min-width: var(--dile-menu-submenu-min-width, 180px);
+        max-width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        overflow-y: auto;
+        color: var(--dile-menu-submenu-color, var(--dile-menu-overlay-color, #303030));
+        background-color: var(--dile-menu-submenu-background-color, var(--dile-menu-overlay-background-color, #fff));
+        border-radius: var(--dile-menu-submenu-border-radius, var(--dile-menu-overlay-border-radius, 5px));
+        box-shadow: var(--dile-menu-submenu-box-shadow, var(--dile-menu-overlay-box-shadow, 0 0 20px rgba(102, 102, 102, 0.5)));
+        font-weight: normal;
+        cursor: default;
+      }
+      .submenu.opened {
+        display: block;
+      }
       /* Covers the item, so it is a real link for the mouse: open in a new tab, context menu... */
       a {
         position: absolute;
@@ -129,6 +189,12 @@ export class DileMenuItem extends LitElement {
       checked: { type: Boolean, reflect: true },
       /** Disables the item: it can't be activated, but the arrow keys still reach it, so screen readers can announce it. Reflected. */
       disabled: { type: Boolean, reflect: true },
+      /**
+       * Keyboard shortcut shown after the label, like `"⌘Z"`. It is only a text: your app handles the keys.
+       * Set the standard `aria-keyshortcuts` attribute too, and screen readers announce it instead of the text.
+       */
+      shortcut: { type: String },
+      _submenuOpened: { state: true },
     };
   }
 
@@ -138,8 +204,17 @@ export class DileMenuItem extends LitElement {
     this.value = '';
     this.checked = false;
     this.disabled = false;
+    this.shortcut = '';
+    this._submenuOpened = false;
+    this._focusSubmenu = false;
+    this._hoverTimer = null;
+    this._repositionSubmenu = () => this._positionSubmenu();
     this.addEventListener('click', this._onClick);
     this.addEventListener('keydown', this._onKeydown);
+    this.addEventListener('focusout', this._onFocusout);
+    this.addEventListener('pointerenter', this._onPointerenter);
+    this.addEventListener('pointerleave', this._onPointerleave);
+    this.addEventListener('dile-menu-item-selected', this._onSubmenuItemSelected);
   }
 
   connectedCallback() {
@@ -151,8 +226,25 @@ export class DileMenuItem extends LitElement {
     this._syncAria();
   }
 
-  updated() {
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._closeSubmenu();
+  }
+
+  willUpdate(changedProperties) {
+    if (changedProperties.has('disabled') && this.disabled) {
+      this._closeSubmenu({ returnFocus: true });
+    }
+  }
+
+  updated(changedProperties) {
     this._syncAria();
+    if (changedProperties.has('_submenuOpened') && this._submenuOpened) {
+      this._positionSubmenu();
+      if (this._focusSubmenu) {
+        this._submenu?.focus();
+      }
+    }
   }
 
   render() {
@@ -163,7 +255,21 @@ export class DileMenuItem extends LitElement {
           : ''}
       </span>
       <span class="label"><slot></slot></span>
-      ${this.href && !this._checkable && !this.disabled
+      ${this.shortcut
+        ? html`<kbd
+            class="shortcut"
+            part="shortcut"
+            dir="ltr"
+            aria-hidden="${ifDefined(this.hasAttribute('aria-keyshortcuts') ? 'true' : undefined)}"
+          >${this.shortcut}</kbd>`
+        : ''}
+      ${this._submenu
+        ? html`<dile-icon class="submenu-icon" part="submenu-icon" icon="material.chevron-right" aria-hidden="true"></dile-icon>`
+        : ''}
+      <div class="submenu ${this._submenuOpened ? 'opened' : ''}" part="submenu" role="none">
+        <slot name="submenu" @slotchange="${this._onSubmenuSlotchange}"></slot>
+      </div>
+      ${this.href && !this._checkable && !this._submenu && !this.disabled
         ? html`<a
             href="${this.href}"
             target="${ifDefined(this.target || undefined)}"
@@ -191,11 +297,26 @@ export class DileMenuItem extends LitElement {
   }
 
   get _checkable() {
-    return this.type in ROLES;
+    return this.type in ROLES && !this._submenu;
+  }
+
+  get _submenu() {
+    return [...this.children].find((element) => element.slot === 'submenu') || null;
+  }
+
+  /** Text of the label, without the one of the submenu. */
+  get _labelText() {
+    const submenu = this._submenu;
+    return [...this.childNodes]
+      .filter((node) => node !== submenu && node.nodeType !== Node.COMMENT_NODE)
+      .map((node) => node.textContent)
+      .join('')
+      .trim();
   }
 
   _syncAria() {
-    this.setAttribute('role', ROLES[this.type] || 'menuitem');
+    this.setAttribute('role', this._checkable ? ROLES[this.type] : 'menuitem');
+    this._syncSubmenuAria();
     if (this._checkable) {
       this.setAttribute('aria-checked', String(this.checked));
     } else {
@@ -208,8 +329,148 @@ export class DileMenuItem extends LitElement {
     }
   }
 
+  _syncSubmenuAria() {
+    const submenu = this._submenu;
+    if (submenu) {
+      this.setAttribute('aria-haspopup', 'menu');
+      this.setAttribute('aria-expanded', String(this._submenuOpened));
+      if (this._namedSubmenu === submenu || !(submenu.hasAttribute('aria-label') || submenu.hasAttribute('aria-labelledby'))) {
+        this._namedSubmenu = submenu;
+        submenu.setAttribute('aria-label', this._labelText);
+      }
+    } else if (this._hadSubmenu) {
+      this.removeAttribute('aria-haspopup');
+      this.removeAttribute('aria-expanded');
+    }
+    this._hadSubmenu = Boolean(submenu);
+    // An opened submenu is content of the item, and its options would be read as part of the name.
+    if (submenu && this._submenuOpened) {
+      if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby')) {
+        this._ownLabel = true;
+        this.setAttribute('aria-label', this._labelText);
+      }
+    } else if (this._ownLabel) {
+      this._ownLabel = false;
+      this.removeAttribute('aria-label');
+    }
+  }
+
+  _onSubmenuSlotchange() {
+    if (!this._submenu) {
+      this._closeSubmenu();
+    }
+    this.requestUpdate();
+  }
+
+  _openSubmenu({ focus = false } = {}) {
+    clearTimeout(this._hoverTimer);
+    if (!this._submenu || this.disabled) {
+      return;
+    }
+    if (this._submenuOpened) {
+      if (focus) {
+        this._submenu.focus();
+      }
+      return;
+    }
+    const siblings = this.parentElement?.closest('dile-menu')?._items || [];
+    siblings.forEach((item) => {
+      if (item !== this) {
+        item._closeSubmenu({ returnFocus: true });
+      }
+    });
+    this._focusSubmenu = focus;
+    this._submenuOpened = true;
+    window.addEventListener('scroll', this._repositionSubmenu, true);
+    window.addEventListener('resize', this._repositionSubmenu);
+  }
+
+  /** With `returnFocus`, the item takes the focus if it was in the submenu. */
+  _closeSubmenu({ returnFocus = false } = {}) {
+    clearTimeout(this._hoverTimer);
+    if (!this._submenuOpened) {
+      return;
+    }
+    if (returnFocus && this._submenuHasFocus) {
+      this.focus();
+    }
+    this._submenuOpened = false;
+    window.removeEventListener('scroll', this._repositionSubmenu, true);
+    window.removeEventListener('resize', this._repositionSubmenu);
+  }
+
+  get _submenuHasFocus() {
+    return Boolean(this._submenu?.contains(this.getRootNode().activeElement));
+  }
+
+  /** Places the submenu after the item, or before it when there is no room, always inside the window. */
+  _positionSubmenu() {
+    const panel = this.shadowRoot.querySelector('.submenu');
+    // The origin of a fixed element is not the window when an ancestor has a transform.
+    panel.style.left = '0px';
+    panel.style.top = '0px';
+    const origin = panel.getBoundingClientRect();
+    const item = this.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const right = item.right;
+    const left = item.left - origin.width;
+    const fitsRight = right + origin.width <= clientWidth - VIEWPORT_MARGIN;
+    const fitsLeft = left >= VIEWPORT_MARGIN;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const x = (rtl ? fitsLeft || !fitsRight : !fitsRight && fitsLeft) ? left : right;
+    // The first option is in front of the item.
+    const firstItem = this._submenu?.querySelector('dile-menu-item');
+    const y = item.top - (firstItem ? firstItem.getBoundingClientRect().top - origin.top + panel.scrollTop : 0);
+    const clamp = (value, max) => Math.max(VIEWPORT_MARGIN, Math.min(value, max - VIEWPORT_MARGIN));
+    panel.style.left = `${clamp(x, clientWidth - origin.width) - origin.left}px`;
+    panel.style.top = `${clamp(y, clientHeight - origin.height) - origin.top}px`;
+  }
+
+  _onPointerenter(e) {
+    if (e.pointerType === 'touch' || !this._submenu) {
+      return;
+    }
+    clearTimeout(this._hoverTimer);
+    this._hoverTimer = setTimeout(() => this._openSubmenu(), HOVER_OPEN_DELAY);
+  }
+
+  _onPointerleave(e) {
+    clearTimeout(this._hoverTimer);
+    if (e.pointerType === 'touch' || !this._submenuOpened) {
+      return;
+    }
+    this._hoverTimer = setTimeout(() => {
+      // A pointer moved by accident doesn't interrupt who is using the submenu with the keyboard.
+      if (!this._submenuHasFocus) {
+        this._closeSubmenu();
+      }
+    }, HOVER_CLOSE_DELAY);
+  }
+
+  _onFocusout(e) {
+    if (!this.contains(e.relatedTarget)) {
+      this._closeSubmenu();
+    }
+  }
+
+  /** An action ends the use of the submenu. The options keep it opened, to change several in a row. */
+  _onSubmenuItemSelected(e) {
+    if (e.target !== this && e.detail.type === 'action') {
+      this._closeSubmenu({ returnFocus: true });
+    }
+  }
+
   _onKeydown(e) {
-    if (e.target !== this || e.defaultPrevented || (e.key !== 'Enter' && e.key !== ' ')) {
+    if (e.defaultPrevented) {
+      return;
+    }
+    if (this._submenu && this._onSubmenuKeydown(e)) {
+      e.preventDefault();
+      // Escape only closes the submenu, not the overlay or the modal that contains the menu.
+      e.stopPropagation();
+      return;
+    }
+    if (e.target !== this || (e.key !== 'Enter' && e.key !== ' ')) {
       return;
     }
     // Also avoids the scroll of the page with Space.
@@ -222,10 +483,50 @@ export class DileMenuItem extends LitElement {
     }
   }
 
+  /** Handles the keys pressed in the item or in its submenu. Returns whether the key was used. */
+  _onSubmenuKeydown(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      return false;
+    }
+    const inItem = e.target === this;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const openKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const closeKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+    if (inItem && !this.disabled && (e.key === openKey || ((e.key === 'Enter' || e.key === ' ') && !e.repeat))) {
+      this._openSubmenu({ focus: true });
+      return true;
+    }
+    if (this._submenuOpened && (e.key === 'Escape' || e.key === closeKey)) {
+      this._closeSubmenu({ returnFocus: true });
+      return true;
+    }
+    if (inItem && e.key === 'Tab') {
+      // A submenu opened with the mouse is not the next tab stop.
+      this._closeSubmenu();
+    }
+    return false;
+  }
+
   _onClick(e) {
+    const submenu = this._submenu;
+    if (submenu?.contains(e.target)) {
+      return;
+    }
     if (this.disabled) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      return;
+    }
+    if (submenu) {
+      // It is not an activation, so it doesn't close a dile-menu-overlay with closeOnClickInside.
+      e.stopPropagation();
+      // Without hover, a second tap is the way to close it.
+      if (this._submenuOpened && e.pointerType === 'touch') {
+        this._closeSubmenu({ returnFocus: true });
+      } else {
+        // Without detail it is not a click of the pointer: it comes from a screen reader or from code.
+        this._openSubmenu({ focus: e.detail === 0 });
+      }
       return;
     }
     if (this.type === 'checkbox') {

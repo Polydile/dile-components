@@ -3,7 +3,7 @@ title: Menu
 package: '@dile/ui'
 element: '&lt;dile-menu&gt;'
 status: experimental
-summary: Accessible menu of actions, links, checkboxes and radio options with arrow key navigation. Use it inside dile-menu-overlay, in a sidebar or anywhere in the page.
+summary: Accessible menu of actions, links, checkboxes, radio options and submenus with arrow key navigation. Use it inside dile-menu-overlay, in a sidebar or anywhere in the page.
 tags: menu
 ---
 
@@ -11,7 +11,7 @@ tags: menu
 
 Web Component to create a menu of actions and options, following the [ARIA menu pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/): the menu is a single tab stop and the arrow keys move through its items.
 
-It is only the list, without a floating panel, so it works in any container: as a dropdown inside [dile-menu-overlay](/components/dile-menu-overlay/), in a vertical navigation bar or directly in the page. It is made of three elements: `dile-menu`, `dile-menu-item` and `dile-menu-divider`.
+It is only the list, without a floating panel, so it works in any container: as a dropdown inside [dile-menu-overlay](/components/dile-menu-overlay/), in a vertical navigation bar or directly in the page. It is made of four elements: `dile-menu`, `dile-menu-item`, `dile-menu-group` and `dile-menu-divider`.
 
 ## Installation
 
@@ -21,7 +21,7 @@ npm i @dile/ui @dile/iconlib
 
 ## Usage
 
-Import the component. It registers the three elements.
+Import the component. It registers all the elements.
 
 ```javascript
 import '@dile/ui/components/menu/menu.js';
@@ -46,11 +46,58 @@ Use the component. Give the menu a name with `aria-label`.
 
 - `action` (default): runs something when it is activated, or follows a link when it has `href`.
 - `checkbox`: toggles its `checked` state.
-- `radio`: is checked alone in its group. Consecutive radio items are a group, delimited by a `dile-menu-divider`, an item of another type or an element with `role="group"`.
+- `radio`: is checked alone in its group. Consecutive radio items are a group, delimited by a `dile-menu-divider`, an item of another type or a `dile-menu-group`.
 
 When the menu has `checkbox` or `radio` items, all the items reserve the space of the check mark, so their labels are aligned.
 
 > **Note:** The role of each item comes from its `type`. Don't set the `role` attribute of a `dile-menu-item`, it is overwritten.
+
+### Sections with a title
+
+Wrap the items in a `dile-menu-group` with a `label` to show a title over them. Screen readers announce it as the name of the group.
+
+```html
+<dile-menu aria-label="Resize">
+  <dile-menu-group label="Halves">
+    <dile-menu-item value="left">Left</dile-menu-item>
+    <dile-menu-item value="right">Right</dile-menu-item>
+  </dile-menu-group>
+  <dile-menu-divider></dile-menu-divider>
+  <dile-menu-group label="Quarters">
+    <dile-menu-item value="top-left">Top left</dile-menu-item>
+  </dile-menu-group>
+</dile-menu>
+```
+
+### Keyboard shortcuts
+
+`shortcut` shows the shortcut of an item after its label. It is only a text: your app has to listen to those keys. Add the standard `aria-keyshortcuts` attribute, so screen readers announce the keys by their names instead of reading the symbols.
+
+```html
+<dile-menu-item value="undo" shortcut="⌘Z" aria-keyshortcuts="Meta+Z">Undo</dile-menu-item>
+```
+
+### Submenus
+
+Place a `dile-menu` in the `submenu` slot of an item to open more options next to it. Submenus can be nested.
+
+```html
+<dile-menu aria-label="Window">
+  <dile-menu-item value="minimize">Minimize</dile-menu-item>
+  <dile-menu-item>
+    Move and resize
+    <dile-menu slot="submenu">
+      <dile-menu-item value="left">Left</dile-menu-item>
+      <dile-menu-item value="right">Right</dile-menu-item>
+    </dile-menu>
+  </dile-menu-item>
+</dile-menu>
+```
+
+- It opens with the pointer over the item, a click or tap, Enter, Space or the right arrow key. It is placed at the other side of the item when there is no room.
+- The item only opens its submenu: its `type` and `href` are ignored and it doesn't dispatch `dile-menu-item-selected`. The events of the items of the submenu bubble, so you can listen to all of them in the main menu.
+- Activating an action closes the submenu. The `checkbox` and `radio` items keep it opened, so the user can change several options in a row. Inside a `dile-menu-overlay` with `closeOnClickInside`, any of them closes the overlay.
+- The submenu takes its accessible name from the label of the item, unless it has an `aria-label` or `aria-labelledby`.
 
 ### Inside dile-menu-overlay
 
@@ -90,7 +137,7 @@ Each item has a native anchor, so the user can open it in a new tab, and the rou
 
 ## Properties
 
-`dile-menu` and `dile-menu-divider` have no properties. These are the properties of `dile-menu-item`:
+Properties of `dile-menu-item`:
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -100,6 +147,15 @@ Each item has a native anchor, so the user can open it in a new tab, and the rou
 | `disabled` | `Boolean` | `false` | The item can't be activated. The arrow keys still reach it, so screen readers can announce it. Reflected. |
 | `href` | `String` | `undefined` | URL of the item. Only in `action` items. |
 | `target` | `String` | `undefined` | `target` of the link, like `_blank`. Only used with `href`. |
+| `shortcut` | `String` | `""` | Keyboard shortcut shown after the label. It doesn't listen to the keys. |
+
+Properties of `dile-menu-group`:
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `label` | `String` | `""` | Title of the section, and its accessible name. |
+
+`dile-menu` and `dile-menu-divider` have no properties.
 
 ## Methods
 
@@ -123,8 +179,10 @@ Items also dispatch a native `click` when they are activated with the keyboard, 
 
 ## Slots
 
-- **main slot** of `dile-menu` (unnamed slot): the items and dividers. Items can be grouped in elements with `role="group"` and `aria-label`.
+- **main slot** of `dile-menu` (unnamed slot): the items, groups and dividers.
+- **main slot** of `dile-menu-group` (unnamed slot): the items of the section.
 - **main slot** of `dile-menu-item` (unnamed slot): the label. It can have a [dile-icon](/components/dile-icon/) before the text.
+- **submenu slot** of `dile-menu-item`: a `dile-menu` with more options.
 
 ## CSS Custom Properties
 
@@ -145,10 +203,24 @@ Custom property | Description | Default
 --dile-menu-item-gap | Space between the check mark, the icon and the text | 0.5rem
 --dile-menu-item-icon-size | Size of the check mark and of the icon in the label | 1.25em
 --dile-menu-item-focus-outline | Outline on keyboard focus | 2px solid currentColor
+--dile-menu-item-shortcut-color | Color of the shortcut | inherit
+--dile-menu-item-shortcut-opacity | Opacity of the shortcut | 0.7
+--dile-menu-item-shortcut-font-size | Font size of the shortcut | 0.9em
+--dile-menu-group-label-color | Color of the title of a group | inherit
+--dile-menu-group-label-opacity | Opacity of the title of a group | 0.7
+--dile-menu-group-label-font-size | Font size of the title of a group | 0.75rem
+--dile-menu-group-label-font-weight | Font weight of the title of a group | bold
+--dile-menu-group-label-padding | Padding of the title of a group | 0.5rem 0.75rem 0.25rem
 --dile-menu-divider-color | Color of the divider | rgba(128, 128, 128, 0.3)
 --dile-menu-divider-margin | Margin of the divider | 0.25rem 0
+--dile-menu-submenu-color | Text color of the submenu | --dile-menu-overlay-color or #303030
+--dile-menu-submenu-background-color | Background color of the submenu | --dile-menu-overlay-background-color or #fff
+--dile-menu-submenu-border-radius | Border radius of the submenu | --dile-menu-overlay-border-radius or 5px
+--dile-menu-submenu-box-shadow | Box shadow of the submenu | --dile-menu-overlay-box-shadow or 0 0 20px rgba(102, 102, 102, 0.5)
+--dile-menu-submenu-min-width | Minimum width of the submenu | 180px
+--dile-menu-submenu-z-index | `z-index` of the submenu | 999
 
-The space of the check mark is exposed as the `indicator` CSS part of `dile-menu-item`.
+`dile-menu-item` exposes the CSS parts `indicator` (space of the check mark), `shortcut`, `submenu-icon` (arrow of an item with a submenu) and `submenu` (floating panel of the submenu). `dile-menu-group` exposes `label` (its title).
 
 ## Accessibility
 
@@ -158,10 +230,14 @@ Tab | Enters the menu, in its first item, and leaves it
 Down / Up | Next / previous item, wrapping around
 Home / End | First / last item
 Letters | Next item that starts with the typed letters, ignoring accents
-Enter / Space | Activates the item
+Enter / Space | Activates the item, or opens its submenu
+Right | Opens the submenu of the item and moves to its first item
+Left / Escape | Closes the submenu and returns to its item
 
-- The menu has the `menu` role, the items `menuitem`, `menuitemcheckbox` (with `aria-checked`) or `menuitemradio` (with `aria-checked`), and the divider `separator`.
-- Give every menu a name with `aria-label` or `aria-labelledby`.
+In right to left pages, Right and Left swap their actions.
+
+- The menu has the `menu` role, the items `menuitem`, `menuitemcheckbox` (with `aria-checked`) or `menuitemradio` (with `aria-checked`), the groups `group` and the divider `separator`. Items with a submenu have `aria-haspopup` and `aria-expanded`.
+- Give every menu a name with `aria-label` or `aria-labelledby`. Submenus have one by default.
 - Don't put interactive elements, like buttons or inputs, inside an item.
 
 ## dile-menu demos
@@ -181,6 +257,47 @@ Enter / Space | Activates the item
   <dile-menu-divider></dile-menu-divider>
   <dile-menu-item type="radio" value="start" checked>Start</dile-menu-item>
   <dile-menu-item type="radio" value="end">End</dile-menu-item>
+</dile-menu>
+```
+
+### Submenus
+
+```html:preview
+<dile-menu aria-label="Window" style="max-width: 260px;">
+  <dile-menu-item value="minimize">Minimize</dile-menu-item>
+  <dile-menu-item>
+    Move and resize
+    <dile-menu slot="submenu">
+      <dile-menu-item value="left">Left</dile-menu-item>
+      <dile-menu-item value="right">Right</dile-menu-item>
+      <dile-menu-divider></dile-menu-divider>
+      <dile-menu-item>
+        Quarters
+        <dile-menu slot="submenu">
+          <dile-menu-item value="top-left">Top left</dile-menu-item>
+          <dile-menu-item value="top-right">Top right</dile-menu-item>
+        </dile-menu>
+      </dile-menu-item>
+    </dile-menu>
+  </dile-menu-item>
+  <dile-menu-divider></dile-menu-divider>
+  <dile-menu-item value="front">Bring all to front</dile-menu-item>
+</dile-menu>
+```
+
+### Sections and shortcuts
+
+```html:preview
+<dile-menu aria-label="Resize" style="max-width: 260px;">
+  <dile-menu-group label="Halves">
+    <dile-menu-item value="left" shortcut="⌃←" aria-keyshortcuts="Control+ArrowLeft">Left</dile-menu-item>
+    <dile-menu-item value="right" shortcut="⌃→" aria-keyshortcuts="Control+ArrowRight">Right</dile-menu-item>
+  </dile-menu-group>
+  <dile-menu-divider></dile-menu-divider>
+  <dile-menu-group label="Quarters">
+    <dile-menu-item value="top-left">Top left</dile-menu-item>
+    <dile-menu-item value="top-right">Top right</dile-menu-item>
+  </dile-menu-group>
 </dile-menu>
 ```
 

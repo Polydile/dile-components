@@ -7,11 +7,11 @@ const TYPEAHEAD_TIMEOUT = 500;
  * List of actions and options with the keyboard navigation of the ARIA menu pattern: the menu is a
  * single tab stop, the arrow keys, Home, End and the first letters of a label move the focus, and
  * Enter or Space activate the item. It has no floating panel: place it in the page or in the
- * `content` slot of a `dile-menu-overlay`.
+ * `content` slot of a `dile-menu-overlay`. In the `submenu` slot of a `dile-menu-item` it is a submenu.
  *
  * Name it with the `aria-label` or `aria-labelledby` attribute.
  *
- * @slot - The `dile-menu-item` and `dile-menu-divider` elements. Items can be grouped in elements with `role="group"`.
+ * @slot - The `dile-menu-item`, `dile-menu-group` and `dile-menu-divider` elements. Items can also be inside elements with `role="group"`.
  * @cssprop [--dile-menu-padding=0.25rem 0] - Space around the items.
  */
 export class DileMenu extends LitElement {
@@ -27,6 +27,9 @@ export class DileMenu extends LitElement {
         padding: var(--dile-menu-padding, 0.25rem 0);
       }
       /* Inherited by the items, to align the labels of the action items with the others. */
+      div {
+        --_dile-menu-indicator-display: none;
+      }
       .checkable {
         --_dile-menu-indicator-display: block;
       }
@@ -91,16 +94,25 @@ export class DileMenu extends LitElement {
     (items.find((item) => item.tabIndex === 0) || items[0])?.focus(options);
   }
 
-  /** Items that are not hidden, in document order. */
+  /** Items that are not hidden, in document order, without the ones of the submenus. */
   get _items() {
     const assigned = this.shadowRoot?.querySelector('slot')?.assignedElements({ flatten: true }) || [];
     return assigned
       .flatMap((element) => element.matches(ITEM_SELECTOR) ? [element] : [...element.querySelectorAll(ITEM_SELECTOR)])
       .filter((item) => {
+        if (!this._owns(item)) {
+          return false;
+        }
         const hidden = item.closest('[hidden]');
         // A hidden ancestor of the menu says nothing about its items.
         return !hidden || hidden.contains(this);
       });
+  }
+
+  /** False for the elements inside a submenu. */
+  _owns(element) {
+    const menu = element.closest('dile-menu');
+    return !menu || menu === this;
   }
 
   _syncItems() {
@@ -123,9 +135,12 @@ export class DileMenu extends LitElement {
   }
 
   _onFocusout(e) {
-    // Every visit to the menu starts in its first item.
-    if (!this._items.includes(e.relatedTarget)) {
-      this._setTabbable(this._items[0]);
+    const items = this._items;
+    // The focus in a submenu is still inside of the menu.
+    if (!items.includes(e.relatedTarget) && !this.contains(e.relatedTarget)) {
+      // Every visit to the menu starts in its first item, with the submenus closed.
+      this._setTabbable(items[0], items);
+      items.forEach((item) => item._closeSubmenu());
     }
   }
 
@@ -174,12 +189,13 @@ export class DileMenu extends LitElement {
     const search = cycling ? this._typeahead[0] : this._typeahead;
     const start = cycling ? index + 1 : index;
     return [...items.slice(start), ...items.slice(0, start)].find((item) =>
-      item.textContent.trim().slice(0, search.length)
+      item._labelText.slice(0, search.length)
         .localeCompare(search, undefined, { sensitivity: 'base' }) === 0);
   }
 
   _onItemSelected(e) {
-    if (e.target.type === 'radio') {
+    // The radios of a submenu are managed by the submenu.
+    if (e.target.type === 'radio' && this._items.includes(e.target)) {
       this._radioGroupOf(e.target).forEach((item) => {
         item.checked = item === e.target;
       });
@@ -207,7 +223,8 @@ export class DileMenu extends LitElement {
   _hasDividerBetween(a, b) {
     const [first, last] = a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? [a, b] : [b, a];
     return [...this.querySelectorAll('dile-menu-divider, hr, [role="separator"]')].some((divider) =>
-      first.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING
+      this._owns(divider)
+      && first.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING
       && divider.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING);
   }
 }

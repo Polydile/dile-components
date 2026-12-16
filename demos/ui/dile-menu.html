@@ -84,6 +84,69 @@
       <dile-menu-item type="radio" value="end">End</dile-menu-item>
     </dile-menu>
 
+    <h2>Submenus</h2>
+    <div class="row">
+      <dile-menu class="box" aria-label="Window">
+        <dile-menu-item value="minimize">Minimize</dile-menu-item>
+        <dile-menu-item>
+          Move and resize
+          <dile-menu slot="submenu">
+            <dile-menu-item value="left">Left</dile-menu-item>
+            <dile-menu-item value="right">Right</dile-menu-item>
+            <dile-menu-divider></dile-menu-divider>
+            <dile-menu-item type="checkbox" value="snap" checked>Snap to edges</dile-menu-item>
+            <dile-menu-item>
+              Quarters
+              <dile-menu slot="submenu">
+                <dile-menu-item value="top-left">Top left</dile-menu-item>
+                <dile-menu-item value="top-right">Top right</dile-menu-item>
+              </dile-menu>
+            </dile-menu-item>
+          </dile-menu>
+        </dile-menu-item>
+        <dile-menu-item>
+          Full screen
+          <dile-menu slot="submenu">
+            <dile-menu-item value="full-left">On the left</dile-menu-item>
+            <dile-menu-item value="full-right">On the right</dile-menu-item>
+          </dile-menu>
+        </dile-menu-item>
+        <dile-menu-divider></dile-menu-divider>
+        <dile-menu-item value="front">Bring all to front</dile-menu-item>
+      </dile-menu>
+      <dile-menu-overlay triggerAria focusOnOpen="first" closeOnClickInside closeOnFocusOut>
+        <button slot="trigger" type="button">Window</button>
+        <dile-menu slot="content" id="windowMenu" aria-label="Window">
+          <dile-menu-item value="minimize">Minimize</dile-menu-item>
+          <dile-menu-item>
+            Move and resize
+            <dile-menu slot="submenu">
+              <dile-menu-item value="left">Left</dile-menu-item>
+              <dile-menu-item value="right">Right</dile-menu-item>
+              <dile-menu-divider></dile-menu-divider>
+              <dile-menu-item type="checkbox" value="snap" checked>Snap to edges</dile-menu-item>
+              <dile-menu-item>
+                Quarters
+                <dile-menu slot="submenu">
+                  <dile-menu-item value="top-left">Top left</dile-menu-item>
+                  <dile-menu-item value="top-right">Top right</dile-menu-item>
+                </dile-menu>
+              </dile-menu-item>
+            </dile-menu>
+          </dile-menu-item>
+          <dile-menu-item>
+            Full screen
+            <dile-menu slot="submenu">
+              <dile-menu-item value="full-left">On the left</dile-menu-item>
+              <dile-menu-item value="full-right">On the right</dile-menu-item>
+            </dile-menu>
+          </dile-menu-item>
+          <dile-menu-divider></dile-menu-divider>
+          <dile-menu-item value="front">Bring all to front</dile-menu-item>
+        </dile-menu>
+      </dile-menu-overlay>
+    </div>
+
     <h2>In dile-menu-overlay</h2>
     <div class="row">
       <dile-menu-overlay triggerAria focusOnOpen="first" closeOnClickInside closeOnFocusOut>
@@ -117,18 +180,33 @@
       </dile-menu>
     </nav>
 
-    <h2>Groups with a name</h2>
-    <dile-menu class="box" aria-label="Text">
-      <div role="group" aria-label="Alignment">
-        <dile-menu-item type="radio" value="left" checked>Left</dile-menu-item>
-        <dile-menu-item type="radio" value="right">Right</dile-menu-item>
-      </div>
-      <dile-menu-divider></dile-menu-divider>
-      <div role="group" aria-label="Size">
-        <dile-menu-item type="radio" value="small">Small</dile-menu-item>
-        <dile-menu-item type="radio" value="large" checked>Large</dile-menu-item>
-      </div>
-    </dile-menu>
+    <h2>Sections and shortcuts</h2>
+    <div class="row">
+      <dile-menu class="box" aria-label="Resize">
+        <dile-menu-group label="Halves">
+          <dile-menu-item value="left" shortcut="⌃←" aria-keyshortcuts="Control+ArrowLeft">Left</dile-menu-item>
+          <dile-menu-item value="right" shortcut="⌃→" aria-keyshortcuts="Control+ArrowRight">Right</dile-menu-item>
+        </dile-menu-group>
+        <dile-menu-divider></dile-menu-divider>
+        <dile-menu-group label="Quarters">
+          <dile-menu-item value="top-left">Top left</dile-menu-item>
+          <dile-menu-item value="top-right">Top right</dile-menu-item>
+        </dile-menu-group>
+        <dile-menu-divider></dile-menu-divider>
+        <dile-menu-item value="restore" shortcut="⌃R" aria-keyshortcuts="Control+R" disabled>Previous size</dile-menu-item>
+      </dile-menu>
+      <dile-menu class="box" aria-label="Text">
+        <dile-menu-group label="Alignment">
+          <dile-menu-item type="radio" value="text-left" checked>Left</dile-menu-item>
+          <dile-menu-item type="radio" value="text-right">Right</dile-menu-item>
+        </dile-menu-group>
+        <dile-menu-divider></dile-menu-divider>
+        <dile-menu-group label="Size">
+          <dile-menu-item type="radio" value="small">Small</dile-menu-item>
+          <dile-menu-item type="radio" value="large" checked>Large</dile-menu-item>
+        </dile-menu-group>
+      </dile-menu>
+    </div>
 
     <h2>Right to left and styled</h2>
     <div class="row">
