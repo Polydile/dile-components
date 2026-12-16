@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-pulse component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/pulse/pulse.js";
+    import "@dile/ui/components/button/button.js";
+    import "@dile/ui/components/avatar/avatar.js";
+
+    const pulse = document.getElementById('configurable');
+    document.getElementById('controls').addEventListener('input', (e) => {
+      const { name, type, checked, valueAsNumber } = e.target;
+      pulse[name] = type === 'checkbox' ? checked : valueAsNumber;
+    });
+  </script>
+  <style>
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .box {
+      padding: 1rem 1.5rem;
+      border-radius: 4px;
+      background: #303030;
+      color: #fff;
+    }
+    .round {
+      --dile-pulse-border-radius: 50%;
+    }
+    .styled {
+      --dile-pulse-ring-color: #e53935;
+      --dile-pulse-ring-size: 24px;
+      --dile-pulse-border-radius: 50%;
+      --dile-pulse-easing: linear;
+    }
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e53935;
+    }
+    #controls {
+      display: grid;
+      grid-template-columns: max-content 120px;
+      gap: 0.5rem 1rem;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-pulse component</h1>
+
+    <h2>Default</h2>
+    <dile-pulse><dile-button>Save changes</dile-button></dile-pulse>
+
+    <h2>Scale, opacity and ring</h2>
+    <div class="row">
+      <dile-pulse scale="1.2"><div class="box">scale="1.2"</div></dile-pulse>
+      <dile-pulse scale="0.9"><div class="box">scale="0.9"</div></dile-pulse>
+      <dile-pulse scale="1" opacity="0.4"><div class="box">scale="1" opacity="0.4"</div></dile-pulse>
+      <dile-pulse scale="1" ring><div class="box">scale="1" ring</div></dile-pulse>
+      <dile-pulse class="round" ring><dile-avatar initial="J"></dile-avatar></dile-pulse>
+    </div>
+
+    <h2>Duration, delay and iterations</h2>
+    <div class="row">
+      <dile-pulse duration="600"><div class="box">duration="600"</div></dile-pulse>
+      <dile-pulse delay="2000"><div class="box">delay="2000"</div></dile-pulse>
+      <dile-pulse iterations="3"><div class="box">iterations="3"</div></dile-pulse>
+      <dile-pulse disabled><div class="box">disabled</div></dile-pulse>
+    </div>
+
+    <h2>Hover</h2>
+    <div class="row">
+      <dile-pulse hover><dile-button>hover</dile-button></dile-pulse>
+      <dile-pulse hover ring iterations="1"><div class="box">hover ring iterations="1"</div></dile-pulse>
+    </div>
+
+    <h2>Configurable</h2>
+    <dile-pulse id="configurable"><div class="box">Change my properties</div></dile-pulse>
+    <form id="controls">
+      <label for="scale">scale</label>
+      <input id="scale" name="scale" type="number" step="0.05" value="1.05">
+      <label for="opacity">opacity</label>
+      <input id="opacity" name="opacity" type="number" step="0.1" min="0" max="1" value="1">
+      <label for="duration">duration</label>
+      <input id="duration" name="duration" type="number" step="100" min="100" value="1500">
+      <label for="iterations">iterations</label>
+      <input id="iterations" name="iterations" type="number" min="0" value="0">
+      <label for="ring">ring</label>
+      <input id="ring" name="ring" type="checkbox">
+      <label for="disabled">disabled</label>
+      <input id="disabled" name="disabled" type="checkbox">
+      <label for="hover">hover</label>
+      <input id="hover" name="hover" type="checkbox">
+    </form>
+
+    <h2>Styled</h2>
+    <dile-pulse class="styled" scale="1" ring><div class="dot"></div></dile-pulse>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>
