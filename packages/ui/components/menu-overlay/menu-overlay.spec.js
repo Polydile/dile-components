@@ -470,13 +470,15 @@ describe('dile-menu-overlay', () => {
       expect(isOpened(el)).toBe(true);
     });
 
+    // The outside element goes before the menu: after it, the panel covers it when the opening
+    // transition ends, and a real click only reaches it if it comes early enough.
     it('updates opened when it closes with Escape or a click outside', async () => {
       const el = await renderMenuOverlay(`
+        <p id="outside">Outside</p>
         <dile-menu-overlay>
           <button slot="trigger">Open</button>
           <div slot="content">Content</div>
         </dile-menu-overlay>
-        <p id="outside">Outside</p>
       `);
       el.open();
       await wait(100);
@@ -491,11 +493,11 @@ describe('dile-menu-overlay', () => {
 
     it('stays opened on a click outside with disableCloseOnClickOutside', async () => {
       const el = await renderMenuOverlay(`
+        <p id="outside">Outside</p>
         <dile-menu-overlay disableCloseOnClickOutside>
           <button slot="trigger">Open</button>
           <div slot="content">Content</div>
         </dile-menu-overlay>
-        <p id="outside">Outside</p>
       `);
       el.open();
       await wait(100);
