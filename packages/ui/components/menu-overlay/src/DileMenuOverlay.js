@@ -176,7 +176,7 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
       disableCloseOnClickOutside: { type: Boolean },
       /** Takes the overlay out of the exclusivity: opening it does not close other overlays and other overlays do not close it. */
       allowMultiple: { type: Boolean },
-      /** Sets aria-expanded, aria-haspopup and aria-controls on the slotted trigger element. */
+      /** Sets aria-expanded, aria-haspopup (from `panelRole` or the role of the content) and aria-controls on the slotted trigger element. */
       triggerAria: { type: Boolean },
       /** Role of the panel, like "dialog". Empty for no role. */
       panelRole: { type: String },
@@ -418,10 +418,17 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
       return;
     }
     target.setAttribute('aria-expanded', this.opened ? 'true' : 'false');
-    if (HASPOPUP_ROLES.includes(this.panelRole)) {
-      target.setAttribute('aria-haspopup', this.panelRole);
+    // Without a panel role, the popup is the content itself when it has one of those roles, like dile-menu.
+    const popupRole = this.panelRole || this._contentElement?.getAttribute('role');
+    if (HASPOPUP_ROLES.includes(popupRole)) {
+      target.setAttribute('aria-haspopup', popupRole);
     } else {
       target.removeAttribute('aria-haspopup');
+    }
+    const contentName = this._contentElement?.localName;
+    if (contentName?.includes('-') && !customElements.get(contentName)) {
+      // Its role is unknown until the element is defined.
+      customElements.whenDefined(contentName).then(() => this._syncTriggerAria());
     }
     // An id reference only works inside the same tree: the slotted content is a sibling of
     // the trigger, the panel lives in the shadow root, so the content is referenced if it has an id.

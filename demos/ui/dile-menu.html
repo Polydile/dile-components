@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-menu component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/menu/menu.js";
+    import "@dile/ui/components/menu-overlay/menu-overlay.js";
+    import "@dile/ui/components/icon/icon.js";
+    import "@dile/iconlib/lucide-icons/copy.js";
+    import "@dile/iconlib/lucide-icons/trash-2.js";
+
+    const log = document.getElementById('log');
+    document.addEventListener('dile-menu-item-selected', (e) => {
+      log.textContent = JSON.stringify(e.detail);
+    });
+
+    // Actions close this menu, the options keep it opened.
+    const view = document.getElementById('view');
+    view.addEventListener('dile-menu-item-selected', (e) => {
+      if (e.detail.type === 'action') {
+        view.close();
+      }
+    });
+
+    const nav = document.getElementById('nav');
+    nav.addEventListener('dile-menu-item-selected', (e) => {
+      nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      e.target.setAttribute('aria-current', 'page');
+    });
+  </script>
+  <style>
+    .box {
+      width: 260px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .sidebar {
+      width: 220px;
+      padding: 0.5rem;
+      background: #263238;
+      color: #eceff1;
+      --dile-menu-item-border-radius: 6px;
+      --dile-menu-item-font-size: 1rem;
+      --dile-menu-item-current-background-color: #1565c0;
+      --dile-menu-item-current-color: #fff;
+    }
+    .styled {
+      --dile-menu-padding: 0.5rem;
+      --dile-menu-item-border-radius: 4px;
+      --dile-menu-item-color: #4a148c;
+      --dile-menu-item-hover-color: #fff;
+      --dile-menu-item-hover-background-color: #7b1fa2;
+      --dile-menu-divider-color: #ce93d8;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-menu component</h1>
+    <p>Enter with <kbd>Tab</kbd>, move with the arrow keys, <kbd>Home</kbd>, <kbd>End</kbd> or the first letters, and accept with <kbd>Enter</kbd> or <kbd>Space</kbd>.</p>
+    <p>Last event: <code id="log">-</code></p>
+
+    <h2>Actions, checkboxes and radios</h2>
+    <dile-menu class="box" aria-label="Edit">
+      <dile-menu-item value="undo">Undo</dile-menu-item>
+      <dile-menu-item value="redo">Redo</dile-menu-item>
+      <dile-menu-divider></dile-menu-divider>
+      <dile-menu-item type="checkbox" value="extensions">Extensions</dile-menu-item>
+      <dile-menu-item type="checkbox" value="addons" checked>Add ons</dile-menu-item>
+      <dile-menu-divider></dile-menu-divider>
+      <dile-menu-item type="radio" value="start" checked>Start</dile-menu-item>
+      <dile-menu-item type="radio" value="end">End</dile-menu-item>
+    </dile-menu>
+
+    <h2>In dile-menu-overlay</h2>
+    <div class="row">
+      <dile-menu-overlay triggerAria focusOnOpen="first" closeOnClickInside closeOnFocusOut>
+        <button slot="trigger" type="button">Actions</button>
+        <dile-menu slot="content" id="actionsMenu" aria-label="Actions">
+          <dile-menu-item value="copy"><dile-icon icon="lucide.copy"></dile-icon>Copy</dile-menu-item>
+          <dile-menu-item value="paste" disabled>Paste (disabled)</dile-menu-item>
+          <dile-menu-divider></dile-menu-divider>
+          <dile-menu-item value="delete"><dile-icon icon="lucide.trash-2"></dile-icon>Delete</dile-menu-item>
+        </dile-menu>
+      </dile-menu-overlay>
+      <dile-menu-overlay id="view" triggerAria focusOnOpen="first" closeOnFocusOut>
+        <button slot="trigger" type="button">View (options keep it opened)</button>
+        <dile-menu slot="content" id="viewMenu" aria-label="View">
+          <dile-menu-item type="checkbox" value="ruler" checked>Ruler</dile-menu-item>
+          <dile-menu-item type="checkbox" value="grid">Grid</dile-menu-item>
+          <dile-menu-divider></dile-menu-divider>
+          <dile-menu-item value="reset">Reset</dile-menu-item>
+        </dile-menu>
+      </dile-menu-overlay>
+    </div>
+
+    <h2>Vertical navigation</h2>
+    <nav class="sidebar" aria-label="Main">
+      <dile-menu id="nav" aria-label="Main">
+        <dile-menu-item value="home" href="#home" aria-current="page">Home</dile-menu-item>
+        <dile-menu-item value="orders" href="#orders">Orders</dile-menu-item>
+        <dile-menu-item value="customers" href="#customers">Customers</dile-menu-item>
+        <dile-menu-divider></dile-menu-divider>
+        <dile-menu-item value="settings" href="#settings">Settings</dile-menu-item>
+      </dile-menu>
+    </nav>
+
+    <h2>Groups with a name</h2>
+    <dile-menu class="box" aria-label="Text">
+      <div role="group" aria-label="Alignment">
+        <dile-menu-item type="radio" value="left" checked>Left</dile-menu-item>
+        <dile-menu-item type="radio" value="right">Right</dile-menu-item>
+      </div>
+      <dile-menu-divider></dile-menu-divider>
+      <div role="group" aria-label="Size">
+        <dile-menu-item type="radio" value="small">Small</dile-menu-item>
+        <dile-menu-item type="radio" value="large" checked>Large</dile-menu-item>
+      </div>
+    </dile-menu>
+
+    <h2>Right to left and styled</h2>
+    <div class="row">
+      <dile-menu class="box" dir="rtl" aria-label="Right to left">
+        <dile-menu-item value="one">One</dile-menu-item>
+        <dile-menu-item type="checkbox" value="two" checked>Two</dile-menu-item>
+      </dile-menu>
+      <dile-menu class="box styled" aria-label="Styled">
+        <dile-menu-item value="one">One</dile-menu-item>
+        <dile-menu-divider></dile-menu-divider>
+        <dile-menu-item type="checkbox" value="two" checked>Two</dile-menu-item>
+      </dile-menu>
+    </div>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

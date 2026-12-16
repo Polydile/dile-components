@@ -18,6 +18,29 @@ describe('dile-menu-overlay', () => {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  it('takes aria-haspopup from the role of the content when there is no panelRole', async () => {
+    const el = await renderMenuOverlay(`
+      <dile-menu-overlay triggerAria>
+        <button slot="trigger">Open</button>
+        <late-menu slot="content"></late-menu>
+      </dile-menu-overlay>
+    `);
+    const trigger = el.querySelector('button');
+    expect(trigger.hasAttribute('aria-haspopup')).toBe(false);
+
+    customElements.define('late-menu', class extends HTMLElement {
+      connectedCallback() {
+        this.setAttribute('role', 'menu');
+      }
+    });
+    await wait(0);
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+
+    el.panelRole = 'dialog';
+    await el.updateComplete;
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+  });
+
   it('renders the trigger and content slots', async () => {
     const el = await renderMenuOverlay(`
       <dile-menu-overlay>
