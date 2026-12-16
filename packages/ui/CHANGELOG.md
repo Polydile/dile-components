@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.6.0 - 2026-12-16
 
 - `dile-menu`: new component with `dile-menu-item`, `dile-menu-group` (a section with a title) and `dile-menu-divider`, an accessible menu to use inside `dile-menu-overlay`, in a vertical navigation or anywhere in the page. The items can be actions, links (`href`), checkboxes or radios (`type`), and dispatch `dile-menu-item-selected`. Navigation with the arrow keys, Home, End and the first letters. An item opens a submenu with another `dile-menu` in its `submenu` slot, and `shortcut` shows its keyboard shortcut after the label.
 - `dile-menu-overlay`: with `triggerAria` and no `panelRole`, the `aria-haspopup` of the trigger comes from the role of the content element when it is `menu`, `listbox`, `tree`, `grid` or `dialog`. Until now it needed `panelRole`.
