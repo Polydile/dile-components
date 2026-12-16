@@ -6,6 +6,8 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - `dile-tabs`: new `icon` property in `dile-tab`, an icon before the label: a `"family.name"` string of `@dile/iconlib` (importing its module) or a Lit template. If your tabs had an `icon` attribute, which was ignored until now, remove it or change it to that format. New `--dile-tab-icon-size`, `--dile-tab-icon-gap`, `--dile-tab-icon-color` and `--dile-tab-selected-icon-color` custom properties.
 - `dile-tabs`: new `--dile-tab-bottom-border-radius`, `--dile-tab-margin`, `--dile-tab-selected-box-shadow` and `--dile-tab-selected-font-weight` custom properties, to style the tabs as pills or as a segmented control. The default look doesn't change.
+- `dile-tabs`: new `collapse-labels` attribute (`collapseLabels` property), off by default. The tabs show only their icons while the labels don't fit in one row, and the labels again as soon as they fit, without any breakpoint to set. The labels are still read by screen readers and shown as tooltips.
+- `dile-tab`: new `icon-only` attribute (`iconOnly` property), to show only the icon of a tab. `dile-tabs` manages it with `collapse-labels`, and it can be used in CSS: `dile-tab[icon-only]`.
 
 ## 4.5.0 - 2026-12-12
 

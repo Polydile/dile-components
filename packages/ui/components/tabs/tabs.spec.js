@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { html, render } from 'lit';
 import './tabs.js';
 import '@dile/iconlib/lucide-icons/clock.js';
@@ -337,6 +337,179 @@ describe('dile-tabs', () => {
       el.style.setProperty('--dile-tab-icon-color', 'blue');
       el.style.setProperty('--dile-tab-selected-icon-color', 'orange');
       expect(colors()).toEqual(['orange', 'blue']);
+    });
+  });
+
+  describe('icon-only', () => {
+    it('hides the label keeping the accessible name, with a tooltip', async () => {
+      await renderTabs('<dile-tabs><dile-tab icon="lucide.clock" icon-only>Clock label</dile-tab></dile-tabs>');
+      const tab = document.querySelector('dile-tab');
+      await tab.updateComplete;
+      expect(tab.shadowRoot.querySelector('.text').getBoundingClientRect().width).toBe(1);
+      await expect.element(page.getByRole('tab', { name: 'Clock label' })).toBeInTheDocument();
+      const control = tab.shadowRoot.querySelector('[role="tab"]');
+      control.dispatchEvent(new PointerEvent('pointerenter'));
+      expect(control.title).toBe('Clock label');
+      tab.iconOnly = false;
+      control.dispatchEvent(new PointerEvent('pointerenter'));
+      expect(control.hasAttribute('title')).toBe(false);
+    });
+
+    it('keeps the label of a tab without icon', async () => {
+      await renderTabs('<dile-tabs><dile-tab icon-only>Clock label</dile-tab></dile-tabs>');
+      expect(document.querySelector('dile-tab').getBoundingClientRect().width).toBeGreaterThan(60);
+    });
+  });
+
+  describe('collapse-labels', () => {
+    const iconTabs = `
+      <dile-tab icon="lucide.clock">First long label</dile-tab>
+      <dile-tab icon="lucide.clock">Second long label</dile-tab>
+      <dile-tab icon="lucide.clock">Third long label</dile-tab>
+    `;
+    const frames = async () => {
+      for (let i = 0; i < 4; i++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    };
+    const collapsed = () => [...document.querySelectorAll('dile-tab')].map((tab) => tab.iconOnly);
+    const all = (value) => [value, value, value];
+    let resizeErrors;
+    const onError = (e) => resizeErrors.push(e.message);
+
+    beforeEach(() => {
+      resizeErrors = [];
+      window.addEventListener('error', onError);
+    });
+    afterEach(() => {
+      window.removeEventListener('error', onError);
+      expect(resizeErrors).toEqual([]);
+    });
+
+    async function renderBox(markup, width = 1000) {
+      document.body.innerHTML = `<div id="box" style="width: ${width}px">${markup}</div>`;
+      await frames();
+      return document.getElementById('box');
+    }
+
+    it('is opt-in: by default the labels are always shown', async () => {
+      await renderBox(`<dile-tabs>${iconTabs}</dile-tabs>`, 100);
+      expect(collapsed()).toEqual(all(false));
+    });
+
+    const layouts = {
+      'a block': (tabs) => tabs,
+      'a box that shrinks to its content': (tabs) => `<div style="display: inline-block; padding: 4px">${tabs}</div>`,
+      'a flex row': (tabs) => `<div style="display: flex"><span>Title</span><div style="padding: 4px">${tabs}</div></div>`,
+      'a flex row, as an item': (tabs) => `<div style="display: flex"><span>Title</span>${tabs}</div>`,
+    };
+    Object.entries(layouts).forEach(([name, layout]) => {
+      it(`collapses and expands with the available space in ${name}`, async () => {
+        const box = await renderBox(layout(`<dile-tabs collapse-labels>${iconTabs}</dile-tabs>`));
+        const height = document.querySelector('dile-tab').offsetHeight;
+        expect(collapsed()).toEqual(all(false));
+
+        box.style.width = '250px';
+        await frames();
+        expect(collapsed()).toEqual(all(true));
+        expect(document.querySelector('dile-tab').offsetHeight).toBe(height);
+
+        box.style.width = '1000px';
+        await frames();
+        expect(collapsed()).toEqual(all(false));
+      });
+    });
+
+    it('collapses exactly when the labels stop fitting', async () => {
+      const box = await renderBox(`<dile-tabs collapse-labels>${iconTabs}</dile-tabs>`);
+      const tabs = [...document.querySelectorAll('dile-tab')];
+      const needed = Math.ceil(tabs[2].getBoundingClientRect().right - tabs[0].getBoundingClientRect().left) + 6;
+      box.style.width = `${needed}px`;
+      await frames();
+      expect(collapsed()).toEqual(all(false));
+      box.style.width = `${needed - 2}px`;
+      await frames();
+      expect(collapsed()).toEqual(all(true));
+    });
+
+    it('starts collapsed when there is no room', async () => {
+      await renderBox(`<dile-tabs collapse-labels>${iconTabs}</dile-tabs>`, 250);
+      expect(collapsed()).toEqual(all(true));
+    });
+
+    it('measures again when a label changes or a tab is removed', async () => {
+      await renderBox(`<dile-tabs collapse-labels>${iconTabs}</dile-tabs>`, 330);
+      expect(collapsed()).toEqual(all(true));
+      const tabs = [...document.querySelectorAll('dile-tab')];
+      tabs.forEach((tab) => { tab.firstChild.data = 'A'; });
+      await frames();
+      expect(collapsed()).toEqual(all(false));
+
+      tabs[0].firstChild.data = 'A label that is far too long for the box';
+      await frames();
+      expect(collapsed()).toEqual(all(true));
+      tabs[0].remove();
+      await frames();
+      expect(collapsed()).toEqual([false, false]);
+      expect(tabs[0].iconOnly).toBe(false);
+    });
+
+    it('measures when the tabs are shown after being hidden', async () => {
+      const box = await renderBox(`<dile-tabs collapse-labels>${iconTabs}</dile-tabs>`, 250);
+      box.style.display = 'none';
+      await frames();
+      box.style.width = '1000px';
+      box.style.display = '';
+      await frames();
+      expect(collapsed()).toEqual(all(false));
+    });
+
+    it('can be turned on and off, and works after moving the element', async () => {
+      const box = await renderBox(`<dile-tabs>${iconTabs}</dile-tabs>`, 250);
+      const el = document.querySelector('dile-tabs');
+      el.collapseLabels = true;
+      await frames();
+      expect(collapsed()).toEqual(all(true));
+      el.collapseLabels = false;
+      await frames();
+      expect(collapsed()).toEqual(all(false));
+
+      el.collapseLabels = true;
+      await frames();
+      const wideBox = document.createElement('div');
+      wideBox.style.width = '1000px';
+      document.body.append(wideBox);
+      wideBox.append(el);
+      await frames();
+      expect(collapsed()).toEqual(all(false));
+      box.append(el);
+      await frames();
+      expect(collapsed()).toEqual(all(true));
+    });
+
+    it('follows its container after being updated while it was disconnected', async () => {
+      const box = await renderBox(`<div id="inner" style="display: inline-block"><dile-tabs collapse-labels>${iconTabs}</dile-tabs></div>`, 250);
+      const el = document.querySelector('dile-tabs');
+      const inner = document.getElementById('inner');
+      el.remove();
+      el.selected = 1;
+      await el.updateComplete;
+      inner.append(el);
+      await frames();
+      expect(collapsed()).toEqual(all(true));
+      box.style.width = '1000px';
+      await frames();
+      expect(collapsed()).toEqual(all(false));
+    });
+
+    it('keeps the focus and the selection when it collapses', async () => {
+      const box = await renderBox(`<dile-tabs collapse-labels selected="1">${iconTabs}</dile-tabs>`);
+      const tab = document.querySelectorAll('dile-tab')[1];
+      tab.focus();
+      box.style.width = '250px';
+      await frames();
+      expect(tab.matches(':focus-within')).toBe(true);
+      expect(tab.selected).toBe(true);
     });
   });
 

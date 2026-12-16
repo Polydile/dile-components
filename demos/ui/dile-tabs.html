@@ -36,6 +36,17 @@
       --dile-tab-font-size: 1.2rem;
     }
 
+    .resizable {
+      width: 400px;
+      max-width: 100%;
+      box-sizing: border-box;
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px dashed #999;
+      overflow: hidden;
+      resize: horizontal;
+    }
+
     .segmented {
       display: inline-block;
       padding: 4px;
@@ -171,6 +182,23 @@
         <dile-tab icon="lucide.clock">Mi Fichaje</dile-tab>
         <dile-tab icon="lucide.building">Gestión</dile-tab>
       </dile-tabs>
+    </div>
+
+    <h2>Collapse the labels without enough room</h2>
+    <p>With <code>collapse-labels</code> only the icons are shown while the labels don't fit. Drag the corner of the dashed box to resize it.</p>
+    <div class="resizable">
+      <dile-tabs selected="0" id="tabs8" collapse-labels aria-label="Collapsible sections">
+        <dile-tab icon="lucide.clock">My time</dile-tab>
+        <dile-tab icon="lucide.building">Management</dile-tab>
+      </dile-tabs>
+    </div>
+    <div class="resizable">
+      <div class="segmented">
+        <dile-tabs selected="0" id="tabs9" collapse-labels aria-label="Collapsible segmented sections">
+          <dile-tab icon="lucide.clock">Mi Fichaje</dile-tab>
+          <dile-tab icon="lucide.building">Gestión</dile-tab>
+        </dile-tabs>
+      </div>
     </div>
     <footer><a href="../index.html">Back</a></footer>
   </div>

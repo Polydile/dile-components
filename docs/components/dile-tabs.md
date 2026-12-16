@@ -46,11 +46,13 @@ Use the component
 - **attrForSelected**: This property tells the ```<dile-tabs>``` component which attribute need to match the ```selected``` property to set the active tab. By default ```atrrForSelected``` is ```undefined```. In that case the ```selected``` property should be an integer and match to the index of the tab. If you set ```atrrForSelected``` with a value, then the ```selected``` property will be matched with the value of the attribute named in ```attrForSelected```.
 - **selectorId** (optional): A property to link this component to a dile-pages component and change automaticaly the page when this component updates. The dile-pages component also needs to have a selectorId attribute with the same value. When a form shows an error in a field inside a hidden page, `dile-pages` selects that page and its tab (see [fields inside collapsed containers](/mixins/dile-form-mixin/#fields-inside-collapsed-containers)).
 - **hashSelection**: Boolean property. Connects the tabs component with the URL hash. When the component detects changes in the URL hash, it automatically changes its selected tab. Additionally, when a tab is selected, the component updates the URL hash.
+- **collapseLabels**: Boolean property, `false` by default. Exposed via `collapse-labels`. Shows only the icons of the tabs while their labels don't fit in one row. See [only icons without enough room](#only-icons-without-enough-room).
 
 ### dile-tab properties
 
 - **href**: Optional. When set, the tab renders a native link (`<a>`) pointing to this URL, so clicking it performs a classic browser navigation. The tab keeps exactly the same look as any other tab.
 - **icon**: Optional. Icon shown before the label: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `"lucide.clock"`, importing its module), or a Lit template set as a property (`.icon=${clockIcon}`). See [tabs with icons](#tabs-with-icons).
+- **iconOnly**: Boolean, `false` by default. Exposed via `icon-only`. Shows only the icon of the tab; it is ignored without an `icon`. `dile-tabs` manages it when it has `collapse-labels`.
 - **target**: Optional. The `target` attribute for the link (e.g. `_blank`). Only used when `href` is set.
 - **tabbable**: Boolean, `true` by default. If the tab is in the tab sequence of the page. `dile-tabs` manages it, keeping it `true` on only one of its tabs.
 - **controls**: Optional. The id of the panel controlled by the tab, used to link them for assistive technologies (`aria-controls`). The panel must be in the same DOM scope as the tab.
@@ -88,6 +90,34 @@ import '@dile/iconlib/lucide-icons/building.js';
 ```
 
 The icon has the color of the text of the tab, also when it is selected, unless you set its own color with the CSS custom properties. It is hidden from screen readers, so always write a label.
+
+## Only icons without enough room
+
+By default the labels are always shown. Add the `collapse-labels` attribute to show only the icons while the labels don't fit in one row:
+
+```html
+<dile-tabs selected="0" collapse-labels>
+  <dile-tab icon="lucide.clock">My time</dile-tab>
+  <dile-tab icon="lucide.building">Management</dile-tab>
+</dile-tabs>
+```
+
+There is no breakpoint to set: the tabs measure the room they have in their container, and the labels come back as soon as they fit. They measure again when the container is resized or when the tabs or their labels change.
+
+- All the tabs collapse at the same time, except the ones without an `icon`, which keep their label.
+- The container has to limit the width of the tabs. In one with `width: max-content`, they always have room.
+- The hidden labels are still read by screen readers, and are shown as a tooltip on hover.
+
+The collapsed tabs have the `icon-only` attribute, so you can give them other styles:
+
+```css
+dile-tab[icon-only] {
+  --dile-tab-padding: 8px;
+  --dile-tab-icon-size: 1.5em;
+}
+```
+
+To decide yourself when the labels are hidden, don't use `collapse-labels` and set `icon-only` on each `dile-tab`.
 
 ## Tabs as links
 
@@ -393,6 +423,30 @@ With rounded bottom corners, no selection line and a transparent background, the
 </style>
 <div class="segmented">
   <dile-tabs selected="0" aria-label="Sections">
+    <dile-tab icon="lucide.clock">My time</dile-tab>
+    <dile-tab icon="lucide.building">Management</dile-tab>
+  </dile-tabs>
+</div>
+```
+
+### Only icons without enough room demo
+
+Drag the corner of the dashed box to resize it.
+
+```html:preview
+<style>
+.resizable {
+  width: 400px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px dashed #999;
+  overflow: hidden;
+  resize: horizontal;
+}
+</style>
+<div class="resizable">
+  <dile-tabs selected="0" collapse-labels aria-label="Collapsible sections">
     <dile-tab icon="lucide.clock">My time</dile-tab>
     <dile-tab icon="lucide.building">Management</dile-tab>
   </dile-tabs>

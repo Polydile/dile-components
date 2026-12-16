@@ -52,6 +52,11 @@ export class DileTab  extends DileSelectableItem(LitElement) {
        * @type {string|import('lit').TemplateResult}
        */
       icon: { type: String },
+      /**
+       * Shows only the icon. The label still names the tab for screen readers and is shown as a tooltip.
+       * Ignored without an `icon`. `dile-tabs` manages it when it has `collapse-labels`. Attribute `icon-only`.
+       */
+      iconOnly: { type: Boolean, reflect: true, attribute: 'icon-only' },
       /** If this tab is in the page tab sequence. dile-tabs keeps it true only on one of its tabs */
       tabbable: { type: Boolean, attribute: false },
       /** Id of the panel controlled by this tab (resolved in the same DOM scope as the tab) */
@@ -64,6 +69,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
   constructor() {
     super();
     this.tabbable = true;
+    this.iconOnly = false;
   }
 
   static get styles() {
@@ -111,6 +117,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
         white-space: nowrap;
       }
       .with-icon {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: var(--dile-tab-icon-gap, 0.5em);
@@ -118,6 +125,13 @@ export class DileTab  extends DileSelectableItem(LitElement) {
       }
       dile-icon {
         flex: none;
+      }
+      :host([icon-only]) .text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
       }
       .selected {
         background-color: var(--dile-tab-selected-background-color, var(--dile-primary-dark-color, #888));
@@ -157,6 +171,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
           role="tab"
           aria-selected="${ariaSelected}"
           tabindex="${tabindex}"
+          @pointerenter="${this._updateTooltip}"
           @click="${this.select}"
           @keydown="${this._onLinkKeydown}"
         >${this.tabTemplate}</a>
@@ -169,6 +184,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
         role="tab"
         aria-selected="${ariaSelected}"
         tabindex="${tabindex}"
+        @pointerenter="${this._updateTooltip}"
         @click="${this.select}"
       >${this.tabTemplate}</button>
     `;
@@ -179,7 +195,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
     if (!this.icon) {
       return html`<slot></slot>`;
     }
-    return html`<span class="with-icon"><dile-icon .icon="${this.icon}" aria-hidden="true"></dile-icon><span><slot></slot></span></span>`;
+    return html`<span class="with-icon"><dile-icon .icon="${this.icon}" aria-hidden="true"></dile-icon><span class="text"><slot></slot></span></span>`;
   }
 
   /** @private Template of the label and the selection line. */
@@ -190,6 +206,16 @@ export class DileTab  extends DileSelectableItem(LitElement) {
         <span class="mark ${this.selected ? 'markselected' : ''}"></span>
       </span>
     `;
+  }
+
+  /** Shows the label as a tooltip while it is hidden. */
+  _updateTooltip(e) {
+    const label = this.icon && this.iconOnly ? this.textContent.trim() : '';
+    if (label) {
+      e.currentTarget.title = label;
+    } else {
+      e.currentTarget.removeAttribute('title');
+    }
   }
 
   // A native link is only activated with Enter

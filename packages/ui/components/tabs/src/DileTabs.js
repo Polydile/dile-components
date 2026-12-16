@@ -1,14 +1,26 @@
 import { html, css, LitElement } from "lit";
 import { DileSelectable } from "../../../mixins/selectable/index.js";
+import { CollapseLabelsController } from "./CollapseLabelsController.js";
 
 /**
  * Tab bar (`tablist` role) that manages the selection of its `dile-tab` children. It follows the
  * WAI-ARIA tabs pattern with manual activation: the arrows, Home and End move the focus, Enter or
- * Space select. Link it with `dile-pages` through `selectorId` to switch pages.
+ * Space select. Link it with `dile-pages` through `selectorId` to switch pages. With `collapse-labels`,
+ * it shows only the icons of the tabs while there is no room for their labels.
  *
  * @slot - The `dile-tab` elements.
  */
 export class DileTabs extends DileSelectable(LitElement) {
+  static get properties() {
+    return {
+      /**
+       * Shows only the icons of the tabs while their labels don't fit in one row, and the labels again as soon as
+       * they fit. The tabs without an `icon` keep their label. Attribute `collapse-labels`.
+       */
+      collapseLabels: { type: Boolean, attribute: 'collapse-labels' },
+    };
+  }
+
   static get styles() {
     return css`
       :host {
@@ -19,6 +31,8 @@ export class DileTabs extends DileSelectable(LitElement) {
 
   constructor() {
     super();
+    this.collapseLabels = false;
+    this._collapseLabelsController = new CollapseLabelsController(this);
     this.addEventListener('keydown', this._onKeydown);
     this.addEventListener('focusin', () => this._updateTabbable());
     this.addEventListener('focusout', this._onFocusOut);
@@ -32,7 +46,12 @@ export class DileTabs extends DileSelectable(LitElement) {
   }
 
   render() {
-    return html`<slot @slotchange="${() => this._updateTabbable()}"></slot>`;
+    return html`<slot @slotchange="${this._onSlotChange}"></slot>`;
+  }
+
+  _onSlotChange() {
+    this._updateTabbable();
+    this._collapseLabelsController.refresh();
   }
 
   setSelectedItem() {
