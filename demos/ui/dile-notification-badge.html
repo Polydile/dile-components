@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-notification-badge component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/notification-badge/notification-badge.js";
+    import "@dile/ui/components/avatar/avatar.js";
+    import "@dile/ui/components/button/button.js";
+    import "@dile/ui/components/icon/icon.js";
+    import "@dile/iconlib/lucide-icons/bell.js";
+
+    const counter = document.getElementById('counter');
+    document.getElementById('add').addEventListener('click', () => counter.count++);
+    document.getElementById('clear').addEventListener('click', () => counter.count = 0);
+  </script>
+  <style>
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .box {
+      padding: 1rem 1.5rem;
+      border-radius: 4px;
+      background: #ddd;
+      color: #303030;
+    }
+    dile-avatar {
+      --dile-avatar-size: 48px;
+    }
+    .online {
+      --dile-notification-badge-background-color: #2e7d32;
+      --dile-notification-badge-dot-size: 12px;
+      --dile-notification-badge-border-width: 2px;
+    }
+    .styled {
+      --dile-notification-badge-background-color: #1565c0;
+      --dile-notification-badge-size: 24px;
+      --dile-notification-badge-font-size: 14px;
+      --dile-notification-badge-border-radius: 6px;
+      --dile-notification-badge-border-width: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-notification-badge component</h1>
+
+    <h2>Default</h2>
+    <dile-notification-badge count="5" label="5 unread notifications"><div class="box">Inbox</div></dile-notification-badge>
+
+    <h2>Circular overlap</h2>
+    <div class="row">
+      <dile-notification-badge count="5" overlap="circular"><dile-avatar initial="J"></dile-avatar></dile-notification-badge>
+      <dile-notification-badge count="120" overlap="circular"><dile-avatar initial="M"></dile-avatar></dile-notification-badge>
+      <dile-notification-badge class="online" dot label="Online" overlap="circular" position="bottom-end"><dile-avatar initial="A"></dile-avatar></dile-notification-badge>
+    </div>
+
+    <h2>Max, show-zero and dot</h2>
+    <div class="row">
+      <dile-notification-badge count="120"><div class="box">count="120"</div></dile-notification-badge>
+      <dile-notification-badge count="12" max="9"><div class="box">count="12" max="9"</div></dile-notification-badge>
+      <dile-notification-badge count="1500" max="0"><div class="box">count="1500" max="0"</div></dile-notification-badge>
+      <dile-notification-badge count="0"><div class="box">count="0"</div></dile-notification-badge>
+      <dile-notification-badge count="0" show-zero><div class="box">count="0" show-zero</div></dile-notification-badge>
+      <dile-notification-badge dot><div class="box">dot</div></dile-notification-badge>
+    </div>
+
+    <h2>Position</h2>
+    <div class="row">
+      <dile-notification-badge count="5"><div class="box">top-end</div></dile-notification-badge>
+      <dile-notification-badge count="5" position="top-start"><div class="box">top-start</div></dile-notification-badge>
+      <dile-notification-badge count="5" position="bottom-end"><div class="box">bottom-end</div></dile-notification-badge>
+      <dile-notification-badge count="5" position="bottom-start"><div class="box">bottom-start</div></dile-notification-badge>
+      <dile-notification-badge count="5" dir="rtl"><div class="box">top-end in rtl</div></dile-notification-badge>
+    </div>
+
+    <h2>Updating the count</h2>
+    <div class="row">
+      <dile-notification-badge id="counter" count="3"><dile-icon icon="lucide.bell"></dile-icon></dile-notification-badge>
+      <dile-button id="add">Add one</dile-button>
+      <dile-button id="clear">Mark all as read</dile-button>
+    </div>
+
+    <h2>Styled</h2>
+    <dile-notification-badge class="styled" count="8"><div class="box">Styled</div></dile-notification-badge>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

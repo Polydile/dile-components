@@ -4,6 +4,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+- `dile-notification-badge`: new component that attaches a badge to a corner of its slotted content, like an avatar or a button, with a counter or a dot. Configurable with the `count`, `max`, `showZero`, `dot`, `position`, `overlap` (`circular` for round content) and `label` (text for screen readers) properties, the `--dile-notification-badge-*` custom properties and the `badge` part.
 - `dile-pulse`: new component that plays a repeated pulse effect on its slotted content. Configurable with the `scale`, `opacity`, `ring`, `duration`, `delay`, `iterations`, `disabled` and `hover` (pulses only with the pointer over it or the keyboard focus inside) properties, and the `--dile-pulse-*` custom properties. Without animation when the user prefers reduced motion.
 - `dile-tabs`: new `icon` property in `dile-tab`, an icon before the label: a `"family.name"` string of `@dile/iconlib` (importing its module) or a Lit template. If your tabs had an `icon` attribute, which was ignored until now, remove it or change it to that format. New `--dile-tab-icon-size`, `--dile-tab-icon-gap`, `--dile-tab-icon-color` and `--dile-tab-selected-icon-color` custom properties.
 - `dile-tabs`: new `--dile-tab-bottom-border-radius`, `--dile-tab-margin`, `--dile-tab-selected-box-shadow` and `--dile-tab-selected-font-weight` custom properties, to style the tabs as pills or as a segmented control. The default look doesn't change.
