@@ -3,7 +3,7 @@ title: Tabs
 package: '@dile/ui'
 element: '&lt;dile-tabs&gt;'
 status: stable
-summary: Tab navigation component with index or attribute-based selection. Supports URL hash linking and integration with page components.
+summary: Tab navigation component with optional icons and index or attribute-based selection. Supports URL hash linking and integration with page components.
 tags: menu
 ---
 
@@ -50,6 +50,7 @@ Use the component
 ### dile-tab properties
 
 - **href**: Optional. When set, the tab renders a native link (`<a>`) pointing to this URL, so clicking it performs a classic browser navigation. The tab keeps exactly the same look as any other tab.
+- **icon**: Optional. Icon shown before the label: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `"lucide.clock"`, importing its module), or a Lit template set as a property (`.icon=${clockIcon}`). See [tabs with icons](#tabs-with-icons).
 - **target**: Optional. The `target` attribute for the link (e.g. `_blank`). Only used when `href` is set.
 - **tabbable**: Boolean, `true` by default. If the tab is in the tab sequence of the page. `dile-tabs` manages it, keeping it `true` on only one of its tabs.
 - **controls**: Optional. The id of the panel controlled by the tab, used to link them for assistive technologies (`aria-controls`). The panel must be in the same DOM scope as the tab.
@@ -68,6 +69,25 @@ The next example show how to use the attrForSelected property.
   <dile-tab name="contact">Contact</dile-tab>
 </dile-tabs>
 ```
+
+## Tabs with icons
+
+Set the `icon` attribute on each `dile-tab`, in the `"family.name"` format of [dile-iconlib](/icons/dile-iconlib/), and import the modules of the icons.
+
+```javascript
+import '@dile/ui/components/tabs/tabs.js';
+import '@dile/iconlib/lucide-icons/clock.js';
+import '@dile/iconlib/lucide-icons/building.js';
+```
+
+```html
+<dile-tabs selected="0">
+  <dile-tab icon="lucide.clock">My time</dile-tab>
+  <dile-tab icon="lucide.building">Management</dile-tab>
+</dile-tabs>
+```
+
+The icon has the color of the text of the tab, also when it is selected, unless you set its own color with the CSS custom properties. It is hidden from screen readers, so always write a label.
 
 ## Tabs as links
 
@@ -133,11 +153,19 @@ Custom property | Description | Default
 --dile-tab-selected-line-height | Defines selected tab line height | 5px
 --dile-tab-selected-line-color | Defines selected tab line color | var(--dile-secondary-color) fallback to #333
 --dile-tab-border-radius | Tab top-left & top-right border radius | 4px
+--dile-tab-bottom-border-radius | Tab bottom-left & bottom-right border radius. Use it with `--dile-tab-selected-line-height: 0` | 0
+--dile-tab-margin | Margin of each tab, which separates it from the others | 0 3px
 --dile-tab-border | Unselected tab border | none
 --dile-tab-selected-border | Selected tab border | none
+--dile-tab-selected-box-shadow | Selected tab box shadow | none
 --dile-tab-font-weight | Tab font weight | normal
+--dile-tab-selected-font-weight | Selected tab font weight | var(--dile-tab-font-weight) fallback to normal
 --dile-tab-font-size | Tab font size | 1rem
 --dile-tab-text-transform | Tab text transform | uppercase
+--dile-tab-icon-size | Icon size, relative to the tab font size by default | 1.25em
+--dile-tab-icon-gap | Space between the icon and the label | 0.5em
+--dile-tab-icon-color | Icon color | var(--dile-tab-text-color), then var(--dile-on-primary-color) fallback to #666
+--dile-tab-selected-icon-color | Icon color of the selected tab | var(--dile-tab-selected-text-color), then var(--dile-on-primary-dark-color) fallback to #000
 --dile-tab-focus-ring-width | Width of the keyboard focus ring | 2px
 --dile-tab-focus-ring-color | Color of the keyboard focus ring | currentColor
 --dile-tab-focus-ring-offset | Offset of the keyboard focus ring. Negative values draw it inside the tab | -2px
@@ -290,9 +318,9 @@ main.selectionlayout dile-pages h2 {
 </style>
 <main class="selectionlayout">
   <dile-tabs id="select2" attrForSelected="name" selectorId="selector" selected="home">
-    <dile-tab icon="label_important" name="home">Home</dile-tab>
-    <dile-tab icon="label_important" name="about">About</dile-tab>
-    <dile-tab icon="label_important" name="contact">Contact</dile-tab>
+    <dile-tab name="home">Home</dile-tab>
+    <dile-tab name="about">About</dile-tab>
+    <dile-tab name="contact">Contact</dile-tab>
   </dile-tabs>
   <dile-pages tabpanels attrForSelected="name" selectorId="selector" selected="home">
     <div name="home">
@@ -321,4 +349,52 @@ Each tab navigates to its `href` like a regular link, keeping the tab styles.
   <dile-tab name="lit" href="https://lit.dev" target="_blank">Lit</dile-tab>
   <dile-tab name="mdn" href="https://developer.mozilla.org" target="_blank">MDN</dile-tab>
 </dile-tabs>
+```
+
+### Tabs with icons demo
+
+```html:preview
+<script type="module">
+import '@dile/iconlib/lucide-icons/clock.js';
+import '@dile/iconlib/lucide-icons/building.js';
+</script>
+<dile-tabs selected="0">
+  <dile-tab icon="lucide.clock">My time</dile-tab>
+  <dile-tab icon="lucide.building">Management</dile-tab>
+</dile-tabs>
+```
+
+### Segmented control style
+
+With rounded bottom corners, no selection line and a transparent background, the tabs look like a segmented control. The grey box is only a container of the page with a background.
+
+```html:preview
+<style>
+.segmented {
+  display: inline-block;
+  padding: 4px;
+  border: 1px solid #e0e2ea;
+  border-radius: 12px;
+  background-color: #f1f2f7;
+  --dile-tab-text-color: #4b5563;
+  --dile-tab-background-color: transparent;
+  --dile-tab-selected-text-color: #14401f;
+  --dile-tab-selected-background-color: #fff;
+  --dile-tab-selected-line-height: 0;
+  --dile-tab-border-radius: 8px;
+  --dile-tab-bottom-border-radius: 8px;
+  --dile-tab-margin: 0;
+  --dile-tab-padding: 8px 14px;
+  --dile-tab-font-size: 0.9rem;
+  --dile-tab-font-weight: 500;
+  --dile-tab-selected-font-weight: 700;
+  --dile-tab-text-transform: none;
+}
+</style>
+<div class="segmented">
+  <dile-tabs selected="0" aria-label="Sections">
+    <dile-tab icon="lucide.clock">My time</dile-tab>
+    <dile-tab icon="lucide.building">Management</dile-tab>
+  </dile-tabs>
+</div>
 ```

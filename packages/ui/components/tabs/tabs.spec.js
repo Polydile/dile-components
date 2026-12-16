@@ -1,6 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
+import { html, render } from 'lit';
 import './tabs.js';
+import '@dile/iconlib/lucide-icons/clock.js';
 
 describe('dile-tabs', () => {
   afterEach(() => {
@@ -274,6 +276,90 @@ describe('dile-tabs', () => {
       expect(styles.outlineWidth).toBe('4px');
       expect(styles.outlineColor).toBe('rgb(255, 0, 0)');
     });
+  });
+
+  describe('icon', () => {
+    async function renderTab(markup) {
+      document.body.innerHTML = markup;
+      const tab = document.querySelector('dile-tab');
+      await tab.updateComplete;
+      return tab;
+    }
+
+    it('renders no icon by default', async () => {
+      const tab = await renderTab('<dile-tab>One</dile-tab>');
+      expect(tab.shadowRoot.querySelector('dile-icon')).toBe(null);
+    });
+
+    it('renders a decorative dile-iconlib icon before the label, in buttons and links', async () => {
+      for (const href of ['', 'href="#one"']) {
+        const tab = await renderTab(`<dile-tab icon="lucide.clock" ${href}>One</dile-tab>`);
+        const icon = tab.shadowRoot.querySelector('[role="tab"] dile-icon');
+        await icon.updateComplete;
+        expect(icon.getAttribute('aria-hidden')).toBe('true');
+        expect(icon.shadowRoot.querySelector('dile-iconlib').getAttribute('icon')).toBe('lucide.clock');
+        const slot = tab.shadowRoot.querySelector('slot');
+        expect(icon.getBoundingClientRect().right).toBeLessThan(slot.parentElement.getBoundingClientRect().left);
+      }
+    });
+
+    it('accepts a Lit template', async () => {
+      render(html`<dile-tab .icon=${html`<svg id="custom"></svg>`}>One</dile-tab>`, document.body);
+      const tab = document.querySelector('dile-tab');
+      await tab.updateComplete;
+      const icon = tab.shadowRoot.querySelector('dile-icon');
+      await icon.updateComplete;
+      expect(icon.shadowRoot.querySelector('#custom')).not.toBe(null);
+    });
+
+    it('adds and removes the icon keeping the label', async () => {
+      const tab = await renderTab('<dile-tab>One</dile-tab>');
+      tab.icon = 'lucide.clock';
+      await tab.updateComplete;
+      expect(tab.shadowRoot.querySelector('dile-icon')).not.toBe(null);
+      expect(tab.shadowRoot.querySelector('slot').assignedNodes()[0].textContent).toBe('One');
+      tab.icon = '';
+      await tab.updateComplete;
+      expect(tab.shadowRoot.querySelector('dile-icon')).toBe(null);
+    });
+
+    it('uses the text colors of each state unless the icon has its own', async () => {
+      const el = await renderTabs(`
+        <dile-tabs selected="0" style="--dile-tab-text-color: red; --dile-tab-selected-text-color: green;">
+          <dile-tab icon="lucide.clock">One</dile-tab>
+          <dile-tab icon="lucide.clock">Two</dile-tab>
+        </dile-tabs>
+      `);
+      const tabs = [...el.querySelectorAll('dile-tab')];
+      await Promise.all(tabs.map((tab) => tab.updateComplete));
+      const colors = () => tabs.map((tab) => getComputedStyle(tab.shadowRoot.querySelector('dile-icon')).getPropertyValue('--dile-icon-color'));
+      expect(colors()).toEqual(['green', 'red']);
+      el.style.setProperty('--dile-tab-icon-color', 'blue');
+      el.style.setProperty('--dile-tab-selected-icon-color', 'orange');
+      expect(colors()).toEqual(['orange', 'blue']);
+    });
+  });
+
+  it('can be styled as pills', async () => {
+    const el = await renderTabs(`
+      <dile-tabs selected="0" style="
+        --dile-tab-border-radius: 8px; --dile-tab-bottom-border-radius: 8px; --dile-tab-selected-line-height: 0;
+        --dile-tab-margin: 0; --dile-tab-font-weight: 500; --dile-tab-selected-font-weight: 700;
+        --dile-tab-selected-box-shadow: 0 1px 2px red;">
+        <dile-tab>One</dile-tab>
+        <dile-tab>Two</dile-tab>
+      </dile-tabs>
+    `);
+    const tabs = [...el.querySelectorAll('dile-tab')];
+    await Promise.all(tabs.map((tab) => tab.updateComplete));
+    tabs.forEach((tab) => tab.shadowRoot.querySelector('.tab').getAnimations().forEach((animation) => animation.finish()));
+    const [selected, other] = tabs.map((tab) => getComputedStyle(tab.shadowRoot.querySelector('[role="tab"]')));
+    expect(selected.borderRadius).toBe('8px');
+    expect(other.borderRadius).toBe('8px');
+    expect([selected.fontWeight, other.fontWeight]).toEqual(['700', '500']);
+    expect(selected.boxShadow).not.toBe('none');
+    expect(other.boxShadow).toBe('none');
+    expect(getComputedStyle(tabs[0]).margin).toBe('0px');
   });
 
   describe('aria-controls', () => {

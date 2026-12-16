@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="../css/style.css">
   <script type="module">
     import "@dile/ui/components/tabs/tabs.js";
+    import "@dile/iconlib/lucide-icons/clock.js";
+    import "@dile/iconlib/lucide-icons/building.js";
   </script>
   <style>
     p {
@@ -32,6 +34,27 @@
       --dile-tab-selected-line-color: rgb(22, 87, 218);
       --dile-tab-selected-line-height: 3px;
       --dile-tab-font-size: 1.2rem;
+    }
+
+    .segmented {
+      display: inline-block;
+      padding: 4px;
+      border: 1px solid #e0e2ea;
+      border-radius: 12px;
+      background-color: #f1f2f7;
+      --dile-tab-text-color: #4b5563;
+      --dile-tab-background-color: transparent;
+      --dile-tab-selected-text-color: #14401f;
+      --dile-tab-selected-background-color: #fff;
+      --dile-tab-selected-line-height: 0;
+      --dile-tab-border-radius: 8px;
+      --dile-tab-bottom-border-radius: 8px;
+      --dile-tab-margin: 0;
+      --dile-tab-padding: 8px 14px;
+      --dile-tab-font-size: 0.9rem;
+      --dile-tab-font-weight: 500;
+      --dile-tab-selected-font-weight: 700;
+      --dile-tab-text-transform: none;
     }
   </style>
 </head>
@@ -134,6 +157,21 @@
       <dile-tab name="index" href="../index.html">Demos index</dile-tab>
       <dile-tab name="lit" href="https://lit.dev" target="_blank">Lit (new window)</dile-tab>
     </dile-tabs>
+
+    <h2>Tabs with icons</h2>
+    <dile-tabs selected="0" id="tabs6">
+      <dile-tab icon="lucide.clock">My time</dile-tab>
+      <dile-tab icon="lucide.building">Management</dile-tab>
+    </dile-tabs>
+
+    <h2>Segmented control style</h2>
+    <p>The grey box is a container of the page: the tabs are styled only with CSS custom properties.</p>
+    <div class="segmented">
+      <dile-tabs selected="0" id="tabs7" aria-label="Sections">
+        <dile-tab icon="lucide.clock">Mi Fichaje</dile-tab>
+        <dile-tab icon="lucide.building">Gestión</dile-tab>
+      </dile-tabs>
+    </div>
     <footer><a href="../index.html">Back</a></footer>
   </div>
 </body>
