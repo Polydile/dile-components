@@ -68,6 +68,12 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
       ::slotted(*) {
         flex-shrink: 0;
       }
+      .snap {
+        scroll-snap-type: x mandatory;
+      }
+      .snap ::slotted(*) {
+        scroll-snap-align: start;
+      }
       button {
         position: absolute;
         inset-block: 0;
@@ -114,6 +120,8 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
       accessibleLabel: { type: String, attribute: 'accessible-label' },
       /** Number of elements that each button, `scrollToNext()` and `scrollToPrevious()` move. With `0`, they move all the visible ones. */
       step: { type: Number },
+      /** When the scroll stops, also after a swipe, the row always rests with an element aligned to its start. */
+      snap: { type: Boolean },
       _atStart: { state: true },
       _atEnd: { state: true },
     };
@@ -123,6 +131,7 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
     super();
     this.accessibleLabel = '';
     this.step = 0;
+    this.snap = false;
     this._atStart = true;
     this._atEnd = true;
     this._items = [];
@@ -152,7 +161,7 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
   render() {
     return html`
       <div
-        class="scroller"
+        class="scroller ${this.snap ? 'snap' : ''}"
         part="scroller"
         role=${this.accessibleLabel ? 'group' : nothing}
         aria-label=${this.accessibleLabel || nothing}
@@ -210,7 +219,10 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
       return;
     }
     const [box] = hiddenBoxes;
-    if (box) {
+    if (box && this.snap && box.end - box.start <= end - start) {
+      // Snap aligns the start of the elements: the first one that keeps the last hidden one fully visible
+      this._scrollToBox(boxes.find(({ start: boxStart }) => boxStart >= box.end - (end - start) - TOLERANCE) ?? box, 'start');
+    } else if (box) {
       this._scrollToBox(box, Math.abs(box.end - end) <= TOLERANCE ? 'start' : 'end');
     }
   }

@@ -4,7 +4,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
-- `dile-horizontal-scroll`: new component that shows its slotted elements (cards, images or any other element) in one row that scrolls horizontally, with previous and next buttons that are only shown when there is more content on their side. It has the `step` (number of elements that each button moves, all the visible ones by default) and `accessibleLabel` properties, the `scrollToNext()` and `scrollToPrevious()` methods, the `dile-horizontal-scroll-end` event, the `--dile-horizontal-scroll-*` custom properties and the `scroller`, `button`, `previous` and `next` parts.
+- `dile-horizontal-scroll`: new component that shows its slotted elements (cards, images or any other element) in one row that scrolls horizontally, with previous and next buttons that are only shown when there is more content on their side. It has the `step` (number of elements that each button moves, all the visible ones by default), `snap` (the row always rests with an element aligned to its start, also after a swipe) and `accessibleLabel` properties, the `scrollToNext()` and `scrollToPrevious()` methods, the `dile-horizontal-scroll-end` event, the `--dile-horizontal-scroll-*` custom properties and the `scroller`, `button`, `previous` and `next` parts.
 - `DileSmoothScroll` mixin, `dile-smooth-scroll`: `smoothScrollElementIntoView()` accepts the alignment options of `scrollIntoView()` as its second parameter, like `{ block: 'nearest', inline: 'start' }`.
 
 ## 4.0.3 - 2026-12-11

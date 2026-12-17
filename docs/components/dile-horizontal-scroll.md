@@ -50,6 +50,7 @@ Each button is only shown when there is more content on its side. When all the e
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `step` | `Number` | `0` | Number of elements that each button moves, also used by `scrollToNext()` and `scrollToPrevious()`. With `0`, they move all the visible ones. |
+| `snap` | `Boolean` | `false` | When the scroll stops, the row always rests with an element aligned to its start. |
 | `accessibleLabel` | `String` | `""` | Accessible name of the row for screen readers. Exposed via `accessible-label`. |
 
 ### Elements moved by each button
@@ -63,6 +64,18 @@ By default, each button moves as many elements as there are visible, so the user
 ```
 
 With `step`, the element reached goes to the start of the row in both directions, except at the end of the row, where there may not be enough content to align it. Use a `step` that is not greater than the number of visible elements, so none is skipped.
+
+### Aligning the elements after a swipe
+
+By default, when the user swipes, the row stops wherever the movement ends, maybe with an element cut at the start. With `snap`, it always rests with an element aligned to the start of the row, or at the end of the row.
+
+```html
+<dile-horizontal-scroll snap>
+  ...
+</dile-horizontal-scroll>
+```
+
+It uses the native CSS scroll snap and applies to any way of scrolling: touch, trackpad, keyboard, buttons and methods. So the other alignments, like the `inline: 'center'` of `smoothScrollElementIntoView()`, end at the start of an element. It can be combined with `step`, which only sets how much the buttons move.
 
 ## Methods
 
@@ -168,6 +181,25 @@ The component also exposes the `scroller`, `button` (both buttons), `previous` a
   <div class="scroll-box">Box 6</div>
   <div class="scroll-box">Box 7</div>
   <div class="scroll-box">Box 8</div>
+</dile-horizontal-scroll>
+```
+
+### Snap
+
+Swipe, or scroll with the trackpad: the row always rests with a box aligned to its start.
+
+```html:preview
+<dile-horizontal-scroll snap accessible-label="Boxes with snap">
+  <div class="scroll-box">Box 1</div>
+  <div class="scroll-box">Box 2</div>
+  <div class="scroll-box">Box 3</div>
+  <div class="scroll-box">Box 4</div>
+  <div class="scroll-box">Box 5</div>
+  <div class="scroll-box">Box 6</div>
+  <div class="scroll-box">Box 7</div>
+  <div class="scroll-box">Box 8</div>
+  <div class="scroll-box">Box 9</div>
+  <div class="scroll-box">Box 10</div>
 </dile-horizontal-scroll>
 ```
 

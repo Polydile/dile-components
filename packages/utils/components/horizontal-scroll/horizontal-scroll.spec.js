@@ -192,6 +192,43 @@ describe('dile-horizontal-scroll', () => {
     expect(scrollerOf(el).scrollLeft).toBe(0);
   });
 
+  describe('snap', () => {
+    it('rests with an element at the start of the row, only with snap', async () => {
+      mockReducedMotion(true);
+      const free = await createScroll();
+      await act(free, () => scrollerOf(free).scrollTo(250, 0));
+      expect(scrollerOf(free).scrollLeft).toBe(250);
+
+      const el = await createScroll({ attributes: 'snap' });
+      await act(el, () => scrollerOf(el).scrollTo(250, 0));
+      expect(scrollerOf(el).scrollLeft).toBe(220);
+      await act(el, () => scrollerOf(el).scrollTo(5000, 0));
+      expect(visibleButtons(el)).toEqual(['previous']);
+    });
+
+    it('moves with the buttons without skipping elements', async () => {
+      mockReducedMotion(true);
+      // Row of 290px: 2 items fit, and the 3rd one is cut
+      const el = await createScroll({ items: 7, attributes: 'snap', style: 'width: 290px' });
+      expect(await positionsOf(el, ['scrollToNext', 'scrollToNext', 'scrollToNext'])).toEqual([220, 440, 470]);
+      // The 5th item is the last one hidden: the 4th one goes to the start to show both
+      expect(await positionsOf(el, ['scrollToPrevious', 'scrollToPrevious', 'scrollToPrevious'])).toEqual([330, 110, 0]);
+    });
+
+    it('works with step, the padding and from right to left', async () => {
+      mockReducedMotion(true);
+      const el = await createScroll({ attributes: 'snap step="1"', dir: 'rtl', style: '--dile-horizontal-scroll-padding: 20px' });
+      expect(await positionsOf(el, ['scrollToNext', 'scrollToNext', 'scrollToPrevious', 'scrollToPrevious'])).toEqual([-110, -220, -110, 0]);
+    });
+
+    it('moves through elements wider than the row in both directions', async () => {
+      mockReducedMotion(true);
+      const el = await createScroll({ items: 2, width: 500, attributes: 'snap' });
+      expect(await positionsOf(el, ['scrollToNext', 'scrollToNext', 'scrollToNext'])).toEqual([180, 510, 690]);
+      expect(await positionsOf(el, ['scrollToPrevious', 'scrollToPrevious', 'scrollToPrevious'])).toEqual([510, 180, 0]);
+    });
+  });
+
   it('dispatches dile-horizontal-scroll-end when the scroll stops', async () => {
     mockReducedMotion(true);
     const el = await createScroll();
