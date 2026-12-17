@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.8.0 - 2026-12-17
 
 - `dile-input`: new `inputMode` property (`inputmode` attribute), the virtual keyboard shown on touch devices: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email` or `url`. With `type="password" inputmode="numeric"`, a PIN field shows the numeric keyboard and hides the digits. Inherited by the components that extend `dile-input`, like `dile-password`, except `dile-input-number` and `dile-input-phone`, which keep their own keyboard. If your fields had an `inputmode` attribute, which was ignored until now, check that it is the keyboard you want.
 
