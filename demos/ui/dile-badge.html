@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-badge component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/badge/badge.js";
+    import "@dile/iconlib/lucide-icons/check.js";
+    import "@dile/iconlib/lucide-icons/clock.js";
+  </script>
+  <style>
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .dark {
+      --dile-background-color: #1e1e1e;
+      --dile-on-background-color: #ffffff;
+      --dile-alert-error-color: #ff6a6a;
+      --dile-alert-success-color: #33cc55;
+      --dile-alert-neutral-color: #58c0da;
+      padding: 1rem;
+      background: #1e1e1e;
+      color: #fff;
+    }
+    .narrow {
+      width: 160px;
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+    }
+    .styled {
+      --dile-badge-info-color: #7b1fa2;
+      --dile-badge-border-width: 1px;
+      --dile-badge-border-radius: 4px;
+      --dile-badge-font-size: 0.75rem;
+      --dile-badge-text-transform: uppercase;
+    }
+    .solid {
+      --dile-badge-background-color: #00695c;
+      --dile-badge-text-color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-badge component</h1>
+
+    <h2>Tones</h2>
+    <div class="row">
+      <dile-badge>Draft</dile-badge>
+      <dile-badge tone="success">Completed</dile-badge>
+      <dile-badge tone="warning">Pending approval</dile-badge>
+      <dile-badge tone="error">Rejected</dile-badge>
+      <dile-badge tone="info">In review</dile-badge>
+    </div>
+
+    <h2>With a dot</h2>
+    <div class="row">
+      <dile-badge dot>Draft</dile-badge>
+      <dile-badge tone="success" dot>Completed</dile-badge>
+      <dile-badge tone="warning" dot>Pending approval</dile-badge>
+      <dile-badge tone="error" dot>Rejected</dile-badge>
+      <dile-badge tone="info" dot>In review</dile-badge>
+    </div>
+
+    <h2>With an icon</h2>
+    <div class="row">
+      <dile-badge tone="success" icon="lucide.check">Completed</dile-badge>
+      <dile-badge tone="warning" icon="lucide.clock">Pending approval</dile-badge>
+    </div>
+
+    <h2>Dark theme</h2>
+    <div class="row dark">
+      <dile-badge dot>Draft</dile-badge>
+      <dile-badge tone="success" dot>Completed</dile-badge>
+      <dile-badge tone="warning" dot>Pending approval</dile-badge>
+      <dile-badge tone="error" dot>Rejected</dile-badge>
+      <dile-badge tone="info" dot>In review</dile-badge>
+    </div>
+
+    <h2>Next to a text</h2>
+    <p>Monday, 14 April <dile-badge tone="warning" dot>Pending approval</dile-badge></p>
+
+    <h2>A text that doesn't fit</h2>
+    <div class="narrow"><dile-badge tone="warning" dot>Pending approval by the department</dile-badge></div>
+
+    <h2>Styled</h2>
+    <div class="row">
+      <dile-badge class="styled" tone="info">Beta</dile-badge>
+      <dile-badge class="solid" dot>New</dile-badge>
+    </div>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

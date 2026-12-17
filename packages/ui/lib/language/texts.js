@@ -16,6 +16,7 @@ import { resolveLanguageCode } from './language.js';
  */
 export const DILE_TEXTS = {
   en: {
+    'breadcrumbs.label': 'Breadcrumbs',
     'chip.remove': 'Remove',
     'confirm.accept': 'Accept',
     'confirm.cancel': 'Cancel',
@@ -69,6 +70,7 @@ export const DILE_TEXTS = {
     'treeView.loading': 'Loading...',
   },
   es: {
+    'breadcrumbs.label': 'Ruta de navegación',
     'chip.remove': 'Quitar',
     'confirm.accept': 'Aceptar',
     'confirm.cancel': 'Cancelar',

@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="../css/style.css">
   <script type="module">
     import "@dile/ui/components/breadcrumbs/breadcrumbs.js";
+    import "@dile/ui/components/icon/icon.js";
+    import "@dile/iconlib/lucide-icons/clock.js";
+    import "@dile/iconlib/lucide-icons/house.js";
   </script>
   <style>
     .styled {
@@ -15,6 +18,11 @@
       --dile-breadcrumbs-text-decoration: underline;
       --dile-breadcrumbs-link-color:  #cc5099;
       --dile-breadcrumbs-font-size: 1.3rem;
+    }
+    .icons dile-icon {
+      --dile-icon-size: 1.2em;
+      --dile-icon-color: currentColor;
+      vertical-align: -0.2em;
     }
   </style>
 </head>
@@ -33,6 +41,23 @@
 
     <p>
       <dile-breadcrumbs items='[{"text": "Home", "href": "index.html"},{"text": "News", "href": "news.html"}]'></dile-breadcrumbs>
+    </p>
+
+    <h2>With icons</h2>
+    <p>
+      <dile-breadcrumbs class="icons" label="With icons">
+        <dile-breadcrumbs-item href="/"><dile-icon icon="lucide.house"></dile-icon> Home</dile-breadcrumbs-item>
+        <dile-breadcrumbs-item name="clock"><dile-icon icon="lucide.clock"></dile-icon> Clock in</dile-breadcrumbs-item>
+        <dile-breadcrumbs-item>My history</dile-breadcrumbs-item>
+      </dile-breadcrumbs>
+    </p>
+
+    <h2>The last item is a link to the current page</h2>
+    <p>
+      <dile-breadcrumbs label="Current link">
+        <dile-breadcrumbs-item href="/">Home</dile-breadcrumbs-item>
+        <dile-breadcrumbs-item href="/ui/dile-breadcrumbs.html" current>Breadcrumbs</dile-breadcrumbs-item>
+      </dile-breadcrumbs>
     </p>
 
     <h2>Styled breadcrumbs</h2>

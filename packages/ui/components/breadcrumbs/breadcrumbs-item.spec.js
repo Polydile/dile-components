@@ -26,6 +26,23 @@ describe('dile-breadcrumbs-item', () => {
     expect(el.shadowRoot.querySelector('span')).toBeTruthy();
     expect(el.shadowRoot.querySelector('a')).toBeNull();
   });
+
+  it('accepts an icon next to the text, inside the link', async () => {
+    const el = await renderItem('<dile-breadcrumbs-item href="/home"><svg width="16" height="16"></svg> Home</dile-breadcrumbs-item>');
+    const slot = el.shadowRoot.querySelector('a slot');
+    expect(slot.assignedElements()[0].localName).toBe('svg');
+    expect(slot.assignedNodes().at(-1).textContent).toBe(' Home');
+    expect(el.offsetWidth).toBeGreaterThan(16);
+  });
+
+  it('is the current page only with current', async () => {
+    const el = await renderItem('<dile-breadcrumbs-item href="/home">Home</dile-breadcrumbs-item>');
+    const link = el.shadowRoot.querySelector('a');
+    expect(link.hasAttribute('aria-current')).toBe(false);
+    el.current = true;
+    await el.updateComplete;
+    expect(link.getAttribute('aria-current')).toBe('page');
+  });
 });
 
 describe('dile-breadcrumbs-item with name', () => {

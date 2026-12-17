@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 
 /**
  * Item of a `dile-breadcrumbs` trail. With `href` it is a link; with `name` (and no `href`) it is
@@ -6,7 +6,7 @@ import { LitElement, html, css } from 'lit';
  * is plain text.
  *
  * @fires dile-breadcrumbs-click - When the user clicks an item that has `name` and no `href`. `detail`: `{ name }`: the `name` of the item. Bubbles and is composed.
- * @slot - Default slot: the text of the item.
+ * @slot - Default slot: the text of the item. It can have an icon next to the text.
  * @cssprop [--dile-breadcrumbs-font-size=1rem] - Font size of the item.
  * @cssprop [--dile-breadcrumbs-text-decoration=none] - Text decoration of the links and named items.
  * @cssprop --dile-breadcrumbs-link-color - Color of the links and named items. Defaults to `--dile-link-color`, then `#39c`.
@@ -42,16 +42,30 @@ export class DileBreadcrumbsItem extends LitElement {
         href: { type: String },
         /** Name of the item. When set (and there is no `href`), a click dispatches `dile-breadcrumbs-click` with this name. */
         name: { type: String },
+        /**
+         * Marks the item as the current page for screen readers (`aria-current="page"`). In a `dile-breadcrumbs`, the
+         * last item doesn't need it when it is plain text; set it when the last item is a link to the current page.
+         */
+        current: { type: Boolean },
+        // Set by dile-breadcrumbs
+        _last: { state: true },
       };
     }
 
+    constructor() {
+        super();
+        this.current = false;
+        this._last = false;
+    }
+
     render() {
+        const ariaCurrent = this.current || (this._last && !this.href && !this.name) ? 'page' : nothing;
         return html`
             ${this.href 
-                ? html`<a href="${this.href}">${this.contentTemplate}</a>`
+                ? html`<a href="${this.href}" aria-current=${ariaCurrent}>${this.contentTemplate}</a>`
                 : this.name
-                    ? html`<button type="button" class="named" @click=${this.dispatchClick}>${this.contentTemplate}</button>`
-                    : html`<span>${this.contentTemplate}</span>`
+                    ? html`<button type="button" class="named" aria-current=${ariaCurrent} @click=${this.dispatchClick}>${this.contentTemplate}</button>`
+                    : html`<span aria-current=${ariaCurrent}>${this.contentTemplate}</span>`
             }
         `;
     }

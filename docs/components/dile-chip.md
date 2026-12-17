@@ -11,6 +11,8 @@ tags: feedback
 
 This is a web component to create a chip interface with a customizable icon.
 
+The icon is always a button. For a status text without actions use [dile-badge](/components/dile-badge/).
+
 ## Installation
 ```bash
 npm i @dile/ui @dile/iconlib

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-segment-bar component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/segment-bar/segment-bar.js";
+    import "@dile/ui/components/segment-bar/segment-bar-legend.js";
+
+    // The component knows nothing about hours: this page turns them into minutes and writes the texts.
+    const toMinutes = (time) => {
+      const [hours, minutes] = time.split(':').map(Number);
+      return hours * 60 + minutes;
+    };
+    const types = {
+      work: { name: 'Work', tone: 'success' },
+      break: { name: 'Break', tone: 'neutral' },
+      extra: { name: 'Outside working hours', tone: 'info' },
+      pending: { name: 'Clock-out missing', tone: 'warning', striped: true, text: '?' },
+    };
+    const segment = ([type, start, end]) => {
+      const { name, ...look } = types[type];
+      return {
+        ...look,
+        start: toMinutes(start),
+        end: end && toMinutes(end),
+        startLabel: start,
+        endLabel: end,
+        description: end ? `${name}, ${start} to ${end}` : `${name}, since ${start}`,
+      };
+    };
+    const day = [['work', '08:58', '11:00'], ['break', '11:00', '11:20'], ['work', '11:20', '14:05'], ['break', '14:05', '15:00'], ['work', '15:00', '18:02'], ['extra', '18:02', '18:45']];
+    const pending = [['work', '09:00', '14:00'], ['break', '14:00', '15:00'], ['pending', '15:00']];
+
+    document.querySelectorAll('.day').forEach((bar) => bar.segments = day.map(segment));
+    document.querySelectorAll('.pending').forEach((bar) => bar.segments = pending.map(segment));
+    document.querySelectorAll('.legend').forEach((legend) => {
+      legend.items = Object.values(types).map(({ name, tone, striped }) => ({ text: name, tone, striped }));
+    });
+
+    const employees = {
+      'Ana Ruiz': day,
+      'Luis Gil': pending,
+      'Marta Soler': [['work', '07:00', '13:30'], ['break', '13:30', '13:32'], ['work', '13:32', '15:10']],
+      'Pedro Vidal': [['pending', '10:15']],
+      'Eva Campos': [],
+    };
+    const team = document.getElementById('team');
+    Object.entries(employees).forEach(([name, segments]) => {
+      const title = document.createElement('span');
+      title.textContent = name;
+      const bar = document.createElement('dile-segment-bar');
+      Object.assign(bar, { label: name, min: 7 * 60, max: 20 * 60, segments: segments.map(segment) });
+      team.append(title, bar);
+    });
+
+    const resizable = document.getElementById('resizable');
+    document.getElementById('width').addEventListener('input', (e) => resizable.style.width = `${e.target.value}%`);
+  </script>
+  <style>
+    .legend {
+      margin-top: 1rem;
+    }
+    .dark {
+      --dile-background-color: #1e1e1e;
+      --dile-on-background-color: #ffffff;
+      --dile-alert-error-color: #ff6a6a;
+      --dile-alert-success-color: #33cc55;
+      --dile-alert-neutral-color: #58c0da;
+      padding: 1rem;
+      background: #1e1e1e;
+      color: #fff;
+    }
+    #team {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.75rem 1rem;
+      align-items: start;
+      font-size: 1rem;
+    }
+    .styled {
+      --dile-segment-bar-height: 36px;
+      --dile-segment-bar-border-radius: 999px;
+      --dile-segment-bar-gap: 0px;
+      --dile-segment-bar-label-font-size: 1rem;
+      --dile-segment-bar-text-background-color: transparent;
+      --dile-segment-bar-text-color: #fff;
+      --dile-segment-bar-text-font-size: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-segment-bar component</h1>
+
+    <h2>A working day</h2>
+    <dile-segment-bar class="day" label="Monday, 14 April"></dile-segment-bar>
+
+    <h2>With an open segment and a legend</h2>
+    <dile-segment-bar class="pending" label="Tuesday, 15 April"></dile-segment-bar>
+    <dile-segment-bar-legend class="legend" label="Legend"></dile-segment-bar-legend>
+
+    <h2>Several bars with the same scale</h2>
+    <div id="team"></div>
+
+    <h2>Change the width</h2>
+    <p><input id="width" type="range" min="10" max="100" value="100" aria-label="Width"></p>
+    <div id="resizable"><dile-segment-bar class="day" label="Resizable"></dile-segment-bar></div>
+
+    <h2>Values instead of start and end</h2>
+    <dile-segment-bar
+      label="Disk usage"
+      max="100"
+      segments='[
+        {"value": 45, "tone": "info", "label": "Photos", "text": "45 GB", "description": "Photos, 45 GB"},
+        {"value": 20, "tone": "success", "label": "Apps", "text": "20 GB", "description": "Apps, 20 GB"},
+        {"value": 0.2, "tone": "error", "description": "Mail, 0.2 GB"}
+      ]'
+    ></dile-segment-bar>
+
+    <h2>Dark theme</h2>
+    <div class="dark">
+      <dile-segment-bar class="day" label="Dark, full day"></dile-segment-bar>
+      <br>
+      <dile-segment-bar class="pending" label="Dark, pending"></dile-segment-bar>
+      <dile-segment-bar-legend class="legend" label="Legend"></dile-segment-bar-legend>
+    </div>
+
+    <h2>Styled and with custom colors</h2>
+    <dile-segment-bar
+      class="styled"
+      label="Budget"
+      segments='[
+        {"value": 50, "color": "#6a1b9a", "label": "Salaries", "text": "50%"},
+        {"value": 30, "color": "#ad1457", "label": "Rent", "text": "30%"},
+        {"value": 20, "color": "#37474f", "label": "Other", "text": "20%"}
+      ]'
+    ></dile-segment-bar>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

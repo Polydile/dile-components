@@ -11,6 +11,8 @@ tags: feedback
 
 Web Component to create a customized progress bar.
 
+To divide the bar into several segments use [dile-segment-bar](/components/dile-segment-bar/).
+
 ## Installation
 
 ```bash

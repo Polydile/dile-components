@@ -2,6 +2,14 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-badge`: new component, a short status text in a pill, like "Completed" or "Pending", with an optional `dot` or `icon`. The `tone` can be `neutral`, `success`, `warning`, `error` or `info`, and the colors follow the light or dark theme. Customizable with the `--dile-badge-*` custom properties and the `badge` part.
+- `dile-segment-bar`: new component, a horizontal bar divided into segments proportional to their length (`segments` property), with tones or your own colors, stripes, open segments without a known end, and labels below that are hidden when they don't fit. `min` and `max` set the same scale in several bars. Customizable with the `--dile-segment-bar-*` custom properties and the `track`, `segment`, `text` and `label` parts.
+- `dile-segment-bar-legend`: new component, the legend of one or several `dile-segment-bar`.
+- `dile-breadcrumbs`: it is now a navigation landmark for screen readers, named with the new `label` property ("Breadcrumbs", translated). Inside a `<nav>` it doesn't create another one. Screen readers no longer read the separators.
+- `dile-breadcrumbs`: the last item has `aria-current="page"` when it is plain text. If your last item is a link to the current page, add the new `current` attribute to it. The items added or removed after the first render also get the right separators.
+
 ## 4.8.1 - 2026-12-17
 
 - `dile-form-separator`: new `--dile-form-separator-font-weight` (`300` by default) and `--dile-form-separator-font-size` (`1.1rem` by default) custom properties, to style the title. The default look doesn't change.

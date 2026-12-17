@@ -37,6 +37,8 @@ Wrap the element that gets the badge.
 
 The badge is drawn partly outside the content, without taking up space, so leave some room around it. An ancestor with `overflow: hidden` can cut it.
 
+For a status text in the flow of the page, like "Pending", use [dile-badge](/components/dile-badge/).
+
 ## Properties
 
 | Property | Type | Default | Description |
