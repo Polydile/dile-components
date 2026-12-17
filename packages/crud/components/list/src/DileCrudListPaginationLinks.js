@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import '../../ui/crud-pagination-nav-button.js';
+import '@dile/ui/components/spinner/spinner-icon.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
 /**
@@ -30,6 +31,15 @@ export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
           width: 100%;
           margin-bottom: -0.4rem;
       }
+      .loading-page {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+      }
+      .loading-page dile-spinner-icon {
+          --dile-icon-size: 1.2rem;
+          --dile-icon-color: currentColor;
+      }
       .pagination-prev {
         margin-left: 0.5rem;
       }
@@ -44,6 +54,7 @@ export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
       paginationData: { type: Object },
       pageSize: { type: Number },
       numItems: { type: Number },
+      loading: { type: Boolean },
     };
   }
 
@@ -54,17 +65,20 @@ export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
               <span class="pagination-prev">
                   <dile-crud-pagination-nav-button 
                     @click=${this.goPrev} 
-                    ?disabled="${!this.paginationData.prevPage}" 
+                    ?disabled="${this.loading || !this.paginationData.prevPage}" 
                     direction="left"
                   ></dile-crud-pagination-nav-button>
               </span>
-              <span class="pagination-summary">
-                  ${this.translations.current_page(this.paginationData.currentPage, this.numPages(this.numItems, this.pageSize))}
+              <span class="pagination-summary" role="status">
+                  ${this.loading
+                    ? html`<span class="loading-page"><dile-spinner-icon active></dile-spinner-icon>${this.translations.loading}</span>`
+                    : this.translations.current_page(this.paginationData.currentPage, this.numPages(this.numItems, this.pageSize))
+                  }
               </span>
               <span class="pagination-next">
                   <dile-crud-pagination-nav-button 
                     @click=${this.goNext}
-                    ?disabled="${!this.paginationData.nextPage}"
+                    ?disabled="${this.loading || !this.paginationData.nextPage}"
                     direction="right"
                   ></dile-crud-pagination-nav-button>
               </span>
@@ -89,10 +103,16 @@ export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
 
   /** @private Dispatches `crud-pagination-prev`. */
   goPrev() {
+    if (this.loading) {
+      return;
+    }
     this.dispatchEvent(new CustomEvent('crud-pagination-prev', { bubbles: true, composed: true }));
   }
   /** @private Dispatches `crud-pagination-next`. */
   goNext() {
+    if (this.loading) {
+      return;
+    }
     this.dispatchEvent(new CustomEvent('crud-pagination-next', { bubbles: true, composed: true }));
   }
 }

@@ -137,18 +137,24 @@ export class DileCrudListService extends DileI18nMixin(LitElement) {
     }));
   }
 
+  // Returns whether the page is requested: false when there is no next page.
   goNext() {
-    if (this.paginationData.nextPage) {
-      this.ajaxget.url = this.paginationData.nextPage;
-      this.ajaxget.generateRequest();
+    if (!this.paginationData.nextPage) {
+      return false;
     }
+    this.ajaxget.url = this.paginationData.nextPage;
+    this.ajaxget.generateRequest();
+    return true;
   }
 
+  // Returns whether the page is requested: false when there is no previous page.
   goPrev() {
-    if (this.paginationData.prevPage) {
-      this.ajaxget.url = this.paginationData.prevPage;
-      this.ajaxget.generateRequest();
+    if (!this.paginationData.prevPage) {
+      return false;
     }
+    this.ajaxget.url = this.paginationData.prevPage;
+    this.ajaxget.generateRequest();
+    return true;
   }
 
   setKeyword(keyword) {

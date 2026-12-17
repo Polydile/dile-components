@@ -780,4 +780,60 @@ describe('dile-crud-list pagination events', () => {
       expect(documentEvents).toBe(1);
     });
   }
+
+  it('dims the items and shows the loading state in the pagination until the page arrives', async () => {
+    const { el, links } = await createPagedList();
+    el.elservice.paginationData = el.paginationData;
+    const request = vi.spyOn(el.elservice.ajaxget, 'generateRequest').mockImplementation(() => {});
+
+    links.goNext();
+    await el.updateComplete;
+    await links.updateComplete;
+
+    expect(el.shadowRoot.querySelector('.page-loading[aria-busy="true"] dile-crud-list-item')).not.toBeNull();
+    expect(links.shadowRoot.querySelector('dile-spinner-icon')).not.toBeNull();
+    const buttons = [...links.shadowRoot.querySelectorAll('dile-crud-pagination-nav-button')];
+    expect(buttons.every(button => button.disabled)).toBe(true);
+
+    links.goNext();
+    el.goPrev();
+    expect(request).toHaveBeenCalledTimes(1);
+
+    el.getSuccess({
+      detail: {
+        elements: [{ id: 2, name: 'Customer B' }],
+        numItems: 40,
+        paginationData: { currentPage: 3, nextPage: 'p4', prevPage: 'p2' },
+      },
+    });
+    await el.updateComplete;
+    await links.updateComplete;
+    expect(el.shadowRoot.querySelector('.page-loading')).toBeNull();
+    expect(links.shadowRoot.querySelector('dile-spinner-icon')).toBeNull();
+    expect(buttons.some(button => button.disabled)).toBe(false);
+  });
+
+  it('leaves the loading state when the page request fails', async () => {
+    const { el, links } = await createPagedList();
+    el.elservice.paginationData = el.paginationData;
+    vi.spyOn(el.elservice.ajaxget, 'generateRequest').mockImplementation(() => {});
+
+    links.goNext();
+    el.elservice.doErrorGet({ detail: { message: 'Error' } });
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('.error')).not.toBeNull();
+
+    el.listError = null;
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('.page-loading')).toBeNull();
+  });
+
+  it('does not enter the loading state when there is no next page', async () => {
+    const { el } = await createPagedList();
+    el.elservice.paginationData = { currentPage: 4, nextPage: null, prevPage: 'p3' };
+
+    el.goNext();
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('.page-loading')).toBeNull();
+  });
 });

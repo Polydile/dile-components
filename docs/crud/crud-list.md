@@ -56,8 +56,8 @@ Use the component.
 
 ### Methods
 
-- **goNext()**: Go to the next page, in paginated lists.
-- **goPrev()**: go to the previous page, in paginated lists.  
+- **goNext()**: Go to the next page, in paginated lists. The current items stay visible, dimmed, until the new page arrives, and the pagination shows a loading indicator. Does nothing while another page is loading.
+- **goPrev()**: Go to the previous page, in paginated lists. Same loading behavior as `goNext()`.
 - **refresh({ resetPage = false } = {})**: Refresh the list. This method makes a new request to the API server and display the elements. By default it keeps the current page (useful after editing or deleting an item). Pass `{ resetPage: true }` to reload from the first page, for example after changing a search criterion from outside the component.
 - **setKeyword(keyword)**: Set the keyword value for filtering.
 - **setSort(sortObject)**: Set the sort object to a new value.
@@ -103,6 +103,7 @@ Custom property | Description | Default
 --dile-crud-list-summary-font-size | Font size of the summary section | 0.8rem
 --dile-crud-list-summary-border-bottom | Border bottom of the summary section | 1px solid #ccc
 --dile-crud-list-summary-padding | Padding of the summary section | 0.4rem 1rem
+--dile-crud-list-page-loading-opacity | Opacity of the items while another page is loading | 0.5
 --dile-crud-list-pagination-margin-top | Top margin of the pagination section | 1rem
 --dile-crud-filters-list-margin | Margin of the filters list container | 0 0.5rem
 --dile-crud-filters-list-gap | Gap between filter items | 0.5rem

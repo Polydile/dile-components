@@ -2,6 +2,16 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- `dile-crud-list`: `--dile-crud-list-page-loading-opacity` custom property (default `0.5`): the opacity of the items while another page is loading.
+
+### Fixed
+
+- `dile-crud-list`: going to the next or previous page now shows that the list is working: the pagination shows a spinner with the loading text and the current items are dimmed until the new page arrives. Before, nothing changed until the server responded. The pagination buttons are disabled meanwhile, so repeated clicks no longer send duplicated requests.
+
 ## 3.2.3 - 2026-12-11
 
 ### Added

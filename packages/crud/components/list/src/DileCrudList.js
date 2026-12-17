@@ -56,6 +56,7 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @cssprop [--dile-crud-list-elements-container-gap=0] - Gap between the items.
  * @cssprop [--dile-crud-list-grid-container-margin=0 0 1rem 0] - Margin of the data grid container.
  * @cssprop [--dile-crud-data-grid-margin-top=0.25rem] - Top margin of the data grid rendered from `config.grid`.
+ * @cssprop [--dile-crud-list-page-loading-opacity=0.5] - Opacity of the items while another page is loading.
  * @cssprop [--dile-crud-list-pagination-margin-top=1rem] - Top margin of the pagination links.
  * @cssprop --dile-on-secondary-color - Icon color of the pagination buttons. Defaults to `#fff`.
  * @cssprop --dile-secondary-color - Background color of the pagination buttons. Defaults to `#2962FF`.
@@ -139,6 +140,10 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 grid-template-columns: var(--dile-crud-list-elements-container-template-columns, minmax(0, 1fr));
                 gap: var(--dile-crud-list-elements-container-gap, 0);
             }
+            .page-loading {
+                opacity: var(--dile-crud-list-page-loading-opacity, 0.5);
+                pointer-events: none;
+            }
             .grid-container {
                 display: block;
                 width: 100%;
@@ -187,6 +192,8 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
          * `config.templates.grid`) and `config.templates.item` are configured.
          */
         viewMode: { type: String },
+        // Another page is being requested: the current items stay visible until it arrives.
+        _loadingPage: { type: Boolean, state: true },
       };
     }
 
@@ -208,6 +215,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
         this.disableLoadOnStart = false;
         this.listError = null;
         this.viewMode = 'item';
+        this._loadingPage = false;
     }
 
     firstUpdated() {
@@ -268,7 +276,9 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                     : this.elements.length == 0
                         ? this.emptyTemplate
                         : html`
-                            ${this.elementsTemplate}
+                            <div class="${this._loadingPage ? 'page-loading' : ''}" aria-busy="${this._loadingPage}">
+                                ${this.elementsTemplate}
+                            </div>
                             ${this.config.customization?.hidePageReport ? '' : this.paginationTemplate}
                         `
             }
@@ -440,6 +450,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
     /** @private Stores the received records. */
     getSuccess(e) {
         this.loading = false;
+        this._loadingPage = false;
         this.elements = e.detail.elements;
         this.numItems = e.detail.numItems;
         this.paginationData = e.detail.paginationData;
@@ -505,6 +516,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                   .paginationData=${this.paginationData}
                   numItems="${this.numItems}"
                   pageSize="${this.pageSize}"
+                  ?loading=${this._loadingPage}
                   @crud-pagination-prev=${this.goPrev}
                   @crud-pagination-next=${this.goNext}
                   language="${this.language}"
@@ -521,14 +533,20 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
         }));
     }
 
-    /** Loads the next page. */
+    /** Loads the next page. The current items stay visible, dimmed, until it arrives. Does nothing while another page is loading. */
     goNext() {
-        this.elservice.goNext();
+        if (this._loadingPage) {
+            return;
+        }
+        this._loadingPage = Boolean(this.elservice.goNext());
     }
 
-    /** Loads the previous page. */
+    /** Loads the previous page. The current items stay visible, dimmed, until it arrives. Does nothing while another page is loading. */
     goPrev() {
-        this.elservice.goPrev();
+        if (this._loadingPage) {
+            return;
+        }
+        this._loadingPage = Boolean(this.elservice.goPrev());
     }
 
     /**
@@ -733,6 +751,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
     /** @private Stores the load error. */
     onListError(e) {
         this.loading = false;
+        this._loadingPage = false;
         this.listError = e.detail;
     }
 
