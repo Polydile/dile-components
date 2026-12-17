@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.2.0 - 2026-12-17
 
 - `dile-horizontal-scroll`: new `dots` property, a row of dots below the elements with one for each position where the row can stop. The active one shows the current position, and a click on a dot moves the row to its position. They are not shown when everything fits. New `--dile-horizontal-scroll-dot-*` custom properties and `dots`, `dot` and `dot-active` parts.
 - `dile-horizontal-scroll`: new `hide-buttons` attribute (`hideButtons` property), to show no previous and next buttons. The row still scrolls by touch, with the trackpad, with the keyboard and with the methods.
