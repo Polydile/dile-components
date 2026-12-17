@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { html } from 'lit';
+import '@dile/iconlib/lucide-icons/arrow-left.js';
+import '@dile/iconlib/lucide-icons/arrow-right.js';
 import './horizontal-scroll.js';
 
 // Row of 320px with items of 100px and a gap of 10px: 3 items fit.
@@ -254,6 +257,24 @@ describe('dile-horizontal-scroll', () => {
     el.append(el.children[0].cloneNode(true), el.children[0].cloneNode(true));
     await settle(el);
     expect(visibleButtons(el)).toEqual(['next']);
+  });
+
+  it('shows chevrons, or the icons set by previous-icon and next-icon', async () => {
+    const iconOf = (el, name) => buttonOf(el, name).querySelector('dile-icon');
+    const glyphOf = (el, name) => iconOf(el, name).shadowRoot.querySelector('dile-iconlib');
+
+    const el = await createScroll();
+    expect(glyphOf(el, 'previous').getAttribute('icon')).toBe('lucide.chevron-left');
+    expect(glyphOf(el, 'next').getAttribute('icon')).toBe('lucide.chevron-right');
+
+    const custom = await createScroll({ attributes: 'previous-icon="lucide.arrow-left" next-icon="lucide.arrow-right"' });
+    expect(glyphOf(custom, 'previous').getAttribute('icon')).toBe('lucide.arrow-left');
+    expect(glyphOf(custom, 'next').getAttribute('icon')).toBe('lucide.arrow-right');
+    expect(glyphOf(custom, 'next').shadowRoot.querySelector('dile-lucide-icon-arrow-right')).not.toBeNull();
+
+    custom.nextIcon = html`<b>Next</b>`;
+    await settle(custom);
+    expect(iconOf(custom, 'next').shadowRoot.querySelector('b').textContent).toBe('Next');
   });
 
   it('keeps working after moving it in the page', async () => {

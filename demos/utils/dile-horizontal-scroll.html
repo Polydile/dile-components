@@ -10,6 +10,10 @@
   <script type="module">
     import "@dile/utils/components/horizontal-scroll/horizontal-scroll.js";
     import "@dile/ui/components/card/card.js";
+    import "@dile/iconlib/lucide-icons/arrow-left.js";
+    import "@dile/iconlib/lucide-icons/arrow-right.js";
+    import "@dile/iconlib/phosphor-icons/caret-circle-left-fill.js";
+    import "@dile/iconlib/phosphor-icons/caret-circle-right-fill.js";
     import "@dile/ui/components/button/button.js";
 
     const controlled = document.getElementById('controlled');
@@ -116,6 +120,33 @@
 
     <h2>snap</h2>
     <dile-horizontal-scroll snap>
+      <div class="box">Box 1</div>
+      <div class="box">Box 2</div>
+      <div class="box">Box 3</div>
+      <div class="box">Box 4</div>
+      <div class="box">Box 5</div>
+      <div class="box">Box 6</div>
+      <div class="box">Box 7</div>
+      <div class="box">Box 8</div>
+      <div class="box">Box 9</div>
+      <div class="box">Box 10</div>
+    </dile-horizontal-scroll>
+
+    <h2 id="icons">Other icons</h2>
+    <dile-horizontal-scroll previous-icon="lucide.arrow-left" next-icon="lucide.arrow-right">
+      <div class="box">Box 1</div>
+      <div class="box">Box 2</div>
+      <div class="box">Box 3</div>
+      <div class="box">Box 4</div>
+      <div class="box">Box 5</div>
+      <div class="box">Box 6</div>
+      <div class="box">Box 7</div>
+      <div class="box">Box 8</div>
+      <div class="box">Box 9</div>
+      <div class="box">Box 10</div>
+    </dile-horizontal-scroll>
+    <br>
+    <dile-horizontal-scroll previous-icon="phosphor.caret-circle-left-fill" next-icon="phosphor.caret-circle-right-fill">
       <div class="box">Box 1</div>
       <div class="box">Box 2</div>
       <div class="box">Box 3</div>

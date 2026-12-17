@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from 'lit';
-import '@dile/iconlib/dile-iconlib.js';
+import '@dile/ui/components/icon/icon.js';
 import '@dile/iconlib/lucide-icons/chevron-left.js';
 import '@dile/iconlib/lucide-icons/chevron-right.js';
 import { DileSmoothScroll } from '../../../mixins/smooth-scroll/index.js';
@@ -103,7 +103,7 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
       .next {
         inset-inline-end: var(--dile-horizontal-scroll-button-offset, 0.5rem);
       }
-      :host(:dir(rtl)) dile-iconlib {
+      :host(:dir(rtl)) dile-icon {
         transform: scaleX(-1);
       }
       @media (forced-colors: active) {
@@ -122,6 +122,17 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
       step: { type: Number },
       /** When the scroll stops, also after a swipe, the row always rests with an element aligned to its start. */
       snap: { type: Boolean },
+      /**
+       * Icon of the previous button: a `"family.name"` string of `@dile/iconlib` (e.g. `"lucide.arrow-left"`; import its module),
+       * or a Lit template set as a property. In right to left pages it is mirrored. Attribute `previous-icon`.
+       * @type {string|import('lit').TemplateResult}
+       */
+      previousIcon: { type: String, attribute: 'previous-icon' },
+      /**
+       * Icon of the next button, with the same values as `previousIcon`. Attribute `next-icon`.
+       * @type {string|import('lit').TemplateResult}
+       */
+      nextIcon: { type: String, attribute: 'next-icon' },
       _atStart: { state: true },
       _atEnd: { state: true },
     };
@@ -132,6 +143,10 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
     this.accessibleLabel = '';
     this.step = 0;
     this.snap = false;
+    /** @type {string|import('lit').TemplateResult} */
+    this.previousIcon = 'lucide.chevron-left';
+    /** @type {string|import('lit').TemplateResult} */
+    this.nextIcon = 'lucide.chevron-right';
     this._atStart = true;
     this._atEnd = true;
     this._items = [];
@@ -173,8 +188,8 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
       >
         <slot @slotchange=${this._observe}></slot>
       </div>
-      ${this._buttonTemplate('previous', 'lucide.chevron-left', this._atStart, this.scrollToPrevious)}
-      ${this._buttonTemplate('next', 'lucide.chevron-right', this._atEnd, this.scrollToNext)}
+      ${this._buttonTemplate('previous', this.previousIcon, this._atStart, this.scrollToPrevious)}
+      ${this._buttonTemplate('next', this.nextIcon, this._atEnd, this.scrollToNext)}
     `;
   }
 
@@ -190,7 +205,7 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
         ?hidden=${hidden}
         @mousedown=${(e) => e.preventDefault()}
         @click=${() => action.call(this)}
-      ><dile-iconlib icon=${icon}></dile-iconlib></button>
+      ><dile-icon .icon=${icon}></dile-icon></button>
     `;
   }
 
@@ -277,6 +292,7 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
     };
   }
 
+  // The observer always calls _updateEdges() after observing, before the next paint
   _observe() {
     if (!this.isConnected) {
       return;
@@ -284,7 +300,6 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
     this._items = this.shadowRoot.querySelector('slot').assignedElements({ flatten: true });
     this._resizeObserver.disconnect();
     [this._scroller, ...this._items].forEach((element) => this._resizeObserver.observe(element));
-    this._updateEdges();
   }
 
   _updateEdges() {

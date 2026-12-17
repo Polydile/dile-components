@@ -51,6 +51,8 @@ Each button is only shown when there is more content on its side. When all the e
 | :--- | :--- | :--- | :--- |
 | `step` | `Number` | `0` | Number of elements that each button moves, also used by `scrollToNext()` and `scrollToPrevious()`. With `0`, they move all the visible ones. |
 | `snap` | `Boolean` | `false` | When the scroll stops, the row always rests with an element aligned to its start. |
+| `previousIcon` | `String` or Lit template | `"lucide.chevron-left"` | Icon of the previous button. Exposed via `previous-icon`. |
+| `nextIcon` | `String` or Lit template | `"lucide.chevron-right"` | Icon of the next button. Exposed via `next-icon`. |
 | `accessibleLabel` | `String` | `""` | Accessible name of the row for screen readers. Exposed via `accessible-label`. |
 
 ### Elements moved by each button
@@ -76,6 +78,23 @@ By default, when the user swipes, the row stops wherever the movement ends, mayb
 ```
 
 It uses the native CSS scroll snap and applies to any way of scrolling: touch, trackpad, keyboard, buttons and methods. So the other alignments, like the `inline: 'center'` of `smoothScrollElementIntoView()`, end at the start of an element. It can be combined with `step`, which only sets how much the buttons move.
+
+### Changing the icons of the buttons
+
+Use any icon of [dile-iconlib](/icons/dile-iconlib/), with its `"family.name"`. Import the module of each icon: the component only imports the default chevrons.
+
+```javascript
+import '@dile/iconlib/lucide-icons/arrow-left.js';
+import '@dile/iconlib/lucide-icons/arrow-right.js';
+```
+
+```html
+<dile-horizontal-scroll previous-icon="lucide.arrow-left" next-icon="lucide.arrow-right">
+  ...
+</dile-horizontal-scroll>
+```
+
+For your own SVG, set a Lit template as a property: `.nextIcon=${myIcon}`. In right to left pages the icons are mirrored, so set them always for left to right.
 
 ## Methods
 
@@ -190,6 +209,27 @@ Swipe, or scroll with the trackpad: the row always rests with a box aligned to i
 
 ```html:preview
 <dile-horizontal-scroll snap accessible-label="Boxes with snap">
+  <div class="scroll-box">Box 1</div>
+  <div class="scroll-box">Box 2</div>
+  <div class="scroll-box">Box 3</div>
+  <div class="scroll-box">Box 4</div>
+  <div class="scroll-box">Box 5</div>
+  <div class="scroll-box">Box 6</div>
+  <div class="scroll-box">Box 7</div>
+  <div class="scroll-box">Box 8</div>
+  <div class="scroll-box">Box 9</div>
+  <div class="scroll-box">Box 10</div>
+</dile-horizontal-scroll>
+```
+
+### Other icons
+
+```html:preview
+<script type="module">
+  import '@dile/iconlib/lucide-icons/arrow-left.js';
+  import '@dile/iconlib/lucide-icons/arrow-right.js';
+</script>
+<dile-horizontal-scroll previous-icon="lucide.arrow-left" next-icon="lucide.arrow-right" accessible-label="Boxes with other icons">
   <div class="scroll-box">Box 1</div>
   <div class="scroll-box">Box 2</div>
   <div class="scroll-box">Box 3</div>
