@@ -122,6 +122,37 @@ describe('dile-bottom-nav', () => {
     expect(items[1].shadowRoot.querySelector('a')).toBeNull();
   });
 
+  for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+    it(`with ${modifier}, a click selects a button item but not a link item, and always dispatches the click event`, async () => {
+      const { el, items } = await renderNav(`
+        <dile-bottom-nav attrForSelected="name" selected="home">
+          <dile-bottom-nav-item name="home" label="Home" href="#home"></dile-bottom-nav-item>
+          <dile-bottom-nav-item name="search" label="Search" href="#search"></dile-bottom-nav-item>
+          <dile-bottom-nav-item name="library" label="Library"></dile-bottom-nav-item>
+        </dile-bottom-nav>
+      `);
+      const clicked = [];
+      let prevented;
+      el.addEventListener('dile-bottom-nav-item-click', (e) => clicked.push(e.detail.name));
+      // Keeps the test browser from opening the link, after checking that the item lets it do so
+      el.addEventListener('click', (e) => {
+        prevented = e.defaultPrevented;
+        e.preventDefault();
+      });
+      const click = (item) => trigger(item).dispatchEvent(
+        new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, [modifier]: true })
+      );
+
+      click(items[1]);
+      expect(prevented).toBe(false);
+      expect(el.selected).toBe('home');
+
+      click(items[2]);
+      expect(el.selected).toBe('library');
+      expect(clicked).toEqual(['search', 'library']);
+    });
+  }
+
   it('opens the bottom sheet of an item with slotted content without changing the selection', async () => {
     const { el, items } = await renderNav(`
       <dile-bottom-nav attrForSelected="name" selected="home">

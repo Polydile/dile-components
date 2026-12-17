@@ -50,7 +50,7 @@ Use the component
 
 ### dile-tab properties
 
-- **href**: Optional. When set, the tab renders a native link (`<a>`) pointing to this URL, so clicking it performs a classic browser navigation. The tab keeps exactly the same look as any other tab.
+- **href**: Optional. When set, the tab renders a native link (`<a>`) pointing to this URL, so clicking it performs a classic browser navigation. A click with a modifier key (Ctrl, Cmd, Shift or Alt), like the one that opens the link in a new browser tab, doesn't select the tab. The tab keeps exactly the same look as any other tab.
 - **icon**: Optional. Icon shown before the label: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `"lucide.clock"`, importing its module), or a Lit template set as a property (`.icon=${clockIcon}`). See [tabs with icons](#tabs-with-icons).
 - **iconOnly**: Boolean, `false` by default. Exposed via `icon-only`. Shows only the icon of the tab; it is ignored without an `icon`. `dile-tabs` manages it when it has `collapse-labels`.
 - **target**: Optional. The `target` attribute for the link (e.g. `_blank`). Only used when `href` is set.

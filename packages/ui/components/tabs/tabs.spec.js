@@ -86,6 +86,42 @@ describe('dile-tabs', () => {
     expect(el.selected).toBe('one');
   });
 
+  for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+    it(`does not select a tab with href when clicked with ${modifier}, but selects one without it`, async () => {
+      const el = await renderTabs(`
+        <dile-tabs attrForSelected="name" selected="one">
+          <dile-tab name="one" href="#one">One</dile-tab>
+          <dile-tab name="two" href="#two">Two</dile-tab>
+          <dile-tab name="three">Three</dile-tab>
+        </dile-tabs>
+      `);
+      const tabs = el.querySelectorAll('dile-tab');
+      await Promise.all([...tabs].map((tab) => tab.updateComplete));
+      const changes = [];
+      el.addEventListener('dile-selected-changed', (e) => changes.push(e.detail.selected));
+      let prevented;
+      // Keeps the test browser from opening the link, after checking that the tab lets it do so
+      el.addEventListener('click', (e) => {
+        prevented = e.defaultPrevented;
+        e.preventDefault();
+      });
+      const click = (tab) => tab.shadowRoot.querySelector('.tab').dispatchEvent(
+        new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, [modifier]: true })
+      );
+
+      click(tabs[1]);
+      await el.updateComplete;
+      expect(prevented).toBe(false);
+      expect(changes).toEqual([]);
+      expect(tabs[0].selected).toBe(true);
+      expect(tabs[1].selected).toBe(false);
+
+      click(tabs[2]);
+      await el.updateComplete;
+      expect(changes).toEqual(['three']);
+    });
+  }
+
   describe('keyboard and ARIA', () => {
     const threeTabs = `
       <dile-tab>One</dile-tab>

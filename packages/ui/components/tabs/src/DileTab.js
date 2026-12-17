@@ -1,6 +1,7 @@
 import { html, css, LitElement } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { DileSelectableItem } from "../../../mixins/selectable/index.js";
+import { opensElsewhere } from "../../../lib/link/link.js";
 import '../../icon/icon.js';
 
 /**
@@ -42,7 +43,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
 
   static get properties() {
     return {
-      /** URL of the tab. When set, the tab renders a native link (`<a>`), so selecting it navigates. */
+      /** URL of the tab. When set, the tab renders a native link (`<a>`), so selecting it navigates. Clicks with a modifier key (Ctrl, Cmd, Shift, Alt) don't select it. */
       href: { type: String },
       /** `target` of the link (e.g. `_blank`). Only used with `href`. */
       target: { type: String },
@@ -172,7 +173,7 @@ export class DileTab  extends DileSelectableItem(LitElement) {
           aria-selected="${ariaSelected}"
           tabindex="${tabindex}"
           @pointerenter="${this._updateTooltip}"
-          @click="${this.select}"
+          @click="${this._onLinkClick}"
           @keydown="${this._onLinkKeydown}"
         >${this.tabTemplate}</a>
       `;
@@ -215,6 +216,12 @@ export class DileTab  extends DileSelectableItem(LitElement) {
       e.currentTarget.title = label;
     } else {
       e.currentTarget.removeAttribute('title');
+    }
+  }
+
+  _onLinkClick(e) {
+    if (!opensElsewhere(e)) {
+      this.select();
     }
   }
 

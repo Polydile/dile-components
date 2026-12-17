@@ -1,6 +1,7 @@
 import { html, css, LitElement } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { DileSelectableItem } from "../../../mixins/selectable/index.js";
+import { opensElsewhere } from "../../../lib/link/link.js";
 import '@dile/iconlib/dile-iconlib.js';
 
 /**
@@ -94,7 +95,7 @@ export class DileSelectorItem  extends DileSelectableItem(LitElement) {
        * Up to version 3 it took built-in names (`navigate_next`...) and `iconlibIcon` took this format.
        */
       icon: { type: String },
-      /** When set, the option is a link to this URL. Activating it also selects the option. */
+      /** When set, the option is a link to this URL. Activating it also selects the option, except with a modifier key (Ctrl, Cmd, Shift, Alt). */
       href: { type: String },
       /** ARIA role of the inner control. dile-selector-overlay sets it to "menuitem" */
       itemRole: { type: String },
@@ -123,7 +124,7 @@ export class DileSelectorItem  extends DileSelectableItem(LitElement) {
           class="${itemClass}"
           role="${role}"
           aria-current="${ariaCurrent}"
-          @click="${this.select}"
+          @click="${this._onLinkClick}"
           @keydown="${this._onLinkKeydown}"
         >${this.itemTemplate}</a>`;
   }
@@ -140,6 +141,12 @@ export class DileSelectorItem  extends DileSelectableItem(LitElement) {
       }
       <span class="line"><slot></slot></span>
     `;
+  }
+
+  _onLinkClick(e) {
+    if (!opensElsewhere(e)) {
+      this.select();
+    }
   }
 
   // A native link is only activated with Enter

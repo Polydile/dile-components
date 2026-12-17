@@ -94,7 +94,7 @@ import '@dile/ui/components/selector/selector-item.js';
 
 - **selected**: makes this option selected. This property also changes when the selected element is this item and reflects its value on the host tag.
 - **icon**: Icon shown before the text, from the [dile-iconlib](/icons/dile-iconlib/) catalog, in the `"family.name"` format. See the example below for details on importing icons. Up to version 3, `icon` took 5 built-in names and `iconlibIcon` took this format: use `material.navigate-next`, `material.arrow-forward`, `material.star`, `material.label-important` or `material.add` for the old built-in icons.
-- **href**: Optional url to create a link to that url in the selector item. Activating the link also selects the item, with the mouse and with the keyboard.
+- **href**: Optional url to create a link to that url in the selector item. Activating the link also selects the item, with the mouse and with the keyboard. A click with a modifier key (Ctrl, Cmd, Shift or Alt), like the one that opens the link in a new browser tab, doesn't select it.
 - **itemRole**: Optional ARIA role for the inner button or link. [dile-selector-overlay](/components/dile-selector-overlay/) sets it to `menuitem`.
 
 Set `icon` to the compound `"family.name"` string `dile-iconlib` expects (e.g. `"material.star"`, `"lucide.house"`, `"fontawesome.microsoft"`), and import the specific icon module you use (e.g. `import '@dile/iconlib/material-icons/star.js';`). If the module for the requested icon hasn't been imported, its space is left empty and a warning is logged to the console explaining what to import; if `icon` is left unset, no icon is shown.

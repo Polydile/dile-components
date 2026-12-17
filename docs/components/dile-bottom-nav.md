@@ -100,7 +100,7 @@ If you need another kind of icon, place any element in the `icon` slot of the it
 | `icon` | `String` | `""` | Icon of the item, in the [dile-iconlib](/icons/dile-iconlib/) `"family.name"` format (e.g. `"lucide.house"`). The glyph must be imported separately. |
 | `label` | `String` | `""` | Text displayed under the icon. Also used as the accessible name of the bottom sheet. |
 | `name` | `String` | `undefined` | Item identifier, used with `attrForSelected="name"` and sent in the events detail. |
-| `href` | `String` | `undefined` | If set, the item is rendered as a native link. Ignored when the item has a bottom sheet. |
+| `href` | `String` | `undefined` | If set, the item is rendered as a native link. A click with a modifier key (Ctrl, Cmd, Shift or Alt), like the one that opens the link in a new browser tab, doesn't select it. Ignored when the item has a bottom sheet. |
 | `target` | `String` | `undefined` | Target of the native link. |
 | `selected` | `Boolean` | `false` | Selected status. Managed by `dile-bottom-nav`. |
 | `opened` | `Boolean` | `false` | Opened status of the bottom sheet. |
@@ -162,7 +162,7 @@ These methods are available in `dile-bottom-nav-item`:
 ## Events
 
 - **dile-selected-changed**: Dispatched by `dile-bottom-nav` when the selected item changes. `detail` contains `{ selected, selectorId, initializationEvent }`.
-- **dile-bottom-nav-item-click**: Dispatched by an item when it is clicked, with or without bottom sheet. `detail` contains `{ name, item }`.
+- **dile-bottom-nav-item-click**: Dispatched by an item when it is clicked, with or without bottom sheet, and also when the click has a modifier key and doesn't select the item. `detail` contains `{ name, item }`.
 - **dile-bottom-nav-sheet-opened**: Dispatched by an item when its bottom sheet opens. `detail` contains `{ name, item }`.
 - **dile-bottom-nav-sheet-closed**: Dispatched by an item when its bottom sheet closes. `detail` contains `{ name, item }`.
 

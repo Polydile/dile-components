@@ -2,6 +2,7 @@ import { html, css, LitElement } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { DileSelectableItem } from "../../../mixins/selectable/index.js";
+import { opensElsewhere } from "../../../lib/link/link.js";
 import { DileCloseOnEscPressed } from "../../../mixins/close-on-esc-pressed/index.js";
 import { DileOverlay } from "../../../mixins/overlay/index.js";
 import '@dile/iconlib/dile-iconlib.js';
@@ -96,7 +97,7 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
        */
       name: { type: String, reflect: true },
       /**
-       * If set, the item is rendered as a native link.
+       * If set, the item is rendered as a native link. Clicks with a modifier key (Ctrl, Cmd, Shift, Alt) don't select it.
        */
       href: { type: String },
       /**
@@ -457,13 +458,13 @@ export class DileBottomNavItem extends DileOverlay(DileCloseOnEscPressed(DileSel
     }
   }
 
-  _onTriggerClick() {
+  _onTriggerClick(e) {
     if (this._hasSheet) {
       if (this.selectable) {
         this.select();
       }
       this.toggle();
-    } else {
+    } else if (!this.href || !opensElsewhere(e)) {
       this.select();
     }
     this.dispatchEvent(new CustomEvent('dile-bottom-nav-item-click', {

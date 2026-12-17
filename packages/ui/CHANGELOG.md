@@ -9,6 +9,9 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-segment-bar-legend`: new component, the legend of one or several `dile-segment-bar`.
 - `dile-breadcrumbs`: it is now a navigation landmark for screen readers, named with the new `label` property ("Breadcrumbs", translated). Inside a `<nav>` it doesn't create another one. Screen readers no longer read the separators.
 - `dile-breadcrumbs`: the last item has `aria-current="page"` when it is plain text. If your last item is a link to the current page, add the new `current` attribute to it. The items added or removed after the first render also get the right separators.
+- `dile-tab`: in the tabs with `href`, a click with a modifier key (Ctrl, Cmd, Shift or Alt), like the one that opens the link in a new browser tab, no longer selects the tab, because the current page doesn't change.
+- `dile-selector-item`: in the items with `href`, a click with a modifier key (Ctrl, Cmd, Shift or Alt) no longer selects the item, in `dile-selector` and `dile-selector-overlay`.
+- `dile-bottom-nav-item`: in the items with `href`, a click with a modifier key (Ctrl, Cmd, Shift or Alt) no longer selects the item. `dile-bottom-nav-item-click` is still dispatched.
 - `dile-sortable`: new `threshold` property, the pixels the pointer has to move up or down to start dragging, `4` by default. A click on a handle no longer flashes the drag state, and the controls inside a handle get their click and focus. Set `threshold="0"` to start the drag as soon as the handle is pressed, like until now.
 - `dile-sortable`: sortables can be nested. Dragging a handle of the inner one, or pressing Alt + ↑ / Alt + ↓ on it, no longer moves the item of the outer one too. `dile-sortable-change` still bubbles, so in the listener of the outer one ignore the events of the inner one with `e.target !== e.currentTarget`.
 

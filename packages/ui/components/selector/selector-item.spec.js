@@ -77,6 +77,27 @@ describe('dile-selector-item', () => {
     });
   }
 
+  for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+    it(`with ${modifier}, a click selects a button item but not a link item`, async () => {
+      for (const [attrs, expected] of [['href="#foo"', 0], ['', 1]]) {
+        const el = await renderSelectorItem(`<dile-selector-item ${attrs}>Go</dile-selector-item>`);
+        let times = 0;
+        let prevented;
+        el.addEventListener('dile-item-selected', () => { times++; });
+        // Keeps the test browser from opening the link, after checking that the item lets it do so
+        el.addEventListener('click', (e) => {
+          prevented = e.defaultPrevented;
+          e.preventDefault();
+        });
+        el.shadowRoot.querySelector('.item').dispatchEvent(
+          new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, [modifier]: true })
+        );
+        expect(prevented).toBe(false);
+        expect(times).toBe(expected);
+      }
+    });
+  }
+
   it('exposes the selected state with aria-current', async () => {
     const el = await renderSelectorItem('<dile-selector-item>Option A</dile-selector-item>');
     const button = el.shadowRoot.querySelector('button');
