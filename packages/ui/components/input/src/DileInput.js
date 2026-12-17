@@ -86,6 +86,9 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
           /** Value of the `autocomplete` attribute of the input (e.g. `"email"`, `"new-password"`). Defaults to `"on"`. Ignored when `disableAutocomplete` is set. */
           autocomplete: { type: String },
 
+          /** Virtual keyboard shown on touch devices, applied as the `inputmode` attribute of the input: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email` or `url`. It does not change `type` nor restrict what can be typed. Attribute `inputmode`. `dile-input-number` (`decimal`) and `dile-input-phone` (`tel`) ignore it and keep their own. */
+          inputMode: { type: String, reflect: true },
+
           /** Makes the input read only. */
           readonly: { type: Boolean },
 
@@ -375,9 +378,9 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
       return this.availableType(this.type);
     }
 
-    /** inputmode applied to the native input. Undefined means no attribute. */
+    /** inputmode applied to the native input: the `inputMode` property. Undefined means no attribute. Override it to set a fixed one. */
     get inputModeValue() {
-      return undefined;
+      return this.inputMode || undefined;
     }
 
     /**

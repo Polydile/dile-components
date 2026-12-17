@@ -45,6 +45,52 @@ describe('dile-input', () => {
     expect(el.shadowRoot.querySelector('.message span').textContent.trim()).toBe('Required field');
   });
 
+  it('renders no inputmode by default', async () => {
+    const el = await renderInput('<dile-input name="first"></dile-input>');
+    expect(el.shadowRoot.querySelector('input').hasAttribute('inputmode')).toBe(false);
+    expect(el.hasAttribute('inputmode')).toBe(false);
+  });
+
+  it('applies the inputmode attribute to the native input, keeping its type', async () => {
+    const el = await renderInput('<dile-input name="pin" type="password" inputmode="numeric"></dile-input>');
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    expect(input.type).toBe('password');
+    expect(el.inputMode).toBe('numeric');
+  });
+
+  it('applies the inputMode property set before the first render', async () => {
+    const el = document.createElement('dile-input');
+    el.inputMode = 'numeric';
+    document.body.append(el);
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('input').getAttribute('inputmode')).toBe('numeric');
+  });
+
+  it('updates inputmode after the first render, with the property and the attribute', async () => {
+    const el = await renderInput('<dile-input name="first"></dile-input>');
+    const input = el.shadowRoot.querySelector('input');
+
+    el.inputMode = 'decimal';
+    await el.updateComplete;
+    expect(input.getAttribute('inputmode')).toBe('decimal');
+    expect(el.getAttribute('inputmode')).toBe('decimal');
+
+    el.setAttribute('inputmode', 'email');
+    await el.updateComplete;
+    expect(input.getAttribute('inputmode')).toBe('email');
+
+    el.removeAttribute('inputmode');
+    await el.updateComplete;
+    expect(input.hasAttribute('inputmode')).toBe(false);
+
+    el.inputMode = 'tel';
+    await el.updateComplete;
+    el.inputMode = '';
+    await el.updateComplete;
+    expect(input.hasAttribute('inputmode')).toBe(false);
+  });
+
   it('clearError() removes the message and the errored state', async () => {
     const el = await renderInput('<dile-input message="Required" errored></dile-input>');
     expect(el.shadowRoot.querySelector('.message').classList.contains('errored-msg')).toBe(true);

@@ -21,6 +21,18 @@ describe('dile-password', () => {
     expect(input.type).toBe('password');
   });
 
+  it('inherits inputmode from dile-input, also with the password visible', async () => {
+    const el = await renderPassword('<dile-password name="pin" inputmode="numeric" showPasswordToggle></dile-password>');
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    expect(input.type).toBe('password');
+
+    el.shadowRoot.querySelector('.password-toggle-btn').click();
+    await el.updateComplete;
+    expect(input.type).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+  });
+
   it('toggles input type to text when the visibility toggle is shown and clicked', async () => {
     const el = await renderPassword('<dile-password name="pwd" showPasswordToggle></dile-password>');
     const toggle = el.shadowRoot.querySelector('.password-toggle-btn');

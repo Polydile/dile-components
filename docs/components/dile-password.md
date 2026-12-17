@@ -46,6 +46,12 @@ Use `autocomplete` to help password managers: `current-password` in login forms,
 <dile-password name="password" label="New password" autocomplete="new-password"></dile-password>
 ```
 
+For a numeric PIN, add `inputmode="numeric"` to show the numeric keyboard on touch devices. See [Virtual keyboard](/components/dile-input/#virtual-keyboard).
+
+```html
+<dile-password name="pin" label="PIN" inputmode="numeric"></dile-password>
+```
+
 ## Show/Hide Password Toggle
 
 The `dile-password` component includes an optional feature to toggle password visibility. Enable it with the `showPasswordToggle` property.

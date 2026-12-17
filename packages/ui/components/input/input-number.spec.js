@@ -14,6 +14,16 @@ describe('dile-input-number', () => {
     return el;
   }
 
+  it('keeps its decimal keyboard, ignoring inputmode', async () => {
+    const el = await renderInputNumber('<dile-input-number name="amount" inputmode="text"></dile-input-number>');
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.getAttribute('inputmode')).toBe('decimal');
+
+    el.inputMode = 'email';
+    await el.updateComplete;
+    expect(input.getAttribute('inputmode')).toBe('decimal');
+  });
+
   it('normalizes comma separator to dot by default', async () => {
     const el = await renderInputNumber('<dile-input-number name="amount"></dile-input-number>');
     const input = el.shadowRoot.querySelector('input');

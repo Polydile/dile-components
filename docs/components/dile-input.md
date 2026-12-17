@@ -59,6 +59,7 @@ Use the component
 - **errored**: when true, the element is marked as error
 - **disableAutocomplete**: when true, the input autocomplete HTML featured is disabled
 - **autocomplete**: value of the native `autocomplete` attribute (`"email"`, `"name"`, `"new-password"`...). Defaults to `"on"`. Ignored when `disableAutocomplete` is set
+- **inputMode**: virtual keyboard shown on touch devices: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email` or `url`. Exposed via `inputmode`. Without it, the browser chooses the keyboard from `type`. See [Virtual keyboard](#virtual-keyboard)
 - **selectOnFocus**: always select the content of the input on focus
 - **message**: optionally, the input can display a message
 - **labelRight**: text placed on the right side of the input
@@ -92,6 +93,20 @@ All components extending `dile-input` (`dile-input-money`, `dile-input-number`, 
 ```
 
 They follow the direction of the page: with `dir="rtl"`, `addonStart` is on the right. The input is linked to the addons with `aria-describedby`, so screen readers read them with the field. Unlike `labelRight`, which is plain text next to the input, the addons are part of the field box. Style them with the `--dile-input-addon-*` custom properties or the `addon-start` and `addon-end` parts.
+
+## Virtual keyboard
+
+Use the standard `inputmode` attribute to choose the keyboard that phones and tablets show for the field, without changing its `type`. For example, a PIN field with the numeric keyboard and the digits hidden:
+
+```html
+<dile-input name="pin" type="password" inputmode="numeric" label="PIN"></dile-input>
+```
+
+In a Lit template it can be set with the attribute or with the `inputMode` property (`.inputMode=${mode}`).
+
+It only suggests a keyboard: it does not restrict what can be typed, so validate the value too.
+
+The components extending `dile-input`, like `dile-password`, `dile-input-icon` or `dile-input-mask`, inherit it. `dile-input-number` (`decimal`) and `dile-input-phone` (`tel`) always use their own keyboard and ignore it.
 
 ## Required fields
 
@@ -257,6 +272,14 @@ addon-end | The `addonEnd` box
 <dile-input name="user" accessibleLabel="Username" placeholder="Username" addonStart="@"></dile-input>
 <dile-input name="recipient" accessibleLabel="Recipient's username" placeholder="Recipient's username" addonEnd="@example.com"></dile-input>
 <dile-input name="site" label="Your site" placeholder="mysite" addonStart="https://" addonEnd=".com"></dile-input>
+```
+
+### PIN with the numeric keyboard
+
+Open it on a phone or a tablet to see the numeric keyboard.
+
+```html:preview
+<dile-input name="pin" type="password" inputmode="numeric" label="PIN"></dile-input>
 ```
 
 ### Table form with a shared header

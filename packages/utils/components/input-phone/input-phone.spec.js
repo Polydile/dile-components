@@ -52,6 +52,11 @@ describe('dile-input-phone', () => {
   }
 
   describe('Rendering', () => {
+    it('keeps its tel keyboard, ignoring inputmode', async () => {
+      const el = await render('label="Phone" inputmode="text"');
+      expect(numberInput(el).getAttribute('inputmode')).toBe('tel');
+    });
+
     it('renders the prefix selector and a tel input', async () => {
       const el = await render('label="Phone"');
 

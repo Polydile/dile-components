@@ -4,6 +4,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+- `dile-input`: new `inputMode` property (`inputmode` attribute), the virtual keyboard shown on touch devices: `none`, `text`, `decimal`, `numeric`, `tel`, `search`, `email` or `url`. With `type="password" inputmode="numeric"`, a PIN field shows the numeric keyboard and hides the digits. Inherited by the components that extend `dile-input`, like `dile-password`, except `dile-input-number` and `dile-input-phone`, which keep their own keyboard. If your fields had an `inputmode` attribute, which was ignored until now, check that it is the keyboard you want.
+
+## 4.7.0 - 2026-12-17
+
 - `dile-accordion-item`: new `icon` property, an icon before the heading: a `"family.name"` string of `@dile/iconlib` (importing its module) or a Lit template. If your items had an `icon` attribute, which was ignored until now, remove it or change it to that format. New `--dile-accordion-item-icon-size`, `--dile-accordion-item-icon-gap`, `--dile-accordion-item-icon-color` and `--dile-accordion-item-opened-icon-color` custom properties.
 
 ## 4.6.0 - 2026-12-16
