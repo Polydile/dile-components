@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.8.1 - 2026-12-17
 
 - `dile-form-separator`: new `--dile-form-separator-font-weight` (`300` by default) and `--dile-form-separator-font-size` (`1.1rem` by default) custom properties, to style the title. The default look doesn't change.
 
