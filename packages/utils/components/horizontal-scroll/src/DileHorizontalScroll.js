@@ -112,6 +112,8 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
     return {
       /** Accessible name of the row for screen readers, like `"Related products"`. Attribute `accessible-label`. */
       accessibleLabel: { type: String, attribute: 'accessible-label' },
+      /** Number of elements that each button, `scrollToNext()` and `scrollToPrevious()` move. With `0`, they move all the visible ones. */
+      step: { type: Number },
       _atStart: { state: true },
       _atEnd: { state: true },
     };
@@ -120,6 +122,7 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
   constructor() {
     super();
     this.accessibleLabel = '';
+    this.step = 0;
     this._atStart = true;
     this._atEnd = true;
     this._items = [];
@@ -182,9 +185,14 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
     `;
   }
 
-  /** Scrolls to the next elements: the first one that is not fully visible goes to the start of the row. */
+  /** Scrolls to the next elements: `step` elements or, without it, until the first one that is not fully visible is at the start of the row. */
   scrollToNext() {
     const { start, end, boxes } = this._measure();
+    const stepBox = this._stepBox(boxes.filter((box) => box.start > start + TOLERANCE));
+    if (stepBox) {
+      this._scrollToBox(stepBox, 'start');
+      return;
+    }
     const box = boxes.find((box) => box.end > end + TOLERANCE);
     if (box) {
       // An element wider than the row, already at its start: shows its end
@@ -192,13 +200,24 @@ export class DileHorizontalScroll extends DileSmoothScroll(LitElement) {
     }
   }
 
-  /** Scrolls to the previous elements: the last one that is not fully visible goes to the end of the row. */
+  /** Scrolls to the previous elements: `step` elements or, without it, until the last one that is not fully visible is at the end of the row. */
   scrollToPrevious() {
     const { start, end, boxes } = this._measure();
-    const box = boxes.reverse().find((box) => box.start < start - TOLERANCE);
+    const hiddenBoxes = boxes.filter((box) => box.start < start - TOLERANCE).reverse();
+    const stepBox = this._stepBox(hiddenBoxes);
+    if (stepBox) {
+      this._scrollToBox(stepBox, 'start');
+      return;
+    }
+    const [box] = hiddenBoxes;
     if (box) {
       this._scrollToBox(box, Math.abs(box.end - end) <= TOLERANCE ? 'start' : 'end');
     }
+  }
+
+  // Element that `step` takes to the start of the row, from the ones on a side sorted by distance. None without `step`.
+  _stepBox(boxes) {
+    return this.step >= 1 ? boxes[Math.min(Math.floor(this.step), boxes.length) - 1] : undefined;
   }
 
   get _scroller() {

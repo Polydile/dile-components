@@ -49,12 +49,25 @@ Each button is only shown when there is more content on its side. When all the e
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `step` | `Number` | `0` | Number of elements that each button moves, also used by `scrollToNext()` and `scrollToPrevious()`. With `0`, they move all the visible ones. |
 | `accessibleLabel` | `String` | `""` | Accessible name of the row for screen readers. Exposed via `accessible-label`. |
+
+### Elements moved by each button
+
+By default, each button moves as many elements as there are visible, so the user sees new ones with every click and none is skipped. Use `step` for shorter moves: with `step="1"`, the row advances one element at a time.
+
+```html
+<dile-horizontal-scroll step="1">
+  ...
+</dile-horizontal-scroll>
+```
+
+With `step`, the element reached goes to the start of the row in both directions, except at the end of the row, where there may not be enough content to align it. Use a `step` that is not greater than the number of visible elements, so none is skipped.
 
 ## Methods
 
-- **scrollToNext()**: scrolls to the next elements, like the button: the first one that is not fully visible goes to the start of the row.
-- **scrollToPrevious()**: scrolls to the previous elements: the last one that is not fully visible goes to the end of the row.
+- **scrollToNext()**: scrolls to the next elements, like the button. It moves `step` elements or, without `step`, until the first one that is not fully visible is at the start of the row.
+- **scrollToPrevious()**: scrolls to the previous elements. It moves `step` elements or, without `step`, until the last one that is not fully visible is at the end of the row.
 - **smoothScrollElementIntoView(element, options)**: scrolls to one of the elements. It comes from the [DileSmoothScroll](/mixins/dile-smooth-scroll-mixin/) mixin, which the component uses to move. Use the `block: 'nearest'` option so the page doesn't move too, and `inline` to align the element: `start`, `center`, `end` or `nearest`.
 
 ```javascript
@@ -140,6 +153,21 @@ The component also exposes the `scroller`, `button` (both buttons), `previous` a
   <div class="scroll-box">Box 8</div>
   <div class="scroll-box">Box 9</div>
   <div class="scroll-box">Box 10</div>
+</dile-horizontal-scroll>
+```
+
+### One element at a time
+
+```html:preview
+<dile-horizontal-scroll step="1" accessible-label="Boxes, one at a time">
+  <div class="scroll-box">Box 1</div>
+  <div class="scroll-box">Box 2</div>
+  <div class="scroll-box">Box 3</div>
+  <div class="scroll-box">Box 4</div>
+  <div class="scroll-box">Box 5</div>
+  <div class="scroll-box">Box 6</div>
+  <div class="scroll-box">Box 7</div>
+  <div class="scroll-box">Box 8</div>
 </dile-horizontal-scroll>
 ```
 

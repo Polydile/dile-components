@@ -86,6 +86,58 @@ describe('dile-horizontal-scroll', () => {
     expect(visibleButtons(el)).toEqual(['next']);
   });
 
+  async function positionsOf(el, actions) {
+    const positions = [];
+    for (const action of actions) {
+      await act(el, () => el[action]());
+      positions.push(scrollerOf(el).scrollLeft);
+    }
+    return positions;
+  }
+
+  it('moves the number of elements set by step', async () => {
+    mockReducedMotion(true);
+    const el = await createScroll({ items: 6, attributes: 'step="1"' });
+    expect(await positionsOf(el, ['scrollToNext', 'scrollToNext', 'scrollToNext'])).toEqual([110, 220, 330]);
+    expect(visibleButtons(el)).toEqual(['previous']);
+    expect(await positionsOf(el, ['scrollToPrevious', 'scrollToPrevious', 'scrollToPrevious'])).toEqual([220, 110, 0]);
+
+    el.step = 2;
+    expect(await positionsOf(el, ['scrollToNext', 'scrollToNext', 'scrollToPrevious', 'scrollToPrevious'])).toEqual([220, 330, 110, 0]);
+  });
+
+  it('completes the element cut at the start when going back with step', async () => {
+    mockReducedMotion(true);
+    const el = await createScroll({ attributes: 'step="1"' });
+    await act(el, () => scrollerOf(el).scrollTo(250, 0));
+    expect(await positionsOf(el, ['scrollToPrevious', 'scrollToPrevious'])).toEqual([220, 110]);
+  });
+
+  it('reaches the end of a last element wider than the row with step', async () => {
+    mockReducedMotion(true);
+    const el = await createScroll({ items: 2, width: 500, attributes: 'step="1"' });
+    expect(await positionsOf(el, ['scrollToNext', 'scrollToNext', 'scrollToPrevious', 'scrollToPrevious'])).toEqual([510, 690, 510, 0]);
+  });
+
+  it('adds up quick clicks with step, also from right to left', async () => {
+    mockReducedMotion(false);
+    const el = await createScroll({ attributes: 'step="1"', dir: 'rtl' });
+    await act(el, () => {
+      el.scrollToNext();
+      el.scrollToNext();
+      el.scrollToNext();
+    });
+    expect(scrollerOf(el).scrollLeft).toBe(-330);
+  });
+
+  it('moves all the visible elements with a step that is not valid', async () => {
+    mockReducedMotion(true);
+    for (const step of ['0', '-1', 'abc']) {
+      const el = await createScroll({ attributes: `step="${step}"` });
+      expect(await positionsOf(el, ['scrollToNext']), step).toEqual([330]);
+    }
+  });
+
   it('adds up quick clicks while it is still moving', async () => {
     mockReducedMotion(false);
     const el = await createScroll();
