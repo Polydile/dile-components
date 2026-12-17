@@ -14,6 +14,9 @@ import { startPointerDrag, transitionDuration } from '../../../lib/drag/pointerD
  * child's shadow DOM). Give it `touch-action: none` and `tabindex="0"`. While dragging, the child
  * gets the `data-sortable-dragging` attribute.
  *
+ * Sortables can be nested: a handle only moves the items of its nearest `dile-sortable`. The event
+ * of the inner one bubbles through the outer one: check `e.target === e.currentTarget` in its listener.
+ *
  * @fires dile-sortable-change - When an item is dropped in a new position, or moved with the keyboard. Bubbles and is composed. `detail`: `{ from, to }`: the old and the new index of the item.
  * @slot - The sortable items. Each one needs a `data-sortable-handle` element.
  * @cssprop [--dile-sortable-transition-duration=150ms] - Duration of the movement of the other items. `0ms` with `prefers-reduced-motion: reduce`.
@@ -38,27 +41,37 @@ export class DileSortable extends LitElement {
     disabled: { type: Boolean },
     /** Reflected (`dragging` attribute) while an item is being dragged. Read-only in practice. */
     dragging: { type: Boolean, reflect: true },
+    /**
+     * Pixels the pointer has to move up or down from where it was pressed to start dragging. A
+     * release before that is a normal click on the handle. With `0`, the drag starts as soon as
+     * the handle is pressed.
+     */
+    threshold: { type: Number },
   };
 
   constructor() {
     super();
     this.disabled = false;
     this.dragging = false;
+    this.threshold = 4;
     this._drag = null;
     this._onPointerDown = this._onPointerDown.bind(this);
     this._onKeyDown = this._onKeyDown.bind(this);
+    this._onDragStart = this._onDragStart.bind(this);
   }
 
   connectedCallback() {
     super.connectedCallback();
     this.addEventListener('pointerdown', this._onPointerDown);
     this.addEventListener('keydown', this._onKeyDown);
+    this.addEventListener('dragstart', this._onDragStart);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('pointerdown', this._onPointerDown);
     this.removeEventListener('keydown', this._onKeyDown);
+    this.removeEventListener('dragstart', this._onDragStart);
     this._drag?.session.cancel();
   }
 
@@ -76,16 +89,27 @@ export class DileSortable extends LitElement {
     const path = e.composedPath();
     const handle = path.find((node) => node instanceof Element && node.hasAttribute('data-sortable-handle'));
     if (!handle) return null;
+    // With nested sortables, the handle belongs to the nearest one only.
+    const owner = path.slice(path.indexOf(handle) + 1).find((node) => node instanceof DileSortable);
+    if (owner !== this) return null;
     const item = path.find((node) => node instanceof Element && node.parentElement === this);
     if (!item) return null;
     return { handle, item };
   }
 
+  /** The native drag of a link or an image inside the handle would cancel the pointer events. */
+  _onDragStart(e) {
+    if (this._drag) e.preventDefault();
+  }
+
   _onPointerDown(e) {
+    // A press whose release was lost, because the pressed element was removed before dragging.
+    if (e.isPrimary && this._drag && !this._drag.session.started) this._drag.session.cancel();
     if (this.disabled || this._drag || !e.isPrimary || e.button !== 0) return;
     const target = this._resolveTarget(e);
     if (!target) return;
-    e.preventDefault();
+    const waits = this.threshold > 0;
+    if (!waits) e.preventDefault();
 
     const items = this.items;
     const from = items.indexOf(target.item);
@@ -109,10 +133,28 @@ export class DileSortable extends LitElement {
       shift: draggedRect.height + gap,
     };
     this._drag.session = startPointerDrag(this, e, {
-      onStart: () => this._startDrag(),
+      threshold: this.threshold,
+      onStart: () => {
+        if (waits) this._capturePointer(this, e.pointerId);
+        this._startDrag();
+      },
       onMove: (dy) => this._updatePositions(dy),
       onEnd: (commit) => this._finishDrag(commit),
+      onRelease: () => {
+        this._drag = null;
+      },
     });
+    // The click goes to the element that captures the pointer. Until the drag starts, that is
+    // the pressed one, so a release is a normal click on it. Its events bubble to this element.
+    if (waits) this._capturePointer(e.composedPath()[0], e.pointerId);
+  }
+
+  _capturePointer(element, pointerId) {
+    try {
+      element.setPointerCapture(pointerId);
+    } catch {
+      // Synthetic events (tests) have no active pointer to capture.
+    }
   }
 
   _startDrag() {

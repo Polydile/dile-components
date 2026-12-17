@@ -66,6 +66,117 @@
       }
     }
     customElements.define('sortable-demo', SortableDemo);
+
+    class SortableNestedDemo extends LitElement {
+      static styles = css`
+        .group {
+          padding: 0.75rem;
+          margin-bottom: 0.5rem;
+          border-radius: 6px;
+          background-color: #e5e7eb;
+        }
+        .row {
+          padding: 0.5rem 0.75rem;
+          margin: 0.4rem 0 0 1.5rem;
+          border-radius: 6px;
+          background-color: #fff;
+        }
+        .handle {
+          cursor: grab;
+          touch-action: none;
+          padding: 0 0.25rem;
+          font-size: 1.25rem;
+        }
+        .handle:focus-visible {
+          outline: 2px solid #378dca;
+        }
+      `;
+
+      static properties = {
+        groups: { state: true },
+      };
+
+      constructor() {
+        super();
+        this.groups = [
+          { name: 'Fruits', items: ['Apple', 'Orange', 'Pear'] },
+          { name: 'Vegetables', items: ['Carrot', 'Onion'] },
+          { name: 'Drinks', items: ['Water', 'Coffee', 'Tea'] },
+        ];
+      }
+
+      moveGroup(e) {
+        // The events of the inner sortables bubble until here.
+        if (e.target !== e.currentTarget) return;
+        this.groups = moveItem(this.groups, e.detail.from, e.detail.to);
+      }
+
+      moveGroupItem(group, e) {
+        const items = moveItem(group.items, e.detail.from, e.detail.to);
+        this.groups = this.groups.map((other) => (other === group ? { ...group, items } : other));
+      }
+
+      handle(name) {
+        return html`<span class="handle" data-sortable-handle tabindex="0" aria-label="Move ${name}">≡</span>`;
+      }
+
+      render() {
+        return html`
+          <dile-sortable @dile-sortable-change=${this.moveGroup}>
+            ${repeat(this.groups, (group) => group.name, (group) => html`
+              <div class="group">
+                ${this.handle(group.name)} <strong>${group.name}</strong>
+                <dile-sortable @dile-sortable-change=${(e) => this.moveGroupItem(group, e)}>
+                  ${repeat(group.items, (item) => item, (item) => html`
+                    <div class="row">${this.handle(item)} ${item}</div>
+                  `)}
+                </dile-sortable>
+              </div>
+            `)}
+          </dile-sortable>
+          <p>Order: ${this.groups.map((group) => `${group.name} (${group.items.join(', ')})`).join(' · ')}</p>
+        `;
+      }
+    }
+    customElements.define('sortable-nested-demo', SortableNestedDemo);
+
+    class SortableCardsDemo extends LitElement {
+      static styles = css`
+        .card {
+          padding: 0.75rem;
+          margin-bottom: 0.4rem;
+          border-radius: 6px;
+          background-color: #f3f4f6;
+          cursor: grab;
+          touch-action: none;
+        }
+      `;
+
+      static properties = {
+        items: { state: true },
+        clicks: { state: true },
+      };
+
+      constructor() {
+        super();
+        this.items = ['Design', 'Development', 'Testing'];
+        this.clicks = 0;
+      }
+
+      render() {
+        return html`
+          <dile-sortable @dile-sortable-change=${(e) => (this.items = moveItem(this.items, e.detail.from, e.detail.to))}>
+            ${repeat(this.items, (item) => item, (item) => html`
+              <div class="card" data-sortable-handle tabindex="0" aria-label="Move ${item}">
+                ${item} <button @click=${() => this.clicks++}>Click me</button>
+              </div>
+            `)}
+          </dile-sortable>
+          <p>Order: ${this.items.join(', ')}. Clicks: ${this.clicks}</p>
+        `;
+      }
+    }
+    customElements.define('sortable-cards-demo', SortableCardsDemo);
   </script>
 </head>
 <body>
@@ -73,6 +184,14 @@
     <h1>dile-sortable</h1>
     <p>Drag the rows by their handle, or focus a handle and press Alt + ↑ / Alt + ↓.</p>
     <sortable-demo></sortable-demo>
+
+    <h2>Nested</h2>
+    <p>Each handle only moves the items of its own list.</p>
+    <sortable-nested-demo></sortable-nested-demo>
+
+    <h2>Whole cards as handles</h2>
+    <p>The drag starts after moving the pointer 4 pixels (<code>threshold</code>), so the buttons can be clicked.</p>
+    <sortable-cards-demo></sortable-cards-demo>
   </div>
 </body>
 </html>

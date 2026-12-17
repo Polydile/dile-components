@@ -9,6 +9,8 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-segment-bar-legend`: new component, the legend of one or several `dile-segment-bar`.
 - `dile-breadcrumbs`: it is now a navigation landmark for screen readers, named with the new `label` property ("Breadcrumbs", translated). Inside a `<nav>` it doesn't create another one. Screen readers no longer read the separators.
 - `dile-breadcrumbs`: the last item has `aria-current="page"` when it is plain text. If your last item is a link to the current page, add the new `current` attribute to it. The items added or removed after the first render also get the right separators.
+- `dile-sortable`: new `threshold` property, the pixels the pointer has to move up or down to start dragging, `4` by default. A click on a handle no longer flashes the drag state, and the controls inside a handle get their click and focus. Set `threshold="0"` to start the drag as soon as the handle is pressed, like until now.
+- `dile-sortable`: sortables can be nested. Dragging a handle of the inner one, or pressing Alt + ↑ / Alt + ↓ on it, no longer moves the item of the outer one too. `dile-sortable-change` still bubbles, so in the listener of the outer one ignore the events of the inner one with `e.target !== e.currentTarget`.
 
 ## 4.8.1 - 2026-12-17
 
