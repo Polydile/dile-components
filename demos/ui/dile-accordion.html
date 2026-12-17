@@ -9,6 +9,9 @@
   <script type="module" defer>
     import "@dile/ui/components/accordion/accordion.js"
     import "@dile/ui/components/accordion/accordion-item.js"
+    import '@dile/iconlib/lucide-icons/truck.js';
+    import '@dile/iconlib/lucide-icons/credit-card.js';
+    import '@dile/iconlib/lucide-icons/shield-check.js';
   </script>
   <style>
     .content {
@@ -65,6 +68,13 @@
       margin: 0;
     }
 
+    .content.custom-icons dile-accordion-item{
+      --dile-accordion-item-icon-size: 2rem;
+      --dile-accordion-item-icon-gap: 1rem;
+      --dile-accordion-item-icon-color: #2a8a74;
+      --dile-accordion-item-opened-icon-color: #c0392b;
+    }
+
     [dile-cloak]{
       display: none !important;
     }
@@ -112,6 +122,50 @@
         </dile-accordion-item>
       </dile-accordion>
 
+    </div>
+
+    <!-- ACCORDION WITH ICONS -->
+    <div class="content">
+      <h2>dile-accordion - With icons</h2>
+      <dile-accordion>
+        <dile-accordion-item icon="lucide.truck" heading="Shipping">
+          <div slot="accordion-item-content">
+            <p>Orders are delivered in two or three working days.</p>
+          </div>
+        </dile-accordion-item>
+        <dile-accordion-item icon="lucide.credit-card" heading="Payment methods">
+          <div slot="accordion-item-content">
+            <p>You can pay by card or bank transfer.</p>
+          </div>
+        </dile-accordion-item>
+        <dile-accordion-item icon="lucide.shield-check" heading="Warranty">
+          <div slot="accordion-item-content">
+            <p>All the products have a three-year warranty.</p>
+          </div>
+        </dile-accordion-item>
+      </dile-accordion>
+    </div>
+
+    <!-- ACCORDION WITH CUSTOMIZED ICONS -->
+    <div class="content custom custom-icons">
+      <h2>dile-accordion - With customized icons</h2>
+      <dile-accordion>
+        <dile-accordion-item icon="lucide.truck" heading="Shipping">
+          <div slot="accordion-item-content">
+            <p>Orders are delivered in two or three working days.</p>
+          </div>
+        </dile-accordion-item>
+        <dile-accordion-item icon="lucide.credit-card" heading="Payment methods">
+          <div slot="accordion-item-content">
+            <p>You can pay by card or bank transfer.</p>
+          </div>
+        </dile-accordion-item>
+        <dile-accordion-item icon="lucide.shield-check" heading="Warranty">
+          <div slot="accordion-item-content">
+            <p>All the products have a three-year warranty.</p>
+          </div>
+        </dile-accordion-item>
+      </dile-accordion>
     </div>
 
     <!-- ACCORDION CUSTOMIZED-->

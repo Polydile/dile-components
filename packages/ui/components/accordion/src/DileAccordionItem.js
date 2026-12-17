@@ -1,10 +1,11 @@
 import { LitElement, html, css } from 'lit';
 import '@dile/iconlib/dile-iconlib.js';
 import '@dile/iconlib/material-icons/arrow-drop-down.js';
+import '../../icon/icon.js';
 import { DileSlideDown } from '@dile/ui/mixins/slide-down/index.js';
 
 /**
- * Expandable section with a header button and a sliding content panel. Use it alone or inside a
+ * Expandable section with a header button, with an optional icon before its text, and a sliding content panel. Use it alone or inside a
  * `dile-accordion`, which keeps only one item opened. It also opens itself when a form reveals an
  * errored field inside it (`dile-reveal` event).
  *
@@ -30,6 +31,10 @@ import { DileSlideDown } from '@dile/ui/mixins/slide-down/index.js';
  * @cssprop --dile-accordion-item-button-icon-color - Color of the arrow icon in both states. Defaults to `--dile-accordion-item-button-color`.
  * @cssprop --dile-accordion-item-button-icon-closed-color - Color of the arrow icon when closed. Defaults to `--dile-accordion-item-button-icon-color`.
  * @cssprop --dile-accordion-item-button-icon-opened-color - Color of the arrow icon when opened. Defaults to `--dile-accordion-item-button-icon-color`.
+ * @cssprop [--dile-accordion-item-icon-size=1.25em] - Size of the `icon` before the heading, relative to the font size of the button by default.
+ * @cssprop [--dile-accordion-item-icon-gap=.6em] - Space between the `icon` and the heading.
+ * @cssprop --dile-accordion-item-icon-color - Color of the `icon` before the heading. Defaults to `--dile-accordion-item-button-color`.
+ * @cssprop --dile-accordion-item-opened-icon-color - Color of the `icon` before the heading when opened. Defaults to `--dile-accordion-item-icon-color`.
  * @cssprop [--dile-accordion-item-button-focus-outline=#4A90E2] - Color of the focus outline of the header button.
  * @cssprop [--dile-accordion-item-content-padding=.7rem] - Padding of the expandable content.
  * @cssprop [--dile-accordion-item-content-border=none] - Border of the expandable content.
@@ -106,6 +111,23 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
         overflow: hidden;
       }
 
+      .heading{
+        display: flex;
+        align-items: center;
+        gap: var(--dile-accordion-item-icon-gap, .6em);
+        min-width: 0;
+      }
+
+      .heading dile-icon{
+        flex: none;
+        --dile-icon-size: var(--dile-accordion-item-icon-size, 1.25em);
+        --dile-icon-color: var(--dile-accordion-item-icon-color, var(--dile-accordion-item-button-color, var(--dile-accordion-item-color, var(--dile-on-primary-color, white))));
+      }
+
+      button.opened .heading dile-icon{
+        --dile-icon-color: var(--dile-accordion-item-opened-icon-color, var(--dile-accordion-item-icon-color, var(--dile-accordion-item-button-color, var(--dile-accordion-item-color, var(--dile-on-primary-color, white)))));
+      }
+
       span.icon dile-iconlib{
         --dile-icon-size: 24px;
         --dile-icon-color: var(--dile-accordion-item-button-icon-closed-color, var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, var(--dile-accordion-item-color, var(--dile-on-primary-color, white)))));
@@ -165,6 +187,12 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
   static properties = {
     /** Text shown in the header button (it was `title` up to version 3). */
     heading: { type: String, reflect: true },
+    /**
+     * Icon shown before the heading: a dile-iconlib `"family.name"` string (e.g. `"lucide.truck"`; import
+     * its module) or a Lit template set as a property. It is decorative: the heading names the button.
+     * @type {string|import('lit').TemplateResult}
+     */
+    icon: { type: String },
     /** Whether the content is expanded. Changing it opens or closes the item with an animation. */
     opened: { type: Boolean, reflect: true },
   };
@@ -221,7 +249,7 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
         aria-controls="${contentId}"
       >
         <div class="buttonContent">
-          <span>${this.heading}</span>
+          ${this.headingTemplate}
           <span class="icon ${this.opened ? 'opened' : ''}" aria-hidden="true"><dile-iconlib icon="material.arrow-drop-down"></dile-iconlib></span>
         </div>
       </button>
@@ -232,6 +260,14 @@ export class DileAccordionItem extends DileSlideDown(LitElement) {
         </div>
       </div>
     `;
+  }
+
+  /** @private Template of the icon, if any, and the heading. */
+  get headingTemplate() {
+    if (!this.icon) {
+      return html`<span>${this.heading}</span>`;
+    }
+    return html`<span class="heading"><dile-icon .icon="${this.icon}" aria-hidden="true"></dile-icon><span>${this.heading}</span></span>`;
   }
 
   /**

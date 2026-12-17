@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import './accordion.js';
 import './accordion-item.js';
+import { html, render } from 'lit';
+import '@dile/iconlib/lucide-icons/truck.js';
 
 describe('DileAccordion - Accessibility', () => {
   afterEach(() => {
@@ -277,5 +279,66 @@ describe('dile-accordion-item opened event names', () => {
     el.toggle();
 
     expect(events).toEqual([['dile-accordion-item-opened', el], ['accordion-item-opened', el]]);
+  });
+});
+
+
+describe('dile-accordion-item icon', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  async function renderItem(markup) {
+    const container = document.createElement('div');
+    document.body.append(container);
+    render(markup, container);
+    const el = container.querySelector('dile-accordion-item');
+    await el.updateComplete;
+    const icon = el.shadowRoot.querySelector('dile-icon');
+    await icon?.updateComplete;
+    return { el, icon };
+  }
+
+  const iconColor = (icon) => getComputedStyle(icon).getPropertyValue('--dile-icon-color');
+
+  it('renders no icon by default', async () => {
+    const { icon } = await renderItem(html`<dile-accordion-item heading="Shipping"></dile-accordion-item>`);
+    expect(icon).toBe(null);
+  });
+
+  it('renders a decorative dile-iconlib icon before the heading', async () => {
+    const { el, icon } = await renderItem(html`<dile-accordion-item icon="lucide.truck" heading="Shipping"></dile-accordion-item>`);
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.shadowRoot.querySelector('dile-iconlib').getAttribute('icon')).toBe('lucide.truck');
+    const text = icon.nextElementSibling;
+    expect(text.textContent).toBe('Shipping');
+    expect(icon.getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(icon.getBoundingClientRect().right).toBeLessThan(text.getBoundingClientRect().left);
+    expect(el.shadowRoot.querySelector('span.icon dile-iconlib')).not.toBe(null);
+  });
+
+  it('accepts a Lit template', async () => {
+    const { icon } = await renderItem(html`<dile-accordion-item .icon=${html`<svg id="custom"></svg>`} heading="Shipping"></dile-accordion-item>`);
+    expect(icon.shadowRoot.querySelector('#custom')).not.toBe(null);
+  });
+
+  it('adds and removes the icon when the property changes', async () => {
+    const { el } = await renderItem(html`<dile-accordion-item heading="Shipping"></dile-accordion-item>`);
+    el.icon = 'lucide.truck';
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('dile-icon')).not.toBe(null);
+    el.icon = '';
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('dile-icon')).toBe(null);
+    expect(el.shadowRoot.querySelector('button').textContent).toContain('Shipping');
+  });
+
+  it('has the color of the button text, or its own colors when closed and opened', async () => {
+    const { el, icon } = await renderItem(html`<dile-accordion-item icon="lucide.truck" heading="Shipping" style="--dile-accordion-item-button-color: blue"></dile-accordion-item>`);
+    expect(iconColor(icon)).toBe('blue');
+    el.style.setProperty('--dile-accordion-item-icon-color', 'green');
+    el.style.setProperty('--dile-accordion-item-opened-icon-color', 'red');
+    expect(iconColor(icon)).toBe('green');
+    el.opened = true;
+    await el.updateComplete;
+    expect(iconColor(icon)).toBe('red');
   });
 });

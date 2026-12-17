@@ -47,6 +47,22 @@ Use the component.
 
 > **Note**: Content inside `<dile-accordion-item>` must have the attribute `slot="accordion-item-content"`
 
+### Items with icons
+
+Set the `icon` attribute on each `dile-accordion-item`, in the `"family.name"` format of [dile-iconlib](/icons/dile-iconlib/), and import the modules of the icons.
+
+```javascript
+import '@dile/iconlib/lucide-icons/truck.js';
+```
+
+```html
+<dile-accordion-item icon="lucide.truck" heading="Shipping">
+  <div slot="accordion-item-content">...Content...</div>
+</dile-accordion-item>
+```
+
+The icon is shown before the heading, with the color of its text unless you set another one with the CSS custom properties. It is hidden from screen readers, so always write a heading.
+
 ### Prevent content flickering
 
 To prevent flickering of the content inserted in the slot, you can do the following:
@@ -77,6 +93,8 @@ Properties for `<dile-accordion-item>`:
 
 - **opened**: Set the state of the component between opened and closed. Boolean property. Default: `false`
 - **heading**: Defines the text shown in the button header. String property. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip.
+
+- **icon**: Optional. Icon shown before the heading: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `"lucide.truck"`, importing its module), or a Lit template set as a property (`.icon=${truckIcon}`). See [items with icons](#items-with-icons).
 
 ## Methods
 
@@ -139,7 +157,7 @@ There are some CSS custom properties to customize the style of this accordion co
 
 - `--dile-accordion-item-color` applies color property to the whole component. If they are not specifically set, button text, button icon and content text will follow this rule.
 - `--dile-accordion-item-button-color` applies color property just in the button content. If they are not specifically set, button text and button icon will follow this rule.
-- `--dile-accordion-item-button-icon-color` applies color property just to the icon of the button.
+- `--dile-accordion-item-button-icon-color` applies color property just to the arrow icon of the button. The optional icon before the heading has its own `--dile-accordion-item-icon-color`.
 - `--dile-accordion-item-content-color` applies color property just for the expandable content text.
 
 This way you can set a global property if all elements need the same value. If you need to give specific styles to each element, you can use concrete variables, which will override the global ones.
@@ -166,9 +184,13 @@ Custom property | Description | Default
 --dile-accordion-item-button-font-size | Button font size | 1.1rem
 --dile-accordion-item-button-background | Button background | --dile-accordion-item-background or dile-primary-color or black)
 --dile-accordion-item-button-color | Button color | --dile-accordion-item-color or dile-on-primary-color or white)
---dile-accordion-item-button-icon-color | Button icon color in both states | --dile-accordion-item-button-color
---dile-accordion-item-button-icon-closed-color | Button icon color when closed | var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, ...))
---dile-accordion-item-button-icon-opened-color | Button icon color when opened | var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, ...))
+--dile-accordion-item-button-icon-color | Arrow icon color in both states | --dile-accordion-item-button-color
+--dile-accordion-item-button-icon-closed-color | Arrow icon color when closed | var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, ...))
+--dile-accordion-item-button-icon-opened-color | Arrow icon color when opened | var(--dile-accordion-item-button-icon-color, var(--dile-accordion-item-button-color, ...))
+--dile-accordion-item-icon-size | Size of the icon before the heading, relative to the button font size by default | 1.25em
+--dile-accordion-item-icon-gap | Space between the icon and the heading | .6em
+--dile-accordion-item-icon-color | Color of the icon before the heading | --dile-accordion-item-button-color
+--dile-accordion-item-opened-icon-color | Color of the icon before the heading when opened | --dile-accordion-item-icon-color
 --dile-accordion-item-button-focus-outline | Focus indicator outline color (WCAG 2.2) | #4A90E2
 
 ### **dile-accordion-item** EXPANDABLE CONTENT css variables
@@ -270,6 +292,34 @@ Custom property | Description | Default
   import "@dile/ui/components/accordion/accordion.js"
   import "@dile/ui/components/accordion/accordion-item.js"
 </script>
+```
+
+### Accordion with icons
+
+```html:preview
+<script type="module">
+import '@dile/iconlib/lucide-icons/truck.js';
+import '@dile/iconlib/lucide-icons/credit-card.js';
+import '@dile/iconlib/lucide-icons/shield-check.js';
+</script>
+
+<dile-accordion>
+  <dile-accordion-item icon="lucide.truck" heading="Shipping">
+    <div slot="accordion-item-content">
+      <p>Orders are delivered in two or three working days.</p>
+    </div>
+  </dile-accordion-item>
+  <dile-accordion-item icon="lucide.credit-card" heading="Payment methods">
+    <div slot="accordion-item-content">
+      <p>You can pay by card or bank transfer.</p>
+    </div>
+  </dile-accordion-item>
+  <dile-accordion-item icon="lucide.shield-check" heading="Warranty">
+    <div slot="accordion-item-content">
+      <p>All the products have a three-year warranty.</p>
+    </div>
+  </dile-accordion-item>
+</dile-accordion>
 ```
 
 ### Customized accordion

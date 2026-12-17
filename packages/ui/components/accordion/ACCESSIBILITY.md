@@ -29,6 +29,7 @@ This document outlines the accessibility enhancements made to the Dile Accordion
 - **Icon**:
   - `aria-hidden="true"` on the decorative arrow icon to prevent screen reader confusion
   - Icon rotates on state change (purely visual indicator)
+  - `aria-hidden="true"` on the optional `icon` before the heading too: the heading names the button
 
 ### 2. **Keyboard Navigation**
 
