@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.9.0 - 2026-12-17
 
 - `dile-badge`: new component, a short status text in a pill, like "Completed" or "Pending", with an optional `dot` or `icon`. The `tone` can be `neutral`, `success`, `warning`, `error` or `info`, and the colors follow the light or dark theme. Customizable with the `--dile-badge-*` custom properties and the `badge` part.
 - `dile-segment-bar`: new component, a horizontal bar divided into segments proportional to their length (`segments` property), with tones or your own colors, stripes, open segments without a known end, and labels below that are hidden when they don't fit. `min` and `max` set the same scale in several bars. Customizable with the `--dile-segment-bar-*` custom properties and the `track`, `segment`, `text` and `label` parts.
