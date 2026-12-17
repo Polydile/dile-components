@@ -2,6 +2,11 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-horizontal-scroll`: new `dots` property, a row of dots below the elements with one for each position where the row can stop. The active one shows the current position, and a click on a dot moves the row to its position. They are not shown when everything fits. New `--dile-horizontal-scroll-dot-*` custom properties and `dots`, `dot` and `dot-active` parts.
+- `dile-horizontal-scroll`: new `hide-buttons` attribute (`hideButtons` property), to show no previous and next buttons. The row still scrolls by touch, with the trackpad, with the keyboard and with the methods.
+
 ## 4.1.0 - 2026-12-17
 
 - `dile-horizontal-scroll`: new component that shows its slotted elements (cards, images or any other element) in one row that scrolls horizontally, with previous and next buttons that are only shown when there is more content on their side. It has the `step` (number of elements that each button moves, all the visible ones by default), `snap` (the row always rests with an element aligned to its start, also after a swipe), `previousIcon` and `nextIcon` (icons of the buttons, from `@dile/iconlib` or a Lit template) and `accessibleLabel` properties, the `scrollToNext()` and `scrollToPrevious()` methods, the `dile-horizontal-scroll-end` event, the `--dile-horizontal-scroll-*` custom properties and the `scroller`, `button`, `previous` and `next` parts.
