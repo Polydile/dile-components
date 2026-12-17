@@ -25,4 +25,23 @@ describe('dile-form-separator', () => {
     expect(heading).toBeTruthy();
     expect(heading.textContent.trim()).toBe('Section');
   });
+
+  it('uses the default typography in the title', async () => {
+    const el = await renderFormSeparator('<dile-form-separator label="Section"></dile-form-separator>');
+    const styles = getComputedStyle(el.shadowRoot.querySelector('h3'));
+    expect(styles.fontWeight).toBe('300');
+    expect(parseFloat(styles.fontSize)).toBeCloseTo(17.6);
+  });
+
+  it('customizes the title typography with CSS custom properties', async () => {
+    const el = await renderFormSeparator(`
+      <dile-form-separator
+        label="Section"
+        style="--dile-form-separator-font-weight: 700; --dile-form-separator-font-size: 24px"
+      ></dile-form-separator>
+    `);
+    const styles = getComputedStyle(el.shadowRoot.querySelector('h3'));
+    expect(styles.fontWeight).toBe('700');
+    expect(styles.fontSize).toBe('24px');
+  });
 });

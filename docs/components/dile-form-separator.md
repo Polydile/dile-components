@@ -47,6 +47,8 @@ Custom property | Description | Default
 ----------------|-------------|---------
 --dile-form-separator-color | Color of the separator line | --dile-secondary-dark-color or #888
 --dile-form-separator-text-color | Color of the separator label text | --dile-secondary-dark-color or #888
+--dile-form-separator-font-weight | Font weight of the separator label text | 300
+--dile-form-separator-font-size | Font size of the separator label text | 1.1rem
 --dile-form-separator-margin | Form separator margin | 1.5rem 0.2rem 1rem
 
 ## dile-form-separator demos
@@ -78,6 +80,8 @@ Custom property | Description | Default
 <style>
   .styled {
     --dile-secondary-dark-color: #8b0000;
+    --dile-form-separator-font-weight: 700;
+    --dile-form-separator-font-size: 1.3rem;
   }
   html.dark-theme .styled {
     --dile-form-separator-color: #cb4444;
