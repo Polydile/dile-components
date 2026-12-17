@@ -14,7 +14,7 @@ This Mixin includes all methods related to scroll the entire document area. Thes
 - smoothScrollToBottom()
 - smoothScroll(top, left)
 - smoothScrollBy(top, left)
-- smoothScrollElementIntoView(element)
+- smoothScrollElementIntoView(element, options)
 
 <dile-info-box heading="Just need a smooth-scrolling anchor link?">
   For a plain <code>&lt;a href="#section"&gt;</code> you don't need this mixin at all — add
@@ -109,12 +109,13 @@ component.smoothScrollBy(300, 0);
 component.smoothScrollBy(-200, 0);
 ```
 
-### smoothScrollElementIntoView(element)
+### smoothScrollElementIntoView(element, options)
 
 Scrolls an element into the viewport with a smooth animation.
 
 **Parameters:**
 - `element` (HTMLElement): The element to scroll into view.
+- `options` (Object, optional): The alignment options of the native `scrollIntoView()`, `block` and `inline`. By default the element goes to the top of the viewport.
 
 **Example:**
 
@@ -122,4 +123,6 @@ Scrolls an element into the viewport with a smooth animation.
 const component = document.querySelector('my-component');
 const targetElement = document.getElementById('my-target');
 component.smoothScrollElementIntoView(targetElement);
+// Scroll only if it is not visible
+component.smoothScrollElementIntoView(targetElement, { block: 'nearest' });
 ```

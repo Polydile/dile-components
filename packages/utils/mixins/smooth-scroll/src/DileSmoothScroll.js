@@ -37,10 +37,11 @@ export const DileSmoothScroll = (Superclass) =>
     /**
      * Scrolls the document to show an element.
      * @param {Element} element - The element to scroll into view.
+     * @param {ScrollIntoViewOptions} [options] - Alignment options of `scrollIntoView()`, like `{ block: 'nearest', inline: 'start' }`.
      */
-    smoothScrollElementIntoView(element) {
+    smoothScrollElementIntoView(element, options = {}) {
       if (element && element.scrollIntoView) {
-        element.scrollIntoView({ behavior: smoothScrollBehavior() });
+        element.scrollIntoView({ ...options, behavior: smoothScrollBehavior() });
       }
     }
   };

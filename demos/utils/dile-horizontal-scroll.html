@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-horizontal-scroll component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/utils/components/horizontal-scroll/horizontal-scroll.js";
+    import "@dile/ui/components/card/card.js";
+    import "@dile/ui/components/button/button.js";
+
+    const controlled = document.getElementById('controlled');
+    const log = document.getElementById('log');
+    document.getElementById('previous').addEventListener('click', () => controlled.scrollToPrevious());
+    document.getElementById('next').addEventListener('click', () => controlled.scrollToNext());
+    document.getElementById('eighth').addEventListener('click', () => {
+      controlled.smoothScrollElementIntoView(controlled.children[7], { block: 'nearest', inline: 'center' });
+    });
+    controlled.addEventListener('dile-horizontal-scroll-end', (e) => log.textContent = JSON.stringify(e.detail));
+    document.getElementById('add').addEventListener('click', () => {
+      const box = document.createElement('div');
+      box.className = 'box';
+      box.textContent = `Box ${controlled.children.length + 1}`;
+      controlled.append(box);
+    });
+  </script>
+  <style>
+    .box {
+      box-sizing: border-box;
+      width: 160px;
+      padding: 2rem 1rem;
+      border-radius: 4px;
+      background: #ddd;
+      color: #303030;
+      text-align: center;
+    }
+    .wide {
+      width: 130%;
+    }
+    .cards {
+      --dile-horizontal-scroll-padding: 0.75rem;
+    }
+    .cards dile-card {
+      width: 220px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .styled {
+      --dile-horizontal-scroll-gap: 0.25rem;
+      --dile-horizontal-scroll-scrollbar-width: thin;
+      --dile-horizontal-scroll-button-size: 32px;
+      --dile-horizontal-scroll-button-icon-size: 20px;
+      --dile-horizontal-scroll-button-offset: 0px;
+      --dile-horizontal-scroll-button-background-color: #1565c0;
+      --dile-horizontal-scroll-button-color: #fff;
+      --dile-horizontal-scroll-button-border-radius: 4px;
+      --dile-horizontal-scroll-button-box-shadow: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-horizontal-scroll component</h1>
+
+    <h2>Default</h2>
+    <dile-horizontal-scroll accessible-label="Boxes">
+      <div class="box">Box 1</div>
+      <div class="box">Box 2</div>
+      <div class="box">Box 3</div>
+      <div class="box">Box 4</div>
+      <div class="box">Box 5</div>
+      <div class="box">Box 6</div>
+      <div class="box">Box 7</div>
+      <div class="box">Box 8</div>
+      <div class="box">Box 9</div>
+      <div class="box">Box 10</div>
+      <div class="box">Box 11</div>
+      <div class="box">Box 12</div>
+    </dile-horizontal-scroll>
+
+    <h2>With dile-card</h2>
+    <dile-horizontal-scroll class="cards" accessible-label="Cards">
+      <dile-card heading="Card 1">Some content</dile-card>
+      <dile-card heading="Card 2">A card with a longer content, that needs more than one line</dile-card>
+      <dile-card heading="Card 3"><a href="#">A link</a></dile-card>
+      <dile-card heading="Card 4">Some content</dile-card>
+      <dile-card heading="Card 5"><a href="#">A link</a></dile-card>
+      <dile-card heading="Card 6">Some content</dile-card>
+      <dile-card heading="Card 7"><a href="#">A link</a></dile-card>
+      <dile-card heading="Card 8">Some content</dile-card>
+    </dile-horizontal-scroll>
+
+    <h2>Everything fits</h2>
+    <dile-horizontal-scroll>
+      <div class="box">Box 1</div>
+      <div class="box">Box 2</div>
+    </dile-horizontal-scroll>
+
+    <h2>Elements wider than the row</h2>
+    <dile-horizontal-scroll>
+      <div class="box wide">Wide box 1</div>
+      <div class="box wide">Wide box 2</div>
+    </dile-horizontal-scroll>
+
+    <h2>Methods and event</h2>
+    <dile-horizontal-scroll id="controlled">
+      <div class="box">Box 1</div>
+      <div class="box">Box 2</div>
+      <div class="box">Box 3</div>
+      <div class="box">Box 4</div>
+      <div class="box">Box 5</div>
+      <div class="box">Box 6</div>
+      <div class="box">Box 7</div>
+      <div class="box">Box 8</div>
+      <div class="box">Box 9</div>
+      <div class="box">Box 10</div>
+    </dile-horizontal-scroll>
+    <div class="actions">
+      <dile-button id="previous">Previous</dile-button>
+      <dile-button id="next">Next</dile-button>
+      <dile-button id="eighth">Center box 8</dile-button>
+      <dile-button id="add">Add a box</dile-button>
+    </div>
+    <p>dile-horizontal-scroll-end: <code id="log">-</code></p>
+
+    <h2>Right to left</h2>
+    <dile-horizontal-scroll dir="rtl">
+      <div class="box">Box 1</div>
+      <div class="box">Box 2</div>
+      <div class="box">Box 3</div>
+      <div class="box">Box 4</div>
+      <div class="box">Box 5</div>
+      <div class="box">Box 6</div>
+      <div class="box">Box 7</div>
+      <div class="box">Box 8</div>
+    </dile-horizontal-scroll>
+
+    <h2>Styled</h2>
+    <dile-horizontal-scroll class="styled">
+      <div class="box">Box 1</div>
+      <div class="box">Box 2</div>
+      <div class="box">Box 3</div>
+      <div class="box">Box 4</div>
+      <div class="box">Box 5</div>
+      <div class="box">Box 6</div>
+      <div class="box">Box 7</div>
+      <div class="box">Box 8</div>
+    </dile-horizontal-scroll>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

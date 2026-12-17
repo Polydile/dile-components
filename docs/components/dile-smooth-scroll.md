@@ -77,7 +77,7 @@ All the methods respect the user's **reduce motion** system setting. When `prefe
 - **smoothScrollToBottom()**: Scrolls the entire document to the bottom.
 - **smoothScroll(top, left)**: Scrolls the entire document to top & left position.
 - **smoothScrollBy(top, left)**: Scrolls the entire document by top & left values.
-- **smoothScrollElementIntoView(element)**: Scrolls the entire document to the position of the element passed by argument.
+- **smoothScrollElementIntoView(element, options)**: Scrolls the entire document to the position of the element passed by argument. `options` is optional, with the alignment options of the native `scrollIntoView()`: `{ block, inline }`.
 - **smoothElementScrollTop(element)**: Scrolls a section with it's own scrolling area to the top.
 - **smoothElementScrollBottom(element)**: Scrolls a section with it's own scrolling area to the bottom.
 - **smoothElementScroll(element, top, left)**: Scrolls a section with it's own scrolling area to the top & left position.

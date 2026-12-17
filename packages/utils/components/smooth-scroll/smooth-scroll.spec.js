@@ -66,4 +66,15 @@ describe('dile-smooth-scroll', () => {
     expect(intoView).toHaveBeenCalledWith({ behavior: 'auto' });
     expect(elementScroll).toHaveBeenCalledWith({ top: 10, left: 0, behavior: 'auto' });
   });
+
+  it('smoothScrollElementIntoView() accepts the alignment options of scrollIntoView()', async () => {
+    mockReducedMotion(false);
+    const el = await renderSmoothScroll('<dile-smooth-scroll></dile-smooth-scroll><div id="box"></div>');
+    const box = document.getElementById('box');
+    const intoView = vi.spyOn(box, 'scrollIntoView').mockImplementation(() => {});
+
+    el.smoothScrollElementIntoView(box, { block: 'nearest', inline: 'start' });
+
+    expect(intoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'start', behavior: 'smooth' });
+  });
 });
