@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { live } from 'lit/directives/live.js';
 import '@dile/ui/components/checkbox/checkbox.js';
 import '@dile/ui/components/tooltip/chip-tooltip.js';
 
@@ -51,7 +52,7 @@ export class DileRelationCheckerItem extends LitElement {
           <dile-checkbox 
             name="${this.item.id}"
             @dile-checkbox-changed=${this.checkboxChanged}
-            ?checked=${this.item.checked}
+            .checked=${live(Boolean(this.item.checked))}
           >${this.item.label}</dile-checkbox>
         </div>
         ${this.tooltip

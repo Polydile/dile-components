@@ -13,6 +13,24 @@ import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 import { countSummaryText } from '../../../lib/countSummaryText.js';
 import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
 
+// First dile-data-grid inside an element, also in the shadow roots of a custom config.templates.grid, once rendered.
+async function findDataGrid(root) {
+    for (const element of root?.querySelectorAll('*') ?? []) {
+        if (element.localName === 'dile-data-grid') {
+            await element.updateComplete;
+            return element;
+        }
+        if (element.shadowRoot) {
+            await element.updateComplete;
+            const grid = await findDataGrid(element.shadowRoot);
+            if (grid) {
+                return grid;
+            }
+        }
+    }
+    return null;
+}
+
 /**
  * Lists the records of a REST resource, configured with a resource `config` object. It supports
  * pagination, keyword search, filters, sorting, item selection for batch actions and two rendering
@@ -307,7 +325,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
         relationId: { type: String },
         /** Prevents the first load of data on startup, so the loading is managed manually with `refresh()`. */
         disableLoadOnStart: { type: Boolean },
-        /** Error `detail` of the last failed load. While set, an error message with a retry button is shown. */
+        /** Error `detail` of the last failed load. While set, an error message with a retry button is shown. The next successful load clears it. */
         listError: { type: Object },
         /**
          * `"item"` or `"grid"`. Decides what renders only when both a grid (`config.grid.columns` or
@@ -641,7 +659,9 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
     getSuccess(e) {
         this.loading = false;
         this._loadingPage = false;
+        this.listError = null;
         this.elements = e.detail.elements;
+        this._restoreSortFocus();
         this.numItems = e.detail.numItems;
         this.paginationData = e.detail.paginationData;
         this.maxIds = e.detail.maxIds ?? null;
@@ -786,6 +806,9 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
 
     /** @private Sorts the list from a grid header click. */
     onGridSort(e) {
+        // The grid is removed while the list loads: remember the header to give it back the focus
+        const grid = e.composedPath()[0];
+        this._sortFocusField = grid?.shadowRoot?.activeElement ? e.detail?.column?.field : null;
         if (e.detail?.field) {
             this.setSort({
                 sortField: e.detail.field,
@@ -945,7 +968,25 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
     onListError(e) {
         this.loading = false;
         this._loadingPage = false;
+        this._sortFocusField = null;
         this.listError = e.detail;
+    }
+
+    /**
+     * @private After sorting from a grid header, moves the focus back to that header in the new grid,
+     * unless the user has moved it somewhere else in the meantime.
+     */
+    async _restoreSortFocus() {
+        const field = this._sortFocusField;
+        this._sortFocusField = null;
+        if (!field) {
+            return;
+        }
+        await this.updateComplete;
+        const grid = await findDataGrid(this.shadowRoot.querySelector('.grid-container'));
+        if (grid?.focusSortHeader && [null, document.body].includes(document.activeElement)) {
+            grid.focusSortHeader(field);
+        }
     }
 
     /** @private Clears the error and reloads the list. */

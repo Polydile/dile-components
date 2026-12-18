@@ -8,8 +8,11 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-input-search`: `iconPosition` property (attribute `icon-position`). With `"left"` the search icon is always visible on the left and the clear button appears on the right when there is a keyword. By default it looks the same.
 - `dile-input-search`: `--dile-input-font-family` custom property, to use the font of your site in the field.
 - `dile-button`: `--dile-button-font-family` custom property, to use the font of your site in the buttons. Without it, they keep the font the browser gives to its buttons.
+- `dile-data-grid`: the sortable columns can be sorted with the keyboard. Tab reaches their headers, which have a visible focus, and Enter or Space sorts. Until now it was only possible with a click. New `focusSortHeader(field)` method, to give the focus back to a header when the grid is rendered again. New `--dile-data-grid-header-focus-outline-color` custom property, the text color of the header by default. The columns that can't be sorted no longer have `aria-sort="none"`.
 - `dile-data-grid`: new `--dile-data-grid-card-columns` custom property, to show several cards per row in the Card layout, like `repeat(auto-fill, minmax(280px, 1fr))`. By default there is still one per row. `--dile-data-grid-card-gap` also separates the columns. In the cards, a long text without spaces, like an email, now breaks instead of overflowing the card.
 - `dile-data-grid`: in the Card layout, the selection checkbox is on the left, as intended. Before, it was on the right.
+- `dile-pages`: the pages added, removed or moved after the component is created are now registered. The new ones are hidden unless they are the selected one, and with `tabpanels` they are linked to their tabs. Until now they were always visible and couldn't be selected. Without `attrForSelected`, `selected` is an index, so inserting or removing a page before the current one changes the page that is shown.
+- `dile-pages`: `initializeExternalPages()` shows the selected page. Until now all the pages were hidden until `selected` changed.
 
 ## 4.9.0 - 2026-12-17
 

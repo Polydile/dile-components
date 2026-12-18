@@ -857,6 +857,163 @@ describe('dile-crud-list pagination events', () => {
   });
 });
 
+describe('dile-crud-list load error', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const response = {
+    detail: { elements: [{ id: 1, name: 'Customer A' }], numItems: 1, paginationData: {} },
+  };
+
+  async function createFailedList() {
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.config = new CrudConfigBuilder('https://example.test/api/customers', {
+      templates: { item: (item) => html`<span>${item.name}</span>` },
+    }).getConfig();
+    document.body.appendChild(el);
+    await el.updateComplete;
+    for (const method of ['refresh', 'cleanAndRefresh']) {
+      vi.spyOn(el.elservice, method).mockImplementation(() => {});
+    }
+    const service = el.shadowRoot.querySelector('dile-crud-list-service');
+    const respond = async (name, init) => {
+      service.dispatchEvent(new CustomEvent(name, init));
+      await el.updateComplete;
+    };
+    await respond('crud-list-data-error', { detail: { message: 'Error' } });
+    return { el, respond };
+  }
+
+  const errorOf = (el) => el.shadowRoot.querySelector('.error');
+  const itemsOf = (el) => el.shadowRoot.querySelectorAll('dile-crud-list-item');
+
+  const reloads = {
+    'refresh()': (el) => el.refresh(),
+    'setFilters()': (el) => el.setFilters([]),
+    'setKeyword()': (el) => el.setKeyword('a'),
+    'setSort()': (el) => el.setSort({ sortField: 'name', sortDirection: 'asc' }),
+    'setPageSize()': (el) => el.setPageSize(10),
+    'the retry button': (el) => errorOf(el).querySelector('dile-button').click(),
+  };
+
+  for (const [name, reload] of Object.entries(reloads)) {
+    it(`shows the items when they arrive after an error, with ${name}`, async () => {
+      const { el, respond } = await createFailedList();
+      expect(errorOf(el)).not.toBeNull();
+
+      reload(el);
+      await respond('crud-list-get-success', response);
+      expect(errorOf(el)).toBeNull();
+      expect(itemsOf(el)).toHaveLength(1);
+    });
+  }
+
+  it('keeps the error when the next request fails too', async () => {
+    const { el, respond } = await createFailedList();
+    el.refresh();
+    await respond('crud-list-data-error', { detail: { message: 'Error' } });
+    expect(errorOf(el)).not.toBeNull();
+  });
+});
+
+describe('dile-crud-list keyboard sorting in the grid', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const elements = [{ id: 1, name: 'Customer A' }, { id: 2, name: 'Customer B' }];
+
+  // Element with the focus, through the shadow roots
+  function deepActiveElement() {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    return active;
+  }
+
+  async function createGridList(grid) {
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.config = new CrudConfigBuilder('https://example.test/api/customers', {
+      grid: { columns: [{ field: 'id', header: 'ID', sortable: true }, { field: 'name', header: 'Name', sortable: true }], responsiveMode: 'scroll' },
+      ...grid,
+    }).getConfig();
+    el.style.width = '800px';
+    document.body.appendChild(el);
+    await el.updateComplete;
+    vi.spyOn(el.elservice, 'cleanAndRefresh').mockImplementation(() => {});
+    await respond(el, 'crud-list-get-success');
+    return el;
+  }
+
+  async function respond(el, name) {
+    const service = el.shadowRoot.querySelector('dile-crud-list-service');
+    service.dispatchEvent(new CustomEvent(name, {
+      detail: name === 'crud-list-data-error' ? { message: 'Error' } : { elements, numItems: 2, paginationData: {} },
+    }));
+    await el.updateComplete;
+    const crudGrid = el.shadowRoot.querySelector('dile-crud-data-grid');
+    await crudGrid?.updateComplete;
+    await crudGrid?.shadowRoot.querySelector('dile-data-grid')?.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+
+  const headerButton = (el, index) => el.shadowRoot.querySelector('dile-crud-data-grid')
+    .shadowRoot.querySelector('dile-data-grid').shadowRoot.querySelectorAll('th button')[index];
+
+  it('keeps the focus on the sorted header when the data arrives', async () => {
+    const el = await createGridList();
+    const sorts = [];
+    el.addEventListener('crud-list-sort-changed', (e) => sorts.push(e.detail));
+
+    headerButton(el, 1).focus();
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('dile-crud-data-grid')).toBeNull();
+
+    await respond(el, 'crud-list-get-success');
+    expect(deepActiveElement()).toBe(headerButton(el, 1));
+    expect(sorts).toEqual([{ sortField: 'name', sortDirection: 'asc' }]);
+
+    await userEvent.keyboard(' ');
+    await respond(el, 'crud-list-get-success');
+    expect(deepActiveElement()).toBe(headerButton(el, 1));
+    expect(sorts.at(-1)).toEqual({ sortField: 'name', sortDirection: 'desc' });
+    expect(sorts).toHaveLength(2);
+  });
+
+  it('does not take the focus when the user has moved it while loading, nor after a sort with no focus', async () => {
+    const el = await createGridList();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+
+    headerButton(el, 1).focus();
+    await userEvent.keyboard('{Enter}');
+    outside.focus();
+    await respond(el, 'crud-list-get-success');
+    expect(document.activeElement).toBe(outside);
+
+    // A sort from code, or from the sort form, doesn't move the focus to the grid
+    outside.blur();
+    el.setSort({ sortField: 'id', sortDirection: 'asc' });
+    await respond(el, 'crud-list-get-success');
+    expect(deepActiveElement()).toBe(document.body);
+  });
+
+  it('forgets the focus after a load error', async () => {
+    const el = await createGridList();
+    headerButton(el, 1).focus();
+    await userEvent.keyboard('{Enter}');
+    await respond(el, 'crud-list-data-error');
+    el.refresh = () => {};
+    await respond(el, 'crud-list-get-success');
+    expect(deepActiveElement()).toBe(document.body);
+  });
+});
+
 describe('dile-crud-list pagination footer', () => {
   afterEach(() => {
     document.body.innerHTML = '';

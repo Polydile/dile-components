@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import './pages.js';
 import '../tabs/tabs.js';
 
@@ -41,6 +41,120 @@ describe('dile-pages', () => {
     const [page0, page1] = el.children;
     expect(page0.style.display).toBe('none');
     expect(page1.style.display).toBe('block');
+  });
+
+  describe('pages added or removed later', () => {
+    // slotchange is dispatched in a microtask
+    const slotChanged = () => new Promise((resolve) => setTimeout(resolve));
+    const visiblePages = (el) => [...el.children]
+      .filter((page) => page.style.display !== 'none')
+      .map((page) => page.textContent);
+
+    function createPage(text, name) {
+      const page = document.createElement('div');
+      page.textContent = text;
+      if (name) {
+        page.setAttribute('name', name);
+      }
+      return page;
+    }
+
+    it('hides a new page and keeps the current one visible', async () => {
+      const el = await renderPages('<dile-pages selected="0"><div>Page 0</div></dile-pages>');
+      await vi.waitFor(() => expect(el.children[0].style.opacity).toBe('1'));
+      el.append(createPage('Page 1'));
+      await slotChanged();
+
+      expect(visiblePages(el)).toEqual(['Page 0']);
+      expect(el.children[0].style.opacity).toBe('1');
+
+      el.selected = 1;
+      await el.updateComplete;
+      expect(visiblePages(el)).toEqual(['Page 1']);
+    });
+
+    it('shows a new page that is already selected', async () => {
+      const el = await renderPages('<dile-pages attrForSelected="name" selected="b"><div name="a">A</div></dile-pages>');
+      expect(visiblePages(el)).toEqual([]);
+
+      el.append(createPage('B', 'b'));
+      await slotChanged();
+      expect(visiblePages(el)).toEqual(['B']);
+      await vi.waitFor(() => expect(el.children[1].style.opacity).toBe('1'));
+    });
+
+    it('shows the right page when it is added and selected at the same time', async () => {
+      const el = await renderPages('<dile-pages attrForSelected="name" selected="a"><div name="a">A</div></dile-pages>');
+      el.selected = 'b';
+      el.prepend(createPage('B', 'b'));
+      await slotChanged();
+      expect(visiblePages(el)).toEqual(['B']);
+    });
+
+    it('keeps the current page when another one is inserted before, with attrForSelected', async () => {
+      const el = await renderPages('<dile-pages attrForSelected="name" selected="a"><div name="a">A</div></dile-pages>');
+      el.prepend(createPage('B', 'b'));
+      await slotChanged();
+      expect(visiblePages(el)).toEqual(['A']);
+    });
+
+    it('shows the page in the selected index when another one is inserted before', async () => {
+      const el = await renderPages('<dile-pages selected="0"><div>Old</div></dile-pages>');
+      el.prepend(createPage('New'));
+      await slotChanged();
+      expect(visiblePages(el)).toEqual(['New']);
+    });
+
+    it('shows the page in the selected index when a previous one is removed', async () => {
+      const el = await renderPages('<dile-pages selected="1"><div>0</div><div>1</div><div>2</div></dile-pages>');
+      el.children[0].remove();
+      await slotChanged();
+      expect(visiblePages(el)).toEqual(['2']);
+    });
+
+    it('registers the pages added before the first render', async () => {
+      const el = document.createElement('dile-pages');
+      el.selected = 1;
+      el.append(createPage('0'), createPage('1'));
+      document.body.append(el);
+      await el.updateComplete;
+      await slotChanged();
+      expect(visiblePages(el)).toEqual(['1']);
+    });
+
+    it('shows the selected page after initializeExternalPages()', async () => {
+      const el = await renderPages('<dile-pages selected="1"><div>0</div><div>1</div></dile-pages>');
+      el.initializeExternalPages('<div>New 0</div><div>New 1</div>');
+      expect(visiblePages(el)).toEqual(['New 1']);
+    });
+
+    it('links the new pages with their tabs and unlinks the removed ones', async () => {
+      document.body.innerHTML = `
+        <dile-tabs selectorId="dynamic" attrForSelected="name" selected="a">
+          <dile-tab name="a">A</dile-tab>
+          <dile-tab name="b">B</dile-tab>
+        </dile-tabs>
+        <dile-pages tabpanels selectorId="dynamic" attrForSelected="name" selected="a"><div name="a">A</div></dile-pages>
+      `;
+      const el = document.querySelector('dile-pages');
+      const [tabA, tabB] = document.querySelectorAll('dile-tab');
+      await el.updateComplete;
+      await el._linkTabsWhenReady();
+      expect(tabB.controlsElement).toBeUndefined();
+
+      const pageB = createPage('B', 'b');
+      el.append(pageB);
+      await slotChanged();
+      expect(pageB.getAttribute('role')).toBe('tabpanel');
+      expect(pageB.getAttribute('aria-labelledby')).toBe(tabB.id);
+      expect(tabB.controlsElement).toBe(pageB);
+      expect(tabA.controlsElement).toBe(el.children[0]);
+
+      pageB.remove();
+      await slotChanged();
+      expect(pageB.hasAttribute('role')).toBe(false);
+      expect(tabB.controlsElement).toBeUndefined();
+    });
   });
 
   describe('tabpanels mode', () => {

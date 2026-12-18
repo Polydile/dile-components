@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { html } from 'lit';
 import './data-grid.js';
 
@@ -414,6 +415,66 @@ describe('dile-data-grid', () => {
     await el.updateComplete;
     const emptyCell = el.shadowRoot.querySelector('.empty-cell');
     expect(emptyCell.textContent.trim()).toBe('Nothing here');
+  });
+
+  it('sorts with the keyboard, with one event per action and keeping the focus', async () => {
+    // The test page is narrow: without 'scroll' the grid has the card layout, without headers
+    const el = await createDataGrid({ columns: sampleColumns, items: sampleItems, responsiveMode: 'scroll' });
+    const details = [];
+    el.addEventListener('dile-data-grid-sort', ({ detail }) => details.push([detail.field, detail.direction]));
+
+    const previous = document.createElement('button');
+    el.before(previous);
+    previous.focus();
+    await userEvent.tab();
+    await userEvent.tab();
+    const focused = el.shadowRoot.activeElement;
+    expect(focused?.closest('th')).toBe(el.shadowRoot.querySelectorAll('th')[1]);
+    expect(getComputedStyle(focused).outlineStyle).toBe('solid');
+
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('tbody tr').textContent).toContain('Ana');
+    await userEvent.keyboard(' ');
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('tbody tr').textContent).toContain('Carlos');
+
+    expect(details).toEqual([['name', 'asc'], ['name', 'desc']]);
+    expect(el.shadowRoot.activeElement).toBe(focused);
+  });
+
+  it('dispatches one sort event clicking on the text or on the rest of the header cell', async () => {
+    const el = await createDataGrid({ columns: sampleColumns, items: sampleItems });
+    let events = 0;
+    el.addEventListener('dile-data-grid-sort', () => events++);
+    const header = el.shadowRoot.querySelectorAll('th')[1];
+    header.querySelector('span').click();
+    expect(events).toBe(1);
+    header.click();
+    expect(events).toBe(2);
+  });
+
+  it('only the sortable columns get the focus and say they are not sorted', async () => {
+    const el = await createDataGrid({
+      columns: [{ field: 'id', header: 'ID' }, { header: 'No field', sortable: true }, { field: 'name', header: 'Name', sortable: true }],
+      items: sampleItems,
+    });
+    const headers = [...el.shadowRoot.querySelectorAll('th')];
+    expect(headers.map((header) => !!header.querySelector('button'))).toEqual([false, false, true]);
+    expect(headers.map((header) => header.getAttribute('aria-sort'))).toEqual([null, null, 'none']);
+
+    el.sortField = 'id';
+    el.sortDirection = 'desc';
+    await el.updateComplete;
+    expect(headers.map((header) => header.getAttribute('aria-sort'))).toEqual(['descending', null, 'none']);
+  });
+
+  it('focusSortHeader() moves the focus to the header of a sortable column', async () => {
+    const el = await createDataGrid({ columns: sampleColumns, items: sampleItems, selectable: true, responsiveMode: 'scroll' });
+    expect(el.focusSortHeader('name')).toBe(true);
+    expect(el.shadowRoot.activeElement.textContent).toContain('Name');
+    expect(el.focusSortHeader('unknown')).toBe(false);
+    expect(el.focusSortHeader(undefined)).toBe(false);
   });
 
   describe('card columns', () => {

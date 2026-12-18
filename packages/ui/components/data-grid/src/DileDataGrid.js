@@ -1,4 +1,4 @@
-import { html, css, LitElement } from 'lit';
+import { html, css, LitElement, nothing } from 'lit';
 import '@dile/iconlib/dile-iconlib.js';
 import '@dile/iconlib/material-icons/arrow-drop-up.js';
 import '@dile/iconlib/material-icons/arrow-drop-down.js';
@@ -11,7 +11,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * and sticky columns. Below 600px of container width (`responsive-mode="auto"`) rows
  * switch to an accessible card layout through CSS container queries.
  *
- * @fires dile-data-grid-sort - When a sortable column header is clicked (cycles `asc`, `desc`, none). `detail`: `{ field, direction, column }`: the sorted `field` (`''` when sorting is cleared), the new `direction` (`'asc'`, `'desc'` or `''`) and the `column` configuration object. Bubbles and is composed.
+ * @fires dile-data-grid-sort - When a sortable column header is clicked or activated with the keyboard (cycles `asc`, `desc`, none). `detail`: `{ field, direction, column }`: the sorted `field` (`''` when sorting is cleared), the new `direction` (`'asc'`, `'desc'` or `''`) and the `column` configuration object. Bubbles and is composed.
  * @fires dile-data-grid-row-click - When a body row is clicked. `detail`: `{ row, index, event }`: the `row` object, its `index` in the displayed list and the original click `event`. Bubbles and is composed.
  * @fires dile-data-grid-item-selected - When a row selection checkbox is toggled. `detail`: `{ checked, itemId, row, index }`: the new `checked` state, the row id (see `rowIdField` / `computeRowId`), the `row` object and its `index`. Bubbles and is composed.
  * @cssprop [--dile-data-grid-font-family=inherit] - Font family of the grid.
@@ -25,6 +25,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-data-grid-header-font-weight=600] - Font weight of the header cells.
  * @cssprop [--dile-data-grid-header-font-size=0.875rem] - Font size of the header cells.
  * @cssprop [--dile-data-grid-header-hover-background-color=#f1f5f9] - Background of a sortable header on hover.
+ * @cssprop [--dile-data-grid-header-focus-outline-color=currentColor] - Outline color of a sortable header with the keyboard focus.
  * @cssprop [--dile-data-grid-sort-icon-color=#94a3b8] - Color of the inactive sort icon.
  * @cssprop [--dile-data-grid-sort-icon-active-color=#2563eb] - Color of the active sort icon.
  * @cssprop [--dile-data-grid-selection-width=44px] - Width of the selection checkbox column.
@@ -173,10 +174,20 @@ export class DileDataGrid extends LitElement {
         background-color: var(--dile-data-grid-header-hover-background-color, #f1f5f9);
       }
 
+      .sort-button {
+        all: unset;
+      }
+
       .header-content {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
+      }
+
+      .sort-button:focus-visible {
+        outline: 2px solid var(--dile-data-grid-header-focus-outline-color, currentColor);
+        outline-offset: 2px;
+        border-radius: 2px;
       }
 
       .sort-icon {
@@ -680,6 +691,11 @@ export class DileDataGrid extends LitElement {
     const stickyRightClass = this._isStickyRight(column) ? 'sticky-right' : '';
     const stickyClass = `${stickyLeftClass} ${stickyRightClass}`.trim();
     const styleWidth = column.width ? `width: ${column.width};` : '';
+    const notSorted = column.sortable && column.field ? 'none' : nothing;
+    const content = html`
+      <span>${column.header || column.field || ''}</span>
+      ${column.sortable ? this._renderSortIcon(column) : ''}
+    `;
 
     // The click of the button, also the one of the keyboard, bubbles to the cell, which is clickable as a whole
     return html`
@@ -687,12 +703,11 @@ export class DileDataGrid extends LitElement {
         class="${alignClass} ${sortableClass} ${stickyClass}"
         style="${styleWidth}"
         @click=${() => this._handleHeaderClick(column)}
-        aria-sort="${isSorted ? (this.sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}"
+        aria-sort="${isSorted ? (this.sortDirection === 'asc' ? 'ascending' : 'descending') : notSorted}"
       >
-        <div class="header-content">
-          <span>${column.header || column.field || ''}</span>
-          ${column.sortable ? this._renderSortIcon(column) : ''}
-        </div>
+        ${column.sortable && column.field
+          ? html`<button type="button" class="sort-button header-content">${content}</button>`
+          : html`<div class="header-content">${content}</div>`}
       </th>
     `;
   }
@@ -790,6 +805,18 @@ export class DileDataGrid extends LitElement {
         ${content}
       </td>
     `;
+  }
+
+  /**
+   * Moves the focus to the header button of a sortable column, like after sorting it when the grid is rendered again.
+   * @param {string} field - The `field` of the column.
+   * @returns {boolean} Whether the column has a header button that got the focus.
+   */
+  focusSortHeader(field) {
+    const index = (this.columns || []).findIndex((column) => column.field === field);
+    const button = index < 0 ? null : this.shadowRoot?.querySelectorAll('thead th:not(.selection-cell)')[index]?.querySelector('.sort-button');
+    button?.focus();
+    return !!button;
   }
 
   _handleHeaderClick(column) {

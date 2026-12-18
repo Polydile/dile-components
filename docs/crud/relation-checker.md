@@ -49,6 +49,8 @@ Use the component.
 ### Methods
 
 - **refresh()**: Refresh the relation items.
+- **save(id, checked)**: Changes the checked status of an item in the list and saves it. If it fails, the item goes back to its previous status. The changes are sent one by one, in order.
+- **doCheckItem(item)**: Checks an item in the list and saves it. Only the `id` of the item is used.
 
 ### Custom events
 
@@ -64,7 +66,16 @@ These custom events allow for external handling of data loading and save operati
 
 - **relation-error-get**: Dispatched when there is an error in fetching data from the `endpointGet` API.
 - **relation-success-save**: Dispatched when an item’s checked status has been successfully saved to the `endpointCheck` API.
-- **relation-error-save**: Dispatched when there is an error in saving the checked status of an item to the `endpointCheck` API.
+- **relation-error-save**: Dispatched when there is an error in saving the checked status of an item to the `endpointCheck` API. The checkbox goes back to its previous state. The event detail is the one of the `ajax-error` event of [dile-ajax](/crud/ajax/):
+
+  ```json
+  {
+    "message": "", // Error message: the one sent by the server or, without it, a translated one
+    "data": {}, // Response data
+    "errors": {}, // Validation errors, on 400 and 422
+    "status": 422 // HTTP status, null without response
+  }
+  ```
 
 ## Styling
 

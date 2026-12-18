@@ -75,7 +75,7 @@ Each item in the `columns` array can have the following properties:
 
 - **field** (`String`): The property key in the row object to display.
 - **header** (`String`): The column header title (also used as label in Card layout).
-- **sortable** (`Boolean`): Whether the column can be clicked to sort.
+- **sortable** (`Boolean`): Whether the column can be sorted from its header, with a click or with the keyboard.
 - **sticky** (`Boolean | 'left' | 'right'`): Fixes the column position to the left (`true` or `'left'`) or right (`'right'`) while scrolling horizontally.
 - **width** (`String`): CSS width for the column (e.g. `'100px'`, `'20%'`).
 - **align** (`String`): Text alignment (`'left'`, `'center'`, or `'right'`).
@@ -102,11 +102,21 @@ dile-data-grid {
 - The cards of the same row have the same height, and `--dile-data-grid-card-gap` separates both rows and columns.
 - Long texts break to fit in the card. If a column has a `render` callback that returns an element with a long text without spaces, like a URL, give that element `min-width: 0`.
 
+## Methods
+
+- **focusSortHeader(field)**: Moves the focus to the header button of the sortable column with that `field`. Returns `false` when there is no such button, like in the Card layout. Use it to give the focus back to the header when the grid is rendered again after sorting.
+
 ## Custom Events
 
-- **dile-data-grid-sort**: Dispatched when a sortable column header is clicked. Detail contains `{ field, direction, column }`.
+- **dile-data-grid-sort**: Dispatched when a sortable column header is clicked or activated with the keyboard. Detail contains `{ field, direction, column }`.
 - **dile-data-grid-row-click**: Dispatched when a table row is clicked. Detail contains `{ row, index, event }`.
 - **dile-data-grid-item-selected**: Dispatched when a row checkbox is toggled. Detail contains `{ checked, itemId, row, index }`.
+
+## Accessibility
+
+- The header of each sortable column has a native button: <kbd>Tab</kbd> reaches it and <kbd>Enter</kbd> or <kbd>Space</kbd> sorts, like a click on any point of the header cell.
+- The sortable headers have `aria-sort` with the current direction, or `none`. The other columns aren't reached with <kbd>Tab</kbd>, and only have `aria-sort` when the items are already sorted by them.
+- In the Card layout the headers aren't shown, so there is no sorting from the grid.
 
 ## CSS Custom Properties
 
@@ -123,6 +133,7 @@ dile-data-grid {
 | `--dile-data-grid-header-font-size` | Header font size | `0.875rem` |
 | `--dile-data-grid-header-padding` | Header cell padding | `0.75rem 1rem` |
 | `--dile-data-grid-header-hover-background-color` | Sortable header hover color | `#f1f5f9` |
+| `--dile-data-grid-header-focus-outline-color` | Outline color of a sortable header with the keyboard focus | `currentColor` |
 | `--dile-data-grid-sort-icon-color` | Inactive sort icon color | `#94a3b8` |
 | `--dile-data-grid-sort-icon-active-color` | Active sort icon color | `#2563eb` |
 | `--dile-data-grid-selection-width` | Width of selection column | `44px` |

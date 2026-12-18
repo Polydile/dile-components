@@ -26,6 +26,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - Resource config: `customization.listViewSwitchStyle`. With `'segmented'`, the list / grid view switch of `dile-crud` shows both options with the current one selected, customizable with `--dile-crud-view-segments-*`. The default, `'button'`, is the button it had.
 - `dile-crud-list-options`, `dile-crud-filters`, `dile-crud-page-size`, `dile-crud-sort-form` and `dile-crud-actions`: `menuAlign` property (`"right"` or `"left"`), and `icon` in the ones that didn't have it.
 - Titles of `dile-crud` and of the insert, update, detail and single components: `--dile-crud-h1-color`, `--dile-crud-h1-line-height` and `--dile-crud-h1-letter-spacing` custom properties.
+- `dile-relation-checker`: `relation-error-save` has a `detail`, `{ message, data, errors, status }`, with the message of the server.
 
 ### Fixed
 
@@ -33,6 +34,9 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-crud-item-actions`: the accessible names of the edit, delete and restore buttons are translated. Before, they were always in English. If your tests look for the buttons by name in another language, update them.
 - `dile-crud-list`: the header of the actions column of the grid is translated, like "Acciones" in Spanish. Before, it was always "Actions". `grid.actionsColumnHeader` and `labels.actionsHeader` still replace it.
 - Toolbar buttons: on narrow screens, the round icons use `--dile-on-crud-action-color`, as documented. Before, they were always white.
+- `dile-crud-list`: after sorting a column of the grid (`config.grid.columns` or a `config.templates.grid` with `dile-data-grid`) with the keyboard, the focus goes back to the header of that column when the data arrives, instead of being lost while the list loads. It needs `@dile/ui` 4.10.0, which can sort the grid with the keyboard. It doesn't move the focus if the user has moved it in the meantime.
+- `dile-crud-list`: after a load error, the list shows the items again as soon as a request succeeds (a refresh or a change of filters, keyword, sort or page size). Before, the error message stayed until the user clicked the retry button.
+- `dile-relation-checker`: when saving fails, the checkbox goes back to its previous state. Before, it kept the state of the click and not even `refresh()` corrected it. Several changes in a row are now saved one by one, in order, instead of in parallel.
 
 ## 3.3.0 - 2026-12-17
 

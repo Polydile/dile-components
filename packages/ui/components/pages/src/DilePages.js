@@ -9,7 +9,7 @@ const generateId = (prefix) => `${prefix}-${++idCounter}`;
  * like `dile-tabs` or `dile-selector` with `selectorId`, and selects the page of a field that asks to be
  * revealed (`dile-reveal` event, e.g. a field with a validation error inside a hidden page).
  *
- * @slot - The pages. Only the selected one is displayed.
+ * @slot - The pages. Only the selected one is displayed. They can be added or removed at any time.
  */
 export class DilePages extends LitElement {
   static get properties() {
@@ -28,7 +28,7 @@ export class DilePages extends LitElement {
   }
   render() {
     return html`
-    <slot></slot>
+    <slot @slotchange="${this._onSlotChange}"></slot>
     `;
   }
 
@@ -91,15 +91,41 @@ export class DilePages extends LitElement {
    * @return {void}
    */
   _pageInitialization() {
-    this.pages = [];
+    this.pages = [...this.children];
+    this.pages.forEach((page) => this._initPage(page));
+  }
 
-    let pages = this.children;
-    for (let ele of pages) {
-      ele.style.display = 'none';
-      ele.style.transition = `opacity ${this.transitionTime}ms`;
-      ele.style.opacity = '0';
-      this.pages.push(ele);
+  _initPage(page) {
+    page.style.display = 'none';
+    page.style.transition = `opacity ${this.transitionTime}ms`;
+    page.style.opacity = '0';
+  }
+
+  _onSlotChange() {
+    const pages = [...this.children];
+    // It also runs for the initial pages and for the slots inside the pages (slotchange bubbles).
+    if (pages.length === this.pages.length && pages.every((page, index) => page === this.pages[index])) {
+      return;
     }
+    this._updatePages(pages);
+  }
+
+  /**
+   * Private method to register the current children as the pages. Only the selected one is left visible: with
+   * `selected` as an index, it can be another one after adding, removing or moving pages.
+   */
+  _updatePages(pages) {
+    const previousPages = new Set(this.pages);
+    this.pages = pages;
+    const currentPage = this._selectPage(this.selected, this.attrForSelected);
+    pages.forEach((page) => {
+      // The page that was already visible is not touched, so it doesn't fade in again.
+      if (page !== currentPage || !previousPages.has(page)) {
+        this._initPage(page);
+      }
+    });
+    this._showCurrentPage();
+    this.linkTabs();
   }
 
   /**
@@ -110,8 +136,7 @@ export class DilePages extends LitElement {
    */
   initializeExternalPages(htmlElements) {
     this.innerHTML = htmlElements;
-    this._pageInitialization();
-    this.linkTabs();
+    this._updatePages([...this.children]);
   }
 
   /**

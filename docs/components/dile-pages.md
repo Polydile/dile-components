@@ -96,10 +96,16 @@ The next example will show the third children, the div element with the H2 headi
 
 Note in the previous code that you can use any tag as page.
 
+## Adding or removing pages
+
+Pages can be added, removed or moved at any time. The new ones are hidden unless they match `selected`, and in `tabpanels` mode they are linked to their tabs.
+
+If the pages change, use `attrForSelected`. Without it `selected` is an index, so inserting or removing a page before the current one changes the page that is shown.
+
 ## Methods
 
-- **linkTabs()**: Applies again the tabs mode semantics (or removes them if `tabpanels` is `false`). It runs automatically on start up and when `tabpanels`, `attrForSelected` or `selectorId` change, so call it only if you add or remove tabs or pages later.
-- **initializeExternalPages(htmlElements)**: Replaces the pages with the given HTML string.
+- **linkTabs()**: Applies again the tabs mode semantics (or removes them if `tabpanels` is `false`). It runs automatically on start up and when `tabpanels`, `attrForSelected` or `selectorId` change, and when pages are added or removed, so call it only if you add or remove tabs later.
+- **initializeExternalPages(htmlElements)**: Replaces the pages with the given HTML string, and shows the selected one.
 
 ## Form validation
 

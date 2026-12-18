@@ -50,6 +50,7 @@ Use the component.
 | `filters` | `Array` | `[]` | The filters applied to the list to refine the displayed items. |
 | `belongsTo` | `String` | `undefined` | The name of the parent resource used to scope the listed records (sent to the backend together with `relationId`). It can be changed at any time: the list reloads automatically from the first page. |
 | `relationId` | `String` | `undefined` | The identifier of the parent resource used to scope the listed records. Changing it also reloads the list from the first page. |
+| `listError` | `Object` | `null` | Error of the last failed load. While set, the list shows an error message with a retry button instead of the items. The next successful load clears it. |
 | `language` | `String` | `"en"` | The interface and feedback messages language. Available `"en"`, `"es"`. Fallback to `"en"`. |
 | `disableLoadOnStart` | `Boolean` | `false` | When `true`, the component does not trigger the initial loading of data on startup, allowing data loading to be managed manually. |
 | `viewMode` | `String` | `"item"` | `"item"` or `"grid"`. Only meaningful when **both** a grid (`config.grid.columns` or `config.templates.grid`) and an explicit `config.templates.item` are configured — in that case it decides which one renders. Ignored otherwise: with only one view configured, that one always renders. Normally set automatically by `dile-crud`'s [List/Grid View Switch](/crud/crud-component/#list-grid-view-switch) button; see [Rendering Modes](#rendering-modes). |
@@ -232,7 +233,7 @@ Property | Type | Description
 `header` | String | Column header text. Falls back to `field` if omitted.
 `width` | String (CSS value) | Sets a fixed column width, e.g. `'110px'`.
 `align` | `'left' \| 'center' \| 'right'` | Cell/header text alignment. Default `'left'`.
-`sortable` | Boolean | Enables the clickable sort header and sort icon for this column.
+`sortable` | Boolean | Sorts by this column from its header, with a click or with the keyboard, and shows the sort icon.
 `render(item, rowIndex, column)` | Function | Custom cell content; overrides the `field` lookup.
 `hideOnCard` | Boolean | Hides this column in the responsive card layout.
 `hideCardLabel` | Boolean | Hides the auto-generated field label in card layout.
@@ -436,6 +437,8 @@ customElements.define('customers-data-grid', CustomersDataGrid);
 ```
 
 ### Shared Behavior Between Both Grid Modes {#shared-behavior-between-both-grid-modes}
+
+While the sorted data loads, the grid is replaced by the loading message. When the column was sorted with the keyboard, the list gives the focus back to its header when the data arrives, so the user can keep sorting without going back with <kbd>Tab</kbd>. In a `config.templates.grid` this needs a `dile-data-grid` inside.
 
 Both Option A and Option B render inside the same `.grid-container` wrapper inside `dile-crud-list`, which listens for `dile-data-grid-item-selected` and `item-checkbox-changed` (syncing `actionIds`/selection) and `dile-data-grid-sort` (calling `setSort({ sortField, sortDirection })`). Selection sync and server-driven sort behave identically regardless of which option you use.
 
