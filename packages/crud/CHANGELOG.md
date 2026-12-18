@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 3.6.0 - 2026-12-18
 
 ### Added
 
@@ -10,6 +10,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ### Changed
 
+- **Needs `@dile/ui` 4.11.1 or later.** Update both packages. With an older version, opening a calendar closes the filters menu.
 - New dependency: `@dile/utils`, which has the date components. It is installed with the package.
 
 ## 3.5.1 - 2026-12-18
