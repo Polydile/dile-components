@@ -317,6 +317,11 @@ export default {
     '**/__screenshots__/**',
     // Build helpers, not components
     'vite-plugin.js',
+    // @dile/scanner: internal helpers, not exported in its index.js
+    'src/scanner-engine.js',
+    'src/image-utils.js',
+    'src/pdf-builder.js',
+    'src/corner-editor-styles.js',
     // @dile/iconlib: thousands of generated icon elements (`dile-lucide-icon-*`...)
     // with no API of their own. They would make the manifest tens of MB.
     '*-icons/**',

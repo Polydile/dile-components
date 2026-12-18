@@ -69,7 +69,7 @@ Photos are reduced to 3000 px on their longest side when read (iOS limits the ar
 | `labels` | `Object` | `{}` | Partial object merged over the default texts of the language; its texts win (see [Labels](#labels)). Usually set as a property; the `labels` attribute also accepts a JSON string. |
 | `language` | `String` | — | Language of the default texts (`"en"`, `"es"`) and locale of the sizes. When it is not set, it is resolved from the page (see [Language](#language)). |
 | `mlDetector` | `Boolean` | `false` | Detects the edges with scanic's neural detector (see [ML detector](#ml-detector)). Exposed via `ml-detector`. |
-| `mlAssetsUrl` | `String` | `""` | Base URL of a self-hosted copy of the `scanic-ml` files. Empty: they are downloaded from jsDelivr. Exposed via `ml-assets-url`. |
+| `mlAssetsUrl` | `String` | `""` | Base URL of a self-hosted copy of the `scanic-ml` files. Empty: they are downloaded from jsDelivr. A relative URL is resolved against the page. Exposed via `ml-assets-url`. |
 | `mlMaxWait` | `Number` | `5000` | Maximum time in milliseconds a photo waits for the ML detector while it downloads (`0`: no limit). After it, the classical detector is used for that photo and the download goes on (see [Slow connections](#ml-slow-connections)). Exposed via `ml-max-wait`. |
 | `mlFastConnectionOnly` | `Boolean` | `false` | Does not download the ML detector when the browser reports a slow connection, unless it is already cached (see [Slow connections](#ml-slow-connections)). Exposed via `ml-fast-connection-only`. |
 
@@ -152,7 +152,7 @@ import { DEFAULT_LABELS } from '@dile/scanner';
 
 Available keys: `title`, `captureHint`, `takePhoto`, `chooseImage`, `addPhoto`, `addImage`, `retakePhoto`, `replaceImage`, `adjustHint`, `notDetected`, `reset`, `useFullImage`, `accept`, `cancel`, `confirm`, `page`, `pageOf`, `pageScanned`, `pagesScanned`, `documentSize`, `rotate`, `adjust`, `moveBefore`, `moveAfter`, `remove`, `processing`, `readError`, `processError`, `sizeLimitReached`, `tooBig`, `sizeOf`, `filenamePrefix`, `discardTitle`, `discardText`, `discard`, `keepScanning`, `topLeftCorner`, `topRightCorner`, `bottomRightCorner`, `bottomLeftCorner`.
 
-The `title` is also the accessible name of the dialog. The corner labels are used as the `aria-label` of the editor handles. With `multipage`, the subtitle is the number of pages followed by `pageScanned` or `pagesScanned` ("3 pages scanned"), each card shows `page`, the number, `pageOf` and the total ("Page 2 of 3"), and the save button adds the number of pages to `confirm` ("Save document (3)").
+The `title` is also the accessible name of the dialog. The corner labels are used as the `aria-label` of the editor handles. With `multipage`, the subtitle is the number of pages followed by `pageScanned` or `pagesScanned` ("3 pages scanned"; without `multipage` it is only announced to screen readers), each card shows `page`, the number, `pageOf` and the total ("Page 2 of 3"), and the save button adds the number of pages to `confirm` ("Save document (3)").
 
 ## ML detector {#ml-detector}
 
@@ -199,6 +199,8 @@ const scanner = document.querySelector('dile-scanner');
 scanner.mlDetector = true;
 scanner.mlAssetsUrl = mlAssetsUrl; // "/dile-scanner-ml/0.2.0/"
 ```
+
+With a relative `base` (`base: './'`) the exported URL is relative too (`./dile-scanner-ml/0.2.0/`) and it is resolved against the URL of the page when the files are loaded, so it works in the pages of the folder where the app is deployed. In a single page application with nested routes (`/app/documents/3`), use an absolute `base`, or add a `<base href="/app/">` to the page.
 
 The version in the folder means that updating `@dile/scanner` to a release with another `scanic-ml` changes the URL of the files. That way no cache (HTTP or a [PWA service worker](#pwa)) ever mixes the model of one version with the runtime of another.
 
@@ -316,6 +318,15 @@ Custom property | Description | Default
 On screens up to 600 px wide the modal takes the whole screen. The buttons are [dile-button](/components/dile-button/) elements, so they also follow its custom properties. The secondary and outlined buttons set their own text color (and keep their colors on hover), so they stay readable whatever `--dile-on-primary-color` the theme uses.
 
 **Light and dark themes:** the grays of the scanner (cards, card headers, secondary buttons, size bar track, muted texts) are mixed with `color-mix()` from `--dile-background-color` and `--dile-on-background-color`, so the scanner follows a dark theme that redefines those two variables, with no extra configuration. The size bar is a [dile-progress-bar](/components/dile-progress-bar/).
+
+## Accessibility
+
+- The scanner is a modal dialog, named with the `title` text: the rest of the page is inert and the focus stays inside while it is opened.
+- A live region (`role="status"`) tells screen readers when an image is being processed (`processing`), what to do when the corner editor is ready (`adjustHint`, or `notDetected` when no document was found) and how many pages there are after adding or removing one ("3 pages scanned").
+- Errors are announced as alerts (`role="alert"`).
+- The corner handles have an `aria-label` with their position (`topLeftCorner`...).
+
+All these texts follow the [language](#language) of the scanner and can be changed with [`labels`](#labels).
 
 ## Tips
 

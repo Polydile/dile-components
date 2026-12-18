@@ -17,12 +17,16 @@ import { CDN_ML_ASSETS_URL, isMlCached, isSlowConnection } from './src/scanner-e
 // and the cache. This file runs in its own page, so the engine starts without
 // any ML session.
 //
-// The engine and scanic keep the ML session by URL, so each test uses a
-// different spelling of the same folder (served by the scannerMlAssets()
-// plugin registered in vitest.config.js) to start from scratch.
+// The engine and scanic keep the ML session by URL, so each test that needs to
+// start from scratch uses a different folder (served by the scannerMlAssets()
+// plugins registered in vitest.config.js).
 const MODEL_FILE = 'doccornernet_lean.ort';
 const absoluteUrl = `${location.origin}${mlAssetsUrl}`;
-const protocolRelativeUrl = `//${location.host}${mlAssetsUrl}`;
+const protocolRelativeUrl = `//${location.host}/test-ml-cached/`;
+const slowDownloadUrl = '/test-ml-slow/';
+// The same folder as mlAssetsUrl, relative to the page ("../dile-scanner-ml/0.2.0/").
+const relativeUrl =
+  '../'.repeat(new URL(document.baseURI).pathname.split('/').length - 2) + mlAssetsUrl.slice(1);
 
 // Intercepts the requests of the ML model: counts them and can delay them.
 let modelRequests = 0;
@@ -107,6 +111,18 @@ describe('dile-scanner ML loading', () => {
     expect(size.height).toBeLessThan(100);
   }, 30000);
 
+  // Must run before the other tests that load the ML files: the ONNX runtime is
+  // loaded once per page, so a runtime already loaded from an absolute URL
+  // would hide a wrong one.
+  it('resolves a relative ml-assets-url against the page, also for the ML runtime', async () => {
+    expect(new URL(relativeUrl, document.baseURI).href).toBe(absoluteUrl);
+    const el = await openScanner(`ml-detector ml-max-wait="0" ml-assets-url="${relativeUrl}"`);
+    const size = await scanPageSize(el, await hardFile());
+
+    expect(modelRequests).toBe(1);
+    expect(size.height).toBeGreaterThan(600);
+  }, 30000);
+
   it('uses the ML files on a slow connection when they are already cached', async () => {
     setConnection({ effectiveType: '3g', saveData: false });
     const cache = await caches.open('test-ml');
@@ -125,7 +141,7 @@ describe('dile-scanner ML loading', () => {
   it('stops waiting for the ML detector after ml-max-wait and keeps downloading it', async () => {
     modelDelay = 3000;
     const el = await openScanner(
-      `ml-detector ml-max-wait="200" ml-assets-url="${absoluteUrl}"`,
+      `ml-detector ml-max-wait="200" ml-assets-url="${slowDownloadUrl}"`,
     );
     const start = performance.now();
     const classical = await scanPageSize(el, await hardFile());

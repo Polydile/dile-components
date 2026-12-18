@@ -12,8 +12,8 @@ import "@dile/iconlib/lucide-icons/undo-2.js";
 import "@dile/iconlib/lucide-icons/maximize.js";
 import "@dile/iconlib/lucide-icons/rotate-cw.js";
 import "@dile/iconlib/lucide-icons/crop.js";
-import "@dile/iconlib/lucide-icons/chevron-left.js";
-import "@dile/iconlib/lucide-icons/chevron-right.js";
+import "@dile/iconlib/lucide-icons/move-left.js";
+import "@dile/iconlib/lucide-icons/move-right.js";
 import "@dile/iconlib/lucide-icons/trash-2.js";
 import { resolveLanguageCode } from "@dile/ui/lib/language/language.js";
 import { DEFAULT_LABELS, SCANNER_TEXTS } from "./default-labels.js";
@@ -63,6 +63,9 @@ const SIZE_FALLBACKS = [
  * `dile-document-scanned` with the files and closes. Closing it without saving
  * dispatches `dile-document-scan-cancelled`. With scanned pages, Escape and the
  * Android back button ask for confirmation first. Open it with `open()`.
+ *
+ * Screen readers hear the processing state, what to do with the corners and
+ * the number of scanned pages, in a live region.
  *
  * The texts are in English or Spanish (`SCANNER_TEXTS`), following `language`
  * or, when it is not set, the language of the page. `labels` changes any of them.
@@ -373,6 +376,17 @@ export class DileScanner extends LitElement {
         min-height: 8rem;
         justify-content: center;
       }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
     `,
   ];
 
@@ -415,7 +429,8 @@ export class DileScanner extends LitElement {
       mlDetector: { type: Boolean, attribute: "ml-detector" },
       /**
        * Base URL of a self-hosted copy of the "scanic-ml" files (model and
-       * ONNX runtime). Empty: they are downloaded from jsDelivr.
+       * ONNX runtime). Empty: they are downloaded from jsDelivr. A relative
+       * URL is resolved against the page.
        */
       mlAssetsUrl: { type: String, attribute: "ml-assets-url" },
       /**
@@ -575,10 +590,7 @@ export class DileScanner extends LitElement {
         <div class="scanner" tabindex="-1">
           <h2>${labels.title}</h2>
           ${this._step === "pages" && this.multipage && !this._busy
-            ? html`<p class="subtitle">
-                ${this._pages.length}
-                ${this._pages.length === 1 ? labels.pageScanned : labels.pagesScanned}
-              </p>`
+            ? html`<p class="subtitle">${this._pageCountText(labels)}</p>`
             : nothing}
           ${this._busy
             ? html`<div class="busy">
@@ -592,6 +604,7 @@ export class DileScanner extends LitElement {
           ${this._message
             ? html`<p class="message error" role="alert">${this._message}</p>`
             : nothing}
+          <div class="visually-hidden" role="status">${this._statusText(labels)}</div>
         </div>
       </dile-modal>
       <dile-modal
@@ -626,6 +639,32 @@ export class DileScanner extends LitElement {
         @change=${this._onFilesSelected}
       />
     `;
+  }
+
+  // Text of the live region, always rendered because screen readers announce
+  // the changes of a region that is already there, not a region added with its
+  // text. The errors have their own role="alert".
+  _statusText(labels) {
+    if (this._busy) {
+      return labels.processing;
+    }
+    switch (this._step) {
+      case "adjust":
+        return this._adjustText(labels);
+      case "pages":
+        return this._pageCountText(labels);
+      default:
+        return "";
+    }
+  }
+
+  _adjustText(labels) {
+    return this._detected ? labels.adjustHint : labels.notDetected;
+  }
+
+  _pageCountText(labels) {
+    const count = this._pages.length;
+    return `${count} ${count === 1 ? labels.pageScanned : labels.pagesScanned}`;
   }
 
   _stepTemplate(labels) {
@@ -677,7 +716,7 @@ export class DileScanner extends LitElement {
   _adjustTemplate(labels) {
     return html`
       <p class="message">
-        ${this._detected ? labels.adjustHint : labels.notDetected}
+        ${this._adjustText(labels)}
       </p>
       <div id="editor" class="editor"></div>
       <div class="actions">
@@ -756,7 +795,7 @@ export class DileScanner extends LitElement {
           ? html`<div class="page-header">
               ${showOrder
                 ? html`<dile-button
-                    icon="lucide.chevron-left"
+                    icon="lucide.move-left"
                     label=${labels.moveBefore}
                     title=${labels.moveBefore}
                     ?disabled=${index === 0}
@@ -768,7 +807,7 @@ export class DileScanner extends LitElement {
               >
               ${showOrder
                 ? html`<dile-button
-                    icon="lucide.chevron-right"
+                    icon="lucide.move-right"
                     label=${labels.moveAfter}
                     title=${labels.moveAfter}
                     ?disabled=${index === count - 1}

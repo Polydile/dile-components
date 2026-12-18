@@ -255,12 +255,12 @@ describe('dile-scanner', () => {
     await waitForPages(el, 2);
 
     // First page: no "move before". Last page: no "move after".
-    expect(pageButtons(el, 'chevron-left').map((item) => item.disabled)).toEqual([true, false]);
-    expect(pageButtons(el, 'chevron-right').map((item) => item.disabled)).toEqual([false, true]);
+    expect(pageButtons(el, 'move-left').map((item) => item.disabled)).toEqual([true, false]);
+    expect(pageButtons(el, 'move-right').map((item) => item.disabled)).toEqual([false, true]);
 
     pageButtons(el, 'rotate-cw')[0].click();
     await waitForIdle(el);
-    pageButtons(el, 'chevron-left')[1].click();
+    pageButtons(el, 'move-left')[1].click();
     await el.updateComplete;
 
     const detail = await save(el);
@@ -305,7 +305,7 @@ describe('dile-scanner', () => {
 
     expect(query(el, '.subtitle').textContent.replace(/\s+/g, ' ').trim()).toBe('2 pages scanned');
     expect(button(el, 'check').textContent.trim()).toBe('Save document (2)');
-    expect(pageButtons(el, 'chevron-left').map((item) => item.disabled)).toEqual([true, false]);
+    expect(pageButtons(el, 'move-left').map((item) => item.disabled)).toEqual([true, false]);
     const progress = query(el, '.size dile-progress-bar');
     const sizeText = query(el, '.size-value').textContent.replace(/\s+/g, ' ').trim();
     expect(sizeText).toMatch(/ of 5 MB$/);
@@ -315,7 +315,34 @@ describe('dile-scanner', () => {
     pageButtons(el, 'trash-2')[0].click();
     await el.updateComplete;
     expect(query(el, '.subtitle').textContent.replace(/\s+/g, ' ').trim()).toBe('1 page scanned');
-    expect(pageButtons(el, 'chevron-left')).toHaveLength(0);
+    expect(pageButtons(el, 'move-left')).toHaveLength(0);
+  });
+
+  it('announces the processing state and the page count in a live region', async () => {
+    const el = await openScanner('multipage');
+    const status = query(el, '.scanner [role="status"]');
+    const announced = [];
+    const observer = new MutationObserver(() => announced.push(status.textContent));
+    observer.observe(status, { childList: true, characterData: true, subtree: true });
+    expect(status.textContent).toBe('');
+
+    await scanFiles(el, [await documentFile()]);
+    expect(announced).toEqual([
+      'Processing…',
+      'Drag the corners to the edges of the document.',
+      'Processing…',
+      '1 page scanned',
+    ]);
+
+    await scanFiles(el, [await documentFile()]);
+    expect(announced.at(-1)).toBe('2 pages scanned');
+
+    pageButtons(el, 'trash-2')[0].click();
+    await el.updateComplete;
+    expect(status.textContent).toBe('1 page scanned');
+    // The same element all the time: a region added with its text is not announced.
+    expect(query(el, '.scanner [role="status"]')).toBe(status);
+    observer.disconnect();
   });
 
   it('goes back to the capture step when the last page is removed', async () => {

@@ -2,6 +2,21 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Changed
+
+- The buttons that move a page before or after have long arrow icons instead of chevrons, which looked like the buttons to see the next page.
+
+### Added
+
+- Screen readers announce when an image is being processed, what to do with the corners when the editor is ready and the number of scanned pages. The texts are the existing `processing`, `adjustHint`, `notDetected`, `pageScanned` and `pagesScanned` labels.
+
+### Fixed
+
+- The ML detector did not work with a relative `ml-assets-url`, nor with the URL of the `scannerMlAssets()` plugin in a Vite build with `base: './'`: the ONNX runtime was not found and the classical detector was used without any warning. Now a relative URL is resolved against the page.
+- `custom-elements.json` no longer lists the internal helper modules of the package.
+
 ## 0.6.1 - 2026-12-11
 
 ### Changed

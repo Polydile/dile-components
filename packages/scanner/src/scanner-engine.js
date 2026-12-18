@@ -56,12 +56,11 @@ export function preloadEngine({ ml = false, mlAssetsUrl = "", mlFastConnectionOn
 // "mlFastConnectionOnly" nothing is downloaded on a slow connection, unless the
 // files are already in the cache.
 function loadMl({ mlAssetsUrl, mlFastConnectionOnly }) {
-  const key = mlAssetsUrl;
-  if (mlLoad?.key === key) {
+  if (mlLoad?.key === mlAssetsUrl) {
     return mlLoad.promise;
   }
   const current = {
-    key,
+    key: mlAssetsUrl,
     promise: (async () => {
       if (mlFastConnectionOnly && isSlowConnection() && !(await isMlCached(mlAssetsUrl))) {
         return false;
@@ -109,9 +108,12 @@ export async function isMlCached(mlAssetsUrl = "") {
   }
 }
 
+// scanic gets an absolute URL: with a relative one it downloads the model from
+// a folder relative to the page, but the ONNX runtime imports its .mjs file
+// relative to the chunk of scanic ("/assets/..."), where it does not exist.
 function mlOptions(mlAssetsUrl) {
   return {
-    ...(mlAssetsUrl ? { assetBaseUrl: mlAssetsUrl } : {}),
+    ...(mlAssetsUrl ? { assetBaseUrl: new URL(mlAssetsUrl, document.baseURI).href } : {}),
     modelFetchTimeoutMs: ML_MODEL_FETCH_TIMEOUT_MS,
   };
 }
