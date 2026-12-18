@@ -11,10 +11,14 @@
   --dile-crud-panel-muted-color: color-mix(in srgb, var(--dile-crud-panel-text-color) 72%, var(--dile-crud-panel-surface-color));
   --dile-crud-panel-border-color: color-mix(in srgb, var(--dile-crud-panel-text-color) 14%, var(--dile-crud-panel-surface-color));
   --dile-crud-panel-line-color: color-mix(in srgb, var(--dile-crud-panel-text-color) 8%, var(--dile-crud-panel-surface-color));
-  --dile-crud-panel-subtle-color: color-mix(in srgb, var(--dile-crud-panel-text-color) 3%, var(--dile-crud-panel-surface-color));
+  --dile-crud-panel-subtle-color: color-mix(in srgb, var(--dile-primary-color, #f3f3ae) 12%, var(--dile-crud-panel-surface-color));
   --dile-crud-panel-accent-color: var(--dile-primary-light-color, #fafadf);
   --dile-crud-panel-on-accent-color: var(--dile-on-primary-light-color, #303030);
   --dile-crud-panel-accent-border-color: color-mix(in srgb, var(--dile-primary-color, #f3f3ae) 55%, var(--dile-crud-panel-accent-color));
+  --dile-crud-panel-button-color: var(--dile-crud-panel-accent-color);
+  --dile-crud-panel-on-button-color: var(--dile-crud-panel-on-accent-color);
+  --dile-crud-panel-button-border-color: var(--dile-crud-panel-accent-border-color);
+  --dile-crud-panel-button-hover-color: color-mix(in srgb, var(--dile-crud-panel-button-border-color) 60%, var(--dile-crud-panel-button-color));
 
   /* Header */
   --dile-crud-header-margin-bottom: 20px;
@@ -37,6 +41,8 @@
   --dile-crud-insert-button-padding-y: 10px;
   --dile-crud-insert-button-padding-x: 16px;
   --dile-crud-insert-button-font-size: 14px;
+  /* Like the toolbar buttons, even if --dile-button-text-transform changes the rest of the application */
+  --dile-crud-insert-button-text-transform: var(--dile-crud-list-options-text-transform, none);
   --dile-crud-insert-icon-size: 20px;
   --dile-crud-insert-icon-separation: 6px;
 
@@ -67,13 +73,14 @@
   --dile-crud-filter-chip-icon-separation: 8px;
 
   /* Toolbar buttons and their menus */
-  --dile-crud-action-color: var(--dile-crud-panel-surface-color);
-  --dile-on-crud-action-color: var(--dile-crud-panel-text-color);
+  --dile-crud-action-color: var(--dile-crud-panel-button-color);
+  --dile-on-crud-action-color: var(--dile-crud-panel-on-button-color);
   --dile-crud-action-border-width: 1px;
-  --dile-crud-action-border-color: var(--dile-crud-panel-border-color);
+  --dile-crud-action-border-color: var(--dile-crud-panel-button-border-color);
   --dile-crud-action-border-radius: 8px;
-  --dile-crud-action-hover-background-color: var(--dile-crud-panel-subtle-color);
-  --dile-crud-action-hover-text-color: var(--dile-crud-panel-text-color);
+  --dile-crud-action-hover-background-color: var(--dile-crud-panel-button-hover-color);
+  --dile-crud-action-hover-text-color: var(--dile-crud-panel-on-button-color);
+  --dile-crud-action-hover-border-color: var(--dile-crud-panel-button-border-color);
   --dile-crud-action-icon-size: 14px;
   --dile-crud-action-icon-separation: 6px;
   --dile-crud-list-options-font-size: 12px;
@@ -89,18 +96,18 @@
   --dile-crud-menu-box-shadow: 0 8px 24px rgba(15, 24, 42, 0.16);
 
   /* List / grid view switch */
-  --dile-crud-view-segments-background-color: var(--dile-crud-panel-line-color);
-  --dile-crud-view-segments-border: 1px solid var(--dile-crud-panel-border-color);
+  --dile-crud-view-segments-background-color: var(--dile-crud-panel-subtle-color);
+  --dile-crud-view-segments-border: 1px solid var(--dile-crud-panel-button-border-color);
   --dile-crud-view-segments-border-radius: 8px;
-  --dile-crud-view-segments-padding: 2px;
-  --dile-crud-view-segments-option-border-radius: 6px;
-  --dile-crud-view-segments-option-padding: 7px 10px;
+  --dile-crud-view-segments-padding: 4px;
+  --dile-crud-view-segments-option-border-radius: 5px;
+  --dile-crud-view-segments-option-padding: 4px 9px;
   --dile-crud-view-segments-font-size: 12px;
   --dile-crud-view-segments-font-weight: 600;
   --dile-crud-view-segments-icon-size: 14px;
   --dile-crud-view-segments-color: var(--dile-crud-panel-muted-color);
-  --dile-crud-view-segments-selected-color: var(--dile-crud-panel-text-color);
-  --dile-crud-view-segments-selected-background-color: var(--dile-crud-panel-surface-color);
+  --dile-crud-view-segments-selected-color: var(--dile-crud-panel-on-button-color);
+  --dile-crud-view-segments-selected-background-color: var(--dile-crud-panel-button-color);
 
   /* List card */
   --dile-crud-list-padding: 0;
@@ -140,6 +147,7 @@
   --dile-crud-list-empty-button-hover-text-color: var(--dile-crud-panel-on-accent-color);
   --dile-crud-list-empty-button-hover-border-color: var(--dile-crud-panel-accent-border-color);
   --dile-crud-list-empty-button-font-size: 12px;
+  --dile-crud-list-empty-button-text-transform: var(--dile-crud-list-options-text-transform, none);
   --dile-crud-list-empty-button-padding-y: 9px;
   --dile-crud-list-empty-button-padding-x: 16px;
 
@@ -152,10 +160,11 @@
   --dile-crud-pagination-footer-color: var(--dile-crud-panel-muted-color);
   --dile-crud-pagination-button-size: 28px;
   --dile-crud-pagination-button-gap: 8px;
-  --dile-crud-pagination-button-border: 1px solid var(--dile-crud-panel-border-color);
+  --dile-crud-pagination-button-border: 1px solid var(--dile-crud-panel-button-border-color);
   --dile-crud-pagination-button-border-radius: 8px;
-  --dile-crud-pagination-button-background-color: var(--dile-crud-panel-surface-color);
-  --dile-crud-pagination-button-color: var(--dile-crud-panel-text-color);
+  --dile-crud-pagination-button-background-color: var(--dile-crud-panel-button-color);
+  --dile-crud-pagination-button-hover-background-color: var(--dile-crud-panel-button-hover-color);
+  --dile-crud-pagination-button-color: var(--dile-crud-panel-on-button-color);
   --dile-crud-pagination-button-icon-size: 14px;
 
   /* Edit and delete buttons of each item */
@@ -167,6 +176,7 @@
   --dile-crud-list-item-action-button-icon-separation: 6px;
   --dile-crud-list-item-action-button-font-size: 12px;
   --dile-crud-list-item-action-button-font-weight: 600;
+  --dile-crud-list-item-action-button-text-transform: var(--dile-crud-list-options-text-transform, none);
   --edit-icon-color: var(--dile-crud-panel-text-color);
   --dile-crud-list-item-edit-icon-hover-color: var(--dile-crud-panel-text-color);
 
@@ -210,7 +220,7 @@
     --dile-crud-action-round-icon-size: 18px;
     --dile-crud-action-round-icon-padding: 10px;
     --dile-crud-view-segments-icon-size: 18px;
-    --dile-crud-view-segments-option-padding: 8px 11px;
+    --dile-crud-view-segments-option-padding: 6px 10px;
   }
 }
 

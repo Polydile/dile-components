@@ -150,6 +150,17 @@ describe('dile-crud-item-actions', () => {
     expect(button(el, 'delete').label).toBe('Remove');
   });
 
+  it('has its own text transform, by default the one of the other buttons', async () => {
+    const el = await createActions({ customization: { showItemActionLabels: true } });
+    el.style.setProperty('--dile-button-text-transform', 'uppercase');
+    await button(el, 'edit').updateComplete;
+    const textTransform = () => getComputedStyle(button(el, 'edit').shadowRoot.querySelector('button')).textTransform;
+    expect(textTransform()).toBe('uppercase');
+
+    el.style.setProperty('--dile-crud-list-item-action-button-text-transform', 'none');
+    expect(textTransform()).toBe('none');
+  });
+
   it('replaces the icons with the ones of the config', async () => {
     const el = await createActions({ icons: { edit: 'lucide.pencil' } });
     expect(button(el, 'edit').icon).toBe('lucide.pencil');

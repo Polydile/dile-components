@@ -284,7 +284,7 @@
       import { html } from 'lit';
       const cardsGrid = document.getElementById('cardsGrid');
       cardsGrid.columns = [
-        { field: 'name', header: 'Name' },
+        { field: 'name', header: 'Name', cardTitle: true },
         { field: 'email', header: 'Email' },
         { field: 'role', header: 'Role' },
         { field: 'status', header: 'Status', render: (row) => html`<span class="badge">${row.status}</span>` },

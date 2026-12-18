@@ -55,6 +55,8 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-data-grid-card-box-shadow=0 1px 3px rgba(0, 0, 0, 0.05)] - Shadow of each card.
  * @cssprop [--dile-data-grid-card-cell-padding=0.5rem 1rem] - Padding of each field row inside a card.
  * @cssprop [--dile-data-grid-card-cell-border-bottom=1px solid #f1f5f9] - Border between the fields of a card.
+ * @cssprop [--dile-data-grid-card-title-font-size=1rem] - Font size of the header of a card (the column with `cardTitle`).
+ * @cssprop [--dile-data-grid-card-title-font-weight=bold] - Font weight of the header of a card (the column with `cardTitle`).
  * @cssprop [--dile-data-grid-card-label-color=#64748b] - Color of the field labels in the card layout.
  * @cssprop [--dile-data-grid-card-label-font-size=0.8rem] - Font size of the field labels in the card layout.
  * @cssprop [--dile-data-grid-card-label-font-weight=600] - Font weight of the field labels in the card layout.
@@ -65,7 +67,7 @@ export class DileDataGrid extends LitElement {
       /** Array of row objects to display in the grid */
       items: { type: Array },
 
-      /** Column configurations: { field, header, sortable, width, align, render, comparator, hideOnCard, hideCardLabel, sticky } */
+      /** Column configurations: { field, header, sortable, width, align, render, comparator, hideOnCard, hideCardLabel, cardTitle, sticky }. In the card layout, `hideOnCard` (boolean, or a function `(row, index) => boolean`) hides the field and `cardTitle` makes it the header of the card, next to the checkbox. */
       columns: { type: Array },
 
       /** Currently sorted column field */
@@ -462,6 +464,46 @@ export class DileDataGrid extends LitElement {
         display: none;
       }
 
+      :host([responsive-mode="cards"]) td {
+        /* Sticky cells have their own background, also striped and on hover, for the table */
+        background-color: transparent !important;
+      }
+
+      /* A column with cardTitle is the header of the card, in the same line as the checkbox */
+      :host([responsive-mode="cards"]) tbody tr.has-card-title {
+        display: flex;
+        flex-flow: row wrap;
+        align-content: flex-start;
+      }
+
+      :host([responsive-mode="cards"]) tr.has-card-title td {
+        box-sizing: border-box;
+        flex: 0 0 100%;
+      }
+
+      :host([responsive-mode="cards"]) tr.has-card-title td.selection-cell {
+        order: -2;
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 0;
+        padding-right: 0;
+      }
+
+      :host([responsive-mode="cards"]) tr.has-card-title td.card-title {
+        order: -1;
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        justify-content: flex-start;
+        text-align: left;
+        font-size: var(--dile-data-grid-card-title-font-size, 1rem);
+        font-weight: var(--dile-data-grid-card-title-font-weight, bold);
+      }
+
+      :host([responsive-mode="cards"]) tr.has-card-title td.card-title::before {
+        display: none;
+      }
+
       /* Container Query: responsive card transformation when container width <= 600px */
       @container (max-width: 600px) {
         :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) .table-container {
@@ -562,6 +604,46 @@ export class DileDataGrid extends LitElement {
         }
 
         :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) .empty-cell::before {
+          display: none;
+        }
+
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td {
+          /* Sticky cells have their own background, also striped and on hover, for the table */
+          background-color: transparent !important;
+        }
+
+        /* A column with cardTitle is the header of the card, in the same line as the checkbox */
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tbody tr.has-card-title {
+          display: flex;
+          flex-flow: row wrap;
+          align-content: flex-start;
+        }
+
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tr.has-card-title td {
+          box-sizing: border-box;
+          flex: 0 0 100%;
+        }
+
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tr.has-card-title td.selection-cell {
+          order: -2;
+          flex: 0 0 auto;
+          width: auto;
+          min-width: 0;
+          padding-right: 0;
+        }
+
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tr.has-card-title td.card-title {
+          order: -1;
+          flex: 1 1 0;
+          width: auto;
+          min-width: 0;
+          justify-content: flex-start;
+          text-align: left;
+          font-size: var(--dile-data-grid-card-title-font-size, 1rem);
+          font-weight: var(--dile-data-grid-card-title-font-weight, bold);
+        }
+
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tr.has-card-title td.card-title::before {
           display: none;
         }
       }
@@ -733,12 +815,19 @@ export class DileDataGrid extends LitElement {
       rowClassName = this.rowClass(row, rowIndex) || '';
     }
 
+    // Only the first one is the header
+    const titleColumn = columns.find((col) => col.cardTitle && !this._isHiddenOnCard(col, row, rowIndex));
+
     return html`
-      <tr class="${rowClassName}" @click=${(e) => this._handleRowClick(row, rowIndex, e)}>
+      <tr class="${rowClassName} ${titleColumn ? 'has-card-title' : ''}" @click=${(e) => this._handleRowClick(row, rowIndex, e)}>
         ${this.selectable ? this._renderSelectionCell(row, rowIndex) : ''}
-        ${columns.map((col, colIndex) => this._renderCell(row, rowIndex, col, colIndex))}
+        ${columns.map((col, colIndex) => this._renderCell(row, rowIndex, col, colIndex, col === titleColumn))}
       </tr>
     `;
+  }
+
+  _isHiddenOnCard(column, row, rowIndex) {
+    return Boolean(typeof column.hideOnCard === 'function' ? column.hideOnCard(row, rowIndex) : column.hideOnCard);
   }
 
   _renderSelectionCell(row, rowIndex) {
@@ -779,9 +868,10 @@ export class DileDataGrid extends LitElement {
     );
   }
 
-  _renderCell(row, rowIndex, column, colIndex) {
+  _renderCell(row, rowIndex, column, colIndex, isCardTitle) {
     const alignClass = column.align ? `align-${column.align}` : 'align-left';
-    const hideOnCardClass = column.hideOnCard ? 'hide-on-card' : '';
+    const hideOnCardClass = this._isHiddenOnCard(column, row, rowIndex) ? 'hide-on-card' : '';
+    const cardTitleClass = isCardTitle ? 'card-title' : '';
     const noCardLabelClass = column.hideCardLabel ? 'no-card-label' : '';
     const stickyLeftClass = this._getStickyLeftClass(column, colIndex);
     const stickyRightClass = this._isStickyRight(column) ? 'sticky-right' : '';
@@ -799,7 +889,7 @@ export class DileDataGrid extends LitElement {
 
     return html`
       <td
-        class="${alignClass} ${hideOnCardClass} ${noCardLabelClass} ${stickyClass}"
+        class="${alignClass} ${hideOnCardClass} ${noCardLabelClass} ${cardTitleClass} ${stickyClass}"
         data-label="${label}"
       >
         ${content}

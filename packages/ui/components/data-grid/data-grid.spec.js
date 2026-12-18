@@ -529,6 +529,34 @@ describe('dile-data-grid', () => {
         el.shadowRoot.querySelectorAll('td').forEach((td) => expect(td.scrollWidth).toBeLessThanOrEqual(td.clientWidth));
       });
 
+      it(`shows the cardTitle column next to the checkbox, without label, in ${mode} mode`, async () => {
+        const { el, rects } = await createCards({
+          mode, width, selectable: true, columns: [columns[1], { ...columns[0], cardTitle: true }],
+        });
+        const row = el.shadowRoot.querySelector('tbody tr');
+        const [checkbox, email, title] = [...row.cells].map((cell) => cell.getBoundingClientRect());
+        expect(title.top).toBeCloseTo(checkbox.top, 1);
+        expect(title.left).toBeCloseTo(checkbox.right, 1);
+        expect(title.right).toBeCloseTo(rects[0].right - 1, 1);
+        expect(email.top).toBeGreaterThanOrEqual(title.bottom - 0.5);
+        expect(getComputedStyle(row.cells[2], '::before').display).toBe('none');
+      });
+
+      it(`does not give their own background to the sticky cells in ${mode} mode`, async () => {
+        const { el } = await createCards({ mode, width, selectable: true, stickyFirstColumn: true, striped: true });
+        el.shadowRoot.querySelectorAll('tbody td').forEach((td) => {
+          expect(getComputedStyle(td).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        });
+      });
+
+      it(`hides a field only in some cards with a hideOnCard function in ${mode} mode`, async () => {
+        const { el } = await createCards({
+          mode, width, columns: [columns[0], { ...columns[1], hideOnCard: (row) => row.id !== 1 }],
+        });
+        const display = [...el.shadowRoot.querySelectorAll('tbody tr')].map((row) => getComputedStyle(row.cells[1]).display);
+        expect(display).toEqual(['flex', 'none', 'none']);
+      });
+
       it(`shows the empty state with the full width in ${mode} mode`, async () => {
         const { rects } = await createCards({ mode, width, items: [], cardColumns: 'repeat(auto-fill, minmax(200px, 1fr))' });
         expect(rects.map((rect) => rect.width)).toEqual([width]);
@@ -537,7 +565,10 @@ describe('dile-data-grid', () => {
 
     it('does not change the table layouts', async () => {
       for (const options of [{ mode: 'auto', width: 900 }, { mode: 'scroll', width: 400 }]) {
-        const { el } = await createCards({ ...options, cardColumns: 'repeat(2, 1fr)' });
+        const { el } = await createCards({
+          ...options, cardColumns: 'repeat(2, 1fr)', columns: [{ ...columns[0], cardTitle: true }, { ...columns[1], hideOnCard: () => true }],
+        });
+        expect(getComputedStyle(el.shadowRoot.querySelector('td.hide-on-card')).display).toBe('table-cell');
         expect(getComputedStyle(el.shadowRoot.querySelector('tbody')).display).toBe('table-row-group');
         expect(getComputedStyle(el.shadowRoot.querySelector('tbody tr')).display).toBe('table-row');
       }

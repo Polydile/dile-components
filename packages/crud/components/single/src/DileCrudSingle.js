@@ -117,6 +117,8 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
           --_dile-crud-single-outer-button-hover-background-color: var(--dile-button-hover-background-color, var(--dile-primary-light-color, #f3f3ae));
           --_dile-crud-single-outer-button-hover-text-color: var(--dile-button-hover-text-color, var(--dile-on-primary-light-color, #303030));
           --_dile-crud-single-outer-button-hover-border-color: var(--dile-button-hover-border-color, var(--dile-primary-color, #666666));
+          --_dile-crud-single-outer-button-icon-color: var(--dile-button-icon-color);
+          --_dile-crud-single-outer-button-icon-hover-color: var(--dile-button-icon-hover-color);
           --_dile-crud-single-outer-button-font-size: var(--dile-button-font-size, 1rem);
           --_dile-crud-single-outer-button-font-weight: var(--dile-button-font-weight, bold);
           --_dile-crud-single-outer-list-options-text-transform: var(--dile-crud-list-options-text-transform);
@@ -158,6 +160,8 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
         --dile-button-hover-background-color: var(--dile-crud-direct-action-hover-background-color, var(--_dile-crud-single-outer-button-hover-background-color));
         --dile-button-hover-text-color: var(--dile-crud-direct-action-hover-text-color, var(--_dile-crud-single-outer-button-hover-text-color));
         --dile-button-hover-border-color: var(--dile-crud-direct-action-hover-border-color, var(--_dile-crud-single-outer-button-hover-border-color));
+        --dile-button-icon-color: var(--dile-crud-direct-action-text-color, var(--_dile-crud-single-outer-button-icon-color));
+        --dile-button-icon-hover-color: var(--dile-crud-direct-action-hover-text-color, var(--_dile-crud-single-outer-button-icon-hover-color));
         --dile-button-font-size: var(--dile-crud-list-options-font-size, var(--dile-crud-direct-action-font-size, var(--_dile-crud-single-outer-button-font-size)));
         --dile-button-font-weight: var(--dile-crud-list-options-font-weight, var(--dile-crud-direct-action-font-weight, var(--_dile-crud-single-outer-button-font-weight)));
         --dile-button-text-transform: var(--dile-crud-list-options-text-transform, var(--dile-crud-direct-action-text-transform, none));

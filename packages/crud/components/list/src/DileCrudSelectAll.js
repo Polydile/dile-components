@@ -32,6 +32,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
         --_outer-button-hover-background-color: var(--dile-button-hover-background-color);
         --_outer-button-hover-text-color: var(--dile-button-hover-text-color);
         --_outer-button-hover-border-color: var(--dile-button-hover-border-color);
+        --_outer-button-icon-hover-color: var(--dile-button-icon-hover-color);
         --_dile-crud-select-all-outer-button-icon-color: var(--dile-button-icon-color, var(--dile-on-primary-color, #ffffff));
       }
       dile-menu-overlay {
@@ -55,6 +56,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
         --dile-button-hover-text-color: var(--dile-crud-select-all-hover-text-color, var(--_outer-button-hover-text-color));
         --dile-button-hover-border-color: var(--dile-crud-select-all-hover-border-color, var(--_outer-button-hover-border-color));
         --dile-button-icon-color: var(--dile-crud-select-all-checkbox-color, var(--_dile-crud-select-all-outer-button-icon-color));
+        --dile-button-icon-hover-color: var(--dile-crud-select-all-hover-text-color, var(--_outer-button-icon-hover-color));
         --dile-button-font-size: var(--dile-crud-select-all-font-size, var(--dile-crud-list-options-font-size, 1rem));
         --dile-button-font-weight: var(--dile-crud-select-all-font-weight, var(--dile-crud-list-options-font-weight, bold));
         --dile-button-text-transform: var(--dile-crud-list-options-text-transform, none);

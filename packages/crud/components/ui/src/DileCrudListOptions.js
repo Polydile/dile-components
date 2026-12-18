@@ -55,6 +55,10 @@ export class DileCrudListOptions extends LitElement {
                 --_action-hover-background-color: var(--dile-button-hover-background-color);
                 --_action-hover-text-color: var(--dile-button-hover-text-color);
                 --_action-hover-border-color: var(--dile-button-hover-border-color);
+                --_action-icon-color: var(--dile-button-icon-color);
+                --_action-background-color: var(--dile-button-background-color);
+                --_action-text-color: var(--dile-button-text-color);
+                --_action-icon-hover-color: var(--dile-button-icon-hover-color);
                 --_action-icon-size: var(--dile-button-icon-size);
                 --_action-icon-separation: var(--dile-button-icon-separation);
             }
@@ -80,6 +84,10 @@ export class DileCrudListOptions extends LitElement {
                 --dile-button-hover-background-color: var(--dile-crud-action-hover-background-color, var(--_action-hover-background-color));
                 --dile-button-hover-text-color: var(--dile-crud-action-hover-text-color, var(--_action-hover-text-color));
                 --dile-button-hover-border-color: var(--dile-crud-action-hover-border-color, var(--_action-hover-border-color));
+                --dile-button-background-color: var(--dile-crud-action-color, var(--_action-background-color));
+                --dile-button-text-color: var(--dile-on-crud-action-color, var(--_action-text-color));
+                --dile-button-icon-color: var(--dile-on-crud-action-color, var(--_action-icon-color));
+                --dile-button-icon-hover-color: var(--dile-crud-action-hover-text-color, var(--_action-icon-hover-color));
                 --dile-button-icon-size: var(--dile-crud-action-icon-size, var(--_action-icon-size));
                 --dile-button-icon-separation: var(--dile-crud-action-icon-separation, var(--_action-icon-separation));
                 --dile-button-font-size: var(--dile-crud-list-options-font-size, 1rem);

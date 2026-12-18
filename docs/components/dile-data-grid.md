@@ -81,7 +81,8 @@ Each item in the `columns` array can have the following properties:
 - **align** (`String`): Text alignment (`'left'`, `'center'`, or `'right'`).
 - **render** (`Function`): Custom render callback `(row, rowIndex, column) => TemplateResult | string`.
 - **comparator** (`Function`): Custom comparator callback `(valA, valB, rowA, rowB) => number` for custom sorting logic.
-- **hideOnCard** (`Boolean`): If `true`, this column is hidden when in Card layout.
+- **hideOnCard** (`Boolean | Function`): If `true`, this column is hidden when in Card layout. With a function `(row, index) => Boolean`, only in the cards where it returns `true`, like `(row) => !row.notes` to skip the empty fields.
+- **cardTitle** (`Boolean`): If `true`, this column is the header of the card in Card layout: the first line, without label and next to the selection checkbox. Only one column can be the header.
 - **hideCardLabel** (`Boolean`): If `true`, the `data-label` is not displayed in Card layout (useful for actions buttons).
 
 ## Several Cards per Row
@@ -160,6 +161,8 @@ dile-data-grid {
 | `--dile-data-grid-card-box-shadow` | Card shadow | `0 1px 3px rgba(0, 0, 0, 0.05)` |
 | `--dile-data-grid-card-cell-padding` | Padding inside card row | `0.5rem 1rem` |
 | `--dile-data-grid-card-cell-border-bottom` | Border between items in card | `1px solid #f1f5f9` |
+| `--dile-data-grid-card-title-font-size` | Font size of the header of the card (the column with `cardTitle`) | `1rem` |
+| `--dile-data-grid-card-title-font-weight` | Font weight of the header of the card | `bold` |
 | `--dile-data-grid-card-label-color` | Color for card label (::before) | `#64748b` |
 | `--dile-data-grid-card-label-font-size` | Font size for card label | `0.8rem` |
 | `--dile-data-grid-card-label-font-weight` | Font weight for card label | `600` |

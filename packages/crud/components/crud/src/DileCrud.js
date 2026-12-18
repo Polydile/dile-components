@@ -6,6 +6,7 @@ import '@dile/ui/components/modal/modal.js';
 import '@dile/ui/components/modal/modal-help.js';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/ui/components/button/button.js';
+import '@dile/ui/components/segmented-control/segmented-control.js';
 import '../../item-delete/crud-item-delete.js';
 import '../../item-restore/crud-item-restore.js';
 import '../../list/crud-list.js';
@@ -62,6 +63,7 @@ import { canSwitchListView } from '../../../lib/listViewMode.js';
  * @cssprop --dile-crud-insert-button-border-width - Border width of the insert button. Defaults to `--dile-button-border-width`, then the default of `dile-button`.
  * @cssprop --dile-crud-insert-button-border-radius - Border radius of the insert button. Defaults to `--dile-button-border-radius`, then the default of `dile-button`.
  * @cssprop --dile-crud-insert-button-font-weight - Font weight of the insert button. Defaults to `--dile-button-font-weight`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-text-transform - Text transform of the insert button. Defaults to `--dile-button-text-transform`, then the default of `dile-button`.
  * @cssprop --dile-crud-insert-button-box-shadow - Box shadow of the insert button. Defaults to `--dile-button-box-shadow`, then the default of `dile-button`.
  * @cssprop --dile-crud-insert-button-hover-background-color - Background color on hover of the insert button. Defaults to `--dile-button-hover-background-color`, then the default of `dile-button`.
  * @cssprop --dile-crud-insert-button-hover-text-color - Text and icon color on hover of the insert button. Defaults to `--dile-button-hover-text-color`, then the default of `dile-button`.
@@ -169,6 +171,26 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 --_search-icon-size: var(--dile-icon-size);
                 --_search-icon-color: var(--dile-icon-color);
             }
+            /* Set on the host so they replace the inherited ones (a preset, the theme of the application...)
+               and a rule of the page for this dile-crud still wins */
+            :host([flat]) {
+                --dile-crud-toolbar-panel-margin: 0 0 0.75rem 0;
+                --dile-crud-toolbar-panel-padding: 0;
+                --dile-crud-toolbar-panel-background-color: transparent;
+                --dile-crud-toolbar-panel-border: none;
+                --dile-crud-toolbar-panel-border-radius: 0;
+                --dile-crud-toolbar-panel-box-shadow: none;
+                --dile-crud-list-padding: 0;
+                --dile-crud-list-background-color: transparent;
+                --dile-crud-list-border: none;
+                --dile-crud-list-border-radius: 0;
+                --dile-crud-list-box-shadow: none;
+                --dile-crud-list-item-padding: 0.75rem 0;
+                --dile-crud-list-summary-background-color: transparent;
+                --dile-crud-list-summary-padding: 0.375rem 0;
+                --dile-crud-pagination-footer-background-color: transparent;
+                --dile-crud-pagination-footer-padding: 0.75rem 0;
+            }
             header {
                 display: grid;
                 grid-template-columns: 1fr auto;
@@ -268,10 +290,13 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 --_insert-button-border-width: var(--dile-button-border-width);
                 --_insert-button-border-radius: var(--dile-button-border-radius);
                 --_insert-button-font-weight: var(--dile-button-font-weight);
+                --_insert-button-text-transform: var(--dile-button-text-transform);
                 --_insert-button-box-shadow: var(--dile-button-box-shadow);
                 --_insert-button-hover-background-color: var(--dile-button-hover-background-color);
                 --_insert-button-hover-text-color: var(--dile-button-hover-text-color);
                 --_insert-button-hover-border-color: var(--dile-button-hover-border-color);
+                --_insert-button-icon-color: var(--dile-button-icon-color);
+                --_insert-button-icon-hover-color: var(--dile-button-icon-hover-color);
             }
             .insertButtonContainer dile-button {
                 --dile-button-background-color: var(--dile-crud-insert-button-background-color, var(--_insert-button-background-color));
@@ -280,10 +305,13 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 --dile-button-border-width: var(--dile-crud-insert-button-border-width, var(--_insert-button-border-width));
                 --dile-button-border-radius: var(--dile-crud-insert-button-border-radius, var(--_insert-button-border-radius));
                 --dile-button-font-weight: var(--dile-crud-insert-button-font-weight, var(--_insert-button-font-weight));
+                --dile-button-text-transform: var(--dile-crud-insert-button-text-transform, var(--_insert-button-text-transform));
                 --dile-button-box-shadow: var(--dile-crud-insert-button-box-shadow, var(--_insert-button-box-shadow));
                 --dile-button-hover-background-color: var(--dile-crud-insert-button-hover-background-color, var(--_insert-button-hover-background-color));
                 --dile-button-hover-text-color: var(--dile-crud-insert-button-hover-text-color, var(--_insert-button-hover-text-color));
                 --dile-button-hover-border-color: var(--dile-crud-insert-button-hover-border-color, var(--_insert-button-hover-border-color));
+                --dile-button-icon-color: var(--dile-crud-insert-button-text-color, var(--_insert-button-icon-color));
+                --dile-button-icon-hover-color: var(--dile-crud-insert-button-hover-text-color, var(--_insert-button-icon-hover-color));
                 --dile-button-padding-y: var(--dile-crud-insert-button-padding-y, 0.5rem);
                 --dile-button-padding-x: var(--dile-crud-insert-button-padding-x, 0.8rem);
                 --dile-button-font-size: var(--dile-crud-insert-button-font-size, 1rem);
@@ -318,41 +346,20 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 outline-offset: 2px;
             }
             .view-segments {
-                display: inline-flex;
-                box-sizing: border-box;
-                padding: var(--dile-crud-view-segments-padding, 2px);
-                background-color: var(--dile-crud-view-segments-background-color, #eee);
-                border: var(--dile-crud-view-segments-border, 1px solid #ddd);
-                border-radius: var(--dile-crud-view-segments-border-radius, 0.5rem);
-            }
-            .view-segments button {
-                display: flex;
-                align-items: center;
-                gap: 0.4em;
-                margin: 0;
-                padding: var(--dile-crud-view-segments-option-padding, 0.5rem 0.8rem);
-                border: none;
-                border-radius: var(--dile-crud-view-segments-option-border-radius, 0.4rem);
-                background: none;
-                color: var(--dile-crud-view-segments-color, #555);
-                font-family: inherit;
-                font-size: var(--dile-crud-view-segments-font-size, 0.9rem);
-                font-weight: var(--dile-crud-view-segments-font-weight, bold);
-                cursor: pointer;
-                --dile-icon-size: var(--dile-crud-view-segments-icon-size, 1.2em);
-                --dile-icon-color: currentColor;
-            }
-            .view-segments button[aria-pressed="true"] {
-                background-color: var(--dile-crud-view-segments-selected-background-color, #fff);
-                color: var(--dile-crud-view-segments-selected-color, #303030);
-                box-shadow: var(--dile-crud-view-segments-selected-box-shadow, 0 1px 2px rgba(0, 0, 0, 0.2));
-            }
-            .view-segments button:focus-visible {
-                outline: 2px solid var(--dile-crud-action-focus-color, #12354d);
-                outline-offset: 2px;
-            }
-            .view-segments dile-icon {
-                display: flex;
+                --dile-segmented-control-background-color: var(--dile-crud-view-segments-background-color, #eee);
+                --dile-segmented-control-border: var(--dile-crud-view-segments-border, 1px solid #ddd);
+                --dile-segmented-control-border-radius: var(--dile-crud-view-segments-border-radius, 0.5rem);
+                --dile-segmented-control-padding: var(--dile-crud-view-segments-padding, 2px);
+                --dile-segmented-control-option-border-radius: var(--dile-crud-view-segments-option-border-radius, 0.4rem);
+                --dile-segmented-control-option-padding: var(--dile-crud-view-segments-option-padding, 0.5rem 0.8rem);
+                --dile-segmented-control-font-size: var(--dile-crud-view-segments-font-size, 0.9rem);
+                --dile-segmented-control-font-weight: var(--dile-crud-view-segments-font-weight, bold);
+                --dile-segmented-control-icon-size: var(--dile-crud-view-segments-icon-size, 1.2em);
+                --dile-segmented-control-text-color: var(--dile-crud-view-segments-color, #555);
+                --dile-segmented-control-selected-text-color: var(--dile-crud-view-segments-selected-color, #303030);
+                --dile-segmented-control-selected-background-color: var(--dile-crud-view-segments-selected-background-color, #fff);
+                --dile-segmented-control-selected-box-shadow: var(--dile-crud-view-segments-selected-box-shadow, 0 1px 2px rgba(0, 0, 0, 0.2));
+                --dile-segmented-control-focus-color: var(--dile-crud-action-focus-color, #12354d);
             }
             /* Only the icons on narrow screens: the text is still the accessible name */
             @media (max-width: 604.98px) {
@@ -412,6 +419,8 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         relationId: { type: String },
         /** When `true`, the filters form is always visible below the actions bar instead of in an overlay. */
         filtersAlwaysVisible: { type: Boolean },
+        /** Removes the card look: no backgrounds, borders, shadows or side padding in the toolbar and the list. For a CRUD inside a card, an accordion or the detail of another resource. */
+        flat: { type: Boolean, reflect: true },
         /** Name of an action of `config.actions.list` that runs directly on the selected items with a single button, instead of the actions menu. */
         singleActionDispatcher: { type: String },
         _viewMode: { state: true },
@@ -424,6 +433,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         super();
         this.actionIds = [];
         this.filtersAlwaysVisible = false;
+        this.flat = false;
         this._viewMode = 'item';
         this._listSummary = { numItems: undefined, pageSize: undefined, keyword: '', filters: [] };
         this.keyword = '';
@@ -846,17 +856,24 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
             { mode: 'grid', icon: this.gridViewIcon, label: this.gridViewLabelComputed(labels.gridViewAction, this.translations) },
         ];
         return html`
-            <div class="view-segments action-controller" role="group">
+            <dile-segmented-control
+                class="view-segments action-controller"
+                .accessibleLabel=${this.translations?.view_label ?? 'View'}
+                .value=${this._viewMode}
+                @dile-segmented-control-changed=${this._viewSegmentSelected}
+                @element-changed=${(e) => e.stopPropagation()}
+            >
                 ${options.map(({ mode, icon, label }) => html`
-                    <button
-                        type="button"
-                        title=${label}
-                        aria-pressed=${this._viewMode === mode ? 'true' : 'false'}
-                        @click=${() => { this._viewMode = mode; }}
-                    ><dile-icon .icon=${icon} aria-hidden="true"></dile-icon><span>${label}</span></button>
+                    <dile-segment value=${mode} title=${label} .icon=${icon}><span>${label}</span></dile-segment>
                 `)}
-            </div>
+            </dile-segmented-control>
         `;
+    }
+
+    /** @private Changes the view with the segmented switch. */
+    _viewSegmentSelected(e) {
+        e.stopPropagation();
+        this._viewMode = e.detail.value;
     }
 
     /** @private Icon of the list view. */

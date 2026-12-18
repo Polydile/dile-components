@@ -28,6 +28,7 @@ import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
  * @cssprop [--dile-crud-list-item-action-button-border-radius=2rem] - Border radius of the buttons.
  * @cssprop [--dile-crud-list-item-action-button-font-size=1rem] - Font size of the text of the buttons, with `customization.showItemActionLabels`.
  * @cssprop [--dile-crud-list-item-action-button-font-weight=bold] - Font weight of the text of the buttons, with `customization.showItemActionLabels`.
+ * @cssprop --dile-crud-list-item-action-button-text-transform - Text transform of the buttons, with `customization.showItemActionLabels`. Defaults to `--dile-button-text-transform`, then the default of `dile-button`.
  * @cssprop [--dile-crud-list-item-action-button-icon-separation=0.3rem] - Space between the icon and the text of the buttons, with `customization.showItemActionLabels`.
  * @cssprop --dile-crud-list-item-edit-text-color - Text color of the edit button. Defaults to the color of its icon.
  * @cssprop --dile-crud-list-item-edit-text-hover-color - Text color of the edit button on hover. Defaults to the color of its icon on hover.
@@ -53,6 +54,8 @@ export class DileCrudItemActions extends DileI18nMixin(LitElement) {
         display: inline-flex;
         align-items: center;
         gap: var(--dile-crud-item-actions-gap, 0.25rem);
+        /* The outer value, read here because the rule below sets the same property on dile-button */
+        --_outer-button-text-transform: var(--dile-button-text-transform);
       }
       dile-button.action-button {
         --dile-button-background-color: var(--dile-crud-list-item-action-button-background-color, transparent);
@@ -65,6 +68,7 @@ export class DileCrudItemActions extends DileI18nMixin(LitElement) {
         --dile-button-border-radius: var(--dile-crud-list-item-action-button-border-radius, 2rem);
         --dile-button-font-size: var(--dile-crud-list-item-action-button-font-size, 1rem);
         --dile-button-font-weight: var(--dile-crud-list-item-action-button-font-weight, bold);
+        --dile-button-text-transform: var(--dile-crud-list-item-action-button-text-transform, var(--_outer-button-text-transform));
         --dile-button-icon-separation: var(--dile-crud-list-item-action-button-icon-separation, 0.3rem);
       }
       dile-button.action-button.edit {

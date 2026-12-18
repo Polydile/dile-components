@@ -109,6 +109,7 @@ async function findDataGrid(root) {
  * @cssprop --dile-crud-list-empty-button-hover-border-color - Border color on hover of the button of the empty list. Defaults to `--dile-button-hover-border-color`, then the default of `dile-button`.
  * @cssprop --dile-crud-list-empty-button-font-size - Font size of the button of the empty list. Defaults to `--dile-button-font-size`, then the default of `dile-button`.
  * @cssprop --dile-crud-list-empty-button-font-weight - Font weight of the button of the empty list. Defaults to `--dile-button-font-weight`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-text-transform - Text transform of the button of the empty list. Defaults to `--dile-button-text-transform`, then the default of `dile-button`.
  * @cssprop --dile-crud-list-empty-button-padding-y - Vertical padding of the button of the empty list. Defaults to `--dile-button-padding-y`, then the default of `dile-button`.
  * @cssprop --dile-crud-list-empty-button-padding-x - Horizontal padding of the button of the empty list. Defaults to `--dile-button-padding-x`, then the default of `dile-button`.
  * @cssprop [--dile-crud-list-error-padding=3rem 1rem] - Padding of the load error message.
@@ -225,6 +226,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 --_outer-button-hover-border-color: var(--dile-button-hover-border-color);
                 --_outer-button-font-size: var(--dile-button-font-size);
                 --_outer-button-font-weight: var(--dile-button-font-weight);
+                --_outer-button-text-transform: var(--dile-button-text-transform);
                 --_outer-button-padding-y: var(--dile-button-padding-y);
                 --_outer-button-padding-x: var(--dile-button-padding-x);
             }
@@ -239,6 +241,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 --dile-button-hover-border-color: var(--dile-crud-list-empty-button-hover-border-color, var(--_outer-button-hover-border-color));
                 --dile-button-font-size: var(--dile-crud-list-empty-button-font-size, var(--_outer-button-font-size));
                 --dile-button-font-weight: var(--dile-crud-list-empty-button-font-weight, var(--_outer-button-font-weight));
+                --dile-button-text-transform: var(--dile-crud-list-empty-button-text-transform, var(--_outer-button-text-transform));
                 --dile-button-padding-y: var(--dile-crud-list-empty-button-padding-y, var(--_outer-button-padding-y));
                 --dile-button-padding-x: var(--dile-crud-list-empty-button-padding-x, var(--_outer-button-padding-x));
             }

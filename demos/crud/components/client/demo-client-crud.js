@@ -18,12 +18,15 @@ export class DemoClientCrud extends LitElement {
     return {
       /** Uses the config with the options of the custom design. */
       styled: { type: Boolean },
+      /** For a CRUD inside another container. */
+      flat: { type: Boolean },
     };
   }
 
   constructor() {
     super();
     this.styled = false;
+    this.flat = false;
     this.normalConfig = clientConfig.getConfig();
     this.styledConfig = clientStyledConfig.getConfig();
   }
@@ -31,6 +34,7 @@ export class DemoClientCrud extends LitElement {
   render() {
     return html`
       <dile-crud
+        ?flat=${this.flat}
         heading="Clientes"
         subheading="Gestiona tu cartera de clientes, etiquetas y acciones en lote."
         .config="${this.styled ? this.styledConfig : this.normalConfig}"

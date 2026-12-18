@@ -89,6 +89,7 @@ export const translations = {
   select_relation_placeholder: "Selecciona...",
   list_load_error: "Error al cargar la lista. Por favor, intenta de nuevo.",
   retry_label: "Reintentar",
+  view_label: "Vista",
   list_view_label: "Lista",
   grid_view_label: "Rejilla",
   step_prev_label: "Anterior",

@@ -156,15 +156,23 @@ body {
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-crud-panel-surface-color | Background of the panel, the list and the buttons | var(--dile-background-color, #fff)
---dile-crud-panel-text-color | Text of the buttons and menus | var(--dile-on-background-color, #303030)
+--dile-crud-panel-surface-color | Background of the panel, the list and the menus | var(--dile-background-color, #fff)
+--dile-crud-panel-text-color | Text of the menus and of the buttons of each item | var(--dile-on-background-color, #303030)
 --dile-crud-panel-muted-color | Secondary texts | 72% of the text color over the surface
 --dile-crud-panel-border-color | Borders | 14% of the text color over the surface
 --dile-crud-panel-line-color | Lines inside the panel and the list | 8% of the text color over the surface
---dile-crud-panel-subtle-color | Background of the search box, the top bar and the footer of the list | 3% of the text color over the surface
+--dile-crud-panel-subtle-color | Background of the search box, the top bar and the footer of the list | 12% of the primary color over the surface
 --dile-crud-panel-accent-color | Background of the active filters and the empty list icon and button | var(--dile-primary-light-color, #fafadf)
 --dile-crud-panel-on-accent-color | Text and icons over the accent color | var(--dile-on-primary-light-color, #303030)
 --dile-crud-panel-accent-border-color | Borders of the elements with the accent color | 55% of the primary color over the accent color
+--dile-crud-panel-button-color | Background of the toolbar and pagination buttons and of the selected view | var(--dile-crud-panel-accent-color)
+--dile-crud-panel-on-button-color | Text and icons of those buttons | var(--dile-crud-panel-on-accent-color)
+--dile-crud-panel-button-border-color | Border of those buttons and of the view switch | var(--dile-crud-panel-accent-border-color)
+--dile-crud-panel-button-hover-color | Background of those buttons on hover | 60% of their border color over their background
+
+The buttons of this preset ignore `--dile-button-text-transform`, so an application with uppercase buttons doesn't mix both styles. Set `--dile-crud-list-options-text-transform: uppercase` to have all of them in uppercase.
+
+For a CRUD inside a card, an accordion or the detail of another resource, use the [`flat`](/crud/crud-component/#flat-crud) property of `dile-crud`, so there aren't cards inside cards.
 
 The buttons and the fields don't inherit the font of the page. Set it with `--dile-button-font-family` and `--dile-input-font-family`.
 

@@ -2,6 +2,27 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## 3.5.0 - 2026-12-18
+
+### Added
+
+- `dile-crud`: `flat` property. It removes the backgrounds, borders, shadows and side padding of the toolbar and the list, for a CRUD inside a card, an accordion or the detail of another resource.
+- `dile-crud`, `dile-crud-list` and `dile-crud-item-actions`: custom properties for the text transform of their buttons: `--dile-crud-insert-button-text-transform`, `--dile-crud-list-empty-button-text-transform` and `--dile-crud-list-item-action-button-text-transform`. By default they still use `--dile-button-text-transform`.
+
+### Changed
+
+- **Needs `@dile/ui` 4.11.0 or later.** Update both packages.
+- `dile-crud`: the segmented list / grid switch is now a `dile-segmented-control` of `@dile/ui`. The background of the selected view slides to the new one, the arrow keys change the view and screen readers announce the group as "View". The `--dile-crud-view-segments-*` custom properties work as before.
+- Panel preset: it uses more colors of the theme. The toolbar buttons, the selected view and the pagination buttons have the accent color (`--dile-primary-light-color`), and the search box and the top bar and footer of the list have a soft tint of `--dile-primary-color`. The new `--dile-crud-panel-button-color`, `--dile-crud-panel-on-button-color`, `--dile-crud-panel-button-border-color` and `--dile-crud-panel-button-hover-color` change the buttons. To have them as in 3.4.0, set them to `var(--dile-crud-panel-surface-color)`, `var(--dile-crud-panel-text-color)`, `var(--dile-crud-panel-border-color)` and a light gray.
+- Panel preset: more space around the selected view in the list / grid switch, which has the same height as the other buttons.
+- Panel preset: the insert, edit, delete and empty list buttons no longer use `--dile-button-text-transform`, so they match the toolbar buttons in applications with uppercase buttons. To have all of them in uppercase, set `--dile-crud-list-options-text-transform: uppercase`.
+
+### Fixed
+
+- `dile-crud`, `dile-crud-single` and the toolbar and "Select all" buttons: the icon has the color of the text of its button, also on hover, when the custom properties of the CRUD (or the panel preset) set it. Until now, `--dile-button-icon-color` and `--dile-button-icon-hover-color` of the application were still used for the icon, which could be invisible on hover.
+- Toolbar buttons and the actions menu: `--dile-crud-action-color` and `--dile-on-crud-action-color` also work in applications that set `--dile-button-background-color` or `--dile-button-text-color`, which were used instead.
+- Panel preset: the toolbar buttons keep their border on hover, even if the application sets `--dile-button-hover-border-color`.
+
 ## 3.4.0 - 2026-12-18
 
 ### Added

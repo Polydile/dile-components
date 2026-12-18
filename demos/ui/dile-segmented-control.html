@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-segmented-control component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/segmented-control/segmented-control.js";
+    import "@dile/ui/components/button/button.js";
+    import "@dile/iconlib/lucide-icons/list.js";
+    import "@dile/iconlib/lucide-icons/layout-grid.js";
+    import "@dile/iconlib/lucide-icons/map.js";
+
+    document.getElementById('events').addEventListener('dile-segmented-control-changed', (e) => {
+      document.getElementById('log').textContent = JSON.stringify(e.detail);
+    });
+
+    const form = document.querySelector('form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('data').textContent = JSON.stringify(Object.fromEntries(new FormData(form)));
+    });
+  </script>
+  <style>
+    .styled {
+      --dile-segmented-control-background-color: #1e293b;
+      --dile-segmented-control-text-color: #cbd5e1;
+      --dile-segmented-control-selected-background-color: #f8fafc;
+      --dile-segmented-control-selected-text-color: #0f172a;
+      --dile-segmented-control-border-radius: 2rem;
+      --dile-segmented-control-option-border-radius: 2rem;
+      --dile-segmented-control-option-padding: 0.5rem 1.2rem;
+      --dile-segmented-control-transition-duration: 0.4s;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-segmented-control component</h1>
+
+    <h2>Default</h2>
+    <dile-segmented-control accessibleLabel="Period" value="week">
+      <dile-segment value="day">Day</dile-segment>
+      <dile-segment value="week">Week</dile-segment>
+      <dile-segment value="month">Month</dile-segment>
+      <dile-segment value="year">Year</dile-segment>
+    </dile-segmented-control>
+
+    <h2>With icons and events</h2>
+    <dile-segmented-control id="events" name="view" accessibleLabel="View" value="list">
+      <dile-segment value="list" icon="lucide.list">List</dile-segment>
+      <dile-segment value="grid" icon="lucide.layout-grid">Grid</dile-segment>
+      <dile-segment value="map" icon="lucide.map">Map</dile-segment>
+    </dile-segmented-control>
+    <p id="log">Choose a view</p>
+
+    <h2>Only icons</h2>
+    <dile-segmented-control icon-only accessibleLabel="View" value="grid">
+      <dile-segment value="list" icon="lucide.list">List</dile-segment>
+      <dile-segment value="grid" icon="lucide.layout-grid">Grid</dile-segment>
+      <dile-segment value="map" icon="lucide.map">Map</dile-segment>
+    </dile-segmented-control>
+
+    <h2>Full width</h2>
+    <dile-segmented-control full-width accessibleLabel="Period" value="day">
+      <dile-segment value="day">Day</dile-segment>
+      <dile-segment value="week">Week</dile-segment>
+      <dile-segment value="month">A longer text</dile-segment>
+    </dile-segmented-control>
+
+    <h2>Disabled option, and disabled control</h2>
+    <p>
+      <dile-segmented-control accessibleLabel="Size" value="s">
+        <dile-segment value="s">Small</dile-segment>
+        <dile-segment value="m" disabled>Medium</dile-segment>
+        <dile-segment value="l">Large</dile-segment>
+      </dile-segmented-control>
+    </p>
+    <dile-segmented-control disabled accessibleLabel="Size" value="m">
+      <dile-segment value="s">Small</dile-segment>
+      <dile-segment value="m">Medium</dile-segment>
+      <dile-segment value="l">Large</dile-segment>
+    </dile-segmented-control>
+
+    <h2>In a native form</h2>
+    <form>
+      <p>
+        <dile-segmented-control name="priority" label="Priority" required>
+          <dile-segment value="low">Low</dile-segment>
+          <dile-segment value="normal">Normal</dile-segment>
+          <dile-segment value="high">High</dile-segment>
+        </dile-segmented-control>
+      </p>
+      <p>
+        <dile-segmented-control name="channel" label="Channel" value="email" message="We only use it for this order">
+          <dile-segment value="email">Email</dile-segment>
+          <dile-segment value="phone">Phone</dile-segment>
+        </dile-segmented-control>
+      </p>
+      <button>Send</button>
+      <button type="reset">Reset</button>
+    </form>
+    <p id="data"></p>
+
+    <h2>With an error</h2>
+    <dile-segmented-control label="Priority" errored message="Choose a priority" hideErrorOnInput>
+      <dile-segment value="low">Low</dile-segment>
+      <dile-segment value="high">High</dile-segment>
+    </dile-segmented-control>
+
+    <h2>Styled</h2>
+    <dile-segmented-control class="styled" accessibleLabel="Period" value="month">
+      <dile-segment value="month">Monthly</dile-segment>
+      <dile-segment value="year">Yearly</dile-segment>
+    </dile-segmented-control>
+
+    <footer><a href="../index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

@@ -47,6 +47,7 @@ Use the component.
 | `relationId` | `String` | `undefined` | The identifier that uniquely identifies the specific resource. Changing it reloads the list from the first page. |
 | `language` | `String` | `"en"` | The feedback messages language. Available `"en"`, `"es"`. Fallback to `"en"`. |
 | `filtersAlwaysVisible` | `Boolean` | `false` | When `true`, renders the filters form directly below the nav actions bar instead of hiding it behind a button that opens an overlay. See [Always Visible Filters](#always-visible-filters). |
+| `flat` | `Boolean` | `false` | When `true`, removes the card look of the toolbar and the list, for a CRUD inside another container. See [Flat CRUD](#flat-crud). |
 | `singleActionDispatcher` | `String` | `undefined` | The `name` of an action defined in `config.actions.list` to run directly on the selected items, bypassing the batch actions dropdown menu. See [Single Action Dispatcher](#single-action-dispatcher). |
 
 ### Methods
@@ -112,6 +113,7 @@ Custom property | Description | Default
 --dile-crud-insert-button-border-width | Border width of the insert button | var(--dile-button-border-width), then the default of dile-button
 --dile-crud-insert-button-border-radius | Border radius of the insert button | var(--dile-button-border-radius), then the default of dile-button
 --dile-crud-insert-button-font-weight | Font weight of the insert button | var(--dile-button-font-weight), then the default of dile-button
+--dile-crud-insert-button-text-transform | Text transform of the insert button | var(--dile-button-text-transform), then the default of dile-button
 --dile-crud-insert-button-box-shadow | Box shadow of the insert button | var(--dile-button-box-shadow), then the default of dile-button
 --dile-crud-insert-button-hover-background-color | Background color on hover of the insert button | var(--dile-button-hover-background-color), then the default of dile-button
 --dile-crud-insert-button-hover-text-color | Text and icon color on hover of the insert button | var(--dile-button-hover-text-color), then the default of dile-button
@@ -457,6 +459,23 @@ export const clientConfig = new CrudConfigBuilder('https://example.com/api/clien
 With `listSummaryPlacement: 'toolbar'`, the active filters and the total of items also go to the panel, instead of being in the list. Set their texts with `labels.countSummary` and `labels.noActiveFilters`, and style them with `--dile-crud-toolbar-summary-*`.
 
 Style the panel with the `--dile-crud-toolbar-panel-*` custom properties and the search box with `--dile-crud-search-*`.
+
+## Flat CRUD {#flat-crud}
+
+A CRUD inside a `dile-card`, an accordion or the detail of another resource already has a container. With the `flat` property, the toolbar and the list have no background, border, shadow or side padding, so there aren't cards inside cards. It is a property of the component, not an option of the config, so the same resource can be flat in one place and not in another.
+
+```html
+<dile-card heading="Invoices of the customer">
+  <dile-crud
+    flat
+    .config="${this.invoiceConfig}"
+    belongsTo="customer"
+    relationId="${this.customerId}"
+  ></dile-crud>
+</dile-card>
+```
+
+It is thought for the [Panel preset](/crud/resource-config/), but works with any design: it sets the `--dile-crud-toolbar-panel-*`, `--dile-crud-list-*` and `--dile-crud-pagination-footer-*` custom properties of those styles in the component itself, so it replaces the inherited ones. To change one of them, set it in a rule for that `dile-crud`.
 
 ## Always Visible Filters {#always-visible-filters}
 

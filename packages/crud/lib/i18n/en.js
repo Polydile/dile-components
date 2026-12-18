@@ -89,6 +89,7 @@ export const translations = {
   select_relation_placeholder: "Select...",
   list_load_error: "Error loading the list. Please try again.",
   retry_label: "Retry",
+  view_label: "View",
   list_view_label: "List view",
   grid_view_label: "Grid view",
   step_prev_label: "Previous",

@@ -156,6 +156,7 @@ Custom property | Description | Default
 --dile-crud-list-empty-button-hover-border-color | Border color on hover of the button of the empty list | --dile-button-hover-border-color or the default of dile-button
 --dile-crud-list-empty-button-font-size | Font size of the button of the empty list | --dile-button-font-size or the default of dile-button
 --dile-crud-list-empty-button-font-weight | Font weight of the button of the empty list | --dile-button-font-weight or the default of dile-button
+--dile-crud-list-empty-button-text-transform | Text transform of the button of the empty list | --dile-button-text-transform or the default of dile-button
 --dile-crud-list-empty-button-padding-y | Vertical padding of the button of the empty list | --dile-button-padding-y or the default of dile-button
 --dile-crud-list-empty-button-padding-x | Horizontal padding of the button of the empty list | --dile-button-padding-x or the default of dile-button
 --dile-crud-list-elements-container-template-columns | CSS grid template columns for the elements container | 1fr
@@ -251,7 +252,8 @@ Property | Type | Description
 `align` | `'left' \| 'center' \| 'right'` | Cell/header text alignment. Default `'left'`.
 `sortable` | Boolean | Sorts by this column from its header, with a click or with the keyboard, and shows the sort icon.
 `render(item, rowIndex, column)` | Function | Custom cell content; overrides the `field` lookup.
-`hideOnCard` | Boolean | Hides this column in the responsive card layout.
+`cardTitle` | Boolean | Makes this column the header of the card in the responsive card layout, next to the selection checkbox. Needs `@dile/ui` 4.11.0.
+`hideOnCard` | Boolean \| Function | Hides this column in the responsive card layout. With a function `(item, rowIndex) => Boolean`, only in some cards, like the ones where the field is empty. The function needs `@dile/ui` 4.11.0.
 `hideCardLabel` | Boolean | Hides the auto-generated field label in card layout.
 `sticky` | `true \| 'left' \| 'right'` | Pins the column.
 

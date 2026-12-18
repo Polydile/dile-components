@@ -231,6 +231,7 @@ The item component accepts the following CSS custom properties to customize its 
 | `--dile-crud-list-item-action-button-border-radius` | Border radius for action buttons | `2rem` |
 | `--dile-crud-list-item-action-button-font-size` | Font size of the text of the buttons, with `customization.showItemActionLabels` | `1rem` |
 | `--dile-crud-list-item-action-button-font-weight` | Font weight of the text of the buttons, with `customization.showItemActionLabels` | `bold` |
+| `--dile-crud-list-item-action-button-text-transform` | Text transform of the buttons, with `customization.showItemActionLabels` | `--dile-button-text-transform`, then the default of `dile-button` |
 | `--dile-crud-list-item-action-button-icon-separation` | Space between the icon and the text of the buttons, with `customization.showItemActionLabels` | `0.3rem` |
 | `--dile-crud-list-item-edit-text-color` | Text color of the edit action button | color of its icon |
 | `--dile-crud-list-item-edit-text-hover-color` | Hover text color of the edit action button | hover color of its icon |

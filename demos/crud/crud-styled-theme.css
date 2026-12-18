@@ -29,6 +29,13 @@ body.dile-crud-panel {
   --dile-crud-panel-line-color: #eef2f7;
   --dile-crud-panel-subtle-color: #f8fafc;
 
+  /* White buttons, instead of the ones with the theme color */
+  --dile-crud-panel-button-color: #fff;
+  --dile-crud-panel-on-button-color: #0f182a;
+  --dile-crud-panel-button-border-color: #dbe3ee;
+  --dile-crud-panel-button-hover-color: #f8fafc;
+  --dile-crud-view-segments-background-color: #eef2f7;
+
   /* Font of the buttons and the fields */
   --dile-button-font-family: 'Inter', sans-serif;
   --dile-input-font-family: 'Inter', sans-serif;

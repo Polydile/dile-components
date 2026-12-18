@@ -2,6 +2,13 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## 4.11.0 - 2026-12-18
+
+- New `dile-segmented-control` component, with `dile-segment`: joined buttons to choose one of a few options, with texts, icons or both. The background of the selected option slides to the new one. It is also a form field, for native forms and `DileForm`.
+- `dile-data-grid`: `cardTitle` option of the columns. In the Card layout, that column is the header of the card, next to the selection checkbox and without label. Customizable with `--dile-data-grid-card-title-font-size` and `--dile-data-grid-card-title-font-weight`.
+- `dile-data-grid`: `hideOnCard` also accepts a function, `(row, index) => boolean`, to hide a field only in some cards, like the empty ones.
+- `dile-data-grid`: in the Card layout, the sticky cells no longer have a different background than the rest of the card.
+
 ## 4.10.0 - 2026-12-18
 
 - `dile-chip`: `--dile-chip-icon-separation` custom property (default `20px`), the space between the text and the icon.

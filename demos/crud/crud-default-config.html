@@ -14,6 +14,7 @@
     import '@dile/crud/presets/panel.css'
     import './components/client/clients-mock-api.js'
     import './components/client/demo-client-crud.js'
+    import '@dile/ui/components/card/card.js'
   </script>
   <style>
     body {
@@ -31,6 +32,11 @@
     </p>
 
     <demo-client-crud></demo-client-crud>
+
+    <p>The same CRUD inside a card, with the <code>flat</code> property:</p>
+    <dile-card>
+      <demo-client-crud flat></demo-client-crud>
+    </dile-card>
 
     <footer><a href="./index.html">Back</a></footer>
   </div>

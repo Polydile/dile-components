@@ -432,19 +432,28 @@ describe('dile-crud list/grid view switch', () => {
     await el.updateComplete;
 
     expect(el.shadowRoot.querySelector('.view-switch')).toBeNull();
-    const [list, grid] = el.shadowRoot.querySelectorAll('.view-segments button');
-    const pressed = () => [list, grid].map(button => button.getAttribute('aria-pressed'));
+    const control = el.shadowRoot.querySelector('dile-segmented-control.view-segments');
+    const [list, grid] = control.segments;
+    const pressed = () => [list, grid].map(segment => String(segment.selected));
+    const choose = async (segment) => {
+      segment.shadowRoot.querySelector('button').click();
+      await el.updateComplete;
+      await control.updateComplete;
+    };
+    // Other fields of the toolbar dispatch it too
+    const origins = [];
+    el.addEventListener('element-changed', (e) => origins.push(e.composedPath()[0].localName));
+    expect(control.accessibleLabel).toBe('View');
     expect([list, grid].map(button => button.textContent.trim())).toEqual(['List view', 'Table']);
-    expect(list.querySelector('dile-icon').icon).toBe('material.list');
-    expect(grid.querySelector('dile-icon').icon).toBe('lucide.layout-grid');
+    expect(list.icon).toBe('material.list');
+    expect(grid.icon).toBe('lucide.layout-grid');
     expect(pressed()).toEqual(['true', 'false']);
 
-    list.click();
-    await el.updateComplete;
+    await choose(list);
     expect(el.listElement.viewMode).toBe('item');
 
-    grid.click();
-    await el.updateComplete;
+    await choose(grid);
+    expect(origins).not.toContain('dile-segmented-control');
     expect(pressed()).toEqual(['false', 'true']);
     expect(el.listElement.viewMode).toBe('grid');
   });
@@ -1078,6 +1087,17 @@ describe('dile-crud heading', () => {
 
     el.style.setProperty('--dile-crud-insert-button-background-color', 'rgb(4, 5, 6)');
     expect(getComputedStyle(button).backgroundColor).toBe('rgb(4, 5, 6)');
+  });
+
+  it('can have an insert button with a different text transform than the other buttons', async () => {
+    const el = await renderHeader({ style: '--dile-button-text-transform: uppercase' });
+    const insertButton = el.shadowRoot.querySelector('.insertButtonContainer dile-button');
+    await insertButton.updateComplete;
+    const button = insertButton.shadowRoot.querySelector('button');
+    expect(getComputedStyle(button).textTransform).toBe('uppercase');
+
+    el.style.setProperty('--dile-crud-insert-button-text-transform', 'none');
+    expect(getComputedStyle(button).textTransform).toBe('none');
   });
 });
 
