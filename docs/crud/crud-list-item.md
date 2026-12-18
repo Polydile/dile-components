@@ -105,6 +105,7 @@ When passing the CRUD `config` object, `<dile-crud-item-actions>` automatically 
 - Row-level conditions (`config.isItemEditable(item)`, `config.isItemDeletable(item)`).
 - Custom ID computation (`config.computeItemId(item)`).
 - Soft-delete detection (`item.deleted_at`).
+- Icons (`config.icons.edit`, `delete`, `restore`) and texts (`config.labels.editItemAction`, `deleteItemAction`, `restoreItemAction`). The buttons only show the icon, or also the text with `config.customization.showItemActionLabels`.
 
 ```html
 <dile-crud-item-actions
@@ -186,6 +187,8 @@ get columns() {
 The `dile-crud-list-item` component accepts the following properties:
 
 - **item**: Object. The item data object that will be rendered in the list item.
+- **config**: Object. The resource configuration object. The item actions take from it their permissions, texts and icons.
+- **language**: String. Language of the texts of the item actions.
 - **itemId**: String. Unique identifier for the item.
 - **actionIds**: Array. Array of item IDs that are currently selected.
 - **disableEdit**: Boolean. When `true`, hides the edit action icon. Defaults to `false`.
@@ -226,6 +229,15 @@ The item component accepts the following CSS custom properties to customize its 
 | `--dile-crud-list-item-action-button-padding-x` | Horizontal padding for action buttons | `0.25rem` |
 | `--dile-crud-list-item-action-button-icon-size` | Icon size for action buttons | `24px` |
 | `--dile-crud-list-item-action-button-border-radius` | Border radius for action buttons | `2rem` |
+| `--dile-crud-list-item-action-button-font-size` | Font size of the text of the buttons, with `customization.showItemActionLabels` | `1rem` |
+| `--dile-crud-list-item-action-button-font-weight` | Font weight of the text of the buttons, with `customization.showItemActionLabels` | `bold` |
+| `--dile-crud-list-item-action-button-icon-separation` | Space between the icon and the text of the buttons, with `customization.showItemActionLabels` | `0.3rem` |
+| `--dile-crud-list-item-edit-text-color` | Text color of the edit action button | color of its icon |
+| `--dile-crud-list-item-edit-text-hover-color` | Hover text color of the edit action button | hover color of its icon |
+| `--dile-crud-list-item-delete-text-color` | Text color of the delete action button | color of its icon |
+| `--dile-crud-list-item-delete-text-hover-color` | Hover text color of the delete action button | hover color of its icon |
+| `--dile-crud-list-item-restore-text-color` | Text color of the restore action button | color of its icon |
+| `--dile-crud-list-item-restore-text-hover-color` | Hover text color of the restore action button | hover color of its icon |
 | `--edit-icon-color` | Color of the edit action button icon | `var(--dile-alert-neutral-color)` fallback to `#0c7595` |
 | `--dile-crud-list-item-edit-icon-hover-color` | Hover color of the edit action button icon | `--edit-icon-color`, then `var(--dile-alert-neutral-color)` fallback to `#2889a7` |
 | `--delete-icon-color` | Color of the delete action button icon | `var(--dile-danger-color)` fallback to `#e33` |

@@ -35,6 +35,14 @@ export const defaultConfig = {
     disableListActionsOnSingleComponent: false,
     disableListViewSwitch: false,
     singleLayout: 'stacked',
+    toolbarLayout: 'bar',
+    listSummaryPlacement: 'list',
+    searchIconPosition: 'right',
+    showPageSizeInButton: false,
+    showItemActionLabels: false,
+    paginationLayout: 'centered',
+    showEmptyClearFilters: false,
+    listViewSwitchStyle: 'button',
   },
   responseAdapter: new ResponseApiAdapter(),
   requestAdapter: new RequestApiAdapter(),
@@ -85,6 +93,8 @@ export const defaultConfig = {
   labels: {
 
   },
+  // Optional icons of the buttons: 'family.name' strings of @dile/iconlib or Lit templates
+  icons: {},
   // Optional validation rules, used by forms with the DileFormValidation mixin of @dile/validation:
   // { insert: { field: rules }, update: { field: rules }, actions: { ActionName: { field: rules } }, messages: { rule: 'message' } }
   validation: null,

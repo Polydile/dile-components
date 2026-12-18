@@ -75,6 +75,10 @@
       --dile-data-grid-card-border-radius: 8px;
     }
 
+    .card-columns {
+      --dile-data-grid-card-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+
     .log {
       margin-top: 1rem;
       padding: 0.75rem 1rem;
@@ -87,6 +91,7 @@
     }
 
     .resizable-container {
+      box-sizing: border-box;
       border: 2px dashed #94a3b8;
       padding: 1rem;
       resize: horizontal;
@@ -270,6 +275,31 @@
       emptyGrid.emptyMessage = 'No matching records found.';
     </script>
     <dile-data-grid id="emptyGrid"></dile-data-grid>
+
+    <h2>5. Several Cards per Row</h2>
+    <p>
+      With <code>responsive-mode="cards"</code> and <code>--dile-data-grid-card-columns</code> there are as many cards per row as fit. Resize the box to see it.
+    </p>
+    <script type="module">
+      import { html } from 'lit';
+      const cardsGrid = document.getElementById('cardsGrid');
+      cardsGrid.columns = [
+        { field: 'name', header: 'Name' },
+        { field: 'email', header: 'Email' },
+        { field: 'role', header: 'Role' },
+        { field: 'status', header: 'Status', render: (row) => html`<span class="badge">${row.status}</span>` },
+      ];
+      cardsGrid.items = [
+        { id: 1, name: 'Alice Johnson', email: 'alice@example.com', role: 'Frontend Engineer', status: 'Active' },
+        { id: 2, name: 'Bob Martinez', email: 'bob.martinez.with.a.very.long.address@subdomain.example.com', role: 'Product Manager', status: 'Inactive' },
+        { id: 3, name: 'Carlos Díaz', email: 'carlos@example.com', role: 'DevOps Specialist', status: 'Active' },
+        { id: 4, name: 'Diana Prince', email: 'diana@example.com', role: 'UX Designer', status: 'Pending' },
+        { id: 5, name: 'Eduardo Silva', email: 'eduardo@example.com', role: 'Backend Developer', status: 'Active' },
+      ];
+    </script>
+    <div class="resizable-container">
+      <dile-data-grid id="cardsGrid" class="card-columns" responsive-mode="cards" selectable></dile-data-grid>
+    </div>
 
     <footer><a href="../index.html">Back</a></footer>
   </div>

@@ -421,6 +421,34 @@ describe('dile-crud list/grid view switch', () => {
     expect(switchButtonAfter.textContent.trim()).toBe('List view');
   });
 
+  it('shows both options with listViewSwitchStyle "segmented"', async () => {
+    const el = document.createElement('dile-crud');
+    el.config = buildConfig({
+      customization: { listViewSwitchStyle: 'segmented' },
+      labels: { gridViewAction: 'Table' },
+      icons: { gridView: 'lucide.layout-grid' },
+    });
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    expect(el.shadowRoot.querySelector('.view-switch')).toBeNull();
+    const [list, grid] = el.shadowRoot.querySelectorAll('.view-segments button');
+    const pressed = () => [list, grid].map(button => button.getAttribute('aria-pressed'));
+    expect([list, grid].map(button => button.textContent.trim())).toEqual(['List view', 'Table']);
+    expect(list.querySelector('dile-icon').icon).toBe('material.list');
+    expect(grid.querySelector('dile-icon').icon).toBe('lucide.layout-grid');
+    expect(pressed()).toEqual(['true', 'false']);
+
+    list.click();
+    await el.updateComplete;
+    expect(el.listElement.viewMode).toBe('item');
+
+    grid.click();
+    await el.updateComplete;
+    expect(pressed()).toEqual(['false', 'true']);
+    expect(el.listElement.viewMode).toBe('grid');
+  });
+
   it('does not render the switch button when customization.disableListViewSwitch is true', async () => {
     const config = buildConfig({ customization: { disableListViewSwitch: true } });
 
@@ -1017,6 +1045,40 @@ describe('dile-crud heading', () => {
     expect(el.title).toBe('');
     expect(el.shadowRoot.querySelector('h1.main-crud-title').textContent).toBe('Countries');
   });
+
+  async function renderHeader(attributes) {
+    const el = document.createElement('dile-crud');
+    el.config = new CrudConfigBuilder('https://example.test/api/countries', {}).getConfig();
+    for (const [name, value] of Object.entries(attributes)) {
+      el.setAttribute(name, value);
+    }
+    document.body.appendChild(el);
+    await el.updateComplete;
+    return el;
+  }
+
+  it('shows the subheading below the title only when it is set', async () => {
+    const el = await renderHeader({ heading: 'Countries' });
+    expect(el.shadowRoot.querySelector('.subheading')).toBeNull();
+
+    el.subheading = 'All the countries';
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector('h1 + .subheading').textContent).toBe('All the countries');
+  });
+
+  it('styles the insert button with its own custom properties, then with those of dile-button', async () => {
+    const el = await renderHeader({ style: '--dile-button-background-color: rgb(1, 2, 3); --dile-button-border-radius: 7px' });
+    const insertButton = el.shadowRoot.querySelector('.insertButtonContainer dile-button');
+    await insertButton.updateComplete;
+    const button = insertButton.shadowRoot.querySelector('button');
+    button.style.transition = 'none';
+    expect(getComputedStyle(button).backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(button).borderRadius).toBe('7px');
+    expect(getComputedStyle(button).borderTopWidth).toBe('3px');
+
+    el.style.setProperty('--dile-crud-insert-button-background-color', 'rgb(4, 5, 6)');
+    expect(getComputedStyle(button).backgroundColor).toBe('rgb(4, 5, 6)');
+  });
 });
 
 describe('dile-crud modal placement', () => {
@@ -1051,5 +1113,263 @@ describe('dile-crud modal placement', () => {
     expect(el.config.insertOperation.type).toBe('modal');
     expect(el.shadowRoot.getElementById('modalInsert').getAttribute('placement')).toBe('end');
     expect(el.shadowRoot.getElementById('modalUpdate').getAttribute('placement')).toBe('start');
+  });
+});
+
+describe('dile-crud toolbar panel', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderCrud(customization, attributes = {}) {
+    const el = document.createElement('dile-crud');
+    el.config = new CrudConfigBuilder('https://example.test/api/countries', {
+      customization: { disableKeywordSearch: false, disableSort: false, disableFilter: false, ...customization },
+      labels: { searchPlaceholder: 'Search countries' },
+    }).getConfig();
+    Object.assign(el, attributes);
+    document.body.appendChild(el);
+    await el.updateComplete;
+    return el;
+  }
+
+  it('keeps the search box in the header and the buttons in the bar by default', async () => {
+    const el = await renderCrud({});
+    expect(el.shadowRoot.querySelector('.toolbar-panel')).toBeNull();
+    const search = el.shadowRoot.querySelector('header dile-input-search');
+    expect(search.placeholder).toBe('Search countries');
+    expect(search.iconPosition).toBe('right');
+    expect(el.shadowRoot.querySelector('dile-nav dile-crud-sort-form')).toBeTruthy();
+  });
+
+  it('puts the search box and the buttons in the panel with toolbarLayout "panel"', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel', searchIconPosition: 'left' });
+    const panel = el.shadowRoot.querySelector('.toolbar-panel');
+    expect(panel.querySelector('dile-input-search').iconPosition).toBe('left');
+    expect(panel.querySelector('dile-crud-filters')).toBeTruthy();
+    expect(panel.querySelector('dile-crud-sort-form')).toBeTruthy();
+    expect(panel.querySelector('dile-crud-actions')).toBeTruthy();
+    expect(el.shadowRoot.querySelector('dile-nav')).toBeNull();
+    expect(el.shadowRoot.querySelectorAll('dile-input-search')).toHaveLength(1);
+  });
+
+  it('filters the list from the search box of the panel', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel' });
+    el.searchInputElement.set('abc');
+    await el.updateComplete;
+    expect(el.keyword).toBe('abc');
+    expect(el.listElement.keyword).toBe('abc');
+  });
+
+  it('includes the always visible filters in the panel', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel' }, { filtersAlwaysVisible: true });
+    expect(el.shadowRoot.querySelector('.toolbar-panel dile-crud-filters-inline')).toBeTruthy();
+    expect(el.shadowRoot.querySelector('dile-crud-filters')).toBeNull();
+  });
+
+  it('renders no panel when there is nothing to show in it', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel', disableKeywordSearch: true, disableSort: true, disableFilter: true });
+    expect(el.shadowRoot.querySelector('.toolbar-panel')).toBeNull();
+  });
+});
+
+describe('dile-crud toolbar buttons', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const customIcon = html`<svg class="custom"></svg>`;
+
+  async function renderCrud(config) {
+    const el = document.createElement('dile-crud');
+    el.config = new CrudConfigBuilder('https://example.test/api/countries', {
+      ...config,
+      customization: { disableSort: false, disableFilter: false, disablePagination: false, ...config.customization },
+    }).getConfig();
+    document.body.appendChild(el);
+    await el.updateComplete;
+    return el;
+  }
+
+  async function optionsOf(el, selector) {
+    const control = el.shadowRoot.querySelector(selector);
+    await control.updateComplete;
+    const options = control.shadowRoot.querySelector('dile-crud-list-options');
+    await options.updateComplete;
+    return options;
+  }
+
+  it('uses the default icons, aligns the menus to the right and hides the page size by default', async () => {
+    const el = await renderCrud({});
+    const filters = await optionsOf(el, 'dile-crud-filters');
+    expect(filters.icon).toBe('material.filter-alt');
+    expect(filters.shadowRoot.querySelector('dile-menu-overlay').horizontalAlign).toBe('under_right');
+    expect((await optionsOf(el, 'dile-crud-page-size')).label).not.toContain('(');
+  });
+
+  it('uses the icons of the config, as strings or as Lit templates', async () => {
+    const el = await renderCrud({ icons: { filters: 'lucide.funnel', sort: customIcon, actions: 'lucide.ellipsis' } });
+    expect((await optionsOf(el, 'dile-crud-filters')).icon).toBe('lucide.funnel');
+    const sort = await optionsOf(el, 'dile-crud-sort-form');
+    expect(sort.icon).toBe(customIcon);
+    expect((await optionsOf(el, 'dile-crud-actions')).icon).toBe('lucide.ellipsis');
+    expect((await optionsOf(el, 'dile-crud-page-size')).icon).toBe('material.description');
+  });
+
+  it('aligns the menus to the left in the toolbar panel', async () => {
+    const el = await renderCrud({ customization: { toolbarLayout: 'panel' } });
+    for (const name of ['dile-crud-filters', 'dile-crud-page-size', 'dile-crud-sort-form', 'dile-crud-actions']) {
+      const options = await optionsOf(el, name);
+      expect(options.shadowRoot.querySelector('dile-menu-overlay').horizontalAlign).toBe('under_left');
+    }
+  });
+
+  it('shows the current page size in the button with showPageSizeInButton', async () => {
+    const el = await renderCrud({ customization: { showPageSizeInButton: true } });
+    const options = await optionsOf(el, 'dile-crud-page-size');
+    expect(options.label).toContain('(25)');
+
+    options.querySelector('dile-crud-page-size-select').pageChanged({ detail: { value: '50' } });
+    expect((await optionsOf(el, 'dile-crud-page-size')).label).toContain('(50)');
+    expect(el.listElement.pageSize).toBe(50);
+  });
+});
+
+describe('dile-crud list summary in the toolbar panel', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderCrud(customization, labels = {}) {
+    const el = document.createElement('dile-crud');
+    el.config = new CrudConfigBuilder('https://example.test/api/countries', {
+      customization: { disableKeywordSearch: false, disableFilter: false, disablePagination: false, ...customization },
+      labels,
+      availableFilters: [{ name: 'essential', label: 'Essential', active: true, value: true, type: 'boolean' }],
+    }).getConfig();
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await el.listElement.updateComplete;
+    await el.updateComplete;
+    return el;
+  }
+
+  const chips = async (el) => {
+    await el.listElement.updateComplete;
+    await el.updateComplete;
+    const list = el.shadowRoot.querySelector('.toolbar-summary dile-crud-filters-list');
+    await list?.updateComplete;
+    return [...(list?.shadowRoot.querySelectorAll('dile-crud-filters-list-item') ?? [])].map(chip => chip.label);
+  };
+
+  async function load(el, numItems) {
+    el.listElement.getSuccess({ detail: { elements: [{ id: 1 }], numItems, paginationData: {} } });
+    await el.listElement.updateComplete;
+    await el.updateComplete;
+  }
+
+  it('keeps the summary in the list by default, also with the panel', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel' });
+    expect(el.shadowRoot.querySelector('.toolbar-summary')).toBeNull();
+    expect(el.listElement.shadowRoot.querySelector('.prev-summary span')).toBeTruthy();
+    expect(el.listElement.shadowRoot.querySelector('dile-crud-filters-list')).toBeTruthy();
+  });
+
+  it('ignores the "toolbar" placement without the panel, so the summary is not lost', async () => {
+    const el = await renderCrud({ listSummaryPlacement: 'toolbar' });
+    expect(el.listElement.hideSummary).toBe(false);
+    expect(el.listElement.shadowRoot.querySelector('.prev-summary span')).toBeTruthy();
+  });
+
+  it('shows the active filters and the total in the panel and removes them from the list', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel', listSummaryPlacement: 'toolbar' });
+    await load(el, 28);
+    expect(await chips(el)).toEqual(['Essential']);
+    const count = el.shadowRoot.querySelector('.toolbar-summary .count');
+    await vi.waitFor(() => expect(count.textContent).toBe('28 items in total. Showing 25 items per page.'));
+    expect(el.listElement.shadowRoot.querySelector('dile-crud-filters-list')).toBeNull();
+    expect(el.listElement.shadowRoot.querySelector('.prev-summary')).toBeNull();
+  });
+
+  it('keeps the select all menu in the list', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel', listSummaryPlacement: 'toolbar', hideCheckboxSelection: false });
+    expect(el.listElement.shadowRoot.querySelector('.prev-summary dile-crud-select-all')).toBeTruthy();
+    expect(el.listElement.shadowRoot.querySelector('.prev-summary span')).toBeNull();
+  });
+
+  it('removes the filter and the keyword from their chips, and then shows noActiveFilters', async () => {
+    const el = await renderCrud({ toolbarLayout: 'panel', listSummaryPlacement: 'toolbar' }, { noActiveFilters: 'All the countries' });
+    el.setKeyword('abc');
+    await el.updateComplete;
+    expect(await chips(el)).toEqual(['abc', 'Essential']);
+    expect(el.shadowRoot.querySelector('.no-filters')).toBeNull();
+
+    const removeChip = (name) => el.shadowRoot.querySelector('.toolbar-summary dile-crud-filters-list')
+      .dispatchEvent(new CustomEvent('dile-chip-icon-click', { bubbles: true, composed: true, detail: { name } }));
+    removeChip('keyword');
+    await el.updateComplete;
+    expect(el.keyword).toBe('');
+    expect(await chips(el)).toEqual(['Essential']);
+
+    removeChip('essential');
+    await el.updateComplete;
+    expect(await chips(el)).toEqual([]);
+    expect(el.shadowRoot.querySelector('.no-filters').textContent).toBe('All the countries');
+  });
+
+  it('clears the keyword and the filters from the empty list, in one request', async () => {
+    const el = await renderCrud({ showEmptyClearFilters: true });
+    el.setKeyword('abc');
+    await load(el, 0);
+    const list = el.listElement;
+    list.getSuccess({ detail: { elements: [], numItems: 0, paginationData: {} } });
+    await list.updateComplete;
+    const request = vi.spyOn(list.elservice, 'doRefresh').mockImplementation(() => {});
+
+    list.shadowRoot.querySelector('.clear-filters').click();
+    await el.updateComplete;
+    expect(el.keyword).toBe('');
+    expect(list.keyword).toBe('');
+    expect(list.filters.some(filter => filter.active)).toBe(false);
+    await new Promise(resolve => setTimeout(resolve, 400));
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses labels.countSummary in the panel and in the list', async () => {
+    const countSummary = (total, size) => `${total} · ${size}`;
+    const inPanel = await renderCrud({ toolbarLayout: 'panel', listSummaryPlacement: 'toolbar' }, { countSummary });
+    await load(inPanel, 3);
+    expect(inPanel.shadowRoot.querySelector('.count').textContent).toBe('3 · 25');
+
+    const inList = await renderCrud({ disablePagination: true }, { countSummary });
+    await load(inList, 3);
+    expect(inList.listElement.shadowRoot.querySelector('.prev-summary span').textContent).toBe('3 · undefined');
+  });
+});
+
+describe('dile-crud round toolbar buttons of narrow screens', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function roundIconSize(style) {
+    const el = document.createElement('dile-crud-list-options');
+    el.icon = 'material.sort';
+    el.style.cssText = style;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const icon = el.shadowRoot.querySelector('dile-icon');
+    await icon.updateComplete;
+    // Shown also when the viewport of the test is wide
+    icon.style.display = 'inline-block';
+    const { paddingTop } = getComputedStyle(icon);
+    return [getComputedStyle(icon.shadowRoot.querySelector('dile-iconlib')).getPropertyValue('--dile-icon-size').trim(), paddingTop];
+  }
+
+  it('keep their size by default, and change it with --dile-crud-action-round-icon-*', async () => {
+    expect(await roundIconSize('')).toEqual(['', '8px']);
+    expect(await roundIconSize('--dile-icon-size: 30px')).toEqual(['30px', '8px']);
+    expect(await roundIconSize('--dile-icon-size: 30px; --dile-crud-action-round-icon-size: 18px; --dile-crud-action-round-icon-padding: 10px'))
+      .toEqual(['18px', '10px']);
   });
 });

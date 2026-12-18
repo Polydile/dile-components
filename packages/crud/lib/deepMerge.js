@@ -1,6 +1,7 @@
 export function deepMerge(target, source) {
   // Definir propiedades que deben sobrescribirse tal cual, sin mergear
-  const overwriteProperties = ['responseAdapter', 'requestAdapter']; 
+  const overwriteProperties = ['responseAdapter', 'requestAdapter', 'icons']; // icons puede tener templates de Lit, que no se pueden copiar
+
 
   // Creamos una copia profunda del target
   let result = Array.isArray(target) ? [] : {};

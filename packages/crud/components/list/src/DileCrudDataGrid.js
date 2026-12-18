@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import '@dile/ui/components/data-grid/data-grid.js';
 import { DileCrudItemActions } from './DileCrudItemActions.js';
 import '../crud-item-actions.js';
+import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
 /**
  * Data grid of a `dile-crud-list` built from `config.grid`: it renders a `dile-data-grid` with the
@@ -13,7 +14,7 @@ import '../crud-item-actions.js';
  *
  * @cssprop [--dile-crud-data-grid-margin-top=0.25rem] - Top margin of the inner `dile-data-grid`.
  */
-export class DileCrudDataGrid extends LitElement {
+export class DileCrudDataGrid extends DileI18nMixin(LitElement) {
   static styles = [
     css`
       :host {
@@ -55,7 +56,7 @@ export class DileCrudDataGrid extends LitElement {
     const hideActions = Boolean(this.config?.grid?.hideActionsColumn);
 
     if (!hideActions && DileCrudItemActions.hasActions(this.config)) {
-      const customActionsHeader = this.config?.grid?.actionsColumnHeader || this.config?.labels?.actionsHeader || 'Actions';
+      const customActionsHeader = this.config?.grid?.actionsColumnHeader || this.config?.labels?.actionsHeader || this.translations?.actions_label || 'Actions';
       const customActionsWidth = this.config?.grid?.actionsColumnWidth || '110px';
       const customActionsAlign = this.config?.grid?.actionsColumnAlign || 'right';
       const customActionsSticky = this.config?.grid?.actionsColumnSticky;
@@ -70,6 +71,7 @@ export class DileCrudDataGrid extends LitElement {
           <dile-crud-item-actions
             .item=${item}
             .config=${this.config}
+            .language=${this.language}
           ></dile-crud-item-actions>
         `,
       });

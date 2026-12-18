@@ -65,6 +65,7 @@ Custom property | Description | Default
 --dile-chip-text-color | Color for the text | #303030
 --dile-chip-icon-color | Color for the icon | #303030
 --dile-chip-icon-size | Chip icon size | 16px
+--dile-chip-icon-separation | Space between the text and the icon | 20px
 --dile-chip-icon-hover-color | Icon color on hover and keyboard focus state | #d06060
 --dile-chip-focus-outline-color | Outline color of the focused icon button | var(--dile-primary-color, #1a73e8)
 --dile-chip-font-size | Chip font size | 1rem

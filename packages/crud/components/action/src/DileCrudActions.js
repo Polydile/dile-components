@@ -100,6 +100,16 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
       fullWidth: { type: Boolean, reflect: true, attribute: 'full-width' },
       /** Maximum number of selected items an action accepts. When exceeded, the menu shows a warning and the run button is disabled. `undefined` means no limit. */
       maxItems: { type: Number },
+      /**
+       * Icon of the button: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. Default: `"material.more-vert"`.
+       * @type {string|import('lit').TemplateResult}
+       */
+      icon: { type: String },
+      /**
+       * Side of the button the menu is aligned with: `"right"` (default) or `"left"`.
+       * @type {'right'|'left'}
+       */
+      menuAlign: { type: String },
       /** Validation rules of the action forms, by action name: `{ ActionName: { field: rules } }` (needs the `DileFormValidation` mixin of `@dile/validation` in the form). */
       validationSchemas: { type: Object },
       /** Validation messages handed to the action forms together with `validationSchemas`. */
@@ -151,7 +161,7 @@ export class DileCrudActions extends DileI18nMixin(LitElement) {
    */
   get actionListTemplate() {
     return html`
-            <dile-crud-list-options .fullWidth=${this.fullWidth} icon="material.more-vert" label="${this.translations.actions_label}" class="${this.actionIds.length > 0 ? 'visible' : 'hide'}">
+            <dile-crud-list-options .fullWidth=${this.fullWidth} .icon=${this.icon || 'material.more-vert'} .menuAlign=${this.menuAlign} label="${this.translations.actions_label}" class="${this.actionIds.length > 0 ? 'visible' : 'hide'}">
                 <p>${this.actionIds.length} ${this.actionIds.length == 1 ? this.translations.element_label : this.translations.element_plural_label}</p>
                 ${this.exceedsLimit
                   ? html`<p class="limit">${this.translations.action_limit_exceeded(this.actionIds.length, this.maxItems)}</p>`

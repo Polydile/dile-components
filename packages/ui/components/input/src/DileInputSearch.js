@@ -22,6 +22,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop --dile-input-focus-border-color - Border and outline color of the focused field and button. Defaults to `--dile-link-color`, then `#6af`.
  * @cssprop [--dile-input-color=#303030] - Color of the text and the button.
  * @cssprop [--dile-input-font-size=1em] - Font size of the input.
+ * @cssprop --dile-input-font-family - Font family of the input. Defaults to the font the browser gives to its inputs. The font of the page is not inherited: set its name here, e.g. `'Inter', sans-serif`.
  * @cssprop [--dile-input-line-height=1.5em] - Line height of the input.
  * @cssprop [--dile-input-placeholder-color=#666] - Color of the placeholder.
  * @cssprop [--dile-input-hover-background=rgba(0,0,0,0.05)] - Background color of the button on hover.
@@ -56,6 +57,7 @@ export class DileInputSearch extends LitElement {
                 border: none;
                 color: var(--dile-input-color, #303030);
                 font-size: var(--dile-input-font-size, 1em);
+                font-family: var(--dile-input-font-family, revert);
                 line-height: var(--dile-input-line-height, 1.5em);
                 background-color: var(--dile-input-background-color, #fff);
                 padding: 2px 4px;
@@ -100,6 +102,10 @@ export class DileInputSearch extends LitElement {
             dile-icon {
                 display: flex;
             }
+            .search-icon {
+                align-items: center;
+                padding: 4px;
+            }
             :host([disabled]) {
                 opacity: 0.5;
             }
@@ -143,6 +149,12 @@ export class DileInputSearch extends LitElement {
         searchButtonLabel: { type: String },
         /** Accessible name of the button that clears the field. Attribute `clearbuttonlabel`. Default: "Clear search", translated to the language of the element (see `DILE_TEXTS`). */
         clearButtonLabel: { type: String },
+        /**
+         * Place of the search icon: `"right"` (default), where it is replaced by the clear button when there is a keyword,
+         * or `"left"`, where it is always visible and the clear button appears on the right when there is a keyword.
+         * @type {'right'|'left'}
+         */
+        iconPosition: { type: String, reflect: true, attribute: 'icon-position' },
       };
     }
 
@@ -158,6 +170,7 @@ export class DileInputSearch extends LitElement {
         this.readOnly = false;
         this.errored = false;
         this._hasErrorContent = false;
+        this.iconPosition = 'right';
     }
 
     firstUpdated() {
@@ -165,12 +178,14 @@ export class DileInputSearch extends LitElement {
     }
 
     render() {
+        const iconOnLeft = this.iconPosition === 'left';
         const iconLabel = this.value.length
             ? (this.clearButtonLabel ?? dileText(this, 'inputSearch.clear'))
             : (this.searchButtonLabel ?? dileText(this, 'inputSearch.search'));
         
         return html`
         <div class="search-box ${this.errored ? "errored" : ""}">
+            ${iconOnLeft ? html`<dile-icon class="search-icon" icon="material.search" aria-hidden="true"></dile-icon>` : ''}
             <input 
                 id="elinput"
                 type="search"
@@ -189,7 +204,7 @@ export class DileInputSearch extends LitElement {
                 aria-description="${ifDefined(this.accessibleDescription || undefined)}"
                 aria-describedby="${this.showErrorMessage ? 'error-msg' : null}"
             >
-            <button
+            ${iconOnLeft && !this.value.length ? '' : html`<button
               @click=${this.iconClick}
               @keydown=${this.iconKeydown}
               class="icon-button"
@@ -201,7 +216,7 @@ export class DileInputSearch extends LitElement {
                 .icon="${this.value.length ? 'material.clear' : 'material.search'}"
                 aria-hidden="true"
               ></dile-icon>
-            </button>
+            </button>`}
         </div>
         <div id="error-msg" class="error-message" role="alert" ?hidden=${!this.showErrorMessage}>
           <slot name="error" @slotchange=${this.errorSlotChanged}></slot>

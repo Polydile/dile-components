@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { DileLoading, loadingStyles } from '../../../lib/DileLoading.js';
 import '@dile/ui/components/button/button.js';
+import '@dile/ui/components/icon/icon.js';
 import '../../ajax/ajax.js'
 import '../../ui/crud-filters-list.js';
 import '../../list/crud-list-pagination-links.js';
@@ -9,6 +10,7 @@ import '../crud-select-all.js';
 import '../crud-list-service.js';
 import '../crud-data-grid.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
+import { countSummaryText } from '../../../lib/countSummaryText.js';
 import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
 
 /**
@@ -22,6 +24,8 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @fires insert-requested - When the user clicks the insert button of the empty list. Bubbles and is composed. No `detail`.
  * @fires crud-list-refresh - When the list is about to reload its data (`refresh()`, or a change of `belongsTo` / `relationId`). Bubbles and is composed. No `detail`.
  * @fires crud-list-sort-changed - Each time `setSort()` is called (from a grid header, the sort form or code). Bubbles and is composed. `detail`: the sort object `{ sortField, sortDirection }`.
+ * @fires crud-list-summary-changed - When the total, the page size, the keyword or the filters of the list change, so another element can show them (see `hideSummary`). Does not bubble. `detail`: `{ numItems, pageSize, keyword, filters }`. `numItems` is `undefined` while the list loads.
+ * @fires crud-list-clear-filters - When the user clicks the button of the empty list that clears the filters (`customization.showEmptyClearFilters`). `dile-crud` clears them; with the list on its own, listen to it to do it. Bubbles and is composed. No `detail`.
  * @fires crud-list-all-ids-selected - When the "select all" menu selects or clears the items of the page or all matching items. Bubbles and is composed. `detail`: `{ ids }`: the array of selected ids.
  * @fires crud-select-all-error - When "select all matching" fails: the request failed or the server returned a different number of ids than the listing. Bubbles and is composed. `detail`: `{ msg }`: the error message.
  * @fires item-checkbox-changed - From a list item, or dispatched by the list when a row of the grid is selected (`dile-data-grid-item-selected`), when the user checks or unchecks an item. Bubbles and is composed. `detail`: `{ checked, itemId }`.
@@ -31,7 +35,11 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @fires crud-pagination-prev - From the pagination links, when the user clicks the previous page button. The list loads the previous page itself; listen to it to react to the navigation. Bubbles and is composed. No `detail`.
  * @fires crud-pagination-next - From the pagination links, when the user clicks the next page button. The list loads the next page itself; listen to it to react to the navigation. Bubbles and is composed. No `detail`.
  * @fires dile-chip-icon-click - From the active filter chips, when the user clicks the close icon of a chip. Bubbles and is composed. `detail`: `{ name }`: the name of the filter (`"keyword"` for the search keyword).
- * @cssprop --dile-background-color - Background color of the list. Defaults to `#ffffff`.
+ * @cssprop --dile-background-color - Theme color used as the background of the list.
+ * @cssprop --dile-crud-list-background-color - Background color of the list. Defaults to `--dile-background-color`, then `#ffffff`.
+ * @cssprop [--dile-crud-list-border=none] - Border of the list.
+ * @cssprop [--dile-crud-list-border-radius=0] - Border radius of the list. The summary bar, the first element, also gets it in its top corners.
+ * @cssprop [--dile-crud-list-box-shadow=none] - Box shadow of the list.
  * @cssprop [--dile-crud-list-padding=0 0 1rem 0] - Padding of the list.
  * @cssprop --dile-crud-list-summary-background-color - Background color of the summary bar. Defaults to `--dile-primary-light-color`, then `#999`.
  * @cssprop --dile-crud-list-summary-color - Text color of the summary bar. Defaults to `--dile-on-primary-light-color`, then `#fff`.
@@ -40,11 +48,38 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @cssprop [--dile-crud-list-summary-font-size=0.8rem] - Font size of the summary bar.
  * @cssprop [--dile-crud-list-summary-border-bottom=1px solid #ccc] - Bottom border of the summary bar.
  * @cssprop [--dile-crud-list-summary-padding=0.4rem 1rem] - Padding of the summary bar.
+ * @cssprop [--dile-crud-list-summary-margin-bottom=0.5rem] - Space below the summary bar.
+ * @cssprop [--dile-crud-list-summary-justify-content=flex-start] - `justify-content` of the summary bar from 500px. With `space-between`, the total goes to the right.
  * @cssprop [--dile-crud-list-filters-list-margin=0] - Margin of the active filters list.
  * @cssprop [--dile-crud-filters-list-margin=0 0.5rem] - Margin of the container of the active filter chips.
  * @cssprop [--dile-crud-filters-list-gap=0.5rem] - Gap between the active filter chips.
  * @cssprop [--dile-crud-list-empty-padding=3rem 1rem] - Padding of the empty list message.
  * @cssprop [--dile-crud-list-empty-text-align=center] - Text alignment of the empty list message.
+ * @cssprop [--dile-crud-list-empty-icon-size=1.5rem] - Size of the icon of the empty list (`icons.empty`).
+ * @cssprop [--dile-crud-list-empty-icon-color=#303030] - Color of the icon of the empty list.
+ * @cssprop [--dile-crud-list-empty-icon-circle-size=3rem] - Size of the circle of the icon of the empty list.
+ * @cssprop [--dile-crud-list-empty-icon-background-color=#eee] - Background color of the circle of the icon of the empty list.
+ * @cssprop [--dile-crud-list-empty-icon-border=none] - Border of the circle of the icon of the empty list.
+ * @cssprop [--dile-crud-list-empty-title-font-size=inherit] - Font size of the title of the empty list.
+ * @cssprop [--dile-crud-list-empty-title-font-weight=inherit] - Font weight of the title of the empty list.
+ * @cssprop [--dile-crud-list-empty-title-color=inherit] - Color of the title of the empty list.
+ * @cssprop [--dile-crud-list-empty-title-margin=1em 0] - Margin of the title of the empty list.
+ * @cssprop [--dile-crud-list-empty-description-font-size=0.9rem] - Font size of the description of the empty list.
+ * @cssprop [--dile-crud-list-empty-description-color=inherit] - Color of the description of the empty list.
+ * @cssprop [--dile-crud-list-empty-description-margin=0 auto 1em] - Margin of the description of the empty list.
+ * @cssprop [--dile-crud-list-empty-description-max-width=24rem] - Maximum width of the description of the empty list.
+ * @cssprop --dile-crud-list-empty-button-background-color - Background color of the button of the empty list. Defaults to `--dile-button-background-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-text-color - Text color of the button of the empty list. Defaults to `--dile-button-text-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-border-width - Border width of the button of the empty list. Defaults to `--dile-button-border-width`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-border-color - Border color of the button of the empty list. Defaults to `--dile-button-border-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-border-radius - Border radius of the button of the empty list. Defaults to `--dile-button-border-radius`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-hover-background-color - Background color on hover of the button of the empty list. Defaults to `--dile-button-hover-background-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-hover-text-color - Text color on hover of the button of the empty list. Defaults to `--dile-button-hover-text-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-hover-border-color - Border color on hover of the button of the empty list. Defaults to `--dile-button-hover-border-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-font-size - Font size of the button of the empty list. Defaults to `--dile-button-font-size`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-font-weight - Font weight of the button of the empty list. Defaults to `--dile-button-font-weight`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-padding-y - Vertical padding of the button of the empty list. Defaults to `--dile-button-padding-y`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-empty-button-padding-x - Horizontal padding of the button of the empty list. Defaults to `--dile-button-padding-x`, then the default of `dile-button`.
  * @cssprop [--dile-crud-list-error-padding=3rem 1rem] - Padding of the load error message.
  * @cssprop [--dile-crud-list-error-text-align=center] - Text alignment of the load error message.
  * @cssprop [--dile-crud-list-error-background-color=#fff3cd] - Background color of the load error message.
@@ -64,6 +99,36 @@ import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
  * @cssprop --dile-secondary-dark-color - Background color of the pagination buttons on hover. Defaults to `#fff`.
  * @cssprop [--dile-crud-pagination-nav-button-disabled-icon-color=#f5f5f5] - Icon color of a disabled pagination button.
  * @cssprop [--dile-crud-pagination-nav-button-disabled-background-color=#ddd] - Background color of a disabled pagination button.
+ * @cssprop [--dile-crud-pagination-footer-padding=0.75rem 1rem] - Padding of the pagination footer (`customization.paginationLayout: 'footer'`).
+ * @cssprop [--dile-crud-pagination-footer-background-color=transparent] - Background color of the pagination footer.
+ * @cssprop [--dile-crud-pagination-footer-border-top=1px solid #ddd] - Line above the pagination footer.
+ * @cssprop [--dile-crud-pagination-footer-gap=0.5rem 1rem] - Gap between the two sides of the pagination footer.
+ * @cssprop [--dile-crud-pagination-footer-font-size=0.8rem] - Font size of the pagination footer.
+ * @cssprop [--dile-crud-pagination-footer-font-weight=normal] - Font weight of the pagination footer.
+ * @cssprop [--dile-crud-pagination-footer-color=inherit] - Text color of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-size=2rem] - Width and height of the buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-gap=0.5rem] - Space between the page and the buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-border=1px solid #ccc] - Border of the buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-border-radius=0.25rem] - Border radius of the buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-background-color=transparent] - Background color of the buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-color=#303030] - Icon color of the buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-icon-size=1.25rem] - Icon size of the buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-hover-background-color=#f1f5f9] - Background color of the buttons of the pagination footer on hover.
+ * @cssprop [--dile-crud-pagination-button-disabled-opacity=0.4] - Opacity of the disabled buttons of the pagination footer.
+ * @cssprop [--dile-crud-pagination-button-focus-outline-color=#2563eb] - Outline color of the focused pagination button.
+ * @cssprop --dile-crud-select-all-background-color - Background color of the "select all" button. Defaults to `--dile-button-background-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-text-color - Text color of the "select all" button. Defaults to `--dile-button-text-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-border-width - Border width of the "select all" button. Defaults to `--dile-button-border-width`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-border-color - Border color of the "select all" button. Defaults to `--dile-button-border-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-border-radius - Border radius of the "select all" button. Defaults to `--dile-button-border-radius`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-hover-background-color - Background color of the "select all" button on hover. Defaults to `--dile-button-hover-background-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-hover-text-color - Text color of the "select all" button on hover. Defaults to `--dile-button-hover-text-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-hover-border-color - Border color of the "select all" button on hover. Defaults to `--dile-button-hover-border-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-select-all-font-size - Font size of the "select all" button. Defaults to `--dile-crud-list-options-font-size`, then `1rem`.
+ * @cssprop --dile-crud-select-all-font-weight - Font weight of the "select all" button. Defaults to `--dile-crud-list-options-font-weight`, then `bold`.
+ * @cssprop --dile-crud-select-all-padding-y - Vertical padding of the "select all" button. Defaults to `--dile-crud-list-options-padding-y`, then `0.5rem`.
+ * @cssprop --dile-crud-select-all-padding-x - Horizontal padding of the "select all" button. Defaults to `--dile-crud-list-options-padding-x`, then `0.8rem`.
+ * @cssprop --dile-crud-select-all-arrow-size - Size of the arrow of the "select all" button. Defaults to `--dile-crud-select-all-checkbox-size`, then `1.5rem`.
  * @cssprop --dile-crud-select-all-checkbox-color - Color of the checkbox icon of the "select all" button. Defaults to `--dile-button-icon-color`, then `--dile-on-primary-color`, then `#ffffff`.
  * @cssprop [--dile-crud-select-all-checkbox-size=1.5rem] - Size of the checkbox icons of the "select all" menu.
  * @cssprop [--dile-crud-select-all-overlay-checkbox-color=#303030] - Color of the checkbox icons of the "select all" menu options.
@@ -86,7 +151,10 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
             :host {
                 display: block;
                 padding: var(--dile-crud-list-padding, 0 0 1rem 0);
-                background-color: var(--dile-background-color, #ffffff);
+                background-color: var(--dile-crud-list-background-color, var(--dile-background-color, #ffffff));
+                border: var(--dile-crud-list-border, none);
+                border-radius: var(--dile-crud-list-border-radius, 0);
+                box-shadow: var(--dile-crud-list-box-shadow, none);
             }
             
             .prev-summary {
@@ -95,7 +163,9 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 background-color: var(--dile-crud-list-summary-background-color, var(--dile-primary-light-color, #999));
                 color: var(--dile-crud-list-summary-color, var(--dile-on-primary-light-color, #fff));
                 font-size: var(--dile-crud-list-summary-font-size, 0.8rem);
-                margin-bottom: 0.5rem;
+                margin-bottom: var(--dile-crud-list-summary-margin-bottom, 0.5rem);
+                /* Instead of overflow: hidden in the host, which would cut the select all menu */
+                border-radius: var(--dile-crud-list-border-radius, 0) var(--dile-crud-list-border-radius, 0) 0 0;
                 border-bottom: var(--dile-crud-list-summary-border-bottom, 1px solid #ccc);
                 padding: var(--dile-crud-list-summary-padding, 0.4rem 1rem);
                 line-height: 1.2rem;
@@ -110,6 +180,58 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
             .empty {
                 padding: var(--dile-crud-list-empty-padding, 3rem 1rem);
                 text-align: var(--dile-crud-list-empty-text-align, center);
+                /* The outer values, read here because the rule below sets the same properties on dile-button */
+                --_outer-button-background-color: var(--dile-button-background-color);
+                --_outer-button-text-color: var(--dile-button-text-color);
+                --_outer-button-border-width: var(--dile-button-border-width);
+                --_outer-button-border-color: var(--dile-button-border-color);
+                --_outer-button-border-radius: var(--dile-button-border-radius);
+                --_outer-button-hover-background-color: var(--dile-button-hover-background-color);
+                --_outer-button-hover-text-color: var(--dile-button-hover-text-color);
+                --_outer-button-hover-border-color: var(--dile-button-hover-border-color);
+                --_outer-button-font-size: var(--dile-button-font-size);
+                --_outer-button-font-weight: var(--dile-button-font-weight);
+                --_outer-button-padding-y: var(--dile-button-padding-y);
+                --_outer-button-padding-x: var(--dile-button-padding-x);
+            }
+            .empty dile-button {
+                --dile-button-background-color: var(--dile-crud-list-empty-button-background-color, var(--_outer-button-background-color));
+                --dile-button-text-color: var(--dile-crud-list-empty-button-text-color, var(--_outer-button-text-color));
+                --dile-button-border-width: var(--dile-crud-list-empty-button-border-width, var(--_outer-button-border-width));
+                --dile-button-border-color: var(--dile-crud-list-empty-button-border-color, var(--_outer-button-border-color));
+                --dile-button-border-radius: var(--dile-crud-list-empty-button-border-radius, var(--_outer-button-border-radius));
+                --dile-button-hover-background-color: var(--dile-crud-list-empty-button-hover-background-color, var(--_outer-button-hover-background-color));
+                --dile-button-hover-text-color: var(--dile-crud-list-empty-button-hover-text-color, var(--_outer-button-hover-text-color));
+                --dile-button-hover-border-color: var(--dile-crud-list-empty-button-hover-border-color, var(--_outer-button-hover-border-color));
+                --dile-button-font-size: var(--dile-crud-list-empty-button-font-size, var(--_outer-button-font-size));
+                --dile-button-font-weight: var(--dile-crud-list-empty-button-font-weight, var(--_outer-button-font-weight));
+                --dile-button-padding-y: var(--dile-crud-list-empty-button-padding-y, var(--_outer-button-padding-y));
+                --dile-button-padding-x: var(--dile-crud-list-empty-button-padding-x, var(--_outer-button-padding-x));
+            }
+            .empty-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-sizing: border-box;
+                width: var(--dile-crud-list-empty-icon-circle-size, 3rem);
+                height: var(--dile-crud-list-empty-icon-circle-size, 3rem);
+                border: var(--dile-crud-list-empty-icon-border, none);
+                border-radius: 50%;
+                background-color: var(--dile-crud-list-empty-icon-background-color, #eee);
+                --dile-icon-size: var(--dile-crud-list-empty-icon-size, 1.5rem);
+                --dile-icon-color: var(--dile-crud-list-empty-icon-color, #303030);
+            }
+            .empty-title {
+                margin: var(--dile-crud-list-empty-title-margin, 1em 0);
+                font-size: var(--dile-crud-list-empty-title-font-size, inherit);
+                font-weight: var(--dile-crud-list-empty-title-font-weight, inherit);
+                color: var(--dile-crud-list-empty-title-color, inherit);
+            }
+            .empty-description {
+                max-width: var(--dile-crud-list-empty-description-max-width, 24rem);
+                margin: var(--dile-crud-list-empty-description-margin, 0 auto 1em);
+                font-size: var(--dile-crud-list-empty-description-font-size, 0.9rem);
+                color: var(--dile-crud-list-empty-description-color, inherit);
             }
 
             .error {
@@ -130,6 +252,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 .prev-summary {
                     flex-direction: row;
                     align-items: center;
+                    justify-content: var(--dile-crud-list-summary-justify-content, flex-start);
                 }
                 dile-crud-select-all {
                     margin: 0.2rem 0.6rem 0.2rem 0;
@@ -146,7 +269,6 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
             }
             .grid-container {
                 display: block;
-                width: 100%;
                 margin: var(--dile-crud-list-grid-container-margin, 0 0 1rem 0);
             }
         `
@@ -192,6 +314,8 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
          * `config.templates.grid`) and `config.templates.item` are configured.
          */
         viewMode: { type: String },
+        /** Hides the active filters and the total of items, because another element shows them with the data of `crud-list-summary-changed`. The "select all" menu is kept. */
+        hideSummary: { type: Boolean },
         // Another page is being requested: the current items stay visible until it arrives.
         _loadingPage: { type: Boolean, state: true },
       };
@@ -215,6 +339,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
         this.disableLoadOnStart = false;
         this.listError = null;
         this.viewMode = 'item';
+        this.hideSummary = false;
         this._loadingPage = false;
     }
 
@@ -261,20 +386,42 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
         }
     }
 
+    updated(changedProperties) {
+        super.updated?.(changedProperties);
+        if (['numItems', 'pageSize', 'keyword', 'filters'].some(name => changedProperties.has(name))) {
+            this._dispatchSummary();
+        }
+    }
+
+    /** @private Dispatches `crud-list-summary-changed`. The filters are copied because their objects are updated in place. */
+    _dispatchSummary() {
+        this.dispatchEvent(new CustomEvent('crud-list-summary-changed', {
+            detail: {
+                numItems: this.numItems,
+                pageSize: this.pageSize,
+                keyword: this.keyword,
+                filters: [...this.filters],
+            }
+        }));
+    }
+
     render() {
         return html`
             ${this.ajaxTemplate}
 
             ${this.countSummaryTemplate}
 
-            ${this.filterListTemplate}
+            ${this.hideSummary ? '' : this.filterListTemplate}
 
             ${this.listError
                 ? this.errorTemplate
                 : this.loading 
                     ? this.loadingTemplate 
                     : this.elements.length == 0
-                        ? this.emptyTemplate
+                        ? html`
+                            ${this.emptyTemplate}
+                            ${this.hasPaginationFooter ? this.paginationTemplate : ''}
+                        `
                         : html`
                             <div class="${this._loadingPage ? 'page-loading' : ''}" aria-busy="${this._loadingPage}">
                                 ${this.elementsTemplate}
@@ -283,6 +430,12 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                         `
             }
         `;
+    }
+
+    /** @private Whether the pagination is a footer, which is also shown in an empty list. */
+    get hasPaginationFooter() {
+        const { paginationLayout, hidePageReport } = this.config.customization ?? {};
+        return paginationLayout === 'footer' && !hidePageReport;
     }
 
     /** @private Template of the active filters list. */
@@ -297,7 +450,10 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
 
     /** @private Template of the summary bar. */
     get countSummaryTemplate() {
-        return this.config.customization?.hideCountSummary ? '' : html`
+        const { hideCountSummary, hideCheckboxSelection } = this.config.customization ?? {};
+        // Without the total, the bar only has the select all menu
+        const isEmpty = this.hideSummary && hideCheckboxSelection;
+        return hideCountSummary || isEmpty ? '' : html`
             <div class="prev-summary">
                 ${this.config.customization.hideCheckboxSelection
                   ? ''
@@ -310,17 +466,11 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                         language="${this.language}"
                         .maxBatchActionItems=${this.batchLimit}
                         .selectedCount=${this.actionIds.length}
+                        .arrowIcon=${this.config.icons?.selectAllArrow ?? 'material.arrow-drop-down'}
                     ></dile-crud-select-all>
                   `
                 }
-                <span>
-                    ${this.numItems != undefined 
-                        ? html`
-                            ${this.numItems} ${this.translations.items_total}. ${this.config.customization?.disablePagination ? '' : this.translations.showing_page_size(this.pageSize) }
-                          `
-                        : this.translations.loading 
-                    }
-                </span>
+                ${this.hideSummary ? '' : html`<span>${countSummaryText(this.config, this.translations, this)}</span>`}
             </div>
         `
     }
@@ -354,9 +504,47 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
 
     /** @private Template of the empty list message. */
     get emptyTemplate() {
+        const { customization, labels, icons } = this.config;
+        const numFilters = this.numActiveFilters;
+        const showClearFilters = customization.showEmptyClearFilters && numFilters > 0;
+        const title = (numFilters > 0 && labels?.emptyFilteredTitle)
+            || (showClearFilters ? this.translations.empty_filtered_list : labels?.emptyTitle || this.translations.empty_list);
+        const description = numFilters > 0 ? labels?.emptyFilteredDescription : labels?.emptyDescription;
         return html`
             <div class="empty">
-                <p>${this.translations.empty_list}</p>
+                ${icons?.empty ? html`<div class="empty-icon"><dile-icon .icon=${icons.empty} aria-hidden="true"></dile-icon></div>` : ''}
+                <p class="empty-title">${title}</p>
+                ${description ? html`<p class="empty-description">${description}</p>` : ''}
+                ${showClearFilters
+                    ? html`
+                        <p>
+                            <dile-button class="clear-filters" @click=${this.dispatchClearFilters}>
+                                ${labels?.clearFiltersAction || this.translations.clear_filters_label(numFilters)}
+                            </dile-button>
+                        </p>
+                      `
+                    : this.emptyInsertTemplate
+                }
+            </div>
+        `;
+    }
+
+    /** @private Number of filters the user can remove, with the keyword: the ones with a chip. */
+    get numActiveFilters() {
+        return this.filters.filter(filter => filter.active && !filter.hidden).length + (this.keyword ? 1 : 0);
+    }
+
+    /** @private Dispatches `crud-list-clear-filters`. */
+    dispatchClearFilters() {
+        this.dispatchEvent(new CustomEvent('crud-list-clear-filters', {
+            bubbles: true,
+            composed: true,
+        }));
+    }
+
+    /** @private Template of the insert button of the empty list. */
+    get emptyInsertTemplate() {
+        return html`
                 ${this.config.customization.disableInsert || this.config.customization?.hideEmptyInsertButton
                     ? ''
                     : html`
@@ -367,7 +555,6 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                         </p>
                       `
                 }
-            </div>
         `;
     }
 
@@ -422,6 +609,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                         .selectedIds=${this.actionIds}
                         .config=${this.config}
                         .sort=${this.sort}
+                        .language=${this.language}
                     ></dile-crud-data-grid>
                 </div>
             `;
@@ -431,6 +619,8 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                 ${this.elements.map(element => html`
                     <dile-crud-list-item 
                         .item=${element}
+                        .config=${this.config}
+                        .language=${this.language}
                         itemId="${this.computeItemId(element)}"
                         .actionIds="${this.actionIds}"
                         ?disableEdit=${!this.isItemEditable(element)}
@@ -517,6 +707,8 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
                   numItems="${this.numItems}"
                   pageSize="${this.pageSize}"
                   ?loading=${this._loadingPage}
+                  .shownItems=${this.elements.length}
+                  .config=${this.config}
                   @crud-pagination-prev=${this.goPrev}
                   @crud-pagination-next=${this.goNext}
                   language="${this.language}"
@@ -624,6 +816,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
      */
     refreshFiltersList() {
         this.shadowRoot.querySelector('dile-crud-filters-list')?.requestUpdate();
+        this._dispatchSummary();
     }
 
     /**

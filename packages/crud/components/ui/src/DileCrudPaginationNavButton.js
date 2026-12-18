@@ -15,6 +15,19 @@ export class DileCrudPaginationNavButton extends LitElement {
                 display: block;
                 cursor: pointer;
             }
+            button {
+                all: unset;
+                display: block;
+                border-radius: 50%;
+                cursor: pointer;
+            }
+            button[aria-disabled="true"] {
+                cursor: default;
+            }
+            button:focus-visible {
+                outline: 2px solid var(--dile-crud-pagination-button-focus-outline-color, #2563eb);
+                outline-offset: 2px;
+            }
             dile-icon {
                 --dile-icon-color: var(--dile-on-secondary-color, #fff);
                 --dile-icon-rounded-background-color: var(--dile-secondary-color, #2962FF);
@@ -35,16 +48,31 @@ export class DileCrudPaginationNavButton extends LitElement {
       return {
         direction: { type: String },
         disabled: { type: Boolean },
+        // Accessible name of the button
+        label: { type: String },
+        // Replaces the icon of the direction
+        icon: { type: String },
       };
     }
 
     render() {
         return html`
-            <dile-icon 
+            <button
+                type="button"
+                aria-label=${this.label ?? ''}
+                aria-disabled=${this.disabled ? 'true' : 'false'}
+                @click=${this.disabled ? this.ignoreClick : null}
+            ><dile-icon 
                 rounded 
+                aria-hidden="true"
                 class="${this.disabled ? 'disabled' : ''}" 
-                .icon="${this.direction == 'right' ? 'material.keyboard-double-arrow-right' : 'material.keyboard-double-arrow-left'}"
-            ></dile-icon>
+                .icon="${this.icon ? this.icon : this.direction == 'right' ? 'material.keyboard-double-arrow-right' : 'material.keyboard-double-arrow-left'}"
+            ></dile-icon></button>
         `;
+    }
+
+    // aria-disabled keeps the focus in the button while the page loads, so the click has to be stopped
+    ignoreClick(e) {
+        e.stopPropagation();
     }
 }

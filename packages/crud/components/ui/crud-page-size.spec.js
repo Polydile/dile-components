@@ -46,4 +46,22 @@ describe('dile-crud-page-size', () => {
     await vi.waitFor(() => expect(handler).toHaveBeenCalled());
     expect(handler.mock.calls.at(-1)[0].detail.pageSize).toBe('25');
   });
+
+  it('with showPageSize updates the size of the button and dispatches a single event', async () => {
+    const el = await createPageSize();
+    const options = el.shadowRoot.querySelector('dile-crud-list-options');
+    expect(options.label).toBe('Page');
+    el.showPageSize = true;
+    await el.updateComplete;
+    expect(options.label).toBe('Page (10)');
+
+    const handler = vi.fn();
+    el.addEventListener('page-size-changed', handler);
+    const select = el.shadowRoot.querySelector('dile-crud-page-size-select').shadowRoot.querySelector('dile-select select');
+    select.value = '25';
+    select.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(options.label).toBe('Page (25)'));
+    await new Promise(resolve => setTimeout(resolve, 100));
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
 });

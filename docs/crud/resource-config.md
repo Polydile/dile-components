@@ -153,6 +153,7 @@ Here is a complete list of the configuration object properties that can be suppl
 | [`customization`](#customization) | Object | Customize the behavior and visibility of UI elements |
 | [`templates`](#templates) | Object | Define template functions for rendering different parts of the CRUD interface |
 | [`labels`](#labels) | Object | Customize labels for buttons, titles, and other UI text |
+| [`icons`](#icons) | Object | Replace the icons of the buttons |
 | [`formIds`](#formIds) | Object | Define HTML id attributes for form elements |
 | [`validation`](#validation) | Object | Frontend validation rules for the insert, update and action forms |
 | [`requestAdapter`](#requestAdapter) | Object | Adapt requests sent to API endpoints |
@@ -229,6 +230,12 @@ Here is a complete list of the configuration object properties that can be suppl
 ### Property `labels` {#labels}
 
 {% include "resource-config/labels.md" %}
+
+---
+
+### Property `icons` {#icons}
+
+{% include "resource-config/icons.md" %}
 
 ---
 

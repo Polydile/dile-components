@@ -286,6 +286,23 @@ describe('dile-button', () => {
   });
 });
 
+describe('dile-button font family', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('keeps the font of the native buttons unless --dile-button-font-family is set', async () => {
+    document.body.innerHTML = '<div style="font-family: monospace"><button>Native</button><dile-button>Go</dile-button></div>';
+    const el = document.body.querySelector('dile-button');
+    await el.updateComplete;
+    const button = el.shadowRoot.querySelector('button');
+    expect(getComputedStyle(button).fontFamily).toBe(getComputedStyle(document.body.querySelector('button')).fontFamily);
+
+    el.style.setProperty('--dile-button-font-family', 'monospace');
+    expect(getComputedStyle(button).fontFamily).toBe('monospace');
+  });
+});
+
 describe('dile-button icon kinds', () => {
   afterEach(() => {
     document.body.innerHTML = '';

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-crud custom design demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dile/ui/styles/colors.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="./crud-styled-theme.css">
+  <script type="module">
+    import './components/client/clients-mock-api.js'
+    import './components/client/demo-client-crud.js'
+  </script>
+</head>
+
+<body class="styled">
+  <div class="container">
+    <form class="view-selector" aria-label="Diseño del CRUD">
+      <label><input type="radio" name="view" value="styled" checked> Estilizado</label>
+      <label><input type="radio" name="view" value="normal"> Normal</label>
+    </form>
+
+    <demo-client-crud></demo-client-crud>
+
+    <footer><a href="./index.html">Back</a></footer>
+  </div>
+
+  <script type="module">
+    // The same CRUD with and without the theme. The hash keeps the choice when the page is reloaded.
+    const selector = document.querySelector('.view-selector');
+    const showView = (view) => {
+      selector.elements.view.value = view;
+      document.body.classList.toggle('styled', view === 'styled');
+      document.querySelector('demo-client-crud').toggleAttribute('styled', view === 'styled');
+    };
+    showView(location.hash === '#normal' ? 'normal' : 'styled');
+    selector.addEventListener('change', () => {
+      history.replaceState(null, '', `#${selector.elements.view.value}`);
+      showView(selector.elements.view.value);
+    });
+  </script>
+</body>
+
+</html>

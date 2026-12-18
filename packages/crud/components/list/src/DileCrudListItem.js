@@ -64,6 +64,10 @@ export class DileCrudListItem extends LitElement {
     return {
       /** The record shown by the item. It is passed to the item actions. */
       item: { type: Object },
+      /** Resource configuration object. It is passed to the item actions, which take from it their permissions, texts and icons. */
+      config: { type: Object },
+      /** Language of the texts of the item actions. */
+      language: { type: String },
       /** Id of the record. */
       itemId: { type: String },
       /** Ids of the selected items. The checkbox is checked when it includes `itemId`. */
@@ -83,6 +87,7 @@ export class DileCrudListItem extends LitElement {
 
   constructor() {
     super();
+    this.config = null;
     this.actionIds = [];
     this.disableEdit = false;
     this.disableDelete = false;
@@ -121,6 +126,8 @@ export class DileCrudListItem extends LitElement {
               <div class="actions">
                 <dile-crud-item-actions
                   .item=${this.item}
+                  .config=${this.config}
+                  .language=${this.language}
                   itemId="${this.itemId}"
                   ?disableEdit=${this.disableEdit}
                   ?disableDelete=${this.disableDelete}

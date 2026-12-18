@@ -38,6 +38,7 @@ Use the component.
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `heading` | `String` | `undefined` | Title for the crud component. Optional. Up to version 2 it was `title`: renamed because `title` is also the native attribute of the tooltip. |
+| `subheading` | `String` | `undefined` | Text shown below the title, like a short description of the resource. Optional. |
 | `config` | `Object` | `undefined` | The configuration object that customizes the behavior and functionality of the CRUD system. |
 | `actionIds` | `Array` | `[]` | The list of IDs for the items selected for batch operations. |
 | `batchLimit` | `Number` | `undefined` | Maximum number of items a batch action accepts. It is set from the `crud-list-batch-limit-changed` event of the list and handed to the actions component as `maxItems`. |
@@ -53,6 +54,7 @@ Use the component.
 - **openInsert()**: Opens the form or interface for inserting a new item into the CRUD system.
 - **editItem(id)**: Opens the form or interface to edit the item with the specified `id`.
 - **setKeyword(keyword)**: Sets the `keyword` property, reloads the list from the first page filtered by `keyword` and shows the value in the search box (without triggering a second search).
+- **clearFilters()**: Removes the keyword and the active filters, except the hidden ones, and reloads the list from the first page.
 - **attachActionId(id)**: Adds the specified `id` to the list of IDs selected for batch actions.
 - **detachActionId(id)**: Removes the specified `id` from the list of IDs selected for batch actions.
 - **removeActionItems(idsArray)**: Removes the items with the specified IDs in `idsArray` from the CRUD system.
@@ -93,14 +95,68 @@ Custom property | Description | Default
 --dile-crud-h1-font-size | Font size for h1 headings in CRUD forms | 1.5rem
 --dile-crud-h1-font-weight | Font weight for h1 headings in CRUD forms | bold
 --dile-crud-h1-margin | Margin for h1 headings in CRUD forms | 0 0 1rem 0
+--dile-crud-h1-color | Color for h1 headings in CRUD forms | inherit
+--dile-crud-h1-line-height | Line height for h1 headings in CRUD forms | inherit
+--dile-crud-h1-letter-spacing | Letter spacing for h1 headings in CRUD forms | inherit
+--dile-crud-header-margin-bottom | Space below the header (title, insert button and search box) | 0.5rem
+--dile-crud-subheading-font-size | Font size of the subheading | 1rem
+--dile-crud-subheading-font-weight | Font weight of the subheading | normal
+--dile-crud-subheading-color | Color of the subheading | inherit
+--dile-crud-subheading-margin | Margin of the subheading | 0 0 1rem 0
 --dile-crud-insert-button-padding-y | Vertical padding for the insert button | 0.5rem
 --dile-crud-insert-button-padding-x | Horizontal padding for the insert button | 0.8rem
 --dile-crud-insert-button-font-size | Font size for the insert button | 1rem
+--dile-crud-insert-button-background-color | Background color of the insert button | var(--dile-button-background-color), then the default of dile-button
+--dile-crud-insert-button-text-color | Text and icon color of the insert button | var(--dile-button-text-color), then the default of dile-button
+--dile-crud-insert-button-border-color | Border color of the insert button | var(--dile-button-border-color), then the default of dile-button
+--dile-crud-insert-button-border-width | Border width of the insert button | var(--dile-button-border-width), then the default of dile-button
+--dile-crud-insert-button-border-radius | Border radius of the insert button | var(--dile-button-border-radius), then the default of dile-button
+--dile-crud-insert-button-font-weight | Font weight of the insert button | var(--dile-button-font-weight), then the default of dile-button
+--dile-crud-insert-button-box-shadow | Box shadow of the insert button | var(--dile-button-box-shadow), then the default of dile-button
+--dile-crud-insert-button-hover-background-color | Background color on hover of the insert button | var(--dile-button-hover-background-color), then the default of dile-button
+--dile-crud-insert-button-hover-text-color | Text and icon color on hover of the insert button | var(--dile-button-hover-text-color), then the default of dile-button
+--dile-crud-insert-button-hover-border-color | Border color on hover of the insert button | var(--dile-button-hover-border-color), then the default of dile-button
 --dile-crud-insert-icon-size | Icon size of the insert button | 24px
 --dile-crud-insert-icon-separation | Space between the icon and the text of the insert button | 0.3rem
+--dile-crud-search-max-width | Maximum width of the search box | none
+--dile-crud-search-background-color | Background color of the search box | var(--dile-input-background-color), then the default of dile-input-search
+--dile-crud-search-border-color | Border color of the search box | var(--dile-input-border-color), then the default of dile-input-search
+--dile-crud-search-border-radius | Border radius of the search box | var(--dile-input-border-radius), then the default of dile-input-search
+--dile-crud-search-padding | Padding of the search box | var(--dile-input-padding), then the default of dile-input-search
+--dile-crud-search-font-size | Font size of the search box | var(--dile-input-font-size), then the default of dile-input-search
+--dile-crud-search-icon-size | Icon size of the search box | var(--dile-icon-size), then the default of dile-input-search
+--dile-crud-search-icon-color | Icon color of the search box | var(--dile-icon-color), then the default of dile-input-search
+--dile-crud-toolbar-panel-margin | Margin of the toolbar panel | 0 0 1rem 0
+--dile-crud-toolbar-panel-padding | Padding of the toolbar panel | 1rem
+--dile-crud-toolbar-panel-gap | Gap between the search box and the buttons in the toolbar panel | 0.75rem
+--dile-crud-toolbar-panel-background-color | Background color of the toolbar panel | var(--dile-background-color, #fff)
+--dile-crud-toolbar-panel-border | Border of the toolbar panel | 1px solid #ddd
+--dile-crud-toolbar-panel-border-radius | Border radius of the toolbar panel | 0.5rem
+--dile-crud-toolbar-panel-box-shadow | Box shadow of the toolbar panel | none
+--dile-crud-toolbar-panel-actions-gap | Gap between the buttons of the toolbar panel | 0.5rem
+--dile-crud-toolbar-summary-padding | Padding of the list summary in the toolbar panel | 0.75rem 0 0 0
+--dile-crud-toolbar-summary-border-top | Line above of the list summary in the toolbar panel | 1px solid #ddd
+--dile-crud-toolbar-summary-gap | Gap between the filters and the total of the list summary in the toolbar panel | 0.5rem 1rem
+--dile-crud-toolbar-summary-font-size | Font size of the list summary in the toolbar panel | 0.8rem
+--dile-crud-toolbar-summary-font-weight | Font weight of the total of the list summary in the toolbar panel | normal
+--dile-crud-toolbar-summary-color | Text color of the list summary in the toolbar panel | inherit
+--dile-crud-toolbar-summary-no-filters-color | Color of the text shown without active filters (`labels.noActiveFilters`) | inherit
 --dile-crud-action-color | Color for action buttons and icons | #888
 --dile-on-crud-action-color | Text/foreground color for action buttons | #fff
 --dile-crud-action-focus-color | Focus outline color of the round icon-only list/grid view-switch button | #12354d
+--dile-crud-action-border-color | Border color of the toolbar buttons (Filters, Page size, Order, Actions) and of their round icon on narrow screens | var(--dile-button-border-color), then the default of dile-button
+--dile-crud-action-border-width | Border width of the toolbar buttons (Filters, Page size, Order, Actions) and of their round icon on narrow screens | var(--dile-button-border-width), then the default of dile-button
+--dile-crud-action-border-radius | Border radius of the toolbar buttons (Filters, Page size, Order, Actions) and of their round icon on narrow screens | var(--dile-button-border-radius), then the default of dile-button
+--dile-crud-action-hover-background-color | Background color on hover of the toolbar buttons (Filters, Page size, Order, Actions) | var(--dile-button-hover-background-color), then the default of dile-button
+--dile-crud-action-hover-text-color | Text and icon color on hover of the toolbar buttons (Filters, Page size, Order, Actions) | var(--dile-button-hover-text-color), then the default of dile-button
+--dile-crud-action-hover-border-color | Border color on hover of the toolbar buttons (Filters, Page size, Order, Actions) | var(--dile-button-hover-border-color), then the default of dile-button
+--dile-crud-action-icon-size | Icon size of the toolbar buttons (Filters, Page size, Order, Actions) | var(--dile-button-icon-size), then the default of dile-button
+--dile-crud-action-round-icon-size | Icon size of the round toolbar buttons on narrow screens | var(--dile-icon-size, 24px)
+--dile-crud-action-round-icon-padding | Space around the icon of the round toolbar buttons on narrow screens | 0.5rem
+--dile-crud-action-icon-separation | Space between the icon and the text of the toolbar buttons (Filters, Page size, Order, Actions) | var(--dile-button-icon-separation), then the default of dile-button
+--dile-crud-list-options-menu-background-color | Background color of the menus of the toolbar buttons | var(--dile-primary-light-color)
+--dile-crud-list-options-menu-color | Text color of the menus of the toolbar buttons | var(--dile-on-primary-light-color)
+--dile-crud-list-options-menu-padding | Padding of the menus of the toolbar buttons | 0.5rem
 --dile-crud-list-options-font-size | Font size of the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) and of the "Select" button of the list | 1rem
 --dile-crud-list-options-font-weight | Font weight of the toolbar buttons and of the "Select" button of the list | bold
 --dile-crud-list-options-text-transform | Text transform of the toolbar buttons and of the "Select" button of the list | none
@@ -138,6 +194,19 @@ Custom property | Description | Default
 --dile-crud-view-switch-background-color | Background color of the list/grid view-switch button — both the full button (≥605px) and the round icon-only button (<605px) | var(--dile-primary-color, #7BB93D) for the full button, var(--dile-crud-action-color, #888) for the round icon
 --dile-crud-view-switch-text-color | Text/icon color of the list/grid view-switch button | var(--dile-on-primary-color, #fff) for the full button, var(--dile-on-crud-action-color, #fff) for the round icon
 --dile-crud-view-switch-border-color | Border color of the full list/grid view-switch button. Has no visible effect on the round icon-only button, which has no border | var(--dile-primary-dark-color, #12354d)
+--dile-crud-view-segments-background-color | Background color of the segmented view switch | #eee
+--dile-crud-view-segments-border | Border of the segmented view switch | 1px solid #ddd
+--dile-crud-view-segments-border-radius | Border radius of the segmented view switch | 0.5rem
+--dile-crud-view-segments-padding | Space between the edge of the segmented view switch and its options | 2px
+--dile-crud-view-segments-option-border-radius | Border radius of the options of the segmented view switch | 0.4rem
+--dile-crud-view-segments-option-padding | Padding of the options of the segmented view switch | 0.5rem 0.8rem
+--dile-crud-view-segments-font-size | Font size of the options of the segmented view switch | 0.9rem
+--dile-crud-view-segments-font-weight | Font weight of the options of the segmented view switch | bold
+--dile-crud-view-segments-icon-size | Icon size of the options of the segmented view switch | 1.2em
+--dile-crud-view-segments-color | Text and icon color of the options of the segmented view switch | #555
+--dile-crud-view-segments-selected-color | Text and icon color of the selected option of the segmented view switch | #303030
+--dile-crud-view-segments-selected-background-color | Background color of the selected option of the segmented view switch | #fff
+--dile-crud-view-segments-selected-box-shadow | Box shadow of the selected option of the segmented view switch | 0 1px 2px rgba(0, 0, 0, 0.2)
 
 
 ## Generating CRUD Components for Entities with the CLI
@@ -354,6 +423,28 @@ If the `dile-crud` is created at the moment the modal opens, pass the keyword in
 - Removing the keyword chip from the active filters list sets `keyword` to `""` and clears the search box.
 - With `customization.disableKeywordSearch`, the search box is not rendered but `keyword` still filters the list. Use it as a fixed filter set by code; the keyword chip is still shown and the user can remove it.
 
+## Toolbar panel {#toolbar-panel}
+
+By default the search box is in the header and the buttons (filters, page size, sort, batch actions...) are in a bar. With `toolbarLayout: 'panel'` in the `customization` of the resource config, they go together in a panel between the header and the list, with the buttons on the left. The always visible filters, if any, are also inside the panel.
+
+```javascript
+export const clientConfig = new CrudConfigBuilder('https://example.com/api/clients', {
+  customization: {
+    disableKeywordSearch: false,
+    disableFilter: false,
+    toolbarLayout: 'panel',
+    searchIconPosition: 'left',
+  },
+  labels: {
+    searchPlaceholder: 'Search clients by name or type...',
+  },
+});
+```
+
+With `listSummaryPlacement: 'toolbar'`, the active filters and the total of items also go to the panel, instead of being in the list. Set their texts with `labels.countSummary` and `labels.noActiveFilters`, and style them with `--dile-crud-toolbar-summary-*`.
+
+Style the panel with the `--dile-crud-toolbar-panel-*` custom properties and the search box with `--dile-crud-search-*`.
+
 ## Always Visible Filters {#always-visible-filters}
 
 By default, filters are hidden behind a button that opens an overlay panel (see the `dile-crud-filters` component used in the examples above). Setting the `filtersAlwaysVisible` property to `true` renders the filters form directly below the nav actions bar instead, using the `dile-crud-filters-inline` component internally.
@@ -465,6 +556,10 @@ The item view is shown **by default**. Clicking the button switches to the grid 
 If only one of the two views is configured for a resource, the switch button never appears — there's nothing to switch between, and that single view always renders, exactly as before this feature existed.
 
 Set `customization.disableListViewSwitch` to `true` to suppress the button even when both views are configured, for example if you want to force one view and drive `viewMode` some other way.
+
+### Segmented switch
+
+With `customization.listViewSwitchStyle: 'segmented'`, the switch shows both options, with the current one selected, instead of a button with the view it changes to. Below a 605px viewport width it only shows the icons. Style it with the `--dile-crud-view-segments-*` custom properties.
 
 ### Responsive behavior
 

@@ -215,3 +215,45 @@ describe('dile-crud-select-all checkbox color', () => {
     expect(triggerIconColor(el)).toBe('#ffffff');
   });
 });
+
+describe('dile-crud-select-all button styles', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function innerButton(style) {
+    const el = await createSelectAll({ numItems: 30 });
+    el.style.cssText = style;
+    const button = el.shadowRoot.querySelector('dile-button');
+    await button.updateComplete;
+    const native = button.shadowRoot.querySelector('button');
+    // The button has a transition, so its final styles are read when it ends
+    getComputedStyle(native).backgroundColor;
+    await Promise.all(native.getAnimations().map(animation => animation.finished));
+    return getComputedStyle(native);
+  }
+
+  it('keeps the styles of dile-button and of the list options by default', async () => {
+    const styles = await innerButton('--dile-button-background-color: rgb(1, 2, 3); --dile-button-border-width: 3px; --dile-crud-list-options-font-size: 13px');
+    expect(styles.backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(styles.borderTopWidth).toBe('3px');
+    expect(styles.fontSize).toBe('13px');
+  });
+
+  it('gives priority to the --dile-crud-select-all-* custom properties', async () => {
+    const styles = await innerButton(`--dile-button-background-color: rgb(1, 2, 3); --dile-crud-list-options-font-size: 13px;
+      --dile-crud-select-all-background-color: rgb(4, 5, 6); --dile-crud-select-all-border-width: 0; --dile-crud-select-all-font-size: 15px`);
+    expect(styles.backgroundColor).toBe('rgb(4, 5, 6)');
+    expect(styles.borderTopWidth).toBe('0px');
+    expect(styles.fontSize).toBe('15px');
+  });
+
+  it('replaces the arrow with arrowIcon', async () => {
+    const el = await createSelectAll({ numItems: 30 });
+    const arrow = el.shadowRoot.querySelector('dile-button dile-icon');
+    expect(arrow.icon).toBe('material.arrow-drop-down');
+    el.arrowIcon = 'lucide.chevron-down';
+    await el.updateComplete;
+    expect(arrow.icon).toBe('lucide.chevron-down');
+  });
+});

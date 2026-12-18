@@ -50,6 +50,8 @@ Use the component.
 
 > **Note:** these accessible texts used to be fixed in Spanish ("Buscar", "Limpiar búsqueda", "Búsqueda"). Now they default to English: set `searchButtonLabel` and `clearButtonLabel` to translate them.
 
+- **iconPosition**: Place of the search icon (attribute `icon-position`). With `"right"`, the default, the clear button replaces it when there is a keyword. With `"left"` it is always visible, and the clear button appears on the right when there is a keyword.
+
 ## Methods
 
 - **set(value)**: Set the search value and emit a dile-input-search event with the new value.
@@ -86,6 +88,7 @@ Custom property | Description | Default
 --dile-input-border-color | Input element border color | #888
 --dile-input-border-radius | Input element border radius | 5px
 --dile-input-font-size | Input element font size | 1em
+--dile-input-font-family | Font family of the input. The font of the page is not inherited: set its name here, e.g. `'Inter', sans-serif` | The font the browser gives to its inputs
 --dile-input-line-height | Input element line height | 1.5em
 --dile-input-color | Input text color | #303030
 --dile-input-background-color | Color for the background input element | #fff

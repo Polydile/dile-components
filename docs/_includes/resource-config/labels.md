@@ -39,6 +39,21 @@ Label for the button that opens the edit form for an existing item.
 
 **Default fallback:** `translations.start_update_label` → `'Edit'`
 
+### `editItemAction`
+Label of the edit button of each item of the list. It is its accessible name, and its visible text with `customization.showItemActionLabels`.
+
+**Default fallback:** `translations.start_update_label` → `'Edit'`
+
+### `deleteItemAction`
+Label of the delete button of each item of the list.
+
+**Default fallback:** `translations.delete_label` → `'Delete'`
+
+### `restoreItemAction`
+Label of the restore button of each soft-deleted item of the list.
+
+**Default fallback:** `translations.restore_label` → `'Restore'`
+
 ### `helpTitle`
 Title for the help section/modal.
 
@@ -48,6 +63,69 @@ Title for the help section/modal.
 Label for the help button.
 
 **Default fallback:** `translations.help_label` → `'Help'`
+
+### `listViewAction`
+Label of the list option of the list/grid view switch.
+
+**Default fallback:** `translations.list_view_label` → `'List view'`
+
+### `gridViewAction`
+Label of the grid option of the list/grid view switch.
+
+**Default fallback:** `translations.grid_view_label` → `'Grid view'`
+
+### `countSummary`
+Function that returns the text with the total of items, in the list or in the toolbar panel. It receives the number of items and the page size, which is `undefined` when the pagination is disabled.
+
+```javascript
+countSummary: (numItems, pageSize) => `${numItems} clients · Showing ${pageSize} per page`,
+```
+
+**Default fallback:** the translated text, like `'28 items in total. Showing 10 items per page.'`
+
+### `shownItems`
+Function that returns the text with the items of the current page and the total, with `customization.paginationLayout: 'footer'`.
+
+```javascript
+shownItems: (shown, total) => `${shown} of ${total} clients`,
+```
+
+**Default fallback:** `translations.shown_items` → `'Showing 10 of 28 items'`
+
+### `noActiveFilters`
+Text shown in the toolbar panel when there are no active filters nor keyword, with `customization.listSummaryPlacement: 'toolbar'`.
+
+**Default fallback:** no text
+
+### `emptyTitle`
+Title of the empty list.
+
+**Default fallback:** `translations.empty_list` → `'There are no items yet'`
+
+### `emptyDescription`
+Text below the title of the empty list.
+
+**Default fallback:** no text
+
+### `emptyFilteredTitle`
+Title of the list when it is empty because of the keyword or the active filters.
+
+**Default fallback:** `translations.empty_filtered_list` → `'No items match the filters'` with `customization.showEmptyClearFilters`, or the title of the empty list without it
+
+### `emptyFilteredDescription`
+Text below that title.
+
+**Default fallback:** no text
+
+### `clearFiltersAction`
+Label of the button that clears the filters, with `customization.showEmptyClearFilters`.
+
+**Default fallback:** `translations.clear_filters_label` → `'Clear filter'` or `'Clear filters'`, depending on how many there are
+
+### `searchPlaceholder`
+Placeholder of the search box of `dile-crud`.
+
+**Default fallback:** no placeholder
 
 ## How Labels Are Computed
 

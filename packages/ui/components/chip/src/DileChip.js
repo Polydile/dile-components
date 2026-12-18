@@ -18,6 +18,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-chip-text-color=#303030] - Color of the text.
  * @cssprop [--dile-chip-icon-color=#303030] - Color of the icon.
  * @cssprop [--dile-chip-icon-size=16px] - Size of the icon.
+ * @cssprop [--dile-chip-icon-separation=20px] - Space between the text and the icon.
  * @cssprop [--dile-chip-icon-hover-color=#d06060] - Color of the icon on hover and keyboard focus.
  * @cssprop --dile-chip-focus-outline-color - Focus outline color of the icon button. Defaults to `--dile-primary-color`, then `#1a73e8`.
  * @cssprop --dile-primary-color - Theme color used as the focus outline fallback.
@@ -45,7 +46,7 @@ export class DileChip  extends LitElement {
         font-weight: var(--dile-chip-font-weight, bold);
         color: var(--dile-chip-text-color, #303030);
         display: inline-block;
-        margin-right: 20px;
+        margin-right: var(--dile-chip-icon-separation, 20px);
       }
       button {
         all: unset;

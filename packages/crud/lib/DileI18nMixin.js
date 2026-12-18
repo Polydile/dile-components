@@ -23,6 +23,8 @@ export const DileI18nMixin = (superclass) =>
         error_operation: () => '',
         showing_page_size: () => '',
         current_page: () => '',
+        shown_items: () => '',
+        clear_filters_label: () => '',
         select_page_limit_exceeded: () => '',
         select_matching_limit_exceeded: () => '',
         action_limit_exceeded: () => '',

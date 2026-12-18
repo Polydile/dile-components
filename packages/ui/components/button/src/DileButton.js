@@ -23,6 +23,7 @@ import '../../icon/icon.js';
  * @cssprop --dile-button-text-color - Text color. Defaults to `--dile-on-primary-color`, then `#fff`.
  * @cssprop [--dile-button-font-size=1rem] - Font size. The icon and spinner sizes are calculated from it.
  * @cssprop [--dile-button-font-weight=bold] - Font weight.
+ * @cssprop --dile-button-font-family - Font family. Defaults to the font the browser gives to its buttons. The font of the page is not inherited: set its name here, e.g. `'Inter', sans-serif`.
  * @cssprop [--dile-button-text-transform=none] - Text transform.
  * @cssprop [--dile-button-letter-spacing=0] - Letter spacing.
  * @cssprop [--dile-button-box-shadow=none] - Box shadow.
@@ -130,6 +131,7 @@ export class DileButton extends LitElement {
         color: var(--dile-button-text-color, var(--dile-on-primary-color, #fff));
         font-size: var(--dile-button-font-size, 1rem);
         font-weight: var(--dile-button-font-weight, bold);
+        font-family: var(--dile-button-font-family, revert);
         text-transform: var(--dile-button-text-transform, none);
         letter-spacing: var(--dile-button-letter-spacing, 0);
         user-select: none;

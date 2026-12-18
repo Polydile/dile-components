@@ -48,7 +48,8 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-data-grid-card-background-color=#ffffff] - Background of each card in the card layout.
  * @cssprop [--dile-data-grid-card-border=1px solid #e2e8f0] - Border of each card.
  * @cssprop [--dile-data-grid-card-border-radius=8px] - Border radius of each card.
- * @cssprop [--dile-data-grid-card-gap=0.75rem] - Space between cards.
+ * @cssprop [--dile-data-grid-card-columns=minmax(0, 1fr)] - Columns of the card layout, as a `grid-template-columns` value. One card per row by default. With `repeat(auto-fill, minmax(280px, 1fr))` there are as many as fit.
+ * @cssprop [--dile-data-grid-card-gap=0.75rem] - Space between cards, also between their columns.
  * @cssprop [--dile-data-grid-card-padding=0.5rem 0] - Padding inside each card.
  * @cssprop [--dile-data-grid-card-box-shadow=0 1px 3px rgba(0, 0, 0, 0.05)] - Shadow of each card.
  * @cssprop [--dile-data-grid-card-cell-padding=0.5rem 1rem] - Padding of each field row inside a card.
@@ -364,29 +365,41 @@ export class DileDataGrid extends LitElement {
         width: 100%;
       }
 
+      :host([responsive-mode="cards"]) tbody {
+        display: grid;
+        grid-template-columns: var(--dile-data-grid-card-columns, minmax(0, 1fr));
+        gap: var(--dile-data-grid-card-gap, 0.75rem);
+      }
+
       :host([responsive-mode="cards"]) tbody tr {
         display: block;
+        min-width: 0;
         background-color: var(--dile-data-grid-card-background-color, #ffffff);
         border: var(--dile-data-grid-card-border, 1px solid #e2e8f0);
         border-radius: var(--dile-data-grid-card-border-radius, 8px);
-        margin-bottom: var(--dile-data-grid-card-gap, 0.75rem);
         padding: var(--dile-data-grid-card-padding, 0.5rem 0);
         box-shadow: var(--dile-data-grid-card-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.05));
       }
 
-      :host([responsive-mode="cards"]) tbody tr:last-child {
-        margin-bottom: 0;
+      :host([responsive-mode="cards"]) .empty-row {
+        grid-column: 1 / -1;
       }
 
       :host([responsive-mode="cards"]) td {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        overflow-wrap: anywhere;
         padding: var(--dile-data-grid-card-cell-padding, 0.5rem 1rem);
         border-bottom: var(--dile-data-grid-card-cell-border-bottom, 1px solid #f1f5f9);
         text-align: right;
         position: static;
         box-shadow: none;
+      }
+
+      /* Rendered elements, like a badge, keep their words whole when they share the cell with a long text */
+      :host([responsive-mode="cards"]) td > * {
+        overflow-wrap: break-word;
       }
 
       :host([responsive-mode="cards"]) td.selection-cell {
@@ -424,7 +437,7 @@ export class DileDataGrid extends LitElement {
         display: none;
       }
 
-      :host([responsive-mode="cards"]) td[data-label=""],
+      :host([responsive-mode="cards"]) td[data-label=""]:not(.selection-cell),
       :host([responsive-mode="cards"]) td.no-card-label {
         justify-content: flex-end;
       }
@@ -455,29 +468,41 @@ export class DileDataGrid extends LitElement {
           width: 100%;
         }
 
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tbody {
+          display: grid;
+          grid-template-columns: var(--dile-data-grid-card-columns, minmax(0, 1fr));
+          gap: var(--dile-data-grid-card-gap, 0.75rem);
+        }
+
         :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tbody tr {
           display: block;
+          min-width: 0;
           background-color: var(--dile-data-grid-card-background-color, #ffffff);
           border: var(--dile-data-grid-card-border, 1px solid #e2e8f0);
           border-radius: var(--dile-data-grid-card-border-radius, 8px);
-          margin-bottom: var(--dile-data-grid-card-gap, 0.75rem);
           padding: var(--dile-data-grid-card-padding, 0.5rem 0);
           box-shadow: var(--dile-data-grid-card-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.05));
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) tbody tr:last-child {
-          margin-bottom: 0;
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) .empty-row {
+          grid-column: 1 / -1;
         }
 
         :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          overflow-wrap: anywhere;
           padding: var(--dile-data-grid-card-cell-padding, 0.5rem 1rem);
           border-bottom: var(--dile-data-grid-card-cell-border-bottom, 1px solid #f1f5f9);
           text-align: right;
           position: static;
           box-shadow: none;
+        }
+
+        /* Rendered elements, like a badge, keep their words whole when they share the cell with a long text */
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td > * {
+          overflow-wrap: break-word;
         }
 
         :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td.selection-cell {
@@ -515,7 +540,7 @@ export class DileDataGrid extends LitElement {
           display: none;
         }
 
-        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td[data-label=""],
+        :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td[data-label=""]:not(.selection-cell),
         :host(:not([responsive-mode="scroll"]):not([responsive-mode="cards"])) td.no-card-label {
           justify-content: flex-end;
         }
@@ -656,6 +681,7 @@ export class DileDataGrid extends LitElement {
     const stickyClass = `${stickyLeftClass} ${stickyRightClass}`.trim();
     const styleWidth = column.width ? `width: ${column.width};` : '';
 
+    // The click of the button, also the one of the keyboard, bubbles to the cell, which is clickable as a whole
     return html`
       <th
         class="${alignClass} ${sortableClass} ${stickyClass}"

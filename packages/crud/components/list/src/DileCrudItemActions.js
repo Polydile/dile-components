@@ -3,12 +3,16 @@ import '@dile/ui/components/button/button.js';
 import '@dile/iconlib/material-icons/edit.js';
 import '@dile/iconlib/material-icons/delete.js';
 import '@dile/iconlib/material-icons/restore-from-trash.js';
+import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
 
 /**
  * Edit, delete and restore buttons of a CRUD item, for list items and data grids. With the
  * resource `config` it resolves the permissions (`customization`, `isItemEditable`, `isItemDeletable`)
  * and the item id (`computeItemId`) by itself. A soft-deleted item (`isDeleted` or `item.deleted_at`)
  * shows the restore button instead of edit and delete.
+ *
+ * The buttons only show an icon, or also their text with `customization.showItemActionLabels`. Below a
+ * 605px viewport width there are only icons. The `icons` and `labels` of the config replace the default ones.
  *
  * @fires crud-item-edit - When the user clicks the edit button. Bubbles and is composed. `detail`: `{ item, itemId }`: the record and its id.
  * @fires crud-item-delete - When the user clicks the delete button. Bubbles and is composed. `detail`: `{ item, itemId }`: the record and its id.
@@ -22,6 +26,15 @@ import '@dile/iconlib/material-icons/restore-from-trash.js';
  * @cssprop [--dile-crud-list-item-action-button-padding-x=0.25rem] - Horizontal padding of the buttons.
  * @cssprop [--dile-crud-list-item-action-button-icon-size=24px] - Icon size of the buttons.
  * @cssprop [--dile-crud-list-item-action-button-border-radius=2rem] - Border radius of the buttons.
+ * @cssprop [--dile-crud-list-item-action-button-font-size=1rem] - Font size of the text of the buttons, with `customization.showItemActionLabels`.
+ * @cssprop [--dile-crud-list-item-action-button-font-weight=bold] - Font weight of the text of the buttons, with `customization.showItemActionLabels`.
+ * @cssprop [--dile-crud-list-item-action-button-icon-separation=0.3rem] - Space between the icon and the text of the buttons, with `customization.showItemActionLabels`.
+ * @cssprop --dile-crud-list-item-edit-text-color - Text color of the edit button. Defaults to the color of its icon.
+ * @cssprop --dile-crud-list-item-edit-text-hover-color - Text color of the edit button on hover. Defaults to the color of its icon on hover.
+ * @cssprop --dile-crud-list-item-delete-text-color - Text color of the delete button. Defaults to the color of its icon.
+ * @cssprop --dile-crud-list-item-delete-text-hover-color - Text color of the delete button on hover. Defaults to the color of its icon on hover.
+ * @cssprop --dile-crud-list-item-restore-text-color - Text color of the restore button. Defaults to the color of its icon.
+ * @cssprop --dile-crud-list-item-restore-text-hover-color - Text color of the restore button on hover. Defaults to the color of its icon on hover.
  * @cssprop --edit-icon-color - Icon color of the edit button. Defaults to `--dile-alert-neutral-color`, then `#0c7595`.
  * @cssprop --dile-crud-list-item-edit-icon-hover-color - Icon color of the edit button on hover. Defaults to `--edit-icon-color`, then `--dile-alert-neutral-color`, then `#2889a7`.
  * @cssprop --delete-icon-color - Icon color of the delete button. Defaults to `--dile-danger-color`, then `#e33`.
@@ -33,7 +46,7 @@ import '@dile/iconlib/material-icons/restore-from-trash.js';
  * @cssprop --dile-danger-color - Theme color used for the delete icon.
  * @cssprop --dile-alert-success-color - Theme color used for the restore icon.
  */
-export class DileCrudItemActions extends LitElement {
+export class DileCrudItemActions extends DileI18nMixin(LitElement) {
   static styles = [
     css`
       :host {
@@ -50,18 +63,36 @@ export class DileCrudItemActions extends LitElement {
         --dile-button-padding-x: var(--dile-crud-list-item-action-button-padding-x, 0.25rem);
         --dile-button-icon-size: var(--dile-crud-list-item-action-button-icon-size, 24px);
         --dile-button-border-radius: var(--dile-crud-list-item-action-button-border-radius, 2rem);
+        --dile-button-font-size: var(--dile-crud-list-item-action-button-font-size, 1rem);
+        --dile-button-font-weight: var(--dile-crud-list-item-action-button-font-weight, bold);
+        --dile-button-icon-separation: var(--dile-crud-list-item-action-button-icon-separation, 0.3rem);
       }
       dile-button.action-button.edit {
         --dile-button-icon-color: var(--edit-icon-color, var(--dile-alert-neutral-color, #0c7595));
         --dile-button-icon-hover-color: var(--dile-crud-list-item-edit-icon-hover-color, var(--edit-icon-color, var(--dile-alert-neutral-color, #2889a7)));
+        --dile-button-text-color: var(--dile-crud-list-item-edit-text-color, var(--edit-icon-color, var(--dile-alert-neutral-color, #0c7595)));
+        --dile-button-hover-text-color: var(--dile-crud-list-item-edit-text-hover-color, var(--dile-crud-list-item-edit-icon-hover-color, var(--edit-icon-color, var(--dile-alert-neutral-color, #2889a7))));
       }
       dile-button.action-button.delete {
         --dile-button-icon-color: var(--delete-icon-color, var(--dile-danger-color, #e33));
         --dile-button-icon-hover-color: var(--dile-crud-list-item-delete-icon-hover-color, var(--delete-icon-color, var(--dile-danger-color, #e33)));
+        --dile-button-text-color: var(--dile-crud-list-item-delete-text-color, var(--delete-icon-color, var(--dile-danger-color, #e33)));
+        --dile-button-hover-text-color: var(--dile-crud-list-item-delete-text-hover-color, var(--dile-crud-list-item-delete-icon-hover-color, var(--delete-icon-color, var(--dile-danger-color, #e33))));
       }
       dile-button.action-button.restore {
         --dile-button-icon-color: var(--restore-icon-color, var(--dile-alert-success-color, #00900f));
         --dile-button-icon-hover-color: var(--dile-crud-list-item-restore-icon-hover-color, var(--restore-icon-color, var(--dile-alert-success-color, #00900f)));
+        --dile-button-text-color: var(--dile-crud-list-item-restore-text-color, var(--restore-icon-color, var(--dile-alert-success-color, #00900f)));
+        --dile-button-hover-text-color: var(--dile-crud-list-item-restore-text-hover-color, var(--dile-crud-list-item-restore-icon-hover-color, var(--restore-icon-color, var(--dile-alert-success-color, #00900f))));
+      }
+      /* Only the icons on narrow screens: the text is still the accessible name */
+      @media (max-width: 604.98px) {
+        dile-button.action-button {
+          --dile-button-icon-separation: 0;
+        }
+        .label {
+          display: none;
+        }
       }
     `
   ];
@@ -188,14 +219,15 @@ export class DileCrudItemActions extends LitElement {
     if (!showEdit && !showDelete) {
       return nothing;
     }
+    const { icons, labels } = this.config ?? {};
 
     return html`
       ${showEdit
-        ? html`<dile-button class="action-button edit" icon="material.edit" label="Edit" @click=${this.editClick}></dile-button>`
+        ? this.buttonTemplate('edit', icons?.edit ?? 'material.edit', labels?.editItemAction || this.translations?.start_update_label || 'Edit', this.editClick)
         : nothing
       }
       ${showDelete
-        ? html`<dile-button class="action-button delete" icon="material.delete" label="Delete" @click=${this.deleteClick}></dile-button>`
+        ? this.buttonTemplate('delete', icons?.delete ?? 'material.delete', labels?.deleteItemAction || this.translations?.delete_label || 'Delete', this.deleteClick)
         : nothing
       }
     `;
@@ -207,8 +239,25 @@ export class DileCrudItemActions extends LitElement {
       return nothing;
     }
 
+    const { icons, labels } = this.config ?? {};
+    return this.buttonTemplate(
+      'restore',
+      icons?.restore ?? 'material.restore-from-trash',
+      labels?.restoreItemAction || this.translations?.restore_label || 'Restore',
+      this.restoreClick
+    );
+  }
+
+  /** @private Template of a button. The text is always its accessible name. */
+  buttonTemplate(name, icon, label, handler) {
     return html`
-      <dile-button class="action-button restore" icon="material.restore-from-trash" label="Restore" @click=${this.restoreClick}></dile-button>
+      <dile-button
+        class="action-button ${name}"
+        no-wrap
+        .icon=${icon}
+        label=${label}
+        @click=${handler}
+      >${this.config?.customization?.showItemActionLabels ? html`<span class="label">${label}</span>` : nothing}</dile-button>
     `;
   }
 

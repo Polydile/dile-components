@@ -415,4 +415,71 @@ describe('dile-data-grid', () => {
     const emptyCell = el.shadowRoot.querySelector('.empty-cell');
     expect(emptyCell.textContent.trim()).toBe('Nothing here');
   });
+
+  describe('card columns', () => {
+    const columns = [{ field: 'name', header: 'Name' }, { field: 'email', header: 'Email' }];
+    const items = [
+      { id: 1, name: 'Carlos', email: 'a@example.com' },
+      { id: 2, name: 'Ana', email: `${'long'.repeat(40)}@example.com` },
+      { id: 3, name: 'Beatriz', email: 'b@example.com' },
+    ];
+
+    async function createCards({ mode, width, cardColumns, ...props }) {
+      const container = document.createElement('div');
+      container.style.width = `${width}px`;
+      document.body.appendChild(container);
+      const el = document.createElement('dile-data-grid');
+      Object.assign(el, { columns, items, responsiveMode: mode, ...props });
+      if (cardColumns) {
+        el.style.setProperty('--dile-data-grid-card-columns', cardColumns);
+      }
+      container.appendChild(el);
+      await el.updateComplete;
+      const rects = [...el.shadowRoot.querySelectorAll('tbody tr')].map((row) => row.getBoundingClientRect());
+      return { el, rects, body: el.shadowRoot.querySelector('tbody').getBoundingClientRect() };
+    }
+
+    // In auto mode there are only cards up to 600px
+    for (const { mode, width } of [{ mode: 'cards', width: 900 }, { mode: 'auto', width: 500 }]) {
+      it(`shows one card per row by default in ${mode} mode, with the gap only between cards`, async () => {
+        const { rects, body } = await createCards({ mode, width });
+        expect(rects.map((rect) => rect.width)).toEqual([width, width, width]);
+        expect(rects[0].top).toBeCloseTo(body.top, 1);
+        expect(rects[1].top - rects[0].bottom).toBeCloseTo(12, 1);
+        expect(rects[2].top - rects[1].bottom).toBeCloseTo(12, 1);
+        expect(rects[2].bottom).toBeCloseTo(body.bottom, 1);
+      });
+
+      it(`shows the selection checkbox on the left of the card in ${mode} mode`, async () => {
+        const { el, rects } = await createCards({ mode, width, selectable: true });
+        const checkbox = el.shadowRoot.querySelector('td.selection-cell dile-checkbox').getBoundingClientRect();
+        expect(checkbox.right).toBeLessThan(rects[0].left + width / 4);
+      });
+
+      it(`shows several cards per row with --dile-data-grid-card-columns in ${mode} mode`, async () => {
+        const { el, rects, body } = await createCards({ mode, width, cardColumns: 'repeat(2, 1fr)' });
+        const cardWidth = (width - 12) / 2;
+        rects.forEach((rect) => expect(rect.width).toBeCloseTo(cardWidth, 1));
+        expect(rects[1].top).toBe(rects[0].top);
+        expect(rects[1].left - rects[0].right).toBeCloseTo(12, 1);
+        expect(rects[1].height).toBe(rects[0].height);
+        expect(rects[2].top - rects[0].bottom).toBeCloseTo(12, 1);
+        expect(rects[2].bottom).toBeCloseTo(body.bottom, 1);
+        el.shadowRoot.querySelectorAll('td').forEach((td) => expect(td.scrollWidth).toBeLessThanOrEqual(td.clientWidth));
+      });
+
+      it(`shows the empty state with the full width in ${mode} mode`, async () => {
+        const { rects } = await createCards({ mode, width, items: [], cardColumns: 'repeat(auto-fill, minmax(200px, 1fr))' });
+        expect(rects.map((rect) => rect.width)).toEqual([width]);
+      });
+    }
+
+    it('does not change the table layouts', async () => {
+      for (const options of [{ mode: 'auto', width: 900 }, { mode: 'scroll', width: 400 }]) {
+        const { el } = await createCards({ ...options, cardColumns: 'repeat(2, 1fr)' });
+        expect(getComputedStyle(el.shadowRoot.querySelector('tbody')).display).toBe('table-row-group');
+        expect(getComputedStyle(el.shadowRoot.querySelector('tbody tr')).display).toBe('table-row');
+      }
+    });
+  });
 });

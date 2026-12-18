@@ -2,6 +2,15 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-chip`: `--dile-chip-icon-separation` custom property (default `20px`), the space between the text and the icon.
+- `dile-input-search`: `iconPosition` property (attribute `icon-position`). With `"left"` the search icon is always visible on the left and the clear button appears on the right when there is a keyword. By default it looks the same.
+- `dile-input-search`: `--dile-input-font-family` custom property, to use the font of your site in the field.
+- `dile-button`: `--dile-button-font-family` custom property, to use the font of your site in the buttons. Without it, they keep the font the browser gives to its buttons.
+- `dile-data-grid`: new `--dile-data-grid-card-columns` custom property, to show several cards per row in the Card layout, like `repeat(auto-fill, minmax(280px, 1fr))`. By default there is still one per row. `--dile-data-grid-card-gap` also separates the columns. In the cards, a long text without spaces, like an email, now breaks instead of overflowing the card.
+- `dile-data-grid`: in the Card layout, the selection checkbox is on the left, as intended. Before, it was on the right.
+
 ## 4.9.0 - 2026-12-17
 
 - `dile-badge`: new component, a short status text in a pill, like "Completed" or "Pending", with an optional `dot` or `icon`. The `tone` can be `neutral`, `success`, `warning`, `error` or `info`, and the colors follow the light or dark theme. Customizable with the `--dile-badge-*` custom properties and the `badge` part.

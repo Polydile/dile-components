@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { html } from 'lit';
+import { userEvent } from 'vitest/browser';
 import { CrudConfigBuilder } from '../../lib/CrudConfigBuilder.js';
 import './crud-list.js';
 import './crud-data-grid.js';
@@ -35,6 +36,24 @@ describe('dile-crud-list grid template integration', () => {
 
     const gridContainer = el.shadowRoot.querySelector('.grid-container');
     expect(gridContainer).toBeNull();
+  });
+
+  it('passes the config and the language to the actions of each item', async () => {
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.language = 'es';
+    el.config = new CrudConfigBuilder('https://example.test/api/customers', {
+      customization: { showItemActionLabels: true },
+    }).getConfig();
+    el.elements = sampleElements;
+    el.loading = false;
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const item = el.shadowRoot.querySelector('dile-crud-list-item');
+    await item.updateComplete;
+    const actions = item.shadowRoot.querySelector('dile-crud-item-actions');
+    await vi.waitFor(() => expect(actions.shadowRoot.querySelector('.edit').textContent.trim()).toBe('Editar'));
   });
 
   it('renders generic dile-crud-data-grid when config.grid.columns is defined', async () => {
@@ -835,5 +854,194 @@ describe('dile-crud-list pagination events', () => {
     el.goNext();
     await el.updateComplete;
     expect(el.shadowRoot.querySelector('.page-loading')).toBeNull();
+  });
+});
+
+describe('dile-crud-list pagination footer', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderList({ elements, numItems, paginationData, ...options }) {
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.language = 'en';
+    el.config = new CrudConfigBuilder('https://example.test/api/customers', {
+      pageSize: { available: [2], initial: 2 },
+      ...options,
+      customization: { disablePagination: false, paginationLayout: 'footer', ...options.customization },
+    }).getConfig();
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.getSuccess({ detail: { elements, numItems, paginationData } });
+    await el.updateComplete;
+    const links = el.shadowRoot.querySelector('dile-crud-list-pagination-links');
+    await vi.waitFor(() => expect(links?.translations.prev_page_label ?? true).toBeTruthy());
+    await links?.updateComplete;
+    return { el, links, root: links?.shadowRoot };
+  }
+
+  const twoItems = [{ id: 1 }, { id: 2 }];
+  const disabled = (root) => ['prev', 'next'].map(name => root.querySelector(`button.${name}`).getAttribute('aria-disabled'));
+
+  it('shows the items, the page and the buttons', async () => {
+    const { root } = await renderList({ elements: twoItems, numItems: 5, paginationData: { currentPage: 1, nextPage: 'p2', prevPage: null } });
+    expect(root.querySelector('.footer-items').textContent).toBe('Showing 2 of 5 items');
+    expect(root.querySelector('[role="status"]').textContent.trim()).toBe('Page 1 of 3');
+    expect(root.querySelector('button.next').getAttribute('aria-label')).toBe('Next page');
+    expect(disabled(root)).toEqual(['true', 'false']);
+  });
+
+  it('only dispatches the events of the enabled buttons, also with the keyboard', async () => {
+    const { el, root } = await renderList({ elements: twoItems, numItems: 5, paginationData: { currentPage: 1, nextPage: 'p2', prevPage: null } });
+    const prev = vi.fn();
+    const next = vi.fn();
+    el.goNext = () => {};
+    el.addEventListener('crud-pagination-prev', prev);
+    el.addEventListener('crud-pagination-next', next);
+
+    root.querySelector('button.prev').click();
+    root.querySelector('button.next').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(prev).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('is also shown with one page and in an empty list', async () => {
+    const one = await renderList({ elements: twoItems, numItems: 2, paginationData: {} });
+    expect(one.root.querySelector('[role="status"]').textContent.trim()).toBe('Page 1 of 1');
+    expect(disabled(one.root)).toEqual(['true', 'true']);
+
+    const empty = await renderList({ elements: [], numItems: 0, paginationData: {} });
+    expect(empty.el.shadowRoot.querySelector('.empty')).toBeTruthy();
+    expect(empty.root.querySelector('.footer-items').textContent).toBe('Showing 0 of 0 items');
+  });
+
+  it('uses labels.shownItems and the icons of the config', async () => {
+    const { root } = await renderList({
+      elements: twoItems,
+      numItems: 5,
+      paginationData: {},
+      labels: { shownItems: (shown, total) => `${shown}/${total}` },
+      icons: { nextPage: 'lucide.chevron-right' },
+    });
+    expect(root.querySelector('.footer-items').textContent).toBe('2/5');
+    expect(root.querySelector('.prev dile-icon').icon).toBe('material.chevron-left');
+    expect(root.querySelector('.next dile-icon').icon).toBe('lucide.chevron-right');
+  });
+
+  it('keeps the centered pagination by default, hidden in an empty list', async () => {
+    const customization = { paginationLayout: undefined };
+    const { root } = await renderList({ elements: twoItems, numItems: 5, paginationData: {}, customization });
+    expect(root.querySelector('.pagination')).toBeTruthy();
+    expect(root.querySelector('.footer')).toBeNull();
+
+    const empty = await renderList({ elements: [], numItems: 0, paginationData: {}, customization });
+    expect(empty.links).toBeNull();
+  });
+
+  it('is hidden with hidePageReport', async () => {
+    const { links } = await renderList({ elements: [], numItems: 0, paginationData: {}, customization: { hidePageReport: true } });
+    expect(links).toBeNull();
+  });
+});
+
+describe('dile-crud-list empty state', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function renderEmpty({ keyword = '', filters = [], ...options } = {}) {
+    const el = document.createElement('dile-crud-list');
+    el.disableLoadOnStart = true;
+    el.language = 'en';
+    el.config = new CrudConfigBuilder('https://example.test/api/customers', options).getConfig();
+    el.keyword = keyword;
+    el.filters = filters;
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(el.translations.empty_filtered_list).toBeTruthy());
+    el.getSuccess({ detail: { elements: [], numItems: 0, paginationData: {} } });
+    await el.updateComplete;
+    const empty = el.shadowRoot.querySelector('.empty');
+    return { el, empty, text: (selector) => empty.querySelector(selector)?.textContent.trim() };
+  }
+
+  const activeFilter = { name: 'type', label: 'Type', active: true, value: true };
+
+  it('shows the default message and the insert button, also with filters', async () => {
+    const { empty, text } = await renderEmpty({ keyword: 'abc' });
+    expect(text('.empty-title')).toBe('There are no items yet');
+    expect(empty.querySelector('.empty-icon')).toBeNull();
+    expect(empty.querySelector('.empty-description')).toBeNull();
+    expect(text('dile-button')).toBe('Create');
+  });
+
+  it('shows the icon and the texts of the config', async () => {
+    const options = {
+      icons: { empty: 'lucide.users' },
+      labels: { emptyTitle: 'No customers', emptyDescription: 'Create one', emptyFilteredTitle: 'No matches', emptyFilteredDescription: 'Try another' },
+    };
+    const all = await renderEmpty(options);
+    expect(all.empty.querySelector('.empty-icon dile-icon').icon).toBe('lucide.users');
+    expect([all.text('.empty-title'), all.text('.empty-description')]).toEqual(['No customers', 'Create one']);
+
+    const filtered = await renderEmpty({ ...options, filters: [activeFilter] });
+    expect([filtered.text('.empty-title'), filtered.text('.empty-description')]).toEqual(['No matches', 'Try another']);
+  });
+
+  it('shows a button to clear the filters with showEmptyClearFilters', async () => {
+    const customization = { showEmptyClearFilters: true };
+    const { el, empty, text } = await renderEmpty({ customization, keyword: 'abc' });
+    expect(text('.empty-title')).toBe('No items match the filters');
+    expect(empty.querySelectorAll('dile-button').length).toBe(1);
+    expect(text('.clear-filters')).toBe('Clear filter');
+
+    const listener = vi.fn();
+    el.addEventListener('crud-list-clear-filters', listener);
+    empty.querySelector('.clear-filters').click();
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    const both = await renderEmpty({ customization, keyword: 'abc', filters: [activeFilter] });
+    expect(both.text('.clear-filters')).toBe('Clear filters');
+  });
+
+  it('does not offer to clear anything without filters or with only hidden ones', async () => {
+    const customization = { showEmptyClearFilters: true };
+    for (const filters of [[], [{ ...activeFilter, hidden: true }]]) {
+      const { empty, text } = await renderEmpty({ customization, filters });
+      expect(empty.querySelector('.clear-filters')).toBeNull();
+      expect(text('.empty-title')).toBe('There are no items yet');
+    }
+  });
+});
+
+describe('dile-crud-list centered pagination with the keyboard', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('changes the page with Enter, and the disabled button does nothing', async () => {
+    const links = document.createElement('dile-crud-list-pagination-links');
+    Object.assign(links, { language: 'en', numItems: 30, pageSize: 10, paginationData: { currentPage: 1, nextPage: 'p2', prevPage: null } });
+    const prev = vi.fn();
+    const next = vi.fn();
+    links.addEventListener('crud-pagination-prev', prev);
+    links.addEventListener('crud-pagination-next', next);
+    document.body.appendChild(links);
+    await vi.waitFor(() => expect(links.translations.next_page_label).toBeTruthy());
+    await links.updateComplete;
+
+    const [prevButton, nextButton] = [...links.shadowRoot.querySelectorAll('dile-crud-pagination-nav-button')]
+      .map(element => element.shadowRoot.querySelector('button'));
+    await vi.waitFor(() => expect(nextButton.getAttribute('aria-label')).toBe('Next page'));
+    expect(prevButton.getAttribute('aria-disabled')).toBe('true');
+
+    nextButton.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(next).toHaveBeenCalledTimes(1);
+    prevButton.focus();
+    await userEvent.keyboard('{Enter}');
+    prevButton.click();
+    expect(prev).not.toHaveBeenCalled();
   });
 });

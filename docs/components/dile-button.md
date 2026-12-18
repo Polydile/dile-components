@@ -106,6 +106,7 @@ Custom property | Description | Default
 --dile-on-primary-color | Text color (legacy) | #fff
 --dile-button-font-size | Font size | 1rem
 --dile-button-font-weight | Font weight | bold
+--dile-button-font-family | Font family. The font of the page is not inherited: set its name here, e.g. `'Inter', sans-serif` | The font the browser gives to its buttons
 --dile-button-text-transform | Text transform | none
 --dile-button-letter-spacing | Text letter spacing | 0
 --dile-button-box-shadow | Box shadow | none

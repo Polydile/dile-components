@@ -32,6 +32,8 @@ export const DileCrudMixin = (superclass) => class extends superclass {
                 .fullWidth=${!!this.fullWidthActions}
                 .actionIds=${this.actionIds}
                 .maxItems=${this.batchLimit}
+                .icon=${this.config.icons?.actions}
+                .menuAlign=${this.menuAlign}
                 endpoint=${this.config.endpoint}
                 .actions=${this.config.actions.list}
                 .formActionsTemplate=${this.config.templates.formActions}

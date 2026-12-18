@@ -84,6 +84,24 @@ Each item in the `columns` array can have the following properties:
 - **hideOnCard** (`Boolean`): If `true`, this column is hidden when in Card layout.
 - **hideCardLabel** (`Boolean`): If `true`, the `data-label` is not displayed in Card layout (useful for actions buttons).
 
+## Several Cards per Row
+
+The Card layout shows one card per row. Set `--dile-data-grid-card-columns` to any `grid-template-columns` value to show more. With `auto-fill`, there are as many as fit in the container:
+
+```css
+dile-data-grid {
+  --dile-data-grid-card-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+```
+
+```html
+<dile-data-grid responsive-mode="cards"></dile-data-grid>
+```
+
+- It works in the `'cards'` and `'auto'` modes. In `'auto'` there are only cards up to 600px of container width, so use `'cards'` to have a grid of cards in wide containers.
+- The cards of the same row have the same height, and `--dile-data-grid-card-gap` separates both rows and columns.
+- Long texts break to fit in the card. If a column has a `render` callback that returns an element with a long text without spaces, like a URL, give that element `min-width: 0`.
+
 ## Custom Events
 
 - **dile-data-grid-sort**: Dispatched when a sortable column header is clicked. Detail contains `{ field, direction, column }`.
@@ -125,7 +143,8 @@ Each item in the `columns` array can have the following properties:
 | `--dile-data-grid-card-background-color` | Card background in card layout | `#ffffff` |
 | `--dile-data-grid-card-border` | Card border | `1px solid #e2e8f0` |
 | `--dile-data-grid-card-border-radius` | Card border radius | `8px` |
-| `--dile-data-grid-card-gap` | Gap between cards | `0.75rem` |
+| `--dile-data-grid-card-columns` | Columns of the card layout, as a `grid-template-columns` value | `minmax(0, 1fr)` (one card per row) |
+| `--dile-data-grid-card-gap` | Gap between cards, also between their columns | `0.75rem` |
 | `--dile-data-grid-card-padding` | Padding inside card | `0.5rem 0` |
 | `--dile-data-grid-card-box-shadow` | Card shadow | `0 1px 3px rgba(0, 0, 0, 0.05)` |
 | `--dile-data-grid-card-cell-padding` | Padding inside card row | `0.5rem 1rem` |

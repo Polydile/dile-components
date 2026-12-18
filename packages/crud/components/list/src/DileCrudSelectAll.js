@@ -19,22 +19,38 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
     return css`
       :host {
         display: block;
-        /* The outer value, read here because the rule below sets the same property on dile-button */
+        /* The outer values, read here because the rule below sets the same properties on dile-button */
+        --_outer-button-background-color: var(--dile-button-background-color);
+        --_outer-button-text-color: var(--dile-button-text-color);
+        --_outer-button-border-width: var(--dile-button-border-width);
+        --_outer-button-border-color: var(--dile-button-border-color);
+        --_outer-button-border-radius: var(--dile-button-border-radius);
+        --_outer-button-hover-background-color: var(--dile-button-hover-background-color);
+        --_outer-button-hover-text-color: var(--dile-button-hover-text-color);
+        --_outer-button-hover-border-color: var(--dile-button-hover-border-color);
         --_dile-crud-select-all-outer-button-icon-color: var(--dile-button-icon-color, var(--dile-on-primary-color, #ffffff));
       }
       .drop {
-        --dile-icon-size: var(--dile-crud-select-all-checkbox-size, 1.5rem);
+        --dile-icon-size: var(--dile-crud-select-all-arrow-size, var(--dile-crud-select-all-checkbox-size, 1.5rem));
       }
       dile-button {
         display: flex;
         align-items: center;
+        --dile-button-background-color: var(--dile-crud-select-all-background-color, var(--_outer-button-background-color));
+        --dile-button-text-color: var(--dile-crud-select-all-text-color, var(--_outer-button-text-color));
+        --dile-button-border-width: var(--dile-crud-select-all-border-width, var(--_outer-button-border-width));
+        --dile-button-border-color: var(--dile-crud-select-all-border-color, var(--_outer-button-border-color));
+        --dile-button-border-radius: var(--dile-crud-select-all-border-radius, var(--_outer-button-border-radius));
+        --dile-button-hover-background-color: var(--dile-crud-select-all-hover-background-color, var(--_outer-button-hover-background-color));
+        --dile-button-hover-text-color: var(--dile-crud-select-all-hover-text-color, var(--_outer-button-hover-text-color));
+        --dile-button-hover-border-color: var(--dile-crud-select-all-hover-border-color, var(--_outer-button-hover-border-color));
         --dile-button-icon-color: var(--dile-crud-select-all-checkbox-color, var(--_dile-crud-select-all-outer-button-icon-color));
-        --dile-button-font-size: var(--dile-crud-list-options-font-size, 1rem);
-        --dile-button-font-weight: var(--dile-crud-list-options-font-weight, bold);
+        --dile-button-font-size: var(--dile-crud-select-all-font-size, var(--dile-crud-list-options-font-size, 1rem));
+        --dile-button-font-weight: var(--dile-crud-select-all-font-weight, var(--dile-crud-list-options-font-weight, bold));
         --dile-button-text-transform: var(--dile-crud-list-options-text-transform, none);
         --dile-button-letter-spacing: var(--dile-crud-list-options-letter-spacing, 0);
-        --dile-button-padding-y: var(--dile-crud-list-options-padding-y, 0.5rem);
-        --dile-button-padding-x: var(--dile-crud-list-options-padding-x, 0.8rem);
+        --dile-button-padding-y: var(--dile-crud-select-all-padding-y, var(--dile-crud-list-options-padding-y, 0.5rem));
+        --dile-button-padding-x: var(--dile-crud-select-all-padding-x, var(--dile-crud-list-options-padding-x, 0.8rem));
       }
 
       dile-button div {
@@ -140,6 +156,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
       disablePagination: { type: Boolean },
       maxBatchActionItems: { type: Number },
       selectedCount: { type: Number },
+      arrowIcon: { type: String },
     };
   }
 
@@ -148,6 +165,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
     this.checked = false;
     this.disablePagination = false;
     this.selectedCount = 0;
+    this.arrowIcon = 'material.arrow-drop-down';
   }
 
   render() {
@@ -159,7 +177,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
         <dile-menu-overlay>
           <dile-button no-wrap small .icon="${this.selectIcon(this.mainChecked)}" slot="trigger">
             <div>${this.translations.select} <span class="desk">${this.translations.all}</span></div>
-            <dile-icon icon="material.arrow-drop-down" class="drop"></dile-icon>
+            <dile-icon .icon=${this.arrowIcon} class="drop"></dile-icon>
           </dile-button>
           <div slot="content" class="content">
             ${this.disablePagination

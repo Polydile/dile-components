@@ -13,6 +13,7 @@ import '../../ui/crud-sort-form.js';
 import '../../ui/crud-page-size.js';
 import '../../ui/crud-filters.js';
 import '../../ui/crud-filters-inline.js';
+import '../../ui/crud-filters-list.js';
 import '../../insert/crud-insert.js';
 import '../../update/crud-update.js';
 import '../../action/crud-actions.js';
@@ -25,6 +26,7 @@ import '@dile/iconlib/material-icons/add.js';
 import '@dile/iconlib/material-icons/apps.js';
 import '@dile/iconlib/material-icons/list.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
+import { countSummaryText } from '../../../lib/countSummaryText.js';
 import { canSwitchListView } from '../../../lib/listViewMode.js';
 
 /**
@@ -43,14 +45,68 @@ import { canSwitchListView } from '../../../lib/listViewMode.js';
  * @cssprop [--dile-crud-h1-font-size=1.5rem] - Font size of the title.
  * @cssprop [--dile-crud-h1-font-weight=bold] - Font weight of the title.
  * @cssprop [--dile-crud-h1-margin=0 0 1rem 0] - Margin of the title.
+ * @cssprop [--dile-crud-h1-color=inherit] - Color of the title.
+ * @cssprop [--dile-crud-h1-line-height=inherit] - Line height of the title.
+ * @cssprop [--dile-crud-h1-letter-spacing=inherit] - Letter spacing of the title.
+ * @cssprop [--dile-crud-header-margin-bottom=0.5rem] - Space below the header.
+ * @cssprop [--dile-crud-subheading-font-size=1rem] - Font size of the subheading.
+ * @cssprop [--dile-crud-subheading-font-weight=normal] - Font weight of the subheading.
+ * @cssprop [--dile-crud-subheading-color=inherit] - Color of the subheading.
+ * @cssprop [--dile-crud-subheading-margin=0 0 1rem 0] - Margin of the subheading.
  * @cssprop [--dile-crud-insert-button-padding-y=0.5rem] - Vertical padding of the insert button.
  * @cssprop [--dile-crud-insert-button-padding-x=0.8rem] - Horizontal padding of the insert button.
  * @cssprop [--dile-crud-insert-button-font-size=1rem] - Font size of the insert button.
+ * @cssprop --dile-crud-insert-button-background-color - Background color of the insert button. Defaults to `--dile-button-background-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-text-color - Text and icon color of the insert button. Defaults to `--dile-button-text-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-border-color - Border color of the insert button. Defaults to `--dile-button-border-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-border-width - Border width of the insert button. Defaults to `--dile-button-border-width`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-border-radius - Border radius of the insert button. Defaults to `--dile-button-border-radius`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-font-weight - Font weight of the insert button. Defaults to `--dile-button-font-weight`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-box-shadow - Box shadow of the insert button. Defaults to `--dile-button-box-shadow`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-hover-background-color - Background color on hover of the insert button. Defaults to `--dile-button-hover-background-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-hover-text-color - Text and icon color on hover of the insert button. Defaults to `--dile-button-hover-text-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-insert-button-hover-border-color - Border color on hover of the insert button. Defaults to `--dile-button-hover-border-color`, then the default of `dile-button`.
  * @cssprop [--dile-crud-insert-icon-size=24px] - Icon size of the insert button.
  * @cssprop [--dile-crud-insert-icon-separation=0.3rem] - Space between the icon and the text of the insert button.
+ * @cssprop [--dile-crud-search-max-width=none] - Maximum width of the search box.
+ * @cssprop --dile-crud-search-background-color - Background color of the search box. Defaults to `--dile-input-background-color`, then the default of `dile-input-search`.
+ * @cssprop --dile-crud-search-border-color - Border color of the search box. Defaults to `--dile-input-border-color`, then the default of `dile-input-search`.
+ * @cssprop --dile-crud-search-border-radius - Border radius of the search box. Defaults to `--dile-input-border-radius`, then the default of `dile-input-search`.
+ * @cssprop --dile-crud-search-padding - Padding of the search box. Defaults to `--dile-input-padding`, then the default of `dile-input-search`.
+ * @cssprop --dile-crud-search-font-size - Font size of the search box. Defaults to `--dile-input-font-size`, then the default of `dile-input-search`.
+ * @cssprop --dile-crud-search-icon-size - Icon size of the search box. Defaults to `--dile-icon-size`, then the default of `dile-input-search`.
+ * @cssprop --dile-crud-search-icon-color - Icon color of the search box. Defaults to `--dile-icon-color`, then the default of `dile-input-search`.
+ * @cssprop [--dile-crud-toolbar-panel-margin=0 0 1rem 0] - Margin of the toolbar panel (`toolbarLayout: 'panel'`).
+ * @cssprop [--dile-crud-toolbar-panel-padding=1rem] - Padding of the toolbar panel (`toolbarLayout: 'panel'`).
+ * @cssprop [--dile-crud-toolbar-panel-gap=0.75rem] - Gap between the search box and the buttons in the toolbar panel (`toolbarLayout: 'panel'`).
+ * @cssprop --dile-crud-toolbar-panel-background-color - Background color of the toolbar panel. Defaults to `--dile-background-color`, then `#fff`.
+ * @cssprop [--dile-crud-toolbar-panel-border=1px solid #ddd] - Border of the toolbar panel (`toolbarLayout: 'panel'`).
+ * @cssprop [--dile-crud-toolbar-panel-border-radius=0.5rem] - Border radius of the toolbar panel (`toolbarLayout: 'panel'`).
+ * @cssprop [--dile-crud-toolbar-panel-box-shadow=none] - Box shadow of the toolbar panel (`toolbarLayout: 'panel'`).
+ * @cssprop [--dile-crud-toolbar-panel-actions-gap=0.5rem] - Gap between the buttons of the toolbar panel.
+ * @cssprop [--dile-crud-toolbar-summary-padding=0.75rem 0 0 0] - Padding of the list summary in the toolbar panel.
+ * @cssprop [--dile-crud-toolbar-summary-border-top=1px solid #ddd] - Line above of the list summary in the toolbar panel.
+ * @cssprop [--dile-crud-toolbar-summary-gap=0.5rem 1rem] - Gap between the filters and the total of the list summary in the toolbar panel.
+ * @cssprop [--dile-crud-toolbar-summary-font-size=0.8rem] - Font size of the list summary in the toolbar panel.
+ * @cssprop [--dile-crud-toolbar-summary-font-weight=normal] - Font weight of the total of the list summary in the toolbar panel.
+ * @cssprop [--dile-crud-toolbar-summary-color=inherit] - Text color of the list summary in the toolbar panel.
+ * @cssprop [--dile-crud-toolbar-summary-no-filters-color=inherit] - Color of the text shown without active filters (`labels.noActiveFilters`).
  * @cssprop --dile-crud-view-switch-background-color - Background color of the list / grid view switch. Defaults to `--dile-primary-color`, then `#7BB93D` (full button); `--dile-crud-action-color`, then `#888` (round icon on narrow screens).
  * @cssprop --dile-crud-view-switch-text-color - Text / icon color of the view switch. Defaults to `--dile-on-primary-color`, then `#fff` (full button); `--dile-on-crud-action-color`, then `#fff` (round icon).
  * @cssprop --dile-crud-view-switch-border-color - Border color of the full view switch button. Defaults to `--dile-primary-dark-color`, then `#12354d`.
+ * @cssprop [--dile-crud-view-segments-background-color=#eee] - Background color of the segmented view switch.
+ * @cssprop [--dile-crud-view-segments-border=1px solid #ddd] - Border of the segmented view switch.
+ * @cssprop [--dile-crud-view-segments-border-radius=0.5rem] - Border radius of the segmented view switch.
+ * @cssprop [--dile-crud-view-segments-padding=2px] - Space between the edge of the segmented view switch and its options.
+ * @cssprop [--dile-crud-view-segments-option-border-radius=0.4rem] - Border radius of the options.
+ * @cssprop [--dile-crud-view-segments-option-padding=0.5rem 0.8rem] - Padding of the options.
+ * @cssprop [--dile-crud-view-segments-font-size=0.9rem] - Font size of the options.
+ * @cssprop [--dile-crud-view-segments-font-weight=bold] - Font weight of the options.
+ * @cssprop [--dile-crud-view-segments-icon-size=1.2em] - Icon size of the options.
+ * @cssprop [--dile-crud-view-segments-color=#555] - Text and icon color of the options.
+ * @cssprop [--dile-crud-view-segments-selected-color=#303030] - Text and icon color of the selected option.
+ * @cssprop [--dile-crud-view-segments-selected-background-color=#fff] - Background color of the selected option.
+ * @cssprop [--dile-crud-view-segments-selected-box-shadow=0 1px 2px rgba(0, 0, 0, 0.2)] - Box shadow of the selected option.
  * @cssprop [--dile-crud-list-options-font-size=1rem] - Font size of the view switch button (shared with the list option buttons).
  * @cssprop [--dile-crud-list-options-font-weight=bold] - Font weight of the view switch button.
  * @cssprop [--dile-crud-list-options-text-transform=none] - Text transform of the view switch button.
@@ -60,6 +116,19 @@ import { canSwitchListView } from '../../../lib/listViewMode.js';
  * @cssprop [--dile-crud-action-color=#888] - Background color of the round action icons.
  * @cssprop [--dile-on-crud-action-color=#fff] - Color of the round action icons.
  * @cssprop [--dile-crud-action-focus-color=#12354d] - Focus outline color of the round view switch icon.
+ * @cssprop --dile-crud-action-border-color - Border color of the toolbar buttons (filters, page size, sort and batch actions), also of the round icon. Defaults to `--dile-button-border-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-action-border-width - Border width of the toolbar buttons (filters, page size, sort and batch actions), also of the round icon (`0` by default). Defaults to `--dile-button-border-width`, then the default of `dile-button`.
+ * @cssprop --dile-crud-action-border-radius - Border radius of the toolbar buttons (filters, page size, sort and batch actions), also of the round icon (`50%` by default). Defaults to `--dile-button-border-radius`, then the default of `dile-button`.
+ * @cssprop --dile-crud-action-hover-background-color - Background color on hover of the toolbar buttons (filters, page size, sort and batch actions). Defaults to `--dile-button-hover-background-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-action-hover-text-color - Text and icon color on hover of the toolbar buttons (filters, page size, sort and batch actions). Defaults to `--dile-button-hover-text-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-action-hover-border-color - Border color on hover of the toolbar buttons (filters, page size, sort and batch actions). Defaults to `--dile-button-hover-border-color`, then the default of `dile-button`.
+ * @cssprop --dile-crud-action-icon-size - Icon size of the toolbar buttons (filters, page size, sort and batch actions). Defaults to `--dile-button-icon-size`, then the default of `dile-button`.
+ * @cssprop --dile-crud-action-round-icon-size - Icon size of the round toolbar buttons on narrow screens. Defaults to `--dile-icon-size`, then `24px`.
+ * @cssprop [--dile-crud-action-round-icon-padding=0.5rem] - Space around the icon of the round toolbar buttons on narrow screens.
+ * @cssprop --dile-crud-action-icon-separation - Space between the icon and the text of the toolbar buttons (filters, page size, sort and batch actions). Defaults to `--dile-button-icon-separation`, then the default of `dile-button`.
+ * @cssprop --dile-crud-list-options-menu-background-color - Background color of the menu. Defaults to `--dile-primary-light-color`.
+ * @cssprop --dile-crud-list-options-menu-color - Text color of the menu. Defaults to `--dile-on-primary-light-color`.
+ * @cssprop [--dile-crud-list-options-menu-padding=0.5rem] - Padding of the menu.
  * @cssprop --dile-crud-single-action-background-color - Background color of the single action dispatcher button (`singleActionDispatcher`). Defaults to `--dile-primary-color`, then `#7BB93D`.
  * @cssprop --dile-crud-single-action-text-color - Text color of the single action dispatcher button. Defaults to `--dile-on-primary-color`, then `#fff`.
  * @cssprop --dile-crud-single-action-border-color - Border color of the single action dispatcher button. Defaults to `--dile-primary-dark-color`, then `#12354d`.
@@ -78,6 +147,14 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 display: block;
                 --dile-nav-padding-y: 0.4rem;
                 --dile-nav-padding-x: 0.8rem;
+                /* The outer values, read here because dile-input-search gets the same properties below */
+                --_search-background-color: var(--dile-input-background-color);
+                --_search-border-color: var(--dile-input-border-color);
+                --_search-border-radius: var(--dile-input-border-radius);
+                --_search-padding: var(--dile-input-padding);
+                --_search-font-size: var(--dile-input-font-size);
+                --_search-icon-size: var(--dile-icon-size);
+                --_search-icon-color: var(--dile-icon-color);
             }
             header {
                 display: grid;
@@ -85,11 +162,73 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 column-gap: 1rem;
                 row-gap: 0.5rem;
                 align-items: center;
-                margin-bottom: 0.5rem;
+                margin-bottom: var(--dile-crud-header-margin-bottom, 0.5rem);
+            }
+            /* With a subheading, the space below the title goes below the subheading */
+            .has-subheading h1 {
+                margin: var(--dile-crud-h1-margin, 0 0 0.25rem 0);
+            }
+            .subheading {
+                margin: var(--dile-crud-subheading-margin, 0 0 1rem 0);
+                font-size: var(--dile-crud-subheading-font-size, 1rem);
+                font-weight: var(--dile-crud-subheading-font-weight, normal);
+                color: var(--dile-crud-subheading-color, inherit);
             }
             dile-input-search {
                 grid-column-start: 1;
                 grid-column-end: 3;
+                max-width: var(--dile-crud-search-max-width, none);
+                --dile-input-background-color: var(--dile-crud-search-background-color, var(--_search-background-color));
+                --dile-input-border-color: var(--dile-crud-search-border-color, var(--_search-border-color));
+                --dile-input-border-radius: var(--dile-crud-search-border-radius, var(--_search-border-radius));
+                --dile-input-padding: var(--dile-crud-search-padding, var(--_search-padding));
+                --dile-input-font-size: var(--dile-crud-search-font-size, var(--_search-font-size));
+                --dile-icon-size: var(--dile-crud-search-icon-size, var(--_search-icon-size));
+                --dile-icon-color: var(--dile-crud-search-icon-color, var(--_search-icon-color));
+            }
+            .toolbar-panel {
+                display: flex;
+                flex-direction: column;
+                margin: var(--dile-crud-toolbar-panel-margin, 0 0 1rem 0);
+                padding: var(--dile-crud-toolbar-panel-padding, 1rem);
+                gap: var(--dile-crud-toolbar-panel-gap, 0.75rem);
+                background-color: var(--dile-crud-toolbar-panel-background-color, var(--dile-background-color, #fff));
+                border: var(--dile-crud-toolbar-panel-border, 1px solid #ddd);
+                border-radius: var(--dile-crud-toolbar-panel-border-radius, 0.5rem);
+                box-shadow: var(--dile-crud-toolbar-panel-box-shadow, none);
+            }
+            .toolbar-summary {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: var(--dile-crud-toolbar-summary-gap, 0.5rem 1rem);
+                padding: var(--dile-crud-toolbar-summary-padding, 0.75rem 0 0 0);
+                border-top: var(--dile-crud-toolbar-summary-border-top, 1px solid #ddd);
+                font-size: var(--dile-crud-toolbar-summary-font-size, 0.8rem);
+                color: var(--dile-crud-toolbar-summary-color, inherit);
+            }
+            .toolbar-summary .count {
+                margin-left: auto;
+                font-weight: var(--dile-crud-toolbar-summary-font-weight, normal);
+            }
+            .toolbar-summary .no-filters {
+                color: var(--dile-crud-toolbar-summary-no-filters-color, inherit);
+            }
+            .toolbar-summary dile-crud-filters-list {
+                --dile-crud-filters-list-margin: 0;
+            }
+            .panel-actions {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: var(--dile-crud-toolbar-panel-actions-gap, 0.5rem);
+            }
+            .panel-actions .action-controller {
+                margin-right: 0;
+            }
+            .panel-actions .help {
+                margin-left: auto;
             }
             .actions {
                 display: flex;
@@ -109,13 +248,38 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
             .insertButtonContainer {
                 display: flex;
                 justify-content: flex-end;
+                /* The outer values, read here because the rule below sets the same properties on dile-button */
+                --_insert-button-background-color: var(--dile-button-background-color);
+                --_insert-button-text-color: var(--dile-button-text-color);
+                --_insert-button-border-color: var(--dile-button-border-color);
+                --_insert-button-border-width: var(--dile-button-border-width);
+                --_insert-button-border-radius: var(--dile-button-border-radius);
+                --_insert-button-font-weight: var(--dile-button-font-weight);
+                --_insert-button-box-shadow: var(--dile-button-box-shadow);
+                --_insert-button-hover-background-color: var(--dile-button-hover-background-color);
+                --_insert-button-hover-text-color: var(--dile-button-hover-text-color);
+                --_insert-button-hover-border-color: var(--dile-button-hover-border-color);
             }
             .insertButtonContainer dile-button {
+                --dile-button-background-color: var(--dile-crud-insert-button-background-color, var(--_insert-button-background-color));
+                --dile-button-text-color: var(--dile-crud-insert-button-text-color, var(--_insert-button-text-color));
+                --dile-button-border-color: var(--dile-crud-insert-button-border-color, var(--_insert-button-border-color));
+                --dile-button-border-width: var(--dile-crud-insert-button-border-width, var(--_insert-button-border-width));
+                --dile-button-border-radius: var(--dile-crud-insert-button-border-radius, var(--_insert-button-border-radius));
+                --dile-button-font-weight: var(--dile-crud-insert-button-font-weight, var(--_insert-button-font-weight));
+                --dile-button-box-shadow: var(--dile-crud-insert-button-box-shadow, var(--_insert-button-box-shadow));
+                --dile-button-hover-background-color: var(--dile-crud-insert-button-hover-background-color, var(--_insert-button-hover-background-color));
+                --dile-button-hover-text-color: var(--dile-crud-insert-button-hover-text-color, var(--_insert-button-hover-text-color));
+                --dile-button-hover-border-color: var(--dile-crud-insert-button-hover-border-color, var(--_insert-button-hover-border-color));
                 --dile-button-padding-y: var(--dile-crud-insert-button-padding-y, 0.5rem);
                 --dile-button-padding-x: var(--dile-crud-insert-button-padding-x, 0.8rem);
                 --dile-button-font-size: var(--dile-crud-insert-button-font-size, 1rem);
                 --dile-icon-size: var(--dile-crud-insert-icon-size, 24px);
                 --dile-button-icon-separation: var(--dile-crud-insert-icon-separation, 0.3rem);
+            }
+            .view-switch {
+                --_round-icon-size: var(--dile-icon-size);
+                --_round-icon-padding: var(--dile-icon-rounded-padding);
             }
             .view-switch dile-button {
                 display: none;
@@ -133,10 +297,60 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 cursor: pointer;
                 --dile-icon-color: var(--dile-crud-view-switch-text-color, var(--dile-on-crud-action-color, #fff));
                 --dile-icon-rounded-background-color: var(--dile-crud-view-switch-background-color, var(--dile-crud-action-color, #888));
+                --dile-icon-size: var(--dile-crud-action-round-icon-size, var(--_round-icon-size));
+                --dile-icon-rounded-padding: var(--dile-crud-action-round-icon-padding, var(--_round-icon-padding));
             }
             .view-switch dile-icon:focus-visible {
                 outline: 2px solid var(--dile-crud-action-focus-color, #12354d);
                 outline-offset: 2px;
+            }
+            .view-segments {
+                display: inline-flex;
+                box-sizing: border-box;
+                padding: var(--dile-crud-view-segments-padding, 2px);
+                background-color: var(--dile-crud-view-segments-background-color, #eee);
+                border: var(--dile-crud-view-segments-border, 1px solid #ddd);
+                border-radius: var(--dile-crud-view-segments-border-radius, 0.5rem);
+            }
+            .view-segments button {
+                display: flex;
+                align-items: center;
+                gap: 0.4em;
+                margin: 0;
+                padding: var(--dile-crud-view-segments-option-padding, 0.5rem 0.8rem);
+                border: none;
+                border-radius: var(--dile-crud-view-segments-option-border-radius, 0.4rem);
+                background: none;
+                color: var(--dile-crud-view-segments-color, #555);
+                font-family: inherit;
+                font-size: var(--dile-crud-view-segments-font-size, 0.9rem);
+                font-weight: var(--dile-crud-view-segments-font-weight, bold);
+                cursor: pointer;
+                --dile-icon-size: var(--dile-crud-view-segments-icon-size, 1.2em);
+                --dile-icon-color: currentColor;
+            }
+            .view-segments button[aria-pressed="true"] {
+                background-color: var(--dile-crud-view-segments-selected-background-color, #fff);
+                color: var(--dile-crud-view-segments-selected-color, #303030);
+                box-shadow: var(--dile-crud-view-segments-selected-box-shadow, 0 1px 2px rgba(0, 0, 0, 0.2));
+            }
+            .view-segments button:focus-visible {
+                outline: 2px solid var(--dile-crud-action-focus-color, #12354d);
+                outline-offset: 2px;
+            }
+            .view-segments dile-icon {
+                display: flex;
+            }
+            /* Only the icons on narrow screens: the text is still the accessible name */
+            @media (max-width: 604.98px) {
+                .view-segments span {
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    overflow: hidden;
+                    clip-path: inset(50%);
+                    white-space: nowrap;
+                }
             }
             @media (min-width: 605px) {
                 .view-switch dile-button {
@@ -169,6 +383,8 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
       return {
         /** Optional title shown at the top (it was `title` up to version 2). */
         heading: { type: String },
+        /** Optional text shown below the title, like a short description of the resource. */
+        subheading: { type: String },
         /** Resource config object that defines the endpoint, templates, labels, actions, filters, sort, pagination, validation and customization of the CRUD. */
         config: { type: Object },
         /** Ids of the items selected for batch actions. */
@@ -186,6 +402,8 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         /** Name of an action of `config.actions.list` that runs directly on the selected items with a single button, instead of the actions menu. */
         singleActionDispatcher: { type: String },
         _viewMode: { state: true },
+        // Data of crud-list-summary-changed, to show the summary of the list in the toolbar panel
+        _listSummary: { state: true },
       };
     }
 
@@ -194,6 +412,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         this.actionIds = [];
         this.filtersAlwaysVisible = false;
         this._viewMode = 'item';
+        this._listSummary = { numItems: undefined, pageSize: undefined, keyword: '', filters: [] };
         this.keyword = '';
     }
 
@@ -238,18 +457,16 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
 
     render() {
         return html`
-            <header>
-                ${this.heading 
-                    ? html`<h1 class="main-crud-title">${this.heading}</h1>`
-                    : ''
-                }
-                ${this.config.customization.disableInsert ? '' : this.insertButtomTemplate}
-                ${this.config.customization.disableKeywordSearch ? '' : html`<dile-input-search .value=${this.keyword ?? ''} @dile-input-search=${this.keywordChanged}></dile-input-search>`}
-            </header>
+            ${this.headerTemplate}
 
             <main>
-                ${this.navActionsTemplate}
-                ${this.filtersAlwaysVisible && !this.config.customization.disableFilter ? this.filtersAlwaysVisibleTemplate : ''}
+                ${this.hasToolbarPanel
+                    ? this.toolbarPanelTemplate
+                    : html`
+                        ${this.navActionsTemplate}
+                        ${this.showInlineFilters ? this.filtersAlwaysVisibleTemplate : ''}
+                    `
+                }
                 <div
                     @item-checkbox-changed=${this.itemCheckboxChanged}
                     @dile-chip-icon-click=${this.removeFilter}
@@ -283,6 +500,130 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         `;
     }
 
+    /** `true` when the search box and the actions go together in a panel (`customization.toolbarLayout: 'panel'`). */
+    get hasToolbarPanel() {
+        return this.config.customization.toolbarLayout === 'panel';
+    }
+
+    /** @private Side of the toolbar buttons their menus are aligned with: they open towards the inside of the toolbar. */
+    get menuAlign() {
+        return this.hasToolbarPanel ? 'left' : 'right';
+    }
+
+    /** @private `true` when the filters form is always visible, out of the overlay. */
+    get showInlineFilters() {
+        return this.filtersAlwaysVisible && !this.config.customization.disableFilter;
+    }
+
+    /**
+     * Template of the header: title, insert button and, without the toolbar panel, the search box.
+     * @protected
+     */
+    get headerTemplate() {
+        const { disableInsert } = this.config.customization;
+        if (this.hasToolbarPanel && disableInsert && !this.heading && !this.subheading) {
+            return '';
+        }
+        return html`
+            <header>
+                ${this.headingTemplate}
+                ${disableInsert ? '' : this.insertButtomTemplate}
+                ${this.hasToolbarPanel ? '' : this.searchTemplate}
+            </header>
+        `;
+    }
+
+    /**
+     * Template of the search box.
+     * @protected
+     */
+    get searchTemplate() {
+        if (this.config.customization.disableKeywordSearch) {
+            return '';
+        }
+        return html`
+            <dile-input-search
+                .value=${this.keyword ?? ''}
+                .placeholder=${this.config.labels.searchPlaceholder}
+                icon-position=${this.config.customization.searchIconPosition ?? 'right'}
+                @dile-input-search=${this.keywordChanged}
+            ></dile-input-search>
+        `;
+    }
+
+    /**
+     * Template of the panel with the search box, the buttons and the always visible filters.
+     * @protected
+     */
+    get toolbarPanelTemplate() {
+        const customization = this.config.customization;
+        if (customization.disableKeywordSearch && this.disableAllActionFunctionalities && !this.showInlineFilters && !this.hasToolbarSummary) {
+            return '';
+        }
+        // The batch actions go after the other buttons, so these don't move when an item is selected
+        return html`
+            <div class="toolbar-panel">
+                ${this.searchTemplate}
+                ${this.disableAllActionFunctionalities ? '' : html`
+                    <div class="panel-actions">
+                        ${this.canSwitchListView ? this.listViewSwitchTemplate : ''}
+                        ${this.listOptionsTemplate}
+                        ${this.actionsTemplate}
+                        ${customization.disableHelp ? '' : html`<div class="help">${this.helpTemplate}</div>`}
+                    </div>
+                `}
+                ${this.showInlineFilters ? this.filtersAlwaysVisibleTemplate : ''}
+                ${this.hasToolbarSummary ? this.toolbarSummaryTemplate : ''}
+            </div>
+        `;
+    }
+
+    /** `true` when the active filters and the total of items are in the toolbar panel instead of in the list (`customization.listSummaryPlacement: 'toolbar'`). */
+    get hasToolbarSummary() {
+        return this.hasToolbarPanel && this.config.customization.listSummaryPlacement === 'toolbar';
+    }
+
+    /**
+     * Template of the active filters and the total of items in the toolbar panel.
+     * @protected
+     */
+    get toolbarSummaryTemplate() {
+        const { customization, labels } = this.config;
+        const { keyword, filters } = this._listSummary;
+        const hasFilters = keyword || filters.some(filter => filter.active && !filter.hidden);
+        if (customization.hideCountSummary && !hasFilters && !labels.noActiveFilters) {
+            return '';
+        }
+        return html`
+            <div class="toolbar-summary" @dile-chip-icon-click=${this.removeFilter}>
+                ${hasFilters
+                    ? html`<dile-crud-filters-list keyword=${keyword} .filters=${filters}></dile-crud-filters-list>`
+                    : labels.noActiveFilters ? html`<span class="no-filters">${labels.noActiveFilters}</span>` : ''
+                }
+                ${customization.hideCountSummary
+                    ? ''
+                    : html`<span class="count">${countSummaryText(this.config, this.translations, this._listSummary)}</span>`
+                }
+            </div>
+        `;
+    }
+
+    /**
+     * Template of the title and the subheading.
+     * @protected
+     */
+    get headingTemplate() {
+        if (!this.heading && !this.subheading) {
+            return '';
+        }
+        return html`
+            <div class="heading ${this.subheading ? 'has-subheading' : ''}">
+                ${this.heading ? html`<h1 class="main-crud-title">${this.heading}</h1>` : ''}
+                ${this.subheading ? html`<p class="subheading">${this.subheading}</p>` : ''}
+            </div>
+        `;
+    }
+
     /**
      * Template of the insert button.
      * @protected
@@ -290,7 +631,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
     get insertButtomTemplate() {
         return html`
             <div class="insertButtonContainer">
-                <dile-button @click="${this.openInsert}" icon="material.add">
+                <dile-button @click="${this.openInsert}" .icon=${this.config.icons?.insert ?? 'material.add'}>
                     ${this.insertLabelComputed(this.config.labels.insertAction, this.translations)}
                 </dile-button>
             </div>
@@ -341,6 +682,9 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 @insert-requested=${this.openInsert}
                 .actionIds=${this.actionIds}
                 .viewMode=${this._viewMode}
+                ?hideSummary=${this.hasToolbarSummary}
+                @crud-list-summary-changed=${this.listSummaryChanged}
+                @crud-list-clear-filters=${this.clearFilters}
                 belongsTo=${this.belongsTo}
                 relationId=${this.relationId}
                 language="${this.language}"
@@ -376,50 +720,67 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                     <div class="actions" slot="actions">
                         ${this.canSwitchListView ? this.listViewSwitchTemplate : ''}
                         ${this.actionsTemplate}
-                        ${this.config.customization.disableFilter || this.filtersAlwaysVisible
-                            ? ''
-                            : html`
-                                <dile-crud-filters
-                                    class="action-controller"
-                                    id="elfilters"
-                                    @filters-changed=${this.filtersChanged}
-                                    @filters-display-changed=${this.filtersDisplayChanged}
-                                    .filters=${this.config.availableFilters || []}
-                                    language="${this.language}"
-                                ></dile-crud-filters>
-                            `
-                        }
-                        ${this.config.customization.disablePagination || this.config.pageSize.available.length <= 1
-                            ? ''
-                            : html`
-                                <dile-crud-page-size 
-                                    class="action-controller" 
-                                    @page-size-changed=${this.pageSizeChanged}
-                                    .pageSizes=${this.config.pageSize.available || [10, 25, 50]}
-                                    pageSize="${this.config.pageSize.initial}"
-                                    language="${this.language}"
-                                ></dile-crud-page-size>
-                            `
-                        } 
-                        ${this.config.customization.disableSort
-                            ? ''
-                            : html`
-                                <dile-crud-sort-form
-                                    id="elsort"
-                                    class="action-controller"
-                                    .sortOptions=${this.config.sort.options || []}
-                                    sortField="${this.config.sort.initialSortField}"
-                                    sortDirection="${this.config.sort.initialSortDirection || 'desc'}"
-                                    @sort-changed=${this.sortFormChanged}
-                                    language="${this.language}"
-                                ></dile-crud-sort-form>
-                            `
-                        }
+                        ${this.listOptionsTemplate}
                     </div>   
                 </dile-nav>
             `
           }
         `
+    }
+
+    /**
+     * Template of the filters, page size and sort buttons.
+     * @protected
+     */
+    get listOptionsTemplate() {
+        return html`
+            ${this.config.customization.disableFilter || this.filtersAlwaysVisible
+                ? ''
+                : html`
+                    <dile-crud-filters
+                        class="action-controller"
+                        id="elfilters"
+                        @filters-changed=${this.filtersChanged}
+                        @filters-display-changed=${this.filtersDisplayChanged}
+                        .filters=${this.config.availableFilters || []}
+                        .icon=${this.config.icons?.filters}
+                        .menuAlign=${this.menuAlign}
+                        language="${this.language}"
+                    ></dile-crud-filters>
+                `
+            }
+            ${this.config.customization.disablePagination || this.config.pageSize.available.length <= 1
+                ? ''
+                : html`
+                    <dile-crud-page-size 
+                        class="action-controller" 
+                        @page-size-changed=${this.pageSizeChanged}
+                        .pageSizes=${this.config.pageSize.available || [10, 25, 50]}
+                        pageSize="${this.config.pageSize.initial}"
+                        ?showPageSize=${this.config.customization.showPageSizeInButton}
+                        .icon=${this.config.icons?.pageSize}
+                        .menuAlign=${this.menuAlign}
+                        language="${this.language}"
+                    ></dile-crud-page-size>
+                `
+            } 
+            ${this.config.customization.disableSort
+                ? ''
+                : html`
+                    <dile-crud-sort-form
+                        id="elsort"
+                        class="action-controller"
+                        .sortOptions=${this.config.sort.options || []}
+                        .icon=${this.config.icons?.sort}
+                        .menuAlign=${this.menuAlign}
+                        sortField="${this.config.sort.initialSortField}"
+                        sortDirection="${this.config.sort.initialSortDirection || 'desc'}"
+                        @sort-changed=${this.sortFormChanged}
+                        language="${this.language}"
+                    ></dile-crud-sort-form>
+                `
+            }
+        `;
     }
 
     /** `true` when the resource config defines both the item view and the grid view. */
@@ -432,10 +793,13 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
      * @protected
      */
     get listViewSwitchTemplate() {
+        if (this.config.customization.listViewSwitchStyle === 'segmented') {
+            return this.listViewSegmentsTemplate;
+        }
         const label = this._viewMode === 'grid'
             ? this.listViewLabelComputed(this.config.labels.listViewAction, this.translations)
             : this.gridViewLabelComputed(this.config.labels.gridViewAction, this.translations);
-        const icon = this._viewMode === 'grid' ? 'material.list' : 'material.apps';
+        const icon = this._viewMode === 'grid' ? this.listViewIcon : this.gridViewIcon;
         return html`
             <div class="view-switch action-controller">
                 <dile-icon
@@ -456,6 +820,40 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 </dile-button>
             </div>
         `
+    }
+
+    /**
+     * Template of the view switch with both options visible (`customization.listViewSwitchStyle: 'segmented'`).
+     * @protected
+     */
+    get listViewSegmentsTemplate() {
+        const { labels } = this.config;
+        const options = [
+            { mode: 'item', icon: this.listViewIcon, label: this.listViewLabelComputed(labels.listViewAction, this.translations) },
+            { mode: 'grid', icon: this.gridViewIcon, label: this.gridViewLabelComputed(labels.gridViewAction, this.translations) },
+        ];
+        return html`
+            <div class="view-segments action-controller" role="group">
+                ${options.map(({ mode, icon, label }) => html`
+                    <button
+                        type="button"
+                        title=${label}
+                        aria-pressed=${this._viewMode === mode ? 'true' : 'false'}
+                        @click=${() => { this._viewMode = mode; }}
+                    ><dile-icon .icon=${icon} aria-hidden="true"></dile-icon><span>${label}</span></button>
+                `)}
+            </div>
+        `;
+    }
+
+    /** @private Icon of the list view. */
+    get listViewIcon() {
+        return this.config.icons?.listView ?? 'material.list';
+    }
+
+    /** @private Icon of the grid view. */
+    get gridViewIcon() {
+        return this.config.icons?.gridView ?? 'material.apps';
     }
 
     /**
@@ -694,9 +1092,23 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         }
     }
 
+    /** Removes the keyword and the active filters, except the hidden ones, and reloads the list from the first page. */
+    clearFilters() {
+        const names = this.listElement.filters.filter(filter => filter.active && !filter.hidden).map(filter => filter.name);
+        if (this.keyword) {
+            this.removeFilter({ detail: { name: 'keyword' } });
+        }
+        names.forEach(name => this.filtersElement?.removeFilter(name));
+    }
+
     /** @private Selects all the ids of the list. */
     crudSelectAll(e) {
         this.actionIds = e.detail.ids;
+    }
+
+    /** @private Keeps the data of the summary of the toolbar panel. */
+    listSummaryChanged(e) {
+        this._listSummary = e.detail;
     }
 
     /** @private Sets `batchLimit` from the list. */

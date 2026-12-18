@@ -53,6 +53,7 @@ Use the component.
 | `language` | `String` | `"en"` | The interface and feedback messages language. Available `"en"`, `"es"`. Fallback to `"en"`. |
 | `disableLoadOnStart` | `Boolean` | `false` | When `true`, the component does not trigger the initial loading of data on startup, allowing data loading to be managed manually. |
 | `viewMode` | `String` | `"item"` | `"item"` or `"grid"`. Only meaningful when **both** a grid (`config.grid.columns` or `config.templates.grid`) and an explicit `config.templates.item` are configured — in that case it decides which one renders. Ignored otherwise: with only one view configured, that one always renders. Normally set automatically by `dile-crud`'s [List/Grid View Switch](/crud/crud-component/#list-grid-view-switch) button; see [Rendering Modes](#rendering-modes). |
+| `hideSummary` | `Boolean` | `false` | Hides the active filters and the total of items, because another element shows them with the data of `crud-list-summary-changed`. The "select all" menu is kept. |
 
 ### Methods
 
@@ -87,6 +88,8 @@ The menu is keyboard accessible: open it with <kbd>Enter</kbd> on the "Select" b
 - **crud-list-batch-limit-changed**: Dispatched after each listing response, with `{ limit }` (the `batchLimit` getter). `dile-crud` uses it to pass the limit to `dile-crud-actions`.
 - **crud-select-all-error**: Dispatched when "select all matching" fails, with `{ msg }`: the server rejected the request (for example, more items than its limit) or returned a different number of ids than the listing. Listen to it to show the message to the user, as with `crud-action-error`.
 - **crud-list-sort-changed**: This event is dispatched every time `setSort()` is called, whether from a grid column header, the `dile-crud-sort-form` control, or programmatically. The event detail is `{ sortField, sortDirection }`. `dile-crud` listens for this to keep `dile-crud-sort-form` in sync with sorting done from a DataGrid.
+- **crud-list-summary-changed**: Dispatched when the total, the page size, the keyword or the filters of the list change. It does not bubble. The event detail is `{ numItems, pageSize, keyword, filters }`; `numItems` is `undefined` while the list loads.
+- **crud-list-clear-filters**: Dispatched when the button of the empty list that clears the filters is clicked (`customization.showEmptyClearFilters`). `dile-crud` clears them; with `dile-crud-list` on its own, listen to it to do it. Bubbles and is composed, no `detail`.
 - **crud-pagination-prev**: Dispatched when the previous page button is clicked. The list loads the previous page itself; listen to it to react to the navigation (scroll to top, analytics...). Bubbles and is composed, no `detail`.
 - **crud-pagination-next**: Dispatched when the next page button is clicked. The list loads the next page itself. Bubbles and is composed, no `detail`.
 
@@ -98,11 +101,17 @@ You can customize it using CSS Custom Properties.
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-crud-list-padding | Padding of the list | 0 0 1rem 0
+--dile-crud-list-background-color | Background color of the list | var(--dile-background-color, #ffffff)
+--dile-crud-list-border | Border of the list | none
+--dile-crud-list-border-radius | Border radius of the list. The summary bar, the first element, also gets it in its top corners | 0
+--dile-crud-list-box-shadow | Box shadow of the list | none
 --dile-crud-list-summary-background-color | Background color of the summary section | var(--dile-primary-light-color, #999)
 --dile-crud-list-summary-color | Text color of the summary section | var(--dile-on-primary-light-color, #fff)
 --dile-crud-list-summary-font-size | Font size of the summary section | 0.8rem
 --dile-crud-list-summary-border-bottom | Border bottom of the summary section | 1px solid #ccc
 --dile-crud-list-summary-padding | Padding of the summary section | 0.4rem 1rem
+--dile-crud-list-summary-margin-bottom | Space below the summary bar | 0.5rem
+--dile-crud-list-summary-justify-content | `justify-content` of the summary bar from 500px. With `space-between`, the total goes to the right | flex-start
 --dile-crud-list-page-loading-opacity | Opacity of the items while another page is loading | 0.5
 --dile-crud-list-pagination-margin-top | Top margin of the pagination section | 1rem
 --dile-crud-filters-list-margin | Margin of the filters list container | 0 0.5rem
@@ -110,6 +119,31 @@ Custom property | Description | Default
 --dile-crud-list-filters-list-margin | Margin of the filters list inside dile-crud-list | 0
 --dile-crud-list-empty-padding | Padding of the empty list message | 3rem 1rem
 --dile-crud-list-empty-text-align | Text alignment of the empty list message | center
+--dile-crud-list-empty-icon-size | Size of the icon of the empty list (`icons.empty`) | 1.5rem
+--dile-crud-list-empty-icon-color | Color of the icon of the empty list | #303030
+--dile-crud-list-empty-icon-circle-size | Size of the circle of the icon of the empty list | 3rem
+--dile-crud-list-empty-icon-background-color | Background color of the circle of the icon of the empty list | #eee
+--dile-crud-list-empty-icon-border | Border of the circle of the icon of the empty list | none
+--dile-crud-list-empty-title-font-size | Font size of the title of the empty list | inherit
+--dile-crud-list-empty-title-font-weight | Font weight of the title of the empty list | inherit
+--dile-crud-list-empty-title-color | Color of the title of the empty list | inherit
+--dile-crud-list-empty-title-margin | Margin of the title of the empty list | 1em 0
+--dile-crud-list-empty-description-font-size | Font size of the description of the empty list | 0.9rem
+--dile-crud-list-empty-description-color | Color of the description of the empty list | inherit
+--dile-crud-list-empty-description-margin | Margin of the description of the empty list | 0 auto 1em
+--dile-crud-list-empty-description-max-width | Maximum width of the description of the empty list | 24rem
+--dile-crud-list-empty-button-background-color | Background color of the button of the empty list | --dile-button-background-color or the default of dile-button
+--dile-crud-list-empty-button-text-color | Text color of the button of the empty list | --dile-button-text-color or the default of dile-button
+--dile-crud-list-empty-button-border-width | Border width of the button of the empty list | --dile-button-border-width or the default of dile-button
+--dile-crud-list-empty-button-border-color | Border color of the button of the empty list | --dile-button-border-color or the default of dile-button
+--dile-crud-list-empty-button-border-radius | Border radius of the button of the empty list | --dile-button-border-radius or the default of dile-button
+--dile-crud-list-empty-button-hover-background-color | Background color on hover of the button of the empty list | --dile-button-hover-background-color or the default of dile-button
+--dile-crud-list-empty-button-hover-text-color | Text color on hover of the button of the empty list | --dile-button-hover-text-color or the default of dile-button
+--dile-crud-list-empty-button-hover-border-color | Border color on hover of the button of the empty list | --dile-button-hover-border-color or the default of dile-button
+--dile-crud-list-empty-button-font-size | Font size of the button of the empty list | --dile-button-font-size or the default of dile-button
+--dile-crud-list-empty-button-font-weight | Font weight of the button of the empty list | --dile-button-font-weight or the default of dile-button
+--dile-crud-list-empty-button-padding-y | Vertical padding of the button of the empty list | --dile-button-padding-y or the default of dile-button
+--dile-crud-list-empty-button-padding-x | Horizontal padding of the button of the empty list | --dile-button-padding-x or the default of dile-button
 --dile-crud-list-elements-container-template-columns | CSS grid template columns for the elements container | 1fr
 --dile-crud-list-elements-container-gap | Gap between elements in the container | 0
 --dile-icon-color | Icon color in pagination navigation buttons | var(--dile-on-secondary-color, #fff)
@@ -118,12 +152,42 @@ Custom property | Description | Default
 --dile-secondary-dark-color | Background color on hover for pagination navigation buttons | #fff
 --dile-crud-pagination-nav-button-disabled-icon-color | Icon color when pagination button is disabled | #f5f5f5
 --dile-crud-pagination-nav-button-disabled-background-color | Background color when pagination button is disabled | #ddd
+--dile-crud-pagination-footer-padding | Padding of the pagination footer (`customization.paginationLayout: 'footer'`) | 0.75rem 1rem
+--dile-crud-pagination-footer-background-color | Background color of the pagination footer | transparent
+--dile-crud-pagination-footer-border-top | Line above the pagination footer | 1px solid #ddd
+--dile-crud-pagination-footer-gap | Gap between the two sides of the pagination footer | 0.5rem 1rem
+--dile-crud-pagination-footer-font-size | Font size of the pagination footer | 0.8rem
+--dile-crud-pagination-footer-font-weight | Font weight of the pagination footer | normal
+--dile-crud-pagination-footer-color | Text color of the pagination footer | inherit
+--dile-crud-pagination-button-size | Width and height of the buttons of the pagination footer | 2rem
+--dile-crud-pagination-button-gap | Space between the page and the buttons of the pagination footer | 0.5rem
+--dile-crud-pagination-button-border | Border of the buttons of the pagination footer | 1px solid #ccc
+--dile-crud-pagination-button-border-radius | Border radius of the buttons of the pagination footer | 0.25rem
+--dile-crud-pagination-button-background-color | Background color of the buttons of the pagination footer | transparent
+--dile-crud-pagination-button-color | Icon color of the buttons of the pagination footer | #303030
+--dile-crud-pagination-button-icon-size | Icon size of the buttons of the pagination footer | 1.25rem
+--dile-crud-pagination-button-hover-background-color | Background color of the buttons of the pagination footer on hover | #f1f5f9
+--dile-crud-pagination-button-disabled-opacity | Opacity of the disabled buttons of the pagination footer | 0.4
+--dile-crud-pagination-button-focus-outline-color | Outline color of the focused pagination button | #2563eb
 --dile-crud-select-all-checkbox-color | Checkbox icon color in select all button | --dile-button-icon-color or --dile-on-primary-color or #ffffff
 --dile-crud-select-all-checkbox-size | Checkbox icon size in select all | 1.5rem
 --dile-crud-select-all-overlay-checkbox-color | Checkbox icon color in select all overlay menu | #303030
 --dile-crud-select-all-overlay-checkbox-disabled-color | Icon color of the disabled options in select all overlay menu | #c0c0c0
 --dile-crud-select-all-limit-font-size | Font size of the message below an option over the limit in select all overlay menu | 0.8rem
 --dile-crud-select-all-limit-color | Color of the message below an option over the limit in select all overlay menu | inherit
+--dile-crud-select-all-background-color | Background color of the "select all" button | --dile-button-background-color or the default of dile-button
+--dile-crud-select-all-text-color | Text color of the "select all" button | --dile-button-text-color or the default of dile-button
+--dile-crud-select-all-border-width | Border width of the "select all" button | --dile-button-border-width or the default of dile-button
+--dile-crud-select-all-border-color | Border color of the "select all" button | --dile-button-border-color or the default of dile-button
+--dile-crud-select-all-border-radius | Border radius of the "select all" button | --dile-button-border-radius or the default of dile-button
+--dile-crud-select-all-hover-background-color | Background color of the "select all" button on hover | --dile-button-hover-background-color or the default of dile-button
+--dile-crud-select-all-hover-text-color | Text color of the "select all" button on hover | --dile-button-hover-text-color or the default of dile-button
+--dile-crud-select-all-hover-border-color | Border color of the "select all" button on hover | --dile-button-hover-border-color or the default of dile-button
+--dile-crud-select-all-font-size | Font size of the "select all" button | var(--dile-crud-list-options-font-size, 1rem)
+--dile-crud-select-all-font-weight | Font weight of the "select all" button | var(--dile-crud-list-options-font-weight, bold)
+--dile-crud-select-all-padding-y | Vertical padding of the "select all" button | var(--dile-crud-list-options-padding-y, 0.5rem)
+--dile-crud-select-all-padding-x | Horizontal padding of the "select all" button | var(--dile-crud-list-options-padding-x, 0.8rem)
+--dile-crud-select-all-arrow-size | Size of the arrow of the "select all" button | var(--dile-crud-select-all-checkbox-size, 1.5rem)
 --dile-crud-select-all-separator-color | Color of the line above the "Clear selection" option in select all overlay menu | #ddd
 --dile-crud-select-all-focus-outline-color | Outline color of the focused option in select all overlay menu | #2563eb
 --dile-crud-data-grid-margin-top | Data grid component margin top | 0.25rem
@@ -189,7 +253,7 @@ Property | Type | Default | Description
 `emptyMessage` | String | `'No data available'` | Message shown when there are no rows.
 `selectable` | Boolean | `!config.customization.hideCheckboxSelection` | Overrides the global checkbox-selection setting for this grid specifically.
 `hideActionsColumn` | Boolean | `false` | Suppresses the automatic `Actions` column entirely.
-`actionsColumnHeader` | String | `config.labels.actionsHeader` or `'Actions'` | Header text for the auto-injected `Actions` column.
+`actionsColumnHeader` | String | `config.labels.actionsHeader` or `translations.actions_label` (`'Actions'`) | Header text for the auto-injected `Actions` column.
 `actionsColumnWidth` | String | `'110px'` | Width of the auto-injected `Actions` column.
 `actionsColumnAlign` | `'left' \| 'center' \| 'right'` | `'right'` | Alignment of the auto-injected `Actions` column.
 `actionsColumnSticky` | `true \| 'left' \| 'right'` | — | Pins the auto-injected `Actions` column, same semantics as a column's `sticky` property above.

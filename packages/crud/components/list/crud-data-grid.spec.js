@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { CrudConfigBuilder } from '../../lib/CrudConfigBuilder.js';
 import './crud-data-grid.js';
 import '@dile/ui/components/data-grid/data-grid.js';
@@ -87,6 +87,12 @@ describe('dile-crud-data-grid', () => {
 
     const actionsColumn = el.columns[el.columns.length - 1];
     expect(actionsColumn.header).toBe('Manage');
+  });
+
+  it('translates the header of the actions column', async () => {
+    const el = await createGrid({ grid: { columns: sampleColumns } });
+    el.language = 'es';
+    await vi.waitFor(() => expect(el.columns.at(-1).header).toBe('Acciones'));
   });
 
   it('renders dile-crud-item-actions in the Actions column wired with .item and .config', async () => {

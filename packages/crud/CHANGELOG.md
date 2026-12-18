@@ -2,6 +2,38 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- `dile-crud`: `subheading` property, a text below the title.
+- `dile-crud`: custom properties to style the header: `--dile-crud-header-margin-bottom`, `--dile-crud-subheading-*` (font size, font weight, color and margin) and, for the insert button only, `--dile-crud-insert-button-*` (background, text and border colors, also on hover, border width and radius, font weight and box shadow). By default everything looks the same.
+- `dile-crud`: `customization.toolbarLayout` option. With `'panel'`, the search box and the buttons go together in a panel between the header and the list, customizable with `--dile-crud-toolbar-panel-*`. The default, `'bar'`, is the layout it had.
+- `dile-crud`: the search box has a placeholder (`labels.searchPlaceholder`), can have its icon on the left (`customization.searchIconPosition: 'left'`, which needs `@dile/ui` 4.10.0) and its own `--dile-crud-search-*` custom properties: maximum width, background and border colors, border radius, padding, font size, and icon size and color.
+- Resource config: `customization.listSummaryPlacement`. With `'toolbar'` (and `toolbarLayout: 'panel'`), `dile-crud` shows the active filters and the total of items at the bottom of the toolbar panel instead of in the list, customizable with `--dile-crud-toolbar-summary-*`.
+- Resource config: `labels.countSummary`, a function with the text of the total of items, and `labels.noActiveFilters`, the text of the toolbar panel without active filters.
+- `dile-crud-list`: `hideSummary` property and `crud-list-summary-changed` event, to show the active filters and the total in another element.
+- `dile-crud-list`: custom properties to show the list as a card, `--dile-crud-list-background-color`, `--dile-crud-list-border`, `--dile-crud-list-border-radius` and `--dile-crud-list-box-shadow`, and for the summary bar, `--dile-crud-list-summary-margin-bottom` and `--dile-crud-list-summary-justify-content`.
+- `dile-crud-list`: `--dile-crud-select-all-*` custom properties for the "select all" button only (colors, border, font, padding and arrow size), and `icons.selectAllArrow` in the resource config to replace its arrow.
+- Resource config: `customization.showItemActionLabels`, to show the text of the edit, delete and restore buttons of each item next to their icon. The texts can be replaced with `labels.editItemAction`, `labels.deleteItemAction` and `labels.restoreItemAction`, and the icons with `icons.edit`, `icons.delete` and `icons.restore`. The text is customizable with `--dile-crud-list-item-action-button-font-size`, `-font-weight` and `-icon-separation`, and `--dile-crud-list-item-edit-text-color` and the like.
+- Resource config: `customization.paginationLayout`. With `'footer'`, the list has a footer with the number of items on the left (`labels.shownItems`), and the current page and the buttons on the right, which can be used with the keyboard. It is customizable with `--dile-crud-pagination-footer-*` and `--dile-crud-pagination-button-*`. The default, `'centered'`, is the pagination it had. In both, `icons.prevPage` and `icons.nextPage` replace the icons.
+- Empty list: `icons.empty` in the resource config shows an icon, and `labels.emptyTitle`, `labels.emptyDescription`, `labels.emptyFilteredTitle` and `labels.emptyFilteredDescription` set the texts, different when there are active filters. Customizable with `--dile-crud-list-empty-*`.
+- Resource config: `customization.showEmptyClearFilters`. When the list is empty because of the keyword or the filters, it says so and has a button to clear them instead of the insert button. `dile-crud` has a `clearFilters()` method, and `dile-crud-list` dispatches `crud-list-clear-filters`.
+- `dile-crud-list-item`: `config` and `language` properties, passed to the item actions.
+- Toolbar buttons of `dile-crud` (filters, page size, sort and batch actions): `--dile-crud-action-*` custom properties for the border, hover colors, and icon size and separation, also for the round buttons of narrow screens (`--dile-crud-action-round-icon-size` and `--dile-crud-action-round-icon-padding`), and `--dile-crud-list-options-menu-*` for the background, text color and padding of their menus.
+- Resource config: `icons`, to replace the icons of the insert, filters, page size, sort and batch actions buttons, and of the list / grid view switch.
+- Resource config: `customization.showPageSizeInButton`, to show the current size in the page size button, like "Page (25)".
+- Resource config: `customization.listViewSwitchStyle`. With `'segmented'`, the list / grid view switch of `dile-crud` shows both options with the current one selected, customizable with `--dile-crud-view-segments-*`. The default, `'button'`, is the button it had.
+- `dile-crud-list-options`, `dile-crud-filters`, `dile-crud-page-size`, `dile-crud-sort-form` and `dile-crud-actions`: `menuAlign` property (`"right"` or `"left"`), and `icon` in the ones that didn't have it.
+- Titles of `dile-crud` and of the insert, update, detail and single components: `--dile-crud-h1-color`, `--dile-crud-h1-line-height` and `--dile-crud-h1-letter-spacing` custom properties.
+
+### Fixed
+
+- `dile-crud-list`: the buttons to go to the previous and next page can be used with the keyboard and have an accessible name. Before, they only worked with a click.
+- `dile-crud-item-actions`: the accessible names of the edit, delete and restore buttons are translated. Before, they were always in English. If your tests look for the buttons by name in another language, update them.
+- `dile-crud-list`: the header of the actions column of the grid is translated, like "Acciones" in Spanish. Before, it was always "Actions". `grid.actionsColumnHeader` and `labels.actionsHeader` still replace it.
+- Toolbar buttons: on narrow screens, the round icons use `--dile-on-crud-action-color`, as documented. Before, they were always white.
+
 ## 3.3.0 - 2026-12-17
 
 ### Added

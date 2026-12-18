@@ -50,6 +50,25 @@ describe('dile-input-search', () => {
     expect(el.shadowRoot.querySelector('input').getAttribute('aria-describedby')).toBe('error-msg');
   });
 
+  it('with icon-position="left" keeps the search icon and shows the clear button only with a keyword', async () => {
+    const el = await renderInputSearch('<dile-input-search icon-position="left"></dile-input-search>');
+    const box = el.shadowRoot.querySelector('.search-box');
+    expect(box.firstElementChild.icon).toBe('material.search');
+    expect(el.shadowRoot.querySelector('button')).toBeNull();
+
+    el.value = 'lit';
+    await el.updateComplete;
+    expect(box.firstElementChild.icon).toBe('material.search');
+    const button = el.shadowRoot.querySelector('button');
+    expect(button.getAttribute('aria-label')).toBe('Clear search');
+
+    button.click();
+    await el.updateComplete;
+    expect(el.value).toBe('');
+    expect(el.shadowRoot.querySelector('button')).toBeNull();
+    expect(el.shadowRoot.activeElement).toBe(el.shadowRoot.querySelector('input'));
+  });
+
   it('labels the button in English by default, with configurable texts', async () => {
     const el = await renderInputSearch('<dile-input-search></dile-input-search>');
     const button = el.shadowRoot.querySelector('button');

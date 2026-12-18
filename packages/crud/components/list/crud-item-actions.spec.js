@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { html } from 'lit';
 import { CrudConfigBuilder } from '../../lib/CrudConfigBuilder.js';
 import { DileCrudItemActions } from './src/DileCrudItemActions.js';
@@ -118,5 +118,41 @@ describe('dile-crud-item-actions', () => {
       item: sampleItem,
       itemId: 'computed-10',
     });
+  });
+
+  async function createActions({ item = sampleItem, language = 'en', ...options } = {}) {
+    const el = document.createElement('dile-crud-item-actions');
+    el.item = item;
+    el.language = language;
+    el.config = new CrudConfigBuilder('https://example.test/api/items', options).getConfig();
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(el.translations.restore_label).toBeTruthy());
+    await el.updateComplete;
+    return el;
+  }
+
+  const button = (el, name) => el.shadowRoot.querySelector(`dile-button.${name}`);
+
+  it('only shows icons by default, with a translated accessible name', async () => {
+    const el = await createActions({ language: 'es' });
+    expect(button(el, 'edit').textContent.trim()).toBe('');
+    expect(button(el, 'edit').label).toBe('Editar');
+    expect(button(el, 'delete').label).toBe('Borrar');
+
+    const deleted = await createActions({ language: 'es', item: deletedItem });
+    expect(button(deleted, 'restore').label).toBe('Restaurar');
+  });
+
+  it('shows the texts with customization.showItemActionLabels', async () => {
+    const el = await createActions({ customization: { showItemActionLabels: true }, labels: { deleteItemAction: 'Remove' } });
+    expect(button(el, 'edit').textContent.trim()).toBe('Edit');
+    expect(button(el, 'delete').textContent.trim()).toBe('Remove');
+    expect(button(el, 'delete').label).toBe('Remove');
+  });
+
+  it('replaces the icons with the ones of the config', async () => {
+    const el = await createActions({ icons: { edit: 'lucide.pencil' } });
+    expect(button(el, 'edit').icon).toBe('lucide.pencil');
+    expect(button(el, 'delete').icon).toBe('material.delete');
   });
 });
