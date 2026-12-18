@@ -281,6 +281,8 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
                 margin: 0.7rem;
             }
             .insertButtonContainer {
+                /* Without a title it would be placed in the first column, leaving the gap at its side */
+                grid-column: 2;
                 display: flex;
                 justify-content: flex-end;
                 /* The outer values, read here because the rule below sets the same properties on dile-button */

@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Fixed
+
+- `dile-crud`: without a `heading`, the insert button is aligned with the right side of the toolbar and the list. It had a gap of `1rem`.
+
 ## 3.5.0 - 2026-12-18
 
 ### Added

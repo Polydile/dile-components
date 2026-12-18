@@ -1075,6 +1075,15 @@ describe('dile-crud heading', () => {
     expect(el.shadowRoot.querySelector('h1 + .subheading').textContent).toBe('All the countries');
   });
 
+  it('aligns the insert button with the right side of the header, with and without a title', async () => {
+    for (const attributes of [{}, { heading: 'Countries' }]) {
+      const el = await renderHeader(attributes);
+      const right = (selector) => el.shadowRoot.querySelector(selector).getBoundingClientRect().right;
+      expect(right('.insertButtonContainer dile-button')).toBeCloseTo(right('header'), 0);
+      el.remove();
+    }
+  });
+
   it('styles the insert button with its own custom properties, then with those of dile-button', async () => {
     const el = await renderHeader({ style: '--dile-button-background-color: rgb(1, 2, 3); --dile-button-border-radius: 7px' });
     const insertButton = el.shadowRoot.querySelector('.insertButtonContainer dile-button');
