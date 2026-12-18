@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 0.7.0 - 2026-12-18
 
 ### Changed
 

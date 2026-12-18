@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.10.0 - 2026-12-18
 
 - `dile-chip`: `--dile-chip-icon-separation` custom property (default `20px`), the space between the text and the icon.
 - `dile-input-search`: `iconPosition` property (attribute `icon-position`). With `"left"` the search icon is always visible on the left and the clear button appears on the right when there is a keyword. By default it looks the same.

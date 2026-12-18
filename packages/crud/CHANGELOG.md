@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 3.4.0 - 2026-12-18
 
 ### Added
 
@@ -34,6 +34,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ### Changed
 
+- It needs `@dile/ui` 4.10.0 or later (peer dependency). Update both packages together.
 - `CrudConfigBuilder`: the config is merged the first time `getConfig()` is called, instead of in the constructor. If you change the object you passed to it, do it before that call.
 
 ### Fixed
