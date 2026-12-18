@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-menu-overlay`, `dile-popover` and the other overlays: opening an overlay no longer closes the one that contains it when its content comes from a slot of another component, like a date picker in the filters menu of `dile-crud`.
+
 ## 4.11.0 - 2026-12-18
 
 - New `dile-segmented-control` component, with `dile-segment`: joined buttons to choose one of a few options, with texts, icons or both. The background of the selected option slides to the new one. It is also a form field, for native forms and `DileForm`.

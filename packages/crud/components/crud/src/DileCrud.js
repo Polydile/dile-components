@@ -622,7 +622,7 @@ export class DileCrud extends DileI18nMixin(DileCrudMixin(LitElement)) {
         return html`
             <div class="toolbar-summary" @dile-chip-icon-click=${this.removeFilter}>
                 ${hasFilters
-                    ? html`<dile-crud-filters-list keyword=${keyword} .filters=${filters}></dile-crud-filters-list>`
+                    ? html`<dile-crud-filters-list keyword=${keyword} .filters=${filters} .language=${this.language}></dile-crud-filters-list>`
                     : labels.noActiveFilters ? html`<span class="no-filters">${labels.noActiveFilters}</span>` : ''
                 }
                 ${customization.hideCountSummary

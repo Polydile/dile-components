@@ -24,6 +24,7 @@ const baseConfig = {
     columns: [
       { field: 'name', header: 'Nombre', sortable: true },
       { field: 'type', header: 'Tipo' },
+      { field: 'created', header: 'Alta' },
     ],
   },
   pageSize: {
@@ -48,6 +49,39 @@ const baseConfig = {
       options: [
         { value: 'Particular', label: 'Particular' },
         { value: 'Empresa', label: 'Empresa' },
+      ],
+    },
+    {
+      name: 'created_from',
+      label: 'Alta desde',
+      active: false,
+      value: '',
+      type: 'date',
+      firstDayOfWeek: 1,
+    },
+    {
+      name: 'created_to',
+      label: 'Alta hasta',
+      active: false,
+      value: '',
+      type: 'date',
+      firstDayOfWeek: 1,
+    },
+    {
+      name: 'created',
+      label: 'Fecha de alta',
+      active: false,
+      value: '',
+      type: 'date_range',
+      firstDayOfWeek: 1,
+      quickRanges: [
+        'last30Days',
+        'thisMonth',
+        {
+          label: 'Últimos 3 meses',
+          range: (today) => ({ start: new Date(today.getFullYear(), today.getMonth() - 3, today.getDate()), end: today }),
+        },
+        'thisYear',
       ],
     },
   ],

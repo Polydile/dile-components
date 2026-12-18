@@ -2,6 +2,16 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- `dile-crud`: two new types of filters in `availableFilters`. `date` selects one date with `dile-datepicker`, for filters like "from", "to" or an exact day, and `date_range` selects a start and an end with `dile-date-range-picker`, with optional quick ranges like "Last 30 days". Their values are `YYYY-MM-DD` and `YYYY-MM-DD/YYYY-MM-DD`, and your API has to apply them. Their chips show the label and the dates in the format of the language.
+
+### Changed
+
+- New dependency: `@dile/utils`, which has the date components. It is installed with the package.
+
 ## 3.5.1 - 2026-12-18
 
 ### Fixed

@@ -10,6 +10,7 @@ import '../crud-select-all.js';
 import '../crud-list-service.js';
 import '../crud-data-grid.js';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
+import { filterToRequest } from '../../../lib/dateFilters.js';
 import { countSummaryText } from '../../../lib/countSummaryText.js';
 import { hasGridView, hasItemView } from '../../../lib/listViewMode.js';
 
@@ -490,6 +491,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
             <dile-crud-filters-list
                 keyword="${this.keyword}"
                 .filters="${this.filters}"
+                .language=${this.language}
             ></dile-crud-filters-list>
         `
     }
@@ -923,7 +925,7 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
       } else {
         let data = {
             keyword: this.keyword,
-            filters: this.filters,
+            filters: this.filters.map(filterToRequest),
         }
         // The server applies the same order as the listing, in case it truncates the ids
         if (this.sort?.sortField) {

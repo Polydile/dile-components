@@ -592,6 +592,21 @@ describe('dile-menu-overlay', () => {
       expect(isOpened(parent)).toBe(true);
     });
 
+    it('does not close its parent overlay when it opens inside the slot of another component', async () => {
+      document.body.innerHTML = '<div id="host"><dile-menu-overlay id="child"><button slot="trigger">2</button><div slot="content">2</div></dile-menu-overlay></div>';
+      const root = document.getElementById('host').attachShadow({ mode: 'open' });
+      root.innerHTML = '<dile-menu-overlay><button slot="trigger">1</button><div slot="content"><slot></slot></div></dile-menu-overlay>';
+      const parent = root.querySelector('dile-menu-overlay');
+      const child = document.getElementById('child');
+      await parent.updateComplete;
+      await child.updateComplete;
+      parent.open();
+      await wait(100);
+      child.open();
+      await wait(100);
+      expect([isOpened(parent), isOpened(child)]).toEqual([true, true]);
+    });
+
     it('sets the ARIA of the trigger with triggerAria', async () => {
       const el = await renderMenuOverlay(`
         <dile-menu-overlay triggerAria panelRole="dialog" panelLabel="Details">

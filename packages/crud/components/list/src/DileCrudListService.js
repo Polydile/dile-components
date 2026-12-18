@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
+import { filterToRequest } from '../../../lib/dateFilters.js';
 
 /**
  * Non-visual element of `dile-crud-list` that requests the records to the API, with the keyword,
@@ -77,7 +78,7 @@ export class DileCrudListService extends DileI18nMixin(LitElement) {
     this.delayTimer = null;
     // Normalize filter types: select_ajax → select for backend compatibility
     const normalizedFilters = this.filters.map(filter => ({
-      ...filter,
+      ...filterToRequest(filter),
       type: filter.type === 'select_ajax' ? 'select' : filter.type
     }));
     let data = {

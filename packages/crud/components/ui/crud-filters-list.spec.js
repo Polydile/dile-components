@@ -75,6 +75,16 @@ describe('dile-crud-filters-list', () => {
     expect(chipLabels(el)).toEqual(['Tag']);
   });
 
+  it('shows the label and the date of the date filters, in the format of the language', async () => {
+    const el = await renderList([
+      { name: 'from', label: 'From', type: 'date', active: true, value: '2026-03-05', locale: 'es' },
+      { name: 'created', label: 'Created', type: 'date_range', active: true, value: '2026-01-01/2026-01-31', locale: 'en-US' },
+      { name: 'day', label: 'Day', type: 'date_range', active: true, value: '2026-01-02/2026-01-02', locale: 'en-US', showLabelInChip: false },
+      { name: 'wrong', label: 'Wrong', type: 'date', active: true, value: 'abc' },
+    ]);
+    expect(chipLabels(el)).toEqual(['From: 05/03/2026', 'Created: 01/01/2026 – 01/31/2026', '01/02/2026', 'Wrong']);
+  });
+
   it('does not render inactive or hidden filters', async () => {
     const el = await renderList([
       selectAjaxFilter({ active: false, value: '' }),

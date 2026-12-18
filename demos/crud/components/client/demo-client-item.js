@@ -16,7 +16,7 @@ export class DemoClientItem extends LitElement {
   }
 
   render() {
-    return html`${this.client.name} - ${this.client.type}`;
+    return html`${this.client.name} - ${this.client.type} (${this.client.created})`;
   }
 }
 if (!customElements.get('demo-client-item')) {

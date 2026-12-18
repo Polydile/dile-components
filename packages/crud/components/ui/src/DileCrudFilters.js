@@ -3,10 +3,12 @@ import '@dile/iconlib/material-icons/filter-alt.js';
 import '../crud-filters-form.js';
 import '../crud-list-options.js'
 import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
+import { isDateFilter } from '../../../lib/dateFilters.js';
 
 /**
  * Filters control of the CRUD toolbar: a `dile-crud-list-options` button that opens a form with
- * the filters of the resource config (`availableFilters`: checkboxes, selects and ajax selects).
+ * the filters of the resource config (`availableFilters`: checkboxes, selects, ajax selects,
+ * dates and date ranges).
  *
  * @fires filters-changed - When the user changes a filter, or `removeFilter()` is called. Bubbles and is composed. `detail`: `{ filters }`: the filters array, with the `value`, `active` (and `valueLabel` for `select_ajax`) of each filter updated.
  * @fires filters-display-changed - When the label of the selected option of a `select_ajax` filter becomes known, so the chips can show it without reloading the list. Bubbles and is composed. `detail`: `{ filters }`.
@@ -75,6 +77,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
             <dile-crud-filters-form 
                 id="elform"
                 .filters=${this.filters} 
+                .language=${this.language}
                 @dile-form-changed=${this.filtersChanged}
                 @dile-select-ajax-data-loaded=${this.selectAjaxDataLoaded}
             ></dile-crud-filters-form>
@@ -82,7 +85,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
     }
 
     /**
-     * Clears a filter (unchecks it or resets its select) and dispatches `filters-changed`.
+     * Clears a filter (unchecks it, or resets its select or its date) and dispatches `filters-changed`.
      * @param {string} filterName - Name of the filter.
      */
     removeFilter(filterName) {
@@ -93,8 +96,8 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
 
         this.filters = this.filters.map(filter => {
             if (filter.name === filterName) {
-                const isSelectType = filter.type === 'select' || filter.type === 'select_ajax';
-                this.setFilterValue(filter, isSelectType ? '' : false);
+                const isEmptyText = ['select', 'select_ajax'].includes(filter.type) || isDateFilter(filter);
+                this.setFilterValue(filter, isEmptyText ? '' : false);
             }
             return filter;
         });
@@ -121,6 +124,8 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
     setFilterValue(filter, value, valueLabel = '') {
         switch (filter.type) {
             case 'select':
+            case 'date':
+            case 'date_range':
                 filter.active = value !== '';
                 filter.value = value;
                 break;

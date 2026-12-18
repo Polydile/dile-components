@@ -1,5 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import '../crud-filters-list-item.js';
+import { resolveLanguage } from '@dile/ui/lib/language/language.js';
+import { dateFilterText } from '../../../lib/dateFilters.js';
 
 /**
  * Chips of the active filters and the search keyword, used inside `dile-crud-list`.
@@ -25,6 +27,7 @@ export class DileCrudFiltersList extends LitElement {
         filters: { type: Array },
         keyword: { type: String },
         hiddenFilters: { type: Array },
+        language: { type: String },
       };
     }
 
@@ -66,6 +69,11 @@ export class DileCrudFiltersList extends LitElement {
                     return filter.label;
                 }
                 break;
+            case 'date':
+            case 'date_range':
+                valueLabel = dateFilterText(filter, resolveLanguage(this, filter.locale || this.language, 'en-GB'));
+                // A date alone doesn't say if it is a start, an end...: the label is shown by default
+                return valueLabel && filter.showLabelInChip === false ? valueLabel : [filter.label, valueLabel].filter(Boolean).join(': ');
             default:
                 return filter.label;
         }

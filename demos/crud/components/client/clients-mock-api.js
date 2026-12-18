@@ -12,10 +12,18 @@ const names = [
 ];
 const companies = /^(Talleres|Panadería|Clínica|Gestoría|Librería|Óptica|Academia|Ferretería|Estudio|Viveros|Transportes|Hotel|Imprenta)/;
 
+// "YYYY-MM-DD" of some days ago, so the date filters always find clients
+const daysAgo = (days) => {
+  const now = new Date();
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+};
+
 let clients = names.map((name, index) => ({
   id: index + 1,
   name,
   type: companies.test(name) ? 'Empresa' : 'Particular',
+  created: daysAgo(index * 13),
 }));
 let nextId = clients.length + 1;
 
@@ -28,9 +36,15 @@ const invalid = (errors) => delay({ response: { status: 422, data: { message: 'R
 
 function search({ keyword = '', filters = [], sortField, sortDirection }) {
   const text = keyword.toLowerCase();
-  const type = filters.find(filter => filter.name === 'type' && filter.active)?.value;
+  const valueOf = (name) => filters.find(filter => filter.name === name && filter.active)?.value;
+  const type = valueOf('type');
+  const from = valueOf('created_from');
+  const to = valueOf('created_to');
+  const [start, end] = (valueOf('created') || '').split('/');
   const found = clients.filter(client =>
     (!text || `${client.name} ${client.type}`.toLowerCase().includes(text)) && (!type || client.type === type)
+    && (!from || client.created >= from) && (!to || client.created <= to)
+    && (!start || (client.created >= start && client.created <= end))
   );
   if (sortField) {
     const sign = sortDirection === 'desc' ? -1 : 1;
@@ -80,7 +94,7 @@ window.axiosInstance = {
     }
     const errors = validate(data);
     if (errors) return invalid(errors);
-    const client = { id: nextId++, name: data.name, type: data.type };
+    const client = { id: nextId++, name: data.name, type: data.type, created: daysAgo(0) };
     clients = [client, ...clients];
     return ok('Cliente creado', { ...client });
   },

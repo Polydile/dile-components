@@ -1,11 +1,16 @@
-// True when node is inside ancestor, crossing shadow roots.
+// Parent of a node as it is rendered: the slot it is assigned to, its parent node or the host of its shadow root.
+function flatParent(node) {
+  return node?.assignedSlot || node?.parentNode || node?.host;
+}
+
+// True when node is inside ancestor, crossing shadow roots and slots.
 function isComposedAncestor(ancestor, node) {
-  let current = node?.parentNode || node?.host;
+  let current = flatParent(node);
   while (current) {
     if (current === ancestor) {
       return true;
     }
-    current = current.parentNode || current.host;
+    current = flatParent(current);
   }
   return false;
 }
