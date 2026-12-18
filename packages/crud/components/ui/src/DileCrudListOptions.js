@@ -22,6 +22,10 @@ import '@dile/ui/components/menu-overlay/menu-overlay.js';
  * @cssprop --dile-crud-action-round-icon-size - Icon size of the round button on narrow screens. Defaults to `--dile-icon-size`, then `24px`.
  * @cssprop [--dile-crud-action-round-icon-padding=0.5rem] - Space around the icon of the round button on narrow screens.
  * @cssprop --dile-crud-action-icon-separation - Space between the icon and the text of the trigger button. Defaults to `--dile-button-icon-separation`, then the default of `dile-button`.
+ * @cssprop --dile-crud-menu-background-color - Background color of the panel of the menus. Defaults to `--dile-menu-overlay-background-color`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-color - Text color of the panel of the menus. Defaults to `--dile-menu-overlay-color`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-border-radius - Border radius of the panel of the menus. Defaults to `--dile-menu-overlay-border-radius`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-box-shadow - Box shadow of the panel of the menus. Defaults to `--dile-menu-overlay-box-shadow`, then the default of `dile-menu-overlay`.
  * @cssprop --dile-crud-list-options-menu-background-color - Background color of the menu. Defaults to `--dile-primary-light-color`.
  * @cssprop --dile-crud-list-options-menu-color - Text color of the menu. Defaults to `--dile-on-primary-light-color`.
  * @cssprop [--dile-crud-list-options-menu-padding=0.5rem] - Padding of the menu.
@@ -39,6 +43,10 @@ export class DileCrudListOptions extends LitElement {
                 display: block;
                 --dile-icon-color: #fff;
                 /* The outer values, read here because dile-button gets the same properties below */
+                --_outer-menu-background-color: var(--dile-menu-overlay-background-color);
+                --_outer-menu-color: var(--dile-menu-overlay-color);
+                --_outer-menu-border-radius: var(--dile-menu-overlay-border-radius);
+                --_outer-menu-box-shadow: var(--dile-menu-overlay-box-shadow);
                 --_round-icon-size: var(--dile-icon-size);
                 --_round-icon-padding: var(--dile-icon-rounded-padding);
                 --_action-border-color: var(--dile-button-border-color);
@@ -49,6 +57,12 @@ export class DileCrudListOptions extends LitElement {
                 --_action-hover-border-color: var(--dile-button-hover-border-color);
                 --_action-icon-size: var(--dile-button-icon-size);
                 --_action-icon-separation: var(--dile-button-icon-separation);
+            }
+            dile-menu-overlay {
+                --dile-menu-overlay-background-color: var(--dile-crud-menu-background-color, var(--_outer-menu-background-color));
+                --dile-menu-overlay-color: var(--dile-crud-menu-color, var(--_outer-menu-color));
+                --dile-menu-overlay-border-radius: var(--dile-crud-menu-border-radius, var(--_outer-menu-border-radius));
+                --dile-menu-overlay-box-shadow: var(--dile-crud-menu-box-shadow, var(--_outer-menu-box-shadow));
             }
             .content {
                 padding: var(--dile-crud-list-options-menu-padding, 0.5rem);

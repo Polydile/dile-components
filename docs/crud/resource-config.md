@@ -39,17 +39,17 @@ It is entirely possible to follow the format defined in that file to create a cu
 
 ## CrudConfigBuilder Class
 
-This class allows you to build a configuration object more easily. By invoking the class constructor, you can define specific configuration values for a resource. The constructor accepts two arguments:
+This class allows you to build a configuration object more easily. By invoking the class constructor, you can define specific configuration values for a resource. The constructor accepts these arguments:
 
 - The URL of the resource's API endpoint
-- The custom configuration object
+- The custom configuration object. You can pass several ones, merged in order: the last one has priority
 
 ```javascript
 import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
 const countryConfig = new CrudConfigBuilder('https://example.com/api/countries', {});
 ```
 
-These two argument values will be merged with the default configurations, so if you do not specify any value in the second argument, the default values will always be set.
+These values will be merged with the default configuration, so if you do not specify any value in the second argument, the default values will always be set.
 
 Additionally, any value in the configuration object provided as the second argument will override the values in the default configuration object.
 
@@ -59,6 +59,114 @@ Once the `CrudConfigBuilder` instance is created, you can call the `getConfig()`
 countryConfig.getConfig();
 ```
 
+The configuration is merged the first time you call `getConfig()`, and the next calls return the same object. Call it when the component is created, like in its constructor, and not at the top level of a module.
+
+## Default Config of the Application
+
+If the CRUDs of your application share options, set them once with `setDefaultCrudConfig()` instead of repeating them in each resource.
+
+```javascript
+// crud-defaults.js
+import { setDefaultCrudConfig } from '@dile/crud/lib/defaultCrudConfig.js';
+import '@dile/iconlib/lucide-icons/plus.js';
+
+setDefaultCrudConfig({
+  customization: {
+    disablePagination: false,
+    paginationLayout: 'footer',
+  },
+  pageSize: {
+    initial: 10,
+  },
+  icons: {
+    insert: 'lucide.plus',
+  },
+});
+```
+
+Import that module first in the entry point of the application, before the ones with your components:
+
+```javascript
+import './crud-defaults.js';
+import './components/my-app.js';
+```
+
+From less to more priority, the config of a resource has:
+
+1. The default configuration of the library.
+2. The one set with `setDefaultCrudConfig()`.
+3. The one passed to `CrudConfigBuilder`.
+
+- Objects like `customization`, `labels` or `icons` are merged property by property. Arrays, like `pageSize.available` or `actions.list`, and the adapters are replaced.
+- `setDefaultCrudConfig()` accepts several configurations, merged in order. Each call replaces the previous one, and without arguments it goes back to the defaults of the library.
+- The configurations already given to a component don't change.
+- `getDefaultCrudConfig()`, in the same module, returns the default configuration that applies.
+
+
+## Presets
+
+A preset is a design of the CRUD ready to use. It has two parts: a configuration with the options and the icons, and a stylesheet with the custom properties. It only changes the look: pagination, filters or permissions are still up to you.
+
+| Preset | Design |
+|--------|--------|
+| None | The default design |
+| `panel` | The search box, the buttons and the active filters in a panel, and the list in a card with the pagination in its footer |
+
+To use it in all the CRUDs of your application, pass it to `setDefaultCrudConfig()`, with your own options after it:
+
+```javascript
+// crud-defaults.js
+import { setDefaultCrudConfig } from '@dile/crud/lib/defaultCrudConfig.js';
+import { panelPreset } from '@dile/crud/presets/panel.js';
+import '@dile/crud/presets/panel.css';
+
+setDefaultCrudConfig(panelPreset, {
+  customization: {
+    showItemActionLabels: false,
+  },
+});
+```
+
+And put its class in the `<body>`:
+
+```html
+<body class="dile-crud-panel">
+```
+
+If your bundler doesn't import CSS from JavaScript, load `presets/panel.css` with a `<link>`.
+
+To use it in only one resource, pass it to `CrudConfigBuilder`, and put the class in an element that contains the CRUD. That element can't be inside the shadow root of a component, unless you load the stylesheet there too.
+
+```javascript
+export const countryConfig = new CrudConfigBuilder('https://example.com/api/countries', panelPreset, {
+  // The config of the resource
+});
+```
+
+### Customizing a Preset
+
+The colors come from the [theme](/colors/): `--dile-primary-color`, `--dile-primary-light-color`, `--dile-background-color`, `--dile-on-background-color`... You can change only the ones of the preset, or any other custom property of the CRUD, in a rule for the same element that has the class. Your rules always win, whatever the order of the stylesheets.
+
+```css
+body {
+  --dile-crud-panel-border-color: #dbe3ee;
+  --dile-crud-list-border-radius: 4px;
+}
+```
+
+Custom property | Description | Default
+----------------|-------------|---------
+--dile-crud-panel-surface-color | Background of the panel, the list and the buttons | var(--dile-background-color, #fff)
+--dile-crud-panel-text-color | Text of the buttons and menus | var(--dile-on-background-color, #303030)
+--dile-crud-panel-muted-color | Secondary texts | 72% of the text color over the surface
+--dile-crud-panel-border-color | Borders | 14% of the text color over the surface
+--dile-crud-panel-line-color | Lines inside the panel and the list | 8% of the text color over the surface
+--dile-crud-panel-subtle-color | Background of the search box, the top bar and the footer of the list | 3% of the text color over the surface
+--dile-crud-panel-accent-color | Background of the active filters and the empty list icon and button | var(--dile-primary-light-color, #fafadf)
+--dile-crud-panel-on-accent-color | Text and icons over the accent color | var(--dile-on-primary-light-color, #303030)
+--dile-crud-panel-accent-border-color | Borders of the elements with the accent color | 55% of the primary color over the accent color
+
+The buttons and the fields don't inherit the font of the page. Set it with `--dile-button-font-family` and `--dile-input-font-family`.
 
 ## Creating a Configuration Module for Each Resource
 

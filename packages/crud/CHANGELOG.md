@@ -6,6 +6,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ### Added
 
+- `setDefaultCrudConfig()`, in `@dile/crud/lib/defaultCrudConfig.js`: sets the default resource config of your application, so you don't repeat the same options in every resource. `CrudConfigBuilder` merges it between the defaults of the library and the config of the resource.
+- `CrudConfigBuilder`: accepts several configs, merged in order.
+- Panel preset, a design of the CRUD ready to use: `panelPreset`, in `@dile/crud/presets/panel.js`, for `setDefaultCrudConfig()` or `CrudConfigBuilder`, and `@dile/crud/presets/panel.css`, with the `dile-crud-panel` class. Its colors come from the theme, and `--dile-crud-panel-*` custom properties replace them.
+- `dile-crud` and `dile-crud-list`: custom properties to style only the CRUD, without changing the rest of the application: `--dile-crud-filter-chip-*` for the chips of the active filters and `--dile-crud-menu-*` for the menus. In the list, also `--dile-crud-data-grid-border`, `--dile-crud-data-grid-border-radius` and `--dile-crud-data-grid-selection-width`.
 - `dile-crud`: `subheading` property, a text below the title.
 - `dile-crud`: custom properties to style the header: `--dile-crud-header-margin-bottom`, `--dile-crud-subheading-*` (font size, font weight, color and margin) and, for the insert button only, `--dile-crud-insert-button-*` (background, text and border colors, also on hover, border width and radius, font weight and box shadow). By default everything looks the same.
 - `dile-crud`: `customization.toolbarLayout` option. With `'panel'`, the search box and the buttons go together in a panel between the header and the list, customizable with `--dile-crud-toolbar-panel-*`. The default, `'bar'`, is the layout it had.
@@ -27,6 +31,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-crud-list-options`, `dile-crud-filters`, `dile-crud-page-size`, `dile-crud-sort-form` and `dile-crud-actions`: `menuAlign` property (`"right"` or `"left"`), and `icon` in the ones that didn't have it.
 - Titles of `dile-crud` and of the insert, update, detail and single components: `--dile-crud-h1-color`, `--dile-crud-h1-line-height` and `--dile-crud-h1-letter-spacing` custom properties.
 - `dile-relation-checker`: `relation-error-save` has a `detail`, `{ message, data, errors, status }`, with the message of the server.
+
+### Changed
+
+- `CrudConfigBuilder`: the config is merged the first time `getConfig()` is called, instead of in the constructor. If you change the object you passed to it, do it before that call.
 
 ### Fixed
 

@@ -118,6 +118,19 @@ Custom property | Description | Default
 --dile-crud-filters-list-margin | Margin of the filters list container | 0 0.5rem
 --dile-crud-filters-list-gap | Gap between filter items | 0.5rem
 --dile-crud-list-filters-list-margin | Margin of the filters list inside dile-crud-list | 0
+--dile-crud-filter-chip-background-color | Background color of the chips of the active filters | var(--dile-chip-background-color), then the default of dile-chip
+--dile-crud-filter-chip-text-color | Text color of the chips of the active filters | var(--dile-chip-text-color), then the default of dile-chip
+--dile-crud-filter-chip-icon-color | Icon color of the chips of the active filters | var(--dile-chip-icon-color), then the default of dile-chip
+--dile-crud-filter-chip-border-radius | Border radius of the chips of the active filters | var(--dile-chip-border-radius), then the default of dile-chip
+--dile-crud-filter-chip-padding-x | Horizontal padding of the chips of the active filters | var(--dile-chip-padding-x), then the default of dile-chip
+--dile-crud-filter-chip-padding-y | Vertical padding of the chips of the active filters | var(--dile-chip-padding-y), then the default of dile-chip
+--dile-crud-filter-chip-font-size | Font size of the chips of the active filters | var(--dile-chip-font-size), then the default of dile-chip
+--dile-crud-filter-chip-icon-size | Icon size of the chips of the active filters | var(--dile-chip-icon-size), then the default of dile-chip
+--dile-crud-filter-chip-icon-separation | Space between the text and the icon of the chips of the active filters | var(--dile-chip-icon-separation), then the default of dile-chip
+--dile-crud-menu-background-color | Background color of the panel of the menus | var(--dile-menu-overlay-background-color), then the default of dile-menu-overlay
+--dile-crud-menu-color | Text color of the panel of the menus | var(--dile-menu-overlay-color), then the default of dile-menu-overlay
+--dile-crud-menu-border-radius | Border radius of the panel of the menus | var(--dile-menu-overlay-border-radius), then the default of dile-menu-overlay
+--dile-crud-menu-box-shadow | Box shadow of the panel of the menus | var(--dile-menu-overlay-box-shadow), then the default of dile-menu-overlay
 --dile-crud-list-empty-padding | Padding of the empty list message | 3rem 1rem
 --dile-crud-list-empty-text-align | Text alignment of the empty list message | center
 --dile-crud-list-empty-icon-size | Size of the icon of the empty list (`icons.empty`) | 1.5rem
@@ -192,6 +205,9 @@ Custom property | Description | Default
 --dile-crud-select-all-separator-color | Color of the line above the "Clear selection" option in select all overlay menu | #ddd
 --dile-crud-select-all-focus-outline-color | Outline color of the focused option in select all overlay menu | #2563eb
 --dile-crud-data-grid-margin-top | Data grid component margin top | 0.25rem
+--dile-crud-data-grid-border | Border of the data grid | var(--dile-data-grid-border), then the default of dile-data-grid
+--dile-crud-data-grid-border-radius | Border radius of the data grid | var(--dile-data-grid-border-radius), then the default of dile-data-grid
+--dile-crud-data-grid-selection-width | Width of the column of the checkboxes of the data grid | var(--dile-data-grid-selection-width), then the default of dile-data-grid
 --dile-crud-list-options-font-size | Font size of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | 1rem
 --dile-crud-list-options-font-weight | Font weight of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | bold
 --dile-crud-list-options-text-transform | Text transformation of the "Select" (select all) button. Inside `dile-crud`, it also applies to the toolbar buttons (Filters, Page size, Order, Actions, Grid view switch) | none

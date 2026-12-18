@@ -154,6 +154,19 @@ Custom property | Description | Default
 --dile-crud-action-round-icon-size | Icon size of the round toolbar buttons on narrow screens | var(--dile-icon-size, 24px)
 --dile-crud-action-round-icon-padding | Space around the icon of the round toolbar buttons on narrow screens | 0.5rem
 --dile-crud-action-icon-separation | Space between the icon and the text of the toolbar buttons (Filters, Page size, Order, Actions) | var(--dile-button-icon-separation), then the default of dile-button
+--dile-crud-filter-chip-background-color | Background color of the chips of the active filters | var(--dile-chip-background-color), then the default of dile-chip
+--dile-crud-filter-chip-text-color | Text color of the chips of the active filters | var(--dile-chip-text-color), then the default of dile-chip
+--dile-crud-filter-chip-icon-color | Icon color of the chips of the active filters | var(--dile-chip-icon-color), then the default of dile-chip
+--dile-crud-filter-chip-border-radius | Border radius of the chips of the active filters | var(--dile-chip-border-radius), then the default of dile-chip
+--dile-crud-filter-chip-padding-x | Horizontal padding of the chips of the active filters | var(--dile-chip-padding-x), then the default of dile-chip
+--dile-crud-filter-chip-padding-y | Vertical padding of the chips of the active filters | var(--dile-chip-padding-y), then the default of dile-chip
+--dile-crud-filter-chip-font-size | Font size of the chips of the active filters | var(--dile-chip-font-size), then the default of dile-chip
+--dile-crud-filter-chip-icon-size | Icon size of the chips of the active filters | var(--dile-chip-icon-size), then the default of dile-chip
+--dile-crud-filter-chip-icon-separation | Space between the text and the icon of the chips of the active filters | var(--dile-chip-icon-separation), then the default of dile-chip
+--dile-crud-menu-background-color | Background color of the panel of the menus | var(--dile-menu-overlay-background-color), then the default of dile-menu-overlay
+--dile-crud-menu-color | Text color of the panel of the menus | var(--dile-menu-overlay-color), then the default of dile-menu-overlay
+--dile-crud-menu-border-radius | Border radius of the panel of the menus | var(--dile-menu-overlay-border-radius), then the default of dile-menu-overlay
+--dile-crud-menu-box-shadow | Box shadow of the panel of the menus | var(--dile-menu-overlay-box-shadow), then the default of dile-menu-overlay
 --dile-crud-list-options-menu-background-color | Background color of the menus of the toolbar buttons | var(--dile-primary-light-color)
 --dile-crud-list-options-menu-color | Text color of the menus of the toolbar buttons | var(--dile-on-primary-light-color)
 --dile-crud-list-options-menu-padding | Padding of the menus of the toolbar buttons | 0.5rem

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Default config of the application</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dile/ui/styles/colors.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    // First, so the CRUDs of the page already find it
+    import './components/client/crud-defaults.js'
+    import '@dile/crud/presets/panel.css'
+    import './components/client/clients-mock-api.js'
+    import './components/client/demo-client-crud.js'
+  </script>
+  <style>
+    body {
+      --dile-button-font-family: 'Manrope', sans-serif;
+      --dile-input-font-family: 'Manrope', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="dile-crud-panel">
+  <div class="container">
+    <p>
+      The config of this resource is the same one as in the "Normal" view of <a href="./crud-styled-demo.html#normal">this demo</a>.
+      The panel preset is set for the whole application with <code>setDefaultCrudConfig()</code>, in <code>crud-defaults.js</code>, and its colors are the ones of the theme of Dile Components.
+    </p>
+
+    <demo-client-crud></demo-client-crud>
+
+    <footer><a href="./index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

@@ -20,6 +20,10 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
       :host {
         display: block;
         /* The outer values, read here because the rule below sets the same properties on dile-button */
+        --_outer-menu-background-color: var(--dile-menu-overlay-background-color);
+        --_outer-menu-color: var(--dile-menu-overlay-color);
+        --_outer-menu-border-radius: var(--dile-menu-overlay-border-radius);
+        --_outer-menu-box-shadow: var(--dile-menu-overlay-box-shadow);
         --_outer-button-background-color: var(--dile-button-background-color);
         --_outer-button-text-color: var(--dile-button-text-color);
         --_outer-button-border-width: var(--dile-button-border-width);
@@ -29,6 +33,12 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
         --_outer-button-hover-text-color: var(--dile-button-hover-text-color);
         --_outer-button-hover-border-color: var(--dile-button-hover-border-color);
         --_dile-crud-select-all-outer-button-icon-color: var(--dile-button-icon-color, var(--dile-on-primary-color, #ffffff));
+      }
+      dile-menu-overlay {
+        --dile-menu-overlay-background-color: var(--dile-crud-menu-background-color, var(--_outer-menu-background-color));
+        --dile-menu-overlay-color: var(--dile-crud-menu-color, var(--_outer-menu-color));
+        --dile-menu-overlay-border-radius: var(--dile-crud-menu-border-radius, var(--_outer-menu-border-radius));
+        --dile-menu-overlay-box-shadow: var(--dile-crud-menu-box-shadow, var(--_outer-menu-box-shadow));
       }
       .drop {
         --dile-icon-size: var(--dile-crud-select-all-arrow-size, var(--dile-crud-select-all-checkbox-size, 1.5rem));

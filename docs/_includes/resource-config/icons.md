@@ -17,7 +17,7 @@ Object with the icons of the buttons of `dile-crud` and `dile-crud-list`. Each i
 | `selectAllArrow` | Arrow of the "select all" button of the list | `'material.arrow-drop-down'` |
 | `actions` | Batch actions (also in `dile-crud-single`) | `'material.more-vert'` |
 
-An icon is a `'family.name'` string of `@dile/iconlib`, whose module you have to import, or a Lit template, like an SVG or an icon of `@dile/icons`.
+An icon is a `'family.name'` string of `@dile/iconlib`, whose module you have to import, or a Lit template, like an SVG or an icon of `@dile/icons`. The icons are merged one by one: the ones you don't define are taken from the [default config of the application](#default-config-of-the-application).
 
 ```javascript
 import '@dile/iconlib/lucide-icons/funnel.js';

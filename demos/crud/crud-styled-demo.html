@@ -10,12 +10,13 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="./crud-styled-theme.css">
   <script type="module">
+    import '@dile/crud/presets/panel.css'
     import './components/client/clients-mock-api.js'
     import './components/client/demo-client-crud.js'
   </script>
 </head>
 
-<body class="styled">
+<body class="dile-crud-panel">
   <div class="container">
     <form class="view-selector" aria-label="Diseño del CRUD">
       <label><input type="radio" name="view" value="styled" checked> Estilizado</label>
@@ -32,7 +33,7 @@
     const selector = document.querySelector('.view-selector');
     const showView = (view) => {
       selector.elements.view.value = view;
-      document.body.classList.toggle('styled', view === 'styled');
+      document.body.classList.toggle('dile-crud-panel', view === 'styled');
       document.querySelector('demo-client-crud').toggleAttribute('styled', view === 'styled');
     };
     showView(location.hash === '#normal' ? 'normal' : 'styled');

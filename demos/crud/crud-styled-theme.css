@@ -1,5 +1,5 @@
-/* Theme of crud-styled-demo.html. It only uses the public custom properties of the components,
-   together with the options of clientStyledConfig (components/client/clientConfig.js). */
+/* Theme of crud-styled-demo.html: the colors and the font of the demo. The rest of the design is the
+   "panel" preset of @dile/crud (presets/panel.css and presets/panel.js). */
 
 .view-selector {
   display: flex;
@@ -8,222 +8,34 @@
   font-size: 0.9rem;
 }
 
-body.styled {
+body.dile-crud-panel {
   font-family: 'Inter', sans-serif;
   font-size: 16px;
   color: #0f182a;
   background-color: #f4f5f7;
 
-  /* Buttons */
+  /* Colors of the application */
+  --dile-on-background-color: #0f182a;
+  --dile-primary-color: #5ee891;
+  --dile-on-primary-color: #0d441a;
+  --dile-primary-dark-color: #43d97b;
+  --dile-on-primary-dark-color: #0d441a;
+  --dile-primary-light-color: #d1fae0;
+  --dile-on-primary-light-color: #0d441a;
+
+  /* Colors of the preset: the blue grays of the design */
+  --dile-crud-panel-muted-color: #526077;
+  --dile-crud-panel-border-color: #dbe3ee;
+  --dile-crud-panel-line-color: #eef2f7;
+  --dile-crud-panel-subtle-color: #f8fafc;
+
+  /* Font of the buttons and the fields */
   --dile-button-font-family: 'Inter', sans-serif;
-
-  /* Header */
-  --dile-crud-header-margin-bottom: 20px;
-  --dile-crud-h1-font-size: 30px;
-  --dile-crud-h1-font-weight: 800;
-  --dile-crud-h1-line-height: 1.2;
-  --dile-crud-h1-letter-spacing: -0.025em;
-  --dile-crud-h1-color: #0f182a;
-  --dile-crud-h1-margin: 0 0 4px 0;
-  --dile-crud-subheading-font-size: 14px;
-  --dile-crud-subheading-color: #64748b;
-  --dile-crud-subheading-margin: 0;
-
-  /* Insert button */
-  --dile-crud-insert-button-background-color: #5ee891;
-  --dile-crud-insert-button-text-color: #0d441a;
-  --dile-crud-insert-button-border-width: 0;
-  --dile-crud-insert-button-border-radius: 12px;
-  --dile-crud-insert-button-hover-background-color: #43d97b;
-  --dile-crud-insert-button-padding-y: 10px;
-  --dile-crud-insert-button-padding-x: 16px;
-  --dile-crud-insert-button-font-size: 14px;
-  --dile-crud-insert-icon-size: 20px;
-  --dile-crud-insert-icon-separation: 6px;
-
-  /* Toolbar panel */
-  --dile-crud-toolbar-panel-margin: 0 0 20px 0;
-  --dile-crud-toolbar-panel-padding: 20px;
-  --dile-crud-toolbar-panel-gap: 12px;
-  --dile-crud-toolbar-panel-background-color: #fff;
-  --dile-crud-toolbar-panel-border: 1px solid #e2e8f0;
-  --dile-crud-toolbar-panel-border-radius: 12px;
-  --dile-crud-toolbar-panel-box-shadow: 0 1px 3px rgba(15, 24, 42, 0.08);
-
-  /* Active filters and total of items */
-  --dile-crud-toolbar-summary-padding: 10px 0 0 0;
-  --dile-crud-toolbar-summary-border-top: 1px solid #eef2f7;
-  --dile-crud-toolbar-summary-font-size: 12px;
-  --dile-crud-toolbar-summary-font-weight: 500;
-  --dile-crud-toolbar-summary-color: #475569;
-  --dile-crud-toolbar-summary-no-filters-color: #64748b;
-  --dile-chip-background-color: #d1fae0;
-  --dile-chip-border-radius: 6px;
-  --dile-chip-padding-x: 10px;
-  --dile-chip-padding-y: 5px;
-  --dile-chip-font-size: 12px;
-  --dile-chip-text-color: #0d441a;
-  --dile-chip-icon-color: #0d441a;
-  --dile-chip-icon-size: 14px;
-  --dile-chip-icon-separation: 8px;
-
-  /* Toolbar buttons and their menus */
-  --dile-crud-action-color: #fff;
-  --dile-on-crud-action-color: #1e293b;
-  --dile-crud-action-border-width: 1px;
-  --dile-crud-action-border-color: #dbe3ee;
-  --dile-crud-action-border-radius: 8px;
-  --dile-crud-action-hover-background-color: #f1f5f9;
-  --dile-crud-action-hover-text-color: #0f182a;
-  --dile-crud-action-icon-size: 14px;
-  --dile-crud-action-icon-separation: 6px;
-  --dile-crud-list-options-font-size: 12px;
-  --dile-crud-list-options-font-weight: 600;
-  --dile-crud-list-options-padding-y: 9px;
-  --dile-crud-list-options-padding-x: 12px;
-  --dile-crud-list-options-menu-background-color: transparent;
-  --dile-crud-list-options-menu-color: #1e293b;
-  --dile-crud-list-options-menu-padding: 12px;
-  --dile-menu-overlay-border-radius: 12px;
-  --dile-menu-overlay-box-shadow: 0 8px 24px rgba(15, 24, 42, 0.16);
-
-  /* List / grid view switch */
-  --dile-crud-view-segments-background-color: #eef2f7;
-  --dile-crud-view-segments-border: 1px solid #dbe3ee;
-  --dile-crud-view-segments-border-radius: 8px;
-  --dile-crud-view-segments-padding: 2px;
-  --dile-crud-view-segments-option-border-radius: 6px;
-  --dile-crud-view-segments-option-padding: 7px 10px;
-  --dile-crud-view-segments-font-size: 12px;
-  --dile-crud-view-segments-font-weight: 600;
-  --dile-crud-view-segments-icon-size: 14px;
-  --dile-crud-view-segments-color: #64748b;
-  --dile-crud-view-segments-selected-color: #0d441a;
-
-  /* List card */
-  --dile-crud-list-padding: 0;
-  --dile-crud-list-background-color: #fff;
-  --dile-crud-list-border: 1px solid #e2e8f0;
-  --dile-crud-list-border-radius: 12px;
-  --dile-crud-list-box-shadow: 0 1px 3px rgba(15, 24, 42, 0.08);
-  --dile-crud-list-item-padding: 14px 20px;
-  --dile-crud-list-item-line-separator: 1px solid #eef2f7;
-  --dile-crud-list-item-last-line-separator: none;
-  --dile-crud-list-summary-background-color: #f8fafc;
-  --dile-crud-list-summary-color: #475569;
-  --dile-crud-list-summary-border-bottom: 1px solid #eef2f7;
-  --dile-crud-list-summary-margin-bottom: 0;
-  --dile-crud-list-summary-padding: 6px 20px;
-
-  /* Empty list */
-  --dile-crud-list-empty-padding: 64px 20px;
-  --dile-crud-list-empty-icon-size: 22px;
-  --dile-crud-list-empty-icon-color: #0d441a;
-  --dile-crud-list-empty-icon-circle-size: 48px;
-  --dile-crud-list-empty-icon-background-color: #d1fae0;
-  --dile-crud-list-empty-icon-border: 1px solid #a7f3c5;
-  --dile-crud-list-empty-title-font-size: 16px;
-  --dile-crud-list-empty-title-font-weight: 700;
-  --dile-crud-list-empty-title-margin: 12px 0 6px 0;
-  --dile-crud-list-empty-description-font-size: 14px;
-  --dile-crud-list-empty-description-color: #64748b;
-  --dile-crud-list-empty-description-margin: 0 auto 16px;
-  --dile-crud-list-empty-description-max-width: 340px;
-  --dile-crud-list-empty-button-background-color: #d1fae0;
-  --dile-crud-list-empty-button-text-color: #0d441a;
-  --dile-crud-list-empty-button-border-width: 1px;
-  --dile-crud-list-empty-button-border-color: #a7f3c5;
-  --dile-crud-list-empty-button-border-radius: 8px;
-  --dile-crud-list-empty-button-hover-background-color: #a7f3c5;
-  --dile-crud-list-empty-button-hover-text-color: #0d441a;
-  --dile-crud-list-empty-button-hover-border-color: #a7f3c5;
-  --dile-crud-list-empty-button-font-size: 12px;
-  --dile-crud-list-empty-button-padding-y: 9px;
-  --dile-crud-list-empty-button-padding-x: 16px;
-
-  /* Pagination footer */
-  --dile-crud-pagination-footer-padding: 14px 20px;
-  --dile-crud-pagination-footer-background-color: #f8fafc;
-  --dile-crud-pagination-footer-border-top: 1px solid #eef2f7;
-  --dile-crud-pagination-footer-font-size: 12px;
-  --dile-crud-pagination-footer-font-weight: 500;
-  --dile-crud-pagination-footer-color: #475569;
-  --dile-crud-pagination-button-size: 28px;
-  --dile-crud-pagination-button-gap: 8px;
-  --dile-crud-pagination-button-border: 1px solid #dbe3ee;
-  --dile-crud-pagination-button-border-radius: 8px;
-  --dile-crud-pagination-button-background-color: #fff;
-  --dile-crud-pagination-button-color: #334155;
-  --dile-crud-pagination-button-icon-size: 14px;
-
-  /* Edit and delete buttons of each item */
-  --dile-crud-item-actions-gap: 8px;
-  --dile-crud-list-item-action-button-padding-y: 6px;
-  --dile-crud-list-item-action-button-padding-x: 10px;
-  --dile-crud-list-item-action-button-border-radius: 8px;
-  --dile-crud-list-item-action-button-icon-size: 16px;
-  --dile-crud-list-item-action-button-icon-separation: 6px;
-  --dile-crud-list-item-action-button-font-size: 12px;
-  --dile-crud-list-item-action-button-font-weight: 600;
-  --edit-icon-color: #334155;
-  --dile-crud-list-item-edit-icon-hover-color: #0f182a;
-  --delete-icon-color: #dc2626;
-
-  /* Select all */
-  --dile-crud-select-all-background-color: transparent;
-  --dile-crud-select-all-text-color: #1e293b;
-  --dile-crud-select-all-border-width: 0;
-  --dile-crud-select-all-border-radius: 6px;
-  --dile-crud-select-all-hover-background-color: transparent;
-  --dile-crud-select-all-hover-text-color: #0d441a;
-  --dile-crud-select-all-font-size: 14px;
-  --dile-crud-select-all-font-weight: 600;
-  --dile-crud-select-all-padding-y: 6px;
-  --dile-crud-select-all-padding-x: 0;
-  --dile-crud-select-all-checkbox-color: #64748b;
-  --dile-crud-select-all-arrow-size: 16px;
-
-  /* Grid inside the card */
-  --dile-crud-list-grid-container-margin: 0;
-  --dile-crud-data-grid-margin-top: 0;
-  --dile-data-grid-border: none;
-  --dile-data-grid-selection-width: 60px;
-  --dile-data-grid-border-radius: 0;
-  --dile-data-grid-header-border-bottom: 1px solid #e2e8f0;
-  --dile-data-grid-card-border-radius: 12px;
-
-  /* Search box */
-  --dile-crud-search-max-width: 448px;
-  --dile-crud-search-background-color: #f8fafc;
-  --dile-crud-search-border-color: #dbe3ee;
-  --dile-crud-search-border-radius: 12px;
-  --dile-crud-search-padding: 4px 8px;
-  --dile-crud-search-font-size: 14px;
-  --dile-crud-search-icon-size: 20px;
-  --dile-crud-search-icon-color: #64748b;
   --dile-input-font-family: 'Inter', sans-serif;
-  --dile-input-placeholder-color: #64748b;
   --dile-input-focus-border-color: #22a355;
 }
 
-/* Toolbar buttons with only the icon: all of them, and the view switch, are 40px high */
-@media (max-width: 604.98px) {
-  body.styled {
-    --dile-crud-action-round-icon-size: 18px;
-    --dile-crud-action-round-icon-padding: 10px;
-    --dile-crud-view-segments-icon-size: 18px;
-    --dile-crud-view-segments-option-padding: 8px 11px;
-  }
-}
-
-/* The cards of the grid, with space around them */
-@media (max-width: 640px) {
-  body.styled {
-    --dile-crud-list-grid-container-margin: 12px;
-  }
-}
-
-body.styled .container {
+body.dile-crud-panel .container {
   padding: 1rem 0;
   background-color: transparent;
   box-shadow: none;

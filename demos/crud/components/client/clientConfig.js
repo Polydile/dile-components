@@ -1,20 +1,9 @@
 import { html } from 'lit';
 import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
 import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
+import { panelPreset } from '@dile/crud/presets/panel.js';
 import '@dile/ui/components/pages/pages.js';
-import '@dile/iconlib/lucide-icons/funnel.js';
-import '@dile/iconlib/lucide-icons/file-text.js';
-import '@dile/iconlib/tabler-icons/sort-ascending.js';
-import '@dile/iconlib/lucide-icons/ellipsis-vertical.js';
-import '@dile/iconlib/lucide-icons/plus.js';
 import '@dile/iconlib/lucide-icons/users.js';
-import '@dile/iconlib/lucide-icons/chevron-left.js';
-import '@dile/iconlib/lucide-icons/chevron-right.js';
-import '@dile/iconlib/lucide-icons/pencil.js';
-import '@dile/iconlib/lucide-icons/trash-2.js';
-import '@dile/iconlib/lucide-icons/chevron-down.js';
-import '@dile/iconlib/lucide-icons/menu.js';
-import '@dile/iconlib/lucide-icons/layout-grid.js';
 
 class ClientResponseApiAdapter extends ResponseApiAdapter {
   getElementList() {
@@ -76,38 +65,15 @@ const baseConfig = {
 
 export const clientConfig = new CrudConfigBuilder('/api/clients', baseConfig);
 
-// The same resource, with the options the custom design needs.
-export const clientStyledConfig = new CrudConfigBuilder('/api/clients', {
+// The same resource, with the panel preset and the texts and the item template of the design.
+export const clientStyledConfig = new CrudConfigBuilder('/api/clients', panelPreset, {
   ...baseConfig,
-  customization: {
-    ...baseConfig.customization,
-    toolbarLayout: 'panel',
-    listSummaryPlacement: 'toolbar',
-    searchIconPosition: 'left',
-    showPageSizeInButton: true,
-    showItemActionLabels: true,
-    paginationLayout: 'footer',
-    showEmptyClearFilters: true,
-    listViewSwitchStyle: 'segmented',
-  },
   templates: {
     ...baseConfig.templates,
     item: (client) => html`<demo-client-styled-item .client=${client}></demo-client-styled-item>`,
   },
   icons: {
-    insert: 'lucide.plus',
-    filters: 'lucide.funnel',
-    pageSize: 'lucide.file-text',
-    sort: 'tabler.sort-ascending',
-    actions: 'lucide.ellipsis-vertical',
-    listView: 'lucide.menu',
-    gridView: 'lucide.layout-grid',
-    selectAllArrow: 'lucide.chevron-down',
-    prevPage: 'lucide.chevron-left',
-    nextPage: 'lucide.chevron-right',
     empty: 'lucide.users',
-    edit: 'lucide.pencil',
-    delete: 'lucide.trash-2',
   },
   labels: {
     ...baseConfig.labels,

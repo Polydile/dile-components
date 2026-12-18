@@ -71,6 +71,19 @@ async function findDataGrid(root) {
  * @cssprop [--dile-crud-list-filters-list-margin=0] - Margin of the active filters list.
  * @cssprop [--dile-crud-filters-list-margin=0 0.5rem] - Margin of the container of the active filter chips.
  * @cssprop [--dile-crud-filters-list-gap=0.5rem] - Gap between the active filter chips.
+ * @cssprop --dile-crud-filter-chip-background-color - Background color of the chips of the active filters. Defaults to `--dile-chip-background-color`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-text-color - Text color of the chips of the active filters. Defaults to `--dile-chip-text-color`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-icon-color - Icon color of the chips of the active filters. Defaults to `--dile-chip-icon-color`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-border-radius - Border radius of the chips of the active filters. Defaults to `--dile-chip-border-radius`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-padding-x - Horizontal padding of the chips of the active filters. Defaults to `--dile-chip-padding-x`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-padding-y - Vertical padding of the chips of the active filters. Defaults to `--dile-chip-padding-y`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-font-size - Font size of the chips of the active filters. Defaults to `--dile-chip-font-size`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-icon-size - Icon size of the chips of the active filters. Defaults to `--dile-chip-icon-size`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-icon-separation - Space between the text and the icon of the chips of the active filters. Defaults to `--dile-chip-icon-separation`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-menu-background-color - Background color of the panel of the menus. Defaults to `--dile-menu-overlay-background-color`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-color - Text color of the panel of the menus. Defaults to `--dile-menu-overlay-color`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-border-radius - Border radius of the panel of the menus. Defaults to `--dile-menu-overlay-border-radius`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-box-shadow - Box shadow of the panel of the menus. Defaults to `--dile-menu-overlay-box-shadow`, then the default of `dile-menu-overlay`.
  * @cssprop [--dile-crud-list-empty-padding=3rem 1rem] - Padding of the empty list message.
  * @cssprop [--dile-crud-list-empty-text-align=center] - Text alignment of the empty list message.
  * @cssprop [--dile-crud-list-empty-icon-size=1.5rem] - Size of the icon of the empty list (`icons.empty`).
@@ -109,6 +122,9 @@ async function findDataGrid(root) {
  * @cssprop [--dile-crud-list-elements-container-gap=0] - Gap between the items.
  * @cssprop [--dile-crud-list-grid-container-margin=0 0 1rem 0] - Margin of the data grid container.
  * @cssprop [--dile-crud-data-grid-margin-top=0.25rem] - Top margin of the data grid rendered from `config.grid`.
+ * @cssprop --dile-crud-data-grid-border - Border of the data grid. Defaults to `--dile-data-grid-border`, then the default of `dile-data-grid`.
+ * @cssprop --dile-crud-data-grid-border-radius - Border radius of the data grid. Defaults to `--dile-data-grid-border-radius`, then the default of `dile-data-grid`.
+ * @cssprop --dile-crud-data-grid-selection-width - Width of the column of the checkboxes of the data grid. Defaults to `--dile-data-grid-selection-width`, then the default of `dile-data-grid`.
  * @cssprop [--dile-crud-list-page-loading-opacity=0.5] - Opacity of the items while another page is loading.
  * @cssprop [--dile-crud-list-pagination-margin-top=1rem] - Top margin of the pagination links.
  * @cssprop --dile-on-secondary-color - Icon color of the pagination buttons. Defaults to `#fff`.
@@ -288,6 +304,15 @@ export class DileCrudList extends DileI18nMixin(DileLoading(LitElement)) {
             .grid-container {
                 display: block;
                 margin: var(--dile-crud-list-grid-container-margin, 0 0 1rem 0);
+                --_outer-grid-border: var(--dile-data-grid-border);
+                --_outer-grid-border-radius: var(--dile-data-grid-border-radius);
+                --_outer-grid-selection-width: var(--dile-data-grid-selection-width);
+            }
+            /* The grid itself can be in the shadow root of a custom config.templates.grid */
+            .grid-container > * {
+                --dile-data-grid-border: var(--dile-crud-data-grid-border, var(--_outer-grid-border));
+                --dile-data-grid-border-radius: var(--dile-crud-data-grid-border-radius, var(--_outer-grid-border-radius));
+                --dile-data-grid-selection-width: var(--dile-crud-data-grid-selection-width, var(--_outer-grid-selection-width));
             }
         `
     ];

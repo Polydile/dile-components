@@ -107,6 +107,19 @@ import { canSwitchListView } from '../../../lib/listViewMode.js';
  * @cssprop [--dile-crud-view-segments-selected-color=#303030] - Text and icon color of the selected option.
  * @cssprop [--dile-crud-view-segments-selected-background-color=#fff] - Background color of the selected option.
  * @cssprop [--dile-crud-view-segments-selected-box-shadow=0 1px 2px rgba(0, 0, 0, 0.2)] - Box shadow of the selected option.
+ * @cssprop --dile-crud-filter-chip-background-color - Background color of the chips of the active filters. Defaults to `--dile-chip-background-color`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-text-color - Text color of the chips of the active filters. Defaults to `--dile-chip-text-color`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-icon-color - Icon color of the chips of the active filters. Defaults to `--dile-chip-icon-color`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-border-radius - Border radius of the chips of the active filters. Defaults to `--dile-chip-border-radius`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-padding-x - Horizontal padding of the chips of the active filters. Defaults to `--dile-chip-padding-x`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-padding-y - Vertical padding of the chips of the active filters. Defaults to `--dile-chip-padding-y`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-font-size - Font size of the chips of the active filters. Defaults to `--dile-chip-font-size`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-icon-size - Icon size of the chips of the active filters. Defaults to `--dile-chip-icon-size`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-filter-chip-icon-separation - Space between the text and the icon of the chips of the active filters. Defaults to `--dile-chip-icon-separation`, then the default of `dile-chip`.
+ * @cssprop --dile-crud-menu-background-color - Background color of the panel of the menus. Defaults to `--dile-menu-overlay-background-color`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-color - Text color of the panel of the menus. Defaults to `--dile-menu-overlay-color`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-border-radius - Border radius of the panel of the menus. Defaults to `--dile-menu-overlay-border-radius`, then the default of `dile-menu-overlay`.
+ * @cssprop --dile-crud-menu-box-shadow - Box shadow of the panel of the menus. Defaults to `--dile-menu-overlay-box-shadow`, then the default of `dile-menu-overlay`.
  * @cssprop [--dile-crud-list-options-font-size=1rem] - Font size of the view switch button (shared with the list option buttons).
  * @cssprop [--dile-crud-list-options-font-weight=bold] - Font weight of the view switch button.
  * @cssprop [--dile-crud-list-options-text-transform=none] - Text transform of the view switch button.
