@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-crud select_ajax filters with search demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* The theme of the app: the filters take their colors from these properties */
+    html.dark {
+      color-scheme: dark;
+      --dile-background-color: #1c1f24;
+      --dile-on-background-color: #eee;
+      --dile-primary-light-color: #2b3038;
+      --dile-on-primary-light-color: #eee;
+      --dile-gray-very-light-color: #2b3038;
+      --dile-on-gray-very-light-color: #eee;
+      --dile-menu-overlay-background-color: #2b3038;
+      --dile-menu-overlay-color: #eee;
+      --dile-input-background-color: #1c1f24;
+      --dile-input-color: #eee;
+      --dile-input-label-color: #eee;
+      --dile-input-placeholder-color: #9aa3b0;
+      --dile-input-message-color: #b5bcc7;
+      --dile-select-arrow-color: #eee;
+      --dile-icon-color: #eee;
+      --dile-select-overlay-background-color: #1c1f24;
+      --dile-select-overlay-color: #eee;
+      --dile-select-overlay-highlighted-background-color: #35507a;
+      --dile-select-overlay-box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+    }
+    html.dark body,
+    html.dark .container {
+      background-color: var(--dile-background-color);
+      color: var(--dile-on-background-color);
+    }
+  </style>
+  <script type="module">
+    import { html } from 'lit';
+    import { CrudConfigBuilder } from '@dile/crud/lib/CrudConfigBuilder.js';
+    import { ResponseApiAdapter } from '@dile/crud/lib/ResponseApiAdapter.js';
+    import '@dile/crud/components/crud/crud.js';
+
+    // A fake API, so the demo works without a server: 300 employees, searched by `keyword`
+    const names = ['Ana', 'Luis', 'Marta', 'Pablo', 'Sara', 'Hugo', 'Elena', 'Iván', 'Nuria', 'Óscar'];
+    const surnames = ['López', 'Ruiz', 'Gil', 'Moreno', 'Vega', 'Santos'];
+    const employees = Array.from({ length: 300 }, (_, i) => ({
+      id: i + 1,
+      name: `${names[i % 10]} ${surnames[Math.floor(i / 10) % 6]} ${i + 1}`,
+    }));
+    const plain = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    window.axiosInstance = {
+      async get(url, { params = {} } = {}) {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        if (url.startsWith('/api/employees/')) {
+          return { status: 200, data: { data: employees.find(({ id }) => id == url.split('/').pop()) } };
+        }
+        if (url === '/api/employees') {
+          if (params.keyword === 'error') {
+            throw new Error('Network Error');
+          }
+          const found = employees.filter(({ name }) => plain(name).includes(plain(params.keyword)));
+          return { status: 200, data: { data: found.slice(0, params.per_page) } };
+        }
+        const applied = (params.filters || []).filter(({ active }) => active);
+        const found = employees.filter(({ id }) => applied.every(({ name, value }) => name === 'late' ? id % 2 : id == value));
+        return { status: 200, data: { data: { list: found.slice(0, 5), total: found.length } } };
+      },
+    };
+
+    class DemoResponseAdapter extends ResponseApiAdapter {
+      getElementList() {
+        return this.response.data.list;
+      }
+    }
+
+    const employeeFilter = {
+      type: 'select_ajax',
+      name: 'employee_id',
+      label: 'Employee',
+      active: false,
+      value: '',
+      endpoint: '/api/employees',
+      searchable: true,
+      queryStringVariable: 'keyword',
+      placeholder: 'Name of the employee',
+      pageParamName: 'per_page',
+      maxResults: 20,
+      showLabelInChip: true,
+    };
+
+    const createConfig = (filter) => new CrudConfigBuilder('/api/clockings', {
+      customization: { disableInsert: true, disableHelp: true, disableSort: true, disableFilter: false, disablePagination: true },
+      availableFilters: [
+        { ...employeeFilter, ...filter },
+        { type: 'boolean', name: 'late', label: 'Late', active: false, value: false },
+      ],
+      responseAdapter: new DemoResponseAdapter(),
+      templates: { item: (employee) => html`<p>${employee.name}</p>` },
+    }).getConfig();
+
+    document.getElementById('menu').config = createConfig();
+    document.getElementById('inline').config = createConfig({ active: true, value: 12 });
+
+    document.getElementById('dark').addEventListener('change', (e) => {
+      document.documentElement.classList.toggle('dark', e.target.checked);
+    });
+  </script>
+</head>
+
+<body>
+  <div class="container">
+    <h1>select_ajax filters with search</h1>
+
+    <p>
+      With <code>searchable: true</code>, a <code>select_ajax</code> filter searches its options in the server as the
+      user types. The demo has its own data: search "ana", or "error" to see a request that fails.
+    </p>
+    <p><label><input type="checkbox" id="dark"> Dark colors</label></p>
+
+    <h2>In the filters menu</h2>
+    <dile-crud id="menu" language="en"></dile-crud>
+
+    <h2>Always visible, with an initial value</h2>
+    <dile-crud id="inline" language="en" filtersAlwaysVisible></dile-crud>
+
+    <footer><a href="./index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

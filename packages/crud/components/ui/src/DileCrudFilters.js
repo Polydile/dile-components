@@ -78,6 +78,7 @@ export class DileCrudFilters extends DileI18nMixin(LitElement) {
                 id="elform"
                 .filters=${this.filters} 
                 .language=${this.language}
+                .searchPlaceholder=${this.translations.filter_search_placeholder}
                 @dile-form-changed=${this.filtersChanged}
                 @dile-select-ajax-data-loaded=${this.selectAjaxDataLoaded}
             ></dile-crud-filters-form>

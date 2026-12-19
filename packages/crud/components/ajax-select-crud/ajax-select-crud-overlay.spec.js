@@ -154,6 +154,50 @@ describe('dile-ajax-select-crud-overlay', () => {
     });
   });
 
+  describe('Searches', () => {
+    const TAG = `<dile-ajax-select-crud-overlay endpoint="/api/countries" idProperty="id" displayProperty="name" delay="10"></dile-ajax-select-crud-overlay>`;
+
+    it('does not write in additionalQueryString, which several fields can share', async () => {
+      const get = mockAxios([]);
+      const el = await renderCrudSelect(TAG);
+      const shared = { active: 1 };
+      el.additionalQueryString = shared;
+      await typeKeyword(el, 'sp');
+
+      expect(get).toHaveBeenCalledWith('/api/countries', { params: { active: 1, q: 'sp' } });
+      expect(shared).toEqual({ active: 1 });
+    });
+
+    it('ignores the response of a previous search that arrives late', async () => {
+      const pending = {};
+      window.axiosInstance = {
+        get: vi.fn((url, { params }) => new Promise(resolve => {
+          pending[params.q] = (name) => resolve({ status: 200, data: [{ id: 1, name }] });
+        })),
+      };
+      const el = await renderCrudSelect(TAG);
+      await typeKeyword(el, 's');
+      await typeKeyword(el, 'sp');
+      pending.sp('Spain');
+      await wait(10);
+      pending.s('Sweden');
+      await wait(10);
+
+      expect(el.data).toEqual([{ id: 1, name: 'Spain' }]);
+    });
+
+    it('shows the error, and removes it in the next search', async () => {
+      const get = mockAxios([]);
+      get.mockImplementationOnce(() => Promise.reject(new Error('Network Error')));
+      const el = await renderCrudSelect(TAG);
+      await typeKeyword(el, 's');
+      expect(el.shadowRoot.querySelector('.status').textContent).toContain('Error loading data');
+
+      await typeKeyword(el, 'sp');
+      expect(el.shadowRoot.querySelector('.status').textContent).toContain('No results found');
+    });
+  });
+
   describe('Icons (inherited from dile-select-ajax-overlay)', () => {
     it('propagates iconProperty and icon to data-icon on the generated options/select', async () => {
       mockAxios([

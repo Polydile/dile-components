@@ -26,6 +26,7 @@ export const translations = {
   accept_label: "Aceptar",
   help_label: "Ayuda",
   filters_label: "Filtros",
+  filter_search_placeholder: "Escribe para buscar...",
   sort_label: "Orden",
   page_label: "Página",
   page_size_label: "Tamaño de página",
