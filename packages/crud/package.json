@@ -1,6 +1,6 @@
 {
   "name": "@dile/crud",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "description": "Components to create a generic crud system based on Web Components and Lit",
   "customElements": "custom-elements.json",
   "type": "module",
@@ -29,7 +29,7 @@
   "dependencies": {
     "@dile/icons": "^2.5.3",
     "@dile/image-cropper": "^0.2.1",
-    "@dile/utils": "^4.2.0",
+    "@dile/utils": "^4.3.0",
     "axios": "^1.21.1",
     "lit": "^2.7.0 || ^3.0.0"
   },
