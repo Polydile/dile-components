@@ -2,18 +2,18 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 3.7.0 - 2026-12-19
 
 ### Added
 
 - `dile-crud`: new `calendarOnly` option in the `date` filters of `availableFilters`, `true` by default.
-- `dile-crud`: new `searchable` option in the `select_ajax` filters of `availableFilters`, `false` by default. With `searchable: true` the options are searched in the server as the user types, for filters with many options. `queryStringVariable` sets the name of the search parameter (`q` by default) and `placeholder` the text of the empty field.
+- `dile-crud`: new `searchable` option in the `select_ajax` filters of `availableFilters`, `false` by default. With `searchable: true` the options are searched in the server as the user types, for filters with many options. `queryStringVariable` sets the name of the search parameter (`q` by default) and `placeholder` the text of the empty field. The text of an initial `value` is requested to `{endpoint}/{value}`: if your API doesn't have it, set it in `valueLabel`.
 
 ### Changed
 
 - `dile-crud`: in the `date` filters the date can no longer be typed by default, only chosen in the calendar, which has a button to clear it. To let the user type it, like in 3.6.0, set `calendarOnly: false` in the filter.
 - **Needs `@dile/ui` 4.12.0 or later.** Update both packages.
-- Needs the version of `@dile/utils` with the `calendarOnly` property of `dile-datepicker`. It is installed with the package.
+- Needs `@dile/utils` 4.3.0 or later. It is installed with the package.
 
 ### Fixed
 

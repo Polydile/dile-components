@@ -2,10 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.3.0 - 2026-12-19
 
 - **Needs `@dile/ui` 4.12.0 or later** for the date components. Update both packages.
-- `dile-datepicker`, `dile-datetimepicker`: new `calendarOnly` property. The date can't be typed, only chosen in the calendar: the field is a button with the icon inside, like `dile-date-range-picker`, and a click anywhere on it opens the calendar, which has a button to clear the date when the field is not `required`. It is validated like the normal field. New `messages` property for its texts, and `--dile-datepicker-clear-color` and `--dile-datepicker-clear-font-size` custom properties. The default, `false`, doesn't change the field.
+- `dile-datepicker`, `dile-datetimepicker`: new `calendarOnly` property. The date can't be typed, only chosen in the calendar: the field is a button with the icon inside, like `dile-date-range-picker`, and a click anywhere on it opens the calendar, which has a button to clear the date when the field is not `required`. It is validated like the normal field. New `messages` property for its texts, whose defaults are exported as `DATEPICKER_MESSAGES` and `DATETIMEPICKER_MESSAGES`, and `--dile-datepicker-clear-color` and `--dile-datepicker-clear-font-size` custom properties. The default, `false`, doesn't change the field.
 - `dile-datepicker`, `dile-datetimepicker`: `horizontalAlign` and `verticalAlign` are `undefined` until you set them, because their default depends on `calendarOnly`. The position of the calendar doesn't change: only code that reads these properties can notice it.
 
 ## 4.2.0 - 2026-12-17

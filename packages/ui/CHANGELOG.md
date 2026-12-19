@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.12.0 - 2026-12-19
 
 - `dile-time-picker`: new `pickerOnly` property. The time can't be typed, only chosen in the picker: the field is a button with the icon inside, and a click anywhere on it opens the picker, which has a button to clear the time when the field is not `required`. It is validated like the normal field. New `clearLabel` property, and `--dile-time-picker-clear-color` and `--dile-time-picker-clear-font-size` custom properties. The default, `false`, doesn't change the field.
 - `dile-time-picker`: `horizontalAlign` and `verticalAlign` are `undefined` until you set them, because their default depends on `pickerOnly`. The position of the picker doesn't change: only code that reads these properties can notice it.
