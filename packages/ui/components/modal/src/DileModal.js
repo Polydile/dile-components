@@ -296,9 +296,26 @@ export class DileModal extends LitElement {
           flex: 0 1 auto;
           min-height: 0;
           overflow: auto;
-          padding-inline-end: var(--dile-modal-content-padding, 1em);
+          /* Room for the focus rings of the content, which the overflow would cut. The negative
+             margins compensate it, so the content does not move. It never exceeds the space
+             around the article, to not go over the edges, the header or the footer. */
+          --_dile-modal-ring-room: min(6px, var(--dile-modal-content-padding, 1em));
+          --_dile-modal-ring-room-top: var(--_dile-modal-ring-room);
+          --_dile-modal-ring-room-bottom: var(--_dile-modal-ring-room);
+          padding-inline: var(--_dile-modal-ring-room) var(--dile-modal-content-padding, 1em);
+          margin-inline-start: calc(-1 * var(--_dile-modal-ring-room));
+          padding-block: var(--_dile-modal-ring-room-top) var(--_dile-modal-ring-room-bottom);
+          margin-block: calc(-1 * var(--_dile-modal-ring-room-top)) calc(-1 * var(--_dile-modal-ring-room-bottom));
+          /* The height properties do not include the room. */
+          box-sizing: content-box;
           height: var(--dile-modal-height, auto);
           max-height: var(--dile-modal-max-height, 90vh);
+        }
+        header:not([hidden]) + article {
+          --_dile-modal-ring-room-top: min(6px, var(--dile-modal-header-separation, 0.75em));
+        }
+        article:has(+ footer:not([hidden])) {
+          --_dile-modal-ring-room-bottom: min(6px, var(--dile-modal-footer-separation, 0.75em));
         }
         .content:focus {
           outline: none;
@@ -364,8 +381,14 @@ export class DileModal extends LitElement {
         ::slotted([slot="footer"]) {
           margin: 0;
         }
-        .contentIconSeparation {
+        header.contentIconSeparation {
           padding-top: var(--dile-modal-extra-top-separation-when-icon, 10px);
+        }
+        /* Not a padding: the article already uses it for the focus rings. */
+        article.contentIconSeparation::before {
+          content: "";
+          display: block;
+          height: var(--dile-modal-extra-top-separation-when-icon, 10px);
         }
       `,
     ];

@@ -647,4 +647,61 @@ describe('dile-modal', () => {
       expect(root.style.overflow).toBe('');
     });
   });
+
+  describe('room for the focus rings', () => {
+    // Space between the content and the edges where the article cuts it (its padding box).
+    async function roomOf(attributes, slots = '') {
+      const el = await renderModal(`<dile-modal ${attributes}>${slots}<div id="box" style="height: 40px">Content</div></dile-modal>`);
+      el.open();
+      await el.updateComplete;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await el.updateComplete;
+      const article = el.shadowRoot.querySelector('article');
+      const clip = article.getBoundingClientRect();
+      const box = document.getElementById('box').getBoundingClientRect();
+      const content = el.shadowRoot.querySelector('.content').getBoundingClientRect();
+      return { article, clip, box, content };
+    }
+
+    it('leaves room at every side without moving the content', async () => {
+      const { article, clip, box, content } = await roomOf('style="--dile-modal-content-padding: 20px"');
+      expect(box.left - clip.left).toBeCloseTo(6);
+      expect(box.top - clip.top).toBeCloseTo(6);
+      expect(clip.bottom - box.bottom).toBeCloseTo(6);
+      expect(clip.right - box.right).toBeCloseTo(20);
+      expect(box.left - content.left).toBeCloseTo(20);
+      expect(box.top - content.top).toBeCloseTo(20);
+      expect(content.bottom - box.bottom).toBeCloseTo(20);
+      expect(article.scrollHeight).toBe(article.clientHeight);
+    });
+
+    it('keeps the separation of the close icon', async () => {
+      const { box, content } = await roomOf('showCloseIcon style="--dile-modal-content-padding: 20px"');
+      expect(box.top - content.top).toBeCloseTo(30);
+      expect(content.bottom - box.bottom).toBeCloseTo(20);
+    });
+
+    it('keeps the size set with --dile-modal-height', async () => {
+      const { content } = await roomOf('showCloseIcon style="--dile-modal-content-padding: 20px; --dile-modal-height: 200px"');
+      expect(content.height).toBeCloseTo(240);
+    });
+
+    it.each(['0', '0px'])('stays inside the box with a padding of %s', async (padding) => {
+      const { clip, box, content } = await roomOf(`style="--dile-modal-content-padding: ${padding}; --dile-modal-height: 200px"`);
+      expect(clip.left).toBeCloseTo(content.left);
+      expect(clip.top).toBeCloseTo(content.top);
+      expect(box.left).toBeCloseTo(content.left);
+      expect(content.height).toBeCloseTo(200);
+    });
+
+    it('does not go over the header and the footer without separation', async () => {
+      const { article, clip } = await roomOf(
+        'style="--dile-modal-header-separation: 0px; --dile-modal-footer-separation: 0px"',
+        '<h2 slot="title">Title</h2><button slot="footer">Ok</button>'
+      );
+      const root = article.getRootNode();
+      expect(clip.top).toBeGreaterThanOrEqual(root.querySelector('header').getBoundingClientRect().bottom - 0.1);
+      expect(clip.bottom).toBeLessThanOrEqual(root.querySelector('footer').getBoundingClientRect().top + 0.1);
+    });
+  });
 });

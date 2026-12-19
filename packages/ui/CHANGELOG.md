@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-modal`: the focus ring of the buttons, fields and links next to the edges of the content is no longer cut. The content keeps its position and size.
+
 ## 4.11.1 - 2026-12-18
 
 - `dile-menu-overlay`, `dile-popover` and the other overlays: opening an overlay no longer closes the one that contains it when its content comes from a slot of another component, like a date picker in the filters menu of `dile-crud`.
