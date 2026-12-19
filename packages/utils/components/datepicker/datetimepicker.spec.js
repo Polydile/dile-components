@@ -258,3 +258,34 @@ describe('dile-datetimepicker', () => {
     expect(menu._overlayClass).toBe('');
   });
 });
+
+describe('dile-datetimepicker calendarOnly', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows the date and time in the button, accepts and clears them', async () => {
+    document.body.innerHTML = '<dile-datetimepicker calendarOnly locale="es-ES"></dile-datetimepicker>';
+    const el = document.body.querySelector('dile-datetimepicker');
+    await el.updateComplete;
+    const trigger = el.shadowRoot.querySelector('.trigger');
+    expect(el.shadowRoot.querySelector('input')).toBeNull();
+    expect(trigger.textContent).toContain('Selecciona fecha y hora');
+    expect(trigger.querySelector('dile-iconlib').getAttribute('icon')).toBe('lucide.calendar-clock');
+
+    trigger.click();
+    await new Promise(resolve => setTimeout(resolve, 600));
+    el.calendar.selectedDate = new Date(2026, 11, 25);
+    el.setTimePart('hours', 10);
+    el.setTimePart('minutes', 30);
+    el.shadowRoot.querySelector('.accept-button').click();
+    await el.updateComplete;
+    expect(el.value).toBe('2026-12-25 10:30:00');
+    expect(trigger.textContent).toContain('2026-12-25 10:30:00');
+    expect(el.opened).toBe(false);
+
+    el.shadowRoot.querySelector('.clear-button').click();
+    await el.updateComplete;
+    expect(el.value).toBe('');
+  });
+});

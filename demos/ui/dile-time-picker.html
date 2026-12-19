@@ -61,6 +61,16 @@
       <dile-time-picker label="Hora de recogida" hourCycle="12" amLabel="a. m." pmLabel="p. m." nowLabel="Ahora" language="es" showNow></dile-time-picker>
     </div>
 
+    <h2>Only the picker</h2>
+    <p>With <code>pickerOnly</code> the time can't be typed. A click anywhere on the field opens the picker.</p>
+    <div class="row">
+      <dile-time-picker id="pickeronly" label="Pick-up time" value="18:45" pickerOnly></dile-time-picker>
+      <dile-time-picker label="Hora (obligatoria)" language="es" pickerOnly required></dile-time-picker>
+      <dile-time-picker label="12 hours and now" value="18:45" hourCycle="12" pickerOnly showNow></dile-time-picker>
+      <dile-time-picker label="Readonly" value="18:45" pickerOnly readonly></dile-time-picker>
+      <dile-time-picker label="Disabled" value="18:45" pickerOnly disabled></dile-time-picker>
+    </div>
+
     <h2>Range and validation</h2>
     <div class="row">
       <dile-time-picker label="Opening hours (09:00 - 18:00)" min="09:00" max="18:00" minuteStep="30" validateTime></dile-time-picker>

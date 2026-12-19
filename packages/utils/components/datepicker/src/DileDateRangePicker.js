@@ -1,5 +1,4 @@
 import { LitElement, html, css, nothing } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { DileNativeValidity, DileEmitChange, DileFieldMessage, FIELD_MESSAGE_ID } from '@dile/ui/mixins/form/index.js';
 import { labelStyles, messageStyles } from '@dile/ui/components/input/index.js';
 import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
@@ -23,6 +22,7 @@ import {
   toCalendarDate,
   toIsoDate,
 } from './date-utils.js';
+import { TRIGGER_ID, PANEL_ID, pickerTriggerStyles, pickerTriggerTemplate, clearFooterTemplate, openOnArrowKeys } from '@dile/ui/lib/picker-trigger/picker-trigger.js';
 import { DATE_RANGE_MESSAGES, DATE_RANGE_VALIDATION_MESSAGES } from './date-range-messages.js';
 
 /** Separator of the two ISO dates in the value (ISO 8601 interval notation) */
@@ -242,6 +242,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
     return [
       labelStyles,
       messageStyles,
+      pickerTriggerStyles,
       css`
         * {
           box-sizing: border-box;
@@ -267,51 +268,13 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
           width: 100%;
         }
         .trigger {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-          width: var(--dile-input-width, 100%);
-          padding: var(--dile-input-padding, 5px);
-          line-height: var(--dile-input-line-height, 1.5em);
-          font-size: var(--dile-input-font-size, 1em);
-          font-family: inherit;
-          border-radius: var(--dile-input-border-radius, 5px);
-          border: var(--dile-input-border-width, 1px) solid var(--dile-input-border-color, #888);
-          background-color: var(--dile-input-background-color, #fff);
-          color: var(--dile-input-color, #303030);
-          cursor: pointer;
-          text-align: left;
+          --_trigger-icon-color: var(--dile-date-range-picker-trigger-color, var(--dile-on-background-color, #303030));
+          --_trigger-icon-disabled-color: var(--dile-date-range-picker-trigger-disabled-color, #ccc);
+          --_trigger-icon-size: var(--dile-date-range-picker-trigger-size, 20px);
         }
-        .trigger:focus-visible {
-          outline: var(--dile-input-focus-ring-width, 3px) solid var(--dile-input-focus-ring-color, rgba(102, 170, 255, 0.5));
-          outline-offset: calc(-1 * var(--dile-input-focus-ring-width, 3px));
-          border-color: var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
-        }
-        .trigger:disabled {
-          background-color: #f5f5f5;
-          border-color: var(--dile-input-disabled-border-color, #eee);
-          cursor: not-allowed;
-        }
-        .trigger.errored {
-          border-color: var(--dile-input-error-border-color, #c00);
-          background-color: var(--dile-input-error-background-color, var(--dile-input-background-color, #fff));
-        }
-        .trigger-text {
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        .trigger-text.placeholder {
-          color: var(--dile-input-placeholder-color, #ccc);
-        }
-        .trigger dile-iconlib {
-          flex: none;
-          --dile-icon-color: var(--dile-date-range-picker-trigger-color, var(--dile-on-background-color, #303030));
-          --dile-icon-size: var(--dile-date-range-picker-trigger-size, 20px);
-        }
-        .trigger:disabled dile-iconlib {
-          --dile-icon-color: var(--dile-date-range-picker-trigger-disabled-color, #ccc);
+        .footer {
+          --_clear-color: var(--dile-date-range-picker-clear-color, var(--dile-link-color, #2563eb));
+          --_footer-font-size: var(--dile-date-range-picker-summary-font-size, 0.85rem);
         }
         .panel {
           padding: var(--dile-date-range-picker-panel-padding, 0.5rem 0.25rem);
@@ -347,31 +310,9 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
           opacity: 0.45;
           cursor: not-allowed;
         }
-        .quick-range:focus-visible,
-        .clear-button:focus-visible {
+        .quick-range:focus-visible {
           outline: 2px solid var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
           outline-offset: 2px;
-        }
-        .footer {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-          margin: 0.5rem 0.25rem 0;
-          font-size: var(--dile-date-range-picker-summary-font-size, 0.85rem);
-        }
-        .summary {
-          min-height: 1.4em;
-        }
-        .clear-button {
-          font: inherit;
-          border: none;
-          background: none;
-          padding: 0.2rem 0.4rem;
-          border-radius: 4px;
-          color: var(--dile-date-range-picker-clear-color, var(--dile-link-color, #2563eb));
-          cursor: pointer;
-          text-decoration: underline;
         }
         .u-sr-only {
           position: absolute;
@@ -847,10 +788,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
   }
 
   _onTriggerKeydown(e) {
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !this.opened) {
-      e.preventDefault();
-      this.open();
-    }
+    openOnArrowKeys(e, this.opened, () => this.open());
   }
 
   // ---------- Templates ----------
@@ -869,7 +807,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
    */
   get labelTemplate() {
     if (this.label) {
-      return html`<label id="label" for="trigger" class="field-label">${this.label}</label>`;
+      return html`<label id="label" for="${TRIGGER_ID}" class="field-label">${this.label}</label>`;
     }
     return this.accessibleLabel
       ? html`<span id="label" class="u-sr-only">${this.accessibleLabel}</span>`
@@ -881,28 +819,18 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
    * @protected
    */
   get triggerTemplate() {
-    const text = this.displayValue;
-    const hasLabel = Boolean(this.label || this.accessibleLabel);
-    return html`
-      <button
-        type="button"
-        id="trigger"
-        class="trigger ${this.errored ? 'errored' : ''}"
-        role="combobox"
-        aria-haspopup="dialog"
-        aria-expanded="${this.opened ? 'true' : 'false'}"
-        aria-controls="panel"
-        aria-labelledby="${ifDefined(hasLabel ? 'label' : undefined)}"
-        aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
-        aria-required="${ifDefined(this.required ? 'true' : undefined)}"
-        aria-describedby="${ifDefined(this.message ? FIELD_MESSAGE_ID : undefined)}"
-        ?disabled="${this.isDisabled}"
-        @keydown="${this._onTriggerKeydown}"
-      >
-        <span class="trigger-text ${text ? '' : 'placeholder'}">${text || this.placeholder || this.pickerMessages.placeholder}</span>
-        <dile-iconlib icon="lucide.calendar" aria-hidden="true"></dile-iconlib>
-      </button>
-    `;
+    return pickerTriggerTemplate({
+      text: this.displayValue,
+      placeholder: this.placeholder || this.pickerMessages.placeholder,
+      icon: 'lucide.calendar',
+      opened: this.opened,
+      disabled: this.isDisabled,
+      required: this.required,
+      errored: this.errored,
+      labelledBy: this.label || this.accessibleLabel ? 'label' : undefined,
+      describedBy: this.message ? FIELD_MESSAGE_ID : undefined,
+      onKeydown: this._onTriggerKeydown,
+    });
   }
 
   /**
@@ -923,7 +851,7 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
         @dile-overlay-closed="${this.overlayClosedHandler}"
       >
         <div slot="trigger" class="trigger-container">${this.triggerTemplate}</div>
-        <div slot="content" class="panel" id="panel" role="dialog" aria-label="${this.label || this.accessibleLabel || this.pickerMessages.dialogLabel}">
+        <div slot="content" class="panel" id="${PANEL_ID}" role="dialog" aria-label="${this.label || this.accessibleLabel || this.pickerMessages.dialogLabel}">
           ${this.quickRangesTemplate}
           ${this.calendarTemplate}
           ${this.footerTemplate}
@@ -986,20 +914,17 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
    * @protected
    */
   get footerTemplate() {
-    const messages = this.pickerMessages;
     let summary = '';
     if (this._pendingStart) {
       summary = `${formatDate(this._pendingStart, this.resolvedLocale)} – …`;
     } else if (this.range) {
       summary = this.displayValue;
     }
-    return html`
-      <div class="footer">
-        <span class="summary">${summary}</span>
-        ${this.isEmpty() && !this._pendingStart
-          ? nothing
-          : html`<button type="button" class="clear-button" @click="${this._onClear}">${messages.clear}</button>`}
-      </div>
-    `;
+    return clearFooterTemplate({
+      summary,
+      clearable: !this.isEmpty() || Boolean(this._pendingStart),
+      clearText: this.pickerMessages.clear,
+      onClear: this._onClear,
+    });
   }
 }

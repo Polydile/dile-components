@@ -4,7 +4,10 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 ## Unreleased
 
+- `dile-time-picker`: new `pickerOnly` property. The time can't be typed, only chosen in the picker: the field is a button with the icon inside, and a click anywhere on it opens the picker, which has a button to clear the time when the field is not `required`. It is validated like the normal field. New `clearLabel` property, and `--dile-time-picker-clear-color` and `--dile-time-picker-clear-font-size` custom properties. The default, `false`, doesn't change the field.
+- `dile-time-picker`: `horizontalAlign` and `verticalAlign` are `undefined` until you set them, because their default depends on `pickerOnly`. The position of the picker doesn't change: only code that reads these properties can notice it.
 - `dile-modal`: the focus ring of the buttons, fields and links next to the edges of the content is no longer cut. The content keeps its position and size.
+- `dile-slide-menu`: new `openedLabel` property (attribute `opened-label`), an optional label shown while the menu is opened, like "Hide menu". Without it, `label` is always shown, as before.
 
 ## 4.11.1 - 2026-12-18
 

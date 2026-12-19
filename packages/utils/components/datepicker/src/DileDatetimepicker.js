@@ -5,6 +5,7 @@ import '@dile/ui/components/wheel-picker/wheel-picker.js';
 import '@dile/ui/components/icon/icon.js';
 import '@dile/iconlib/material-icons/done.js';
 import { toIsoDate } from './date-utils.js';
+import { DATETIMEPICKER_MESSAGES } from './datepicker-messages.js';
 
 const checkIcon = svg`<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>`;
 const pad = n => String(n).padStart(2, '0');
@@ -354,14 +355,6 @@ export class DileDatetimepicker extends DileDatepicker {
   }
 
   /**
-   * The inner `dile-menu-overlay`.
-   * @private
-   */
-  get elmenu() {
-    return this.shadowRoot.getElementById('menu');
-  }
-
-  /**
    * Time selected in the picker, as "HH:mm:ss".
    * Before the picker is opened, it is the current time.
    * @returns {string}
@@ -491,10 +484,15 @@ export class DileDatetimepicker extends DileDatepicker {
    */
   showDate(selectedDate) {
     this.value = `${formatToIsoOnlyDate(selectedDate)} ${this.selectedTime}`;
-    if (this.validateDate) {
-      this.validate();
-    }
-    this.elmenu?.close();
+    this._applyUserDate();
+  }
+
+  /**
+   * Built-in texts of the field with `calendarOnly`, by language.
+   * @protected
+   */
+  get defaultMessages() {
+    return DATETIMEPICKER_MESSAGES;
   }
 
   /**

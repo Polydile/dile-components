@@ -6,8 +6,11 @@ const DATE_FILTER_TYPES = ['date', 'date_range'];
 /** Options of the date filters that only configure the field: the server does not need them */
 const FIELD_OPTIONS = [
   'minDate', 'maxDate', 'disableDates', 'firstDayOfWeek', 'locale', 'placeholder', 'message', 'disabled',
-  'quickRanges', 'visibleMonths', 'showLabelInChip',
+  'calendarOnly', 'quickRanges', 'visibleMonths', 'showLabelInChip',
 ];
+
+/** Same for the selects with search: the options that `select_ajax` already sent are kept */
+const SEARCH_OPTIONS = ['searchable', 'queryStringVariable', 'placeholder'];
 
 export function isDateFilter(filter) {
   return DATE_FILTER_TYPES.includes(filter?.type);
@@ -32,10 +35,12 @@ export function dateFilterText(filter, locale) {
   return start === end ? start : `${start} – ${end}`;
 }
 
-/** Filter as it is sent to the server: the date filters go without the options of their field */
+/** Filter as it is sent to the server: the date filters and the selects with search go without the options of their field */
 export function filterToRequest(filter) {
-  if (!isDateFilter(filter)) {
+  const isSearch = filter?.type === 'select_ajax' && filter.searchable;
+  if (!isDateFilter(filter) && !isSearch) {
     return filter;
   }
-  return Object.fromEntries(Object.entries(filter).filter(([key]) => !FIELD_OPTIONS.includes(key)));
+  const fieldOptions = isSearch ? SEARCH_OPTIONS : FIELD_OPTIONS;
+  return Object.fromEntries(Object.entries(filter).filter(([key]) => !fieldOptions.includes(key)));
 }

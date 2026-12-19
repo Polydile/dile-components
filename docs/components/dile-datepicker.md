@@ -80,6 +80,35 @@ With `valueFormat="iso"`:
 
 `dile-datetimepicker` has its own format, with the time, and ignores this property.
 
+## Choosing the date only in the calendar
+
+Add the `calendarOnly` attribute when the date must not be typed, so nobody can write it in a wrong format. The field looks like the one of [dile-date-range-picker](/components/dile-date-range-picker/): a button with the calendar icon inside, and a click anywhere on it opens the calendar.
+
+```html:preview
+<dile-datepicker label="Delivery date" name="delivery" calendarOnly></dile-datepicker>
+```
+
+With `calendarOnly`:
+
+- The calendar has a button at the bottom to clear the date. It is not shown when the field is empty or `required`.
+- The field is validated like the normal one (`required`, `minDate`, `maxDate`, `disableDates`), in native forms and in a [DileForm](/mixins/dile-form-mixin/). `validateDate` only checks the date when the user chooses or clears it.
+- With `readonly` the field can get the focus and its value is sent, but the calendar doesn't open. With `disabled`, neither.
+- The calendar opens under the field, aligned to its start, unless you set `horizontalAlign` or `verticalAlign`.
+- `icon`, `addonStart` and `addonEnd` work as usual. `tooltip`, `iconLabel` and `onIconClick` have no effect, and `dile-input-icon-clicked` is not dispatched, because there is no icon button.
+- `dile-enter-pressed` is not dispatched: Enter opens the calendar.
+
+The texts are in English, Spanish, Catalan, French or German, depending on the language of the field. Change them with `placeholder` or with the `messages` property:
+
+```javascript
+datepicker.messages = {
+  placeholder: 'Choose a day',
+  dialogLabel: 'Delivery calendar',
+  clear: 'Remove the date',
+};
+```
+
+`dile-datetimepicker` also has this property.
+
 ## Limiting the selectable dates
 
 Use `minDate` and `maxDate` to set the first and last dates that can be selected in the calendar. Days outside the range are disabled, the navigation arrows stop at the limits, the calendar opens on an allowed month, and the month and year columns only offer allowed values.
@@ -150,8 +179,10 @@ This component extends [dile-input-icon](/components/dile-input-icon) and has al
 In addition, the datepicker has this extra properties:
 
 - **firstDayOfWeek**: the first day of the week. 0 is sunday, 1 is monday.
-- **horizontalAlign**: the horizontal position of the overlay, default "under_right" (for other available properties consult the [dile-menu-overlay](/components/dile-menu-overlay) component)
-- **verticalAlign**: the vertical position of the overlay, default "center" (see [dile-menu-overlay](/components/dile-menu-overlay) component)
+- **calendarOnly**: when present, the date can't be typed, only chosen in the calendar (see [Choosing the date only in the calendar](#choosing-the-date-only-in-the-calendar)). Default: `false`.
+- **messages**: object to override the texts of the field with `calendarOnly` (`placeholder`, `dialogLabel`, `clear`). Default: `{}`.
+- **horizontalAlign**: the horizontal position of the overlay. When it is not set, it is "under_right", or "under_left" with `calendarOnly` (for other available properties consult the [dile-menu-overlay](/components/dile-menu-overlay) component)
+- **verticalAlign**: the vertical position of the overlay. When it is not set, it is "center", or "bottom" with `calendarOnly` (see [dile-menu-overlay](/components/dile-menu-overlay) component)
 - **moveTop**: position distance to top (see [dile-menu-overlay](/components/dile-menu-overlay) component)
 - **moveLeft**: position distance to left (see [dile-menu-overlay](/components/dile-menu-overlay) component)
 - **minYear**: first year of the year column in the month and year selection. It doesn't limit the selectable dates (use `minDate`). Default: current year - 100.
@@ -183,14 +214,16 @@ The inner `dile-calendar` also offers **openMonthYearPicker(column)** (`'month'`
 ## Events
 
 - **element-changed**: Dispatched when the value changes (typed or selected in the calendar). Inherited from [dile-input](/components/dile-input/). The detail object contains the `name` of the field and the new `value`.
-- **dile-enter-pressed**: Dispatched when the user presses Enter in the input. Inherited from [dile-input](/components/dile-input/). It does not bubble and has no `detail`. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
-- **dile-input-icon-clicked**: Dispatched when the calendar icon button is clicked. Inherited from [dile-input-icon](/components/dile-input-icon/). The detail object contains the `icon` and the current text `value`.
+- **dile-enter-pressed**: Dispatched when the user presses Enter in the input (not with `calendarOnly`). Inherited from [dile-input](/components/dile-input/). It does not bubble and has no `detail`. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-input-icon-clicked**: Dispatched when the calendar icon button is clicked (not with `calendarOnly`). Inherited from [dile-input-icon](/components/dile-input-icon/). The detail object contains the `icon` and the current text `value`.
 
 ## Opening the calendar
 
 When the calendar opens, it shows the month of the current value and marks that day as selected. The value can be a date in the format of the current locale (the one the datepicker writes) or a `YYYY-MM-DD` string. With an empty or invalid value, the calendar shows today, or the nearest date allowed by `minDate`, `maxDate` and `disableDates`.
 
 ## Keyboard Support
+
+With `calendarOnly`, **Enter**, **Space**, **Arrow Down** and **Arrow Up** open the calendar from the field.
 
 When the calendar opens, the focus moves to the selected day (or today), so the days can be navigated right away: the arrow keys move by day and week, Page Up / Page Down change the month (with **Alt** or **Shift**, the year), Home / End go to the first and last day of the week, and **Enter** or **Space** selects the day. Only the focused day is in the tab order. When the calendar closes with the focus inside it, the focus returns to the element that had it before opening, or to the calendar button.
 
@@ -212,6 +245,8 @@ Custom property | Description | Default
 --dile-datepicker-trigger-background-color | Background color for the trigger button | transparent
 --dile-datepicker-trigger-hover-background-color | Hover background color for the trigger button | rgba(0, 0, 0, 0.05)
 --dile-datepicker-trigger-disabled-color | Color for the icon on disabled state | #ccc
+--dile-datepicker-clear-color | Color of the clear button shown with `calendarOnly` | --dile-link-color or #2563eb
+--dile-datepicker-clear-font-size | Font size of that clear button | 0.85rem
 --dile-datepicker-width | calendar width | Depends on the window size (responsive) from 280px to 350px
 
 For the dile-calendar component. `dile-datepicker` doesn't read them itself, but its calendar inherits them, so you can also set them on the `dile-datepicker` element:

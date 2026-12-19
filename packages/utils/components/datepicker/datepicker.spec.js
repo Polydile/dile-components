@@ -634,3 +634,151 @@ describe('dile-datepicker in a DileForm', () => {
     expect((await form.validate()).errors).toEqual({ date: 'La fecha debe ser igual o posterior al 10/01/2024.' });
   });
 });
+
+describe('dile-datepicker calendarOnly', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const wait = (ms = 600) => new Promise(resolve => setTimeout(resolve, ms));
+  const trigger = (el) => el.shadowRoot.querySelector('.trigger');
+  const clearButton = (el) => el.shadowRoot.querySelector('.clear-button');
+
+  async function render(markup) {
+    document.body.innerHTML = markup;
+    const el = document.body.querySelector('dile-datepicker');
+    await el.updateComplete;
+    return el;
+  }
+
+  it('replaces the input and the icon button with a labelled combobox', async () => {
+    const el = await render('<dile-datepicker calendarOnly required label="Date" locale="es-ES"></dile-datepicker>');
+    expect(el.shadowRoot.querySelector('input, .input-icon-btn')).toBeNull();
+    expect(trigger(el).getAttribute('role')).toBe('combobox');
+    expect(trigger(el).getAttribute('aria-labelledby')).toBe('label');
+    expect(trigger(el).getAttribute('aria-required')).toBe('true');
+    expect(trigger(el).textContent).toContain('Selecciona una fecha');
+    expect(trigger(el).querySelector('dile-iconlib')).toBeTruthy();
+    el.messages = { placeholder: 'Elige día' };
+    await el.updateComplete;
+    expect(trigger(el).textContent).toContain('Elige día');
+    el.placeholder = 'Día';
+    await el.updateComplete;
+    expect(trigger(el).textContent).toContain('Día');
+  });
+
+  it('uses accessibleLabel when there is no label', async () => {
+    const el = await render('<dile-datepicker calendarOnly accessibleLabel="Birthday"></dile-datepicker>');
+    expect(trigger(el).getAttribute('aria-label')).toBe('Birthday');
+    expect(trigger(el).hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('shows the date in the format of the locale with valueFormat="iso"', async () => {
+    const el = await render('<dile-datepicker calendarOnly valueFormat="iso" locale="es-ES" value="2026-12-25"></dile-datepicker>');
+    expect(trigger(el).textContent).toContain('25/12/2026');
+    expect(el.value).toBe('2026-12-25');
+  });
+
+  it('opens with a click, chooses a date with the keyboard and returns the focus', async () => {
+    const el = await render('<dile-datepicker calendarOnly valueFormat="iso" locale="es-ES" value="2026-12-25"></dile-datepicker>');
+    await userEvent.click(trigger(el).querySelector('.trigger-text'));
+    await wait();
+    expect(el.opened).toBe(true);
+    expect(trigger(el).getAttribute('aria-expanded')).toBe('true');
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    await wait();
+    expect(el.value).toBe('2026-12-26');
+    expect(el.opened).toBe(false);
+    expect(el.shadowRoot.activeElement).toBe(trigger(el));
+  });
+
+  it('opens with Enter and the arrows, without dile-enter-pressed, and typing does nothing', async () => {
+    const el = await render('<dile-datepicker calendarOnly></dile-datepicker>');
+    let entered = 0;
+    el.addEventListener('dile-enter-pressed', () => entered++);
+    el.focus();
+    expect(el.shadowRoot.activeElement).toBe(trigger(el));
+    await userEvent.keyboard('12');
+    expect(el.value).toBe('');
+    for (const key of ['{Enter}', '{ArrowDown}', '{ArrowUp}']) {
+      await userEvent.keyboard(key);
+      expect(el.opened).toBe(true);
+      el.closeDatepicker();
+      await wait();
+      el.focus();
+    }
+    expect(entered).toBe(0);
+  });
+
+  it('clears the date, closes the calendar and returns the focus', async () => {
+    const el = await render('<dile-datepicker calendarOnly value="25/12/2026" locale="es-ES"></dile-datepicker>');
+    await userEvent.click(trigger(el));
+    await wait();
+    await userEvent.click(clearButton(el));
+    await wait();
+    expect(el.value).toBe('');
+    expect(el.opened).toBe(false);
+    expect(el.shadowRoot.activeElement).toBe(trigger(el));
+    expect(clearButton(el)).toBeNull();
+  });
+
+  it('has no clear button when required, empty or without calendarOnly', async () => {
+    const el = await render('<dile-datepicker calendarOnly required value="2026-12-25"></dile-datepicker>');
+    expect(clearButton(el)).toBeNull();
+    el.required = false;
+    await el.updateComplete;
+    expect(clearButton(el)).toBeTruthy();
+    el.calendarOnly = false;
+    await el.updateComplete;
+    expect(clearButton(el)).toBeNull();
+  });
+
+  it('does not open when disabled, in a disabled fieldset or readonly', async () => {
+    for (const markup of [
+      '<dile-datepicker calendarOnly disabled></dile-datepicker>',
+      '<fieldset disabled><dile-datepicker calendarOnly></dile-datepicker></fieldset>',
+      '<dile-datepicker calendarOnly readonly></dile-datepicker>',
+    ]) {
+      const el = await render(markup);
+      await el.updateComplete;
+      trigger(el).click();
+      el.openDatepicker();
+      expect(el.opened).toBe(false);
+      expect(trigger(el).disabled).toBe(!markup.includes('readonly'));
+    }
+  });
+
+  it('keeps the native validation', async () => {
+    const el = await render('<dile-datepicker calendarOnly required minDate="2026-01-10" valueFormat="iso"></dile-datepicker>');
+    expect(el.validity.valueMissing).toBe(true);
+    el.value = '2026-01-05';
+    await el.updateComplete;
+    expect(el.validity.customError).toBe(true);
+    el.value = '2026-01-15';
+    await el.updateComplete;
+    expect(el.checkValidity()).toBe(true);
+  });
+
+  it('hides the error when a date is chosen with hideErrorOnInput', async () => {
+    const el = await render('<dile-datepicker calendarOnly hideErrorOnInput errored message="Required"></dile-datepicker>');
+    el.showDate({ detail: { selectedDate: new Date(2026, 0, 15) } });
+    expect(el.errored).toBe(false);
+    expect(el.message).toBe('');
+  });
+
+  it('places the calendar under the field, unless the position is set', async () => {
+    const menu = (el) => el.shadowRoot.getElementById('menu');
+    let el = await render('<dile-datepicker calendarOnly></dile-datepicker>');
+    expect([menu(el).horizontalAlign, menu(el).verticalAlign]).toEqual(['under_left', 'bottom']);
+    el = await render('<dile-datepicker calendarOnly horizontalAlign="under_right" verticalAlign="center"></dile-datepicker>');
+    expect([menu(el).horizontalAlign, menu(el).verticalAlign]).toEqual(['under_right', 'center']);
+    el = await render('<dile-datepicker></dile-datepicker>');
+    expect([menu(el).horizontalAlign, menu(el).verticalAlign]).toEqual(['under_right', 'center']);
+  });
+
+  it('shows the addons next to the field', async () => {
+    const el = await render('<dile-datepicker calendarOnly addonStart="From"></dile-datepicker>');
+    expect(el.shadowRoot.querySelector('.has-addon-start .trigger')).toBeTruthy();
+    expect(trigger(el).getAttribute('aria-describedby')).toBe('addon-start');
+  });
+});

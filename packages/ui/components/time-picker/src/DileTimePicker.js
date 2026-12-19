@@ -1,10 +1,13 @@
 import { html, css, nothing } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { DileInputIcon } from '../../input/src/DileInputIcon.js';
 import '@dile/iconlib/lucide-icons/clock.js';
 import '../../menu-overlay/menu-overlay.js';
 import '../../wheel-picker/wheel-picker.js';
 import '../../icon/icon.js';
 import '@dile/iconlib/material-icons/done.js';
+import { PANEL_ID } from '../../../lib/picker-trigger/picker-trigger.js';
+import { DilePickerTrigger } from '../../../lib/picker-trigger/DilePickerTrigger.js';
 import { resolveLanguage, resolveLanguageCode } from '../../../lib/language/language.js';
 import { dileText } from '../../../lib/language/texts.js';
 import {
@@ -66,7 +69,8 @@ function deepActiveElement() {
  * picker with wheels for hours, minutes, optional seconds and AM/PM. The value is always
  * `"HH:mm"` (or `"HH:mm:ss"` with `showSeconds`) in 24-hour notation; `hourCycle="12"` only
  * changes what is displayed. Supports `min` / `max` ranges (also through midnight), steps
- * and optional validation.
+ * and optional validation. With `pickerOnly` nothing can be typed: the whole field is a button that
+ * opens the picker.
  *
  * It extends `dile-input-icon`, so the `dile-input` API, events and custom properties also apply.
  * The inner wheels do not dispatch events out of the component: only an accepted time changes the value.
@@ -93,8 +97,10 @@ function deepActiveElement() {
  * @cssprop [--dile-time-picker-trigger-background-color=transparent] - Background of the trigger button.
  * @cssprop [--dile-time-picker-trigger-hover-background-color=rgba(0, 0, 0, 0.05)] - Background of the trigger button on hover.
  * @cssprop [--dile-time-picker-trigger-disabled-color=#ccc] - Color of the clock icon when disabled.
+ * @cssprop --dile-time-picker-clear-color - Color of the clear button shown with `pickerOnly`. Defaults to `--dile-link-color`, then `#2563eb`.
+ * @cssprop [--dile-time-picker-clear-font-size=0.85rem] - Font size of that clear button.
  */
-export class DileTimePicker extends DileInputIcon {
+export class DileTimePicker extends DilePickerTrigger(DileInputIcon) {
   static get styles() {
     return [
       ...super.styles,
@@ -117,6 +123,15 @@ export class DileTimePicker extends DileInputIcon {
         }
         .input-icon-btn:disabled {
           --dile-input-icon-color: var(--dile-time-picker-trigger-disabled-color, #ccc);
+        }
+        .trigger {
+          --_trigger-icon-color: var(--dile-time-picker-trigger-color, var(--dile-on-background-color, #303030));
+          --_trigger-icon-disabled-color: var(--dile-time-picker-trigger-disabled-color, #ccc);
+          --_trigger-icon-size: var(--dile-time-picker-trigger-size, 20px);
+        }
+        .footer {
+          --_clear-color: var(--dile-time-picker-clear-color, var(--dile-link-color, #2563eb));
+          --_footer-font-size: var(--dile-time-picker-clear-font-size, 0.85rem);
         }
         .time-panel {
           display: flex;
@@ -196,6 +211,15 @@ export class DileTimePicker extends DileInputIcon {
   static get properties() {
     return {
       ...super.properties,
+      /**
+       * The time can't be typed, only chosen in the picker. The field is a button that looks like an
+       * input, with the icon inside, and a click anywhere on it opens the picker, which has a button to
+       * clear the time when the field is not `required`. `tooltip`, `iconLabel` and `onIconClick` have
+       * no effect. Attribute: `pickeronly`.
+       */
+      pickerOnly: { type: Boolean },
+      /** Text of the clear button shown with `pickerOnly`. Attribute: `clearlabel`. Default: "Clear", translated to the language of the element (see `DILE_TEXTS`). */
+      clearLabel: { type: String },
       /** Shows the seconds wheel and uses the "HH:mm:ss" format */
       showSeconds: { type: Boolean },
       /** Step between the values of the minutes wheel */
@@ -235,9 +259,9 @@ export class DileTimePicker extends DileInputIcon {
        * @deprecated
        */
       locale: { type: String },
-      /** Horizontal position of the overlay (see `dile-menu-overlay`). Attribute: `horizontalalign`. */
+      /** Horizontal position of the overlay (see `dile-menu-overlay`). When it is not set, `"under_right"`, or `"under_left"` with `pickerOnly`. Attribute: `horizontalalign`. */
       horizontalAlign: { type: String },
-      /** Vertical position of the overlay (see `dile-menu-overlay`). Attribute: `verticalalign`. */
+      /** Vertical position of the overlay (see `dile-menu-overlay`). When it is not set, `"center"`, or `"bottom"` with `pickerOnly`. Attribute: `verticalalign`. */
       verticalAlign: { type: String },
       /** Vertical offset of the overlay, in pixels. Attribute: `movetop`. */
       moveTop: { type: Number },
@@ -264,8 +288,7 @@ export class DileTimePicker extends DileInputIcon {
     this.showNow = false;
     this.validateTime = false;
     this.validationMessages = {};
-    this.horizontalAlign = 'under_right';
-    this.verticalAlign = 'center';
+    this.pickerOnly = false;
     this.moveTop = 0;
     this.moveLeft = 0;
     this.opened = false;
@@ -464,28 +487,66 @@ export class DileTimePicker extends DileInputIcon {
   // ---- Overlay ----
 
   renderIconButton() {
-    if (this.isDisabled || this.readonly) {
-      return super.renderIconButton();
-    }
+    const button = super.renderIconButton();
+    return this._canOpenPicker ? this._overlayTemplate(button) : button;
+  }
+
+  /** @private Template of the overlay with the picker, opened by the given trigger. */
+  _overlayTemplate(trigger) {
+    const { pickerOnly } = this;
     return html`
       <dile-menu-overlay
+        class="${pickerOnly ? 'trigger-only' : ''}"
         moveTop="${this.moveTop}"
         moveLeft="${this.moveLeft}"
-        verticalAlign="${this.verticalAlign}"
-        horizontalAlign="${this.horizontalAlign}"
+        verticalAlign="${this.verticalAlign || (pickerOnly ? 'bottom' : 'center')}"
+        horizontalAlign="${this.horizontalAlign || (pickerOnly ? 'under_left' : 'under_right')}"
         id="menu"
         @dile-overlay-opened="${this.overlayOpenedHandler}"
         @dile-overlay-ready="${this.overlayReadyHandler}"
         @dile-overlay-closed="${this.overlayClosedHandler}"
       >
         <div slot="trigger" class="trigger-container">
-          ${super.renderIconButton()}
+          ${trigger}
         </div>
-        <div slot="content" class="content">
+        <div
+          slot="content"
+          class="content"
+          id="${PANEL_ID}"
+          role="${ifDefined(this._panelRole)}"
+          aria-label="${ifDefined(this._panelLabel)}"
+        >
           ${this.opened ? this.panelTemplate : nothing}
+          ${this.opened ? this._clearTemplate : nothing}
         </div>
       </dile-menu-overlay>
     `;
+  }
+
+  /** @private */
+  get _usesTrigger() {
+    return this.pickerOnly;
+  }
+
+  /** @private */
+  get _triggerTexts() {
+    const text = (key) => dileText(this, `timePicker.${key}`, undefined, this.language || this.locale);
+    return {
+      placeholder: text('placeholder'),
+      dialogLabel: text('icon'),
+      clear: this.clearLabel ?? text('clear'),
+    };
+  }
+
+  /** @private */
+  _openPicker() {
+    this.open();
+  }
+
+  /** @private Removes the time from the clear button of the picker. */
+  _clearFromPicker() {
+    this._applyUserValue('');
+    this.close();
   }
 
   get buttonTemplate() {
@@ -737,7 +798,7 @@ export class DileTimePicker extends DileInputIcon {
       const previous = this._focusBeforeOpen;
       const target = previous?.isConnected && previous !== document.body
         ? previous
-        : this.shadowRoot.querySelector('.input-icon-btn');
+        : this.shadowRoot.querySelector('.trigger, .input-icon-btn');
       target?.focus();
     }
   }
@@ -775,8 +836,13 @@ export class DileTimePicker extends DileInputIcon {
    * @param {{hours: number, minutes: number, seconds: number}} time
    */
   setTime(time) {
+    this._applyUserValue(this.timeToValue(time));
+  }
+
+  /** @private Sets a value chosen by the user, with the error handling of `setTime()`. */
+  _applyUserValue(value) {
     this._valueFromTyping = undefined;
-    this.value = this.timeToValue(time);
+    this.value = value;
     if (this.hideErrorOnInput && this.errored) {
       this.clearError();
     }

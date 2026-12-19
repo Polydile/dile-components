@@ -1,4 +1,5 @@
 import { html, css } from "lit";
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { DileInputIcon } from '@dile/ui/components/input/index.js';
 import { DileCloseOnEscPressed } from '@dile/ui/mixins/close-on-esc-pressed/index.js';
 import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
@@ -6,6 +7,9 @@ import '@dile/iconlib/lucide-icons/calendar.js';
 import '@dile/ui/components/menu-overlay/menu-overlay.js';
 
 import { formatDate, parseDate, parseIsoDate, dayKey, resolveDateLocale, toCalendarDate, toIsoDate } from './date-utils.js';
+import { PANEL_ID } from '@dile/ui/lib/picker-trigger/picker-trigger.js';
+import { DilePickerTrigger } from '@dile/ui/lib/picker-trigger/DilePickerTrigger.js';
+import { DATEPICKER_MESSAGES } from './datepicker-messages.js';
 
 export { toCalendarDate };
 
@@ -70,12 +74,13 @@ const VALIDATION_MESSAGES = {
  * events and custom properties apply) and opens a `dile-calendar` from the icon button. The value is a
  * text date in the numeric format of the `locale` (`"YYYY-MM-DD"` values are also read). With
  * `valueFormat="iso"` the field looks the same but the value is always `"YYYY-MM-DD"`. It can limit
- * the dates (`minDate`, `maxDate`, `disableDates`) and validate the typed text (`validateDate`).
+ * the dates (`minDate`, `maxDate`, `disableDates`) and validate the typed text (`validateDate`). With
+ * `calendarOnly` nothing can be typed: the whole field is a button that opens the calendar.
  *
  * @fires element-changed - When the value changes (typed or selected in the calendar). Bubbles and is composed. `detail`: `{ name, value }`, the `name` of the field and the new `value`.
- * @fires dile-enter-pressed - When the user presses Enter in the input. No `detail`.
+ * @fires dile-enter-pressed - When the user presses Enter in the input. Not dispatched with `calendarOnly`, where Enter opens the calendar. No `detail`.
  * @fires enter-pressed - Deprecated: same as `dile-enter-pressed`, dispatched too during 4.x. Removed in the next major version.
- * @fires dile-input-icon-clicked - When the icon button is clicked (inherited from `dile-input-icon`). Bubbles and is composed. `detail`: `{ icon, value }`, the icon and the current text value.
+ * @fires dile-input-icon-clicked - When the icon button is clicked (inherited from `dile-input-icon`). Not dispatched with `calendarOnly`, which has no icon button. Bubbles and is composed. `detail`: `{ icon, value }`, the icon and the current text value.
  * @prop {string} icon - Icon of the button, in the dile-iconlib `"family.name"` format. Defaults to `"lucide.calendar"`.
  * @cssprop [--dile-datepicker-font-size=0.9rem] - Font size of the calendar.
  * @cssprop --dile-datepicker-width - Width of the calendar overlay. Defaults to `280px` to `350px` depending on the window width.
@@ -84,8 +89,10 @@ const VALIDATION_MESSAGES = {
  * @cssprop [--dile-datepicker-trigger-background-color=transparent] - Background of the icon button.
  * @cssprop --dile-datepicker-trigger-hover-background-color - Background of the icon button on hover. Defaults to `rgba(0, 0, 0, 0.05)`.
  * @cssprop [--dile-datepicker-trigger-disabled-color=#ccc] - Color of the icon when the field is disabled.
+ * @cssprop --dile-datepicker-clear-color - Color of the clear button shown with `calendarOnly`. Defaults to `--dile-link-color`, then `#2563eb`.
+ * @cssprop [--dile-datepicker-clear-font-size=0.85rem] - Font size of that clear button.
  */
-export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
+export class DileDatepicker extends DileCloseOnEscPressed(DilePickerTrigger(DileInputIcon)) {
   static get styles() {
     return [
       super.styles,
@@ -111,6 +118,15 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
         }
         .input-icon-btn:disabled {
           --dile-input-icon-color: var(--dile-datepicker-trigger-disabled-color, #ccc);
+        }
+        .trigger {
+          --_trigger-icon-color: var(--dile-datepicker-trigger-color, var(--dile-on-background-color, #303030));
+          --_trigger-icon-disabled-color: var(--dile-datepicker-trigger-disabled-color, #ccc);
+          --_trigger-icon-size: var(--dile-datepicker-trigger-size, 20px);
+        }
+        .footer {
+          --_clear-color: var(--dile-datepicker-clear-color, var(--dile-link-color, #2563eb));
+          --_footer-font-size: var(--dile-datepicker-clear-font-size, 0.85rem);
         }
         @media(min-width: 350px) {
           dile-menu-overlay {
@@ -149,9 +165,18 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
        * `"iso"`, a text that is not a valid date stays in `value` as it was typed.
        */
       valueFormat: { type: String },
-      /** Horizontal position of the overlay (see `dile-menu-overlay`), e.g. `"under_right"`. */
+      /**
+       * The date can't be typed, only chosen in the calendar. The field is a button that looks like an
+       * input, with the icon inside, and a click anywhere on it opens the calendar, which has a button to
+       * clear the date when the field is not `required`. With `readonly` the calendar doesn't open.
+       * `tooltip`, `iconLabel` and `onIconClick` have no effect.
+       */
+      calendarOnly: { type: Boolean },
+      /** Overrides the texts of the field with `calendarOnly`: `placeholder`, `dialogLabel` and `clear`. */
+      messages: { type: Object },
+      /** Horizontal position of the overlay (see `dile-menu-overlay`). When it is not set, `"under_right"`, or `"under_left"` with `calendarOnly`. */
       horizontalAlign: { type: String },
-      /** Vertical position of the overlay (see `dile-menu-overlay`), e.g. `"center"` or `"bottom"`. */
+      /** Vertical position of the overlay (see `dile-menu-overlay`). When it is not set, `"center"`, or `"bottom"` with `calendarOnly`. */
       verticalAlign: { type: String },
       /** Offset in pixels of the overlay from its top position (see `dile-menu-overlay`). */
       moveTop: { type: Number },
@@ -187,8 +212,8 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     this.validateDate = false;
     this.validationMessages = {};
     this.calendarMessages = {};
-    this.horizontalAlign = 'under_right';
-    this.verticalAlign = 'center';
+    this.calendarOnly = false;
+    this.messages = {};
     this.moveTop = 0;
     this.moveLeft = 0;
     this.opened = false;
@@ -205,6 +230,11 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
     if (this.usesIsoValue && (changedProperties.has('value') || changedProperties.has('valueFormat'))) {
       this.value = this._textToValue(this.value);
     }
+  }
+
+  /** @private */
+  get _usesTrigger() {
+    return this.calendarOnly;
   }
 
   /**
@@ -281,28 +311,62 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
    * @protected
    */
   renderIconButton() {
-    if (this.isDisabled) {
-      return super.renderIconButton();
-    }
+    const button = super.renderIconButton();
+    return this.isDisabled ? button : this._overlayTemplate(button);
+  }
+
+  /**
+   * Template of the overlay with the calendar, opened by the given trigger.
+   * @private
+   */
+  _overlayTemplate(trigger) {
+    const { calendarOnly } = this;
     return html`
       <dile-menu-overlay 
+        class="${calendarOnly ? 'trigger-only' : ''}"
         moveTop="${this.moveTop}" 
         moveLeft="${this.moveLeft}" 
-        verticalAlign="${this.verticalAlign}" 
-        horizontalAlign="${this.horizontalAlign}" 
+        verticalAlign="${this.verticalAlign || (calendarOnly ? 'bottom' : 'center')}" 
+        horizontalAlign="${this.horizontalAlign || (calendarOnly ? 'under_left' : 'under_right')}" 
         id="menu"
         @dile-overlay-opened="${this.overlayOpenedHandler}"
         @dile-overlay-ready="${this.overlayReadyHandler}"
         @dile-overlay-closed="${this.overlayClosedHandler}"
       >
         <div slot="trigger" class="trigger-container">
-          ${super.renderIconButton()}
+          ${trigger}
         </div>
-        <div slot="content" class="calendar">
+        <div
+          slot="content"
+          class="calendar"
+          id="${PANEL_ID}"
+          role="${ifDefined(this._panelRole)}"
+          aria-label="${ifDefined(this._panelLabel)}"
+        >
           ${this.contentTemplate}
+          ${this._clearTemplate}
         </div>
       </dile-menu-overlay>
     `;
+  }
+
+  /**
+   * Built-in texts of the field with `calendarOnly`, by language.
+   * @protected
+   */
+  get defaultMessages() {
+    return DATEPICKER_MESSAGES;
+  }
+
+  /** Texts of the field with `calendarOnly` in its language, with the `messages` property over the built-in ones. */
+  get pickerMessages() {
+    const { defaultMessages } = this;
+    return { ...defaultMessages.en, ...defaultMessages[resolveLanguageCode(this, this.locale)], ...this.messages };
+  }
+
+  /** @private */
+  get _triggerTexts() {
+    return this.pickerMessages;
   }
 
   /** Locale in use: `locale` or, when it is empty, the language of the page (closest `lang` attribute or `DileForm` with a `language`, `setDefaultLanguage()` of `@dile/ui`, `lang` of the document), or `en-GB`. It sets the calendar and the format of the dates. */
@@ -349,7 +413,7 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
       const previous = this._focusBeforeOpen;
       const target = previous?.isConnected && previous !== document.body && !this.calendar?.contains(previous) && !this.calendar?.shadowRoot.contains(previous)
         ? previous
-        : this.shadowRoot.querySelector('.input-icon-btn');
+        : this.shadowRoot.querySelector('.trigger, .input-icon-btn');
       target?.focus();
     }
   }
@@ -375,13 +439,37 @@ export class DileDatepicker extends DileCloseOnEscPressed(DileInputIcon) {
   showDate(e) {
     this._forgetTypedText();
     this.value = this._textToValue(this.dateToValue(e.detail.selectedDate));
+    this._applyUserDate();
+  }
+
+  /**
+   * Removes the date from the clear button of the calendar.
+   * @private
+   */
+  _clearFromPicker() {
+    this._forgetTypedText();
+    this.value = '';
+    this._applyUserDate();
+  }
+
+  /**
+   * Validates the date that the user chose or removed in the calendar, and closes it.
+   * @private
+   */
+  _applyUserDate() {
     if (this.validateDate) {
       this.validate();
     }
-    const menu = this.shadowRoot.getElementById('menu');
-    if (menu) {
-      menu.close();
+    // Without an input, this is the change that hides the error
+    if (this.calendarOnly && this.hideErrorOnInput && this.errored && this.getDateValidation().valid) {
+      this.clearError();
     }
+    this.close();
+  }
+
+  /** @private */
+  _openPicker() {
+    this.openDatepicker();
   }
 
   /**

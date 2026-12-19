@@ -11,7 +11,7 @@ tags: forms
 
 Extension of [`dile-datepicker`](/components/dile-datepicker/) that adds time selection to the date picker. Allows selecting both date and time in a single component.
 
-The calendar also lets you choose the month and year with scrolling columns, and supports the `minYear`, `maxYear`, `minDate`, `maxDate`, `disableDates`, `weekdayHeaderNotation`, `locale`, `validateDate`, `validationMessages` and `calendarMessages` properties, as described in the [`dile-datepicker` month and year section](/components/dile-datepicker/#choosing-month-and-year).
+The calendar also lets you choose the month and year with scrolling columns, and supports the `minYear`, `maxYear`, `minDate`, `maxDate`, `disableDates`, `weekdayHeaderNotation`, `locale`, `calendarOnly`, `validateDate`, `validationMessages` and `calendarMessages` properties, as described in the [`dile-datepicker` month and year section](/components/dile-datepicker/#choosing-month-and-year).
 
 ## How it works
 
@@ -161,6 +161,14 @@ The time wheels use the same `--dile-calendar-wheel-*` custom properties as the 
   id="datetimepicker3" 
   label="Event date"
 ></dile-datetimepicker>
+```
+
+### Datetimepicker without typing
+
+With `calendarOnly` the date and the time can only be chosen in the picker, [like in `dile-datepicker`](/components/dile-datepicker/#choosing-the-date-only-in-the-calendar). The button at the bottom clears both.
+
+```html:preview
+<dile-datetimepicker label="Appointment" calendarOnly></dile-datetimepicker>
 ```
 
 ### Disabled datetimepicker

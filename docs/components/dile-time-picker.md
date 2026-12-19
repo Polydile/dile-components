@@ -53,6 +53,23 @@ When the text is not a valid time, the value keeps the typed text. Use `validate
 - Escape or a click outside closes the picker without changes.
 - With `min`/`max`, the times out of the range are disabled in the wheels, and the selection moves to the nearest valid time.
 
+## Choosing the time only in the picker
+
+Add the `pickerOnly` attribute when the time must not be typed. The field is a button with the clock icon inside, and a click anywhere on it opens the picker. It looks like [dile-datepicker](/components/dile-datepicker/#choosing-the-date-only-in-the-calendar) with `calendarOnly`.
+
+```html
+<dile-time-picker label="Pick-up time" name="pickup" pickerOnly></dile-time-picker>
+```
+
+With `pickerOnly`:
+
+- The picker has a button at the bottom to clear the time. It is not shown when the field is empty or `required`.
+- The field is validated like the normal one (`required`, `min`, `max`), in native forms and in a [DileForm](/mixins/dile-form-mixin/). `validateTime` only checks the time when the user chooses or clears it.
+- With `readonly` the field can get the focus and its value is sent, but the picker doesn't open. With `disabled`, neither.
+- The picker opens under the field, aligned to its start, unless you set `horizontalAlign` or `verticalAlign`.
+- `icon`, `addonStart` and `addonEnd` work as usual. `tooltip`, `iconLabel` and `onIconClick` have no effect, and `dile-input-icon-clicked` is not dispatched, because there is no icon button.
+- `dile-enter-pressed` is not dispatched: Enter opens the picker.
+
 ## Properties
 
 | Property | Type | Default | Description |
@@ -60,7 +77,9 @@ When the text is not a valid time, the value keeps the typed text. Use `validate
 | `value` | `String` | `""` | Time in `HH:mm` format (`HH:mm:ss` with `showSeconds`). |
 | `name` | `String` | `""` | Name of the field, used in `FormData` and in the `element-changed` event. |
 | `label` | `String` | `""` | Label displayed above the field. |
-| `placeholder` | `String` | `""` | Placeholder of the text field, e.g. `"hh:mm"`. |
+| `placeholder` | `String` | `""` | Placeholder of the text field, e.g. `"hh:mm"`. With `pickerOnly`, the default is "Select a time", translated. |
+| `pickerOnly` | `Boolean` | `false` | The time can't be typed, only chosen in the picker (see [Choosing the time only in the picker](#choosing-the-time-only-in-the-picker)). |
+| `clearLabel` | `String` | `"Clear"`, translated | Text of the clear button shown with `pickerOnly`. |
 | `showSeconds` | `Boolean` | `false` | Shows the seconds wheel and uses the `HH:mm:ss` format. |
 | `minuteStep` | `Number` | `1` | Step between the values of the minutes wheel (5, 15, 30...). A value out of the step is still shown in the wheel and accepted. |
 | `secondStep` | `Number` | `1` | Step between the values of the seconds wheel. |
@@ -77,8 +96,8 @@ When the text is not a valid time, the value keeps the typed text. Use `validate
 | `validateTime` | `Boolean` | `false` | Validates the value on blur and when a time is accepted: invalid times and times out of the `min`/`max` range show an error message. In native forms the field is invalid with those values even without `validateTime`. An empty value is valid. |
 | `validationMessages` | `Object` | `{}` | Custom validation messages, by reason: `invalid`, `beforeMin`, `afterMax`, `outOfRange` (range through midnight). They can use the `{min}`, `{max}` and `{example}` placeholders. |
 | `language` | `String` | page language | Language of the default texts (en, es), of the default validation messages (en, es, ca, fr, de) and of the accessible names of the wheels. Without it, they use the [language of the form](/validation/messages/#language-of-the-messages), the closest `lang` attribute or the page. Up to version 3 it was `locale`: `locale` still works during 4.x (deprecated) and will be removed in the next major version. |
-| `horizontalAlign` | `String` | `"under_right"` | Horizontal position of the overlay (see [dile-menu-overlay](/components/dile-menu-overlay/)). |
-| `verticalAlign` | `String` | `"center"` | Vertical position of the overlay. |
+| `horizontalAlign` | `String` | - | Horizontal position of the overlay (see [dile-menu-overlay](/components/dile-menu-overlay/)). When it is not set, it is `"under_right"`, or `"under_left"` with `pickerOnly`. |
+| `verticalAlign` | `String` | - | Vertical position of the overlay. When it is not set, it is `"center"`, or `"bottom"` with `pickerOnly`. |
 | `moveTop` | `Number` | `0` | Vertical offset of the overlay, in pixels. |
 | `moveLeft` | `Number` | `0` | Horizontal offset of the overlay, in pixels. |
 | `opened` | `Boolean` | `false` | Read-only state: `true` while the picker is opened. |
@@ -99,7 +118,7 @@ The component extends [dile-input-icon](/components/dile-input-icon/), so the re
 - **validate()**: Validates the current value, showing or removing the error message. Returns `true` when the value is valid.
 - **getValidationError({ messages })**: Returns the error message of the current value, or `''` when it is valid (an empty value is valid). It doesn't change the component state and works without `validateTime`. `messages` (by reason) are the texts of the form (`'time.beforeMin'` in its `validationMessages`), used before the default ones; the `validationMessages` property of the time picker wins over them. Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
 - **getTimeValidation()**: Checks the current value without changing the component state. Returns `{ valid, reason, time }`.
-- **focus()**: Focuses the text field.
+- **focus()**: Focuses the field.
 - **clearError()**: Clears the error state and removes the message.
 
 ## Events
@@ -132,6 +151,8 @@ Custom property | Description | Default
 --dile-time-picker-trigger-background-color | Background of the trigger button | transparent
 --dile-time-picker-trigger-hover-background-color | Background of the trigger button on hover | rgba(0, 0, 0, 0.05)
 --dile-time-picker-trigger-disabled-color | Color of the clock icon when disabled | #ccc
+--dile-time-picker-clear-color | Color of the clear button shown with `pickerOnly` | --dile-link-color or #2563eb
+--dile-time-picker-clear-font-size | Font size of that clear button | 0.85rem
 
 The text field accepts the [dile-input](/components/dile-input/) custom properties (`--dile-input-border-color`, `--dile-input-label-color`, `--dile-input-message-error-color`...). The overlay accepts the [dile-menu-overlay](/components/dile-menu-overlay/) ones (`--dile-menu-overlay-background-color`...).
 
@@ -140,6 +161,7 @@ The text field accepts the [dile-input](/components/dile-input/) custom properti
 - The trigger button has an accessible name (`iconLabel`) and exposes `aria-expanded`.
 - When the picker opens, the focus moves to the hours wheel. Tab moves between the wheels and the buttons, the arrow keys, Page Up/Down, Home and End change the value of each wheel, Enter accepts the time and Escape closes the picker, returning the focus to where it was.
 - Alt + Arrow Down in the text field opens the picker.
+- With `pickerOnly`, Enter, Space, Arrow Down and Arrow Up open the picker from the field.
 - The wheels are named with the localized names of the fields (hour, minute, second, AM/PM).
 - With `validateTime`, the error message is linked to the field with `aria-describedby` and the field gets `aria-invalid="true"`.
 
@@ -169,6 +191,15 @@ The text field accepts the [dile-input](/components/dile-input/) custom properti
 <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
   <dile-time-picker label="Pick-up time" value="18:45" hourCycle="12" showNow></dile-time-picker>
   <dile-time-picker label="Hora de recogida" hourCycle="12" amLabel="a. m." pmLabel="p. m." language="es" showNow></dile-time-picker>
+</div>
+```
+
+### Without typing
+
+```html:preview
+<div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+  <dile-time-picker label="Pick-up time" pickerOnly></dile-time-picker>
+  <dile-time-picker label="Meeting (required)" value="10:30" minuteStep="15" pickerOnly required></dile-time-picker>
 </div>
 ```
 

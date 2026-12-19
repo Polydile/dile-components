@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './time-picker.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -269,5 +270,121 @@ describe('dile-time-picker language', () => {
     expect(trigger(byLanguage).getAttribute('aria-label')).toBe('Elegir la hora');
     expect(trigger(byLocale).getAttribute('aria-label')).toBe('Elegir la hora');
     expect(trigger(english).getAttribute('aria-label')).toBe('Choose time');
+  });
+});
+
+describe('dile-time-picker pickerOnly', () => {
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  const trigger = (el) => el.shadowRoot.querySelector('.trigger');
+  const clearButton = (el) => el.shadowRoot.querySelector('.clear-button');
+
+  async function render(markup) {
+    document.body.innerHTML = markup;
+    const el = document.body.querySelector('dile-time-picker');
+    await el.updateComplete;
+    return el;
+  }
+
+  async function open(el) {
+    el.open();
+    await wait(600);
+    await el.updateComplete;
+  }
+
+  it('replaces the input and the icon button with a labelled combobox', async () => {
+    const el = await render('<dile-time-picker pickerOnly required label="Hora" language="es"></dile-time-picker>');
+    expect(el.shadowRoot.querySelector('input, .input-icon-btn')).toBeNull();
+    expect(trigger(el).getAttribute('role')).toBe('combobox');
+    expect(trigger(el).getAttribute('aria-labelledby')).toBe('label');
+    expect(trigger(el).textContent).toContain('Selecciona una hora');
+    expect(trigger(el).querySelector('dile-iconlib').getAttribute('icon')).toBe('lucide.clock');
+    el.placeholder = 'hh:mm';
+    await el.updateComplete;
+    expect(trigger(el).textContent).toContain('hh:mm');
+  });
+
+  it('shows the time in the notation of hourCycle', async () => {
+    const el = await render('<dile-time-picker pickerOnly hourCycle="12" value="18:45"></dile-time-picker>');
+    expect(trigger(el).textContent).toContain('06:45 PM');
+    expect(el.value).toBe('18:45');
+  });
+
+  it('opens with a click, accepts with the keyboard and returns the focus', async () => {
+    const el = await render('<dile-time-picker pickerOnly value="10:30"></dile-time-picker>');
+    await userEvent.click(trigger(el).querySelector('.trigger-text'));
+    await wait(600);
+    expect(el.opened).toBe(true);
+    expect(trigger(el).getAttribute('aria-expanded')).toBe('true');
+    el.setTimePart('hours', 11);
+    await userEvent.keyboard('{Enter}');
+    await wait(600);
+    expect(el.value).toBe('11:30');
+    expect(trigger(el).textContent).toContain('11:30');
+    expect(el.opened).toBe(false);
+    expect(el.shadowRoot.activeElement).toBe(trigger(el));
+  });
+
+  it('opens with Enter and the arrows, and typing does nothing', async () => {
+    const el = await render('<dile-time-picker pickerOnly></dile-time-picker>');
+    el.focus();
+    await userEvent.keyboard('12');
+    expect(el.value).toBe('');
+    for (const key of ['{Enter}', '{ArrowDown}', '{ArrowUp}']) {
+      await userEvent.keyboard(key);
+      expect(el.opened).toBe(true);
+      el.close();
+      await wait(600);
+      el.focus();
+    }
+  });
+
+  it('clears the time, hides the error and returns the focus', async () => {
+    const el = await render('<dile-time-picker pickerOnly value="10:30" errored message="Error" hideErrorOnInput></dile-time-picker>');
+    el.focus();
+    await open(el);
+    await userEvent.click(clearButton(el));
+    await wait(600);
+    expect(el.value).toBe('');
+    expect(el.errored).toBe(false);
+    expect(el.opened).toBe(false);
+    expect(el.shadowRoot.activeElement).toBe(trigger(el));
+  });
+
+  it('has no clear button when required, empty or without pickerOnly', async () => {
+    for (const attributes of ['pickerOnly required value="10:30"', 'pickerOnly', 'value="10:30"']) {
+      const el = await render(`<dile-time-picker ${attributes}></dile-time-picker>`);
+      await open(el);
+      expect(el.opened).toBe(true);
+      expect(clearButton(el)).toBeNull();
+    }
+  });
+
+  it('does not open when disabled or readonly', async () => {
+    for (const state of ['disabled', 'readonly']) {
+      const el = await render(`<dile-time-picker pickerOnly ${state}></dile-time-picker>`);
+      trigger(el).click();
+      el.open();
+      expect(el.opened).toBe(false);
+      expect(trigger(el).disabled).toBe(state === 'disabled');
+    }
+  });
+
+  it('keeps the native validation', async () => {
+    const el = await render('<dile-time-picker pickerOnly required min="09:00"></dile-time-picker>');
+    expect(el.validity.valueMissing).toBe(true);
+    el.value = '08:00';
+    await el.updateComplete;
+    expect(el.validity.customError).toBe(true);
+    el.value = '10:00';
+    await el.updateComplete;
+    expect(el.checkValidity()).toBe(true);
+  });
+
+  it('places the picker under the field, unless the position is set', async () => {
+    const align = (el) => [el.menu.horizontalAlign, el.menu.verticalAlign];
+    expect(align(await render('<dile-time-picker pickerOnly></dile-time-picker>'))).toEqual(['under_left', 'bottom']);
+    expect(align(await render('<dile-time-picker pickerOnly horizontalAlign="under_right" verticalAlign="center"></dile-time-picker>'))).toEqual(['under_right', 'center']);
+    expect(align(await render('<dile-time-picker></dile-time-picker>'))).toEqual(['under_right', 'center']);
   });
 });

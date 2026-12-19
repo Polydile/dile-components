@@ -148,6 +148,24 @@
       showValue();
     </script>
 
+    <h2>Only the calendar</h2>
+    <p>With <code>calendarOnly</code> the date can't be typed. A click anywhere on the field opens the calendar.</p>
+    <p>
+      <dile-datepicker name="calendaronly" id="calendaronly" label="Delivery date" calendarOnly></dile-datepicker>
+    </p>
+    <p>
+      <dile-datepicker name="calendaronlyrequired" label="Required, with limits" calendarOnly required valueFormat="iso" value="2026-12-25" minDate="2026-12-01" maxDate="2026-12-31"></dile-datepicker>
+    </p>
+    <p>
+      <dile-datepicker name="calendaronlyaddon" label="With an addon" calendarOnly addonStart="From"></dile-datepicker>
+    </p>
+    <p>
+      <dile-datepicker name="calendaronlyreadonly" label="Readonly" calendarOnly readonly valueFormat="iso" value="2026-12-25"></dile-datepicker>
+    </p>
+    <p>
+      <dile-datepicker name="calendaronlydisabled" label="Disabled" calendarOnly disabled valueFormat="iso" value="2026-12-25"></dile-datepicker>
+    </p>
+
     <h2>Disabled datepicker</h2>
     <p>
       <dile-datepicker name="disabelddatepicker" disabled id="disabelddatepicker">Disabled datepicker</dile-datepicker>

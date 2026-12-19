@@ -3,6 +3,7 @@ import { DileFormChangeDetect, DileForm } from '@dile/ui/mixins/form/index.js';
 import '@dile/ui/components/checkbox/checkbox.js';
 import '@dile/ui/components/select/select.js';
 import '@dile/crud/components/select-ajax-simple/select-ajax-simple.js';
+import '../crud-filter-select-search.js';
 import '@dile/utils/components/datepicker/datepicker.js';
 import '@dile/utils/components/datepicker/date-range-picker.js';
 import { isDateFilter } from '../../../lib/dateFilters.js';
@@ -25,11 +26,16 @@ export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElemen
     p {
       margin: var(--dile-crud-filters-field-margin, 0.4rem 0);
     }
+    /* In the filters menu the icons inherit the white of its button, and they would not be seen in the field */
+    dile-crud-filter-select-search {
+      --dile-icon-color: var(--dile-input-color, #303030);
+    }
   `;
 
   static get properties() {
     return {
-      filters: { type: Array }
+      filters: { type: Array },
+      searchPlaceholder: { type: String },
     };
   }
 
@@ -49,7 +55,7 @@ export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElemen
    * or an empty string when it is not known (yet).
    */
   getSelectedLabel(name) {
-    const field = Array.from(this.shadowRoot?.querySelectorAll('dile-select-ajax-simple') || [])
+    const field = Array.from(this.shadowRoot?.querySelectorAll('dile-select-ajax-simple, dile-crud-filter-select-search') || [])
       .find(el => el.name === name);
     return field?.selectedLabel ?? '';
   }
@@ -58,13 +64,21 @@ export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElemen
    * Ignores the changes of the date filters that don't change the applied value: the event that the
    * range picker dispatches on its first render, dates that are not valid and dates being typed
    * ("25/12/20" is already a date), which are applied on Enter or when the field loses the focus.
+   * The selects with search don't notify again a value that is already applied either.
    */
   detectChange(e) {
     const filter = this.filters.find(({ name }) => name === e.detail?.name);
     if (isDateFilter(filter) && (this.isTypingDate(filter) || !this.hasNewDate(filter))) {
       return;
     }
+    if (this.isSearchFilter(filter) && String(e.detail.value ?? '') === String(filter.value || '')) {
+      return;
+    }
     super.detectChange(e);
+  }
+
+  isSearchFilter(filter) {
+    return filter?.type === 'select_ajax' && !!filter.searchable;
   }
 
   isTypingDate(filter) {
@@ -88,10 +102,13 @@ export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElemen
     }
   }
 
-  /** The date fields with an error keep the applied value in the form data. */
+  /** The date fields with an error keep the applied value in the form data, and an empty select with search is `''`. */
   adaptDataOut(data) {
     this.filters.filter(filter => isDateFilter(filter) && filter.name in data).forEach(filter => {
       data[filter.name] = this.getDateValue(filter);
+    });
+    this.filters.filter(filter => this.isSearchFilter(filter) && filter.name in data).forEach(filter => {
+      data[filter.name] = data[filter.name] ?? '';
     });
     return data;
   }
@@ -121,7 +138,7 @@ export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElemen
             </dile-select>
         `;
       case 'select_ajax':
-        return html`
+        return filter.searchable ? this.getSearchField(filter) : html`
             <dile-select-ajax-simple
                 label="${filter.label}"
                 name="${filter.name}"
@@ -149,6 +166,7 @@ export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElemen
                 name="${filter.name}"
                 valueFormat="iso"
                 validateDate
+                ?calendarOnly=${filter.calendarOnly ?? true}
                 .value=${filter.value || ''}
                 .locale=${filter.locale || this.language || ''}
                 .minDate=${filter.minDate}
@@ -187,5 +205,31 @@ export class DileCrudFiltersForm extends DileFormChangeDetect(DileForm(LitElemen
             </p>
         `;
     }
+  }
+
+  getSearchField(filter) {
+    return html`
+        <dile-crud-filter-select-search
+            label="${filter.label}"
+            name="${filter.name}"
+            value="${filter.value || ''}"
+            .valueLabel=${filter.valueLabel || ''}
+            endpoint="${filter.endpoint}"
+            displayProperty="${filter.optionLabelField || 'name'}"
+            idProperty="${filter.optionValueField || 'id'}"
+            resultDataProperty="${filter.resultDataProperty || 'data'}"
+            queryStringVariable="${filter.queryStringVariable || 'q'}"
+            placeholder="${filter.placeholder || this.searchPlaceholder || 'Search...'}"
+            message="${filter.message || ''}"
+            pageParamName="${filter.pageParamName || ''}"
+            .emptyMessage=${filter.emptyMessage || undefined}
+            .ajaxErrorMessage=${filter.ajaxErrorMessage || undefined}
+            .maxResults=${filter.maxResults}
+            .getSelectResultList=${filter.getSelectResultList}
+            .additionalQueryString=${filter.additionalQueryString}
+            ?disabled=${filter.disabled || false}
+            ?errored=${filter.errored || false}
+        ></dile-crud-filter-select-search>
+    `;
   }
 }

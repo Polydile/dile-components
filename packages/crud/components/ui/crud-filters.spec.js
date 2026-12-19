@@ -48,6 +48,27 @@ describe('dile-crud-filters date filters', () => {
     expect(el.filters[0]).toMatchObject({ active: true, value: '2026-03-05' });
   });
 
+  it('only lets the user choose the date in the calendar by default, and type it with calendarOnly: false', async () => {
+    const { field } = await render([dateFilter(), dateFilter({ name: 'to', calendarOnly: false })]);
+    expect(field('from').shadowRoot.querySelector('input')).toBeNull();
+    expect(field('from').shadowRoot.querySelector('.trigger')).toBeTruthy();
+    expect(field('to').shadowRoot.querySelector('input')).toBeTruthy();
+  });
+
+  it('removes the filter at once when the date is cleared in the calendar', async () => {
+    const { el, onChange, field } = await render([dateFilter({ active: true, value: '2026-03-05' })]);
+    field('from').shadowRoot.querySelector('.trigger').click();
+    await wait(600);
+    field('from').shadowRoot.querySelector('.clear-button').click();
+    await wait();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(el.filters[0]).toMatchObject({ active: false, value: '' });
+  });
+
+  it('does not send calendarOnly to the server', () => {
+    expect(filterToRequest(dateFilter({ calendarOnly: false }))).not.toHaveProperty('calendarOnly');
+  });
+
   it('applies the range selected by the user', async () => {
     const { el, onChange, field } = await render([rangeFilter({ quickRanges: [{ label: 'January', start: '2026-01-01', end: '2026-01-31' }] })]);
     field('created').shadowRoot.querySelector('.quick-range').click();
@@ -57,7 +78,7 @@ describe('dile-crud-filters date filters', () => {
   });
 
   it('applies a typed date on blur, not while typing', async () => {
-    const { el, onChange, field } = await render([dateFilter()]);
+    const { el, onChange, field } = await render([dateFilter({ calendarOnly: false })]);
     type(field('from'), '25/12/20');
     await wait();
     const input = type(field('from'), '25/12/2026');
@@ -70,7 +91,7 @@ describe('dile-crud-filters date filters', () => {
   });
 
   it('applies a typed date with Enter, once', async () => {
-    const { onChange, el, field } = await render([dateFilter()]);
+    const { onChange, el, field } = await render([dateFilter({ calendarOnly: false })]);
     const input = type(field('from'), '25/12/2026');
     await wait();
     input.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', keyCode: 13, bubbles: true, composed: true }));
@@ -82,7 +103,7 @@ describe('dile-crud-filters date filters', () => {
   });
 
   it('keeps the applied date when the typed one is not valid, and shows the error', async () => {
-    const { el, onChange, field } = await render([dateFilter({ active: true, value: '2026-03-05', maxDate: '2026-12-31' })]);
+    const { el, onChange, field } = await render([dateFilter({ calendarOnly: false, active: true, value: '2026-03-05', maxDate: '2026-12-31' })]);
     type(field('from'), '01/01/2027').blur();
     await wait();
     expect(onChange).not.toHaveBeenCalled();
@@ -96,7 +117,7 @@ describe('dile-crud-filters date filters', () => {
   });
 
   it('removes the filter when the date is deleted', async () => {
-    const { el, onChange, field } = await render([dateFilter({ active: true, value: '2026-03-05' })]);
+    const { el, onChange, field } = await render([dateFilter({ calendarOnly: false, active: true, value: '2026-03-05' })]);
     type(field('from'), '').blur();
     await wait();
     expect(onChange).toHaveBeenCalledTimes(1);
