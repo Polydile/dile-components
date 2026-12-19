@@ -30,6 +30,8 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
       opened: { type: Boolean },
       /** Text of the control that toggles the menu. Also its accessible name. */
       label: { type: String },
+      /** Optional text that replaces `label` while the menu is opened, like "Hide menu". Without it, `label` is always shown. */
+      openedLabel: { type: String, attribute: 'opened-label' },
       /**
        * Icon of the control: a `"family.name"` string of `@dile/iconlib` (import its module) or a Lit template. Rotated with the closed / opened transforms. Default: `"material.arrow-drop-down"`.
        * @type {string|import('lit').TemplateResult}
@@ -127,6 +129,10 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
     }
   }
 
+  get _currentLabel() {
+    return this.opened && this.openedLabel ? this.openedLabel : this.label;
+  }
+
   render() {
     return html`
     <nav 
@@ -136,12 +142,12 @@ export class DileSlideMenu extends DileSlideDown(LitElement) {
       role="button"
       aria-expanded="${this.opened}"
       aria-controls="slide-menu-content"
-      aria-label="${this.label}"
+      aria-label="${this._currentLabel}"
       class="${this.opened ? 'opened' : ''}"
     >
       <dile-icon .icon=${this.icon} aria-hidden="true"></dile-icon>
       <span aria-hidden="true">
-        ${this.label}
+        ${this._currentLabel}
       </span>
     </nav>
     <div id="content" id="slide-menu-content" aria-hidden="${!this.opened}" ?inert="${!this.opened}">

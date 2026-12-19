@@ -39,7 +39,8 @@ Use the component.
 
 ## Properties
 
-- **label**: Menu label.
+- **label**: Menu label. Default: `"Menu"`.
+- **openedLabel** (attribute `opened-label`): Optional label that replaces `label` while the menu is opened, e.g. "Hide menu". Without it, `label` is always shown.
 - **opened**: Boolean state of the menú (opened / closed).
 - **icon**: Icon of the control: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (e.g. `icon="material.close"`; import its module, e.g. `@dile/iconlib/material-icons/close.js`), or a Lit template set as a property (`.icon=${closeIcon}`, e.g. an icon of `@dile/icons`). Default: `"material.arrow-drop-down"`.
 
@@ -126,6 +127,17 @@ No polyfills required for modern browsers (Chrome 102+, Firefox 112+, Safari 15.
 </dile-slide-menu>
 ```
 
+### Different label when opened
+
+```html:preview
+<dile-slide-menu label="Open menu" opened-label="Hide menu">
+  <ul class="menulist">
+    <li><a href="#">Option 1</a></li>
+    <li><a href="#">Option 2</a></li>
+    <li><a href="#">Option 3</a></li>
+  </ul>
+</dile-slide-menu>
+```
 
 ### Styled menu
 

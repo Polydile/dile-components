@@ -35,6 +35,36 @@ describe('dile-slide-menu', () => {
     const el = await renderSlideMenu('<dile-slide-menu label="Options">Content</dile-slide-menu>');
     expect(el.shadowRoot.querySelector('nav').getAttribute('aria-label')).toBe('Options');
   });
+
+  function shownLabels(el) {
+    const nav = el.shadowRoot.querySelector('nav');
+    return [nav.querySelector('span').textContent.trim(), nav.getAttribute('aria-label')];
+  }
+
+  it('shows openedLabel only while the menu is opened', async () => {
+    const el = await renderSlideMenu('<dile-slide-menu label="Open menu" opened-label="Hide menu">Content</dile-slide-menu>');
+    expect(shownLabels(el)).toEqual(['Open menu', 'Open menu']);
+
+    el.open();
+    await el.updateComplete;
+    expect(shownLabels(el)).toEqual(['Hide menu', 'Hide menu']);
+
+    el.close();
+    await el.updateComplete;
+    expect(shownLabels(el)).toEqual(['Open menu', 'Open menu']);
+  });
+
+  it('shows openedLabel when it is initially opened', async () => {
+    const el = await renderSlideMenu('<dile-slide-menu opened label="Open menu" opened-label="Hide menu">Content</dile-slide-menu>');
+    expect(shownLabels(el)).toEqual(['Hide menu', 'Hide menu']);
+  });
+
+  it('keeps the label when opened without openedLabel', async () => {
+    const el = await renderSlideMenu('<dile-slide-menu label="Options">Content</dile-slide-menu>');
+    el.open();
+    await el.updateComplete;
+    expect(shownLabels(el)).toEqual(['Options', 'Options']);
+  });
 });
 
 describe('dile-slide-menu default icon', () => {
