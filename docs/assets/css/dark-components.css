@@ -28,16 +28,22 @@
   --dile-otp-input-disabled-border-color: color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
 
   /* Dropdown panels */
-  --dile-menu-overlay-background-color: var(--dile-background-color);
+  --dile-menu-overlay-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));
   --dile-menu-overlay-color: var(--dile-on-background-color);
-  --dile-select-overlay-background-color: var(--dile-background-color);
+  --dile-menu-overlay-box-shadow: 0 0 0 1px color-mix(in srgb, var(--dile-on-background-color) 30%, var(--dile-background-color)), 0 6px 20px rgba(0, 0, 0, 0.5);
+  --dile-select-overlay-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));
   --dile-select-overlay-color: var(--dile-on-background-color);
+  --dile-select-overlay-box-shadow: 0 0 0 1px color-mix(in srgb, var(--dile-on-background-color) 30%, var(--dile-background-color)), 0 6px 20px rgba(0, 0, 0, 0.5);
   --dile-select-overlay-highlighted-background-color: color-mix(in srgb, var(--dile-on-background-color) 15%, transparent);
+  --dile-color-picker-panel-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));
+  --dile-color-picker-panel-box-shadow: 0 0 0 1px color-mix(in srgb, var(--dile-on-background-color) 30%, var(--dile-background-color)), 0 6px 20px rgba(0, 0, 0, 0.5);
+  --dile-color-picker-hex-input-background-color: var(--dile-background-color);
+  --dile-color-picker-hex-input-color: var(--dile-on-background-color);
   --dile-combobox-chip-background-color: color-mix(in srgb, var(--dile-on-background-color) 20%, var(--dile-background-color));
   --dile-combobox-chip-color: var(--dile-on-background-color);
 
   /* Calendar and time pickers */
-  --dile-calendar-panel-background-color: var(--dile-background-color);
+  --dile-calendar-panel-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));
   --dile-calendar-panel-text-color: var(--dile-on-background-color);
   --dile-calendar-day-background-color: color-mix(in srgb, var(--dile-on-background-color) 7%, transparent);
   --dile-calendar-day-text-color: var(--dile-on-background-color);
@@ -54,7 +60,7 @@
   --dile-date-range-picker-trigger-disabled-color: color-mix(in srgb, var(--dile-on-background-color) 50%, var(--dile-background-color));
   --dile-date-range-picker-quick-range-border-color: color-mix(in srgb, var(--dile-on-background-color) 55%, var(--dile-background-color));
   --dile-date-range-picker-quick-range-hover-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, transparent);
-  --dile-time-picker-panel-background-color: var(--dile-background-color);
+  --dile-time-picker-panel-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));
   --dile-time-picker-trigger-disabled-color: color-mix(in srgb, var(--dile-on-background-color) 50%, var(--dile-background-color));
   --dile-time-picker-wheel-band-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, transparent);
   --dile-time-picker-now-hover-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, transparent);

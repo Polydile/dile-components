@@ -99,7 +99,7 @@ export class DileThemeComponentsPreview extends LitElement {
           border-radius: 5px;
           background-color: var(--dile-calendar-panel-background-color, #fff);
           color: var(--dile-calendar-panel-text-color, #303030);
-          box-shadow: 0 0 10px rgba(102, 102, 102, 0.5);
+          box-shadow: var(--dile-menu-overlay-box-shadow, 0 0 20px rgba(102, 102, 102, 0.5));
       }
       .tabs-preview {
           /* Reset inherited tab CSS custom properties from parent theme-builder */

@@ -15,7 +15,12 @@ const soft = amount => `color-mix(in srgb, ${TEXT} ${amount}%, ${BACKGROUND})`;
 // Not --dile-gray-very-light-color: it can still be light when only the main colors were changed.
 const DISABLED_BACKGROUND = soft(8);
 
-// Same, for backgrounds over another color.
+// The panels open over the page: a lighter background and a thin edge set them apart from it.
+// The edge is part of the shadow because the panels have no property for their border.
+const PANEL_BACKGROUND = soft(10);
+const PANEL_SHADOW = `0 0 0 1px ${soft(30)}, 0 6px 20px rgba(0, 0, 0, 0.5)`;
+
+// Same as soft(), for backgrounds over another color.
 const tint = amount => `color-mix(in srgb, ${TEXT} ${amount}%, transparent)`;
 
 export const darkComponentGroups = [
@@ -51,11 +56,17 @@ export const darkComponentGroups = [
   {
     title: 'Dropdown panels',
     variables: {
-      '--dile-menu-overlay-background-color': BACKGROUND,
+      '--dile-menu-overlay-background-color': PANEL_BACKGROUND,
       '--dile-menu-overlay-color': TEXT,
-      '--dile-select-overlay-background-color': BACKGROUND,
+      '--dile-menu-overlay-box-shadow': PANEL_SHADOW,
+      '--dile-select-overlay-background-color': PANEL_BACKGROUND,
       '--dile-select-overlay-color': TEXT,
+      '--dile-select-overlay-box-shadow': PANEL_SHADOW,
       '--dile-select-overlay-highlighted-background-color': tint(15),
+      '--dile-color-picker-panel-background-color': PANEL_BACKGROUND,
+      '--dile-color-picker-panel-box-shadow': PANEL_SHADOW,
+      '--dile-color-picker-hex-input-background-color': BACKGROUND,
+      '--dile-color-picker-hex-input-color': TEXT,
       '--dile-combobox-chip-background-color': soft(20),
       '--dile-combobox-chip-color': TEXT,
     },
@@ -63,7 +74,7 @@ export const darkComponentGroups = [
   {
     title: 'Calendar and time pickers',
     variables: {
-      '--dile-calendar-panel-background-color': BACKGROUND,
+      '--dile-calendar-panel-background-color': PANEL_BACKGROUND,
       '--dile-calendar-panel-text-color': TEXT,
       '--dile-calendar-day-background-color': tint(7),
       '--dile-calendar-day-text-color': TEXT,
@@ -80,7 +91,7 @@ export const darkComponentGroups = [
       '--dile-date-range-picker-trigger-disabled-color': soft(50),
       '--dile-date-range-picker-quick-range-border-color': soft(55),
       '--dile-date-range-picker-quick-range-hover-background-color': tint(10),
-      '--dile-time-picker-panel-background-color': BACKGROUND,
+      '--dile-time-picker-panel-background-color': PANEL_BACKGROUND,
       '--dile-time-picker-trigger-disabled-color': soft(50),
       '--dile-time-picker-wheel-band-background-color': tint(10),
       '--dile-time-picker-now-hover-background-color': tint(10),
