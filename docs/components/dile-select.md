@@ -219,6 +219,7 @@ Custom property | Description | Default
 --dile-input-error-border-color | Input element border on errored property = true | #c00
 --dile-input-disabled-background-color | Input element background when disabled | #f5f5f5
 --dile-input-disabled-border-color | Input element border when disabled | #eee
+--dile-input-disabled-color | Text color when disabled | Soft tone of `--dile-input-color`
 --dile-input-message-padding-top | Space from input to message | 4px
 --dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888

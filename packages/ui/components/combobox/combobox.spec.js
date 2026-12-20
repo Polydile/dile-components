@@ -728,3 +728,19 @@ describe('dile-combobox multiple disabled background', () => {
     expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
   });
 });
+
+describe('dile-combobox disabled text color', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is softer than the normal one and can be customized', async () => {
+    document.body.innerHTML = '<dile-combobox disabled></dile-combobox>';
+    const el = document.body.querySelector('dile-combobox');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('input'));
+    expect(field.color).toBe('color(srgb 0.188235 0.188235 0.188235 / 0.72)');
+    el.style.setProperty('--dile-input-disabled-color', 'rgb(1, 2, 3)');
+    expect(field.color).toBe('rgb(1, 2, 3)');
+  });
+});

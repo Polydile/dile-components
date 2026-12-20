@@ -976,3 +976,20 @@ describe('dile-select-overlay disabled background', () => {
     expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
   });
 });
+
+describe('dile-select-overlay disabled text color', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is softer than the normal one and can be customized', async () => {
+    document.body.innerHTML = '<dile-select-overlay disabled><select slot="select"><option value="a">A</option></select></dile-select-overlay>';
+    const el = document.body.querySelector('dile-select-overlay');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.getElementById('trigger'));
+    expect(field.color).toBe('color(srgb 0.188235 0.188235 0.188235 / 0.72)');
+    el.style.setProperty('--dile-input-disabled-color', 'rgb(1, 2, 3)');
+    expect(field.color).toBe('rgb(1, 2, 3)');
+    expect(getComputedStyle(el.shadowRoot.querySelector('.arrow-icon')).opacity).toBe('0.5');
+  });
+});

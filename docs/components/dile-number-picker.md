@@ -117,6 +117,7 @@ numberPicker.addEventListener('dile-number-picker-value-changed', (e) => {
 --dile-input-error-border-color    | Border color when `errored` state is active | #c00           
 --dile-input-disabled-background-color | Background when the input is disabled | #f5f5f5
 --dile-input-disabled-border-color | Border color when the input is disabled     | #eee           
+--dile-input-disabled-color | Text color when disabled | Soft tone of `--dile-input-color`
 
 
 ## dile-number-picker demos

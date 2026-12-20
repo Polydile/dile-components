@@ -37,6 +37,8 @@ const TYPEAHEAD_RESET_DELAY = 500;
  * @cssprop [--dile-input-error-border-color=#c00] - Border color of the trigger when `errored`.
  * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the trigger when `disabled`.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the trigger when `disabled`.
+ * @cssprop --dile-input-disabled-color - Text color when disabled. Defaults to a soft tone of `--dile-input-color`.
+ * @cssprop --dile-input-disabled-placeholder-color - Color of the placeholder when disabled. Defaults to a soft tone of `--dile-input-placeholder-color`.
  * @cssprop [--dile-select-overlay-z-index=999] - z-index of the options popup.
  * @cssprop [--dile-select-overlay-color=#303030] - Text color of the options popup.
  * @cssprop [--dile-select-overlay-background-color=#fff] - Background color of the options popup.
@@ -107,6 +109,7 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
       #trigger:disabled {
         background-color: var(--dile-input-disabled-background-color, #f5f5f5);
         border-color: var(--dile-input-disabled-border-color, #eee);
+        color: var(--dile-input-disabled-color, color-mix(in srgb, var(--dile-input-color, #303030) 72%, transparent));
         cursor: not-allowed;
       }
       #trigger:focus-visible {
@@ -139,6 +142,9 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
       .trigger-text.placeholder {
         color: var(--dile-input-placeholder-color, #666);
       }
+      #trigger:disabled .trigger-text.placeholder {
+        color: var(--dile-input-disabled-placeholder-color, color-mix(in srgb, var(--dile-input-placeholder-color, #666) 75%, transparent));
+      }
       .trigger-label {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -160,6 +166,9 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
         display: flex;
         align-items: center;
         justify-content: center;
+      }
+      #trigger:disabled .arrow-icon {
+        opacity: 0.5;
       }
       .arrow-icon svg {
         width: 100%;

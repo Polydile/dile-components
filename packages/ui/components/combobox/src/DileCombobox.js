@@ -47,6 +47,8 @@ const sameValue = (a, b) => a === b
  * @cssprop --dile-input-focus-border-color - Border color of the focused field. Defaults to `--dile-link-color`, then `#6af`.
  * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the disabled field.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the disabled field.
+ * @cssprop --dile-input-disabled-color - Text color when disabled. Defaults to a soft tone of `--dile-input-color`.
+ * @cssprop --dile-input-disabled-placeholder-color - Color of the placeholder when disabled. Defaults to a soft tone of `--dile-input-placeholder-color`.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
  * @cssprop --dile-input-error-background-color - Background color when `errored`. Defaults to `--dile-input-background-color`, then `#fff`.
  * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the field.
@@ -179,6 +181,10 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         input:disabled {
           background-color: var(--dile-input-disabled-background-color, #f5f5f5);
           border-color: var(--dile-input-disabled-border-color, #eee);
+          color: var(--dile-input-disabled-color, color-mix(in srgb, var(--dile-input-color, #303030) 72%, transparent));
+        }
+        input:disabled::placeholder {
+          color: var(--dile-input-disabled-placeholder-color, color-mix(in srgb, var(--dile-input-placeholder-color, #666) 75%, transparent));
         }
         input.errored {
           border-color: var(--dile-input-error-border-color, #c00);
@@ -242,6 +248,9 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           cursor: default;
           --dile-icon-size: 1.1em;
           --dile-icon-color: currentColor;
+        }
+        .multiple.disabled .chip {
+          color: var(--dile-input-disabled-color, color-mix(in srgb, var(--dile-input-color, #303030) 72%, transparent));
         }
         .chip span {
           overflow: hidden;

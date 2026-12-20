@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-datepicker`, `dile-datetimepicker`, `dile-date-range-picker`, `dile-input-phone`, `dile-country-select`: with the next version of `@dile/ui`, the text of the disabled field is softer. Customize it with `--dile-input-disabled-color` and `--dile-input-disabled-placeholder-color`.
+
 ## 4.4.0 - 2026-12-20
 
 - **Needs `@dile/ui` 4.13.0 or later** for `dile-country-select`. Update both packages.

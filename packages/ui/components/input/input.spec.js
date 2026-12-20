@@ -357,3 +357,52 @@ describe('dile-input addons', () => {
     expect(color()).toBe('rgb(1, 2, 3)');
   });
 });
+
+describe('dile-input disabled text color', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is softer than the normal one and can be customized', async () => {
+    document.body.innerHTML = '<dile-input disabled value="a"></dile-input>';
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('input'));
+    expect(field.color).toBe('color(srgb 0.188235 0.188235 0.188235 / 0.72)');
+    el.style.setProperty('--dile-input-disabled-color', 'rgb(1, 2, 3)');
+    expect(field.color).toBe('rgb(1, 2, 3)');
+  });
+});
+
+describe('dile-input disabled addon color', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is softer than the normal one and can be customized', async () => {
+    document.body.innerHTML = '<dile-input disabled addonStart="https://"></dile-input>';
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('.addon'));
+    expect(field.color).toBe('color(srgb 0.188235 0.188235 0.188235 / 0.72)');
+    el.style.setProperty('--dile-input-disabled-color', 'rgb(1, 2, 3)');
+    expect(field.color).toBe('rgb(1, 2, 3)');
+  });
+});
+
+describe('dile-input disabled placeholder color', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is softer than the normal one and can be customized', async () => {
+    document.body.innerHTML = '<dile-input disabled placeholder="a"></dile-input>';
+    const el = document.body.querySelector('dile-input');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('input'), '::placeholder');
+    expect(field.color).toBe('color(srgb 0.4 0.4 0.4 / 0.75)');
+    el.style.setProperty('--dile-input-disabled-placeholder-color', 'rgb(1, 2, 3)');
+    expect(field.color).toBe('rgb(1, 2, 3)');
+  });
+});

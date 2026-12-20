@@ -38,6 +38,7 @@ export const pickerTriggerStyles = css`
   .trigger:disabled {
     background-color: var(--dile-input-disabled-background-color, #f5f5f5);
     border-color: var(--dile-input-disabled-border-color, #eee);
+    color: var(--dile-input-disabled-color, color-mix(in srgb, var(--dile-input-color, #303030) 72%, transparent));
     cursor: not-allowed;
   }
   .trigger.errored {
@@ -51,6 +52,9 @@ export const pickerTriggerStyles = css`
   }
   .trigger-text.placeholder {
     color: var(--dile-input-placeholder-color, #666);
+  }
+  .trigger:disabled .trigger-text.placeholder {
+    color: var(--dile-input-disabled-placeholder-color, color-mix(in srgb, var(--dile-input-placeholder-color, #666) 75%, transparent));
   }
   .trigger dile-iconlib {
     flex: none;

@@ -93,6 +93,8 @@ Custom property | Description | Default
 --dile-textarea-placeholder-color | Placeholder text color | #666
 --dile-textarea-disabled-background-color | Disabled background color | #ebebeb
 --dile-textarea-disabled-border-color | Disabled border color | #ccc
+--dile-textarea-disabled-color | Text color when disabled | Soft tone of `--dile-textarea-color`
+--dile-textarea-disabled-placeholder-color | Placeholder color when disabled | Soft tone of `--dile-textarea-placeholder-color`
 
 ## Events
 

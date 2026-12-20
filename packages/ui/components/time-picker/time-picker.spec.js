@@ -419,4 +419,14 @@ describe('dile-time-picker pickerOnly', () => {
       expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
     }
   });
+
+  it('softens the text of the disabled field', async () => {
+    for (const [mode, selector] of [['', 'input'], ['pickerOnly', '.trigger']]) {
+      const el = await render(`<dile-time-picker ${mode} disabled></dile-time-picker>`);
+      const field = getComputedStyle(el.shadowRoot.querySelector(selector));
+      expect(field.color).toBe('color(srgb 0.188235 0.188235 0.188235 / 0.72)');
+      el.style.setProperty('--dile-input-disabled-color', 'rgb(1, 2, 3)');
+      expect(field.color).toBe('rgb(1, 2, 3)');
+    }
+  });
 });

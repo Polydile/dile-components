@@ -22,6 +22,7 @@ import '../../icon/icon.js'
  * @cssprop [--dile-input-error-border-color=#c00] - Border color of the input when `errored`.
  * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the input when disabled.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the input when disabled.
+ * @cssprop --dile-input-disabled-color - Text color when disabled. Defaults to a soft tone of `--dile-input-color`.
  */
 export class DileNumberPickerElement extends LitElement {
   static get styles() {
@@ -65,6 +66,7 @@ export class DileNumberPickerElement extends LitElement {
         input:disabled {
           background-color: var(--dile-input-disabled-background-color, #f5f5f5);
           border-color: var(--dile-input-disabled-border-color, #eee);
+          color: var(--dile-input-disabled-color, color-mix(in srgb, var(--dile-input-color, #303030) 72%, transparent));
         }
       `
   }

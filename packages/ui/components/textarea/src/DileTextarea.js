@@ -19,6 +19,8 @@ import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../m
  * @cssprop [--dile-textarea-placeholder-color=#666] - Color of the placeholder.
  * @cssprop [--dile-textarea-disabled-background-color=#ebebeb] - Background color when disabled.
  * @cssprop [--dile-textarea-disabled-border-color=#ccc] - Border color when disabled.
+ * @cssprop --dile-textarea-disabled-color - Text color when disabled. Defaults to a soft tone of `--dile-textarea-color`.
+ * @cssprop --dile-textarea-disabled-placeholder-color - Color of the placeholder when disabled. Defaults to a soft tone of `--dile-textarea-placeholder-color`.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring.
  * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus ring.
@@ -76,6 +78,10 @@ export class DileTextarea extends DileNativeValidity(DileEmitChange(LitElement))
       :host([disabled]) textarea {
         background-color: var(--dile-textarea-disabled-background-color, #ebebeb);
         border-color: var(--dile-textarea-disabled-border-color, #ccc);
+        color: var(--dile-textarea-disabled-color, color-mix(in srgb, var(--dile-textarea-color, #000) 60%, transparent));
+      }
+      :host([disabled]) textarea::placeholder {
+        color: var(--dile-textarea-disabled-placeholder-color, color-mix(in srgb, var(--dile-textarea-placeholder-color, #666) 75%, transparent));
       }
       
       .errored {

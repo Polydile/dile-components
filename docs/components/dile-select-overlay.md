@@ -222,6 +222,8 @@ Custom property | Description | Default
 --dile-input-error-border-color | Trigger border when errored | #c00
 --dile-input-disabled-background-color | Trigger background when disabled | #f5f5f5
 --dile-input-disabled-border-color | Trigger border when disabled | #eee
+--dile-input-disabled-color | Text color when disabled | Soft tone of `--dile-input-color`
+--dile-input-disabled-placeholder-color | Placeholder color when disabled | Soft tone of `--dile-input-placeholder-color`
 --dile-input-message-padding-top | Space from trigger to message | 4px
 --dile-input-message-font-size | Message font size | 0.875rem
 --dile-input-message-color | Message text color | #888

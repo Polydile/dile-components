@@ -100,6 +100,7 @@ Custom property | Description | Default
 --dile-otp-input-focus-border-color | Box border color on focus | --dile-link-color or #6af
 --dile-otp-input-disabled-background-color | Box background color when disabled | #f5f5f5
 --dile-otp-input-disabled-border-color | Box border color when disabled | #eee
+--dile-otp-input-disabled-color | Text color when disabled | Soft tone of `--dile-otp-input-color`
 --dile-otp-input-font-size | Box font size | 1.25em
 --dile-otp-input-background-color | Box background color | #fff
 --dile-otp-input-error-background-color | Box background color on a errored element | --dile-otp-input-background-color or #fff

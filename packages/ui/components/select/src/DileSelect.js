@@ -27,6 +27,7 @@ import { labelStyles, messageStyles } from '../../input/index.js';
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
  * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background when `disabled`.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color when `disabled`.
+ * @cssprop --dile-input-disabled-color - Text color when disabled. Defaults to a soft tone of `--dile-input-color`.
  * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the select.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
  * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
@@ -86,6 +87,9 @@ export class DileSelect extends DileNativeValidity(DileEmitChange(LitElement)) {
         align-items: center;
         justify-content: center;
       }
+      .arrow-icon.disabled {
+        opacity: 0.5;
+      }
       .arrow-icon svg {
         width: 100%;
         height: 100%;
@@ -111,6 +115,9 @@ export class DileSelect extends DileNativeValidity(DileEmitChange(LitElement)) {
       ::slotted(select.disabled) {
         background-color: var(--dile-input-disabled-background-color, #f5f5f5);
         border-color: var(--dile-input-disabled-border-color, #eee);
+        color: var(--dile-input-disabled-color, color-mix(in srgb, var(--dile-input-color, #303030) 72%, transparent));
+        /* Chrome makes the disabled selects translucent: with it, the text would be too faint. */
+        opacity: 1;
         cursor: not-allowed;
       }
       /* High contrast mode support (WCAG 2.2 2.1.3) */
@@ -170,7 +177,7 @@ export class DileSelect extends DileNativeValidity(DileEmitChange(LitElement)) {
         }
         <div class="select-wrapper">
           <slot name="select" @slotchange="${this._onSlotChange}"></slot>
-          <div class="arrow-icon" aria-hidden="true">
+          <div class="arrow-icon ${this.disabled ? 'disabled' : ''}" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 448" enable-background="new 0 0 256 448">
               <path d="M255.9 168c0-4.2-1.6-7.9-4.8-11.2-3.2-3.2-6.9-4.8-11.2-4.8H16c-4.2 0-7.9 1.6-11.2 4.8S0 163.8 0 168c0 4.4 1.6 8.2 4.8 11.4l112 112c3.1 3.1 6.8 4.6 11.2 4.6 4.4 0 8.2-1.5 11.4-4.6l112-112c3-3.2 4.5-7 4.5-11.4z"></path>
             </svg>

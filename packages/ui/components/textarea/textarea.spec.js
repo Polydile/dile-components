@@ -128,3 +128,19 @@ describe('dile-textarea error announcement', () => {
     expect(textarea.getAttribute('aria-describedby')).toBeTruthy();
   });
 });
+
+describe('dile-textarea disabled text color', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('is softer than the normal one and can be customized', async () => {
+    document.body.innerHTML = '<dile-textarea disabled value="a"></dile-textarea>';
+    const el = document.body.querySelector('dile-textarea');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('textarea'));
+    expect(field.color).toBe('color(srgb 0 0 0 / 0.6)');
+    el.style.setProperty('--dile-textarea-disabled-color', 'rgb(1, 2, 3)');
+    expect(field.color).toBe('rgb(1, 2, 3)');
+  });
+});
