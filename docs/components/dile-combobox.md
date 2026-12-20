@@ -82,6 +82,18 @@ With `multiple` the user can choose several options. They are shown as chips in 
 - Choosing a chosen option removes it. So do the button of its chip and, for the last one, the Backspace key in the empty field. To remove another one with the keyboard, move to its chip with the Left key: see [Accessibility](#accessibility).
 - A value that no option has, because it was removed or is not loaded yet, has a chip with the value itself. The chip shows the text of the option when it is added.
 
+### Maximum number of options
+
+Set `max` to limit how many options the user can choose. When the maximum is reached, the other options can't be chosen until one is removed, and the panel shows a message that you can change with `max-message`.
+
+```html
+<dile-combobox multiple max="3" name="countries" label="Countries">
+  ...
+</dile-combobox>
+```
+
+It only limits the user: a longer `value` set from your app is kept and sent. To check it in the form too, use the `maxLength` rule of the [validation](/validation/declaring-rules/), which counts the items of an array.
+
 ## Style of the chosen option
 
 The chosen option is shown in bold. Change its look with the `--dile-menu-item-selected-*` custom properties, for example with another background color, or add a check mark with `check-mark`. All the options are indented then, to align their texts.
@@ -107,6 +119,7 @@ dile-combobox {
 | :--- | :--- | :--- | :--- |
 | `value` | `String \| Array` | `undefined` | Value of the chosen option. With `multiple`, an array of values, or a comma separated list as an attribute. |
 | `multiple` | `Boolean` | `false` | Lets the user choose several options. See [Multiple selection](#multiple-selection). |
+| `max` | `Number` | `undefined` | Maximum number of options that the user can choose with `multiple`. Without it, or with `0`, there is no limit. |
 | `name` | `String` | `undefined` | Name of the field, sent in the events and used as the form field name. |
 | `label` | `String` | `undefined` | Label shown above the field. |
 | `accessibleLabel` | `String` | `undefined` | Accessible name when there is no visible `label`. Exposed via `accessiblelabel`. |
@@ -119,6 +132,7 @@ dile-combobox {
 | `hideErrorOnInput` | `Boolean` | `undefined` | Clears the error and the message when the user types or chooses an option. Exposed via `hideerroroninput`. |
 | `checkMark` | `Boolean` | `false` | Shows a check mark before the chosen option, and the other options reserve its space. Exposed via `check-mark`. |
 | `emptyMessage` | `String` | `"No results found"`, translated | Message shown when no option matches the typed text. Exposed via `emptymessage`. |
+| `maxMessage` | `String` | `"You have reached the maximum (3)"`, with `max`, translated | Message shown in the panel when the maximum is reached. Exposed via `max-message`. |
 | `clearSelectionLabel` | `String` | `"Clear selection"`, translated | Accessible name of the clear button. Exposed via `clearselectionlabel`. |
 
 The translated texts follow the language of the page: the closest `lang` attribute, `setDefaultLanguage()`, the `lang` of the document, then English.
@@ -174,6 +188,7 @@ Custom property | Description | Default
 --dile-combobox-panel-transition | Transition of the panel when it opens and closes | ease 0.2s
 --dile-combobox-panel-z-index | `z-index` of the panel | --dile-menu-overlay-z-index or 999
 --dile-combobox-empty-padding | Padding of the message without results | 0.5rem 0.75rem
+--dile-combobox-max-padding | Padding of the message of the maximum of options | 0.5rem 0.75rem
 --dile-combobox-chip-background-color | Background color of the chips of `multiple` | #e5e5e5
 --dile-combobox-chip-color | Text and icon color of the chips | #303030
 --dile-combobox-chip-border-radius | Border radius of the chips | 3px
@@ -183,7 +198,7 @@ Custom property | Description | Default
 
 The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
 
-It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `input`, `clear-button`, `toggle-button`, `panel` and `empty` (the message without results).
+It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `input`, `clear-button`, `toggle-button`, `panel`, `empty` (the message without results) and `max` (the message of the maximum of options).
 
 ## Accessibility
 
@@ -210,7 +225,7 @@ Any character | Returns to the field and searches
 In right to left languages, Left and Right are swapped.
 
 - It follows the [ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/): the focus stays in the field while the panel is opened, and the options are announced from there. In browsers without `ariaActiveDescendantElement`, a live region announces the highlighted option.
-- The message without results is announced too.
+- The message without results, and the one of the maximum of options, are announced too.
 - With `multiple`, the chosen options are the description of the field, and removing one is announced. The buttons of the chips are not tab stops, so the field is only one: move to them with the Left key.
 - Give the field a name with `label` or `accessibleLabel`.
 - Don't put interactive elements, like buttons or links, inside an option.
@@ -262,6 +277,18 @@ In right to left languages, Left and Right are swapped.
 
 ```html:preview
 <dile-combobox multiple label="Countries" placeholder="Search..." value="es,fr">
+  <dile-menu-item value="es">España</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-item value="it">Italia</dile-menu-item>
+  <dile-menu-item value="pt">Portugal</dile-menu-item>
+  <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+</dile-combobox>
+```
+
+### Multiple with a maximum
+
+```html:preview
+<dile-combobox multiple max="2" label="Choose up to two countries" placeholder="Search..." value="es">
   <dile-menu-item value="es">España</dile-menu-item>
   <dile-menu-item value="fr">France</dile-menu-item>
   <dile-menu-item value="it">Italia</dile-menu-item>

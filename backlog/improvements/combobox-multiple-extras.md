@@ -8,13 +8,9 @@
 
 The chips wrap, and the field grows without limit. Options: a maximum height with scroll, or a summary such as "3 selected" or "+4" after the first ones. The summary needs texts in `packages/ui/lib/language/texts.js`.
 
-## Maximum number of options
-
-A `max` property that disables the options not chosen when it is reached, and says why. The `maxLength` rule of `@dile/validation` already counts the items of arrays, but only reports the error afterwards.
-
 ## Select all
 
-An optional row to choose or remove all the options, or only the filtered ones.
+An optional row to choose or remove all the options, or only the filtered ones. With `max`, choosing all of them may not be possible: decide whether the row is hidden or chooses up to the maximum.
 
 ## Announcement of the added options
 

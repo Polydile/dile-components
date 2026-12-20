@@ -18,6 +18,7 @@ export const DILE_TEXTS = {
   en: {
     'breadcrumbs.label': 'Breadcrumbs',
     'chip.remove': 'Remove',
+    'combobox.max': 'You have reached the maximum ({max})',
     'combobox.removed': '{name} removed',
     'confirm.accept': 'Accept',
     'confirm.cancel': 'Cancel',
@@ -75,6 +76,7 @@ export const DILE_TEXTS = {
   es: {
     'breadcrumbs.label': 'Ruta de navegación',
     'chip.remove': 'Quitar',
+    'combobox.max': 'Has alcanzado el máximo ({max})',
     'combobox.removed': '{name}: quitado',
     'confirm.accept': 'Aceptar',
     'confirm.cancel': 'Cancelar',

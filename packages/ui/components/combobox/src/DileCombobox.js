@@ -75,6 +75,7 @@ const sameValue = (a, b) => a === b
  * @cssprop [--dile-combobox-panel-min-width=0px] - Minimum width of the panel, which otherwise takes the width of the field. Never wider than the viewport.
  * @cssprop [--dile-combobox-panel-transition=ease 0.2s] - Transition of the panel when it opens and closes.
  * @cssprop --dile-combobox-panel-z-index - `z-index` of the panel. Defaults to `--dile-menu-overlay-z-index`, then `999`.
+ * @cssprop [--dile-combobox-max-padding=0.5rem 0.75rem] - Padding of the message of the maximum of options.
  * @cssprop [--dile-combobox-empty-padding=0.5rem 0.75rem] - Padding of the `emptyMessage`.
  * @cssprop [--dile-combobox-chip-background-color=#e5e5e5] - Background color of the chips of `multiple`.
  * @cssprop [--dile-combobox-chip-color=#303030] - Text and icon color of the chips.
@@ -89,6 +90,7 @@ const sameValue = (a, b) => a === b
  * @csspart clear-button - The button that removes the value.
  * @csspart toggle-button - The button with the arrow.
  * @csspart panel - The floating panel with the options.
+ * @csspart max - The message of the maximum of options.
  * @csspart empty - The message shown when no option matches the typed text.
  */
 export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMessage(DileNativeValidity(DileEmitChange(LitElement))))) {
@@ -106,6 +108,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       value: { type: String, hasChanged: (value, old) => !sameValue(value, old) },
       /** Lets the user choose several options. The panel stays opened after choosing one. Reflected. */
       multiple: { type: Boolean, reflect: true },
+      /**
+       * Maximum number of options that the user can choose with `multiple`. When it is reached, the other options
+       * can't be chosen and the panel shows a message. A longer `value` set from outside is kept. Without it, or
+       * with `0`, there is no limit.
+       */
+      max: { type: Number },
       /** Name of the field, used by forms and in the events. Reflected. */
       name: { type: String, reflect: true },
       /** Label shown above the field. */
@@ -124,6 +132,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       hideErrorOnInput: { type: Boolean },
       /** Message shown when no option matches the typed text. Default: "No results found", translated to the language of the element (see `DILE_TEXTS`). Attribute `emptymessage`. */
       emptyMessage: { type: String },
+      /** Message shown in the panel when the maximum of options (`max`) is reached. Default: "You have reached the maximum (3)", with the value of `max`, translated to the language of the element (see `DILE_TEXTS`). Attribute `max-message`. */
+      maxMessage: { type: String, attribute: 'max-message' },
       /** Accessible name of the button that removes the value. Default: "Clear selection", translated to the language of the element (see `DILE_TEXTS`). Attribute `clearselectionlabel`. */
       clearSelectionLabel: { type: String },
       /** Shows a check mark before the chosen option, and the other options reserve its space. Without it, the chosen option only has its own text style. Attribute `check-mark`. */
@@ -341,6 +351,20 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           padding: var(--dile-combobox-empty-padding, 0.5rem 0.75rem);
           font-size: var(--dile-menu-item-font-size, 0.875rem);
         }
+        /* Always visible at the end of the panel, over the options that scroll. */
+        .max {
+          position: sticky;
+          bottom: 0;
+          padding: var(--dile-combobox-max-padding, 0.5rem 0.75rem);
+          border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+          font-size: var(--dile-menu-item-font-size, 0.875rem);
+          background-color: var(--dile-combobox-panel-background-color, var(--dile-menu-overlay-background-color, #fff));
+        }
+        /* The options don't show up below the message, and the highlighted one is not left under it. */
+        #overlay.full {
+          padding-block-end: 0;
+          scroll-padding-block-end: 3rem;
+        }
         .visually-hidden {
           position: absolute;
           width: 1px;
@@ -414,6 +438,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._normalizeValue();
     if (!this.hasUpdated || changedProperties.has('value') || changedProperties.has('multiple')) {
       this._typing = false;
+      this._syncOptions();
+    } else if (changedProperties.has('max')) {
       this._syncOptions();
     }
   }
@@ -511,7 +537,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           ><dile-icon icon="material.expand-more"></dile-icon></button>
         </div>
       </div>
-      <div id="overlay" part="panel" class="${this._overlayClass} ${this.checkMark ? 'check-mark' : ''}" @mousedown="${this._keepFocus}">
+      <div id="overlay" part="panel" class="${this._overlayClass} ${this.checkMark ? 'check-mark' : ''} ${this._full ? 'full' : ''}" @mousedown="${this._keepFocus}">
         <div
           id="list"
           role="listbox"
@@ -523,6 +549,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           <slot @slotchange="${this._syncOptions}"></slot>
         </div>
         ${this._noResults ? html`<div class="empty" part="empty">${this._emptyText}</div>` : ''}
+        ${this._full ? html`<div class="max" part="max">${this._maxText}</div>` : ''}
       </div>
       <div class="visually-hidden" role="status">${this._announcement}</div>
       ${this.messageTemplate}
@@ -697,6 +724,20 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     return this.emptyMessage ?? dileText(this, 'select.empty');
   }
 
+  get _maxText() {
+    return this.maxMessage ?? dileText(this, 'combobox.max', { max: this.max });
+  }
+
+  /** Whether the user can't choose more options. */
+  get _full() {
+    return this.multiple && this.max > 0 && this._values.length >= this.max;
+  }
+
+  /** Whether the maximum prevents choosing the option. The chosen ones can be removed. */
+  _isLocked(option) {
+    return this._full && option.value !== '' && !this._values.includes(option.value);
+  }
+
   /** Text of the live region. The highlighted option is only there when the browser can't reference it. */
   get _announcement() {
     if (!this.opened) {
@@ -705,7 +746,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     if (this._noResults) {
       return this._emptyText;
     }
-    return this._highlighted && !this._supportsElementReferences ? this._textOf(this._highlighted) : this._removedText;
+    return this._highlighted && !this._supportsElementReferences ? this._textOf(this._highlighted)
+      : this._removedText || (this._full ? this._maxText : '');
   }
 
   /** Elements of the slot, also the ones that a wrapper component passes through its own slot. */
@@ -716,7 +758,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
 
   /** Options that can be highlighted. */
   get _navigable() {
-    return this.options.filter((option) => !option.disabled && this._isVisible(option));
+    return this.options.filter((option) => !option.disabled && !this._isLocked(option) && this._isVisible(option));
   }
 
   _isVisible(option) {
@@ -757,6 +799,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         // Out of the combobox it is an item of a menu again.
         option._optionHost = null;
         option._selected = false;
+        option._locked = false;
         option.removeAttribute(FILTERED_OUT);
         option.removeAttribute(HIGHLIGHTED);
       }
@@ -765,6 +808,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     for (const option of options) {
       option._optionHost = this;
       option._selected = selected.includes(option);
+      option._locked = this._isLocked(option);
     }
     for (const divider of this._find(DIVIDER_SELECTOR)) {
       // A listbox can't contain separators.
@@ -902,7 +946,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     // Ready to search the next one.
     this._typing = false;
     this._syncOptions();
-    this._highlight(option, { scroll: true });
+    // With more values than the maximum, the option just removed can't be chosen again.
+    this._highlight(this._isLocked(option) ? null : option, { scroll: true });
   }
 
   /** Removes one of the values of `multiple`, and moves the focus to the field or to another chip. */
@@ -915,7 +960,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
 
   /** Called by the options when the user clicks them. The disabled ones don't. */
   _onOptionClick(option) {
-    if (this._editable) {
+    if (this._editable && !this._isLocked(option)) {
       this._choose(option);
     }
   }

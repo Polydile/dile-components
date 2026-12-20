@@ -548,6 +548,63 @@ describe('dile-combobox', () => {
       expect(el.shadowRoot.activeElement).toBe(el.el);
     });
 
+    const locked = (el) => el.options.filter((option) => option.getAttribute('aria-disabled') === 'true').map((option) => option.value);
+    const status = (el) => el.shadowRoot.querySelector('[role="status"]').textContent;
+
+    it('does not let the user choose more options than the maximum, and says why', async () => {
+      const el = await render('multiple max="2" value="es"');
+      expect(locked(el)).toEqual(['pe']);
+      await type(el, 'fra');
+      await press(el, '{Enter}');
+      expect(el.value).toEqual(['es', 'fr']);
+      expect(locked(el)).toEqual(['ar', 'pe', 'br']);
+      // The property belongs to the app.
+      expect(el.options[2].disabled).toBe(false);
+      expect(part(el, 'max').textContent).toBe('You have reached the maximum (2)');
+      expect(status(el)).toBe('You have reached the maximum (2)');
+      el.options[2].click();
+      await settle(el);
+      expect(el.value).toEqual(['es', 'fr']);
+      await press(el, '{ArrowDown}');
+      expect(highlighted(el)).toBe('es');
+      await press(el, 'bra');
+      expect(highlighted(el)).toBeUndefined();
+      await press(el, '{Enter}');
+      expect(el.value).toEqual(['es', 'fr']);
+      await press(el, '{Backspace}');
+      expect(el.value).toEqual(['es']);
+      expect(locked(el)).toEqual(['pe']);
+      expect(part(el, 'max')).toBe(null);
+    });
+
+    it('keeps a value longer than the maximum, and updates it with the property', async () => {
+      const el = await render('multiple max="2" value="es,fr,ar,it" max-message="Only two"');
+      expect(el.value).toEqual(['es', 'fr', 'ar', 'it']);
+      expect(part(el, 'max').textContent).toBe('Only two');
+      el.focus();
+      el.open();
+      el.options[0].click();
+      await settle(el);
+      expect(el.value).toEqual(['fr', 'ar', 'it']);
+      expect(highlighted(el)).toBeUndefined();
+      expect(locked(el)).toEqual(['es', 'pe', 'br']);
+      el.max = 4;
+      await settle(el);
+      expect(locked(el)).toEqual(['pe']);
+      el.max = 1;
+      el.multiple = false;
+      await settle(el);
+      expect(locked(el)).toEqual(['pe']);
+      expect(part(el, 'max')).toBe(null);
+    });
+
+    it('can remove all with an option without a value when the maximum is reached', async () => {
+      const el = await render('multiple max="1" value="es"', `<dile-menu-item>None</dile-menu-item>${OPTIONS}`);
+      el.options[0].click();
+      await settle(el);
+      expect(el.value).toEqual([]);
+    });
+
     it('discards the typed text when leaving the field, and keeps the value', async () => {
       const el = await render('multiple value="es"');
       await type(el, 'fra');

@@ -122,7 +122,8 @@ export class DileMenuItem extends LitElement {
           outline-offset: -2px;
         }
       }
-      :host([disabled]) {
+      :host([disabled]),
+      :host([aria-disabled="true"]) {
         opacity: var(--dile-menu-item-disabled-opacity, 0.5);
         cursor: not-allowed;
       }
@@ -230,6 +231,8 @@ export class DileMenuItem extends LitElement {
       // The combobox that uses the item as an option, which also sets whether it is the selected one.
       _optionHost: { state: true },
       _selected: { state: true },
+      // The combobox has reached its maximum, so the option can't be chosen for now.
+      _locked: { state: true },
     };
   }
 
@@ -243,6 +246,7 @@ export class DileMenuItem extends LitElement {
     this.label = '';
     this._optionHost = null;
     this._selected = false;
+    this._locked = false;
     this._submenuOpened = false;
     this._focusSubmenu = false;
     this._hoverTimer = null;
@@ -378,7 +382,7 @@ export class DileMenuItem extends LitElement {
     } else {
       this.removeAttribute('aria-checked');
     }
-    if (this.disabled) {
+    if (this.disabled || (this._optionHost && this._locked)) {
       this.setAttribute('aria-disabled', 'true');
     } else {
       this.removeAttribute('aria-disabled');
