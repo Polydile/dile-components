@@ -12,6 +12,12 @@ Everything runs in your browser — nothing is uploaded anywhere, and your choic
 
 <dile-theme-builder></dile-theme-builder>
 
+## Form fields, panels and calendar in dark mode
+
+The form fields, the dropdown panels and the calendar are white by default, whatever your palette is. When you use a light and a dark theme, the `:root.dark-theme` block of the file also sets their custom properties, like `--dile-input-background-color`, `--dile-input-disabled-background-color`, `--dile-menu-overlay-background-color` or the `--dile-calendar-*` ones. They are calculated from the colors of your palette, so you don't have to choose them, and you can change any of them in the file. See how they look in **Components preview**.
+
+If you downloaded your theme before this was added, load your palette and download it again.
+
 ## What to do with the downloaded file
 
 Paste the contents of the downloaded `theme.css` into your own stylesheet, loaded after the default Dile Components styles, so your custom `:root` values override the defaults. See [Theming](/theming/) for more details on how these CSS Custom Properties are used across components.

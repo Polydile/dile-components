@@ -2,6 +2,10 @@ import { LitElement, html, css } from 'lit';
 import { appsIcon } from "@dile/icons";
 import '@dile/ui/components/button/button-icon.js';
 import '@dile/ui/components/select/select.js';
+import '@dile/ui/components/input/input.js';
+import '@dile/utils/components/datepicker/calendar.js';
+import '@dile/utils/components/datepicker/datepicker.js';
+import { getComponentValues } from './theme-component-variables.js';
 import '@dile/iconlib/tabler-icons/invoice.js';
 import '@dile/iconlib/tabler-icons/align-box-bottom-right.js';
 import '@dile/iconlib/phosphor-icons/cloud-sun.js';
@@ -10,12 +14,14 @@ import '@dile/iconlib/phosphor-icons/cloud-sun.js';
  * Renders a sample of real dile-* components styled with the theme
  * variables passed in `values`, so the theme builder can show how the
  * palette looks applied to actual UI rather than just color swatches.
+ * With `mode="dark"` it also uses the component variables added to dark themes.
  */
 export class DileThemeComponentsPreview extends LitElement {
 
   static get properties() {
     return {
       values: { type: Object },
+      mode: { type: String },
     };
   }
 
@@ -85,6 +91,15 @@ export class DileThemeComponentsPreview extends LitElement {
           --dile-icon-color: var(--dile-tertiary-color);
           --dile-icon-rounded-background-color: var(--dile-on-tertiary-color);
       }
+      .calendar-panel {
+          max-width: 340px;
+          margin: 1rem 0;
+          font-size: 0.9rem;
+          border-radius: 5px;
+          background-color: var(--dile-calendar-panel-background-color, #fff);
+          color: var(--dile-calendar-panel-text-color, #303030);
+          box-shadow: 0 0 10px rgba(102, 102, 102, 0.5);
+      }
       .tabs-preview {
           /* Reset inherited tab CSS custom properties from parent theme-builder */
           --dile-tab-background-color: initial;
@@ -101,8 +116,17 @@ export class DileThemeComponentsPreview extends LitElement {
     `;
   }
 
+  constructor() {
+    super();
+    this.mode = 'light';
+    const today = new Date();
+    // A day of the current month that is not today, so both can be seen
+    this._selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() > 15 ? 10 : 20);
+    this._isWeekend = date => date.getDay() === 0 || date.getDay() === 6;
+  }
+
   render() {
-    const styleVars = Object.entries(this.values || {})
+    const styleVars = Object.entries({ ...this.values, ...getComponentValues(this.mode) })
       .map(([name, value]) => `${name}: ${value}`)
       .join('; ');
     return html`
@@ -128,6 +152,7 @@ export class DileThemeComponentsPreview extends LitElement {
                 <dile-phosphor-icon-cloud-sun rounded class="icon invert-tertiary-icon"></dile-phosphor-icon-cloud-sun>
         </div>
         <dile-input label="Sample input" placeholder="Write something..."></dile-input>
+        <dile-input label="Disabled input" value="Disabled" disabled></dile-input>
         <dile-select name="select1" label="Selector">
           <select slot="select">
             <option value="1">Option 1</option>
@@ -135,6 +160,14 @@ export class DileThemeComponentsPreview extends LitElement {
             <option value="3">Option 3</option>
           </select>
         </dile-select>
+        <dile-datepicker label="Date" calendarOnly firstDayOfWeek="1"></dile-datepicker>
+        <div class="calendar-panel">
+          <dile-calendar
+            firstDayOfWeek="1"
+            .selectedDate="${this._selectedDate}"
+            .disableDates="${this._isWeekend}"
+          ></dile-calendar>
+        </div>
         <div class="tabs-preview">
           <dile-tabs selected="2">
             <dile-tab>One</dile-tab>

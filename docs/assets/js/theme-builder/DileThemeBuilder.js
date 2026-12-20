@@ -384,7 +384,7 @@ export class DileThemeBuilder extends LitElement {
                   ${this._renderVariationsPreview(values)}
                 </div>
                 <div name="components">
-                  <dile-theme-components-preview .values="${values}"></dile-theme-components-preview>
+                  <dile-theme-components-preview mode="${mode}" .values="${values}"></dile-theme-components-preview>
                 </div>
               </dile-pages>
             </div>
@@ -646,7 +646,7 @@ export class DileThemeBuilder extends LitElement {
   _download() {
     let css = generateThemeCss(this._lightValues, ':root');
     if (this._darkEnabled) {
-      css += `\n${generateThemeCss(this._darkValues, ':root.dark-theme')}`;
+      css += `\n${generateThemeCss(this._darkValues, ':root.dark-theme', 'dark')}`;
     }
     const blob = new Blob([css], { type: 'text/css' });
     const url = URL.createObjectURL(blob);
