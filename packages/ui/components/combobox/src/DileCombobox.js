@@ -45,6 +45,7 @@ const sameValue = (a, b) => a === b
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus outline.
  * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus outline.
  * @cssprop --dile-input-focus-border-color - Border color of the focused field. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the disabled field.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the disabled field.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
  * @cssprop --dile-input-error-background-color - Background color when `errored`. Defaults to `--dile-input-background-color`, then `#fff`.
@@ -176,7 +177,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           border-color: var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
         }
         input:disabled {
-          background-color: #f5f5f5;
+          background-color: var(--dile-input-disabled-background-color, #f5f5f5);
           border-color: var(--dile-input-disabled-border-color, #eee);
         }
         input.errored {
@@ -208,7 +209,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           border-color: var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
         }
         .multiple.disabled {
-          background-color: #f5f5f5;
+          background-color: var(--dile-input-disabled-background-color, #f5f5f5);
           border-color: var(--dile-input-disabled-border-color, #eee);
           cursor: default;
         }
@@ -372,6 +373,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
 
   connectedCallback() {
     super.connectedCallback();
+    // Before the first update: a DileForm reads its initial data before its fields are rendered.
+    this._normalizeValue();
     this._observer.observe(this, {
       childList: true,
       subtree: true,
@@ -392,13 +395,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
 
   willUpdate(changedProperties) {
     super.willUpdate?.(changedProperties);
-    if (this.multiple) {
-      if (!Array.isArray(this.value)) {
-        this.value = this._values;
-      }
-    } else if (Array.isArray(this.value)) {
-      this.value = this._values[0] ?? '';
-    }
+    this._normalizeValue();
     if (!this.hasUpdated || changedProperties.has('value') || changedProperties.has('multiple')) {
       this._typing = false;
       this._syncOptions();
@@ -407,7 +404,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
 
   firstUpdated(changedProperties) {
     super.firstUpdated(changedProperties);
-    this._defaultValue = this.value;
+    this._defaultValue = this._copyValue(this.value);
   }
 
   updated(changedProperties) {
@@ -632,13 +629,29 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   formResetCallback() {
     super.formResetCallback?.();
     this._dismiss();
-    this.value = this._defaultValue;
+    this.value = this._copyValue(this._defaultValue);
     this.clearError();
   }
 
   /** Called by the browser when it restores the form, for example after going back to the page. */
   formStateRestoreCallback(state) {
     this.value = state instanceof FormData ? [...state.values()] : state ?? '';
+  }
+
+  /** The value is an array with `multiple`, and a string without it. */
+  _normalizeValue() {
+    if (this.multiple) {
+      if (!Array.isArray(this.value)) {
+        this.value = this._values;
+      }
+    } else if (Array.isArray(this.value)) {
+      this.value = this._values[0] ?? '';
+    }
+  }
+
+  /** The app could change the array it assigned or read. */
+  _copyValue(value) {
+    return Array.isArray(value) ? [...value] : value;
   }
 
   /** The current value, always as an array of strings. */

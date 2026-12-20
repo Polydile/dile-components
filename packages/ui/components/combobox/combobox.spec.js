@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { LitElement, html } from 'lit';
 import { DileForm } from '../../mixins/form/index.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import './combobox.js';
 import '../button/button.js';
 
@@ -550,6 +551,44 @@ describe('dile-combobox', () => {
       form.clearData();
       expect(form.getData()).toEqual({ countries: [] });
     });
+
+    it.each([['', []], ['value="es, fr"', ['es', 'fr']]])('is the initial data of a DileForm as an array (%s)', async (attributes, initial) => {
+      const tag = `test-combobox-initial-${initial.length}`;
+      customElements.define(tag, class extends DileForm(LitElement) {
+        firstUpdated() {
+          super.firstUpdated();
+          this.initial = structuredClone(this.firstValue);
+        }
+        render() {
+          return html`${unsafeHTML(`<dile-combobox multiple name="countries" ${attributes}>${OPTIONS}</dile-combobox>`)}`;
+        }
+      });
+      const form = document.createElement(tag);
+      document.body.append(form);
+      await form.updateComplete;
+      const el = form.shadowRoot.querySelector('dile-combobox');
+      await settle(el);
+      expect(form.initial).toEqual({ countries: initial });
+      expect(form.isDirty()).toBe(false);
+      el.options[2].click();
+      await settle(el);
+      expect(form.isDirty()).toBe(true);
+      await form.resetData();
+      await settle(el);
+      expect(el.value).toEqual(initial);
+      expect(form.isDirty()).toBe(false);
+    });
+
+    it('resets to its initial value although the app changes the array', async () => {
+      const el = await render('multiple name="countries" value="es"', OPTIONS, (field) => `<form>${field}</form>`);
+      el.value.push('fr');
+      document.querySelector('form').reset();
+      await settle(el);
+      expect(el.value).toEqual(['es']);
+      el.formStateRestoreCallback(new FormData(), 'restore');
+      await settle(el);
+      expect(el.value).toEqual([]);
+    });
   });
 
   describe('Forms', () => {
@@ -651,5 +690,37 @@ describe('dile-combobox', () => {
       expect((await form.validate()).valid).toBe(true);
       expect(el.errored).toBe(false);
     });
+  });
+});
+
+describe('dile-combobox disabled background', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('can be customized', async () => {
+    document.body.innerHTML = '<dile-combobox disabled></dile-combobox>';
+    const el = document.body.querySelector('dile-combobox');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('input'));
+    expect(field.backgroundColor).toBe('rgb(245, 245, 245)');
+    el.style.setProperty('--dile-input-disabled-background-color', 'rgb(1, 2, 3)');
+    expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+});
+
+describe('dile-combobox multiple disabled background', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('can be customized', async () => {
+    document.body.innerHTML = '<dile-combobox multiple disabled></dile-combobox>';
+    const el = document.body.querySelector('dile-combobox');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('.multiple'));
+    expect(field.backgroundColor).toBe('rgb(245, 245, 245)');
+    el.style.setProperty('--dile-input-disabled-background-color', 'rgb(1, 2, 3)');
+    expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
   });
 });
