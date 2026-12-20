@@ -336,6 +336,9 @@ The range can't start before today, and Tuesdays can't be the start or the end o
     --dile-calendar-range-background-color: #ecd9ec;
     --dile-date-range-picker-quick-range-border-color: #6d3d6c;
   }
+  html.dark-theme .styled-range {
+    --dile-input-label-color: #d9a5d8;
+  }
 </style>
 <dile-date-range-picker class="styled-range" label="Styled range" quick-ranges="thisWeek,lastWeek"></dile-date-range-picker>
 ```

@@ -195,6 +195,10 @@ customElements.define('my-component', MyComponent);
   --dile-otp-input-box-size: 3em;
   --dile-otp-input-gap: 12px;
 }
+html.dark-theme .styled {
+  --dile-input-label-color: #d9a5d8;
+  --dile-otp-input-border-color: #a851a6;
+}
 </style>
 <dile-otp-input class="styled" name="code" label="Styled"></dile-otp-input>
 ```

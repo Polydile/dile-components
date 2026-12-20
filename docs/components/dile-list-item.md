@@ -67,7 +67,7 @@ Slot | Description
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #38bdf8;
+    background: #0369a1;
     color: white;
     display: flex;
     align-items: center;
@@ -85,12 +85,12 @@ Slot | Description
   }
 </style>
 
-<div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; max-width: 500px;">
+<div style="background: var(--dile-surface-color, white); border: 1px solid var(--dile-list-item-divider-color, #e2e8f0); border-radius: 8px; max-width: 500px;">
   <dile-list-item divider="inset" clickable>
     <div class="avatar" slot="prefix">ML</div>
     <div>
       <strong>Maria Lopez</strong>
-      <p style="margin: 0.2rem 0 0; color: #64748b; font-size: 0.85rem;">Sent you a message</p>
+      <p style="margin: 0.2rem 0 0; color: var(--dile-list-empty-color, #64748b); font-size: 0.85rem;">Sent you a message</p>
     </div>
     <span slot="suffix" class="badge">1</span>
   </dile-list-item>
@@ -123,7 +123,7 @@ Property | Attribute | Type | Default | Description
 ## Density & Alignment
 
 ```html:preview
-<div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; max-width: 500px;">
+<div style="background: var(--dile-surface-color, white); border: 1px solid var(--dile-list-item-divider-color, #e2e8f0); border-radius: 8px; max-width: 500px;">
   <dile-list-item density="compact" icon-prefix="lucide.star" divider="full">
     Compact item density
   </dile-list-item>
@@ -139,11 +139,11 @@ Property | Attribute | Type | Default | Description
 The `align` attribute (`start`, `center`, `end`) sets the **vertical alignment of the prefix and suffix elements** without affecting the body content, whose horizontal alignment is controlled separately with `body-align`:
 
 ```html:preview
-<div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; max-width: 500px;">
+<div style="background: var(--dile-surface-color, white); border: 1px solid var(--dile-list-item-divider-color, #e2e8f0); border-radius: 8px; max-width: 500px;">
   <dile-list-item align="start" icon-prefix="lucide.user" icon-suffix="lucide.chevron-right" divider="inset">
     <div>
       <strong>align="start"</strong>
-      <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.85rem;">
+      <p style="margin: 0.25rem 0 0; color: var(--dile-list-empty-color, #64748b); font-size: 0.85rem;">
         The prefix and suffix align to the top of the body block.
       </p>
     </div>
@@ -151,7 +151,7 @@ The `align` attribute (`start`, `center`, `end`) sets the **vertical alignment o
   <dile-list-item align="center" icon-prefix="lucide.user" icon-suffix="lucide.chevron-right" divider="inset">
     <div>
       <strong>align="center"</strong>
-      <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.85rem;">
+      <p style="margin: 0.25rem 0 0; color: var(--dile-list-empty-color, #64748b); font-size: 0.85rem;">
         The prefix and suffix align to the vertical center of the item.
       </p>
     </div>
@@ -159,7 +159,7 @@ The `align` attribute (`start`, `center`, `end`) sets the **vertical alignment o
   <dile-list-item align="end" icon-prefix="lucide.user" icon-suffix="lucide.chevron-right">
     <div>
       <strong>align="end"</strong>
-      <p style="margin: 0.25rem 0 0; color: #64748b; font-size: 0.85rem;">
+      <p style="margin: 0.25rem 0 0; color: var(--dile-list-empty-color, #64748b); font-size: 0.85rem;">
         The prefix and suffix align to the bottom of the item.
       </p>
     </div>
@@ -174,7 +174,7 @@ To adjust the horizontal alignment of the body text, use `body-align="left|cente
 Truncate text automatically using `lines="1"` or `lines="2"`:
 
 ```html:preview
-<div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; max-width: 450px;">
+<div style="background: var(--dile-surface-color, white); border: 1px solid var(--dile-list-item-divider-color, #e2e8f0); border-radius: 8px; max-width: 450px;">
   <dile-list-item lines="1" icon-prefix="lucide.mail" divider="full">
     lines="1": This is an extremely long subject line that gets truncated cleanly with ellipsis.
   </dile-list-item>
@@ -229,9 +229,9 @@ Custom Property | Description | Default
 `--dile-list-item-bg` | Background color | `transparent`
 `--dile-list-item-bg-hover` | Background color on hover | `--dile-surface-hover-color` or `#f5f5f5`
 `--dile-list-item-bg-active` | Background color on active | `--dile-surface-active-color` or `#ebebeb`
-`--dile-list-item-bg-selected` | Background color when selected | `#e0f2fe`
+`--dile-list-item-bg-selected` | Background color when selected | `--dile-primary-light-color` or `#e0f2fe`
 `--dile-list-item-color` | Text color | `inherit`
-`--dile-list-item-selected-text-color` | Text color when selected | `--dile-primary-dark-color` or `#0369a1`
+`--dile-list-item-selected-text-color` | Text color when selected | `--dile-on-primary-light-color` or `#0369a1`
 `--dile-list-item-text-align` | Body text alignment (`left`, `center`, `right`) | `left`
 `--dile-list-item-padding-y` | Vertical padding | `0.75rem` *(varies by density)*
 `--dile-list-item-padding-x` | Horizontal padding | `1rem` *(varies by density)*

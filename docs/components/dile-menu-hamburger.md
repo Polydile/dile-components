@@ -112,11 +112,8 @@ Custom property | Description | Default
   .menu1-content {
     padding: 1rem 1.5rem;
   }
-  html.dark-theme #menu1 {
-    color: #fff;
-  }
   html.dark-theme #menu1 a {
-    color: #ffd;
+    color: inherit;
   }
   #menu1 .menu1-content {
     padding: 1rem;
@@ -156,7 +153,9 @@ Custom property | Description | Default
   }
 
   html.dark-theme #menu2 {
-    color: #fff;
+    --dile-app-drawer-background-color: #443;
+    --dile-app-drawer-text-color: #fff;
+    --dile-app-drawer-modal-background-color: rgba(20, 20, 20, 0.7);
   }
   html.dark-theme #menu2 a {
     color: #ffd;

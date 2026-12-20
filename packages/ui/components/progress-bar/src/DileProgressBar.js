@@ -15,7 +15,7 @@ import { LitElement, html, css } from "lit";
  * @cssprop [--dile-progress-bar-border-radius=20px] - Border radius of the bar.
  * @cssprop [--dile-progress-bar-percentage-font-size=14px] - Font size of the percentage text.
  * @cssprop [--dile-progress-bar-percentage-font-weight=500] - Font weight of the percentage text.
- * @cssprop [--dile-progress-bar-percentage-color=#eaeaea] - Color of the percentage text.
+ * @cssprop [--dile-progress-bar-percentage-color=#303030] - Color of the percentage text.
  * @cssprop [--dile-progress-bar-percentage-padding-top=6px] - Top padding of the percentage text.
  * @cssprop [--dile-progress-bar-percentage-padding-right=6px] - Right padding of the percentage text.
  * @cssprop [--dile-progress-bar-percentage-padding-bottom=6px] - Bottom padding of the percentage text.
@@ -47,7 +47,7 @@ export class DileProgressBar extends LitElement {
       .progress-bar span {
         font-size: var(--dile-progress-bar-percentage-font-size, 14px);
         font-weight: var(--dile-progress-bar-percentage-font-weight, 500);
-        color: var(--dile-progress-bar-percentage-color, #eaeaea);
+        color: var(--dile-progress-bar-percentage-color, #303030);
         padding-top: var(--dile-progress-bar-percentage-padding-top, 6px);
         padding-right: var(--dile-progress-bar-percentage-padding-right, 6px);
         padding-bottom: var(--dile-progress-bar-percentage-padding-bottom, 6px);

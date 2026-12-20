@@ -24,11 +24,11 @@ import { DileI18nMixin } from '../../../lib/DileI18nMixin.js';
  * @cssprop [--dile-form-actions-gap=1.2rem] - Gap between the action buttons.
  * @cssprop [--dile-form-actions-justify-content=flex-start] - `justify-content` of the action buttons.
  * @cssprop [--dile-ajax-form-cancel-button-background-color=transparent] - Background color of the cancel button.
- * @cssprop [--dile-ajax-form-cancel-button-text-color=#303030] - Text color of the cancel button.
+ * @cssprop --dile-ajax-form-cancel-button-text-color - Text color of the cancel button. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-ajax-form-cancel-button-border-color=transparent] - Border color of the cancel button.
  * @cssprop [--dile-ajax-form-cancel-button-hover-background-color=transparent] - Background color of the cancel button on hover.
- * @cssprop [--dile-ajax-form-cancel-button-hover-text-color=#303030] - Text color of the cancel button on hover.
- * @cssprop [--dile-ajax-form-cancel-button-hover-border-color=#303030] - Border color of the cancel button on hover.
+ * @cssprop --dile-ajax-form-cancel-button-hover-text-color - Text color of the cancel button on hover. Defaults to `--dile-on-background-color`, then `#303030`.
+ * @cssprop --dile-ajax-form-cancel-button-hover-border-color - Border color of the cancel button on hover. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--inline-gap=1rem] - Gap between the form and the action buttons in `inline` mode.
  * @cssprop --action-icon-color - Color of the submit icon when `actionIcon` is set. Defaults to `--dile-primary-color`, then `#674cdc`.
  * @cssprop [--cancel-icon-color=#d74c3c] - Color of the cancel icon when `cancelIcon` is set.
@@ -53,11 +53,11 @@ export class DileAjaxForm extends DileI18nMixin(LitElement) {
             }
             .cancel_button {
                 --dile-button-background-color: var(--dile-ajax-form-cancel-button-background-color, transparent);
-                --dile-button-text-color: var(--dile-ajax-form-cancel-button-text-color, #303030);
+                --dile-button-text-color: var(--dile-ajax-form-cancel-button-text-color, var(--dile-on-background-color, #303030));
                 --dile-button-border-color: var(--dile-ajax-form-cancel-button-border-color, transparent);
                 --dile-button-hover-background-color: var(--dile-ajax-form-cancel-button-hover-background-color, transparent);
-                --dile-button-hover-text-color: var(--dile-ajax-form-cancel-button-hover-text-color, #303030);
-                --dile-button-hover-border-color: var(--dile-ajax-form-cancel-button-hover-border-color, #303030);
+                --dile-button-hover-text-color: var(--dile-ajax-form-cancel-button-hover-text-color, var(--dile-on-background-color, #303030));
+                --dile-button-hover-border-color: var(--dile-ajax-form-cancel-button-hover-border-color, var(--dile-on-background-color, #303030));
             }
             :host([inline]) section {
                 display: flex;

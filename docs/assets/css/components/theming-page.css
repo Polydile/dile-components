@@ -327,3 +327,11 @@
     padding: 2.2rem 2.4rem;
   }
 }
+
+/* The tertiary color of the dark theme is too dark for texts over the page */
+html.dark-theme .theming-spotlight__eyebrow, html.dark-theme .theming-inline-cta dile-button {
+  color: var(--dile-tertiary-light-color);
+  --dile-icon-color: var(--dile-tertiary-light-color);
+  --dile-button-text-color: var(--dile-tertiary-light-color);
+  --dile-button-border-color: var(--dile-tertiary-light-color);
+}

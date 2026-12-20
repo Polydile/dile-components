@@ -15,7 +15,7 @@ const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in wind
  * @cssprop [--dile-wheel-picker-width=auto] - Width of the component.
  * @cssprop [--dile-wheel-picker-item-height=40px] - Height of each row.
  * @cssprop [--dile-wheel-picker-font-size=1.25rem] - Font size of the items.
- * @cssprop [--dile-wheel-picker-text-color=#888] - Color of the items.
+ * @cssprop --dile-wheel-picker-text-color - Color of the items. Defaults to a 60% tint of `--dile-on-background-color` (`#303030`).
  * @cssprop --dile-wheel-picker-selected-text-color - Color of the centered item. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-wheel-picker-band-background-color=rgba(90, 90, 90, 0.1)] - Background of the central selection band.
  * @cssprop [--dile-wheel-picker-band-border-radius=8px] - Border radius of the band.
@@ -91,7 +91,7 @@ export class DileWheelPicker extends DileNativeValidity(DileEmitChange(LitElemen
       -webkit-user-select: none;
       cursor: pointer;
       font-size: var(--dile-wheel-picker-font-size, 1.25rem);
-      color: var(--dile-wheel-picker-text-color, #888);
+      color: var(--dile-wheel-picker-text-color, color-mix(in srgb, var(--dile-on-background-color, #303030) 60%, transparent));
       transition: color 0.15s ease;
     }
     .item.active {

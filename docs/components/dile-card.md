@@ -167,8 +167,18 @@ Custom property | Description | Default
     --dile-card-footer-background-color: #eff;
     --dile-card-footer-padding-top: 12px;
   }
+  html.dark-theme .styled {
+    --dile-card-border: 2px solid #477;
+    --dile-card-background-color: #233;
+    --dile-card-text-color: #9cf;
+    --dile-card-footer-border-separator: 2px solid #477;
+    --dile-card-footer-background-color: #344;
+  }
   .footer-styled {
     color: #666;
+  }
+  html.dark-theme .footer-styled {
+    color: #ccc;
   }
 </style>
 <dile-card shadow-none heading="I am a styled card" class="styled">
@@ -276,6 +286,10 @@ Custom property | Description | Default
     margin: 1.2rem;
     --dile-icon-size: 40px;
         --dile-card-icon-color: #2d9f4f;
+  }
+  html.dark-theme .icon-styled {
+    --dile-card-background-color: #1f3a31;
+    --dile-card-title-color: #a5d6c0;
   }
 </style>
 <dile-card shadow-lg icon="material.add-box" heading="Add Item" class="icon-styled">

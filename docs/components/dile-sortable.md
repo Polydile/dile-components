@@ -53,7 +53,7 @@ html`
   let items = ['First', 'Second', 'Third', 'Fourth'];
   const render = () => {
     list.innerHTML = items.map((item) => `
-      <div style="display:flex;gap:0.5rem;align-items:center;padding:0.5rem;margin-bottom:0.25rem;background:#f4f4f4;border-radius:4px">
+      <div style="display:flex;gap:0.5rem;align-items:center;padding:0.5rem;margin-bottom:0.25rem;background:var(--dile-gray-very-light-color);border-radius:4px">
         <span data-sortable-handle tabindex="0" style="cursor:grab;touch-action:none" aria-label="Move ${item}">≡</span> ${item}
       </div>`).join('');
   };
@@ -103,8 +103,8 @@ html`
 
   class NestedSortableDemo extends LitElement {
     static styles = css`
-      .group { padding: 0.5rem; margin-bottom: 0.5rem; background: #e5e7eb; border-radius: 4px; }
-      .item { padding: 0.5rem; margin: 0.25rem 0 0 1.5rem; background: #fff; border-radius: 4px; }
+      .group { padding: 0.5rem; margin-bottom: 0.5rem; background: var(--dile-gray-very-light-color); border-radius: 4px; }
+      .item { padding: 0.5rem; margin: 0.25rem 0 0 1.5rem; background: var(--dile-background-color); border-radius: 4px; }
       [data-sortable-handle] { cursor: grab; touch-action: none; }
     `;
     static properties = { groups: { state: true } };

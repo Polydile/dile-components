@@ -170,6 +170,12 @@ customElements.define('my-component', MyComponent);
   --dile-radio-label-color: #288ea5;
   --dile-radio-selected-label-color: #184a2e;
 }
+html.dark-theme .styled {
+  --dile-input-label-color: #a5d6a7;
+  --dile-radio-selected-icon-color: #4dd0e1;
+  --dile-radio-label-color: #6cc5da;
+  --dile-radio-selected-label-color: #a5d6a7;
+}
 .styled dile-radio {
   margin: 0.4rem 0;
 }

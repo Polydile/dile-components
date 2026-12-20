@@ -388,3 +388,9 @@
     padding: 2.2rem 2.4rem;
   }
 }
+
+/* The tertiary color of the dark theme is too dark for texts over the page */
+html.dark-theme .howto-cli__eyebrow {
+  color: var(--dile-tertiary-light-color);
+  --dile-icon-color: var(--dile-tertiary-light-color);
+}

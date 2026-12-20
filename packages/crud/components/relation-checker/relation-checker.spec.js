@@ -26,6 +26,11 @@ describe('dile-relation-checker styles', () => {
     expect(title(el).fontSize).toBe('20px');
   });
 
+  it('uses the text color of the theme in the title', async () => {
+    const el = await renderChecker('--dile-on-background-color: rgb(250, 250, 250)');
+    expect(title(el).color).toBe('rgb(250, 250, 250)');
+  });
+
   it('reads the --dile-relation-checker-* custom properties', async () => {
     const el = await renderChecker('--dile-relation-checker-title-color: rgb(255, 0, 0); --dile-relation-checker-title-font-size: 30px');
     expect(title(el).color).toBe('rgb(255, 0, 0)');

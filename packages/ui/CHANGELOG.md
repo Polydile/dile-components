@@ -5,6 +5,15 @@ Notable changes of the package. Older versions are only recorded in the git hist
 ## Unreleased
 
 - The placeholder of `dile-input` and the other fields that use `--dile-input-placeholder-color` (selects, `dile-combobox`, `dile-input-suggestions`, the button of the date and time pickers) is darker, so it can be read: the default is `#666` instead of `#ccc`. The same for `dile-textarea`, with `--dile-textarea-placeholder-color`: `#666` instead of `#999`. If your fields have a dark background, set these properties to a light color.
+- `dile-steps`: the labels can be read in dark themes. The current one uses `--dile-on-background-color` instead of `--dile-primary-dark-color`, which is a background color of the theme, and the others a soft tone of it instead of the fixed `#606060`. To keep the previous color, set `--dile-step-active-label-color: var(--dile-primary-dark-color)`.
+- `dile-list-item`: the selected item uses `--dile-primary-light-color` as background and `--dile-on-primary-light-color` as text, two colors of the theme that go together. Before, the text was `--dile-primary-dark-color` over a fixed light blue, which could not be read with many palettes. If you set only `--dile-list-item-bg-selected`, check the text and set `--dile-list-item-selected-text-color` too if you need it.
+- `dile-timer`: the subtitle, the borders, the background of the display and the buttons are based on `--dile-background-color` and `--dile-on-background-color` instead of on fixed black and white, so they can be read in dark themes. Without a theme it looks the same.
+- `dile-rating-scale-question`: the label can be customized with `--dile-input-label-color`, like in the other fields, and uses `--dile-on-background-color` by default instead of a fixed grey. The options not selected are filled with `--dile-background-color` instead of white.
+- `dile-app-drawer`, and so `dile-menu-hamburger`: new `--dile-app-drawer-text-color` custom property, the text color of the menu layer. The default, `inherit`, doesn't change it.
+- `dile-wheel-picker`: the items not selected use a soft tone of `--dile-on-background-color` instead of the fixed `#888`, so they can be read in dark themes.
+- `dile-progress-bar`: the percentage is dark (`#303030`) by default instead of light grey (`#eaeaea`), which could hardly be read over the grey bar. If you set a dark `--dile-progress-bar-background`, set a light `--dile-progress-bar-percentage-color` too.
+- `dile-drop-file`: the colors while a file is dragged over it use `--dile-on-background-color` by default instead of the fixed `#333`.
+- `dile-confirm-text`: the message under the field uses `--dile-input-message-error-color` when it is set, so it can be read in dark themes. The default, `#991010`, doesn't change.
 
 ## 4.13.0 - 2026-12-20
 

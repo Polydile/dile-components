@@ -147,9 +147,9 @@ async function findDataGrid(root) {
  * @cssprop [--dile-crud-pagination-button-border=1px solid #ccc] - Border of the buttons of the pagination footer.
  * @cssprop [--dile-crud-pagination-button-border-radius=0.25rem] - Border radius of the buttons of the pagination footer.
  * @cssprop [--dile-crud-pagination-button-background-color=transparent] - Background color of the buttons of the pagination footer.
- * @cssprop [--dile-crud-pagination-button-color=#303030] - Icon color of the buttons of the pagination footer.
+ * @cssprop --dile-crud-pagination-button-color - Icon color of the buttons of the pagination footer. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-crud-pagination-button-icon-size=1.25rem] - Icon size of the buttons of the pagination footer.
- * @cssprop [--dile-crud-pagination-button-hover-background-color=#f1f5f9] - Background color of the buttons of the pagination footer on hover.
+ * @cssprop --dile-crud-pagination-button-hover-background-color - Background color of the buttons of the pagination footer on hover. Defaults to a 6% tint of `--dile-on-background-color` (`#303030`).
  * @cssprop [--dile-crud-pagination-button-disabled-opacity=0.4] - Opacity of the disabled buttons of the pagination footer.
  * @cssprop [--dile-crud-pagination-button-focus-outline-color=#2563eb] - Outline color of the focused pagination button.
  * @cssprop --dile-crud-select-all-background-color - Background color of the "select all" button. Defaults to `--dile-button-background-color`, then the default of `dile-button`.
@@ -167,7 +167,7 @@ async function findDataGrid(root) {
  * @cssprop --dile-crud-select-all-arrow-size - Size of the arrow of the "select all" button. Defaults to `--dile-crud-select-all-checkbox-size`, then `1.5rem`.
  * @cssprop --dile-crud-select-all-checkbox-color - Color of the checkbox icon of the "select all" button. Defaults to `--dile-button-icon-color`, then `--dile-on-primary-color`, then `#ffffff`.
  * @cssprop [--dile-crud-select-all-checkbox-size=1.5rem] - Size of the checkbox icons of the "select all" menu.
- * @cssprop [--dile-crud-select-all-overlay-checkbox-color=#303030] - Color of the checkbox icons of the "select all" menu options.
+ * @cssprop --dile-crud-select-all-overlay-checkbox-color - Color of the checkbox icons of the "select all" menu options. Defaults to `--dile-crud-menu-color`, then `--dile-menu-overlay-color`, then `#303030`.
  * @cssprop [--dile-crud-select-all-overlay-checkbox-disabled-color=#c0c0c0] - Icon color of the disabled options of the "select all" menu.
  * @cssprop [--dile-crud-select-all-limit-font-size=0.8rem] - Font size of the message below an option over the batch limit.
  * @cssprop [--dile-crud-select-all-limit-color=inherit] - Color of the message below an option over the batch limit.

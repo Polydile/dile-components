@@ -1,4 +1,4 @@
-/* Fields, panels and calendar in the dark theme: the same properties that the Theme Builder adds to the
+/* Component colors in the dark theme: the same properties that the Theme Builder adds to the
    dark themes it generates. Copied from assets/js/theme-builder/theme-component-variables.js: change both. */
 :root.dark-theme {
   /* Form fields */
@@ -41,6 +41,52 @@
   --dile-color-picker-hex-input-color: var(--dile-on-background-color);
   --dile-combobox-chip-background-color: color-mix(in srgb, var(--dile-on-background-color) 20%, var(--dile-background-color));
   --dile-combobox-chip-color: var(--dile-on-background-color);
+
+  /* Cards, lists, tables, dialogs and drawer */
+  --dile-surface-color: color-mix(in srgb, var(--dile-on-background-color) 6%, var(--dile-background-color));
+  --dile-surface-hover-color: color-mix(in srgb, var(--dile-on-background-color) 12%, var(--dile-background-color));
+  --dile-surface-active-color: color-mix(in srgb, var(--dile-on-background-color) 18%, var(--dile-background-color));
+  --dile-card-background-color: color-mix(in srgb, var(--dile-on-background-color) 6%, var(--dile-background-color));
+  --dile-card-text-color: var(--dile-on-background-color);
+  --dile-card-border: 1px solid color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
+  --dile-card-footer-border-separator: 1px solid color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
+  --dile-card-grey-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));
+  --dile-card-grey-text-color: var(--dile-on-background-color);
+  --dile-list-border: 1px solid color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
+  --dile-list-empty-color: color-mix(in srgb, var(--dile-on-background-color) 75%, var(--dile-background-color));
+  --dile-list-loading-background-color: color-mix(in srgb, var(--dile-background-color) 80%, transparent);
+  --dile-list-loading-color: color-mix(in srgb, var(--dile-on-background-color) 75%, var(--dile-background-color));
+  --dile-list-item-divider-color: color-mix(in srgb, var(--dile-on-background-color) 20%, var(--dile-background-color));
+  --dile-data-grid-background-color: color-mix(in srgb, var(--dile-on-background-color) 6%, var(--dile-background-color));
+  --dile-data-grid-border: 1px solid color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
+  --dile-data-grid-row-color: var(--dile-on-background-color);
+  --dile-data-grid-row-border-bottom: 1px solid color-mix(in srgb, var(--dile-on-background-color) 16%, var(--dile-background-color));
+  --dile-data-grid-row-hover-background-color: color-mix(in srgb, var(--dile-on-background-color) 12%, var(--dile-background-color));
+  --dile-data-grid-row-striped-background-color: color-mix(in srgb, var(--dile-on-background-color) 9%, var(--dile-background-color));
+  --dile-data-grid-header-background-color: color-mix(in srgb, var(--dile-on-background-color) 14%, var(--dile-background-color));
+  --dile-data-grid-header-color: var(--dile-on-background-color);
+  --dile-data-grid-header-border-bottom: 2px solid color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
+  --dile-data-grid-header-hover-background-color: color-mix(in srgb, var(--dile-on-background-color) 20%, var(--dile-background-color));
+  --dile-data-grid-sort-icon-color: color-mix(in srgb, var(--dile-on-background-color) 60%, var(--dile-background-color));
+  --dile-data-grid-sort-icon-active-color: var(--dile-link-color);
+  --dile-data-grid-empty-color: color-mix(in srgb, var(--dile-on-background-color) 75%, var(--dile-background-color));
+  --dile-data-grid-card-background-color: color-mix(in srgb, var(--dile-on-background-color) 6%, var(--dile-background-color));
+  --dile-data-grid-card-border: 1px solid color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
+  --dile-data-grid-card-cell-border-bottom: 1px solid color-mix(in srgb, var(--dile-on-background-color) 16%, var(--dile-background-color));
+  --dile-data-grid-card-label-color: color-mix(in srgb, var(--dile-on-background-color) 75%, var(--dile-background-color));
+  --dile-modal-content-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));
+  --dile-modal-content-text-color: var(--dile-on-background-color);
+  --dile-modal-close-icon-color: color-mix(in srgb, var(--dile-on-background-color) 70%, var(--dile-background-color));
+  --dile-modal-close-icon-hover-color: var(--dile-on-background-color);
+  --dile-modal-close-button-hover-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, transparent);
+  --dile-app-drawer-text-color: var(--dile-on-primary-light-color);
+
+  /* Disabled buttons and info boxes */
+  --dile-button-disabled-background-color: color-mix(in srgb, var(--dile-on-background-color) 14%, var(--dile-background-color));
+  --dile-button-disabled-text-color: color-mix(in srgb, var(--dile-on-background-color) 50%, var(--dile-background-color));
+  --dile-button-disabled-border-color: color-mix(in srgb, var(--dile-on-background-color) 25%, var(--dile-background-color));
+  --dile-info-box-background-color: color-mix(in srgb, var(--dile-on-background-color) 14%, var(--dile-background-color));
+  --dile-info-box-text-color: var(--dile-on-background-color);
 
   /* Calendar and time pickers */
   --dile-calendar-panel-background-color: color-mix(in srgb, var(--dile-on-background-color) 10%, var(--dile-background-color));

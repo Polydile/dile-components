@@ -15,7 +15,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-confirm-accept-button-color=#dc3545] - Background color of the accept button.
  * @cssprop [--dile-modal-background-color=rgba(90, 0, 0, 0.8)] - Color of the modal overlay (custom property of `dile-modal`).
  * @cssprop [--dile-modal-content-shadow-color=rgba(20, 0, 0, 0.5)] - Shadow color of the modal box (custom property of `dile-modal`).
- * @cssprop [--dile-input-message-color=#991010] - Color of the message under the text field (custom property of `dile-input`).
+ * @cssprop --dile-input-message-color - Color of the message under the text field (custom property of `dile-input`). Defaults to `--dile-input-message-error-color`, then `#991010`.
  */
 export class DileConfirmText extends DileConfirm {
 
@@ -27,7 +27,7 @@ export class DileConfirmText extends DileConfirm {
         --dile-modal-content-shadow-color: rgba(20, 0, 0, 0.5);
         --dile-confirm-cancel-button-color: #007bff;
         --dile-confirm-accept-button-color: #dc3545;
-        --dile-input-message-color: #991010;
+        --dile-input-message-color: var(--dile-input-message-error-color, #991010);
       }
       .content {
         padding: 1rem;

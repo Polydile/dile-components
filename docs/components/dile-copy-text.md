@@ -90,6 +90,10 @@ Custom property | Description | Default
     --dile-copy-text-color: #0066cc;
     --dile-copy-text-hover-color: #004499;
   }
+  html.dark-theme dile-copy-text {
+    --dile-copy-text-color: #6cb6ff;
+    --dile-copy-text-hover-color: #a5d3ff;
+  }
 </style>
 <dile-copy-text content="contact@example.com">
   <dile-button>Copy contact@example.com</dile-button>
@@ -122,6 +126,10 @@ Custom property | Description | Default
     --dile-copy-text-hover-text-decoration: none;
     --dile-copy-text-transition-duration: 0.15s;
     font-weight: 500;
+  }
+  html.dark-theme .styled-copy {
+    --dile-copy-text-color: #5fd37a;
+    --dile-copy-text-hover-color: #9be7ad;
   }
 </style>
 <dile-copy-text content="Copy this styled text" class="styled-copy">

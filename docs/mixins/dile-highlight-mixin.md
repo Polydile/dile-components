@@ -103,14 +103,14 @@ These properties are read from the highlighted element, which inherits them from
         padding: 1rem 1.25rem;
         border: 1px solid #d0d7de;
         border-radius: 12px;
-        background: white;
+        background: var(--dile-surface-color, white);
       }
 
       .focus-target {
         border: 1px solid #b9d1ff;
         border-radius: 10px;
         padding: 0.8rem 1rem;
-        background: #f8fbff;
+        background: color-mix(in srgb, #2f6fed 12%, transparent);
         font-weight: 600;
       }
 
@@ -186,7 +186,7 @@ These properties are read from the highlighted element, which inherits them from
         display: block;
         padding: 1.25rem;
         border-radius: 14px;
-        background: white;
+        background: var(--dile-surface-color, white);
         box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15);
         --dile-highlight-color: #2f6fed;
         --dile-highlight-size: 3px;
@@ -232,7 +232,7 @@ These properties are read from the highlighted element, which inherits them from
         padding: 0.8rem 1rem;
         border: 1px solid #f3b4b6;
         border-radius: 10px;
-        background: #fff7f7;
+        background: color-mix(in srgb, #e5484d 12%, transparent);
       }
     `;
 

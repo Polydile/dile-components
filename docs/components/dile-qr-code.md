@@ -225,7 +225,7 @@ Use the `download()` method to allow users to save the QR code as a PNG image:
             radius="0.3"
           ></dile-qr-code>
           <button
-            style="padding: 0.5rem 1rem; background: #7BB93D; color: white; border: none; border-radius: 4px; cursor: pointer;"
+            style="padding: 0.5rem 1rem; background: #7BB93D; color: #303030; border: none; border-radius: 4px; cursor: pointer;"
             @click=${() => this.downloadQR()}
           >
             Download as PNG

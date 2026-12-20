@@ -244,12 +244,10 @@ import { LitElement, html, css } from 'lit';
 class StyledExample extends LitElement {
   static styles = css`
     .styled-dialog {
-      --dile-radio-group-dialog-title-color: #0c758c;
+      --dile-radio-group-dialog-title-color: var(--dile-on-background-color, #0c758c);
       --dile-radio-group-dialog-title-font-weight: 700;
       --dile-radio-group-dialog-item-label-color: #288ea5;
       --dile-radio-group-dialog-item-label-font-weight: 600;
-      --dile-radio-group-dialog-item-description-color: #555555;
-      --dile-card-background-color: #f9f9f9;
       --dile-card-border: 2px solid #0c758c;
       --dile-radio-icon-color: #20e073;
       --dile-radio-selected-icon-color: #0c758c;

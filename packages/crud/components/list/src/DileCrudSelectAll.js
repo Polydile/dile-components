@@ -140,7 +140,7 @@ export class DileCrudSelectAll  extends DileI18nMixin(LitElement) {
       }
       .option dile-icon {
         --dile-icon-size: var(--dile-crud-select-all-checkbox-size, 1.5rem);
-        --dile-icon-color: var(--dile-crud-select-all-overlay-checkbox-color, #303030);
+        --dile-icon-color: var(--dile-crud-select-all-overlay-checkbox-color, var(--dile-crud-menu-color, var(--_outer-menu-color, #303030)));
         margin-right: 0.5rem;
       }
 

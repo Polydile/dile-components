@@ -90,7 +90,7 @@ Custom property | Description | Default
 --dile-wheel-picker-width | Component width | auto
 --dile-wheel-picker-item-height | Height of each row | 40px
 --dile-wheel-picker-font-size | Font size of the items | 1.25rem
---dile-wheel-picker-text-color | Color of the items | #888
+--dile-wheel-picker-text-color | Color of the items | 60% tint of `--dile-on-background-color` (`#303030`)
 --dile-wheel-picker-selected-text-color | Color of the centered item | --dile-on-background-color or #303030
 --dile-wheel-picker-band-background-color | Background of the central selection band | rgba(90, 90, 90, 0.1)
 --dile-wheel-picker-band-border-radius | Border radius of the band | 8px
@@ -138,7 +138,7 @@ The list has `role="listbox"` and is focusable; the items have `role="option"` a
         gap: 0.5rem;
         max-width: 360px;
         padding: 1rem;
-        background-color: #f2f3f7;
+        background-color: var(--dile-gray-very-light-color, #f2f3f7);
         border-radius: 12px;
       }
       dile-wheel-picker {
@@ -204,6 +204,11 @@ The list has `role="listbox"` and is focusable; the items have `role="option"` a
     --dile-wheel-picker-band-background-color: #e0e7ff;
     --dile-wheel-picker-band-border-radius: 16px;
     --dile-wheel-picker-width: 120px;
+  }
+  html.dark-theme .styled-wheel {
+    --dile-wheel-picker-text-color: #a5b4fc;
+    --dile-wheel-picker-selected-text-color: #e0e7ff;
+    --dile-wheel-picker-band-background-color: #3730a3;
   }
 </style>
 <script type="module">

@@ -80,8 +80,8 @@ steps.addEventListener('dile-steps-select', (e) => {
 | `--dile-step-reached-text-color` | Number color of the reached bubbles | `--dile-on-primary-color` or `#fff` |
 | `--dile-step-active-border-color` | Border color of the current bubble, and focus outline | `--dile-primary-dark-color` or `#0039cb` |
 | `--dile-step-label-font-size` | Font size of the labels | `0.7rem` (horizontal), `0.85rem` (vertical) |
-| `--dile-step-label-color` | Color of the labels | `#606060` |
-| `--dile-step-active-label-color` | Color of the current step label | `--dile-step-active-border-color` |
+| `--dile-step-label-color` | Color of the labels | 77% tint of `--dile-on-background-color` (`#303030`) |
+| `--dile-step-active-label-color` | Color of the current step label | `--dile-step-active-border-color` or `--dile-on-background-color` |
 | `--dile-steps-line-color` | Color of the line that joins the steps | `--dile-primary-color` or `#2962ff` |
 | `--dile-steps-line-width` | Thickness of the horizontal line | `0.5rem` |
 | `--dile-steps-connector-width` | Width of the vertical connectors | `0.35rem` |

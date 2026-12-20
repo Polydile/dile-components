@@ -170,6 +170,9 @@ customElements.define('my-component', MyComponent);
     --dile-slide-down-font-size: 1.5rem;
     --dile-slide-down-initial-height: 73px;
   }
+  html.dark-theme .styled {
+    --dile-slide-show-text-color: rgb(94, 200, 162);
+  }
   .styled ul {
     margin-bottom: 0;
   }

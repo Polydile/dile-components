@@ -25,7 +25,7 @@ html.dark-theme {
 
 html.dark-theme blockquote {
   border-left: 7px solid var(--dile-secondary-color);
-  background-color: #555;
+  background-color: rgba(0, 0, 0, 0.25);
 }
 
 html.dark-theme tr:nth-child(even) {

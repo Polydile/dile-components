@@ -86,7 +86,7 @@ Custom property | Description | Default
 --dile-confirm-font-size-button | Button font size | 1em
 --dile-confirm-font-weight-button | Button font weight | normal
 --dile-confirm-buttons-text-align | Buttons alignment | right
---dile-input-message-color | Color of the message under the text field (custom property of `dile-input`, set by this component) | #991010
+--dile-input-message-color | Color of the message under the text field (custom property of `dile-input`, set by this component) | --dile-input-message-error-color or #991010
 
 ## Examples
 
@@ -153,7 +153,7 @@ class StyledConfirmTextComponent extends LitElement {
         font-size: 1em;
         cursor: pointer;
         background-color: #ff9800;
-        color: white;
+        color: #303030;
         border: none;
         border-radius: 5px;
       }
@@ -163,6 +163,8 @@ class StyledConfirmTextComponent extends LitElement {
       dile-confirm-text {
         --dile-modal-background-color: rgba(0, 100, 150, 0.9);
         --dile-modal-content-background-color: #f0f8ff;
+        --dile-modal-content-text-color: #303030;
+        --dile-input-message-color: #991010;
         --dile-modal-border-radius: 10px;
         --dile-modal-width: 90%;
         --dile-modal-content-shadow-color: rgba(0, 50, 100, 0.7);

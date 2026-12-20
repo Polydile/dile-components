@@ -269,7 +269,7 @@ The demos use the `static` attribute so the bar is displayed inside the page, an
         padding: 0.9rem 0.25rem;
         color: inherit;
         text-decoration: none;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--dile-list-item-divider-color, #eee);
       }
     `;
     constructor() {
@@ -335,7 +335,7 @@ The bar is placed in the `footer` slot of the card, with the `static` attribute,
     padding: 0.9rem 0.25rem;
     color: inherit;
     text-decoration: none;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--dile-list-item-divider-color, #eee);
   }
   .nav-card-menu a:last-child {
     border-bottom: none;

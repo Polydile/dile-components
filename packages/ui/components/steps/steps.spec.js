@@ -82,3 +82,20 @@ describe('dile-steps', () => {
     expect(el.shadowRoot.querySelectorAll('.connector')).toHaveLength(2);
   });
 });
+
+describe('dile-steps colors of the theme', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('uses the text color of the theme in the current label, not the primary dark color', async () => {
+    const el = document.createElement('dile-steps');
+    el.steps = ['One', 'Two'];
+    el.current = 0;
+    el.setAttribute('style', '--dile-background-color: rgb(20, 20, 20); --dile-on-background-color: rgb(250, 250, 250); --dile-primary-dark-color: rgb(1, 2, 3)');
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const label = el.shadowRoot.querySelector('.active .h-label, .active .v-label');
+    expect(getComputedStyle(label).color).toBe('rgb(250, 250, 250)');
+  });
+});

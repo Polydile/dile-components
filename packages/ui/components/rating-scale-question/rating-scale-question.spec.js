@@ -191,3 +191,19 @@ describe('dile-rating-scale-question as a group of radios', () => {
     expect(el.value).toBe('3');
   });
 });
+
+describe('dile-rating-scale-question colors of the theme', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('uses the text color of the theme, or --dile-input-label-color, in the label', async () => {
+    document.body.innerHTML = '<dile-rating-scale-question name="q" label="Question" style="--dile-background-color: rgb(20, 20, 20); --dile-on-background-color: rgb(250, 250, 250)"></dile-rating-scale-question>';
+    const el = document.body.querySelector('dile-rating-scale-question');
+    await el.updateComplete;
+    const label = el.shadowRoot.querySelector('.field-label');
+    expect(getComputedStyle(label).color).toBe('rgb(250, 250, 250)');
+    el.style.setProperty('--dile-input-label-color', 'rgb(255, 0, 0)');
+    expect(getComputedStyle(label).color).toBe('rgb(255, 0, 0)');
+  });
+});

@@ -152,6 +152,14 @@ All `--dile-card-*` custom properties from `dile-card` are also available.
     --dile-card-footer-background-color: #eff;
     --dile-card-slide-icon-color: rgb(106, 34, 148);
   }
+  html.dark-theme .styled-slide {
+    --dile-card-border: 2px solid #477;
+    --dile-card-background-color: #233;
+    --dile-card-title-color: #d5a5f8;
+    --dile-card-footer-border-separator: 2px solid #477;
+    --dile-card-footer-background-color: #344;
+    --dile-card-slide-icon-color: #d5a5f8;
+  }
 </style>
 <dile-card-slide heading="Styled collapsible card" class="styled-slide">
   Customized appearance using CSS custom properties.

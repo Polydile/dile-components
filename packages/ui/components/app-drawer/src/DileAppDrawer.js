@@ -16,6 +16,7 @@ export const DILE_APP_DRAWER_EVENT_CLOSED = 'dile-app-drawer-closed';
  * @cssprop --dile-app-drawer-content-height - Height of the menu. Defaults to `auto` (`100vh` with `direction="left"`).
  * @cssprop --dile-app-drawer-content-width - Width of the menu. Defaults to `100vw` (`auto` with `direction="left"`).
  * @cssprop --dile-app-drawer-background-color - Background color of the menu layer. Defaults to `--dile-primary-light-color`, then `#ddd`.
+ * @cssprop [--dile-app-drawer-text-color=inherit] - Text color of the menu layer.
  * @cssprop [--dile-app-drawer-z-index=99] - z-index of the menu layer. The modal overlay falls back to it too.
  * @cssprop --dile-app-drawer-modal-z-index - z-index of the modal overlay. Defaults to `--dile-app-drawer-z-index`, then `98`.
  * @cssprop --dile-app-drawer-closed-top - Top position of the menu. Defaults to `-100vh` (closed state of `direction="top"`) or `0` with `direction="left"`.
@@ -84,6 +85,7 @@ export class DileAppDrawer extends DileCloseOnEscPressed(LitElement) {
         box-sizing: border-box;
         z-index: var(--dile-app-drawer-z-index, 99);
         background-color: var(--dile-app-drawer-background-color, var(--dile-primary-light-color, #ddd));
+        color: var(--dile-app-drawer-text-color, inherit);
         transition: transform 0.3s ease;
         overflow: auto;
       }

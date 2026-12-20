@@ -60,7 +60,7 @@ import { crudStyles } from '../../../styles/crud-styles.js';
  * @cssprop [--dile-crud-single-group-border-radius=0.5rem] - Border radius of an action group. In the sidebar layout, also of the detail.
  * @cssprop --dile-crud-single-group-background-color - Background color of an action group. In the sidebar layout, also of the detail. Defaults to `--dile-background-color`, then `#fff`.
  * @cssprop --dile-crud-single-group-text-color - Text color of an action group. Defaults to `--dile-on-background-color`, then `#303030`.
- * @cssprop [--dile-crud-single-group-border=1px solid rgba(0, 0, 0, 0.08)] - Border of an action group. In the sidebar layout, also of the detail.
+ * @cssprop --dile-crud-single-group-border - Border of an action group. In the sidebar layout, also of the detail. Defaults to `1px solid` with an 8% tint of `--dile-on-background-color` (`#000`).
  * @cssprop [--dile-crud-single-group-box-shadow=0 1px 3px rgba(0, 0, 0, 0.08)] - Box shadow of an action group. In the sidebar layout, also of the detail.
  * @cssprop [--dile-crud-single-group-title-font-size=1.25rem] - Font size of the title of an action group.
  * @cssprop [--dile-crud-single-group-title-font-weight=400] - Font weight of the title of an action group.
@@ -83,7 +83,7 @@ import { crudStyles } from '../../../styles/crud-styles.js';
  * @cssprop [--dile-crud-single-action-outline-background-color=transparent] - Background color of the grouped action buttons of the `outline` variant.
  * @cssprop --dile-crud-single-action-outline-text-color - Text and icon color of the grouped action buttons of the `outline` variant. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-crud-single-action-outline-border-color=currentColor] - Border color of the grouped action buttons of the `outline` variant.
- * @cssprop [--dile-crud-single-action-outline-hover-background-color=rgba(0, 0, 0, 0.05)] - Background color on hover of the grouped action buttons of the `outline` variant.
+ * @cssprop --dile-crud-single-action-outline-hover-background-color - Background color on hover of the grouped action buttons of the `outline` variant. Defaults to a 5% tint of `--dile-on-background-color` (`#000`).
  * @cssprop --dile-crud-single-action-outline-hover-text-color - Text and icon color on hover of the grouped action buttons of the `outline` variant. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop --dile-crud-single-action-outline-hover-border-color - Border color on hover of the grouped action buttons of the `outline` variant. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop --dile-crud-single-action-danger-background-color - Background color of the grouped action buttons of the `danger` variant. Defaults to a 15% tint of `--dile-danger-color` (`#e31e1b`).
@@ -196,7 +196,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
           /* The detail takes the look of the action group cards. These are fallbacks
              read by dile-crud-detail: the app's --dile-crud-detail-data-* still win. */
           --dile-crud-single-detail-background-color: var(--dile-crud-single-group-background-color, var(--dile-background-color, #fff));
-          --dile-crud-single-detail-border: var(--dile-crud-single-group-border, 1px solid rgba(0, 0, 0, 0.08));
+          --dile-crud-single-detail-border: var(--dile-crud-single-group-border, 1px solid color-mix(in srgb, var(--dile-on-background-color, #000) 8%, transparent));
           --dile-crud-single-detail-box-shadow: var(--dile-crud-single-group-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.08));
           --dile-crud-single-detail-border-radius: var(--dile-crud-single-group-border-radius, 0.5rem);
       }
@@ -252,7 +252,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
           border-radius: var(--dile-crud-single-group-border-radius, 0.5rem);
           background-color: var(--dile-crud-single-group-background-color, var(--dile-background-color, #fff));
           color: var(--dile-crud-single-group-text-color, var(--dile-on-background-color, #303030));
-          border: var(--dile-crud-single-group-border, 1px solid rgba(0, 0, 0, 0.08));
+          border: var(--dile-crud-single-group-border, 1px solid color-mix(in srgb, var(--dile-on-background-color, #000) 8%, transparent));
           box-shadow: var(--dile-crud-single-group-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.08));
       }
       .action-group-title {
@@ -288,7 +288,7 @@ export class DileCrudSingle extends DileI18nMixin(DileCrudMixin(LitElement)) {
           --dile-button-background-color: var(--dile-crud-single-action-outline-background-color, transparent);
           --dile-button-text-color: var(--dile-crud-single-action-outline-text-color, var(--dile-on-background-color, #303030));
           --dile-button-border-color: var(--dile-crud-single-action-outline-border-color, currentColor);
-          --dile-button-hover-background-color: var(--dile-crud-single-action-outline-hover-background-color, rgba(0, 0, 0, 0.05));
+          --dile-button-hover-background-color: var(--dile-crud-single-action-outline-hover-background-color, color-mix(in srgb, var(--dile-on-background-color, #000) 5%, transparent));
           --dile-button-hover-text-color: var(--dile-crud-single-action-outline-hover-text-color, var(--dile-on-background-color, #303030));
           --dile-button-hover-border-color: var(--dile-crud-single-action-outline-hover-border-color, var(--dile-on-background-color, #303030));
           --dile-button-icon-color: var(--dile-button-text-color);

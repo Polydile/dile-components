@@ -1,6 +1,7 @@
 import { isDarkPalette } from './contrast.js';
 
-// Custom properties of the form fields, the dropdown panels and the calendar, added to the dark themes.
+// Custom properties of the form fields, the panels, the cards, the lists, the tables, the dialogs and the
+// calendar, added to the dark themes.
 // Their defaults are the colors of a light page, whatever the palette is, and some of their texts and
 // icons do follow the palette, so in a dark theme they would be white on white. The values are taken
 // from the palette with var(), so they follow any later change made by hand in the downloaded file.
@@ -19,6 +20,10 @@ const DISABLED_BACKGROUND = soft(8);
 // The edge is part of the shadow because the panels have no property for their border.
 const PANEL_BACKGROUND = soft(10);
 const PANEL_SHADOW = `0 0 0 1px ${soft(30)}, 0 6px 20px rgba(0, 0, 0, 0.5)`;
+
+// Cards, lists and tables: part of the page, a bit lighter than it.
+const SURFACE = soft(6);
+const SURFACE_BORDER = `1px solid ${soft(25)}`;
 
 // Same as soft(), for backgrounds over another color.
 const tint = amount => `color-mix(in srgb, ${TEXT} ${amount}%, transparent)`;
@@ -69,6 +74,58 @@ export const darkComponentGroups = [
       '--dile-color-picker-hex-input-color': TEXT,
       '--dile-combobox-chip-background-color': soft(20),
       '--dile-combobox-chip-color': TEXT,
+    },
+  },
+  {
+    title: 'Cards, lists, tables, dialogs and drawer',
+    variables: {
+      '--dile-surface-color': SURFACE,
+      '--dile-surface-hover-color': soft(12),
+      '--dile-surface-active-color': soft(18),
+      '--dile-card-background-color': SURFACE,
+      '--dile-card-text-color': TEXT,
+      '--dile-card-border': SURFACE_BORDER,
+      '--dile-card-footer-border-separator': SURFACE_BORDER,
+      '--dile-card-grey-background-color': soft(10),
+      '--dile-card-grey-text-color': TEXT,
+      '--dile-list-border': SURFACE_BORDER,
+      '--dile-list-empty-color': soft(75),
+      '--dile-list-loading-background-color': `color-mix(in srgb, ${BACKGROUND} 80%, transparent)`,
+      '--dile-list-loading-color': soft(75),
+      '--dile-list-item-divider-color': soft(20),
+      '--dile-data-grid-background-color': SURFACE,
+      '--dile-data-grid-border': SURFACE_BORDER,
+      '--dile-data-grid-row-color': TEXT,
+      '--dile-data-grid-row-border-bottom': `1px solid ${soft(16)}`,
+      '--dile-data-grid-row-hover-background-color': soft(12),
+      '--dile-data-grid-row-striped-background-color': soft(9),
+      '--dile-data-grid-header-background-color': soft(14),
+      '--dile-data-grid-header-color': TEXT,
+      '--dile-data-grid-header-border-bottom': `2px solid ${soft(25)}`,
+      '--dile-data-grid-header-hover-background-color': soft(20),
+      '--dile-data-grid-sort-icon-color': soft(60),
+      '--dile-data-grid-sort-icon-active-color': 'var(--dile-link-color)',
+      '--dile-data-grid-empty-color': soft(75),
+      '--dile-data-grid-card-background-color': SURFACE,
+      '--dile-data-grid-card-border': SURFACE_BORDER,
+      '--dile-data-grid-card-cell-border-bottom': `1px solid ${soft(16)}`,
+      '--dile-data-grid-card-label-color': soft(75),
+      '--dile-modal-content-background-color': PANEL_BACKGROUND,
+      '--dile-modal-content-text-color': TEXT,
+      '--dile-modal-close-icon-color': soft(70),
+      '--dile-modal-close-icon-hover-color': TEXT,
+      '--dile-modal-close-button-hover-background-color': tint(10),
+      '--dile-app-drawer-text-color': 'var(--dile-on-primary-light-color)',
+    },
+  },
+  {
+    title: 'Disabled buttons and info boxes',
+    variables: {
+      '--dile-button-disabled-background-color': soft(14),
+      '--dile-button-disabled-text-color': soft(50),
+      '--dile-button-disabled-border-color': soft(25),
+      '--dile-info-box-background-color': soft(14),
+      '--dile-info-box-text-color': TEXT,
     },
   },
   {

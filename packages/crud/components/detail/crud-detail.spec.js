@@ -31,6 +31,11 @@ describe('dile-crud-detail', () => {
     return getComputedStyle(el.shadowRoot.querySelector('.detail-data'));
   }
 
+  it('has a background based on the text color of the theme', async () => {
+    const el = await renderDetail('--dile-on-background-color: rgb(255, 255, 255)');
+    expect(getComputedStyle(el.shadowRoot.querySelector('.detail-data')).backgroundColor).toBe('color(srgb 1 1 1 / 0.05)');
+  });
+
   it('renders the item with the detail template', async () => {
     const el = await renderDetail();
     expect(el.shadowRoot.querySelector('.detail-data .name').textContent).toBe('Test Item');
@@ -38,7 +43,7 @@ describe('dile-crud-detail', () => {
 
   it('keeps the default look: no border, no shadow, rounded top only', async () => {
     const style = dataStyle(await renderDetail());
-    expect(style.backgroundColor).toBe('rgb(245, 245, 245)');
+    expect(style.backgroundColor).toBe('color(srgb 0.188235 0.188235 0.188235 / 0.05)');
     expect(style.borderTopStyle).toBe('none');
     expect(style.boxShadow).toBe('none');
     expect(style.borderTopLeftRadius).toBe('9.6px');

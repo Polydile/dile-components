@@ -262,6 +262,12 @@ The text field accepts the [dile-input](/components/dile-input/) custom properti
     --dile-time-picker-wheel-selected-text-color: #36c;
     --dile-time-picker-accept-icon-background-color: #36c;
   }
+  html.dark-theme .styled-time-picker {
+    --dile-input-border-color: #8ab4ff;
+    --dile-input-label-color: #8ab4ff;
+    --dile-time-picker-trigger-color: #8ab4ff;
+    --dile-time-picker-wheel-selected-text-color: #8ab4ff;
+  }
 </style>
 <dile-time-picker class="styled-time-picker" label="Styled time picker" value="08:00"></dile-time-picker>
 ```

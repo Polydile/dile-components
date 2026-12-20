@@ -388,6 +388,9 @@ Without `closeOnClickInside`, the app decides when to close the overlay: here th
     --dile-menu-item-hover-background-color: #7b1fa2;
     --dile-menu-divider-color: #ce93d8;
   }
+  html.dark-theme .styled-menu {
+    --dile-menu-item-color: #e1bee7;
+  }
 </style>
 <dile-menu class="styled-menu" aria-label="Styled">
   <dile-menu-item value="undo">Undo</dile-menu-item>

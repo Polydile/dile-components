@@ -370,3 +370,15 @@ describe('dile-app-drawer', () => {
     });
   });
 });
+
+describe('dile-app-drawer colors of the theme', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('applies --dile-app-drawer-text-color to the content', async () => {
+    document.body.innerHTML = '<dile-app-drawer style="--dile-app-drawer-text-color: rgb(255, 0, 0)"><p>Menu</p></dile-app-drawer>';
+    await document.body.querySelector('dile-app-drawer').updateComplete;
+    expect(getComputedStyle(document.body.querySelector('p')).color).toBe('rgb(255, 0, 0)');
+  });
+});

@@ -321,6 +321,9 @@ Custom property | Description | Default
     --dile-calendar-nav-buttons-color: #fff;
     --dile-datepicker-trigger-size: 50px;
   }
+  html.dark-theme .styled {
+    --dile-input-label-color: #d9a5d8;
+  }
 </style>
 <dile-datepicker name="datepicker2" id="datepicker2" class="styled" label="Event date" verticalAlign="bottom">Styled datepicker</dile-datepicker>
 ```

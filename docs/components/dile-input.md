@@ -342,6 +342,14 @@ customElements.define('my-component', MyComponent);
 ></dile-input>
 ```
 
+### Disabled input
+
+```html:preview
+<dile-input name="plan" label="Plan" value="Professional" disabled></dile-input>
+<dile-input name="coupon" label="Coupon" placeholder="Not available in this plan" disabled></dile-input>
+<dile-input name="domain" label="Domain" value="mysite" addonStart="https://" addonEnd=".com" disabled></dile-input>
+```
+
 ### Required input
 
 ```html:preview

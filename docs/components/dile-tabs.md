@@ -420,6 +420,13 @@ With rounded bottom corners, no selection line and a transparent background, the
   --dile-tab-selected-font-weight: 700;
   --dile-tab-text-transform: none;
 }
+html.dark-theme .segmented {
+  border-color: #555;
+  background-color: #222;
+  --dile-tab-text-color: #ccc;
+  --dile-tab-selected-text-color: #fff;
+  --dile-tab-selected-background-color: #444;
+}
 </style>
 <div class="segmented">
   <dile-tabs selected="0" aria-label="Sections">

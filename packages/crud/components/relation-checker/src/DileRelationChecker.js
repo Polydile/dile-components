@@ -18,7 +18,7 @@ import '../../ajax/ajax.js';
  * @cssprop --relation-checker-title-font-size - Old name of `--dile-relation-checker-title-font-size`, still read as its fallback.
  * @cssprop [--dile-relation-checker-title-font-weight=bold] - Font weight of the title (`label`).
  * @cssprop --relation-checker-title-font-weight - Old name of `--dile-relation-checker-title-font-weight`, still read as its fallback.
- * @cssprop [--dile-relation-checker-title-color=#303030] - Color of the title (`label`).
+ * @cssprop --dile-relation-checker-title-color - Color of the title (`label`). Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop --relation-checker-title-color - Old name of `--dile-relation-checker-title-color`, still read as its fallback.
  * @cssprop [--dile-relation-checker-checkbox-size=24px] - Size of the checkboxes.
  * @cssprop --relation-checker-checkbox-size - Old name of `--dile-relation-checker-checkbox-size`, still read as its fallback.
@@ -37,7 +37,7 @@ export class DileRelationChecker extends LitElement {
       h2 {
         font-size: var(--dile-relation-checker-title-font-size, var(--relation-checker-title-font-size, 1.25rem));
         font-weight: var(--dile-relation-checker-title-font-weight, var(--relation-checker-title-font-weight, bold));
-        color: var(--dile-relation-checker-title-color, var(--relation-checker-title-color, #303030));
+        color: var(--dile-relation-checker-title-color, var(--relation-checker-title-color, var(--dile-on-background-color, #303030)));
       }
     `
   ];

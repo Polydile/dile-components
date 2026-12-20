@@ -160,9 +160,18 @@ Custom property | Description | Default
     --dile-progress-ring-track-color: #c8e6c9;
     --dile-progress-ring-value-color: #2e7d32;
   }
+  html.dark-theme .ring-success {
+    --dile-progress-ring-color: #66bb6a;
+    --dile-progress-ring-track-color: #2f4a31;
+    --dile-progress-ring-value-color: #66bb6a;
+  }
   .ring-error {
     --dile-progress-ring-color: #c62828;
     --dile-progress-ring-track-color: #ffcdd2;
+  }
+  html.dark-theme .ring-error {
+    --dile-progress-ring-color: #ef5350;
+    --dile-progress-ring-track-color: #5a3333;
   }
   .ring-butt {
     --dile-progress-ring-linecap: butt;

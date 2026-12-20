@@ -2,6 +2,16 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Fixed
+
+- Some texts and icons with a fixed dark color could not be read in dark themes. They now use `--dile-on-background-color` by default, and look the same without a theme: the title of `dile-relation-checker`, the cancel button of `dile-ajax-form`, and the icons of the pagination links of `dile-crud-list`.
+- `dile-crud-detail`: the default background is a soft tone of `--dile-on-background-color` instead of the fixed `#f5f5f5`, so the text that inherits the color of the page can be read in dark themes. If your template has a fixed dark color because of that background, remove it or set `--dile-crud-detail-data-background-color`.
+- `dile-crud-single`: the border of the action groups and the hover of the `outline` buttons can be seen in dark themes.
+- `dile-crud-item-delete`: the confirmation message uses the text color of the dialog, `--dile-modal-content-text-color`, instead of a fixed one.
+- `dile-crud-select-all`: the checkboxes of the menu have the color of its text, `--dile-crud-menu-color` or `--dile-menu-overlay-color`, by default.
+
 ## 3.8.0 - 2026-12-20
 
 ### Changed

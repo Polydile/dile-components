@@ -77,6 +77,7 @@ Up to version 3 these properties were `scale_left_label`, `scale_right_label`, `
 
 Custom property | Description | Default
 ----------------|-------------|---------
+--dile-input-label-color | Color of the label | --dile-on-background-color or #576071
 --dile-rating-scale-color-left | Color for the left options and text | #4db6ac
 --dile-rating-scale-color-right | Color for the right options and text | #ff8a65
 --dile-rating-scale-color-neutral | Color for the neutral option | #9b9faa
@@ -153,6 +154,9 @@ customElements.define('my-component', MyComponent);
       --dile-rating-scale-option-size-small: 60px;
       --dile-rating-scale-option-size-smaller: 60px;
       --dile-rating-scale-option-checked-color: #473232;
+}
+html.dark-theme .styled {
+  --dile-rating-scale-color-right: #ff6a5e;
 }
 </style>
 <dile-rating-scale-question class="styled"

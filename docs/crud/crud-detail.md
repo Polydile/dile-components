@@ -59,7 +59,7 @@ You can customize it using CSS Custom Properties.
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-crud-detail-data-background-color | Background color of the detail data container | #f5f5f5
+--dile-crud-detail-data-background-color | Background color of the detail data container | 5% tint of `--dile-on-background-color` (`#303030`)
 --dile-crud-detail-data-padding | Padding of the detail data container | 1rem
 --dile-crud-detail-data-border-top-left-radius | Top left border radius | 0.6rem
 --dile-crud-detail-data-border-top-right-radius | Top right border radius | 0.6rem

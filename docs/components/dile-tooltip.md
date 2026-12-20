@@ -103,6 +103,9 @@ The button is the only tab stop, and the tooltip is its description.
   dile-tooltip {
     color: #777;
   }
+  html.dark-theme dile-tooltip {
+    color: #bbb;
+  }
 </style>
 <dile-tooltip tooltip="tooltip text" position="top" fadeIn>I have a top tooltip</dile-tooltip> | 
 <dile-tooltip tooltip="tooltip text" position="right" fadeIn>I have a right tooltip</dile-tooltip> | 

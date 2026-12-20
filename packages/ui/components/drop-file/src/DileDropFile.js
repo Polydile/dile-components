@@ -21,8 +21,8 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-drop-zone-color=#ccc] - Text color of the drop zone.
  * @cssprop [--dile-drop-zone-font-size=16px] - Font size of the drop zone.
  * @cssprop [--dile-drop-zone-padding=1rem] - Padding of the drop zone.
- * @cssprop [--dile-drop-zone-hover-border-color=#333] - Border color of the drop zone while a file is dragged over it.
- * @cssprop [--dile-drop-zone-hover-color=#333] - Text color of the drop zone while a file is dragged over it.
+ * @cssprop --dile-drop-zone-hover-border-color - Border color of the drop zone while a file is dragged over it. Defaults to `--dile-on-background-color`, then `#333`.
+ * @cssprop --dile-drop-zone-hover-color - Text color of the drop zone while a file is dragged over it. Defaults to `--dile-on-background-color`, then `#333`.
  * @cssprop [--dile-input-section-width=100%] - Width of the label section.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
  * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
@@ -78,8 +78,8 @@ export class DileDropFile extends DileNativeValidity(DileEmitChange(LitElement))
         margin: 0.5rem;
       }
       #dropZone.hover {
-        border-color: var(--dile-drop-zone-hover-border-color, #333);
-        color: var(--dile-drop-zone-hover-color, #333);
+        border-color: var(--dile-drop-zone-hover-border-color, var(--dile-on-background-color, #333));
+        color: var(--dile-drop-zone-hover-color, var(--dile-on-background-color, #333));
       }
 
       input[type="file"] {

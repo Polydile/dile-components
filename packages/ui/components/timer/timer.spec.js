@@ -40,3 +40,16 @@ describe('dile-timer', () => {
     document.body.innerHTML = '';
   });
 });
+
+describe('dile-timer colors of the theme', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('bases the subtitle on the text color of the theme', async () => {
+    document.body.innerHTML = '<dile-timer heading="Title" subtitle="Subtitle" style="--dile-on-background-color: rgb(255, 255, 255)"></dile-timer>';
+    const el = document.body.querySelector('dile-timer');
+    await el.updateComplete;
+    expect(getComputedStyle(el.shadowRoot.querySelector('.subtitle')).color).toBe('color(srgb 1 1 1 / 0.65)');
+  });
+});

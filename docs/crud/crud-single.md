@@ -193,7 +193,7 @@ Custom property | Description | Default
 --dile-crud-single-groups-gap | Gap between action groups | 1rem
 --dile-crud-single-group-background-color | Background color of an action group | var(--dile-background-color, #fff)
 --dile-crud-single-group-text-color | Text color of an action group | var(--dile-on-background-color, #303030)
---dile-crud-single-group-border | Border of an action group | 1px solid rgba(0, 0, 0, 0.08)
+--dile-crud-single-group-border | Border of an action group | 1px solid, 8% tint of `--dile-on-background-color` (`#000`)
 --dile-crud-single-group-box-shadow | Box shadow of an action group | 0 1px 3px rgba(0, 0, 0, 0.08)
 --dile-crud-single-group-border-radius | Border radius of an action group | 0.5rem
 --dile-crud-single-group-padding | Padding of an action group | 1rem

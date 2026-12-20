@@ -14,7 +14,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-timer-finished-color=#5ba75d] - Text color when `remaining` is `0`.
  * @cssprop [--dile-timer-background=transparent] - Background of the component.
  * @cssprop [--dile-timer-border-radius=10px] - Border radius of the component.
- * @cssprop [--dile-timer-border=1px solid rgba(0, 0, 0, 0.08)] - Border of the component.
+ * @cssprop --dile-timer-border - Border of the component. Defaults to `1px solid` with an 8% tint of `--dile-on-background-color` (`#000`).
  * @cssprop [--dile-timer-width=auto] - Width of the component.
  * @cssprop [--dile-timer-min-width=220px] - Minimum width.
  * @cssprop [--dile-timer-max-width=100%] - Maximum width.
@@ -25,23 +25,23 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-timer-title-color=inherit] - Title color.
  * @cssprop [--dile-timer-subtitle-font-size=0.9rem] - Subtitle font size.
  * @cssprop [--dile-timer-subtitle-font-weight=400] - Subtitle font weight.
- * @cssprop [--dile-timer-subtitle-color=rgba(0, 0, 0, 0.65)] - Subtitle color.
+ * @cssprop --dile-timer-subtitle-color - Subtitle color. Defaults to a 65% tint of `--dile-on-background-color` (`#000`).
  * @cssprop [--dile-timer-height=72px] - Height of the time display.
  * @cssprop [--dile-timer-font-size=2rem] - Font size of the time display.
  * @cssprop [--dile-timer-font-weight=700] - Font weight of the time display.
  * @cssprop [--dile-timer-display-border-radius=10px] - Border radius of the time display.
- * @cssprop [--dile-timer-display-background=rgba(0, 0, 0, 0.04)] - Background of the time display.
+ * @cssprop --dile-timer-display-background - Background of the time display. Defaults to a 4% tint of `--dile-on-background-color` (`#000`).
  * @cssprop [--dile-timer-display-color=inherit] - Text color of the time display.
  * @cssprop [--dile-timer-finished-display-background=rgba(211, 47, 47, 0.1)] - Background of the time display when `remaining` is `0`.
  * @cssprop [--dile-timer-button-padding-y=0.55rem] - Vertical padding of the control buttons.
  * @cssprop [--dile-timer-button-padding-x=0.75rem] - Horizontal padding of the control buttons.
  * @cssprop [--dile-timer-button-border-radius=10px] - Border radius of the control buttons.
- * @cssprop [--dile-timer-button-background=#ffffff] - Background of the control buttons.
- * @cssprop [--dile-timer-button-border-color=rgba(0, 0, 0, 0.12)] - Border color of the control buttons.
- * @cssprop [--dile-timer-button-color=rgba(0, 0, 0, 0.82)] - Text color of the control buttons.
- * @cssprop [--dile-timer-button-hover-background=rgba(0, 0, 0, 0.04)] - Background of the control buttons on hover.
- * @cssprop [--dile-timer-button-hover-border=rgba(0, 0, 0, 0.18)] - Border color of the control buttons on hover.
- * @cssprop [--dile-timer-button-hover-color=rgba(0, 0, 0, 0.82)] - Text color of the control buttons on hover.
+ * @cssprop --dile-timer-button-background - Background of the control buttons. Defaults to `--dile-background-color`, then `#ffffff`.
+ * @cssprop --dile-timer-button-border-color - Border color of the control buttons. Defaults to a 12% tint of `--dile-on-background-color` (`#000`).
+ * @cssprop --dile-timer-button-color - Text color of the control buttons. Defaults to a 82% tint of `--dile-on-background-color` (`#000`).
+ * @cssprop --dile-timer-button-hover-background - Background of the control buttons on hover. Defaults to a 4% tint of `--dile-on-background-color` (`#000`).
+ * @cssprop --dile-timer-button-hover-border - Border color of the control buttons on hover. Defaults to a 18% tint of `--dile-on-background-color` (`#000`).
+ * @cssprop --dile-timer-button-hover-color - Text color of the control buttons on hover. Defaults to a 82% tint of `--dile-on-background-color` (`#000`).
  * @cssprop [--dile-timer-button-focus-ring=rgba(18, 201, 233, 0.35)] - Focus ring color of the control buttons.
  * @cssprop [--dile-timer-button-font-size=0.95rem] - Font size of the control buttons.
  * @cssprop [--dile-timer-button-font-weight=600] - Font weight of the control buttons.
@@ -104,7 +104,7 @@ export class DileTimer extends LitElement {
             color: var(--dile-timer-color, inherit);
             background: var(--dile-timer-background, transparent);
             border-radius: var(--dile-timer-border-radius, 10px);
-            border: var(--dile-timer-border, 1px solid rgba(0, 0, 0, 0.08));
+            border: var(--dile-timer-border, 1px solid color-mix(in srgb, var(--dile-on-background-color, #000) 8%, transparent));
             width: var(--dile-timer-width, auto);
             min-width: var(--dile-timer-min-width, 220px);
             max-width: var(--dile-timer-max-width, 100%);
@@ -139,7 +139,7 @@ export class DileTimer extends LitElement {
         .subtitle {
             font-size: var(--dile-timer-subtitle-font-size, 0.9rem);
             font-weight: var(--dile-timer-subtitle-font-weight, 400);
-            color: var(--dile-timer-subtitle-color, rgba(0, 0, 0, 0.65));
+            color: var(--dile-timer-subtitle-color, color-mix(in srgb, var(--dile-on-background-color, #000) 65%, transparent));
             margin: 0;
         }
 
@@ -151,7 +151,7 @@ export class DileTimer extends LitElement {
             font-size: var(--dile-timer-font-size, 2rem);
             font-weight: var(--dile-timer-font-weight, 700);
             border-radius: var(--dile-timer-display-border-radius, 10px);
-            background: var(--dile-timer-display-background, rgba(0, 0, 0, 0.04));
+            background: var(--dile-timer-display-background, color-mix(in srgb, var(--dile-on-background-color, #000) 4%, transparent));
             color: var(--dile-timer-display-color, inherit);
         }
 
@@ -170,12 +170,12 @@ export class DileTimer extends LitElement {
             --dile-button-padding-y: var(--dile-timer-button-padding-y, 0.55rem);
             --dile-button-padding-x: var(--dile-timer-button-padding-x, 0.75rem);
             --dile-button-border-radius: var(--dile-timer-button-border-radius, 10px);
-            --dile-primary-color: var(--dile-timer-button-background, #ffffff);
-            --dile-primary-dark-color: var(--dile-timer-button-border-color, rgba(0, 0, 0, 0.12));
-            --dile-on-primary-color: var(--dile-timer-button-color, rgba(0, 0, 0, 0.82));
-            --dile-button-hover-background-color: var(--dile-timer-button-hover-background, rgba(0, 0, 0, 0.04));
-            --dile-button-hover-border-color: var(--dile-timer-button-hover-border, rgba(0, 0, 0, 0.18));
-            --dile-button-hover-text-color: var(--dile-timer-button-hover-color, rgba(0, 0, 0, 0.82));
+            --dile-primary-color: var(--dile-timer-button-background, var(--dile-background-color, #ffffff));
+            --dile-primary-dark-color: var(--dile-timer-button-border-color, color-mix(in srgb, var(--dile-on-background-color, #000) 12%, transparent));
+            --dile-on-primary-color: var(--dile-timer-button-color, color-mix(in srgb, var(--dile-on-background-color, #000) 82%, transparent));
+            --dile-button-hover-background-color: var(--dile-timer-button-hover-background, color-mix(in srgb, var(--dile-on-background-color, #000) 4%, transparent));
+            --dile-button-hover-border-color: var(--dile-timer-button-hover-border, color-mix(in srgb, var(--dile-on-background-color, #000) 18%, transparent));
+            --dile-button-hover-text-color: var(--dile-timer-button-hover-color, color-mix(in srgb, var(--dile-on-background-color, #000) 82%, transparent));
             --dile-button-ring-color: var(--dile-timer-button-focus-ring, rgba(18, 201, 233, 0.35));
             --dile-button-font-size: var(--dile-timer-button-font-size, 0.95rem);
             --dile-button-font-weight: var(--dile-timer-button-font-weight, 600);

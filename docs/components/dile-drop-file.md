@@ -101,8 +101,8 @@ Custom property | Description | Default
 --dile-drop-zone-color | Text color of the drop zone | #ccc
 --dile-drop-zone-font-size | Font size of the drop zone | 16px
 --dile-drop-zone-padding | Padding of the drop zone | 1rem
---dile-drop-zone-hover-border-color | Border color of the drop zone while a file is dragged over it | #333
---dile-drop-zone-hover-color | Text color of the drop zone while a file is dragged over it | #333
+--dile-drop-zone-hover-border-color | Border color of the drop zone while a file is dragged over it | --dile-on-background-color or #333
+--dile-drop-zone-hover-color | Text color of the drop zone while a file is dragged over it | --dile-on-background-color or #333
 --dile-required-indicator | Content of the required indicator shown after the label | "*"
 --dile-required-indicator-color | Color of the required indicator | inherit
 --dile-required-indicator-font-weight | Font weight of the required indicator | inherit

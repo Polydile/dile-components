@@ -239,7 +239,7 @@ Custom property | Description | Default
   dile-accordion-item#isolated-custom {
       --dile-accordion-item-max-width: 500px;
       --dile-accordion-item-color: black;
-      --dile-accordion-item-button-color: white;
+      --dile-accordion-item-button-color: black;
       --dile-accordion-item-button-icon-color: green;
       --dile-accordion-item-button-background: linear-gradient(to left, #F3F3AE 10%, #2a8a74b6 90%);
       --dile-accordion-item-content-background: linear-gradient(to left, #F3F3AE 10%, #2a8a74b6 90%);

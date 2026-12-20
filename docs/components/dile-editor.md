@@ -562,6 +562,16 @@ Write something, reload the page and come back to this demo: the editor offers t
   --dile-icon-size: 18px;
   --dile-editor-border: 2px solid #666;
   }
+  html.dark-theme .styled {
+    --dile-editor-background-color: #332b1a;
+    --dile-editor-views-nav-background-color: #5c3d00;
+    --dile-editor-views-nav-color: #ffd699;
+    --dile-editor-views-nav-selected-color: #ffd699;
+    --dile-editor-views-nav-selected-background-color: #332b1a;
+    --dile-editor-toolbar-background-color: #403a2e;
+    --dile-editor-toolbar-color: #ffc966;
+    --dile-input-color: #ffd699;
+  }
 </style>
 <dile-editor class="styled">### I have some styles
 

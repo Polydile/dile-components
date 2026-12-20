@@ -34,7 +34,6 @@ export class DileCrudItemDelete extends DileI18nMixin(LitElement) {
       }
       .message {
           text-align: center;
-          color: #303030;
           margin: 1em 0;
       }
     `

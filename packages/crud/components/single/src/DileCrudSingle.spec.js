@@ -271,7 +271,7 @@ describe('DileCrudSingle layout', () => {
 
   it('keeps the default detail look in the stacked layout', async () => {
     const style = await detailDataStyle(await createCrudSingle());
-    expect(style.backgroundColor).toBe('rgb(245, 245, 245)');
+    expect(style.backgroundColor).toBe('color(srgb 0.188235 0.188235 0.188235 / 0.05)');
     expect(style.borderTopStyle).toBe('none');
     expect(style.boxShadow).toBe('none');
     expect(style.borderTopLeftRadius).toBe('9.6px');
@@ -284,7 +284,7 @@ describe('DileCrudSingle layout', () => {
     expect(style.backgroundColor).toBe('rgb(255, 255, 255)');
     expect(style.borderTopWidth).toBe('1px');
     expect(style.borderTopStyle).toBe('solid');
-    expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0.08)');
+    expect(style.borderTopColor).toBe('color(srgb 0 0 0 / 0.08)');
     expect(style.boxShadow).toBe('rgba(0, 0, 0, 0.08) 0px 1px 3px 0px');
     for (const corner of ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight']) {
       expect(style[`border${corner}Radius`]).toBe('8px');

@@ -85,10 +85,10 @@ export class DileCrudListPaginationLinks extends DileI18nMixin(LitElement) {
         background-color: var(--dile-crud-pagination-button-background-color, transparent);
         cursor: pointer;
         --dile-icon-size: var(--dile-crud-pagination-button-icon-size, 1.25rem);
-        --dile-icon-color: var(--dile-crud-pagination-button-color, #303030);
+        --dile-icon-color: var(--dile-crud-pagination-button-color, var(--dile-on-background-color, #303030));
       }
       .footer button:hover:not([aria-disabled="true"]) {
-        background-color: var(--dile-crud-pagination-button-hover-background-color, #f1f5f9);
+        background-color: var(--dile-crud-pagination-button-hover-background-color, color-mix(in srgb, var(--dile-on-background-color, #303030) 6%, transparent));
       }
       .footer button:focus-visible {
         outline: 2px solid var(--dile-crud-pagination-button-focus-outline-color, #2563eb);

@@ -401,3 +401,18 @@ describe('dile-list-item', () => {
     expect(received).toEqual(['child']);
   });
 });
+
+describe('dile-list-item colors of the theme', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('uses a pair of theme colors for the selected item', async () => {
+    document.body.innerHTML = '<dile-list-item selected style="--dile-primary-light-color: rgb(10, 20, 30); --dile-on-primary-light-color: rgb(240, 240, 240); --dile-list-item-transition-duration: 0s">One</dile-list-item>';
+    const el = document.body.querySelector('dile-list-item');
+    await el.updateComplete;
+    const styles = getComputedStyle(el.shadowRoot.querySelector('.item'));
+    expect(styles.backgroundColor).toBe('rgb(10, 20, 30)');
+    expect(styles.color).toBe('rgb(240, 240, 240)');
+  });
+});

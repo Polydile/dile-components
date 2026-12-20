@@ -115,7 +115,7 @@ These properties are read from the moving element, which inherits them from the 
         padding: 1rem 1.25rem;
         border: 1px solid #d0d7de;
         border-radius: 12px;
-        background: white;
+        background: var(--dile-surface-color, white);
       }
     `;
 
@@ -174,7 +174,7 @@ These properties are read from the moving element, which inherits them from the 
       }
 
       .error {
-        color: #c62828;
+        color: var(--dile-alert-error-color, #c62828);
       }
     `;
 

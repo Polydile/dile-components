@@ -20,9 +20,9 @@ const INTERACTIVE_ROLES = ['button', 'link', 'checkbox', 'switch', 'radio', 'men
  * @cssprop [--dile-list-item-bg=transparent] - Background color of the item.
  * @cssprop --dile-list-item-bg-hover - Background color on hover of clickable items and links. Defaults to `--dile-surface-hover-color`, then `#f5f5f5`.
  * @cssprop --dile-list-item-bg-active - Background color while pressed. Defaults to `--dile-surface-active-color`, then `#ebebeb`.
- * @cssprop [--dile-list-item-bg-selected=#e0f2fe] - Background color when selected.
+ * @cssprop --dile-list-item-bg-selected - Background color when selected. Defaults to `--dile-primary-light-color`, then `#e0f2fe`.
  * @cssprop [--dile-list-item-color=inherit] - Text color.
- * @cssprop --dile-list-item-selected-text-color - Text color when selected. Defaults to `--dile-primary-dark-color`, then `#0369a1`.
+ * @cssprop --dile-list-item-selected-text-color - Text color when selected. Defaults to `--dile-on-primary-light-color`, then `#0369a1`.
  * @cssprop [--dile-list-item-text-align=left] - Text alignment of the body when `body-align` is not set.
  * @cssprop --dile-list-item-padding-y - Vertical padding. Defaults to `0.75rem` (`0.375rem` compact, `1.25rem` spacious).
  * @cssprop --dile-list-item-padding-x - Horizontal padding. Defaults to `1rem` (`0.75rem` compact, `1.25rem` spacious).
@@ -143,8 +143,8 @@ export class DileListItem extends LitElement {
       }
 
       :host([selected]) .item {
-        background-color: var(--dile-list-item-bg-selected, #e0f2fe);
-        color: var(--dile-list-item-selected-text-color, var(--dile-primary-dark-color, #0369a1));
+        background-color: var(--dile-list-item-bg-selected, var(--dile-primary-light-color, #e0f2fe));
+        color: var(--dile-list-item-selected-text-color, var(--dile-on-primary-light-color, #0369a1));
       }
 
       :host([disabled]) {

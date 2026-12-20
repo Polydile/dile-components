@@ -85,7 +85,7 @@ Custom property | Description | Default
 ----------------|-------------|---------
 --dile-relation-checker-title-font-size | The font size of the title in the checker component | 1.25rem
 --dile-relation-checker-title-font-weight | The font weight of the title in the checker component | bold
---dile-relation-checker-title-color | The color of the title in the checker component | #303030
+--dile-relation-checker-title-color | The color of the title in the checker component | --dile-on-background-color or #303030
 --dile-relation-checker-checkbox-size | The size of the checkbox in the relation checker item | 24px
 --dile-relation-checker-tooltip-icon-size | The size of the tooltip icon in the relation checker item | 18px
 

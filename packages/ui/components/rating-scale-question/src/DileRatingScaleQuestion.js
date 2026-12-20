@@ -20,6 +20,7 @@ import { dileText } from '../../../lib/language/texts.js';
  * @cssprop [--dile-rating-scale-option-size-smaller=25px] - Size of the innermost circles.
  * @cssprop [--dile-rating-scale-option-checked-color=#fff] - Color of the check icon of the selected option.
  * @cssprop [--dile-rating-scale-option-focus-outline=2px solid #4A90E2] - Outline of the circle of the focused option.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#576071`.
  * @cssprop [--dile-input-message-padding-top=4px] - Space above the message.
  * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
  * @cssprop [--dile-input-message-color=#888] - Color of the message.
@@ -77,7 +78,7 @@ export class DileRatingScaleQuestion extends DileFieldMessage(DileNativeValidity
         margin-bottom: 0;
       }
       legend span {
-        color: #576071;
+        color: var(--dile-input-label-color, var(--dile-on-background-color, #576071));
         font-weight: 600;
         line-height: 1.5;
         text-align: center;

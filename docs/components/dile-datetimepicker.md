@@ -130,6 +130,9 @@ The time wheels use the same `--dile-calendar-wheel-*` custom properties as the 
     --dile-calendar-nav-buttons-color: #fff;
     --dile-datepicker-trigger-size: 50px;
   }
+  html.dark-theme .styled {
+    --dile-input-label-color: #d9a5d8;
+  }
 </style>
 <dile-datetimepicker 
   name="datetimepicker2" 

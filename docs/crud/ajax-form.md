@@ -140,11 +140,11 @@ Custom property | Description | Default
 --dile-form-actions-gap | Gap between action buttons | 1.2rem
 --dile-form-actions-justify-content | Flex justify content for action buttons | flex-start
 --dile-ajax-form-cancel-button-background-color | Cancel button background color style | transparent
---dile-ajax-form-cancel-button-text-color | Cancel button text color style | #303030
+--dile-ajax-form-cancel-button-text-color | Cancel button text color style | --dile-on-background-color or #303030
 --dile-ajax-form-cancel-button-border-color | Cancel button border color style | transparent
 --dile-ajax-form-cancel-button-hover-background-color | Cancel button hover background color style | transparent
---dile-ajax-form-cancel-button-hover-text-color | Cancel button hover text color style | #303030
---dile-ajax-form-cancel-button-hover-border-color | Cancel button hover border color style | #303030
+--dile-ajax-form-cancel-button-hover-text-color | Cancel button hover text color style | --dile-on-background-color or #303030
+--dile-ajax-form-cancel-button-hover-border-color | Cancel button hover border color style | --dile-on-background-color or #303030
 --action-icon-color | Color of submit icon button when actionIcon property is defined | --dile-primary-color or #674cdc
 --cancel-icon-color | Color of cancel icon button when cancelIcon property is defined | #d74c3c
 --inline-gap | Gap between form and action button when form is inline | 1rem

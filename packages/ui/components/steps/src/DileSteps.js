@@ -17,17 +17,17 @@ import '../step.js';
  * @cssprop --dile-step-reached-text-color - Number color of the reached bubbles. Defaults to `--dile-on-primary-color`, then `#fff`.
  * @cssprop --dile-step-active-border-color - Border color of the current bubble and focus outline. Defaults to `--dile-primary-dark-color`, then `#0039cb`.
  * @cssprop --dile-step-label-font-size - Font size of the labels. Defaults to `0.7rem` (horizontal) or `0.85rem` (vertical).
- * @cssprop [--dile-step-label-color=#606060] - Color of the labels.
- * @cssprop --dile-step-active-label-color - Color of the current step label. Defaults to `--dile-step-active-border-color`, then `--dile-primary-dark-color`, then `#0039cb`.
+ * @cssprop --dile-step-label-color - Color of the labels. Defaults to a 77% tint of `--dile-on-background-color` (`#303030`).
+ * @cssprop --dile-step-active-label-color - Color of the current step label. Defaults to `--dile-step-active-border-color`, then `--dile-on-background-color`, then `#0039cb`.
  * @cssprop --dile-steps-line-color - Color of the line that joins the steps. Defaults to `--dile-primary-color`, then `#2962ff`.
  * @cssprop [--dile-steps-line-width=0.5rem] - Thickness of the horizontal line.
  * @cssprop [--dile-steps-connector-width=0.35rem] - Width of the vertical connectors.
  * @cssprop [--dile-steps-connector-height=1rem] - Height of the vertical connectors.
  * @cssprop --dile-primary-color - Theme color, fallback of the reached bubbles and the line.
- * @cssprop --dile-primary-dark-color - Theme dark color, fallback of the current bubble border and label.
+ * @cssprop --dile-primary-dark-color - Theme dark color, fallback of the current bubble border.
  * @cssprop --dile-on-primary-color - Theme color on primary, fallback of the reached bubble numbers.
  * @cssprop --dile-background-color - Theme background, fallback of the bubbles not reached.
- * @cssprop --dile-on-background-color - Theme text color, fallback of the numbers not reached.
+ * @cssprop --dile-on-background-color - Theme text color, fallback of the labels and the numbers not reached.
  */
 export class DileSteps extends LitElement {
   static styles = [
@@ -63,7 +63,7 @@ export class DileSteps extends LitElement {
         font-size: var(--dile-step-label-font-size, 0.7rem);
         text-align: center;
         margin-top: 0.3rem;
-        color: var(--dile-step-label-color, #606060);
+        color: var(--dile-step-label-color, color-mix(in srgb, var(--dile-on-background-color, #303030) 77%, transparent));
         line-height: 1.2;
       }
 
@@ -93,14 +93,14 @@ export class DileSteps extends LitElement {
       }
       .v-label {
         font-size: var(--dile-step-label-font-size, 0.85rem);
-        color: var(--dile-step-label-color, #606060);
+        color: var(--dile-step-label-color, color-mix(in srgb, var(--dile-on-background-color, #303030) 77%, transparent));
         padding-top: 0.2rem;
         line-height: 1.2;
       }
 
       .active .h-label,
       .active .v-label {
-        color: var(--dile-step-active-label-color, var(--dile-step-active-border-color, var(--dile-primary-dark-color, #0039cb)));
+        color: var(--dile-step-active-label-color, var(--dile-step-active-border-color, var(--dile-on-background-color, #0039cb)));
         font-weight: 600;
       }
     `

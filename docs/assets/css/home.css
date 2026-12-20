@@ -13,7 +13,7 @@ html {
   overflow-x: hidden;
 }
 
-html.dark-theme.is-home {
+html.dark-theme {
   --home-surface: rgba(255, 255, 255, 0.04);
   --home-surface-strong: rgba(255, 255, 255, 0.08);
   --home-border: rgba(255, 255, 255, 0.16);
@@ -388,7 +388,7 @@ html.dark-theme.is-home .home-section-card {
   gap: 0.55rem;
 }
 
-html.dark-theme.is-home .home-feature-card {
+html.dark-theme .home-feature-card {
   background-color: rgba(255, 255, 255, 0.02);
 }
 

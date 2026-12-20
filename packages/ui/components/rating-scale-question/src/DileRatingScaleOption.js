@@ -109,7 +109,7 @@ export class DileRatingScaleOption extends LitElement {
                 border-width: 2px;
                 border-style: solid;
                 border-radius: 50%;
-                background-color: #fff;
+                background-color: var(--dile-background-color, #fff);
                 transition: all .2s ease-in-out;
             }
             .radio_label {

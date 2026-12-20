@@ -211,6 +211,9 @@ customElements.define('my-component', MyComponent);
   --dile-color-picker-swatch-size: 2.5em;
   --dile-color-picker-panel-border-radius: 12px;
 }
+html.dark-theme .styled {
+  --dile-input-label-color: #d9a5d8;
+}
 </style>
 <dile-color-picker class="styled" name="color" label="Styled" value="#c2185b"></dile-color-picker>
 ```

@@ -86,6 +86,7 @@ Custom property | Description | Default
 --dile-app-drawer-content-height | Height of the menu | `auto` (or `100vh` on "left" direction)
 --dile-app-drawer-content-width | Width of the menu | `100vw` (or `auto` on "left" direction)
 --dile-app-drawer-background-color | Background color of the menu layer | --dile-primary-light-color or `#ddd`
+--dile-app-drawer-text-color | Text color of the menu layer | `inherit`
 --dile-app-drawer-z-index | z-index of the menu layer | `99`
 --dile-app-drawer-modal-z-index | z-index of the modal overlay | --dile-app-drawer-z-index or `98`
 --dile-app-drawer-closed-top | Drawer content top position in closed state (direction="top") | `-100vh` (ignored on "left" direction)
@@ -99,11 +100,8 @@ Custom property | Description | Default
 
 ```html:preview
 <style>
-  html.dark-theme #menudemo {
-    color: #fff;
-  }
   html.dark-theme #menudemo a {
-    color: #ffd;
+    color: inherit;
   }
   #menudemo .menu-content {
     padding: 1rem;

@@ -119,3 +119,9 @@ html.dark-theme nav {
   --dile-slide-menu-icon-color: var(--dile-secondary-color);
   
 }
+
+/* Mobile menu: the same colors as the page */
+html.dark-theme dile-menu-hamburger:has(.app-menu) {
+  --dile-app-drawer-background-color: var(--dile-background-color);
+  --dile-app-drawer-text-color: var(--dile-on-background-color);
+}

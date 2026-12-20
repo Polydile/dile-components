@@ -13,7 +13,7 @@ import { ResponseApiAdapter } from '../../../lib/ResponseApiAdapter.js';
  * @fires crud-item-detail-load-error - When loading the item fails. `detail`: the `ajax-error` detail of `dile-ajax`: `{ message, data, errors, status }`. Bubbles and is composed.
  * @fires item-edit - When `itemEdit()` is called. `detail`: `{ itemId }`: the `id` of the item. Bubbles and is composed.
  * @fires item-delete - When `itemDelete()` is called. `detail`: `{ itemId }`: the `id` of the item. Bubbles and is composed.
- * @cssprop [--dile-crud-detail-data-background-color=#f5f5f5] - Background color of the detail container.
+ * @cssprop --dile-crud-detail-data-background-color - Background color of the detail container. Defaults to a 5% tint of `--dile-on-background-color` (`#303030`).
  * @cssprop [--dile-crud-detail-data-padding=1rem] - Padding of the detail container.
  * @cssprop [--dile-crud-detail-data-border=none] - Border of the detail container.
  * @cssprop [--dile-crud-detail-data-box-shadow=none] - Box shadow of the detail container.
@@ -36,7 +36,7 @@ export class DileCrudDetail extends DileLoading(LitElement) {
            (dile-crud-single in its sidebar layout) can provide. The public
            --dile-crud-detail-data-* variables always take precedence over them. */
         .detail-data {
-            background-color: var(--dile-crud-detail-data-background-color, var(--dile-crud-single-detail-background-color, #f5f5f5));
+            background-color: var(--dile-crud-detail-data-background-color, var(--dile-crud-single-detail-background-color, color-mix(in srgb, var(--dile-on-background-color, #303030) 5%, transparent)));
             padding: var(--dile-crud-detail-data-padding, 1rem);
             border: var(--dile-crud-detail-data-border, var(--dile-crud-single-detail-border, none));
             box-shadow: var(--dile-crud-detail-data-box-shadow, var(--dile-crud-single-detail-box-shadow, none));

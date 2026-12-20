@@ -137,6 +137,9 @@ Precision: days (shows only days)
     --dile-time-duration-icon-size: 24px;
     --dile-primary-color: #ff6b6b;
   }
+  html.dark-theme .custom-duration {
+    --dile-time-duration-color: #6cb6ff;
+  }
 </style>
 <dile-time-duration class="custom-duration" seconds="3665"></dile-time-duration>
 ```

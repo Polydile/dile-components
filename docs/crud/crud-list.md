@@ -179,14 +179,14 @@ Custom property | Description | Default
 --dile-crud-pagination-button-border | Border of the buttons of the pagination footer | 1px solid #ccc
 --dile-crud-pagination-button-border-radius | Border radius of the buttons of the pagination footer | 0.25rem
 --dile-crud-pagination-button-background-color | Background color of the buttons of the pagination footer | transparent
---dile-crud-pagination-button-color | Icon color of the buttons of the pagination footer | #303030
+--dile-crud-pagination-button-color | Icon color of the buttons of the pagination footer | --dile-on-background-color or #303030
 --dile-crud-pagination-button-icon-size | Icon size of the buttons of the pagination footer | 1.25rem
---dile-crud-pagination-button-hover-background-color | Background color of the buttons of the pagination footer on hover | #f1f5f9
+--dile-crud-pagination-button-hover-background-color | Background color of the buttons of the pagination footer on hover | 6% tint of `--dile-on-background-color` (`#303030`)
 --dile-crud-pagination-button-disabled-opacity | Opacity of the disabled buttons of the pagination footer | 0.4
 --dile-crud-pagination-button-focus-outline-color | Outline color of the focused pagination button | #2563eb
 --dile-crud-select-all-checkbox-color | Checkbox icon color in select all button | --dile-button-icon-color or --dile-on-primary-color or #ffffff
 --dile-crud-select-all-checkbox-size | Checkbox icon size in select all | 1.5rem
---dile-crud-select-all-overlay-checkbox-color | Checkbox icon color in select all overlay menu | #303030
+--dile-crud-select-all-overlay-checkbox-color | Checkbox icon color in select all overlay menu | --dile-crud-menu-color, --dile-menu-overlay-color or #303030
 --dile-crud-select-all-overlay-checkbox-disabled-color | Icon color of the disabled options in select all overlay menu | #c0c0c0
 --dile-crud-select-all-limit-font-size | Font size of the message below an option over the limit in select all overlay menu | 0.8rem
 --dile-crud-select-all-limit-color | Color of the message below an option over the limit in select all overlay menu | inherit
