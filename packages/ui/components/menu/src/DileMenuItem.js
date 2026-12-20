@@ -23,7 +23,8 @@ const VIEWPORT_MARGIN = 8;
  * depending on its `type`. With `href` it is a link, and with a `dile-menu` in the `submenu` slot it
  * opens that menu next to it, with the mouse, Enter, Space or the right arrow key. In a navigation, mark the item of the current
  * page with the `aria-current="page"` attribute. The host is the element with the role and the focus, so it also
- * dispatches a native `click` when it is activated with the keyboard.
+ * dispatches a native `click` when it is activated with the keyboard. Inside a `dile-combobox` it is one of
+ * its options: only `value`, `label`, `disabled` and the content are used.
  *
  * @fires dile-menu-item-selected - When the user activates the item, with the mouse or with Enter / Space, unless it is `disabled` or has a submenu. Also for a radio item that was already checked. Bubbles and is composed. `detail`: `{ value, type, checked }`, with the new `checked` state (always `false` in action items).
  * @slot - Label of the item. It can have an icon before the text.
@@ -35,6 +36,9 @@ const VIEWPORT_MARGIN = 8;
  * @cssprop --dile-menu-item-current-color - Text color of the item with `aria-current`. Defaults to `--dile-menu-item-color`.
  * @cssprop [--dile-menu-item-current-background-color=rgba(128, 128, 128, 0.25)] - Background color of the item with `aria-current`.
  * @cssprop [--dile-menu-item-current-font-weight=bold] - Font weight of the item with `aria-current`.
+ * @cssprop --dile-menu-item-selected-color - Text color of the chosen option of a `dile-combobox`. Defaults to `--dile-menu-item-color`.
+ * @cssprop --dile-menu-item-selected-background-color - Background color of the chosen option of a `dile-combobox`, while it is not highlighted. Defaults to `--dile-menu-item-background-color`, then `transparent`.
+ * @cssprop [--dile-menu-item-selected-font-weight=bold] - Font weight of the chosen option of a `dile-combobox`.
  * @cssprop [--dile-menu-item-border-radius=0] - Border radius of the item.
  * @cssprop [--dile-menu-item-disabled-opacity=0.5] - Opacity of a disabled item.
  * @cssprop [--dile-menu-item-padding=0.5rem 0.75rem] - Padding of the item.
@@ -75,10 +79,26 @@ export class DileMenuItem extends LitElement {
         --dile-icon-size: var(--dile-menu-item-icon-size, 1.25em);
         --dile-icon-color: currentColor;
       }
-      :host([hidden]) {
+      /* Indentation of the items of a group. The margin removes the gap after it. */
+      :host::before {
+        content: "";
+        flex: none;
+        width: var(--_dile-menu-item-indent, 0px);
+        margin-inline-end: calc(-1 * var(--dile-menu-item-gap, 0.5rem));
+      }
+      :host([hidden]),
+      :host([data-filtered-out]) {
         display: none;
       }
-      :host(:hover:not([disabled])),
+      /* Before the highlight, which has to be visible in the chosen option too. */
+      :host([aria-selected="true"]) {
+        color: var(--dile-menu-item-selected-color, var(--dile-menu-item-color, inherit));
+        background-color: var(--dile-menu-item-selected-background-color, var(--dile-menu-item-background-color, transparent));
+        font-weight: var(--dile-menu-item-selected-font-weight, bold);
+      }
+      /* The highlighted option of a combobox follows the pointer, so the hover has no style of its own. */
+      :host(:hover:not([disabled], [role="option"])),
+      :host([data-highlighted]),
       :host([aria-expanded="true"]),
       :host(:focus-visible) {
         color: var(--dile-menu-item-hover-color, var(--dile-menu-item-color, inherit));
@@ -95,6 +115,12 @@ export class DileMenuItem extends LitElement {
       :host(:focus-visible) {
         outline: var(--dile-menu-item-focus-outline, 2px solid currentColor);
         outline-offset: -2px;
+      }
+      @media (forced-colors: active) {
+        :host([data-highlighted]) {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
       }
       :host([disabled]) {
         opacity: var(--dile-menu-item-disabled-opacity, 0.5);
@@ -142,6 +168,7 @@ export class DileMenuItem extends LitElement {
       /* The submenu is inside of the item, so it resets the styles of its hover and current states.
          Fixed, to not be clipped by a container with scroll. Positioned by _positionSubmenu(). */
       .submenu {
+        --_dile-menu-item-indent: 0px;
         display: none;
         position: fixed;
         box-sizing: border-box;
@@ -194,7 +221,15 @@ export class DileMenuItem extends LitElement {
        * Set the standard `aria-keyshortcuts` attribute too, and screen readers announce it instead of the text.
        */
       shortcut: { type: String },
+      /**
+       * Text that a `dile-combobox` shows in its field when this option is chosen, for options with more
+       * content, like a description. By default, the text of the item. Only used inside a `dile-combobox`.
+       */
+      label: { type: String },
       _submenuOpened: { state: true },
+      // The combobox that uses the item as an option, which also sets whether it is the selected one.
+      _optionHost: { state: true },
+      _selected: { state: true },
     };
   }
 
@@ -205,6 +240,9 @@ export class DileMenuItem extends LitElement {
     this.checked = false;
     this.disabled = false;
     this.shortcut = '';
+    this.label = '';
+    this._optionHost = null;
+    this._selected = false;
     this._submenuOpened = false;
     this._focusSubmenu = false;
     this._hoverTimer = null;
@@ -239,6 +277,9 @@ export class DileMenuItem extends LitElement {
 
   updated(changedProperties) {
     this._syncAria();
+    if (['value', 'label', 'disabled'].some((prop) => changedProperties.has(prop))) {
+      this._optionHost?._onOptionChanged();
+    }
     if (changedProperties.has('_submenuOpened') && this._submenuOpened) {
       this._positionSubmenu();
       if (this._focusSubmenu) {
@@ -250,6 +291,7 @@ export class DileMenuItem extends LitElement {
   render() {
     return html`
       <span class="indicator ${this._checkable ? `checkable ${this.type}` : ''}" part="indicator" aria-hidden="true">
+        ${this._selected ? html`<dile-icon icon="material.check"></dile-icon>` : ''}
         ${this._checkable && this.checked
           ? html`<dile-icon icon="${this.type === 'radio' ? 'material.fiber-manual-record' : 'material.check'}"></dile-icon>`
           : ''}
@@ -269,7 +311,7 @@ export class DileMenuItem extends LitElement {
       <div class="submenu ${this._submenuOpened ? 'opened' : ''}" part="submenu" role="none">
         <slot name="submenu" @slotchange="${this._onSubmenuSlotchange}"></slot>
       </div>
-      ${this.href && !this._checkable && !this._submenu && !this.disabled
+      ${this.href && !this._optionHost && !this._checkable && !this._submenu && !this.disabled
         ? html`<a
             href="${this.href}"
             target="${ifDefined(this.target || undefined)}"
@@ -297,10 +339,13 @@ export class DileMenuItem extends LitElement {
   }
 
   get _checkable() {
-    return this.type in ROLES && !this._submenu;
+    return this.type in ROLES && !this._submenu && !this._optionHost;
   }
 
   get _submenu() {
+    if (this._optionHost) {
+      return null;
+    }
     return [...this.children].find((element) => element.slot === 'submenu') || null;
   }
 
@@ -315,7 +360,18 @@ export class DileMenuItem extends LitElement {
   }
 
   _syncAria() {
-    this.setAttribute('role', this._checkable ? ROLES[this.type] : 'menuitem');
+    if (this._optionHost) {
+      // The focus stays in the field of the combobox.
+      this.removeAttribute('tabindex');
+      this.setAttribute('role', 'option');
+      this.setAttribute('aria-selected', String(this._selected));
+    } else {
+      if (this.getAttribute('role') === 'option') {
+        this.setAttribute('tabindex', '-1');
+        this.removeAttribute('aria-selected');
+      }
+      this.setAttribute('role', this._checkable ? ROLES[this.type] : 'menuitem');
+    }
     this._syncSubmenuAria();
     if (this._checkable) {
       this.setAttribute('aria-checked', String(this.checked));
@@ -461,7 +517,7 @@ export class DileMenuItem extends LitElement {
   }
 
   _onKeydown(e) {
-    if (e.defaultPrevented) {
+    if (e.defaultPrevented || this._optionHost) {
       return;
     }
     if (this._submenu && this._onSubmenuKeydown(e)) {
@@ -527,6 +583,10 @@ export class DileMenuItem extends LitElement {
         // Without detail it is not a click of the pointer: it comes from a screen reader or from code.
         this._openSubmenu({ focus: e.detail === 0 });
       }
+      return;
+    }
+    if (this._optionHost) {
+      this._optionHost._onOptionClick(this);
       return;
     }
     if (this.type === 'checkbox') {

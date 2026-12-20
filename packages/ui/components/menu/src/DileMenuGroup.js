@@ -10,6 +10,7 @@ import { LitElement, html, css } from 'lit';
  * @cssprop [--dile-menu-group-label-font-size=0.75rem] - Font size of the title.
  * @cssprop [--dile-menu-group-label-font-weight=bold] - Font weight of the title.
  * @cssprop [--dile-menu-group-label-padding=0.5rem 0.75rem 0.25rem] - Padding of the title.
+ * @cssprop [--dile-menu-group-indent=0px] - Indentation of the items of the section. `0.75rem` by default in a `dile-combobox` without `check-mark`.
  * @csspart label - The title.
  */
 export class DileMenuGroup extends LitElement {
@@ -17,8 +18,11 @@ export class DileMenuGroup extends LitElement {
     return css`
       :host {
         display: block;
+        /* Inherited by the items, which apply it inside, so their background takes all the width. */
+        --_dile-menu-item-indent: var(--dile-menu-group-indent, var(--_dile-menu-group-default-indent, 0px));
       }
-      :host([hidden]) {
+      :host([hidden]),
+      :host([data-filtered-out]) {
         display: none;
       }
       .label {

@@ -15,7 +15,8 @@ export class DileMenuDivider extends LitElement {
         border-top: 1px solid var(--dile-menu-divider-color, rgba(128, 128, 128, 0.3));
         margin: var(--dile-menu-divider-margin, 0.25rem 0);
       }
-      :host([hidden]) {
+      :host([hidden]),
+      :host([data-filtered-out]) {
         display: none;
       }
     `;

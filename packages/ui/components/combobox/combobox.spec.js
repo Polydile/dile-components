@@ -1,0 +1,655 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { LitElement, html } from 'lit';
+import { DileForm } from '../../mixins/form/index.js';
+import './combobox.js';
+import '../button/button.js';
+
+const OPTIONS = `
+  <dile-menu-group label="Europe">
+    <dile-menu-item value="es">España</dile-menu-item>
+    <dile-menu-item value="fr">France</dile-menu-item>
+  </dile-menu-group>
+  <dile-menu-divider></dile-menu-divider>
+  <dile-menu-group label="America">
+    <dile-menu-item value="ar" label="Argentina">Argentina <small>Buenos Aires</small></dile-menu-item>
+    <dile-menu-item value="pe" disabled>Perú</dile-menu-item>
+    <dile-menu-item value="br">Brasil</dile-menu-item>
+  </dile-menu-group>
+`;
+
+describe('dile-combobox', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  const settle = async (el) => {
+    await el.updateComplete;
+    await Promise.all(el.options.map((option) => option.updateComplete));
+    await el.updateComplete;
+  };
+  async function render(attributes = '', options = OPTIONS, wrap = (field) => field) {
+    document.body.innerHTML = wrap(`<dile-combobox ${attributes}>${options}</dile-combobox>`);
+    const el = document.querySelector('dile-combobox');
+    await settle(el);
+    return el;
+  }
+  const visible = (el) => el.options.filter((option) => option.checkVisibility()).map((option) => option.value);
+  const highlighted = (el) => el.querySelector('[data-highlighted]')?.value;
+  const text = (el) => el.shadowRoot.querySelector('input').value;
+  const part = (el, name) => el.shadowRoot.querySelector(`[part="${name}"]`);
+  async function type(el, value) {
+    el.focus();
+    el.el.select();
+    await userEvent.keyboard(value === '' ? '{Backspace}' : value);
+    await settle(el);
+  }
+  async function press(el, keys) {
+    await userEvent.keyboard(keys);
+    await settle(el);
+  }
+
+  describe('Rendering', () => {
+    it('shows the text of the option of its value', async () => {
+      const el = await render('value="ar"');
+      expect(text(el)).toBe('Argentina');
+      el.value = 'br';
+      await settle(el);
+      expect(text(el)).toBe('Brasil');
+      el.value = 'other';
+      await settle(el);
+      expect(text(el)).toBe('');
+      expect(el.value).toBe('other');
+    });
+
+    it('has the roles of a combobox with a listbox', async () => {
+      const el = await render('label="Country" value="es" required');
+      const input = el.el;
+      expect(input.getAttribute('role')).toBe('combobox');
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+      expect(input.getAttribute('aria-required')).toBe('true');
+      expect(input.labels[0].textContent).toBe('Country');
+      expect(el.shadowRoot.getElementById(input.getAttribute('aria-controls')).getAttribute('role')).toBe('listbox');
+      expect(el.options.every((option) => option.getAttribute('role') === 'option' && !option.hasAttribute('tabindex'))).toBe(true);
+      expect(el.options.map((option) => option.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
+    });
+
+    it('picks up the options added, changed and removed later', async () => {
+      const el = await render('value="pt"');
+      expect(text(el)).toBe('');
+      el.insertAdjacentHTML('beforeend', '<dile-menu-item value="pt">Portugal</dile-menu-item>');
+      await vi.waitFor(() => expect(text(el)).toBe('Portugal'));
+      const option = el.lastElementChild;
+      option.firstChild.data = 'Portugal 2';
+      await vi.waitFor(() => expect(text(el)).toBe('Portugal 2'));
+      option.label = 'PT';
+      await vi.waitFor(() => expect(text(el)).toBe('PT'));
+      option.remove();
+      await vi.waitFor(() => expect(text(el)).toBe(''));
+      await vi.waitFor(() => expect(option.getAttribute('role')).toBe('menuitem'));
+    });
+
+    it('keeps working after being moved in the page', async () => {
+      const el = await render('value="es"');
+      const div = document.createElement('div');
+      document.body.append(div);
+      div.append(el);
+      await settle(el);
+      expect(el.options[0].getAttribute('role')).toBe('option');
+      expect(el.options[0].getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('accepts options that a wrapper passes through its slot', async () => {
+      customElements.define('test-combobox-wrapper', class extends LitElement {
+        render() {
+          return html`<dile-combobox value="b"><slot></slot></dile-combobox>`;
+        }
+      });
+      document.body.innerHTML = '<test-combobox-wrapper><dile-menu-item value="a">A</dile-menu-item><dile-menu-item value="b">B</dile-menu-item></test-combobox-wrapper>';
+      const wrapper = document.querySelector('test-combobox-wrapper');
+      await wrapper.updateComplete;
+      const el = wrapper.shadowRoot.querySelector('dile-combobox');
+      await vi.waitFor(() => expect(text(el)).toBe('B'));
+      el.focus();
+      await press(el, '{ArrowDown}{ArrowUp}{Enter}');
+      expect(el.value).toBe('a');
+    });
+  });
+
+  describe('Filter', () => {
+    it('ignores case and accents, and highlights the first match', async () => {
+      const el = await render();
+      await type(el, 'ESPAN');
+      expect(el.opened).toBe(true);
+      expect(visible(el)).toEqual(['es']);
+      expect(highlighted(el)).toBe('es');
+      expect(el.el.ariaActiveDescendantElement).toBe(el.options[0]);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+    });
+
+    it('also searches in the description', async () => {
+      const el = await render();
+      await type(el, 'buenos');
+      expect(visible(el)).toEqual(['ar']);
+    });
+
+    it('hides the groups and dividers without options', async () => {
+      const el = await render();
+      const [europe, divider, america] = el.children;
+      await type(el, 'fran');
+      expect([europe, divider, america].map((element) => element.checkVisibility())).toEqual([true, false, false]);
+      await type(el, 'r');
+      expect([europe, divider, america].map((element) => element.checkVisibility())).toEqual([true, true, true]);
+    });
+
+    it('shows and announces a message without results', async () => {
+      const el = await render('emptyMessage="Nothing"');
+      await type(el, 'xyz');
+      expect(part(el, 'empty').textContent).toBe('Nothing');
+      expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('Nothing');
+      await press(el, '{Enter}');
+      expect(el.value).toBe(undefined);
+      expect(text(el)).toBe('');
+    });
+
+    it('keeps hidden the options with the hidden attribute', async () => {
+      const el = await render();
+      el.options[1].hidden = true;
+      await type(el, 'a');
+      expect(visible(el)).toEqual(['es', 'ar', 'br']);
+    });
+  });
+
+  describe('Choosing', () => {
+    it('chooses the first match with Enter and dispatches the events', async () => {
+      const el = await render('name="country"');
+      const changed = vi.fn();
+      const elementChanged = vi.fn();
+      const inner = vi.fn();
+      el.addEventListener('dile-combobox-changed', (e) => changed(e.detail));
+      el.addEventListener('element-changed', (e) => elementChanged(e.detail));
+      el.addEventListener('dile-menu-item-selected', inner);
+      await type(el, 'arg');
+      await press(el, '{Enter}');
+      expect(el.value).toBe('ar');
+      expect(text(el)).toBe('Argentina');
+      expect(el.opened).toBe(false);
+      expect(changed.mock.calls).toEqual([[{ name: 'country', value: 'ar', text: 'Argentina' }]]);
+      expect(elementChanged.mock.calls).toEqual([[{ name: 'country', value: 'ar' }]]);
+
+      el.options[0].click();
+      await settle(el);
+      expect(inner).not.toHaveBeenCalled();
+      expect(el.value).toBe('es');
+
+      el.value = 'fr';
+      await settle(el);
+      expect(changed).toHaveBeenCalledTimes(2);
+      expect(elementChanged).toHaveBeenCalledTimes(3);
+    });
+
+    it('opens with a click, shows all the options and stays opened with a second one', async () => {
+      const el = await render('value="es"');
+      await userEvent.click(el.el);
+      await settle(el);
+      expect(el.opened).toBe(true);
+      expect(visible(el)).toHaveLength(5);
+      expect(highlighted(el)).toBe('es');
+      await vi.waitFor(() => expect(part(el, 'panel').classList.contains('opened')).toBe(true));
+      await userEvent.click(el.el);
+      expect(el.opened).toBe(true);
+      await userEvent.click(el.options[4]);
+      await settle(el);
+      expect(el.value).toBe('br');
+      expect(el.opened).toBe(false);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+    });
+
+    it('replaces the current text when typing after opening with a click', async () => {
+      const el = await render('value="es"');
+      await userEvent.click(el.el);
+      await press(el, 'bra');
+      expect(text(el)).toBe('bra');
+      expect(visible(el)).toEqual(['br']);
+    });
+
+    it('replaces the current text when typing after opening with the keyboard', async () => {
+      const el = await render();
+      await type(el, 'esp');
+      await press(el, '{Enter}{ArrowDown}bra');
+      expect(text(el)).toBe('bra');
+    });
+
+    it('toggles the panel with the arrow button', async () => {
+      const el = await render();
+      await userEvent.click(part(el, 'toggle-button'));
+      expect(el.opened).toBe(true);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      await userEvent.click(part(el, 'toggle-button'));
+      expect(el.opened).toBe(false);
+    });
+
+    it('does not choose a disabled option', async () => {
+      const el = await render();
+      await userEvent.click(el.el);
+      el.options[3].click();
+      await settle(el);
+      expect(el.value).toBe(undefined);
+      expect(el.opened).toBe(true);
+    });
+
+    it('is as wide as the field', async () => {
+      const el = await render('style="width: 420px"');
+      el.open();
+      expect(part(el, 'panel').offsetWidth).toBe(420);
+    });
+
+    it('marks the chosen option with its style, and with a check mark only when asked', async () => {
+      const el = await render('value="es" style="--dile-menu-item-selected-background-color: rgb(1, 2, 3)"');
+      el.open();
+      el._highlight(null);
+      await settle(el);
+      const [selected, other] = el.options;
+      const indicator = (option) => option.shadowRoot.querySelector('[part="indicator"]');
+      expect(getComputedStyle(selected).fontWeight).toBe('700');
+      expect(getComputedStyle(selected).backgroundColor).toBe('rgb(1, 2, 3)');
+      expect(getComputedStyle(other).fontWeight).toBe('400');
+      expect(indicator(selected).checkVisibility()).toBe(false);
+      expect(indicator(other).checkVisibility()).toBe(false);
+
+      el.close();
+      el.checkMark = true;
+      el.open();
+      await settle(el);
+      // The highlight is visible in the chosen option.
+      expect(getComputedStyle(selected).backgroundColor).not.toBe('rgb(1, 2, 3)');
+      expect(indicator(selected).querySelector('dile-icon').checkVisibility()).toBe(true);
+      expect(indicator(other).checkVisibility()).toBe(true);
+      expect(indicator(other).querySelector('dile-icon')).toBe(null);
+    });
+
+    it('indents the options of the groups, unless they have the space of the check mark', async () => {
+      const el = await render('', `${OPTIONS}<dile-menu-item value="x">Out</dile-menu-item>`);
+      el.open();
+      const start = (option) => option.shadowRoot.querySelector('.label').getBoundingClientRect().left;
+      const indent = () => Math.round(start(el.options[0]) - start(el.options[5]));
+      expect(indent()).toBe(12);
+      expect(el.options[0].offsetWidth).toBe(el.options[5].offsetWidth);
+      el.style.setProperty('--dile-menu-group-indent', '30px');
+      expect(indent()).toBe(30);
+      el.style.removeProperty('--dile-menu-group-indent');
+      el.checkMark = true;
+      await settle(el);
+      expect(indent()).toBe(0);
+    });
+
+    it('ignores the type and href of the items', async () => {
+      const el = await render('', '<dile-menu-item value="a" type="checkbox">A</dile-menu-item><dile-menu-item value="b" href="#x">B</dile-menu-item>');
+      expect(el.options[0].hasAttribute('aria-checked')).toBe(false);
+      expect(el.options[1].shadowRoot.querySelector('a')).toBe(null);
+      el.options[0].click();
+      await settle(el);
+      expect(el.value).toBe('a');
+      expect(el.options[0].checked).toBe(false);
+    });
+  });
+
+  describe('Text without an option', () => {
+    it('restores the text of the current option when leaving the field', async () => {
+      const el = await render('value="es"');
+      await type(el, 'fra');
+      await press(el, '{Tab}');
+      expect(el.value).toBe('es');
+      expect(text(el)).toBe('España');
+      expect(el.opened).toBe(false);
+    });
+
+    it('removes the value when the field was emptied', async () => {
+      const el = await render('value="es"');
+      await type(el, '');
+      expect(el.value).toBe('es');
+      expect(visible(el)).toHaveLength(5);
+      el.el.blur();
+      await settle(el);
+      expect(el.value).toBe('');
+    });
+
+    it('restores the text with Escape, which does not reach the container', async () => {
+      const onKeydown = vi.fn();
+      const el = await render('value="es"', OPTIONS, (field) => `<div>${field}</div>`);
+      el.parentElement.addEventListener('keydown', (e) => e.key === 'Escape' && onKeydown());
+      await type(el, '');
+      await press(el, '{Escape}');
+      expect(el.value).toBe('es');
+      expect(text(el)).toBe('España');
+      expect(onKeydown).not.toHaveBeenCalled();
+      await press(el, '{Escape}');
+      expect(onKeydown).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes with a click outside', async () => {
+      const el = await render('value="es"', OPTIONS, (field) => `${field}<p style="margin-top: 400px">Out</p>`);
+      await userEvent.click(el.el);
+      await vi.waitFor(() => expect(part(el, 'panel').classList.contains('opened')).toBe(true));
+      await userEvent.click(document.querySelector('p'));
+      expect(el.opened).toBe(false);
+    });
+  });
+
+  describe('Keyboard', () => {
+    it('moves the highlighted option, skipping the disabled ones', async () => {
+      const el = await render('value="fr"');
+      el.focus();
+      expect(el.opened).toBe(false);
+      await press(el, '{ArrowDown}');
+      expect(highlighted(el)).toBe('fr');
+      await press(el, '{ArrowDown}{ArrowDown}');
+      expect(highlighted(el)).toBe('br');
+      await press(el, '{ArrowDown}');
+      expect(highlighted(el)).toBe('es');
+      await press(el, '{ArrowUp}');
+      expect(highlighted(el)).toBe('br');
+      expect(el.el.ariaActiveDescendantElement).toBe(el.options[4]);
+      await press(el, '{Tab}');
+      expect(el.value).toBe('fr');
+    });
+  });
+
+  describe('Clear button', () => {
+    it('removes the value, and is only there when it can', async () => {
+      const el = await render('value="es"');
+      const changed = vi.fn();
+      el.addEventListener('dile-combobox-changed', (e) => changed(e.detail.value));
+      await userEvent.click(part(el, 'clear-button'));
+      await settle(el);
+      expect(el.value).toBe('');
+      expect(text(el)).toBe('');
+      expect(changed.mock.calls).toEqual([['']]);
+      expect(part(el, 'clear-button')).toBe(null);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      el.value = 'es';
+      el.required = true;
+      await settle(el);
+      expect(part(el, 'clear-button')).toBe(null);
+    });
+  });
+
+  describe('States', () => {
+    it.each(['disabled', 'readonly'])('does not open when %s', async (attribute) => {
+      const el = await render(`value="es" ${attribute}`);
+      el.open();
+      part(el, 'toggle-button').click();
+      el.options[1].click();
+      await settle(el);
+      expect(el.opened).toBe(false);
+      expect(el.value).toBe('es');
+    });
+
+    it('clears the error with hideErrorOnInput', async () => {
+      const el = await render('errored message="Wrong" hideErrorOnInput');
+      expect(el.el.getAttribute('aria-invalid')).toBe('true');
+      await type(el, 'e');
+      expect(el.errored).toBe(false);
+      expect(el.message).toBe('');
+    });
+  });
+
+  describe('Multiple', () => {
+    const chips = (el) => [...el.shadowRoot.querySelectorAll('[part="chip"]')].map((chip) => chip.textContent.trim());
+
+    it('shows the options of its value as chips', async () => {
+      const el = await render('multiple value="fr, ar" label="Countries" placeholder="Search"');
+      expect(el.value).toEqual(['fr', 'ar']);
+      expect(chips(el)).toEqual(['France', 'Argentina']);
+      expect(text(el)).toBe('');
+      expect(el.el.placeholder).toBe('');
+      expect(el.shadowRoot.querySelector('[role="listbox"]').getAttribute('aria-multiselectable')).toBe('true');
+      expect(el.options.map((option) => option.getAttribute('aria-selected'))).toEqual(['false', 'true', 'true', 'false', 'false']);
+      expect(el.shadowRoot.getElementById(el.el.getAttribute('aria-describedby')).textContent).toBe('France, Argentina');
+      el.value = ['es'];
+      await settle(el);
+      expect(chips(el)).toEqual(['España']);
+      el.clear();
+      await settle(el);
+      expect(el.value).toEqual([]);
+      expect(el.isEmpty()).toBe(true);
+      expect(el.el.placeholder).toBe('Search');
+    });
+
+    it('adds and removes options without closing the panel', async () => {
+      const el = await render('multiple name="countries"');
+      const changed = vi.fn();
+      const elementChanged = vi.fn();
+      el.addEventListener('dile-combobox-changed', (e) => changed(e.detail));
+      el.addEventListener('element-changed', (e) => elementChanged(e.detail.value));
+      await type(el, 'bra');
+      await press(el, '{Enter}');
+      expect(el.opened).toBe(true);
+      expect(text(el)).toBe('');
+      expect(visible(el)).toHaveLength(5);
+      expect(highlighted(el)).toBe('br');
+      await userEvent.click(el.options[0]);
+      await settle(el);
+      expect(el.value).toEqual(['br', 'es']);
+      expect(changed.mock.lastCall).toEqual([{ name: 'countries', value: ['br', 'es'], text: 'Brasil, España' }]);
+      await userEvent.click(el.options[4]);
+      await settle(el);
+      expect(el.value).toEqual(['es']);
+      expect(elementChanged.mock.calls).toEqual([[['br']], [['br', 'es']], [['es']]]);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+    });
+
+    it('does not report a change with an equal array', async () => {
+      const el = await render('multiple value="es,fr"');
+      const changed = vi.fn();
+      el.addEventListener('element-changed', changed);
+      el.value = ['es', 'fr'];
+      await settle(el);
+      expect(changed).not.toHaveBeenCalled();
+    });
+
+    it('removes options with the chip buttons and Backspace', async () => {
+      const el = await render('multiple value="es,fr,ar"');
+      const button = el.shadowRoot.querySelector('[part="chip-button"]');
+      expect(button.getAttribute('aria-label')).toBe('Remove España');
+      await userEvent.click(button);
+      await settle(el);
+      expect(el.value).toEqual(['fr', 'ar']);
+      expect(el.opened).toBe(false);
+      expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('España removed');
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      await press(el, 'x{Backspace}');
+      expect(el.value).toEqual(['fr', 'ar']);
+      await press(el, '{Backspace}');
+      expect(el.value).toEqual(['fr']);
+      await userEvent.click(part(el, 'clear-button'));
+      await settle(el);
+      expect(el.value).toEqual([]);
+    });
+
+    it('discards the typed text when leaving the field, and keeps the value', async () => {
+      const el = await render('multiple value="es"');
+      await type(el, 'fra');
+      await press(el, '{Tab}');
+      expect(el.value).toEqual(['es']);
+      expect(text(el)).toBe('');
+    });
+
+    it('opens with a click in the empty space of the field, and follows its height', async () => {
+      const el = await render('multiple value="es,fr" style="width: 190px"');
+      part(el, 'field').click();
+      await settle(el);
+      expect(el.opened).toBe(true);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      const gap = () => Math.round(part(el, 'panel').getBoundingClientRect().top - part(el, 'field').getBoundingClientRect().bottom);
+      await vi.waitFor(() => expect(gap()).toBe(2));
+      const { height } = part(el, 'field').getBoundingClientRect();
+      el.options[2].click();
+      el.options[4].click();
+      await settle(el);
+      expect(part(el, 'field').getBoundingClientRect().height).toBeGreaterThan(height);
+      await vi.waitFor(() => expect(gap()).toBe(2));
+    });
+
+    it.each(['disabled', 'readonly'])('has no buttons in the chips when %s', async (attribute) => {
+      const el = await render(`multiple value="es" ${attribute}`);
+      expect(chips(el)).toEqual(['España']);
+      expect(part(el, 'chip-button')).toBe(null);
+      el.el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+      expect(el.value).toEqual(['es']);
+    });
+
+    it('works in native forms like a select multiple', async () => {
+      const el = await render('multiple required name="countries" value="es,fr"', OPTIONS, (field) => `<form>${field}</form>`);
+      const form = document.querySelector('form');
+      const all = (name = 'countries') => new FormData(form).getAll(name);
+      expect(all()).toEqual(['es', 'fr']);
+      el.options[2].click();
+      expect(all()).toEqual(['es', 'fr', 'ar']);
+      el.name = 'places';
+      await settle(el);
+      expect(all('places')).toEqual(['es', 'fr', 'ar']);
+      expect(all()).toEqual([]);
+      el.clear();
+      await settle(el);
+      expect(all('places')).toEqual([]);
+      expect(form.checkValidity()).toBe(false);
+      expect(el.validity.valueMissing).toBe(true);
+      form.reset();
+      await settle(el);
+      expect(all('places')).toEqual(['es', 'fr']);
+      expect(form.checkValidity()).toBe(true);
+      el.disabled = true;
+      await settle(el);
+      expect(all('places')).toEqual([]);
+    });
+
+    it('gets and sets arrays in a DileForm', async () => {
+      customElements.define('test-combobox-multiple-form', class extends DileForm(LitElement) {
+        render() {
+          return html`
+            <dile-combobox multiple required name="countries" label="Countries">
+              <dile-menu-item value="es">Spain</dile-menu-item>
+              <dile-menu-item value="fr">France</dile-menu-item>
+            </dile-combobox>
+          `;
+        }
+      });
+      const form = document.createElement('test-combobox-multiple-form');
+      document.body.append(form);
+      await form.updateComplete;
+      const el = form.shadowRoot.querySelector('dile-combobox');
+      await settle(el);
+      expect(form.getData()).toEqual({ countries: [] });
+      expect((await form.validate()).valid).toBe(false);
+      await form.setData({ countries: ['fr', 'es'] });
+      await settle(el);
+      expect(chips(el)).toEqual(['France', 'Spain']);
+      expect(form.getData()).toEqual({ countries: ['fr', 'es'] });
+      expect((await form.validate()).valid).toBe(true);
+      form.clearData();
+      expect(form.getData()).toEqual({ countries: [] });
+    });
+  });
+
+  describe('Forms', () => {
+    const inForm = (extra = '') => (field) => `<form>${field}${extra}</form>`;
+    const data = () => Object.fromEntries(new FormData(document.querySelector('form')));
+
+    it('sends the value of the option, and nothing when empty or disabled', async () => {
+      const el = await render('name="country"', OPTIONS, (field) => `<form><fieldset>${field}</fieldset></form>`);
+      expect(data()).toEqual({});
+      el.value = 'es';
+      await settle(el);
+      expect(data()).toEqual({ country: 'es' });
+      document.querySelector('fieldset').disabled = true;
+      await settle(el);
+      expect(data()).toEqual({});
+      expect(el.el.disabled).toBe(true);
+      document.querySelector('fieldset').disabled = false;
+      el.disabled = true;
+      await settle(el);
+      expect(data()).toEqual({});
+    });
+
+    it('is validated when required', async () => {
+      const el = await render('name="country" required', OPTIONS, inForm());
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validity.valueMissing).toBe(true);
+      await type(el, 'esp');
+      expect(el.checkValidity()).toBe(false);
+      await press(el, '{Enter}');
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('restores the initial value with a reset', async () => {
+      const el = await render('name="country" value="es"', OPTIONS, inForm());
+      await type(el, 'fra');
+      await press(el, '{Enter}');
+      expect(data()).toEqual({ country: 'fr' });
+      document.querySelector('form').reset();
+      await settle(el);
+      expect(text(el)).toBe('España');
+      expect(data()).toEqual({ country: 'es' });
+    });
+
+    it('submits with Enter only when the panel is closed', async () => {
+      const el = await render('name="country"', OPTIONS, inForm('<input name="other"><button>Send</button>'));
+      const sent = [];
+      document.querySelector('form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sent.push(data().country);
+      });
+      await type(el, 'esp');
+      await press(el, '{Enter}');
+      expect(sent).toEqual([]);
+      await press(el, '{Enter}');
+      expect(sent).toEqual(['es']);
+      document.querySelector('button').disabled = true;
+      await press(el, '{Enter}');
+      expect(sent).toEqual(['es']);
+      document.querySelector('button').remove();
+      await press(el, '{Enter}');
+      expect(sent).toEqual(['es']);
+      document.querySelector('[name="other"]').remove();
+      await press(el, '{Enter}');
+      expect(sent).toEqual(['es', 'es']);
+    });
+
+    it('submits with Enter through a dile-button', async () => {
+      const el = await render('multiple name="country" value="es,fr"', OPTIONS, inForm('<input name="other"><dile-button type="submit">Send</dile-button>'));
+      const submitted = vi.fn((e) => e.preventDefault());
+      document.querySelector('form').addEventListener('submit', submitted);
+      el.focus();
+      await press(el, '{Enter}');
+      expect(submitted).toHaveBeenCalledTimes(1);
+      document.querySelector('dile-button').loading = true;
+      await press(el, '{Enter}');
+      expect(submitted).toHaveBeenCalledTimes(1);
+    });
+
+    it('works inside a DileForm', async () => {
+      customElements.define('test-combobox-form', class extends DileForm(LitElement) {
+        render() {
+          return html`
+            <dile-combobox name="country" label="Country" required>
+              <dile-menu-item value="es">Spain</dile-menu-item>
+            </dile-combobox>
+          `;
+        }
+      });
+      const form = document.createElement('test-combobox-form');
+      document.body.append(form);
+      await form.updateComplete;
+      const el = form.shadowRoot.querySelector('dile-combobox');
+      expect((await form.validate()).valid).toBe(false);
+      expect(el.errored).toBe(true);
+      form.setData({ country: 'es' });
+      await settle(el);
+      expect(text(el)).toBe('Spain');
+      expect(form.getData()).toEqual({ country: 'es' });
+      expect((await form.validate()).valid).toBe(true);
+      expect(el.errored).toBe(false);
+    });
+  });
+});

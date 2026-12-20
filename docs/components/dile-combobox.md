@@ -1,0 +1,330 @@
+---
+title: Combobox
+package: '@dile/ui'
+element: '&lt;dile-combobox&gt;'
+status: experimental
+summary: Form field to choose one or several options of a list filtered while typing, with options written as markup that can have icons, descriptions, groups and dividers.
+tags: forms
+---
+
+# dile-combobox
+
+Form field to choose one option of a list, or several with `multiple`. The user types in the field, the options of a floating panel are filtered, and choosing one sets the value.
+
+The options are the same elements as in [dile-menu](/components/dile-menu/), so they can have icons, descriptions, groups and dividers.
+
+### Which component to use
+
+- `dile-combobox`: the value is one of the options, and the options are written as rich markup.
+- [dile-select-search](/components/dile-select-search/): the value is one of the options too, but they are the plain texts of a native `<select>`.
+- [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/): the options come from a search in the server.
+- [dile-input-suggestions](/components/dile-input-suggestions/): free text. The value is always what the user types, and the options only help.
+- [dile-input-tags](/components/dile-input-tags/): several values that the user can write freely, not only choose.
+
+## Installation
+
+```bash
+npm i @dile/ui @dile/iconlib
+```
+
+## Usage
+
+Import the component. It also registers `dile-menu-item`, `dile-menu-group` and `dile-menu-divider`.
+
+```javascript
+import '@dile/ui/components/combobox/combobox.js';
+```
+
+Use the component.
+
+```html
+<dile-combobox name="country" label="Country" placeholder="Search...">
+  <dile-menu-item value="es">Spain</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-divider></dile-menu-divider>
+  <dile-menu-item value="pt" disabled>Portugal</dile-menu-item>
+</dile-combobox>
+```
+
+Options added, removed or changed later are picked up automatically.
+
+## Options
+
+Each option is a [dile-menu-item](/components/dile-menu/) with a `value`. An option without a `value` removes the current one when it is chosen. `disabled` options are shown, but can't be chosen.
+
+When the option has more content than its name, like a description, set its `label`: it is the text shown in the field when the option is chosen. The search looks in the `label` and in all the content.
+
+```html
+<dile-menu-item value="grid" label="Grid">
+  <dile-icon icon="lucide.layout-grid"></dile-icon>
+  <span>Grid <small>Cards in columns</small></span>
+</dile-menu-item>
+```
+
+Wrap the options in a `dile-menu-group` with a `label` to show a title over them. Its options are indented `0.75rem`, or not at all with `check-mark`: change it with `--dile-menu-group-indent`. While searching, the groups and dividers without matching options are hidden.
+
+> **Note:** The `type`, `checked`, `href`, `target` and `submenu` features of `dile-menu-item` are not supported inside a combobox, and choosing an option doesn't dispatch `dile-menu-item-selected`.
+
+## Multiple selection
+
+With `multiple` the user can choose several options. They are shown as chips in the field, and the panel stays opened to choose more.
+
+```html
+<dile-combobox multiple name="countries" label="Countries" value="es,fr">
+  <dile-menu-item value="es">Spain</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-item value="it">Italy</dile-menu-item>
+</dile-combobox>
+```
+
+- The `value` is an array, in the order in which the options were chosen. The attribute is a comma separated list: if a value has a comma, set the property.
+- Assign a new array to change the value. Changing the current one, for example with `push()`, is not detected.
+- Choosing a chosen option removes it. So do the button of its chip and, for the last one, the Backspace key in the empty field.
+
+## Style of the chosen option
+
+The chosen option is shown in bold. Change its look with the `--dile-menu-item-selected-*` custom properties, for example with another background color, or add a check mark with `check-mark`. All the options are indented then, to align their texts.
+
+```css
+dile-combobox {
+  --dile-menu-item-selected-font-weight: normal;
+  --dile-menu-item-selected-background-color: #e3f2fd;
+}
+```
+
+## Filter and value
+
+- The search ignores case and accents, and matches any part of the text.
+- The first match is highlighted while typing, so Enter chooses it.
+- The value is always the one of an option. If the user leaves the field with a text but without choosing an option, the field shows again the text of the current option.
+- Emptying the field, or the clear button, removes the value. The clear button is not shown when the field is `required`.
+- A `value` that no option has is kept, and the field is shown empty until that option is added.
+
+## Properties
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `String \| Array` | `undefined` | Value of the chosen option. With `multiple`, an array of values, or a comma separated list as an attribute. |
+| `multiple` | `Boolean` | `false` | Lets the user choose several options. See [Multiple selection](#multiple-selection). |
+| `name` | `String` | `undefined` | Name of the field, sent in the events and used as the form field name. |
+| `label` | `String` | `undefined` | Label shown above the field. |
+| `accessibleLabel` | `String` | `undefined` | Accessible name when there is no visible `label`. Exposed via `accessiblelabel`. |
+| `placeholder` | `String` | `""` | Placeholder of the field. |
+| `required` | `Boolean` | `false` | Shows the required indicator in the label, sets `aria-required` and hides the clear button. |
+| `disabled` | `Boolean` | `false` | Disables the field. |
+| `readonly` | `Boolean` | `false` | The value is shown and sent, but the user can't change it. |
+| `message` | `String` | `undefined` | Help or error message shown below the field. |
+| `errored` | `Boolean` | `undefined` | Shows the error style and sets `aria-invalid`. |
+| `hideErrorOnInput` | `Boolean` | `undefined` | Clears the error and the message when the user types or chooses an option. Exposed via `hideerroroninput`. |
+| `checkMark` | `Boolean` | `false` | Shows a check mark before the chosen option, and the other options reserve its space. Exposed via `check-mark`. |
+| `emptyMessage` | `String` | `"No results found"`, translated | Message shown when no option matches the typed text. Exposed via `emptymessage`. |
+| `clearSelectionLabel` | `String` | `"Clear selection"`, translated | Accessible name of the clear button. Exposed via `clearselectionlabel`. |
+
+The translated texts follow the language of the page: the closest `lang` attribute, `setDefaultLanguage()`, the `lang` of the document, then English.
+
+Read-only JavaScript properties: `options` (the `dile-menu-item` elements), `selectedOption` (the one of the current value, or `undefined`), `selectedOptions` (an array, for `multiple`) and `opened`.
+
+## Methods
+
+- **open()**: Opens the panel with all the options.
+- **close()**: Closes the panel.
+- **clear()**: Removes the value, or all of them with `multiple`.
+- **isEmpty()**: Returns `true` when there is no value.
+- **focus()**: Moves the focus to the field, without opening the panel.
+- **clearError()**: Clears the error state and the message.
+
+## Form integration
+
+- Inside a native `<form>`, the `value` of the option is sent with the `name` of the field, and nothing when there is no value or the field is disabled. An empty required field blocks the submit, a form reset restores the initial value and a disabled `<fieldset>` disables it. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
+- With `multiple`, the form gets one entry per value with the same name, like in a `<select multiple>`: read them with `formData.getAll('countries')`. For PHP, end the name with brackets, like `countries[]`.
+- Enter submits the form when the panel is closed, like in a native input.
+- In a [DileForm](/mixins/dile-form-mixin/), it works like any other field: `getData()`, `setData()`, `validate()` and the errors use its `name`. With `multiple`, its data is an array: don't add brackets to the name there, because in a `DileForm` they mean several fields.
+
+## Events
+
+- **dile-combobox-changed**: Dispatched when the user chooses another option or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, `value` is the array and `text` the texts joined with commas.
+- **element-changed**: Dispatched when the value changes after the first render, also from outside. Bubbles and is composed. `detail`: `{ name, value }`.
+- **input**: Native event of the inner input, on every keystroke.
+- **dile-overlay-opened** and **dile-overlay-closed**: Dispatched when the panel opens and closes. Both bubble and are composed.
+
+```javascript
+combobox.addEventListener('dile-combobox-changed', (e) => {
+  console.log(e.detail.value, e.detail.text);
+});
+```
+
+## Slots
+
+- **main slot** (unnamed slot): the `dile-menu-item`, `dile-menu-group` and `dile-menu-divider` elements.
+
+## CSS Custom Properties
+
+Custom property | Description | Default
+----------------|-------------|---------
+--dile-combobox-icon-color | Color of the arrow and of the clear button | --dile-input-color or #303030
+--dile-combobox-icon-size | Size of the arrow and of the clear button | 20px
+--dile-combobox-panel-color | Text color of the panel | --dile-menu-overlay-color or #303030
+--dile-combobox-panel-background-color | Background color of the panel | --dile-menu-overlay-background-color or #fff
+--dile-combobox-panel-border-radius | Border radius of the panel | --dile-menu-overlay-border-radius or 5px
+--dile-combobox-panel-box-shadow | Box shadow of the panel | --dile-menu-overlay-box-shadow or 0 0 20px rgba(102, 102, 102, 0.5)
+--dile-combobox-panel-padding | Padding of the panel | 0.25rem 0
+--dile-combobox-panel-max-height | Maximum height of the panel before it scrolls | 260px
+--dile-combobox-panel-min-width | Minimum width of the panel, which otherwise takes the width of the field | 0px
+--dile-combobox-panel-transition | Transition of the panel when it opens and closes | ease 0.2s
+--dile-combobox-panel-z-index | `z-index` of the panel | --dile-menu-overlay-z-index or 999
+--dile-combobox-empty-padding | Padding of the message without results | 0.5rem 0.75rem
+--dile-combobox-chip-background-color | Background color of the chips of `multiple` | #e5e5e5
+--dile-combobox-chip-color | Text and icon color of the chips | #303030
+--dile-combobox-chip-border-radius | Border radius of the chips | 3px
+--dile-combobox-chip-font-size | Font size of the chips | 0.875em
+--dile-combobox-chip-padding | Padding of the chips | 0 6px
+--dile-combobox-chip-gap | Space between the chips | 4px
+
+The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
+
+It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `input`, `clear-button`, `toggle-button`, `panel` and `empty` (the message without results).
+
+## Accessibility
+
+Key | Action
+----|-------
+Down / Up | Opens the panel, or moves to the next / previous option, wrapping around
+Alt + Down / Alt + Up | Opens / closes the panel
+Enter | Chooses the highlighted option. With the panel closed, submits the form
+Escape | Closes the panel and restores the text of the current option
+Tab | Leaves the field without choosing
+Backspace | With `multiple` and an empty field, removes the last chosen option
+
+- It follows the [ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/): the focus stays in the field, and the options are announced from there. In browsers without `ariaActiveDescendantElement`, a live region announces the highlighted option.
+- The message without results is announced too.
+- With `multiple`, the chosen options are the description of the field, and removing one is announced. The buttons of the chips are not tab stops: with the keyboard, use Backspace or the options of the panel.
+- Give the field a name with `label` or `accessibleLabel`.
+- Don't put interactive elements, like buttons or links, inside an option.
+
+## dile-combobox demos
+
+### Basic usage
+
+```html:preview
+<script type="module">
+  import '@dile/ui/components/combobox/combobox.js';
+</script>
+<dile-combobox label="Country" placeholder="Search...">
+  <dile-menu-item value="es">España</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-item value="it">Italia</dile-menu-item>
+  <dile-menu-item value="pt" disabled>Portugal</dile-menu-item>
+  <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+</dile-combobox>
+```
+
+### Groups and initial value
+
+```html:preview
+<dile-combobox label="Country" value="ar">
+  <dile-menu-group label="Europe">
+    <dile-menu-item value="es">España</dile-menu-item>
+    <dile-menu-item value="fr">France</dile-menu-item>
+  </dile-menu-group>
+  <dile-menu-divider></dile-menu-divider>
+  <dile-menu-group label="America">
+    <dile-menu-item value="ar">Argentina</dile-menu-item>
+    <dile-menu-item value="mx">México</dile-menu-item>
+  </dile-menu-group>
+</dile-combobox>
+```
+
+### With check mark
+
+```html:preview
+<dile-combobox check-mark label="Country" value="fr">
+  <dile-menu-item value="es">España</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-item value="it">Italia</dile-menu-item>
+</dile-combobox>
+```
+
+### Multiple
+
+```html:preview
+<dile-combobox multiple label="Countries" placeholder="Search..." value="es,fr">
+  <dile-menu-item value="es">España</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-item value="it">Italia</dile-menu-item>
+  <dile-menu-item value="pt">Portugal</dile-menu-item>
+  <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+</dile-combobox>
+```
+
+### Icons and descriptions
+
+```html:preview
+<script type="module">
+  import '@dile/ui/components/icon/icon.js';
+  import '@dile/iconlib/lucide-icons/list.js';
+  import '@dile/iconlib/lucide-icons/layout-grid.js';
+</script>
+<style>
+  .combobox-description {
+    display: block;
+    opacity: 0.7;
+    font-weight: normal;
+  }
+</style>
+<dile-combobox label="View">
+  <dile-menu-item value="list" label="List">
+    <dile-icon icon="lucide.list"></dile-icon>
+    <span>List <small class="combobox-description">One row per element</small></span>
+  </dile-menu-item>
+  <dile-menu-item value="grid" label="Grid">
+    <dile-icon icon="lucide.layout-grid"></dile-icon>
+    <span>Grid <small class="combobox-description">Cards in columns</small></span>
+  </dile-menu-item>
+</dile-combobox>
+```
+
+### In a form
+
+```html:preview
+<form id="combobox-form">
+  <dile-combobox name="language" label="Language" placeholder="Search..." required>
+    <dile-menu-item value="en">English</dile-menu-item>
+    <dile-menu-item value="es">Español</dile-menu-item>
+    <dile-menu-item value="fr">Français</dile-menu-item>
+  </dile-combobox>
+  <button>Send</button>
+  <button type="reset">Reset</button>
+</form>
+<p id="combobox-data"></p>
+<script type="module">
+  const form = document.getElementById('combobox-form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('combobox-data').textContent = `language: ${new FormData(form).get('language')}`;
+  });
+</script>
+```
+
+### Styled
+
+```html:preview
+<style>
+  .styled-combobox {
+    --dile-input-border-radius: 2rem;
+    --dile-input-padding: 0.5rem 1rem;
+    --dile-combobox-panel-background-color: #1e293b;
+    --dile-combobox-panel-color: #cbd5e1;
+    --dile-combobox-panel-border-radius: 0.8rem;
+    --dile-combobox-panel-padding: 0.4rem;
+    --dile-menu-item-border-radius: 0.5rem;
+    --dile-menu-item-hover-color: #fff;
+    --dile-menu-item-hover-background-color: #7b1fa2;
+    --dile-menu-item-selected-background-color: #334155;
+  }
+</style>
+<dile-combobox class="styled-combobox" accessibleLabel="Size" value="m">
+  <dile-menu-item value="s">Small</dile-menu-item>
+  <dile-menu-item value="m">Medium</dile-menu-item>
+  <dile-menu-item value="l">Large</dile-menu-item>
+</dile-combobox>
+```

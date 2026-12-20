@@ -3,7 +3,7 @@ title: Country Select
 package: '@dile/utils'
 element: '&lt;dile-country-select&gt;'
 status: stable
-summary: Country selection component with multiple language support. Pre-configured country list with priority countries for quick access.
+summary: Country selection field with a pre-configured list in English and Spanish, priority countries for quick access and optional search by typing.
 tags: forms
 ---
 
@@ -11,7 +11,7 @@ tags: forms
 
 Web Component for selecting countries with support for multiple languages, based on [dile-select](/components/dile-select) element.
 
-Provides a pre-configured country list in Spanish and English with the ability to set priority countries at the top of the list for quick access.
+Provides a pre-configured country list in Spanish and English with the ability to set priority countries at the top of the list for quick access. With `searchable`, the user can type to find the country.
 
 ## Installation
 
@@ -32,6 +32,16 @@ Use the component.
 ```html
 <dile-country-select name="country" language="es"></dile-country-select>
 ```
+
+## Search
+
+Add `searchable` to find the country by typing. The field is then a [dile-combobox](/components/dile-combobox/) instead of a `dile-select`: the search ignores case and accents, and Enter chooses the first match.
+
+```html
+<dile-country-select name="country" searchable></dile-country-select>
+```
+
+Without `searchable`, the field is a native select, which opens the system picker on mobile devices.
 
 ## Localization
 
@@ -63,6 +73,7 @@ The language property controls:
 - **message**: Error message to display
 - **quietOnStart**: Suppress validation on load. Defaults to false
 - **hideErrorOnInput**: Hide error message when user starts typing. Defaults to false
+- **searchable**: Boolean, uses a `dile-combobox` to find the country by typing. Defaults to false. See [Search](#search)
 - **priorityCountries**: ISO codes of countries to show first, separated by `|`. Example: 'ES|US|FR'
 
 ## Form integration
@@ -71,15 +82,17 @@ The component is a form-associated element: inside a native `<form>` the ISO cod
 
 ## Events
 
-- **dile-country-changed**: Fired when the country selection changes: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` is set). Up to version 3 it was `country-changed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
+- **dile-country-changed**: Fired when the country selection changes: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` or `searchable` are set). Up to version 3 it was `country-changed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
   - `event.detail.value`: The ISO code of the selected country
-- **element-changed**: Dispatched by the inner `dile-select` when its value changes. It bubbles and is composed, so it is heard on `dile-country-select`.
+- **element-changed**: Dispatched by the inner field when its value changes. It bubbles and is composed, so it is heard on `dile-country-select`.
   - `event.detail.name`: The `name` of the field
   - `event.detail.value`: The ISO code of the selected country
 
 ## CSS Custom Properties
 
 This component inherits most custom properties from [dile-select](/components/dile-select). You can customize the styling using standard dile-select CSS custom properties.
+
+With `searchable`, it uses the ones of [dile-combobox](/components/dile-combobox/#css-custom-properties). The `--dile-input-*` properties work in both.
 
 ## Examples
 
@@ -90,6 +103,12 @@ This component inherits most custom properties from [dile-select](/components/di
   import '@dile/utils/components/country-select/country-select.js';
 </script>
 <dile-country-select name="country" language="en"></dile-country-select>
+```
+
+### With search
+
+```html:preview
+<dile-country-select searchable name="country" language="en" priority-countries="US|GB|FR"></dile-country-select>
 ```
 
 ### Spanish version
@@ -169,6 +188,6 @@ Countries are identified by their ISO 3166-1 alpha-2 code.
 
 ## Notes
 
-- When using `priority-countries`, a visual separator (dashes) is displayed between priority countries and the rest
+- When using `priority-countries`, a visual separator is displayed between priority countries and the rest
 - The component validates the ISO codes provided in `priority-countries` and silently ignores invalid ones
 - The country list is alphabetically sorted, except when `priority-countries` is specified

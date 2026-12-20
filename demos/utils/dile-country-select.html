@@ -47,6 +47,19 @@
     </div>
 
     <div class="demo-section">
+      <h2>With search</h2>
+      <p>Type to find the country, with some priority countries at the top</p>
+      <dile-country-select 
+        id="countrySelectSearchable"
+        name="country_searchable"
+        language="es"
+        searchable
+        priority-countries="ES|MX|AR">
+      </dile-country-select>
+      <div class="result" id="resultSearchable">Selected country: -</div>
+    </div>
+
+    <div class="demo-section">
       <h2>English Version</h2>
       <p>Language: English with default label and placeholder</p>
       <dile-country-select 
@@ -114,6 +127,12 @@
     const resultEs = document.querySelector('#resultEs');
     selectEs.addEventListener('dile-country-changed', (e) => {
       resultEs.textContent = `Selected country: ${e.detail.value}`;
+    });
+
+    // Searchable demo
+    const resultSearchable = document.querySelector('#resultSearchable');
+    document.querySelector('#countrySelectSearchable').addEventListener('dile-country-changed', (e) => {
+      resultSearchable.textContent = `Selected country: ${e.detail.value}`;
     });
 
     // English demo

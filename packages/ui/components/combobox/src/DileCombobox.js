@@ -1,0 +1,1043 @@
+import { LitElement, html, css } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import '@dile/iconlib/material-icons/clear.js';
+import '@dile/iconlib/material-icons/expand-more.js';
+import '../../icon/icon.js';
+import { DileNativeValidity, DileEmitChange, DileFieldMessage, FIELD_MESSAGE_ID } from '../../../mixins/form/index.js';
+import { DileOverlay } from '../../../mixins/overlay/index.js';
+import { DileCloseDocumentClick } from '../../../mixins/close-document-click/index.js';
+import { labelStyles, messageStyles } from '../../input/index.js';
+import { normalize } from '../../input-suggestions/src/normalize.js';
+import { dileText } from '../../../lib/language/texts.js';
+
+const ITEM_SELECTOR = 'dile-menu-item';
+const GROUP_SELECTOR = 'dile-menu-group, [role="group"]';
+const DIVIDER_SELECTOR = 'dile-menu-divider, hr';
+const FILTERED_OUT = 'data-filtered-out';
+const HIGHLIGHTED = 'data-highlighted';
+
+const sameValue = (a, b) => a === b
+  || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, index) => item === b[index]));
+
+/**
+ * Form field to choose one option of a list, or several with `multiple`, filtered while the user types. The options are
+ * `dile-menu-item` elements, so they can have icons, descriptions, groups and dividers.
+ *
+ * With `multiple` the chosen options are shown as chips in the field, the value is an array, and native forms
+ * get one entry per value, like in a `<select multiple>`.
+ *
+ * The value is always the one of an option: a text that the user leaves without choosing an option is
+ * replaced by the text of the current one, and emptying the field removes the value.
+ * It works in native forms and inside a `DileForm`.
+ *
+ * @fires dile-combobox-changed - When the user chooses another option, or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, the array of values and the texts joined with commas.
+ * @fires input - Native `input` event of the inner input, on every keystroke. Composed, so it can be listened on the component.
+ * @slot - The `dile-menu-item`, `dile-menu-group` and `dile-menu-divider` elements.
+ * @cssprop [--dile-input-border-width=1px] - Border width of the field.
+ * @cssprop [--dile-input-border-color=#888] - Border color of the field.
+ * @cssprop [--dile-input-border-radius=5px] - Border radius of the field.
+ * @cssprop [--dile-input-font-size=1em] - Font size of the field.
+ * @cssprop [--dile-input-line-height=1.5em] - Line height of the field.
+ * @cssprop [--dile-input-padding=5px] - Padding of the field.
+ * @cssprop [--dile-input-background-color=#fff] - Background color of the field.
+ * @cssprop [--dile-input-color=#303030] - Text color of the field.
+ * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus outline.
+ * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus outline.
+ * @cssprop --dile-input-focus-border-color - Border color of the focused field. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the disabled field.
+ * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
+ * @cssprop --dile-input-error-background-color - Background color when `errored`. Defaults to `--dile-input-background-color`, then `#fff`.
+ * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the field.
+ * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
+ * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
+ * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
+ * @cssprop [--dile-input-message-padding-top=4px] - Space between the field and the message.
+ * @cssprop [--dile-input-message-font-size=0.875rem] - Font size of the message.
+ * @cssprop [--dile-input-message-color=#888] - Color of the message.
+ * @cssprop [--dile-input-message-error-color=#c00] - Color of the message when `errored`.
+ * @cssprop [--dile-required-indicator="*"] - Text of the required indicator after the label (a CSS string, with quotes).
+ * @cssprop [--dile-required-indicator-margin=0.2em] - Space between the label and the required indicator.
+ * @cssprop [--dile-required-indicator-color=inherit] - Color of the required indicator.
+ * @cssprop [--dile-required-indicator-font-weight=inherit] - Font weight of the required indicator.
+ * @cssprop --dile-combobox-icon-color - Color of the arrow and of the clear button. Defaults to `--dile-input-color`, then `#303030`.
+ * @cssprop [--dile-combobox-icon-size=20px] - Size of the arrow and of the clear button.
+ * @cssprop --dile-combobox-panel-color - Text color of the panel. Defaults to `--dile-menu-overlay-color`, then `#303030`.
+ * @cssprop --dile-combobox-panel-background-color - Background color of the panel. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop --dile-combobox-panel-border-radius - Border radius of the panel. Defaults to `--dile-menu-overlay-border-radius`, then `5px`.
+ * @cssprop --dile-combobox-panel-box-shadow - Box shadow of the panel. Defaults to `--dile-menu-overlay-box-shadow`, then `0 0 20px rgba(102, 102, 102, 0.5)`.
+ * @cssprop [--dile-combobox-panel-padding=0.25rem 0] - Padding of the panel.
+ * @cssprop [--dile-combobox-panel-max-height=260px] - Maximum height of the panel before it scrolls.
+ * @cssprop [--dile-combobox-panel-min-width=0px] - Minimum width of the panel, which otherwise takes the width of the field. Never wider than the viewport.
+ * @cssprop [--dile-combobox-panel-transition=ease 0.2s] - Transition of the panel when it opens and closes.
+ * @cssprop --dile-combobox-panel-z-index - `z-index` of the panel. Defaults to `--dile-menu-overlay-z-index`, then `999`.
+ * @cssprop [--dile-combobox-empty-padding=0.5rem 0.75rem] - Padding of the `emptyMessage`.
+ * @cssprop [--dile-combobox-chip-background-color=#e5e5e5] - Background color of the chips of `multiple`.
+ * @cssprop [--dile-combobox-chip-color=#303030] - Text and icon color of the chips.
+ * @cssprop [--dile-combobox-chip-border-radius=3px] - Border radius of the chips.
+ * @cssprop [--dile-combobox-chip-font-size=0.875em] - Font size of the chips.
+ * @cssprop [--dile-combobox-chip-padding=0 6px] - Padding of the chips.
+ * @cssprop [--dile-combobox-chip-gap=4px] - Space between the chips.
+ * @csspart field - The box that contains the text field, the chips and the buttons.
+ * @csspart chip - Each chosen option, with `multiple`.
+ * @csspart chip-button - The button that removes a chosen option, with `multiple`.
+ * @csspart input - The text field.
+ * @csspart clear-button - The button that removes the value.
+ * @csspart toggle-button - The button with the arrow.
+ * @csspart panel - The floating panel with the options.
+ * @csspart empty - The message shown when no option matches the typed text.
+ */
+export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMessage(DileNativeValidity(DileEmitChange(LitElement))))) {
+  static get formAssociated() {
+    return true;
+  }
+
+  static get properties() {
+    return {
+      /**
+       * Value of the chosen option, or an empty value when there is none. With `multiple`, an array of values:
+       * as an attribute, a comma separated list.
+       * @type {string|Array<string>}
+       */
+      value: { type: String, hasChanged: (value, old) => !sameValue(value, old) },
+      /** Lets the user choose several options. The panel stays opened after choosing one. Reflected. */
+      multiple: { type: Boolean, reflect: true },
+      /** Name of the field, used by forms and in the events. Reflected. */
+      name: { type: String, reflect: true },
+      /** Label shown above the field. */
+      label: { type: String },
+      /** Accessible name of the field when there is no visible `label`. Attribute `accessiblelabel`. */
+      accessibleLabel: { type: String },
+      /** Placeholder of the field. */
+      placeholder: { type: String },
+      /** Marks the field as required: shows the required indicator in the label, sets `aria-required` and hides the clear button. Reflected. */
+      required: { type: Boolean, reflect: true },
+      /** Disables the field. A disabled ancestor `<fieldset>` disables it too. Reflected. */
+      disabled: { type: Boolean, reflect: true },
+      /** Shows the value, but the user can't change it. It is still sent by forms. */
+      readonly: { type: Boolean },
+      /** Clears the error (`errored` and `message`) when the user types or chooses an option. Attribute `hideerroroninput`. */
+      hideErrorOnInput: { type: Boolean },
+      /** Message shown when no option matches the typed text. Default: "No results found", translated to the language of the element (see `DILE_TEXTS`). Attribute `emptymessage`. */
+      emptyMessage: { type: String },
+      /** Accessible name of the button that removes the value. Default: "Clear selection", translated to the language of the element (see `DILE_TEXTS`). Attribute `clearselectionlabel`. */
+      clearSelectionLabel: { type: String },
+      /** Shows a check mark before the chosen option, and the other options reserve its space. Without it, the chosen option only has its own text style. Attribute `check-mark`. */
+      checkMark: { type: Boolean, attribute: 'check-mark' },
+      _text: { state: true },
+      _chips: { state: true },
+      _removedText: { state: true },
+      _highlighted: { state: true },
+      _noResults: { state: true },
+      _formDisabled: { state: true },
+    };
+  }
+
+  static get styles() {
+    return [
+      labelStyles,
+      messageStyles,
+      css`
+        :host {
+          display: block;
+          margin-bottom: 10px;
+        }
+        :host([hidden]) {
+          display: none;
+        }
+        #trigger {
+          position: relative;
+        }
+        input {
+          display: block;
+          box-sizing: border-box;
+          width: 100%;
+          margin: 0;
+          padding: var(--dile-input-padding, 5px);
+          padding-inline-end: calc(var(--dile-combobox-icon-size, 20px) + 10px);
+          border: var(--dile-input-border-width, 1px) solid var(--dile-input-border-color, #888);
+          border-radius: var(--dile-input-border-radius, 5px);
+          font-family: inherit;
+          font-size: var(--dile-input-font-size, 1em);
+          line-height: var(--dile-input-line-height, 1.5em);
+          color: var(--dile-input-color, #303030);
+          background-color: var(--dile-input-background-color, #fff);
+          text-overflow: ellipsis;
+        }
+        .clearable input {
+          padding-inline-end: calc(var(--dile-combobox-icon-size, 20px) * 2 + 14px);
+        }
+        input::placeholder {
+          color: var(--dile-input-placeholder-color, #ccc);
+        }
+        input:focus {
+          outline: var(--dile-input-focus-ring-width, 3px) solid var(--dile-input-focus-ring-color, rgba(102, 170, 255, 0.5));
+          outline-offset: calc(-1 * var(--dile-input-focus-ring-width, 3px));
+          border-color: var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
+        }
+        input:disabled {
+          background-color: #f5f5f5;
+          border-color: var(--dile-input-disabled-border-color, #eee);
+        }
+        input.errored {
+          border-color: var(--dile-input-error-border-color, #c00);
+          background-color: var(--dile-input-error-background-color, var(--dile-input-background-color, #fff));
+        }
+        /* With multiple, the field is the box around the chips and the input. */
+        .multiple {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: var(--dile-combobox-chip-gap, 4px);
+          box-sizing: border-box;
+          padding: var(--dile-input-padding, 5px);
+          padding-inline-end: calc(var(--dile-combobox-icon-size, 20px) + 10px);
+          border: var(--dile-input-border-width, 1px) solid var(--dile-input-border-color, #888);
+          border-radius: var(--dile-input-border-radius, 5px);
+          font-size: var(--dile-input-font-size, 1em);
+          line-height: var(--dile-input-line-height, 1.5em);
+          background-color: var(--dile-input-background-color, #fff);
+          cursor: text;
+        }
+        .multiple.clearable {
+          padding-inline-end: calc(var(--dile-combobox-icon-size, 20px) * 2 + 14px);
+        }
+        .multiple:focus-within {
+          outline: var(--dile-input-focus-ring-width, 3px) solid var(--dile-input-focus-ring-color, rgba(102, 170, 255, 0.5));
+          outline-offset: calc(-1 * var(--dile-input-focus-ring-width, 3px));
+          border-color: var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
+        }
+        .multiple.disabled {
+          background-color: #f5f5f5;
+          border-color: var(--dile-input-disabled-border-color, #eee);
+          cursor: default;
+        }
+        .multiple.errored {
+          border-color: var(--dile-input-error-border-color, #c00);
+          background-color: var(--dile-input-error-background-color, var(--dile-input-background-color, #fff));
+        }
+        .multiple input {
+          flex: 1 1 4rem;
+          width: auto;
+          min-width: 4rem;
+          padding: 0;
+          border: none;
+          border-radius: 0;
+          outline: none;
+          font-size: 1em;
+          background: none;
+        }
+        .chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          box-sizing: border-box;
+          max-width: 100%;
+          padding: var(--dile-combobox-chip-padding, 0 6px);
+          border-radius: var(--dile-combobox-chip-border-radius, 3px);
+          font-size: var(--dile-combobox-chip-font-size, 0.875em);
+          color: var(--dile-combobox-chip-color, #303030);
+          background-color: var(--dile-combobox-chip-background-color, #e5e5e5);
+          cursor: default;
+          --dile-icon-size: 1.1em;
+          --dile-icon-color: currentColor;
+        }
+        .chip span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .chip button {
+          flex: none;
+          /* A bigger area for the pointer, without changing the size of the chip. */
+          padding: 4px;
+          margin: -4px;
+          color: inherit;
+        }
+        .buttons {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-end: 6px;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          --dile-icon-size: var(--dile-combobox-icon-size, 20px);
+          --dile-icon-color: currentColor;
+        }
+        button {
+          display: flex;
+          margin: 0;
+          padding: 0;
+          border: none;
+          border-radius: 3px;
+          background: none;
+          color: var(--dile-combobox-icon-color, var(--dile-input-color, #303030));
+          cursor: pointer;
+        }
+        button:disabled {
+          opacity: 0.5;
+          cursor: default;
+        }
+        button:focus-visible {
+          outline: 2px solid var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
+          outline-offset: 1px;
+        }
+        #overlay {
+          display: none;
+          position: absolute;
+          box-sizing: border-box;
+          z-index: var(--dile-combobox-panel-z-index, var(--dile-menu-overlay-z-index, 999));
+          min-width: min(var(--dile-combobox-panel-min-width, 0px), calc(100vw - 25px));
+          max-height: var(--dile-combobox-panel-max-height, 260px);
+          overflow-y: auto;
+          padding: var(--dile-combobox-panel-padding, 0.25rem 0);
+          color: var(--dile-combobox-panel-color, var(--dile-menu-overlay-color, #303030));
+          background-color: var(--dile-combobox-panel-background-color, var(--dile-menu-overlay-background-color, #fff));
+          border-radius: var(--dile-combobox-panel-border-radius, var(--dile-menu-overlay-border-radius, 5px));
+          box-shadow: var(--dile-combobox-panel-box-shadow, var(--dile-menu-overlay-box-shadow, 0 0 20px rgba(102, 102, 102, 0.5)));
+          opacity: 0;
+          pointer-events: none;
+          transition: var(--dile-combobox-panel-transition, ease 0.2s);
+          transition-property: transform, opacity;
+          transform: translateY(-6px);
+          /* Inherited by the options: space for the check mark of the chosen one. */
+          --_dile-menu-indicator-display: none;
+          --_dile-menu-group-default-indent: 0.75rem;
+        }
+        #overlay.check-mark {
+          --_dile-menu-indicator-display: block;
+          /* The space of the check mark already indents the options. */
+          --_dile-menu-group-default-indent: 0px;
+        }
+        #overlay.opened {
+          opacity: 1;
+          pointer-events: auto;
+          transform: none;
+        }
+        #list[hidden] {
+          display: none;
+        }
+        ::slotted([data-filtered-out]) {
+          display: none !important;
+        }
+        .empty {
+          padding: var(--dile-combobox-empty-padding, 0.5rem 0.75rem);
+          font-size: var(--dile-menu-item-font-size, 0.875rem);
+        }
+        .visually-hidden {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          #overlay {
+            transition: none;
+          }
+        }
+      `,
+    ];
+  }
+
+  constructor() {
+    super();
+    this.required = false;
+    this.disabled = false;
+    this.readonly = false;
+    this.placeholder = '';
+    this.checkMark = false;
+    // Closer to the field than the default gap of DileOverlay.
+    this.moveTop = -8;
+    this.multiple = false;
+    this._chips = [];
+    this._removedText = '';
+    this._text = '';
+    this._highlighted = null;
+    this._noResults = false;
+    this._formDisabled = false;
+    /** True from the first keystroke until an option is chosen or the panel closes. */
+    this._typing = false;
+    this._syncPending = false;
+    this._ownOptions = [];
+    this._ownClick = false;
+    this._pointer = '';
+    this._observer = new MutationObserver(() => this._syncOptions());
+    this.addEventListener('click', this._onHostClick);
+    /** @private */
+    this.internals = this.attachInternals();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this._observer.observe(this, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    if (this.hasUpdated) {
+      this._syncOptions();
+    }
+  }
+
+  disconnectedCallback() {
+    this._dismiss();
+    super.disconnectedCallback();
+    this._observer.disconnect();
+  }
+
+  willUpdate(changedProperties) {
+    super.willUpdate?.(changedProperties);
+    if (this.multiple) {
+      if (!Array.isArray(this.value)) {
+        this.value = this._values;
+      }
+    } else if (Array.isArray(this.value)) {
+      this.value = this._values[0] ?? '';
+    }
+    if (!this.hasUpdated || changedProperties.has('value') || changedProperties.has('multiple')) {
+      this._typing = false;
+      this._syncOptions();
+    }
+  }
+
+  firstUpdated(changedProperties) {
+    super.firstUpdated(changedProperties);
+    this._defaultValue = this.value;
+  }
+
+  updated(changedProperties) {
+    super.updated?.(changedProperties);
+    if (changedProperties.has('value')) {
+      this._syncFormValue();
+      if (this._initialized) {
+        this.emitChange();
+      }
+    } else if (changedProperties.has('name') && this.multiple) {
+      // The entries of several values carry the name.
+      this._syncFormValue();
+    }
+    this._initialized = true;
+    if (this.opened && !this._editable) {
+      this._dismiss();
+    }
+    // An id can't reference the options from here: they are out of this shadow root.
+    if (changedProperties.has('_highlighted') && this._supportsElementReferences) {
+      this.el.ariaActiveDescendantElement = this._highlighted;
+    }
+  }
+
+  render() {
+    const opened = this.opened;
+    const clearable = this._editable && !this.required && !this.isEmpty();
+    const ariaLabel = ifDefined(this.label || this.accessibleLabel || undefined);
+    const chips = this.multiple ? this._chips : [];
+    const describedBy = [chips.length ? 'chosen' : '', this.message ? FIELD_MESSAGE_ID : ''].filter(Boolean).join(' ');
+    const fieldClass = [
+      clearable ? 'clearable' : '',
+      this.multiple ? 'multiple' : '',
+      this.isDisabled ? 'disabled' : '',
+      this.errored ? 'errored' : '',
+    ].filter(Boolean).join(' ');
+    return html`
+      ${this.label ? html`<label for="input" class="field-label">${this.label}</label>` : ''}
+      <div id="trigger" part="field" class="${fieldClass}" @mousedown="${this._onFieldMousedown}" @click="${this._onFieldClick}">
+        ${chips.map((chip) => this._chipTemplate(chip))}
+        ${chips.length ? html`<span id="chosen" hidden>${chips.map((chip) => chip.text).join(', ')}</span>` : ''}
+        <input
+          id="input"
+          part="input"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          aria-expanded="${opened ? 'true' : 'false'}"
+          aria-controls="list"
+          aria-label="${ifDefined(this.label ? undefined : this.accessibleLabel || undefined)}"
+          aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
+          aria-required="${ifDefined(this.required ? 'true' : undefined)}"
+          aria-describedby="${ifDefined(describedBy || undefined)}"
+          class="${this.errored ? 'errored' : ''}"
+          placeholder="${chips.length ? '' : this.placeholder}"
+          ?disabled="${this.isDisabled}"
+          ?readonly="${this.readonly}"
+          .value="${this._text}"
+          @input="${this._onInput}"
+          @click="${this._onInputClick}"
+          @keydown="${this._onKeydown}"
+          @focusout="${this.close}"
+        >
+        <div class="buttons" @mousedown="${this._keepFocus}">
+          ${clearable
+            ? html`<button
+                type="button"
+                part="clear-button"
+                aria-label="${this.clearSelectionLabel ?? dileText(this, 'select.clearSelection')}"
+                @click="${this._onClear}"
+              ><dile-icon icon="material.clear" aria-hidden="true"></dile-icon></button>`
+            : ''}
+          <button
+            type="button"
+            part="toggle-button"
+            tabindex="-1"
+            aria-hidden="true"
+            ?disabled="${!this._editable}"
+            @click="${this._onToggle}"
+          ><dile-icon icon="material.expand-more"></dile-icon></button>
+        </div>
+      </div>
+      <div id="overlay" part="panel" class="${this._overlayClass} ${this.checkMark ? 'check-mark' : ''}" @mousedown="${this._keepFocus}">
+        <div
+          id="list"
+          role="listbox"
+          aria-multiselectable="${ifDefined(this.multiple ? 'true' : undefined)}"
+          aria-label="${ariaLabel}"
+          ?hidden="${this._noResults}"
+          @mousemove="${this._onPointerMove}"
+        >
+          <slot @slotchange="${this._syncOptions}"></slot>
+        </div>
+        ${this._noResults ? html`<div class="empty" part="empty">${this._emptyText}</div>` : ''}
+      </div>
+      <div class="visually-hidden" role="status">${this._announcement}</div>
+      ${this.messageTemplate}
+    `;
+  }
+
+  _chipTemplate({ value, text }) {
+    return html`
+      <span class="chip" part="chip">
+        <span>${text}</span>
+        ${this._editable
+          ? html`<button
+              type="button"
+              part="chip-button"
+              tabindex="-1"
+              aria-label="${dileText(this, 'chip.remove')} ${text}"
+              @click="${() => this._remove(value)}"
+            ><dile-icon icon="material.clear" aria-hidden="true"></dile-icon></button>`
+          : ''}
+      </span>
+    `;
+  }
+
+  /** The `dile-menu-item` elements with the options. */
+  get options() {
+    return this._content.flatMap((element) =>
+      element.matches(ITEM_SELECTOR) ? [element] : [...element.querySelectorAll(ITEM_SELECTOR)]);
+  }
+
+  /** The option of the current `value`, or `undefined`. With `multiple`, the first one. */
+  get selectedOption() {
+    return this.selectedOptions[0];
+  }
+
+  /** The options of the current `value`, in the order in which they were chosen. */
+  get selectedOptions() {
+    const options = this.options;
+    return this._values.map((value) => options.find((option) => option.value === value)).filter(Boolean);
+  }
+
+  /** Whether the panel is opened or opening. Read-only. */
+  get opened() {
+    return this._opening || this._overlayClass === 'opened';
+  }
+
+  /** `true` when the field is disabled by its own property or by a disabled ancestor fieldset. */
+  get isDisabled() {
+    return this.disabled || this._formDisabled;
+  }
+
+  /** The native `<input>`, or `null` before the first render. */
+  get el() {
+    return this.shadowRoot?.getElementById('input') ?? null;
+  }
+
+  /** Returns `true` when there is no value. */
+  isEmpty() {
+    return !this._values.length;
+  }
+
+  /** Removes the value, or all the values with `multiple`. */
+  clear() {
+    this.value = this.multiple ? [] : '';
+    // Also when there was no value, only a text being typed.
+    this._typing = false;
+    this._syncOptions();
+  }
+
+  /**
+   * Moves the focus to the field, without opening the panel. Waits for the first render if needed.
+   * @param {FocusOptions} [options] - Native focus options.
+   */
+  focus(options) {
+    if (this.el) {
+      this.el.focus(options);
+    } else {
+      this.updateComplete.then(() => this.el?.focus(options));
+    }
+  }
+
+  /** Opens the panel with all the options, unless the field is disabled or readonly. */
+  open() {
+    if (this.opened || !this._editable) {
+      return;
+    }
+    this._filter();
+    super.open();
+    // The chips can change the height of the field, and then the panel has to move.
+    this._resizeObserver?.observe(this.trigger);
+    // With several options, highlighting a chosen one would make Enter remove it.
+    const current = this.multiple ? undefined : this.selectedOption;
+    this._highlight(this._navigable.find((option) => option === current) ?? null, { scroll: true });
+  }
+
+  /** Closes the panel. A typed text without choosing an option is replaced by the one of the current option, or removes the value if the field was emptied. */
+  close() {
+    if (!this.opened) {
+      return;
+    }
+    if (!this.multiple && this._typing && !this._text.trim()) {
+      this._pick([]);
+    }
+    this._dismiss();
+  }
+
+  /** Width of the field, because the panel has a fixed position. */
+  updatePosition() {
+    this.overlay.style.width = `${this.trigger.getBoundingClientRect().width}px`;
+    super.updatePosition();
+  }
+
+  /** A click in the component itself doesn't close it, but it does close the other overlays. */
+  closeFromDocumentClick() {
+    if (!this._ownClick) {
+      super.closeFromDocumentClick();
+    }
+  }
+
+  /** Called by the browser when an ancestor fieldset is disabled or enabled. */
+  formDisabledCallback(disabled) {
+    this._formDisabled = disabled;
+  }
+
+  /** Called by the browser when the owner form is reset: restores the initial value. */
+  formResetCallback() {
+    super.formResetCallback?.();
+    this._dismiss();
+    this.value = this._defaultValue;
+    this.clearError();
+  }
+
+  /** Called by the browser when it restores the form, for example after going back to the page. */
+  formStateRestoreCallback(state) {
+    this.value = state instanceof FormData ? [...state.values()] : state ?? '';
+  }
+
+  /** The current value, always as an array of strings. */
+  get _values() {
+    let values = this.value;
+    if (!Array.isArray(values)) {
+      values = this.multiple ? String(values ?? '').split(',').map((value) => value.trim()) : [values];
+    }
+    return values.filter((value) => value !== undefined && value !== null && value !== '').map(String);
+  }
+
+  get _editable() {
+    return !this.isDisabled && !this.readonly;
+  }
+
+  get _supportsElementReferences() {
+    return 'ariaActiveDescendantElement' in Element.prototype;
+  }
+
+  get _emptyText() {
+    return this.emptyMessage ?? dileText(this, 'select.empty');
+  }
+
+  /** Text of the live region. The highlighted option is only there when the browser can't reference it. */
+  get _announcement() {
+    if (!this.opened) {
+      return this._removedText;
+    }
+    if (this._noResults) {
+      return this._emptyText;
+    }
+    return this._highlighted && !this._supportsElementReferences ? this._textOf(this._highlighted) : this._removedText;
+  }
+
+  /** Elements of the slot, also the ones that a wrapper component passes through its own slot. */
+  get _content() {
+    const slot = this.shadowRoot?.querySelector('slot');
+    return slot ? slot.assignedElements({ flatten: true }) : [...this.children];
+  }
+
+  /** Options that can be highlighted. */
+  get _navigable() {
+    return this.options.filter((option) => !option.disabled && this._isVisible(option));
+  }
+
+  _isVisible(option) {
+    if (option.hasAttribute(FILTERED_OUT)) {
+      return false;
+    }
+    const hidden = option.closest('[hidden]');
+    // A hidden ancestor of the combobox says nothing about its options.
+    return !hidden || hidden.contains(this);
+  }
+
+  _textOf(option) {
+    return (option?.label || option?.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  /** Called by the options when one of their properties changes. In a long list they all change at once. */
+  _onOptionChanged() {
+    if (!this._syncPending) {
+      this._syncPending = true;
+      queueMicrotask(() => {
+        this._syncPending = false;
+        this._syncOptions();
+      });
+    }
+  }
+
+  /** Takes the options as its own and updates everything that depends on them. */
+  _syncOptions() {
+    const selected = this.multiple ? this.selectedOptions : this.selectedOptions.slice(0, 1);
+    const options = this.options;
+    for (const option of this._ownOptions) {
+      if (!options.includes(option) && option._optionHost === this) {
+        // Out of the combobox it is an item of a menu again.
+        option._optionHost = null;
+        option._selected = false;
+        option.removeAttribute(FILTERED_OUT);
+        option.removeAttribute(HIGHLIGHTED);
+      }
+    }
+    this._ownOptions = options;
+    for (const option of options) {
+      option._optionHost = this;
+      option._selected = selected.includes(option);
+    }
+    for (const divider of this._find(DIVIDER_SELECTOR)) {
+      // A listbox can't contain separators.
+      divider.setAttribute('aria-hidden', 'true');
+    }
+    this._chips = this.multiple ? selected.map((option) => ({ value: option.value, text: this._textOf(option) })) : [];
+    if (!this._typing) {
+      this._text = this._currentText;
+    }
+    if (this.opened) {
+      this._filter();
+      if (!this._navigable.includes(this._highlighted)) {
+        this._highlight(this._typing ? this._firstMatch : null);
+      }
+    }
+  }
+
+  /** Text of the field when the user is not typing. The chips already show the options of `multiple`. */
+  get _currentText() {
+    return this.multiple ? '' : this._textOf(this.selectedOption);
+  }
+
+  _find(selector) {
+    return this._content.flatMap((element) =>
+      [...(element.matches(selector) ? [element] : []), ...element.querySelectorAll(selector)]);
+  }
+
+  /** Text to search, empty when all the options have to be shown. */
+  get _keyword() {
+    return this._typing ? normalize(this._text).trim() : '';
+  }
+
+  /** Option highlighted while typing, so Enter chooses it. */
+  get _firstMatch() {
+    return this._keyword ? this._navigable[0] ?? null : null;
+  }
+
+  /** Hides the options that don't match the typed text, and the groups and dividers left without options. */
+  _filter() {
+    const keyword = this._keyword;
+    const options = this.options;
+    for (const option of options) {
+      const matches = !keyword || normalize(`${option.label} ${option.textContent}`.replace(/\s+/g, ' ')).includes(keyword);
+      option.toggleAttribute(FILTERED_OUT, !matches);
+    }
+    const visible = options.filter((option) => this._isVisible(option));
+    for (const group of this._find(GROUP_SELECTOR)) {
+      group.toggleAttribute(FILTERED_OUT, Boolean(keyword) && !visible.some((option) => group.contains(option)));
+    }
+    // A divider is only shown between two visible options, once.
+    let pending = null;
+    let anyBefore = false;
+    for (const element of this._find(`${ITEM_SELECTOR}, ${DIVIDER_SELECTOR}`)) {
+      if (element.matches(DIVIDER_SELECTOR)) {
+        element.toggleAttribute(FILTERED_OUT, Boolean(keyword));
+        pending ??= anyBefore ? element : null;
+      } else if (this._isVisible(element)) {
+        pending?.removeAttribute(FILTERED_OUT);
+        pending = null;
+        anyBefore = true;
+      }
+    }
+    this._noResults = !visible.length;
+  }
+
+  _highlight(option, { scroll = false } = {}) {
+    this._highlighted?.removeAttribute(HIGHLIGHTED);
+    option?.setAttribute(HIGHLIGHTED, '');
+    this._highlighted = option;
+    if (option && scroll) {
+      option.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  /** Closes the panel and discards the typed text. */
+  _dismiss() {
+    if (!this.opened) {
+      return;
+    }
+    // The options stay filtered until the next opening, to not change while the panel fades out.
+    this._typing = false;
+    this._text = this._currentText;
+    this._highlight(null);
+    super.close();
+  }
+
+  /** Sets the values chosen by the user: without `multiple`, one or none. */
+  _pick(values) {
+    this._removedText = '';
+    if (this.hideErrorOnInput && this.errored) {
+      this.clearError();
+    }
+    if (sameValue(this._values, values)) {
+      return;
+    }
+    this.value = this.multiple ? values : values[0] ?? '';
+    // Now, without waiting for the render: the form can be submitted right after.
+    this._syncFormValue();
+    this.updateValidity();
+    this.dispatchEvent(new CustomEvent('dile-combobox-changed', {
+      bubbles: true,
+      composed: true,
+      detail: { name: this.name, value: this.value, text: this.selectedOptions.map((option) => this._textOf(option)).join(', ') },
+    }));
+  }
+
+  _syncFormValue() {
+    const values = this._values;
+    if (!this.multiple) {
+      this.internals.setFormValue(values[0] ?? null);
+      return;
+    }
+    // One entry per value, like a native <select multiple>.
+    const data = new FormData();
+    if (this.name) {
+      values.forEach((value) => data.append(this.name, value));
+    }
+    this.internals.setFormValue(data);
+  }
+
+  _choose(option) {
+    if (!this.multiple) {
+      this._pick(option.value === '' ? [] : [option.value]);
+      this._dismiss();
+      return;
+    }
+    const values = this._values;
+    if (option.value === '') {
+      this._pick([]);
+    } else if (values.includes(option.value)) {
+      this._pick(values.filter((value) => value !== option.value));
+    } else {
+      this._pick([...values, option.value]);
+    }
+    // Ready to search the next one.
+    this._typing = false;
+    this._syncOptions();
+    this._highlight(option, { scroll: true });
+  }
+
+  /** Removes one of the values of `multiple`. */
+  _remove(value) {
+    const text = this._chips.find((chip) => chip.value === value)?.text;
+    this._pick(this._values.filter((item) => item !== value));
+    this._removedText = dileText(this, 'combobox.removed', { name: text });
+    this.focus();
+  }
+
+  /** Called by the options when the user clicks them. The disabled ones don't. */
+  _onOptionClick(option) {
+    if (this._editable) {
+      this._choose(option);
+    }
+  }
+
+  _onHostClick() {
+    this._ownClick = true;
+    setTimeout(() => {
+      this._ownClick = false;
+    });
+  }
+
+  /** The focus stays in the field when the user clicks the buttons or the panel. */
+  _keepFocus(e) {
+    e.preventDefault();
+  }
+
+  /** The empty space of the field with chips works like the input. */
+  _onFieldMousedown(e) {
+    if (this.multiple && e.target !== this.el) {
+      e.preventDefault();
+    }
+  }
+
+  _onFieldClick(e) {
+    if (this.multiple && e.target === e.currentTarget && this._editable) {
+      this.focus();
+      this._onInputClick();
+    }
+  }
+
+  _onInput(e) {
+    this._removedText = '';
+    this._text = e.target.value;
+    if (this.hideErrorOnInput && this.errored) {
+      this.clearError();
+    }
+    this.open();
+    this._typing = true;
+    this._filter();
+    this._highlight(this._firstMatch, { scroll: true });
+  }
+
+  _onInputClick() {
+    if (this.opened || !this._editable) {
+      return;
+    }
+    this._openToSearch();
+  }
+
+  /** Opens the panel with the text selected, so typing replaces the one of the current option. A second click places the caret. */
+  _openToSearch() {
+    this.open();
+    this.el.select();
+  }
+
+  _onToggle() {
+    this.focus();
+    if (this.opened) {
+      this.close();
+    } else {
+      this._openToSearch();
+    }
+  }
+
+  _onClear() {
+    // Before removing the value, which removes the button that could have the focus.
+    this.focus();
+    this._typing = false;
+    this._pick([]);
+    this._dismiss();
+  }
+
+  /** The highlighted option follows the pointer, only when it really moves: a scroll also dispatches the event. */
+  _onPointerMove(e) {
+    const pointer = `${e.clientX},${e.clientY}`;
+    if (pointer === this._pointer) {
+      return;
+    }
+    this._pointer = pointer;
+    const option = e.target.closest(ITEM_SELECTOR);
+    if (option && option !== this._highlighted && this._navigable.includes(option)) {
+      this._highlight(option);
+    }
+  }
+
+  _onKeydown(e) {
+    // Keys of an input method editor.
+    if (e.isComposing || e.defaultPrevented || (!this._editable && e.key !== 'Enter')) {
+      return;
+    }
+    switch (e.key) {
+      case 'ArrowDown':
+      case 'ArrowUp':
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+          e.preventDefault();
+          this._move(e.key === 'ArrowDown' ? 1 : -1, e.altKey);
+        }
+        break;
+      case 'Enter':
+        if (!this.opened) {
+          this._submitForm();
+          return;
+        }
+        e.preventDefault();
+        if (this._highlighted) {
+          this._choose(this._highlighted);
+        } else {
+          this.close();
+        }
+        break;
+      case 'Backspace':
+        // Not while the key is held down to delete the text.
+        if (this.multiple && !this._text && !e.repeat && this._chips.length) {
+          e.preventDefault();
+          this._remove(this._chips[this._chips.length - 1].value);
+        }
+        break;
+      case 'Escape':
+        if (this.opened) {
+          // Only the panel closes, not the modal or the overlay that contains the field.
+          e.preventDefault();
+          e.stopPropagation();
+          this._dismiss();
+        }
+        break;
+    }
+  }
+
+  _move(step, onlyToggle) {
+    if (!this.opened) {
+      this._openToSearch();
+      if (this._highlighted || onlyToggle) {
+        return;
+      }
+    } else if (onlyToggle) {
+      if (step < 0) {
+        this.close();
+      }
+      return;
+    }
+    const options = this._navigable;
+    const index = options.indexOf(this._highlighted);
+    const next = index === -1 ? (step > 0 ? 0 : options.length - 1) : (index + step + options.length) % options.length;
+    this._highlight(options[next] ?? null, { scroll: true });
+  }
+
+  /** Enter submits the form like in a native input: the browser doesn't do it for an input in a shadow root. */
+  _submitForm() {
+    const form = this.internals.form;
+    if (!form) {
+      return;
+    }
+    const controls = [...form.elements];
+    const submitter = controls.find((control) => control.type === 'submit');
+    if (submitter) {
+      if (!submitter.matches(':disabled')) {
+        // dile-button submits from its inner button: a click on the element itself does nothing.
+        (submitter.shadowRoot?.querySelector('button') ?? submitter).click();
+      }
+    } else if (controls.filter((control) => !control.matches('button, fieldset, output, dile-button')).length === 1) {
+      // Without a submit button, only a form with one field is submitted.
+      form.requestSubmit();
+    }
+  }
+}

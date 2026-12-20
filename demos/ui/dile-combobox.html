@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-combobox component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module">
+    import "@dile/ui/components/combobox/combobox.js";
+    import "@dile/ui/components/button/button.js";
+    import "@dile/ui/components/icon/icon.js";
+    import "@dile/iconlib/lucide-icons/list.js";
+    import "@dile/iconlib/lucide-icons/layout-grid.js";
+    import "@dile/iconlib/lucide-icons/map.js";
+
+    document.getElementById('events').addEventListener('dile-combobox-changed', (e) => {
+      document.getElementById('log').textContent = JSON.stringify(e.detail);
+    });
+
+    const multipleForm = document.getElementById('multiple-form');
+    multipleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('multiple-data').textContent = `countries: ${new FormData(multipleForm).getAll('countries').join(', ')}`;
+    });
+
+    const form = document.getElementById('form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('data').textContent = JSON.stringify(Object.fromEntries(new FormData(form)));
+    });
+
+    document.getElementById('add').addEventListener('click', () => {
+      const option = document.createElement('dile-menu-item');
+      const number = document.getElementById('dynamic').options.length + 1;
+      option.value = String(number);
+      option.textContent = `Option ${number}`;
+      document.getElementById('dynamic').append(option);
+    });
+  </script>
+  <style>
+    dile-combobox {
+      max-width: 420px;
+    }
+    small {
+      display: block;
+      opacity: 0.7;
+      font-weight: normal;
+    }
+    .styled {
+      --dile-input-border-radius: 2rem;
+      --dile-input-padding: 0.5rem 1rem;
+      --dile-combobox-panel-background-color: #1e293b;
+      --dile-combobox-panel-color: #cbd5e1;
+      --dile-combobox-panel-border-radius: 0.8rem;
+      --dile-combobox-panel-padding: 0.4rem;
+      --dile-menu-item-border-radius: 0.5rem;
+      --dile-menu-item-hover-color: #fff;
+      --dile-menu-item-hover-background-color: #7b1fa2;
+      --dile-menu-item-selected-background-color: #334155;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>dile-combobox component</h1>
+
+    <h2>Default</h2>
+    <dile-combobox label="Country" placeholder="Search...">
+      <dile-menu-item value="es">España</dile-menu-item>
+      <dile-menu-item value="fr">France</dile-menu-item>
+      <dile-menu-item value="it">Italia</dile-menu-item>
+      <dile-menu-item value="pt" disabled>Portugal (disabled)</dile-menu-item>
+      <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+    </dile-combobox>
+
+    <h2>Groups, dividers and initial value</h2>
+    <dile-combobox label="Country" value="ar">
+      <dile-menu-group label="Europe">
+        <dile-menu-item value="es">España</dile-menu-item>
+        <dile-menu-item value="fr">France</dile-menu-item>
+        <dile-menu-item value="it">Italia</dile-menu-item>
+      </dile-menu-group>
+      <dile-menu-divider></dile-menu-divider>
+      <dile-menu-group label="America">
+        <dile-menu-item value="ar">Argentina</dile-menu-item>
+        <dile-menu-item value="br">Brasil</dile-menu-item>
+        <dile-menu-item value="mx">México</dile-menu-item>
+      </dile-menu-group>
+    </dile-combobox>
+
+    <h2>With check mark</h2>
+    <dile-combobox check-mark label="Country" value="fr">
+      <dile-menu-item value="es">España</dile-menu-item>
+      <dile-menu-item value="fr">France</dile-menu-item>
+      <dile-menu-item value="it">Italia</dile-menu-item>
+    </dile-combobox>
+
+    <h2>Multiple, in a native form</h2>
+    <form id="multiple-form">
+      <dile-combobox multiple required name="countries" label="Countries" placeholder="Search..." value="es,fr">
+        <dile-menu-item value="es">España</dile-menu-item>
+        <dile-menu-item value="fr">France</dile-menu-item>
+        <dile-menu-item value="it">Italia</dile-menu-item>
+        <dile-menu-item value="pt">Portugal</dile-menu-item>
+        <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+      </dile-combobox>
+      <dile-button type="submit">Send</dile-button>
+      <dile-button type="reset">Reset</dile-button>
+      <p id="multiple-data"></p>
+    </form>
+
+    <h2>Multiple with check mark</h2>
+    <dile-combobox multiple check-mark label="Languages">
+      <dile-menu-item value="en">English</dile-menu-item>
+      <dile-menu-item value="es">Español</dile-menu-item>
+      <dile-menu-item value="fr">Français</dile-menu-item>
+    </dile-combobox>
+
+    <h2>Icons, descriptions and events</h2>
+    <dile-combobox id="events" name="view" label="View" value="grid">
+      <dile-menu-item value="list" label="List">
+        <dile-icon icon="lucide.list"></dile-icon>
+        <span>List <small>One row per element</small></span>
+      </dile-menu-item>
+      <dile-menu-item value="grid" label="Grid">
+        <dile-icon icon="lucide.layout-grid"></dile-icon>
+        <span>Grid <small>Cards in columns</small></span>
+      </dile-menu-item>
+      <dile-menu-item value="map" label="Map">
+        <dile-icon icon="lucide.map"></dile-icon>
+        <span>Map <small>The elements in their place</small></span>
+      </dile-menu-item>
+    </dile-combobox>
+    <p id="log">Choose a view</p>
+
+    <h2>Native form</h2>
+    <form id="form">
+      <dile-combobox name="language" label="Language" placeholder="Search..." required>
+        <dile-menu-item value="en">English</dile-menu-item>
+        <dile-menu-item value="es">Español</dile-menu-item>
+        <dile-menu-item value="fr">Français</dile-menu-item>
+      </dile-combobox>
+      <dile-button type="submit">Send</dile-button>
+      <dile-button type="reset">Reset</dile-button>
+      <p id="data"></p>
+    </form>
+
+    <h2>Options added later</h2>
+    <dile-combobox id="dynamic" label="Option" value="3">
+      <dile-menu-item value="1">Option 1</dile-menu-item>
+      <dile-menu-item value="2">Option 2</dile-menu-item>
+    </dile-combobox>
+    <dile-button id="add">Add option</dile-button>
+
+    <h2>Disabled, readonly and errored</h2>
+    <dile-combobox label="Disabled" disabled value="1">
+      <dile-menu-item value="1">Option 1</dile-menu-item>
+    </dile-combobox>
+    <dile-combobox label="Readonly" readonly value="1">
+      <dile-menu-item value="1">Option 1</dile-menu-item>
+    </dile-combobox>
+    <dile-combobox label="Errored" errored message="Choose an option" hideErrorOnInput>
+      <dile-menu-item value="1">Option 1</dile-menu-item>
+      <dile-menu-item value="2">Option 2</dile-menu-item>
+    </dile-combobox>
+
+    <h2>Styled</h2>
+    <dile-combobox class="styled" accessibleLabel="Size" placeholder="Size" value="m">
+      <dile-menu-item value="s">Small</dile-menu-item>
+      <dile-menu-item value="m">Medium</dile-menu-item>
+      <dile-menu-item value="l">Large</dile-menu-item>
+    </dile-combobox>
+  </div>
+</body>
+
+</html>

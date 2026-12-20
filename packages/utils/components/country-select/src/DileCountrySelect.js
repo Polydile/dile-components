@@ -2,14 +2,16 @@ import { html, css, LitElement } from 'lit';
 import { getCountries } from './countriesData.js';
 import { resolveLanguageCode } from '@dile/ui/lib/language/language.js';
 import '@dile/ui/components/select/select.js';
+import '@dile/ui/components/combobox/combobox.js';
 import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 
 /**
  * Select of countries, built on `dile-select`, with country names in English or Spanish.
  * The value is the ISO 3166-1 alpha-2 code of the country. Form associated: the value is sent
  * in native form submissions under `name`. It accepts the custom properties of `dile-select`.
+ * With `searchable` it is built on `dile-combobox` instead, to find the country by typing.
  *
- * @fires dile-country-changed - On every `element-changed` of the inner `dile-select`: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` is set). `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
+ * @fires dile-country-changed - On every `element-changed` of the inner `dile-select`: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` or `searchable` is set). `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
  * @fires country-changed - Deprecated: same as `dile-country-changed`, dispatched too during 4.x. Removed in the next major version.
  * @fires element-changed - Dispatched by the inner `dile-select` when the selection changes; it bubbles out of the shadow DOM, so it is heard on this element. `detail`: `{ name, value }`: the `name` of the field and the ISO code of the selected country.
  */
@@ -46,6 +48,8 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
       quietOnStart: { type: Boolean },
       /** Clears the error state and message when the user changes the selection. */
       hideErrorOnInput: { type: Boolean },
+      /** Uses a `dile-combobox` instead of a `dile-select`, so the user can type to find the country. Reflected. */
+      searchable: { type: Boolean, reflect: true },
       /** ISO codes of the countries listed first, separated by `|` (e.g. `"ES|US|FR"`). A separator is shown after them. */
       priorityCountries: { type: String, attribute: 'priority-countries' },
     };
@@ -61,6 +65,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     this.quietOnStart = false;
     this.hideErrorOnInput = false;
     this.priorityCountries = '';
+    this.searchable = false;
     this.selectChanged = this.selectChanged.bind(this);
     /** @private ElementInternals of the form associated element. */
     this.internals = this.attachInternals();
@@ -137,35 +142,31 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     return [...orderedPriority, ...otherCountries];
   }
 
-  render() {
+  /** @private Returns the priority countries and the rest, as two lists. */
+  _getCountryGroups() {
     const countries = this.getOrderedCountries();
-    const texts = this.getTexts();
-    const label = this.label || texts.label;
-    const hasPriority = this.priorityCountries && this.priorityCountries.trim().length > 0;
-    
-    let optionsHtml;
-    if (hasPriority) {
-      const priorityIsos = this.priorityCountries.split('|').map(iso => iso.trim().toUpperCase());
-      const priorityCountriesList = countries.filter(c => priorityIsos.includes(c.iso));
-      const otherCountries = countries.filter(c => !priorityIsos.includes(c.iso));
-      
-      optionsHtml = html`
-        ${priorityCountriesList.map(country => html`<option value="${country.iso}">${country.name}</option>`)}
-        <option disabled>———————————————————</option>
-        ${otherCountries.map(country => html`<option value="${country.iso}">${country.name}</option>`)}
-      `;
-    } else {
-      optionsHtml = html`
-        ${countries.map(country => html`<option value="${country.iso}">${country.name}</option>`)}
-      `;
-    }
+    const priorityIsos = (this.priorityCountries || '').split('|').map(iso => iso.trim().toUpperCase());
+    return [
+      countries.filter(country => priorityIsos.includes(country.iso)),
+      countries.filter(country => !priorityIsos.includes(country.iso)),
+    ];
+  }
 
+  render() {
+    return this.searchable ? this._comboboxTemplate : this._selectTemplate;
+  }
+
+  get _selectTemplate() {
+    const texts = this.getTexts();
+    const [priority, others] = this._getCountryGroups();
+    const hasPriority = this.priorityCountries && this.priorityCountries.trim().length > 0;
+    const optionTemplate = country => html`<option value="${country.iso}">${country.name}</option>`;
     return html`
       <dile-select 
           value="${this.value || ''}"
           ?quietOnStart=${this.quietOnStart}
           name="${this.name}" 
-          label="${label}" 
+          label="${this.label || texts.label}" 
           ?errored=${this.errored} 
           ?required=${this.required}
           ?hideErrorOnInput=${this.hideErrorOnInput}
@@ -174,10 +175,51 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
       >
         <select slot="select">
           <option value="">${texts.placeholder}</option>
-          ${optionsHtml}
+          ${priority.map(optionTemplate)}
+          ${hasPriority ? html`<option disabled>———————————————————</option>` : ''}
+          ${others.map(optionTemplate)}
         </select>
       </dile-select>
     `;
+  }
+
+  get _comboboxTemplate() {
+    const texts = this.getTexts();
+    const [priority, others] = this._getCountryGroups();
+    const optionTemplate = country => html`<dile-menu-item value="${country.iso}">${country.name}</dile-menu-item>`;
+    // lang: the texts of the combobox in the language of the countries.
+    return html`
+      <dile-combobox
+          lang="${this.resolvedLanguage}"
+          .value=${this.value || ''}
+          name="${this.name}"
+          label="${this.label || texts.label}"
+          placeholder="${texts.placeholder}"
+          ?required=${this.required}
+          .errored=${this.errored}
+          .message=${this.message || ''}
+          @input=${this._hideError}
+          @dile-combobox-changed=${this._comboboxChanged}
+          @element-changed=${this.selectChanged}
+      >
+        ${priority.map(optionTemplate)}
+        ${priority.length ? html`<dile-menu-divider></dile-menu-divider>` : ''}
+        ${others.map(optionTemplate)}
+      </dile-combobox>
+    `;
+  }
+
+  /** @private The event is internal: this component has its own ones. */
+  _comboboxChanged(e) {
+    e.stopPropagation();
+    this._hideError();
+  }
+
+  _hideError() {
+    if (this.hideErrorOnInput && this.errored) {
+      this.errored = false;
+      this.message = '';
+    }
   }
 
   /** @private Handles the change of the inner select. */

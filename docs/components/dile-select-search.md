@@ -11,6 +11,8 @@ tags: forms
 
 Searchable select for a fixed set of options. Like [dile-select](/components/dile-select/), the options are declared through a native `<select>` element placed inside the component (`<select slot="select">`). Like [dile-select-ajax-overlay](/components/dile-select-ajax-overlay/), the user types in a search field and picks one of the matching options from a floating popup.
 
+For options with rich content written as markup, like descriptions, groups and dividers, see [dile-combobox](/components/dile-combobox/).
+
 The filtering is done locally (no requests), so results appear instantly. It's a good fit for long but known lists: countries, phone prefixes, currencies, languages...
 
 `dile-select-search` and `dile-select-ajax-overlay` share the same base class (`DileSelectSearchableBase`), so they look and behave the same way: same search field, keyboard navigation, read-only selected state with a clear button and form integration. Only the source of the options differs.

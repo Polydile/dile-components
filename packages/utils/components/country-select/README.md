@@ -28,6 +28,7 @@ npm install @dile/utils
 - **message** (String): Error message to display
 - **quietOnStart** (Boolean): Suppress validation on load. Defaults to false
 - **hideErrorOnInput** (Boolean): Hide error message when user starts typing. Defaults to false
+- **searchable** (Boolean): Uses a `dile-combobox` to find the country by typing. Defaults to false
 - **priorityCountries** (String): ISO codes of countries to show first, separated by `|`. Example: 'ES|US|FR'
 
 ## Events

@@ -13,6 +13,8 @@ Web Component to create a menu of actions and options, following the [ARIA menu 
 
 It is only the list, without a floating panel, so it works in any container: as a dropdown inside [dile-menu-overlay](/components/dile-menu-overlay/), in a vertical navigation bar or directly in the page. It is made of four elements: `dile-menu`, `dile-menu-item`, `dile-menu-group` and `dile-menu-divider`.
 
+The items, groups and dividers are also the options of [dile-combobox](/components/dile-combobox/), a form field to choose one of them.
+
 ## Installation
 
 ```bash
@@ -148,6 +150,7 @@ Properties of `dile-menu-item`:
 | `href` | `String` | `undefined` | URL of the item. Only in `action` items. |
 | `target` | `String` | `undefined` | `target` of the link, like `_blank`. Only used with `href`. |
 | `shortcut` | `String` | `""` | Keyboard shortcut shown after the label. It doesn't listen to the keys. |
+| `label` | `String` | `""` | Text shown in the field of a [dile-combobox](/components/dile-combobox/) when the item is chosen. Only used there. |
 
 Properties of `dile-menu-group`:
 
@@ -197,6 +200,9 @@ Custom property | Description | Default
 --dile-menu-item-current-background-color | Background color of the item with `aria-current` | rgba(128, 128, 128, 0.25)
 --dile-menu-item-current-font-weight | Font weight of the item with `aria-current` | bold
 --dile-menu-item-disabled-opacity | Opacity of a disabled item | 0.5
+--dile-menu-item-selected-color | Text color of the chosen option of a `dile-combobox` | --dile-menu-item-color
+--dile-menu-item-selected-background-color | Background color of the chosen option of a `dile-combobox` | --dile-menu-item-background-color or transparent
+--dile-menu-item-selected-font-weight | Font weight of the chosen option of a `dile-combobox` | bold
 --dile-menu-item-padding | Padding of the item | 0.5rem 0.75rem
 --dile-menu-item-border-radius | Border radius of the item | 0
 --dile-menu-item-font-size | Font size | 0.875rem
@@ -211,6 +217,7 @@ Custom property | Description | Default
 --dile-menu-group-label-font-size | Font size of the title of a group | 0.75rem
 --dile-menu-group-label-font-weight | Font weight of the title of a group | bold
 --dile-menu-group-label-padding | Padding of the title of a group | 0.5rem 0.75rem 0.25rem
+--dile-menu-group-indent | Indentation of the items of a group | 0px
 --dile-menu-divider-color | Color of the divider | rgba(128, 128, 128, 0.3)
 --dile-menu-divider-margin | Margin of the divider | 0.25rem 0
 --dile-menu-submenu-color | Text color of the submenu | --dile-menu-overlay-color or #303030

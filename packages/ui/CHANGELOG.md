@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- New `dile-combobox` component: a form field to choose one option of a list that is filtered while the user types. The options are `dile-menu-item` elements, so they can have icons, descriptions, groups and dividers. It works in native forms and in `DileForm`. The chosen option is in bold, customizable with the new `--dile-menu-item-selected-*` custom properties, and `check-mark` adds a check mark to it. With `multiple` the user can choose several options, shown as chips: the value is an array, and native forms get one entry per value, like in a `<select multiple>`.
+- `dile-menu-item`: new `label` property, the text that a `dile-combobox` shows when the item is chosen. It has no effect in a `dile-menu`.
+- `dile-menu-group`: new `--dile-menu-group-indent` custom property, to indent the items of a section. The default, `0px`, doesn't change the menus; in a `dile-combobox` it is `0.75rem`.
+
 ## 4.12.0 - 2026-12-19
 
 - `dile-time-picker`: new `pickerOnly` property. The time can't be typed, only chosen in the picker: the field is a button with the icon inside, and a click anywhere on it opens the picker, which has a button to clear the time when the field is not `required`. It is validated like the normal field. New `clearLabel` property, and `--dile-time-picker-clear-color` and `--dile-time-picker-clear-font-size` custom properties. The default, `false`, doesn't change the field.

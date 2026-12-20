@@ -18,6 +18,7 @@ export const DILE_TEXTS = {
   en: {
     'breadcrumbs.label': 'Breadcrumbs',
     'chip.remove': 'Remove',
+    'combobox.removed': '{name} removed',
     'confirm.accept': 'Accept',
     'confirm.cancel': 'Cancel',
     'confirmText.confirmation': 'CONFIRM',
@@ -74,6 +75,7 @@ export const DILE_TEXTS = {
   es: {
     'breadcrumbs.label': 'Ruta de navegación',
     'chip.remove': 'Quitar',
+    'combobox.removed': '{name}: quitado',
     'confirm.accept': 'Aceptar',
     'confirm.cancel': 'Cancelar',
     'confirmText.confirmation': 'CONFIRMAR',
