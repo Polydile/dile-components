@@ -94,6 +94,19 @@ describe('dile-pdf-viewer', () => {
     vi.restoreAllMocks();
   });
 
+  it('wraps the toolbar when the buttons do not fit, instead of overflowing', async () => {
+    const el = await renderViewer('src="fake.pdf" fit="width"');
+    const toolbar = el.shadowRoot.querySelector('.Toolbar');
+    const top = (button) => Math.round(button.getBoundingClientRect().top);
+
+    el.style.width = '900px';
+    expect(top(downloadButton(el))).toBe(top(prevButton(el)));
+
+    el.style.width = '300px';
+    expect(top(downloadButton(el))).toBeGreaterThan(top(prevButton(el)));
+    expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
+  });
+
   it('shows a loading notice while the document is being fetched', async () => {
     const deferred = createDeferred();
     mockGetDocument.mockReturnValue({ promise: deferred.promise });

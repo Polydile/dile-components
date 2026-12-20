@@ -150,7 +150,7 @@ When the page does not fit in the canvas area, for example after zooming in, you
 - Proper ARIA roles, labels, and descriptions
 - Screen reader support for all controls
 - High contrast toolbar and canvas for visibility
-- Minimum touch target size (44×44 px) for all buttons
+- Minimum touch target size (44×44 px) for all buttons, also in narrow screens: the ones that do not fit go to a second row
 
 ### PDF.js
 

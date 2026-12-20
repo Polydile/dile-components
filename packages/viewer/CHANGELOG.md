@@ -2,6 +2,10 @@
 
 Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). Older versions are only recorded in the git history.
 
+## Unreleased
+
+- All the viewers: the buttons of the toolbar that don't fit in a narrow viewer, as on a phone, go to a second row. Before, they overflowed the viewer and could make the page wider than the screen. In `dile-web-viewer`, a long host is still cut with an ellipsis first.
+
 ## 1.0.0 - 2026-12-07
 
 First stable version (1.0.0), renamed from `@dile/pdf-viewer`: it needs `@dile/ui` 4 and adds viewers for images, text and web pages, and `dile-viewer`, which picks the viewer for each file.

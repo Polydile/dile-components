@@ -31,8 +31,11 @@ const baseStyles = css`
     flex-direction: column !important;
     background: var(--_viewer-canvas-background);
   }
+  /* When the buttons do not fit in one row, the rest go to another one, aligned to the end. */
   .Toolbar {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     gap: 0.25rem;
     padding: var(--_viewer-toolbar-padding);

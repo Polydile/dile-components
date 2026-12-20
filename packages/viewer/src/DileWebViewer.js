@@ -86,7 +86,10 @@ export class DileWebViewer extends DileViewerBase {
     return [
       ...viewerStyles('dile-web-viewer'),
       css`
+        /* A long host is cut while it has 8rem; with less room, the buttons go to another row. */
         .Toolbar-host {
+          flex: 100 1 8rem;
+          max-width: max-content;
           overflow: hidden;
           text-overflow: ellipsis;
           min-width: 0;
