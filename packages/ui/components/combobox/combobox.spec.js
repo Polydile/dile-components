@@ -548,6 +548,10 @@ describe('dile-combobox', () => {
       expect(chips(el)).toEqual(['France', 'Spain']);
       expect(form.getData()).toEqual({ countries: ['fr', 'es'] });
       expect((await form.validate()).valid).toBe(true);
+      form.showErrors({ 'countries.1': 'Not available' });
+      await settle(el);
+      expect(el.errored).toBe(true);
+      expect(el.message).toBe('Not available');
       form.clearData();
       expect(form.getData()).toEqual({ countries: [] });
     });

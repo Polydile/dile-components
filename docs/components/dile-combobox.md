@@ -138,7 +138,7 @@ Read-only JavaScript properties: `options` (the `dile-menu-item` elements), `sel
 - Inside a native `<form>`, the `value` of the option is sent with the `name` of the field, and nothing when there is no value or the field is disabled. An empty required field blocks the submit, a form reset restores the initial value and a disabled `<fieldset>` disables it. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
 - With `multiple`, the form gets one entry per value with the same name, like in a `<select multiple>`: read them with `formData.getAll('countries')`. For PHP, end the name with brackets, like `countries[]`.
 - Enter submits the form when the panel is closed, like in a native input.
-- In a [DileForm](/mixins/dile-form-mixin/), it works like any other field: `getData()`, `setData()`, `validate()` and the errors use its `name`. With `multiple`, its data is an array: don't add brackets to the name there, because in a `DileForm` they mean several fields.
+- In a [DileForm](/mixins/dile-form-mixin/), it works like any other field: `getData()`, `setData()`, `validate()` and the errors use its `name`. With `multiple`, its data is an array: don't add brackets to the name there, because in a `DileForm` they mean several fields. The server errors of one value, like `countries.0`, are shown in the field.
 
 ## Events
 

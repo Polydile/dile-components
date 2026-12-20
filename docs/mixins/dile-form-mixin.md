@@ -118,7 +118,7 @@ if (valid) {
 // errors: { name: 'This field is required.', 'items.0': '...' }
 ```
 
-The `errors` object has the same shape as the one received by `showErrors()`, `{ fieldName: message }`, so client and server errors are displayed the same way. Elements of array fields (`name="items[]"`) use the `items.0` key. Server errors with an array of messages per field (`{ name: ['msg1', 'msg2'] }`) are also accepted by `showErrors()`, which shows the first message; `dile-ajax-form` already flattens them to this shape (see [save-error](/crud/ajax-form/)).
+The `errors` object has the same shape as the one received by `showErrors()`, `{ fieldName: message }`, so client and server errors are displayed the same way. Elements of array fields (`name="items[]"`) use the `items.0` key. When a single field has the array as its value, like [dile-combobox](/components/dile-combobox/) with `multiple` (`name="items"`), the errors with the keys `items.0`, `items.1`... are shown in that field: its own error (`items`) if there is one, or else the first. Server errors with an array of messages per field (`{ name: ['msg1', 'msg2'] }`) are also accepted by `showErrors()`, which shows the first message; `dile-ajax-form` already flattens them to this shape (see [save-error](/crud/ajax-form/)).
 
 For each field, the first error found wins, in this order:
 

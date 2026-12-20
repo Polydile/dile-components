@@ -4,12 +4,6 @@
 
 `dile-combobox` has a `multiple` property (`packages/ui/components/combobox/src/DileCombobox.js`): the value is an array, the chosen options are chips inside the field, and native forms get one entry per value. These items were left out of the first version. They are independent of each other.
 
-## Server errors of one element (`countries.0`)
-
-Laravel reports the errors of array elements as `countries.0`. In `DileForm` (`packages/ui/mixins/form/src/DileForm.js`), `getNodeElement('countries.0')` only looks for fields named `countries[]`, so with a single field named `countries` the error is not shown: `showError()` only writes a console warning. This also affects `dile-tree-view` with `selection="multiple"`.
-
-Proposal: when there is no `countries[]` element, fall back to the field named `countries`. If several elements have errors, decide whether to show the first one. Do this item first: an error the user can't see is the closest thing to a bug in this list.
-
 ## Values without an option
 
 A value whose option doesn't exist (removed, or loaded later) is kept in `value` and sent with the form, but has no chip. So the user can't see it or remove it with Backspace, only with the clear button. Decide whether to show a chip with the raw value, or an event / property so the app can give the text.

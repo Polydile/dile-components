@@ -287,7 +287,8 @@ export const DileForm = (superclass) => class extends superclass {
    * validation errors): only the first one is shown, as in the frontend validation.
    * Sets `errored` and `message` on the field; a `message` it had before (its help text)
    * is restored by `clearErrors()`. Names with two dots or more (`lines.0.name`) show the
-   * error in the field of the first segment, prefixed with the rest of the path.
+   * error in the field of the first segment, prefixed with the rest of the path. Without `items[]`
+   * fields, `items.0` is shown in the field named `items`: one field whose value is an array.
    * @param {string} name - Field name, or `name.index` for array fields.
    * @param {string|string[]} error - Message, or array of messages.
    * @returns {Element|null} the errored field
@@ -313,7 +314,7 @@ export const DileForm = (superclass) => class extends superclass {
       }
     } else {
       // Regular field or array element reference (handled by getNodeElement)
-      let node = this.getNodeElement(name);
+      let node = this.getNodeElement(name) ?? this._arrayValueField(name);
       if(node) {
         this._rememberHelpMessage(node);
         node.errored = true;
@@ -326,15 +327,29 @@ export const DileForm = (superclass) => class extends superclass {
     return null;
   }
 
+  /** Field named `items` for the key `items.0`, when its elements have no field of their own. `null` for other names. */
+  _arrayValueField(name) {
+    const fieldName = name.match(/^([^.]+)\.\d+$/)?.[1];
+    if (!fieldName || this.getNodeElement(name)) {
+      return null;
+    }
+    return this.getNodeElement(fieldName);
+  }
+
   /**
    * Shows the errors in the fields and dispatches `dile-reveal` from every errored field
    * (in DOM order), so the closed containers that hold them open. It does not move the focus.
    * @param {Object<string, string|string[]>} errors - `{ fieldName: message }`. A field with an
-   *   array of messages shows the first one
+   *   array of messages shows the first one. With errors of several elements of the same field
+   *   (`items.0`, `items.1`), it shows its own error (`items`) or else the first one
    */
   showErrors(errors) {
     const errored = new Set();
     for(let name in errors) {
+      const arrayField = this._arrayValueField(name);
+      if (arrayField && (errored.has(arrayField) || arrayField.getAttribute('name') in errors)) {
+        continue;
+      }
       const node = this.showError(name, errors[name]);
       if (node) {
         errored.add(node);

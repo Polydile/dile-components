@@ -420,3 +420,71 @@ describe('DileForm hidden fields', () => {
     expect(visible.message).toBe('Your public name.');
   });
 });
+
+describe('DileForm errors of the elements of an array', () => {
+  class ArrayErrorsForm extends DileForm(LitElement) {
+    render() {
+      return html`
+        <clearable-test-field name="languages"></clearable-test-field>
+        <clearable-test-field name="items[]"></clearable-test-field>
+        <clearable-test-field name="items[]"></clearable-test-field>
+      `;
+    }
+  }
+  customElements.define('array-errors-form', ArrayErrorsForm);
+
+  const renderArrayForm = async () => {
+    const form = document.createElement('array-errors-form');
+    document.body.append(form);
+    await form.updateComplete;
+    const [languages, ...items] = form.shadowRoot.querySelectorAll('[name]');
+    return { form, languages, items };
+  };
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  it('shows them in the field when its value is the array', async () => {
+    const { form, languages } = await renderArrayForm();
+    languages.message = 'Help';
+    expect(form.showError('languages.1', ['Not valid', 'Other'])).toBe(languages);
+    expect(languages.errored).toBe(true);
+    expect(languages.message).toBe('Not valid');
+    form.clearErrors();
+    expect(languages.errored).toBe(false);
+    expect(languages.message).toBe('Help');
+  });
+
+  it('shows the first one, or the error of the whole field', async () => {
+    const { form, languages } = await renderArrayForm();
+    const reveal = vi.fn();
+    languages.addEventListener('dile-reveal', reveal);
+    form.showErrors({ 'languages.0': 'First', 'languages.2': 'Second' });
+    expect(languages.message).toBe('First');
+    expect(reveal).toHaveBeenCalledTimes(1);
+    form.showErrors({ 'languages.0': 'First', languages: 'Too many' });
+    expect(languages.message).toBe('Too many');
+    form.showErrors({ languages: 'Too many', 'languages.0': 'First' });
+    expect(languages.message).toBe('Too many');
+  });
+
+  it('replaces an error shown before', async () => {
+    const { form, languages } = await renderArrayForm();
+    form.showErrors({ languages: 'Old' });
+    form.showErrors({ 'languages.0': 'New' });
+    expect(languages.message).toBe('New');
+  });
+
+  it('still shows them in each field with items[], and warns about the ones without field', async () => {
+    const { form, items } = await renderArrayForm();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    form.showErrors({ 'items.0': 'A', 'items.1': 'B' });
+    expect(items.map((item) => item.message)).toEqual(['A', 'B']);
+    expect(warn).not.toHaveBeenCalled();
+    form.showErrors({ 'items.2': 'C', 'other.0': 'D' });
+    expect(items.map((item) => item.message)).toEqual(['A', 'B']);
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+});
