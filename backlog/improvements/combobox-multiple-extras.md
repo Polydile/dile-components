@@ -4,10 +4,6 @@
 
 `dile-combobox` has a `multiple` property (`packages/ui/components/combobox/src/DileCombobox.js`): the value is an array, the chosen options are chips inside the field, and native forms get one entry per value. These items were left out of the first version. They are independent of each other.
 
-## Values without an option
-
-A value whose option doesn't exist (removed, or loaded later) is kept in `value` and sent with the form, but has no chip. So the user can't see it or remove it with Backspace, only with the clear button. Decide whether to show a chip with the raw value, or an event / property so the app can give the text.
-
 ## Many chosen options
 
 The chips wrap, and the field grows without limit. Options: a maximum height with scroll, or a summary such as "3 selected" or "+4" after the first ones. The summary needs texts in `packages/ui/lib/language/texts.js`.

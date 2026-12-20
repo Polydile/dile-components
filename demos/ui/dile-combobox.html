@@ -31,6 +31,13 @@
       document.getElementById('data').textContent = JSON.stringify(Object.fromEntries(new FormData(form)));
     });
 
+    document.getElementById('load').addEventListener('click', () => {
+      const option = document.createElement('dile-menu-item');
+      option.value = 'it';
+      option.textContent = 'Italia';
+      document.getElementById('missing').append(option);
+    }, { once: true });
+
     document.getElementById('add').addEventListener('click', () => {
       const option = document.createElement('dile-menu-item');
       const number = document.getElementById('dynamic').options.length + 1;
@@ -118,6 +125,13 @@
       <dile-menu-item value="es">Español</dile-menu-item>
       <dile-menu-item value="fr">Français</dile-menu-item>
     </dile-combobox>
+
+    <h2>Multiple, with a value without an option</h2>
+    <dile-combobox id="missing" multiple label="Countries" value="es,it">
+      <dile-menu-item value="es">España</dile-menu-item>
+      <dile-menu-item value="fr">France</dile-menu-item>
+    </dile-combobox>
+    <dile-button id="load">Add the option of "it"</dile-button>
 
     <h2>Icons, descriptions and events</h2>
     <dile-combobox id="events" name="view" label="View" value="grid">

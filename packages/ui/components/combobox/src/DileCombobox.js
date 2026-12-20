@@ -24,13 +24,13 @@ const sameValue = (a, b) => a === b
  * `dile-menu-item` elements, so they can have icons, descriptions, groups and dividers.
  *
  * With `multiple` the chosen options are shown as chips in the field, the value is an array, and native forms
- * get one entry per value, like in a `<select multiple>`.
+ * get one entry per value, like in a `<select multiple>`. A value that no option has is shown as it is.
  *
  * The value is always the one of an option: a text that the user leaves without choosing an option is
  * replaced by the text of the current one, and emptying the field removes the value.
  * It works in native forms and inside a `DileForm`.
  *
- * @fires dile-combobox-changed - When the user chooses another option, or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, the array of values and the texts joined with commas.
+ * @fires dile-combobox-changed - When the user chooses another option, or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, the array of values and the texts joined with commas, with the value itself when it has no option.
  * @fires input - Native `input` event of the inner input, on every keystroke. Composed, so it can be listened on the component.
  * @slot - The `dile-menu-item`, `dile-menu-group` and `dile-menu-divider` elements.
  * @cssprop [--dile-input-border-width=1px] - Border width of the field.
@@ -719,6 +719,11 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     return (option?.label || option?.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  /** Text of the option of a value, or the value itself when there is none: it was removed, or is not loaded yet. */
+  _textOfValue(value) {
+    return this._textOf(this.options.find((option) => option.value === value)) || value;
+  }
+
   /** Called by the options when one of their properties changes. In a long list they all change at once. */
   _onOptionChanged() {
     if (!this._syncPending) {
@@ -752,7 +757,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       // A listbox can't contain separators.
       divider.setAttribute('aria-hidden', 'true');
     }
-    this._chips = this.multiple ? selected.map((option) => ({ value: option.value, text: this._textOf(option) })) : [];
+    this._chips = this.multiple ? this._values.map((value) => ({ value, text: this._textOfValue(value) })) : [];
     if (!this._typing) {
       this._text = this._currentText;
     }
@@ -849,7 +854,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this.dispatchEvent(new CustomEvent('dile-combobox-changed', {
       bubbles: true,
       composed: true,
-      detail: { name: this.name, value: this.value, text: this.selectedOptions.map((option) => this._textOf(option)).join(', ') },
+      detail: { name: this.name, value: this.value, text: this._values.map((value) => this._textOfValue(value)).join(', ') },
     }));
   }
 

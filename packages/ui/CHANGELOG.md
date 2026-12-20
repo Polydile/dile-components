@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-combobox`: with `multiple`, a value that no option has (removed, or not loaded yet) is shown as a chip with the value itself, so the user can see it and remove it. Before, it was sent with the form but not shown. The chip shows the text of the option when it is added. The `text` of `dile-combobox-changed` includes these values too.
+
 ## 4.14.0 - 2026-12-20
 
 - The placeholder of `dile-input` and the other fields that use `--dile-input-placeholder-color` (selects, `dile-combobox`, `dile-input-suggestions`, the button of the date and time pickers) is darker, so it can be read: the default is `#666` instead of `#ccc`. The same for `dile-textarea`, with `--dile-textarea-placeholder-color`: `#666` instead of `#999`. If your fields have a dark background, set these properties to a light color.

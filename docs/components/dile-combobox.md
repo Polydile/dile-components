@@ -80,6 +80,7 @@ With `multiple` the user can choose several options. They are shown as chips in 
 - The `value` is an array, in the order in which the options were chosen. The attribute is a comma separated list: if a value has a comma, set the property.
 - Assign a new array to change the value. Changing the current one, for example with `push()`, is not detected.
 - Choosing a chosen option removes it. So do the button of its chip and, for the last one, the Backspace key in the empty field.
+- A value that no option has, because it was removed or is not loaded yet, has a chip with the value itself. The chip shows the text of the option when it is added.
 
 ## Style of the chosen option
 
@@ -98,7 +99,7 @@ dile-combobox {
 - The first match is highlighted while typing, so Enter chooses it.
 - The value is always the one of an option. If the user leaves the field with a text but without choosing an option, the field shows again the text of the current option.
 - Emptying the field, or the clear button, removes the value. The clear button is not shown when the field is `required`.
-- A `value` that no option has is kept, and the field is shown empty until that option is added.
+- A `value` that no option has is kept, and the field is shown empty until that option is added. With `multiple`, its chip shows the value.
 
 ## Properties
 
@@ -142,7 +143,7 @@ Read-only JavaScript properties: `options` (the `dile-menu-item` elements), `sel
 
 ## Events
 
-- **dile-combobox-changed**: Dispatched when the user chooses another option or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, `value` is the array and `text` the texts joined with commas.
+- **dile-combobox-changed**: Dispatched when the user chooses another option or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, `value` is the array and `text` the texts joined with commas, with the value itself when it has no option.
 - **element-changed**: Dispatched when the value changes after the first render, also from outside. Bubbles and is composed. `detail`: `{ name, value }`.
 - **input**: Native event of the inner input, on every keystroke.
 - **dile-overlay-opened** and **dile-overlay-closed**: Dispatched when the panel opens and closes. Both bubble and are composed.

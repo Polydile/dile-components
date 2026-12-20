@@ -468,6 +468,34 @@ describe('dile-combobox', () => {
       expect(el.value).toEqual([]);
     });
 
+    it('shows the values without an option as they are, until it is added', async () => {
+      const el = await render('multiple value="es,it,pt"');
+      expect(chips(el)).toEqual(['España', 'it', 'pt']);
+      expect(el.selectedOptions.map((option) => option.value)).toEqual(['es']);
+      expect(el.shadowRoot.getElementById('chosen').textContent).toBe('España, it, pt');
+      el.insertAdjacentHTML('beforeend', '<dile-menu-item value="it">Italia</dile-menu-item>');
+      await vi.waitFor(() => expect(chips(el)).toEqual(['España', 'Italia', 'pt']));
+      el.options[0].remove();
+      await vi.waitFor(() => expect(chips(el)).toEqual(['es', 'Italia', 'pt']));
+      expect(el.value).toEqual(['es', 'it', 'pt']);
+    });
+
+    it('removes the values without an option with Backspace and their chip buttons', async () => {
+      const el = await render('multiple value="it,es,pt"');
+      const changed = vi.fn();
+      el.addEventListener('dile-combobox-changed', (e) => changed(e.detail));
+      el.focus();
+      await press(el, '{Backspace}');
+      expect(el.value).toEqual(['it', 'es']);
+      expect(changed.mock.lastCall[0].text).toBe('it, España');
+      expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('pt removed');
+      const button = el.shadowRoot.querySelector('[part="chip-button"]');
+      expect(button.getAttribute('aria-label')).toBe('Remove it');
+      await userEvent.click(button);
+      await settle(el);
+      expect(el.value).toEqual(['es']);
+    });
+
     it('discards the typed text when leaving the field, and keeps the value', async () => {
       const el = await render('multiple value="es"');
       await type(el, 'fra');
