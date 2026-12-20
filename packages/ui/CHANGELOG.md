@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.14.0 - 2026-12-20
 
 - The placeholder of `dile-input` and the other fields that use `--dile-input-placeholder-color` (selects, `dile-combobox`, `dile-input-suggestions`, the button of the date and time pickers) is darker, so it can be read: the default is `#666` instead of `#ccc`. The same for `dile-textarea`, with `--dile-textarea-placeholder-color`: `#666` instead of `#999`. If your fields have a dark background, set these properties to a light color.
 - The text of the disabled fields is softer, so they look disabled: `dile-input` and the fields based on it (with their addons), the selects, `dile-combobox`, `dile-number-picker`, `dile-textarea`, `dile-otp-input` and the button of the date and time pickers. Before, only the background and the border changed. Customize it with the new `--dile-input-disabled-color` and `--dile-input-disabled-placeholder-color`, `--dile-textarea-disabled-color` and `--dile-textarea-disabled-placeholder-color`, and `--dile-otp-input-disabled-color`. To keep the previous color, set them to the normal text color.
