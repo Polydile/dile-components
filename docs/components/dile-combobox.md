@@ -82,6 +82,16 @@ With `multiple` the user can choose several options. They are shown as chips in 
 - Choosing a chosen option removes it. So do the button of its chip and, for the last one, the Backspace key in the empty field. To remove another one with the keyboard, move to its chip with the Left key: see [Accessibility](#accessibility).
 - A value that no option has, because it was removed or is not loaded yet, has a chip with the value itself. The chip shows the text of the option when it is added.
 
+### Many chosen options
+
+The field grows with the chips up to a maximum height, and then they scroll inside it. Change it with `--dile-combobox-chips-max-height`, or use `none` to let the field grow without a limit.
+
+```css
+dile-combobox {
+  --dile-combobox-chips-max-height: 5rem;
+}
+```
+
 ### Select all
 
 Add `select-all` to show a first row in the panel that chooses all the options, or removes them when they are all chosen. While the user searches, it only works with the options found. The row shows how many they are.
@@ -205,6 +215,7 @@ Custom property | Description | Default
 --dile-combobox-chip-font-size | Font size of the chips | 0.875em
 --dile-combobox-chip-padding | Padding of the chips | 0 6px
 --dile-combobox-chip-gap | Space between the chips | 4px
+--dile-combobox-chips-max-height | Maximum height of the chips before they scroll inside the field. `none` removes the limit | 8rem
 
 The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
 

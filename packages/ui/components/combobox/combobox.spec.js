@@ -669,6 +669,38 @@ describe('dile-combobox', () => {
       expect(row(el)).toBe(null);
     });
 
+    it('limits the height of the chips, which scroll inside the field', async () => {
+      const many = Array.from({ length: 40 }, (_, index) => `<dile-menu-item value="${index}">Option ${index}</dile-menu-item>`).join('');
+      const el = await render('multiple select-all style="width: 300px"', many);
+      const field = part(el, 'field');
+      const values = el.shadowRoot.querySelector('.values');
+      const inView = (element) => {
+        const box = element.getBoundingClientRect();
+        const { top, bottom } = field.getBoundingClientRect();
+        return box.top >= top && box.bottom <= bottom;
+      };
+      const empty = field.offsetHeight;
+      expect(values.scrollHeight).toBe(values.clientHeight);
+      el.focus();
+      await press(el, '{ArrowDown}{ArrowUp}{Enter}');
+      expect(chips(el)).toHaveLength(40);
+      expect(field.offsetHeight).toBeGreaterThan(empty);
+      expect(field.offsetHeight).toBeLessThan(150);
+      expect(inView(el.el)).toBe(true);
+      const buttons = el.shadowRoot.querySelectorAll('[part="chip-button"]');
+      expect(inView(buttons[0])).toBe(false);
+      await press(el, '{ArrowLeft}{Home}');
+      expect(inView(buttons[0])).toBe(true);
+      // With the pointer, the next chips stay where they were.
+      await userEvent.click(buttons[1]);
+      await settle(el);
+      expect(el.value).toHaveLength(39);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      expect(values.scrollTop).toBe(0);
+      el.style.setProperty('--dile-combobox-chips-max-height', 'none');
+      expect(field.offsetHeight).toBeGreaterThan(300);
+    });
+
     it('discards the typed text when leaving the field, and keeps the value', async () => {
       const el = await render('multiple value="es"');
       await type(el, 'fra');

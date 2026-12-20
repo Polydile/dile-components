@@ -31,6 +31,15 @@
       document.getElementById('data').textContent = JSON.stringify(Object.fromEntries(new FormData(form)));
     });
 
+    const many = document.getElementById('many');
+    for (let number = 1; number <= 40; number++) {
+      const option = document.createElement('dile-menu-item');
+      option.value = String(number);
+      option.textContent = `Number ${number}`;
+      many.append(option);
+    }
+    many.value = many.options.map((option) => option.value);
+
     document.getElementById('load').addEventListener('click', () => {
       const option = document.createElement('dile-menu-item');
       option.value = 'it';
@@ -133,6 +142,9 @@
       <dile-menu-item value="it">Italia</dile-menu-item>
       <dile-menu-item value="pt">Portugal</dile-menu-item>
     </dile-combobox>
+
+    <h2>Multiple with many chosen options</h2>
+    <dile-combobox id="many" multiple select-all label="Numbers"></dile-combobox>
 
     <h2>Multiple with a maximum</h2>
     <dile-combobox id="max" multiple max="2" label="Choose up to two" value="3">

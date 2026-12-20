@@ -82,6 +82,7 @@ const sameValue = (a, b) => a === b
  * @cssprop [--dile-combobox-chip-border-radius=3px] - Border radius of the chips.
  * @cssprop [--dile-combobox-chip-font-size=0.875em] - Font size of the chips.
  * @cssprop [--dile-combobox-chip-padding=0 6px] - Padding of the chips.
+ * @cssprop [--dile-combobox-chips-max-height=8rem] - With `multiple`, maximum height of the chips before they scroll inside the field. `none` removes the limit.
  * @cssprop [--dile-combobox-chip-gap=4px] - Space between the chips.
  * @csspart field - The box that contains the text field, the chips and the buttons.
  * @csspart chip - Each chosen option, with `multiple`.
@@ -209,10 +210,6 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         }
         /* With multiple, the field is the box around the chips and the input. */
         .multiple {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: var(--dile-combobox-chip-gap, 4px);
           box-sizing: border-box;
           padding: var(--dile-input-padding, 5px);
           padding-inline-end: calc(var(--dile-combobox-icon-size, 20px) + 10px);
@@ -222,6 +219,22 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           line-height: var(--dile-input-line-height, 1.5em);
           background-color: var(--dile-input-background-color, #fff);
           cursor: text;
+        }
+        .values {
+          display: contents;
+        }
+        .multiple .values {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: var(--dile-combobox-chip-gap, 4px);
+          max-height: var(--dile-combobox-chips-max-height, 8rem);
+          overflow: hidden auto;
+          scrollbar-width: thin;
+          /* Room for the outline and the buttons of the chips, which the scroll would cut off. */
+          margin: -4px;
+          padding: 4px;
+          scroll-padding: 4px;
         }
         .multiple.clearable {
           padding-inline-end: calc(var(--dile-combobox-icon-size, 20px) * 2 + 14px);
@@ -280,6 +293,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           padding: 4px;
           margin: -4px;
           color: inherit;
+        }
+        /* The size of the chip can't change when the icon is rendered: it would move the ones after it. */
+        .chip dile-icon {
+          display: block;
+          width: var(--dile-icon-size);
+          height: var(--dile-icon-size);
         }
         .chip button:focus-visible {
           outline: none;
@@ -466,6 +485,11 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       if (this._initialized) {
         this.emitChange();
       }
+      // The new chips push the text field down, out of the visible part.
+      if (this.multiple && this._values.length > (changedProperties.get('value')?.length ?? 0) && this.shadowRoot.activeElement === this.el) {
+        const values = this.shadowRoot.querySelector('.values');
+        values.scrollTop = values.scrollHeight;
+      }
     } else if (changedProperties.has('name') && this.multiple) {
       // The entries of several values carry the name.
       this._syncFormValue();
@@ -495,39 +519,41 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     return html`
       ${this.label ? html`<label for="input" class="field-label">${this.label}</label>` : ''}
       <div id="trigger" part="field" class="${fieldClass}" @mousedown="${this._onFieldMousedown}" @click="${this._onFieldClick}">
-        ${repeat(
-          chips,
-          // The focus stays in its chip when another one is removed. A repeated value uses its position.
-          (chip, index) => (chips.findIndex(({ value }) => value === chip.value) === index ? chip.value : index),
-          (chip) => this._chipTemplate(chip),
-        )}
-        ${chips.length ? html`<span id="chosen" hidden>${chips.map((chip) => chip.text).join(', ')}</span>` : ''}
-        <input
-          id="input"
-          part="input"
-          type="text"
-          role="combobox"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-          aria-autocomplete="list"
-          aria-haspopup="listbox"
-          aria-expanded="${opened ? 'true' : 'false'}"
-          aria-controls="list"
-          aria-label="${ifDefined(this.label ? undefined : this.accessibleLabel || undefined)}"
-          aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
-          aria-required="${ifDefined(this.required ? 'true' : undefined)}"
-          aria-describedby="${ifDefined(describedBy || undefined)}"
-          class="${this.errored ? 'errored' : ''}"
-          placeholder="${chips.length ? '' : this.placeholder}"
-          ?disabled="${this.isDisabled}"
-          ?readonly="${this.readonly}"
-          .value="${this._text}"
-          @input="${this._onInput}"
-          @click="${this._onInputClick}"
-          @keydown="${this._onKeydown}"
-          @focusout="${this.close}"
-        >
+        <div class="values">
+          ${repeat(
+            chips,
+            // The focus stays in its chip when another one is removed. A repeated value uses its position.
+            (chip, index) => (chips.findIndex(({ value }) => value === chip.value) === index ? chip.value : index),
+            (chip) => this._chipTemplate(chip),
+          )}
+          ${chips.length ? html`<span id="chosen" hidden>${chips.map((chip) => chip.text).join(', ')}</span>` : ''}
+          <input
+            id="input"
+            part="input"
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            aria-expanded="${opened ? 'true' : 'false'}"
+            aria-controls="list"
+            aria-label="${ifDefined(this.label ? undefined : this.accessibleLabel || undefined)}"
+            aria-invalid="${ifDefined(this.errored ? 'true' : undefined)}"
+            aria-required="${ifDefined(this.required ? 'true' : undefined)}"
+            aria-describedby="${ifDefined(describedBy || undefined)}"
+            class="${this.errored ? 'errored' : ''}"
+            placeholder="${chips.length ? '' : this.placeholder}"
+            ?disabled="${this.isDisabled}"
+            ?readonly="${this.readonly}"
+            .value="${this._text}"
+            @input="${this._onInput}"
+            @click="${this._onInputClick}"
+            @keydown="${this._onKeydown}"
+            @focusout="${this.close}"
+          >
+        </div>
         <div class="buttons" @mousedown="${this._keepFocus}">
           ${clearable
             ? html`<button
@@ -585,7 +611,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
               part="chip-button"
               tabindex="-1"
               aria-label="${dileText(this, 'chip.remove')} ${text}"
-              @click="${() => this._remove(value)}"
+              @click="${(e) => this._remove(value, this, { preventScroll: e.detail > 0 })}"
               @keydown="${(e) => this._onChipKeydown(e, value)}"
             ><dile-icon icon="material.clear" aria-hidden="true"></dile-icon></button>`
           : ''}
@@ -1010,12 +1036,15 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._highlight(searching ? null : this._selectAllRow, { scroll: true });
   }
 
-  /** Removes one of the values of `multiple`, and moves the focus to the field or to another chip. */
-  _remove(value, focusTarget = this) {
+  /**
+   * Removes one of the values of `multiple`, and moves the focus to the field or to another chip. With the pointer,
+   * the chips don't scroll to the text field, so the user can remove several in a row.
+   */
+  _remove(value, focusTarget = this, focusOptions = undefined) {
     const text = this._chips.find((chip) => chip.value === value)?.text;
     this._pick(this._values.filter((item) => item !== value));
     this._changeText = dileText(this, 'combobox.removed', { name: text });
-    focusTarget.focus();
+    focusTarget.focus(focusOptions);
   }
 
   /** Called by the options when the user clicks them. The disabled ones don't. */
@@ -1045,7 +1074,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   }
 
   _onFieldClick(e) {
-    if (this.multiple && e.target === e.currentTarget && this._editable) {
+    if (this.multiple && (e.target === e.currentTarget || e.target.matches('.values')) && this._editable) {
       this.focus();
       this._onInputClick();
     }

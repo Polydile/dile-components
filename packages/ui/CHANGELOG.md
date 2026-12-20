@@ -8,6 +8,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-combobox`: with `multiple`, the chips can be reached with the keyboard. In the empty field, Left moves to the last chip, the arrow keys, Home and End move through them, and Delete or Backspace removes the current one.
 - `dile-combobox`: new `max` property, the maximum number of options that the user can choose with `multiple`. When it is reached, the other options can't be chosen and the panel shows a message, which can be changed with `maxMessage` (`max-message`) and styled with the `max` part and `--dile-combobox-max-padding`.
 - `dile-combobox`: new `selectAll` property (`select-all` attribute). With `multiple`, it shows a first row in the panel to choose or remove all the options, or only the ones found while searching.
+- `dile-combobox`: with `multiple`, the field no longer grows without a limit. From `8rem`, the chips scroll inside it. Change it with the new `--dile-combobox-chips-max-height` custom property, or use `none` to keep the previous behavior.
 
 ## 4.14.0 - 2026-12-20
 
