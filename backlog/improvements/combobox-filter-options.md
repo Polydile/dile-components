@@ -2,12 +2,11 @@
 
 ## Context
 
-`_filter()` in `packages/ui/components/combobox/src/DileCombobox.js` shows the options whose `label` or text content contains the typed text, ignoring case and accents. There is no way to change it. The options are `dile-menu-item` elements, and the filter marks them with `data-filtered-out`.
+`_filter()` in `packages/ui/components/combobox/src/DileCombobox.js` shows the options whose `label`, text content or `keywords` contain the typed text, ignoring case and accents. There is no way to change it. The options are `dile-menu-item` elements, and the filter marks them with `data-filtered-out`.
 
 ## Improvements
 
-- **Keywords**: a `keywords` property in `dile-menu-item`, with text that is searched but not shown. Example: find "United Kingdom" with "UK" or "England". `dile-country-select` could use it to search by ISO code.
-- **Order of the results**: the options keep their order, so with "in" a country that contains it can be highlighted before "India". Highlighting first the option that starts with the text would fix most cases without moving the options.
+- **Order of the results**: the options keep their order, so with "in" a country that contains it can be highlighted before "India". The same with a keyword that is exactly the text: with "UK", "Ukraine" is highlighted before "United Kingdom". Highlighting first the option that starts with the text would fix most cases without moving the options.
 - **Match by words**: "kingdom united" finds nothing. Split the text and ask for all the words.
 - **Custom filter**: a `filter` function property, `(option, text) => Boolean`, for everything else.
 - **Highlight the matching text** in each option. The options are light DOM of the app, so don't change their content: look at the CSS Custom Highlight API, and check how it works with slotted content and its browser support.

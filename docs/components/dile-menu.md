@@ -151,6 +151,7 @@ Properties of `dile-menu-item`:
 | `target` | `String` | `undefined` | `target` of the link, like `_blank`. Only used with `href`. |
 | `shortcut` | `String` | `""` | Keyboard shortcut shown after the label. It doesn't listen to the keys. |
 | `label` | `String` | `""` | Text shown in the field of a [dile-combobox](/components/dile-combobox/) when the item is chosen. Only used there. |
+| `keywords` | `String` | `""` | Other words that find the item in a [dile-combobox](/components/dile-combobox/), separated by commas. They are not shown. Only used there. |
 
 Properties of `dile-menu-group`:
 

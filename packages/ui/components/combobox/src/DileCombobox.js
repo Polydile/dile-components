@@ -920,7 +920,9 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     const keyword = this._keyword;
     const options = this.options;
     for (const option of options) {
-      const matches = !keyword || normalize(`${option.label} ${option.textContent}`.replace(/\s+/g, ' ')).includes(keyword);
+      // Apart, so a text can't match the end of the content and the start of the keywords.
+      const matches = !keyword || [`${option.label} ${option.textContent}`, option.keywords]
+        .some((text) => normalize(text).replace(/\s+/g, ' ').includes(keyword));
       option.toggleAttribute(FILTERED_OUT, !matches);
     }
     const visible = options.filter((option) => this._isVisible(option));

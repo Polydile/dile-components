@@ -134,6 +134,32 @@ describe('dile-combobox', () => {
       expect(visible(el)).toEqual(['ar']);
     });
 
+    it('finds the options by their keywords, which are not shown', async () => {
+      const el = await render('', `
+        <dile-menu-item value="fr">France</dile-menu-item>
+        <dile-menu-item value="gb" keywords="UK, England, Gran Bretaña">United Kingdom</dile-menu-item>
+      `);
+      for (const keyword of ['uk', 'ENGL', 'gran bretana', 'kingdom']) {
+        await type(el, keyword);
+        expect(visible(el)).toEqual(['gb']);
+      }
+      await type(el, 'kingdom uk');
+      expect(visible(el)).toEqual([]);
+      await type(el, 'england');
+      await press(el, '{Enter}');
+      expect(el.value).toBe('gb');
+      expect(text(el)).toBe('United Kingdom');
+    });
+
+    it('updates the results when the keywords change', async () => {
+      const el = await render();
+      await type(el, 'hexagon');
+      expect(visible(el)).toEqual([]);
+      el.options[1].keywords = 'Hexagon';
+      await settle(el);
+      await vi.waitFor(() => expect(visible(el)).toEqual(['fr']));
+    });
+
     it('hides the groups and dividers without options', async () => {
       const el = await render();
       const [europe, divider, america] = el.children;

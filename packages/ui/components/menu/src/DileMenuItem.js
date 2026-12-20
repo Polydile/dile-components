@@ -24,7 +24,7 @@ const VIEWPORT_MARGIN = 8;
  * opens that menu next to it, with the mouse, Enter, Space or the right arrow key. In a navigation, mark the item of the current
  * page with the `aria-current="page"` attribute. The host is the element with the role and the focus, so it also
  * dispatches a native `click` when it is activated with the keyboard. Inside a `dile-combobox` it is one of
- * its options: only `value`, `label`, `disabled` and the content are used.
+ * its options: only `value`, `label`, `keywords`, `disabled` and the content are used.
  *
  * @fires dile-menu-item-selected - When the user activates the item, with the mouse or with Enter / Space, unless it is `disabled` or has a submenu. Also for a radio item that was already checked. Bubbles and is composed. `detail`: `{ value, type, checked }`, with the new `checked` state (always `false` in action items).
  * @slot - Label of the item. It can have an icon before the text.
@@ -227,6 +227,11 @@ export class DileMenuItem extends LitElement {
        * content, like a description. By default, the text of the item. Only used inside a `dile-combobox`.
        */
       label: { type: String },
+      /**
+       * Other words that find this option in a `dile-combobox`, separated by commas, like `"UK, England"`.
+       * They are not shown. Only used inside a `dile-combobox`.
+       */
+      keywords: { type: String },
       _submenuOpened: { state: true },
       // The combobox that uses the item as an option, which also sets whether it is the selected one.
       _optionHost: { state: true },
@@ -244,6 +249,7 @@ export class DileMenuItem extends LitElement {
     this.disabled = false;
     this.shortcut = '';
     this.label = '';
+    this.keywords = '';
     this._optionHost = null;
     this._selected = false;
     this._locked = false;
@@ -281,7 +287,7 @@ export class DileMenuItem extends LitElement {
 
   updated(changedProperties) {
     this._syncAria();
-    if (['value', 'label', 'disabled'].some((prop) => changedProperties.has(prop))) {
+    if (['value', 'label', 'keywords', 'disabled'].some((prop) => changedProperties.has(prop))) {
       this._optionHost?._onOptionChanged();
     }
     if (changedProperties.has('_submenuOpened') && this._submenuOpened) {

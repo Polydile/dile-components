@@ -61,6 +61,12 @@ When the option has more content than its name, like a description, set its `lab
 </dile-menu-item>
 ```
 
+To find an option by other words too, like an abbreviation, a synonym or a code, set its `keywords`, separated by commas. They are searched but not shown.
+
+```html
+<dile-menu-item value="gb" keywords="UK, England, Great Britain">United Kingdom</dile-menu-item>
+```
+
 Wrap the options in a `dile-menu-group` with a `label` to show a title over them. Its options are indented `0.75rem`, or not at all with `check-mark`: change it with `--dile-menu-group-indent`. While searching, the groups and dividers without matching options are hidden.
 
 > **Note:** The `type`, `checked`, `href`, `target` and `submenu` features of `dile-menu-item` are not supported inside a combobox, and choosing an option doesn't dispatch `dile-menu-item-selected`.
@@ -126,7 +132,7 @@ dile-combobox {
 
 ## Filter and value
 
-- The search ignores case and accents, and matches any part of the text.
+- The search ignores case and accents, and matches any part of the text or of the `keywords` of the option.
 - The first match is highlighted while typing, so Enter chooses it.
 - The value is always the one of an option. If the user leaves the field with a text but without choosing an option, the field shows again the text of the current option.
 - Emptying the field, or the clear button, removes the value. The clear button is not shown when the field is `required`.
@@ -327,6 +333,19 @@ In right to left languages, Left and Right are swapped.
   <dile-menu-item value="it">Italia</dile-menu-item>
   <dile-menu-item value="pt">Portugal</dile-menu-item>
   <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+</dile-combobox>
+```
+
+### Keywords
+
+Search "UK", "Holland" or "Deutschland".
+
+```html:preview
+<dile-combobox label="Country" placeholder="Search...">
+  <dile-menu-item value="de" keywords="Deutschland">Germany</dile-menu-item>
+  <dile-menu-item value="nl" keywords="Holland">Netherlands</dile-menu-item>
+  <dile-menu-item value="es" keywords="España">Spain</dile-menu-item>
+  <dile-menu-item value="gb" keywords="UK, England, Great Britain">United Kingdom</dile-menu-item>
 </dile-combobox>
 ```
 
