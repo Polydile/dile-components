@@ -6,6 +6,7 @@ import '@dile/ui/components/input/input.js';
 import '@dile/utils/components/datepicker/calendar.js';
 import '@dile/utils/components/datepicker/datepicker.js';
 import { getComponentValues } from './theme-component-variables.js';
+import { getDefaultValues } from './theme-variables.js';
 import '@dile/iconlib/tabler-icons/invoice.js';
 import '@dile/iconlib/tabler-icons/align-box-bottom-right.js';
 import '@dile/iconlib/phosphor-icons/cloud-sun.js';
@@ -14,7 +15,7 @@ import '@dile/iconlib/phosphor-icons/cloud-sun.js';
  * Renders a sample of real dile-* components styled with the theme
  * variables passed in `values`, so the theme builder can show how the
  * palette looks applied to actual UI rather than just color swatches.
- * With `mode="dark"` it also uses the component variables added to dark themes.
+ * With `mode="dark"`, or a dark palette, it also uses the component variables added to dark themes.
  */
 export class DileThemeComponentsPreview extends LitElement {
 
@@ -119,6 +120,7 @@ export class DileThemeComponentsPreview extends LitElement {
   constructor() {
     super();
     this.mode = 'light';
+    this.values = getDefaultValues();
     const today = new Date();
     // A day of the current month that is not today, so both can be seen
     this._selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() > 15 ? 10 : 20);
@@ -126,7 +128,7 @@ export class DileThemeComponentsPreview extends LitElement {
   }
 
   render() {
-    const styleVars = Object.entries({ ...this.values, ...getComponentValues(this.mode) })
+    const styleVars = Object.entries({ ...this.values, ...getComponentValues(this.values, this.mode) })
       .map(([name, value]) => `${name}: ${value}`)
       .join('; ');
     return html`

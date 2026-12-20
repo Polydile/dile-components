@@ -1,14 +1,18 @@
-// Custom properties of the form fields, the dropdown panels and the calendar, added to the dark theme.
+import { isDarkPalette } from './contrast.js';
+
+// Custom properties of the form fields, the dropdown panels and the calendar, added to the dark themes.
 // Their defaults are the colors of a light page, whatever the palette is, and some of their texts and
 // icons do follow the palette, so in a dark theme they would be white on white. The values are taken
 // from the palette with var(), so they follow any later change made by hand in the downloaded file.
 const BACKGROUND = 'var(--dile-background-color)';
 const TEXT = 'var(--dile-on-background-color)';
-const DISABLED_BACKGROUND = 'var(--dile-gray-very-light-color)';
 const ERROR = 'var(--dile-alert-error-color)';
 
 // Text color over the background of the page, from 0 (the background) to 100 (the text).
 const soft = amount => `color-mix(in srgb, ${TEXT} ${amount}%, ${BACKGROUND})`;
+
+// Not --dile-gray-very-light-color: it can still be light when only the main colors were changed.
+const DISABLED_BACKGROUND = soft(8);
 
 // Same, for backgrounds over another color.
 const tint = amount => `color-mix(in srgb, ${TEXT} ${amount}%, transparent)`;
@@ -83,11 +87,16 @@ export const darkComponentGroups = [
   },
 ];
 
-// Values for the components preview. A light theme doesn't set these properties: `initial` gives
+// The dark theme always has these properties, and the light (or only) one when its palette is dark.
+export function usesDarkComponents(values, mode) {
+  return mode === 'dark' || isDarkPalette(values);
+}
+
+// Values for the components preview. The other themes don't set these properties: `initial` gives
 // the preview the defaults of the components, instead of the values of the documentation site.
-export function getComponentValues(mode) {
+export function getComponentValues(values, mode) {
   const variables = Object.assign({}, ...darkComponentGroups.map(group => group.variables));
-  return mode === 'dark'
+  return usesDarkComponents(values, mode)
     ? variables
     : Object.fromEntries(Object.keys(variables).map(name => [name, 'initial']));
 }

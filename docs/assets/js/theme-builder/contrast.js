@@ -27,6 +27,11 @@ export function contrastRatio(hexA, hexB) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+// A palette is dark when its background is darker than its text.
+export function isDarkPalette(values) {
+  return relativeLuminance(values['--dile-background-color']) < relativeLuminance(values['--dile-on-background-color']);
+}
+
 // WCAG 2.x thresholds for normal-size text.
 export function describeContrast(ratio) {
   if (ratio >= 7) return 'AAA';
