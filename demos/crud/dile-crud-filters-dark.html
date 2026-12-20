@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-crud date filters in dark mode demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dile/ui/styles/colors.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/date-pickers-dark.css">
+  <style>
+    /* The menus of dile-crud have a background, and the other overlays of the page keep the white one
+       of dile-menu-overlay: --dile-calendar-panel-* makes the calendar the same in both places. */
+    body.date-pickers-dark {
+      --dile-crud-menu-background-color: #0f172a;
+      --dile-crud-menu-color: #e5e7eb;
+      --dile-crud-list-options-menu-background-color: #0f172a;
+      --dile-crud-list-options-menu-color: #e5e7eb;
+
+      /* The rest of the CRUD */
+      --dile-background-color: #111827;
+      --dile-primary-light-color: #1f2937;
+      --dile-on-primary-light-color: #e5e7eb;
+      --dile-primary-dark-color: #bfdbfe;
+      --dile-on-primary-dark-color: #0b1220;
+      --dile-chip-background-color: #374151;
+      --dile-chip-text-color: #f3f4f6;
+      --dile-chip-icon-color: #f3f4f6;
+    }
+    .fields {
+      max-width: 400px;
+    }
+  </style>
+  <script type="module">
+    import './components/client/clients-mock-api.js';
+    import { LitElement, html } from 'lit';
+    import '@dile/crud/components/crud/crud.js';
+    import '@dile/utils/components/datepicker/datepicker.js';
+    import { clientConfig } from './components/client/clientConfig.js';
+    import './components/client/demo-client-form.js';
+    import './components/client/demo-client-item.js';
+
+    const isWeekend = (date) => date.getDay() === 0 || date.getDay() === 6;
+    const config = {
+      ...clientConfig.getConfig(),
+      labels: { insertAction: 'Create', insertWindowTitle: 'Create client' },
+      availableFilters: [
+        { name: 'created_from', label: 'Created from', active: false, value: '', type: 'date', firstDayOfWeek: 1, disableDates: isWeekend },
+        { name: 'created', label: 'Creation date', active: false, value: '', type: 'date_range', firstDayOfWeek: 1, disableDates: isWeekend, quickRanges: ['last7Days', 'thisMonth', 'lastMonth'] },
+      ],
+    };
+
+    class DemoClientCrudDark extends LitElement {
+      render() {
+        return html`<dile-crud heading="Clients" .config=${config} language="en"></dile-crud>`;
+      }
+    }
+    customElements.define('demo-client-crud-dark', DemoClientCrudDark);
+
+    document.getElementById('form').disableDates = isWeekend;
+  </script>
+</head>
+
+<body class="date-pickers-dark">
+  <div class="container">
+    <h1>dile-crud date filters in dark mode</h1>
+    <p>Open a date in the Filters menu and the one of the form: the calendar is the same, although their menus have different backgrounds.</p>
+
+    <demo-client-crud-dark></demo-client-crud-dark>
+
+    <h2>The same calendar in a form</h2>
+    <div class="fields">
+      <dile-datepicker id="form" label="Date" calendarOnly firstDayOfWeek="1"></dile-datepicker>
+    </div>
+
+    <footer><a href="./index.html">Back</a></footer>
+  </div>
+</body>
+
+</html>

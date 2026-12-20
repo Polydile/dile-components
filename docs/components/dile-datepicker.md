@@ -247,6 +247,8 @@ Custom property | Description | Default
 --dile-datepicker-trigger-disabled-color | Color for the icon on disabled state | #ccc
 --dile-datepicker-clear-color | Color of the clear button shown with `calendarOnly` | --dile-link-color or #2563eb
 --dile-datepicker-clear-font-size | Font size of that clear button | 0.85rem
+--dile-calendar-panel-background-color | Background of the panel with the calendar, the same wherever it is opened (see [Dark mode](/components/dile-calendar/#dark-mode)) | --dile-menu-overlay-background-color or #fff
+--dile-calendar-panel-text-color | Text color of the panel: names of the weekdays and texts without a color of their own | --dile-menu-overlay-color or #303030
 --dile-datepicker-width | calendar width | Depends on the window size (responsive) from 280px to 350px
 
 For the dile-calendar component. `dile-datepicker` doesn't read them itself, but its calendar inherits them, so you can also set them on the `dile-datepicker` element:
@@ -256,7 +258,13 @@ Custom property | Description | Default
 --dile-calendar-day-background-color | Common days background | rgba(90, 90, 90, 0.08)
 --dile-calendar-day-text-color | Common days text color | #303030
 --dile-calendar-day-border-radius | Days border radius | 2px
+--dile-calendar-day-hover-border-color | Border color of the hovered day | green
+--dile-calendar-day-focus-border-color | Border color of the focused day | blue
 --dile-calendar-today-background-color | Color customization for today | rgba(90, 90, 90, 0.20)
+--dile-calendar-selected-background-color | Background of the selected day | #ccc, or the background of today when today is the selected day
+--dile-calendar-selected-text-color | Text color of the selected day | The text color of the other days: --dile-calendar-day-text-color, or --dile-calendar-out-day-text-color in the previous and next months
+--dile-calendar-disabled-day-background-color | Background of the days that can't be selected | #fff
+--dile-calendar-disabled-day-text-color | Text color of the days that can't be selected | #eee
 --dile-calendar-out-day-text-color | Color customization for days that aren't in the current month | #777
 --dile-calendar-nav-buttons-color | Color for the links to previous/next month and year | #303030
 --dile-calendar-day-size | Size of the calendar day square | Depends on the window size (responsive) from 28px to 36px 

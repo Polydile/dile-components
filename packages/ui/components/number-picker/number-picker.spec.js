@@ -95,3 +95,20 @@ describe('dile-number-picker accessible name', () => {
     expect(names).toEqual(['Units', 'Quantity']);
   });
 });
+
+describe('dile-number-picker disabled background', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('can be customized', async () => {
+    document.body.innerHTML = '<dile-number-picker disabled></dile-number-picker>';
+    const el = document.body.querySelector('dile-number-picker');
+    await el.updateComplete;
+    await el.el.updateComplete;
+    const field = getComputedStyle(el.el.elinput);
+    expect(field.backgroundColor).toBe('rgb(245, 245, 245)');
+    el.style.setProperty('--dile-input-disabled-background-color', 'rgb(1, 2, 3)');
+    expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+});

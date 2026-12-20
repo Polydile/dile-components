@@ -219,6 +219,8 @@ Custom property | Description | Default
 --dile-date-range-picker-multiple-months-width | Width of the popup with several months | min(680px, 100vw - 25px)
 --dile-date-range-picker-font-size | Font size of the calendar | 0.9rem
 --dile-date-range-picker-panel-padding | Padding of the popup | 0.5rem 0.25rem
+--dile-calendar-panel-background-color | Background of the panel with the calendar, the same wherever it is opened (see [Dark mode](/components/dile-calendar/#dark-mode)) | --dile-menu-overlay-background-color or #fff
+--dile-calendar-panel-text-color | Text color of the panel: names of the weekdays and texts without a color of their own | --dile-menu-overlay-color or #303030
 --dile-date-range-picker-trigger-color | Color of the calendar icon | --dile-on-background-color or #303030
 --dile-date-range-picker-trigger-size | Size of the calendar icon | 20px
 --dile-date-range-picker-trigger-disabled-color | Color of the icon when disabled | #ccc

@@ -125,6 +125,8 @@ const quickRangesConverter = {
  * @cssprop --dile-date-range-picker-multiple-months-width - Width of the popup with several months. Defaults to `min(680px, calc(100vw - 25px))`.
  * @cssprop [--dile-date-range-picker-font-size=0.9rem] - Font size of the calendar.
  * @cssprop [--dile-date-range-picker-panel-padding=0.5rem 0.25rem] - Padding of the popup.
+ * @cssprop --dile-calendar-panel-background-color - Background of the panel with the calendar. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop --dile-calendar-panel-text-color - Text color of the panel: names of the weekdays and texts without a color of their own. Defaults to `--dile-menu-overlay-color`, then `#303030`.
  * @cssprop --dile-date-range-picker-trigger-color - Color of the calendar icon. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-date-range-picker-trigger-size=20px] - Size of the calendar icon.
  * @cssprop [--dile-date-range-picker-trigger-disabled-color=#ccc] - Color of the calendar icon when the field is disabled.
@@ -151,6 +153,7 @@ const quickRangesConverter = {
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring of the field.
  * @cssprop --dile-input-focus-ring-color - Color of the focus ring of the field. Defaults to `rgba(102, 170, 255, 0.5)`.
  * @cssprop --dile-input-focus-border-color - Border color of the focused field and outline of the focused buttons of the popup. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the disabled field.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the disabled field.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color of the errored field.
  * @cssprop --dile-input-error-background-color - Background of the errored field. Defaults to `--dile-input-background-color`, then `#fff`.
@@ -250,12 +253,17 @@ export class DileDateRangePicker extends DileFieldMessage(DileNativeValidity(Dil
         :host {
           display: block;
           margin-bottom: 10px;
+          /* The outer values, read here because dile-menu-overlay gets the same properties below */
+          --_outer-panel-background-color: var(--dile-menu-overlay-background-color);
+          --_outer-panel-text-color: var(--dile-menu-overlay-color);
         }
         :host([hidden]) {
           display: none;
         }
         dile-menu-overlay {
           display: block;
+          --dile-menu-overlay-background-color: var(--dile-calendar-panel-background-color, var(--_outer-panel-background-color));
+          --dile-menu-overlay-color: var(--dile-calendar-panel-text-color, var(--_outer-panel-text-color));
           --dile-menu-overlay-width: var(--dile-date-range-picker-width, min(350px, calc(100vw - 25px)));
           --dile-menu-overlay-max-width: var(--dile-date-range-picker-width, min(350px, calc(100vw - 25px)));
         }

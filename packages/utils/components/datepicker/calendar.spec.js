@@ -792,4 +792,49 @@ describe('dile-calendar', () => {
       expect(events).toEqual(['dile-calendar-range-selected', 'user-selected-range-changed']);
     });
   });
+
+  describe('colors of the days', () => {
+    const SELECTED_COLORS = '--dile-calendar-selected-background-color: rgb(1, 2, 3); --dile-calendar-selected-text-color: rgb(4, 5, 6)';
+    const DISABLED_COLORS = '--dile-calendar-disabled-day-background-color: rgb(7, 8, 9); --dile-calendar-disabled-day-text-color: rgb(10, 11, 12)';
+
+    async function renderSelected(selectedDate, { style = '', centralDate = selectedDate, disableDates } = {}) {
+      const el = await renderCalendar(`<dile-calendar style="${style}"></dile-calendar>`);
+      Object.assign(el, { selectedDate, centralDate, ...(disableDates && { disableDates }) });
+      await el.updateComplete;
+      const { backgroundColor, color } = getComputedStyle(el.shadowRoot.querySelector('.calendar__day-button[selected]'));
+      return [backgroundColor, color];
+    }
+
+    it('keeps the default colors of the selected and disabled days', async () => {
+      const day = new Date(2024, 2, 15);
+      expect(await renderSelected(day)).toEqual(['rgb(204, 204, 204)', 'rgb(48, 48, 48)']);
+      expect(await renderSelected(new Date())).toEqual(['rgba(90, 90, 90, 0.2)', 'rgb(48, 48, 48)']);
+      expect(await renderSelected(new Date(2024, 1, 29), { centralDate: day })).toEqual(['rgb(204, 204, 204)', 'rgb(119, 119, 119)']);
+      expect(await renderSelected(day, { disableDates: () => true })).toEqual(['rgb(255, 255, 255)', 'rgb(238, 238, 238)']);
+    });
+
+    it('uses the colors of the selected day also for today and the days of other months', async () => {
+      const day = new Date(2024, 2, 15);
+      const colors = ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'];
+      expect(await renderSelected(day, { style: SELECTED_COLORS })).toEqual(colors);
+      expect(await renderSelected(new Date(), { style: SELECTED_COLORS })).toEqual(colors);
+      expect(await renderSelected(new Date(2024, 1, 29), { style: SELECTED_COLORS, centralDate: day })).toEqual(colors);
+    });
+
+    it('uses the colors of the disabled days, also when the day is selected', async () => {
+      const style = `${SELECTED_COLORS}; ${DISABLED_COLORS}`;
+      const colors = ['rgb(7, 8, 9)', 'rgb(10, 11, 12)'];
+      expect(await renderSelected(new Date(2024, 2, 15), { style, disableDates: () => true })).toEqual(colors);
+      expect(await renderSelected(new Date(), { style, disableDates: () => true })).toEqual(colors);
+    });
+
+    it('uses the border color of the focused day', async () => {
+      const el = await renderCalendar('<dile-calendar style="--dile-calendar-day-focus-border-color: rgb(1, 2, 3)"></dile-calendar>');
+      const day = el.shadowRoot.querySelector('.calendar__day-button[tabindex="0"]');
+      day.focus();
+      expect(getComputedStyle(day).borderTopColor).toBe('rgb(1, 2, 3)');
+      el.removeAttribute('style');
+      expect(getComputedStyle(day).borderTopColor).toBe('rgb(0, 0, 255)');
+    });
+  });
 });

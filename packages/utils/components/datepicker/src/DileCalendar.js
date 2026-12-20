@@ -59,7 +59,13 @@ const dayButtonOf = (e) => e.composedPath().find(node => node.classList?.contain
  * @cssprop [--dile-calendar-day-text-color=#303030] - Text color of the days, the month titles and the month and year toggles.
  * @cssprop [--dile-calendar-day-border-radius=2px] - Border radius of the days.
  * @cssprop --dile-calendar-day-size - Minimum size of the day squares. Defaults to `28px`, `32px` or `36px` depending on the window width.
+ * @cssprop [--dile-calendar-day-hover-border-color=green] - Border color of the hovered day.
+ * @cssprop [--dile-calendar-day-focus-border-color=blue] - Border color of the focused day.
  * @cssprop --dile-calendar-today-background-color - Background of today. Defaults to `rgba(90, 90, 90, 0.20)`.
+ * @cssprop --dile-calendar-selected-background-color - Background of the selected day. Defaults to `#ccc`, or to the background of today when today is the selected day.
+ * @cssprop --dile-calendar-selected-text-color - Text color of the selected day. Defaults to the text color of the other days: `--dile-calendar-day-text-color`, or `--dile-calendar-out-day-text-color` in the previous and next months.
+ * @cssprop [--dile-calendar-disabled-day-background-color=#fff] - Background of the days that can't be selected.
+ * @cssprop [--dile-calendar-disabled-day-text-color=#eee] - Text color of the days that can't be selected.
  * @cssprop [--dile-calendar-out-day-text-color=#777] - Text color of the days of the previous and next months.
  * @cssprop [--dile-calendar-nav-buttons-color=#303030] - Color of the previous / next month and year buttons.
  * @cssprop [--dile-calendar-navigation-justify-content=space-between] - Alignment of the month and year navigation groups.
@@ -228,14 +234,15 @@ export class DileCalendar extends LitElement {
                 line-height: 1;
             }
             .calendar__day-button:hover {
-                border: 1px solid green;
+                border: 1px solid var(--dile-calendar-day-hover-border-color, green);
             }
             .calendar__day-button:focus {
-                border: 1px solid blue;
+                border: 1px solid var(--dile-calendar-day-focus-border-color, blue);
                 outline: none;
             }
             .calendar__day-button[selected] {
-                background: #ccc;
+                background-color: var(--dile-calendar-selected-background-color, #ccc);
+                color: var(--dile-calendar-selected-text-color, var(--dile-calendar-day-text-color, #303030));
             }
             .calendar__day-button[today] {
                 background-color: var(--dile-calendar-today-background-color, rgba(90, 90, 90, 0.20));
@@ -245,9 +252,19 @@ export class DileCalendar extends LitElement {
                 color: var(--dile-calendar-out-day-text-color, #777);
                 opacity: 0.6;
             }
-            .calendar__day-button[aria-disabled='true'] {
-                background-color: #fff;
-                color: #eee;
+            /* By default, today and the days of other months keep their own look when they are selected.
+               The colors of the selected day, when they are set, win, so its text and background always match. */
+            .calendar__day-button[selected][today] {
+                background-color: var(--dile-calendar-selected-background-color, var(--dile-calendar-today-background-color, rgba(90, 90, 90, 0.20)));
+            }
+            .calendar__day-button[selected][next-month],
+            .calendar__day-button[selected][previous-month] {
+                color: var(--dile-calendar-selected-text-color, var(--dile-calendar-out-day-text-color, #777));
+            }
+            .calendar__day-button[aria-disabled='true'],
+            .calendar__day-button[selected][aria-disabled='true'] {
+                background-color: var(--dile-calendar-disabled-day-background-color, #fff);
+                color: var(--dile-calendar-disabled-day-text-color, #eee);
                 outline: none;
                 cursor: default;
             }

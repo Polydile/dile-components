@@ -35,6 +35,7 @@ const TYPEAHEAD_RESET_DELAY = 500;
  * @cssprop --dile-input-focus-border-color - Border color of the trigger on focus. Defaults to `--dile-link-color`, then `#6af`.
  * @cssprop --dile-link-color - Theme color used as fallback of `--dile-input-focus-border-color`.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color of the trigger when `errored`.
+ * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the trigger when `disabled`.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the trigger when `disabled`.
  * @cssprop [--dile-select-overlay-z-index=999] - z-index of the options popup.
  * @cssprop [--dile-select-overlay-color=#303030] - Text color of the options popup.
@@ -104,7 +105,7 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
         text-align: left;
       }
       #trigger:disabled {
-        background-color: #f5f5f5;
+        background-color: var(--dile-input-disabled-background-color, #f5f5f5);
         border-color: var(--dile-input-disabled-border-color, #eee);
         cursor: not-allowed;
       }

@@ -25,6 +25,7 @@ import { labelStyles, messageStyles } from '../../input/index.js';
  * @cssprop --dile-input-focus-border-color - Border color on focus. Defaults to `--dile-link-color`, then `#6af`.
  * @cssprop --dile-link-color - Theme color used as fallback of `--dile-input-focus-border-color`.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
+ * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background when `disabled`.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color when `disabled`.
  * @cssprop [--dile-input-label-margin-bottom=4px] - Space between the label and the select.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
@@ -108,7 +109,7 @@ export class DileSelect extends DileNativeValidity(DileEmitChange(LitElement)) {
         border-color: var(--dile-input-error-border-color, #c00);
       }
       ::slotted(select.disabled) {
-        background-color: #f5f5f5;
+        background-color: var(--dile-input-disabled-background-color, #f5f5f5);
         border-color: var(--dile-input-disabled-border-color, #eee);
         cursor: not-allowed;
       }

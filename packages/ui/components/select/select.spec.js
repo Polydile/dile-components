@@ -880,3 +880,19 @@ describe('dile-select required', () => {
   });
 
 });
+
+describe('dile-select disabled background', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('can be customized', async () => {
+    document.body.innerHTML = '<dile-select disabled><select slot="select"><option value="a">A</option></select></dile-select>';
+    const el = document.body.querySelector('dile-select');
+    await el.updateComplete;
+    const field = getComputedStyle(el.querySelector('select'));
+    expect(field.backgroundColor).toBe('rgb(245, 245, 245)');
+    el.style.setProperty('--dile-input-disabled-background-color', 'rgb(1, 2, 3)');
+    expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+});

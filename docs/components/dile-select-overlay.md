@@ -220,6 +220,7 @@ Custom property | Description | Default
 --dile-input-focus-ring-width | Width of the focus outline | 3px
 --dile-input-focus-ring-color | Color of the focus outline | rgba(102, 170, 255, 0.5)
 --dile-input-error-border-color | Trigger border when errored | #c00
+--dile-input-disabled-background-color | Trigger background when disabled | #f5f5f5
 --dile-input-disabled-border-color | Trigger border when disabled | #eee
 --dile-input-message-padding-top | Space from trigger to message | 4px
 --dile-input-message-font-size | Message font size | 0.875rem

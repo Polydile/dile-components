@@ -21,6 +21,7 @@ import { messageStyles } from '../../input/src/message-styles.js';
  * @cssprop [--dile-input-background-color=#fff] - Background color of the input.
  * @cssprop [--dile-input-color=#303030] - Text color of the input.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color of the input when `errored`.
+ * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the input when disabled.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the input when disabled.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
  * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.

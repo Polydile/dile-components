@@ -398,4 +398,28 @@ describe('dile-date-range-picker', () => {
       expect(el.value).toBe('2026-03-28/2026-04-04');
     });
   });
+
+  it('uses its own panel colors, or the ones of the menu overlay', async () => {
+    document.body.innerHTML = `
+      <div style="--dile-menu-overlay-background-color: rgb(1, 2, 3); --dile-menu-overlay-color: rgb(4, 5, 6)">
+        <dile-date-range-picker></dile-date-range-picker>
+      </div>`;
+    const el = document.body.querySelector('dile-date-range-picker');
+    await el.updateComplete;
+    const overlay = el.shadowRoot.querySelector('dile-menu-overlay');
+    await overlay.updateComplete;
+    const panel = getComputedStyle(overlay.shadowRoot.getElementById('overlay'));
+    expect(panel.backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(panel.color).toBe('rgb(4, 5, 6)');
+
+    el.style.setProperty('--dile-calendar-panel-background-color', 'rgb(7, 8, 9)');
+    expect(panel.backgroundColor).toBe('rgb(7, 8, 9)');
+    el.style.setProperty('--dile-calendar-panel-text-color', 'rgb(10, 11, 12)');
+    expect(panel.color).toBe('rgb(10, 11, 12)');
+
+    document.body.append(el);
+    el.removeAttribute('style');
+    expect(panel.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(panel.color).toBe('rgb(48, 48, 48)');
+  });
 });

@@ -132,6 +132,7 @@ Custom property | Description | Default
 --dile-time-picker-width | Width of the overlay | max-content
 --dile-time-picker-max-width | Maximum width of the overlay | 360px
 --dile-time-picker-panel-padding | Padding of the picker panel | 0.75rem
+--dile-time-picker-panel-background-color | Background of the picker panel, the same wherever it is opened | --dile-menu-overlay-background-color or #fff
 --dile-time-picker-text-color | Text color of the picker | --dile-on-background-color or #303030
 --dile-time-picker-wheel-width | Width of each wheel | 4rem
 --dile-time-picker-meridiem-wheel-width | Width of the AM/PM wheel | 4.5rem
@@ -140,6 +141,7 @@ Custom property | Description | Default
 --dile-time-picker-wheel-text-color | Color of the not selected items | 55% of the text color
 --dile-time-picker-wheel-selected-text-color | Color of the selected item | --dile-time-picker-text-color
 --dile-time-picker-wheel-band-background-color | Background of the selection band | rgba(90, 90, 90, 0.08)
+--dile-time-picker-now-hover-background-color | Background of the now button on hover | rgba(90, 90, 90, 0.08)
 --dile-time-picker-now-border-color | Border color of the now button | 35% of currentColor
 --dile-time-picker-now-border-radius | Border radius of the now button | 15px
 --dile-time-picker-accept-icon-size | Size of the accept icon | 24px

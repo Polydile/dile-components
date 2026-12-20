@@ -1,0 +1,62 @@
+/* Dark colors of the date and time components, only with custom properties. Used by
+   utils/dile-date-pickers-dark.html and crud/dile-crud-filters-dark.html. */
+.date-pickers-dark {
+  /* Theme colors: ranges, accept buttons, clear buttons and focus of the buttons */
+  --dile-primary-color: #93c5fd;
+  --dile-on-primary-color: #0b1220;
+  --dile-link-color: #93c5fd;
+  --dile-on-background-color: #e5e7eb;
+
+  /* Panel: the same background and text wherever the calendar is opened */
+  --dile-calendar-panel-background-color: #1f2937;
+  --dile-calendar-panel-text-color: #e5e7eb;
+  --dile-time-picker-panel-background-color: #1f2937;
+
+  /* Days */
+  --dile-calendar-day-background-color: rgba(255, 255, 255, 0.06);
+  --dile-calendar-day-text-color: #f3f4f6;
+  --dile-calendar-day-hover-border-color: #93c5fd;
+  --dile-calendar-day-focus-border-color: #fbbf24;
+  --dile-calendar-today-background-color: rgba(255, 255, 255, 0.22);
+  --dile-calendar-selected-background-color: #93c5fd;
+  --dile-calendar-selected-text-color: #0b1220;
+  --dile-calendar-out-day-text-color: #f3f4f6;
+  --dile-calendar-disabled-day-background-color: transparent;
+  --dile-calendar-disabled-day-text-color: #7f8a9b;
+  --dile-calendar-nav-buttons-color: #e5e7eb;
+  --dile-calendar-range-background-color: rgba(147, 197, 253, 0.22);
+  --dile-calendar-range-preview-background-color: rgba(147, 197, 253, 0.12);
+
+  /* Buttons of the panels */
+  --dile-date-range-picker-quick-range-border-color: rgba(255, 255, 255, 0.4);
+  --dile-date-range-picker-quick-range-hover-background-color: rgba(255, 255, 255, 0.1);
+  --dile-time-picker-now-hover-background-color: rgba(255, 255, 255, 0.1);
+  --dile-time-picker-wheel-band-background-color: rgba(255, 255, 255, 0.1);
+
+  /* Fields */
+  --dile-input-background-color: #111827;
+  --dile-input-color: #f3f4f6;
+  --dile-input-border-color: #6b7280;
+  --dile-input-placeholder-color: #9ca3af;
+  --dile-input-label-color: #e5e7eb;
+  --dile-input-icon-hover-background-color: rgba(255, 255, 255, 0.1);
+  --dile-datepicker-trigger-hover-background-color: rgba(255, 255, 255, 0.1);
+  --dile-time-picker-trigger-hover-background-color: rgba(255, 255, 255, 0.1);
+  --dile-input-disabled-background-color: #1f2937;
+  --dile-input-disabled-border-color: #374151;
+  --dile-datepicker-trigger-disabled-color: #6b7280;
+  --dile-date-range-picker-trigger-disabled-color: #6b7280;
+  --dile-time-picker-trigger-disabled-color: #6b7280;
+}
+
+body.date-pickers-dark {
+  background-color: #030712;
+}
+body.date-pickers-dark .container {
+  background-color: #111827;
+  color: #e5e7eb;
+  box-shadow: none;
+}
+body.date-pickers-dark a {
+  color: #93c5fd;
+}

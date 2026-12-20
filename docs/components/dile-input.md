@@ -224,6 +224,7 @@ Custom property | Description | Default
 --dile-input-focus-border-color | Input element border on focus | --dile-link-color fallback to #6af
 --dile-input-focus-ring-width | Width of the focus outline | 3px
 --dile-input-focus-ring-color | Color of the focus outline | rgba(102, 170, 255, 0.5)
+--dile-input-disabled-background-color | Input element background when disabled | #f5f5f5
 --dile-input-disabled-border-color | Input element border when disabled | #eee
 --dile-input-font-size | Input element font size | 1em
 --dile-input-line-height | Input element line height | 1.5em

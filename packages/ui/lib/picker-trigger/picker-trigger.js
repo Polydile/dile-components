@@ -36,7 +36,7 @@ export const pickerTriggerStyles = css`
     border-color: var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
   }
   .trigger:disabled {
-    background-color: #f5f5f5;
+    background-color: var(--dile-input-disabled-background-color, #f5f5f5);
     border-color: var(--dile-input-disabled-border-color, #eee);
     cursor: not-allowed;
   }

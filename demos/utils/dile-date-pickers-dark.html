@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Date and time pickers in dark mode demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/date-pickers-dark.css">
+  <script type="module">
+    import "@dile/utils/components/datepicker/calendar.js";
+    import "@dile/utils/components/datepicker/datepicker.js";
+    import "@dile/utils/components/datepicker/datetimepicker.js";
+    import "@dile/utils/components/datepicker/date-range-picker.js";
+    import "@dile/ui/components/time-picker/time-picker.js";
+
+    const today = new Date();
+    const inDays = (days) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+    // A day of the current month that is not today
+    const otherDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() > 15 ? 10 : 20);
+    const isWeekend = (date) => date.getDay() === 0 || date.getDay() === 6;
+    const iso = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+    const $ = (id) => document.getElementById(id);
+
+    $('selected').selectedDate = otherDay;
+    $('selected').disableDates = isWeekend;
+    $('todaySelected').selectedDate = today;
+    $('range').rangeStart = inDays(-3);
+    $('range').rangeEnd = inDays(5);
+    $('range').disableDates = isWeekend;
+
+    $('datepicker').disableDates = isWeekend;
+    $('datepicker').value = iso(otherDay);
+    $('rangePicker').value = `${iso(inDays(-3))}/${iso(inDays(5))}`;
+  </script>
+  <style>
+    .calendars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    /* dile-calendar has no panel of its own: its container sets the colors */
+    .calendar-panel {
+      width: 320px;
+      font-size: 0.9rem;
+      border-radius: 5px;
+      background-color: var(--dile-calendar-panel-background-color, #fff);
+      color: var(--dile-calendar-panel-text-color, #303030);
+    }
+    .fields {
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body class="date-pickers-dark">
+  <div class="container">
+    <h1>Date and time pickers in dark mode</h1>
+    <p>Only with the custom properties of <a href="../css/date-pickers-dark.css">date-pickers-dark.css</a>.</p>
+
+    <h2>dile-calendar</h2>
+    <div class="calendars">
+      <div>
+        <p>Selected day, today and disabled weekends</p>
+        <div class="calendar-panel"><dile-calendar id="selected" firstDayOfWeek="1"></dile-calendar></div>
+      </div>
+      <div>
+        <p>Today selected</p>
+        <div class="calendar-panel"><dile-calendar id="todaySelected" firstDayOfWeek="1"></dile-calendar></div>
+      </div>
+      <div>
+        <p>Range</p>
+        <div class="calendar-panel"><dile-calendar id="range" selection="range" firstDayOfWeek="1"></dile-calendar></div>
+      </div>
+    </div>
+
+    <h2>Fields</h2>
+    <div class="fields">
+      <dile-datepicker id="datepicker" label="dile-datepicker with calendarOnly (clear button)" calendarOnly valueFormat="iso" firstDayOfWeek="1"></dile-datepicker>
+      <dile-date-range-picker id="rangePicker" label="dile-date-range-picker" quick-ranges="today,thisWeek,thisMonth" firstDayOfWeek="1"></dile-date-range-picker>
+      <dile-datetimepicker label="dile-datetimepicker" firstDayOfWeek="1"></dile-datetimepicker>
+      <dile-time-picker label="dile-time-picker with pickerOnly" pickerOnly showNow value="10:30"></dile-time-picker>
+      <dile-datepicker label="Disabled" calendarOnly disabled valueFormat="iso" value="2026-12-09"></dile-datepicker>
+    </div>
+  </div>
+</body>
+</html>

@@ -84,6 +84,8 @@ const VALIDATION_MESSAGES = {
  * @prop {string} icon - Icon of the button, in the dile-iconlib `"family.name"` format. Defaults to `"lucide.calendar"`.
  * @cssprop [--dile-datepicker-font-size=0.9rem] - Font size of the calendar.
  * @cssprop --dile-datepicker-width - Width of the calendar overlay. Defaults to `280px` to `350px` depending on the window width.
+ * @cssprop --dile-calendar-panel-background-color - Background of the panel with the calendar. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop --dile-calendar-panel-text-color - Text color of the panel: names of the weekdays and texts without a color of their own. Defaults to `--dile-menu-overlay-color`, then `#303030`.
  * @cssprop --dile-datepicker-trigger-color - Color of the calendar icon. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-datepicker-trigger-size=20px] - Size of the calendar icon.
  * @cssprop [--dile-datepicker-trigger-background-color=transparent] - Background of the icon button.
@@ -97,12 +99,19 @@ export class DileDatepicker extends DileCloseOnEscPressed(DilePickerTrigger(Dile
     return [
       super.styles,
       css`
+        :host {
+          /* The outer values, read here because dile-menu-overlay gets the same properties below */
+          --_outer-panel-background-color: var(--dile-menu-overlay-background-color);
+          --_outer-panel-text-color: var(--dile-menu-overlay-color);
+        }
         dile-calendar {
           font-size: var(--dile-datepicker-font-size, 0.9rem); 
         }
         dile-menu-overlay {
           display: flex;
           align-items: center;
+          --dile-menu-overlay-background-color: var(--dile-calendar-panel-background-color, var(--_outer-panel-background-color));
+          --dile-menu-overlay-color: var(--dile-calendar-panel-text-color, var(--_outer-panel-text-color));
           --dile-menu-overlay-width: var(--dile-datepicker-width, 280px);
           --dile-menu-overlay-max-width: var(--dile-datepicker-width, 280px);
         }

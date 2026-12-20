@@ -19,6 +19,7 @@ import { sanitizeOtpValue } from '../../../lib/otp/sanitizeOtpValue.js';
  * @cssprop [--dile-otp-input-border-color=#888] - Border color of the boxes.
  * @cssprop [--dile-otp-input-border-radius=5px] - Border radius of the boxes.
  * @cssprop --dile-otp-input-focus-border-color - Border color of the focused box. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-otp-input-disabled-background-color=#f5f5f5] - Background of the boxes when disabled.
  * @cssprop [--dile-otp-input-disabled-border-color=#eee] - Border color of the boxes when disabled.
  * @cssprop [--dile-otp-input-error-border-color=#c00] - Border color of the boxes when `errored`.
  * @cssprop [--dile-otp-input-font-size=1.25em] - Font size of the boxes.
@@ -160,7 +161,7 @@ export class DileOtpInput extends DileNativeValidity(DileEmitChange(LitElement))
           border-color: var(--dile-otp-input-focus-border-color, var(--dile-link-color, #6af));
         }
         input:disabled {
-          background-color: #f5f5f5;
+          background-color: var(--dile-otp-input-disabled-background-color, #f5f5f5);
           border-color: var(--dile-otp-input-disabled-border-color, #eee);
         }
         .errored {

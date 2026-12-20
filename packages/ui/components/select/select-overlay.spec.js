@@ -960,3 +960,19 @@ describe('dile-select-overlay required', () => {
   });
 
 });
+
+describe('dile-select-overlay disabled background', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('can be customized', async () => {
+    document.body.innerHTML = '<dile-select-overlay disabled><select slot="select"><option value="a">A</option></select></dile-select-overlay>';
+    const el = document.body.querySelector('dile-select-overlay');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.getElementById('trigger'));
+    expect(field.backgroundColor).toBe('rgb(245, 245, 245)');
+    el.style.setProperty('--dile-input-disabled-background-color', 'rgb(1, 2, 3)');
+    expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+});

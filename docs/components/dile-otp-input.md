@@ -98,6 +98,7 @@ Custom property | Description | Default
 --dile-otp-input-border-radius | Box border radius | 5px
 --dile-otp-input-error-border-color | Box border color on errored property = true | #c00
 --dile-otp-input-focus-border-color | Box border color on focus | --dile-link-color or #6af
+--dile-otp-input-disabled-background-color | Box background color when disabled | #f5f5f5
 --dile-otp-input-disabled-border-color | Box border color when disabled | #eee
 --dile-otp-input-font-size | Box font size | 1.25em
 --dile-otp-input-background-color | Box background color | #fff

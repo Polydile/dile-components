@@ -92,6 +92,8 @@ function stepItems(max, step, current) {
  * @cssprop --dile-datetimepicker-accept-focus-ring-color - Focus outline of the accept button. Defaults to `--dile-primary-color`, then `#2563eb`.
  * @cssprop --dile-datetimepicker-time-color - Text color of the time button. Defaults to `--dile-calendar-day-text-color`, then `#303030`.
  * @cssprop [--dile-datetimepicker-time-font-size=1.1rem] - Font size of the time button.
+ * @cssprop --dile-calendar-panel-background-color - Background of the panel with the calendar. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
+ * @cssprop --dile-calendar-panel-text-color - Text color of the panel: names of the weekdays and texts without a color of their own. Defaults to `--dile-menu-overlay-color`, then `#303030`.
  * @cssprop [--dile-datetimepicker-wheel-width=4.5rem] - Width of each time wheel.
  * @cssprop [--dile-calendar-wheel-item-height=36px] - Row height of the time wheels (shared with the month and year columns of the calendar).
  * @cssprop [--dile-calendar-wheel-font-size=1.1rem] - Font size of the time wheels and their separators.

@@ -6,6 +6,9 @@ Notable changes of the package. Older versions are only recorded in the git hist
 
 - **Needs `@dile/ui` 4.13.0 or later** for `dile-country-select`. Update both packages.
 - `dile-country-select`: new `searchable` property. The field is a `dile-combobox` instead of a `dile-select`, so the user can type to find the country, ignoring case and accents. The default, `false`, doesn't change the field.
+- `dile-calendar`, and so `dile-datepicker`, `dile-datetimepicker` and `dile-date-range-picker`: the colors that were fixed can be customized, for example for a dark mode, with the new `--dile-calendar-selected-background-color`, `--dile-calendar-selected-text-color`, `--dile-calendar-disabled-day-background-color`, `--dile-calendar-disabled-day-text-color`, `--dile-calendar-day-hover-border-color` and `--dile-calendar-day-focus-border-color` custom properties. The defaults don't change the calendar.
+- `dile-datepicker`, `dile-datetimepicker`, `dile-date-range-picker`: new `--dile-calendar-panel-background-color` and `--dile-calendar-panel-text-color` custom properties, so the panel has the same colors wherever it is opened, also inside the filters menu of `dile-crud`. Without them it has the ones of the `dile-menu-overlay`, as before.
+- `dile-datepicker`, `dile-datetimepicker`, `dile-date-range-picker`: the background of the disabled field can be customized with `--dile-input-disabled-background-color`, `#f5f5f5` by default.
 
 ## 4.3.0 - 2026-12-19
 

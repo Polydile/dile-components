@@ -387,4 +387,36 @@ describe('dile-time-picker pickerOnly', () => {
     expect(align(await render('<dile-time-picker pickerOnly horizontalAlign="under_right" verticalAlign="center"></dile-time-picker>'))).toEqual(['under_right', 'center']);
     expect(align(await render('<dile-time-picker></dile-time-picker>'))).toEqual(['under_right', 'center']);
   });
+
+  it('uses its own panel colors, or the ones of the menu overlay', async () => {
+    document.body.innerHTML = `
+      <div style="--dile-menu-overlay-background-color: rgb(1, 2, 3); --dile-menu-overlay-color: rgb(4, 5, 6)">
+        <dile-time-picker></dile-time-picker>
+      </div>`;
+    const el = document.body.querySelector('dile-time-picker');
+    await el.updateComplete;
+    const overlay = el.shadowRoot.querySelector('dile-menu-overlay');
+    await overlay.updateComplete;
+    const panel = getComputedStyle(overlay.shadowRoot.getElementById('overlay'));
+    expect(panel.backgroundColor).toBe('rgb(1, 2, 3)');
+    expect(panel.color).toBe('rgb(4, 5, 6)');
+
+    el.style.setProperty('--dile-time-picker-panel-background-color', 'rgb(7, 8, 9)');
+    expect(panel.backgroundColor).toBe('rgb(7, 8, 9)');
+
+    document.body.append(el);
+    el.removeAttribute('style');
+    expect(panel.backgroundColor).toBe('rgb(255, 255, 255)');
+    expect(panel.color).toBe('rgb(48, 48, 48)');
+  });
+
+  it('customizes the background of the disabled field', async () => {
+    for (const [mode, selector] of [['', 'input'], ['pickerOnly', '.trigger']]) {
+      const el = await render(`<dile-time-picker ${mode} disabled></dile-time-picker>`);
+      const field = getComputedStyle(el.shadowRoot.querySelector(selector));
+      expect(field.backgroundColor).toBe('rgb(245, 245, 245)');
+      el.style.setProperty('--dile-input-disabled-background-color', 'rgb(1, 2, 3)');
+      expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
+    }
+  });
 });

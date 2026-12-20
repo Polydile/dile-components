@@ -7,6 +7,9 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - New `dile-combobox` component: a form field to choose one option of a list that is filtered while the user types. The options are `dile-menu-item` elements, so they can have icons, descriptions, groups and dividers. It works in native forms and in `DileForm`. The chosen option is in bold, customizable with the new `--dile-menu-item-selected-*` custom properties, and `check-mark` adds a check mark to it. With `multiple` the user can choose several options, shown as chips: the value is an array, and native forms get one entry per value, like in a `<select multiple>`.
 - `dile-menu-item`: new `label` property, the text that a `dile-combobox` shows when the item is chosen. It has no effect in a `dile-menu`.
 - `dile-menu-group`: new `--dile-menu-group-indent` custom property, to indent the items of a section. The default, `0px`, doesn't change the menus; in a `dile-combobox` it is `0.75rem`.
+- `dile-time-picker`: new `--dile-time-picker-panel-background-color` custom property, so the panel has the same background wherever it is opened, and `--dile-time-picker-now-hover-background-color`. The defaults don't change the component.
+- `dile-input` and the fields based on it, like `dile-time-picker`, `dile-select`, `dile-select-overlay` and `dile-number-picker`: new `--dile-input-disabled-background-color` custom property, the background of the disabled field. The default, `#f5f5f5`, doesn't change it.
+- `dile-otp-input`: new `--dile-otp-input-disabled-background-color` custom property, the background of the disabled boxes. The default, `#f5f5f5`, doesn't change them.
 
 ## 4.12.0 - 2026-12-19
 

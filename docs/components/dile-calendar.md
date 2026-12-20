@@ -165,6 +165,38 @@ Custom property | Description | Default
 --dile-calendar-months-gap | Space between the months when several are visible | 1rem
 --dile-calendar-month-title-font-size | Font size of the title of each month when several are visible | 0.95em
 
+### Dark mode
+
+The calendar can be shown in dark mode only with custom properties. Set the background and the text color of each kind of day together, so they always match. The panel of `dile-datepicker`, `dile-datetimepicker` and `dile-date-range-picker` takes its colors from [dile-menu-overlay](/components/dile-menu-overlay/), which can be different in each place: for example, inside the filters of [dile-crud](/crud/crud-component/) it has the ones of `--dile-crud-menu-background-color` and `--dile-crud-menu-color`. Set `--dile-calendar-panel-background-color` and `--dile-calendar-panel-text-color`, and the panel is the same everywhere.
+
+```css
+.dark-theme {
+  --dile-calendar-panel-background-color: #1f2937;
+  --dile-calendar-panel-text-color: #e5e7eb;
+  --dile-calendar-day-background-color: rgba(255, 255, 255, 0.06);
+  --dile-calendar-day-text-color: #f3f4f6;
+  --dile-calendar-day-hover-border-color: #93c5fd;
+  --dile-calendar-day-focus-border-color: #fbbf24;
+  --dile-calendar-today-background-color: rgba(255, 255, 255, 0.22);
+  --dile-calendar-selected-background-color: #93c5fd;
+  --dile-calendar-selected-text-color: #0b1220;
+  --dile-calendar-out-day-text-color: #f3f4f6;
+  --dile-calendar-disabled-day-background-color: transparent;
+  --dile-calendar-disabled-day-text-color: #7f8a9b;
+  --dile-calendar-nav-buttons-color: #e5e7eb;
+  --dile-calendar-range-background-color: rgba(147, 197, 253, 0.22);
+  --dile-calendar-range-edge-background-color: #93c5fd;
+  --dile-calendar-range-edge-text-color: #0b1220;
+  --dile-calendar-range-preview-background-color: rgba(147, 197, 253, 0.12);
+  --dile-datepicker-clear-color: #93c5fd;
+  --dile-date-range-picker-clear-color: #93c5fd;
+}
+```
+
+The [Theme Builder](/theme-builder/) adds these properties to your dark theme, calculated from your palette.
+
+`dile-calendar` has no panel: when you use it on its own, set the background and the text color in its container. The days of the previous and next months are shown at 60% opacity, so they need a lighter color than the one you want to see.
+
 ## Accessibility
 
 - The days are a `role="grid"` with a single focusable day (`tabindex="0"`). The arrow keys move by day and week, **Page Up** / **Page Down** change the month (with **Alt** or **Shift**, the year), **Home** / **End** go to the first and last day of the week, and **Enter** / **Space** select the day. The focus never goes out of `minDate` / `maxDate`.
@@ -218,6 +250,37 @@ From today, with Sundays disabled.
 
 ```html:preview
 <dile-calendar hideOutsideDays firstDayOfWeek="1" style="max-width: 340px;"></dile-calendar>
+```
+
+### Dark
+
+```html:preview
+<style>
+  .dark-calendar {
+    max-width: 340px;
+    border-radius: 5px;
+    background-color: #1f2937;
+    color: #e5e7eb;
+    --dile-calendar-day-background-color: rgba(255, 255, 255, 0.06);
+    --dile-calendar-day-text-color: #f3f4f6;
+    --dile-calendar-day-hover-border-color: #93c5fd;
+    --dile-calendar-day-focus-border-color: #fbbf24;
+    --dile-calendar-today-background-color: rgba(255, 255, 255, 0.22);
+    --dile-calendar-selected-background-color: #93c5fd;
+    --dile-calendar-selected-text-color: #0b1220;
+    --dile-calendar-out-day-text-color: #f3f4f6;
+    --dile-calendar-disabled-day-background-color: transparent;
+    --dile-calendar-disabled-day-text-color: #7f8a9b;
+    --dile-calendar-nav-buttons-color: #e5e7eb;
+  }
+</style>
+<div class="dark-calendar">
+  <dile-calendar id="darkCalendar" firstDayOfWeek="1"></dile-calendar>
+</div>
+<script type="module">
+  const darkCalendar = document.getElementById('darkCalendar');
+  darkCalendar.disableDates = (date) => date.getDay() === 0;
+</script>
 ```
 
 ### Styled range in another language

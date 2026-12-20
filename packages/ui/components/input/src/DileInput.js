@@ -27,6 +27,7 @@ import { messageStyles } from './message-styles.js';
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus outline.
  * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus outline.
  * @cssprop --dile-input-focus-border-color - Border color of the focused input. Defaults to `--dile-link-color`, then `#6af`.
+ * @cssprop [--dile-input-disabled-background-color=#f5f5f5] - Background of the disabled input.
  * @cssprop [--dile-input-disabled-border-color=#eee] - Border color of the disabled input.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
  * @cssprop --dile-input-error-background-color - Background color when `errored`. Defaults to `--dile-input-background-color`, then `#fff`.
@@ -204,7 +205,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
               color: var(--dile-input-placeholder-color, #ccc);
             }
             input:disabled {
-              background-color: #f5f5f5;
+              background-color: var(--dile-input-disabled-background-color, #f5f5f5);
               border-color: var(--dile-input-disabled-border-color, #eee);
             }
             .errored {

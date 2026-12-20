@@ -92,3 +92,19 @@ describe('dile-otp-input enter event names', () => {
     expect(events).toEqual(['dile-enter-pressed', 'enter-pressed']);
   });
 });
+
+describe('dile-otp-input disabled background', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('can be customized', async () => {
+    document.body.innerHTML = '<dile-otp-input disabled></dile-otp-input>';
+    const el = document.body.querySelector('dile-otp-input');
+    await el.updateComplete;
+    const field = getComputedStyle(el.shadowRoot.querySelector('input'));
+    expect(field.backgroundColor).toBe('rgb(245, 245, 245)');
+    el.style.setProperty('--dile-otp-input-disabled-background-color', 'rgb(1, 2, 3)');
+    expect(field.backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+});

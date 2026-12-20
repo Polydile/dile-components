@@ -78,6 +78,7 @@ function deepActiveElement() {
  * @cssprop [--dile-time-picker-width=max-content] - Width of the overlay.
  * @cssprop [--dile-time-picker-max-width=360px] - Maximum width of the overlay.
  * @cssprop [--dile-time-picker-panel-padding=0.75rem] - Padding of the picker panel.
+ * @cssprop --dile-time-picker-panel-background-color - Background of the picker panel. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
  * @cssprop --dile-time-picker-text-color - Text color of the picker. Defaults to `--dile-on-background-color`, then `#303030`.
  * @cssprop [--dile-time-picker-wheel-width=4rem] - Width of each wheel.
  * @cssprop [--dile-time-picker-meridiem-wheel-width=4.5rem] - Width of the AM/PM wheel.
@@ -86,6 +87,7 @@ function deepActiveElement() {
  * @cssprop --dile-time-picker-wheel-text-color - Color of the items not selected. Defaults to the picker text color at 55% opacity.
  * @cssprop --dile-time-picker-wheel-selected-text-color - Color of the selected item. Defaults to `--dile-time-picker-text-color`.
  * @cssprop [--dile-time-picker-wheel-band-background-color=rgba(90, 90, 90, 0.08)] - Background of the selection band.
+ * @cssprop [--dile-time-picker-now-hover-background-color=rgba(90, 90, 90, 0.08)] - Background of the now button on hover.
  * @cssprop --dile-time-picker-now-border-color - Border color of the now button. Defaults to `currentColor` at 35% opacity.
  * @cssprop [--dile-time-picker-now-border-radius=15px] - Border radius of the now button.
  * @cssprop [--dile-time-picker-accept-icon-size=24px] - Size of the accept icon.
@@ -105,9 +107,14 @@ export class DileTimePicker extends DilePickerTrigger(DileInputIcon) {
     return [
       ...super.styles,
       css`
+        :host {
+          /* The outer value, read here because dile-menu-overlay gets the same property below */
+          --_outer-panel-background-color: var(--dile-menu-overlay-background-color);
+        }
         dile-menu-overlay {
           display: flex;
           align-items: center;
+          --dile-menu-overlay-background-color: var(--dile-time-picker-panel-background-color, var(--_outer-panel-background-color));
           --dile-menu-overlay-width: var(--dile-time-picker-width, max-content);
           --dile-menu-overlay-max-width: var(--dile-time-picker-max-width, 360px);
         }
@@ -177,7 +184,7 @@ export class DileTimePicker extends DilePickerTrigger(DileInputIcon) {
           cursor: pointer;
         }
         .now-button:hover:not(:disabled) {
-          background-color: rgba(90, 90, 90, 0.08);
+          background-color: var(--dile-time-picker-now-hover-background-color, rgba(90, 90, 90, 0.08));
         }
         .now-button:disabled {
           opacity: 0.4;

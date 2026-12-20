@@ -90,6 +90,7 @@ availableFilters: [
 - The value has the first and the last day of the range, separated by a slash: `YYYY-MM-DD/YYYY-MM-DD`
 - Required properties: `type`, `name`, `label`
 - Optional properties: the ones of `date` except `calendarOnly`, `quickRanges` (default: none) and `visibleMonths` (default: `1`)
+- Colors of the calendar, also of the `date` filters: it opens with the background of the menus of the CRUD (`--dile-crud-menu-background-color`). To give it colors of its own, for example in a dark theme, see [Dark mode](/components/dile-calendar/#dark-mode)
 
 With `quickRanges` the user can choose a usual range with one click, or any other one in the calendar. Use the names of the built-in ranges or define your own:
 
