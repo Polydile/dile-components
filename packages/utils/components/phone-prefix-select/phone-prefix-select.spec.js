@@ -104,9 +104,17 @@ describe('dile-phone-prefix-select', () => {
     it('matches alternative names of the same country', async () => {
       const el = await render('language="es"');
 
-      await typeKeyword(el, 'myanmar');
+      await typeKeyword(el, 'birmania');
 
-      expect(visibleOptionTexts(el)).toEqual(['Birmania (+95)']);
+      expect(visibleOptionTexts(el)).toEqual(['Myanmar (+95)']);
+    });
+
+    it('has Saint Martin and Sint Maarten as two countries', async () => {
+      const el = await render('language="en"');
+      await typeKeyword(el, 'saint mart');
+      expect(visibleOptionTexts(el)).toEqual(['Saint Martin (+590)']);
+      await typeKeyword(el, 'sint');
+      expect(visibleOptionTexts(el)).toEqual(['Sint Maarten (+1)']);
     });
 
     it('prefixFirst shows the prefix before the country name', async () => {

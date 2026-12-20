@@ -38,7 +38,7 @@
     <div class="demo-section">
       <h2>Spanish Version</h2>
       <p>Language: Spanish with default label and placeholder</p>
-      <dile-country-select 
+      <dile-country-select
         id="countrySelectEs"
         name="country_es"
         language="es">
@@ -49,7 +49,7 @@
     <div class="demo-section">
       <h2>With search</h2>
       <p>Type to find the country, with some priority countries at the top</p>
-      <dile-country-select 
+      <dile-country-select
         id="countrySelectSearchable"
         name="country_searchable"
         language="es"
@@ -60,9 +60,23 @@
     </div>
 
     <div class="demo-section">
+      <h2>Multiple</h2>
+      <p>Up to three countries</p>
+      <dile-country-select
+        id="countrySelectMultiple"
+        name="countries"
+        language="es"
+        multiple
+        max="3"
+        value="ES,MM">
+      </dile-country-select>
+      <div class="result" id="resultMultiple">Selected countries: ES, MM</div>
+    </div>
+
+    <div class="demo-section">
       <h2>English Version</h2>
       <p>Language: English with default label and placeholder</p>
-      <dile-country-select 
+      <dile-country-select
         id="countrySelectEn"
         name="country_en"
         language="en">
@@ -73,7 +87,7 @@
     <div class="demo-section">
       <h2>With Custom Label</h2>
       <p>Using custom label text while keeping the language</p>
-      <dile-country-select 
+      <dile-country-select
         id="countrySelectCustom"
         name="country_custom"
         language="es"
@@ -85,7 +99,7 @@
     <div class="demo-section">
       <h2>With Default Value</h2>
       <p>Pre-selected country (Spain - ES)</p>
-      <dile-country-select 
+      <dile-country-select
         id="countrySelectDefault"
         name="country_default"
         language="es"
@@ -97,7 +111,7 @@
     <div class="demo-section">
       <h2>With Priority Countries</h2>
       <p>Showing priority countries at the top (Spain, Mexico, Argentina)</p>
-      <dile-country-select 
+      <dile-country-select
         id="countrySelectPriority"
         name="country_priority"
         language="es"
@@ -108,7 +122,7 @@
 
     <div class="demo-section">
       <p>Showing error state with validation message</p>
-      <dile-country-select 
+      <dile-country-select
         id="countrySelectError"
         name="country_error"
         language="en"
@@ -133,6 +147,12 @@
     const resultSearchable = document.querySelector('#resultSearchable');
     document.querySelector('#countrySelectSearchable').addEventListener('dile-country-changed', (e) => {
       resultSearchable.textContent = `Selected country: ${e.detail.value}`;
+    });
+
+    // Multiple demo
+    const resultMultiple = document.querySelector('#resultMultiple');
+    document.querySelector('#countrySelectMultiple').addEventListener('dile-country-changed', (e) => {
+      resultMultiple.textContent = `Selected countries: ${e.detail.value.join(', ')}`;
     });
 
     // English demo

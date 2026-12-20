@@ -5,15 +5,19 @@ import '@dile/ui/components/select/select.js';
 import '@dile/ui/components/combobox/combobox.js';
 import { DileNativeValidity } from '@dile/ui/mixins/form/index.js';
 
+const sameValue = (a, b) => a === b
+  || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, index) => item === b[index]));
+
 /**
  * Select of countries, built on `dile-select`, with country names in English or Spanish.
  * The value is the ISO 3166-1 alpha-2 code of the country. Form associated: the value is sent
  * in native form submissions under `name`. It accepts the custom properties of `dile-select`.
  * With `searchable` it is built on `dile-combobox` instead, to find the country by typing.
+ * With `multiple` too, to choose several countries: the value is an array of codes, and native forms get one entry per code.
  *
- * @fires dile-country-changed - On every `element-changed` of the inner `dile-select`: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart` or `searchable` is set). `detail`: `{ value }`: the ISO code of the selected country. Bubbles and is composed.
+ * @fires dile-country-changed - On every `element-changed` of the inner `dile-select`: when the user selects a country, when `value` is set by code, and with the initial value on the first render (unless `quietOnStart`, `searchable` or `multiple` is set). `detail`: `{ value }`: the ISO code of the selected country, or the array of codes with `multiple`. Bubbles and is composed.
  * @fires country-changed - Deprecated: same as `dile-country-changed`, dispatched too during 4.x. Removed in the next major version.
- * @fires element-changed - Dispatched by the inner `dile-select` when the selection changes; it bubbles out of the shadow DOM, so it is heard on this element. `detail`: `{ name, value }`: the `name` of the field and the ISO code of the selected country.
+ * @fires element-changed - Dispatched by the inner `dile-select` when the selection changes; it bubbles out of the shadow DOM, so it is heard on this element. `detail`: `{ name, value }`: the `name` of the field and the ISO code of the selected country, or the array of codes with `multiple`.
  */
 export class DileCountrySelect extends DileNativeValidity(LitElement) {
   static get formAssociated() {
@@ -30,8 +34,17 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
 
   static get properties() {
     return {
-      /** ISO code of the selected country (e.g. `"ES"`). */
-      value: { type: String },
+      /**
+       * ISO code of the selected country (e.g. `"ES"`). With `multiple`, an array of codes: as an attribute, a comma separated list.
+       * @type {string|Array<string>}
+       */
+      value: { type: String, hasChanged: (value, old) => !sameValue(value, old) },
+      /** Lets the user choose several countries, in a `dile-combobox`: `searchable` is not needed. Reflected. */
+      multiple: { type: Boolean, reflect: true },
+      /** Maximum number of countries that the user can choose with `multiple`. Without it, there is no limit. */
+      max: { type: Number },
+      /** Message shown in the panel when the maximum of countries (`max`) is reached. By default, the one of `dile-combobox`. Attribute `max-message`. */
+      maxMessage: { type: String, attribute: 'max-message' },
       /** Name of the field, used in forms and in the `element-changed` event. */
       name: { type: String },
       /** Label of the field. When empty, a default text in the current `language` is used. */
@@ -66,6 +79,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     this.hideErrorOnInput = false;
     this.priorityCountries = '';
     this.searchable = false;
+    this.multiple = false;
     this.selectChanged = this.selectChanged.bind(this);
     /** @private ElementInternals of the form associated element. */
     this.internals = this.attachInternals();
@@ -80,19 +94,58 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
     return resolveLanguageCode(this, this.language);
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    // Before the first update: a DileForm reads its initial data before its fields are rendered.
+    this._normalizeValue();
+  }
+
+  willUpdate(changedProperties) {
+    super.willUpdate?.(changedProperties);
+    this._normalizeValue();
+  }
+
   firstUpdated() {
-    this._defaultValue = this.value;
+    this._defaultValue = this._copyValue(this.value);
   }
 
   /** Called by the browser when the owner form is reset: restores the initial value */
   formResetCallback() {
     super.formResetCallback?.();
-    this.value = this._defaultValue;
+    this.value = this._copyValue(this._defaultValue);
+  }
+
+  /** The value is an array with `multiple`, and a string without it. */
+  _normalizeValue() {
+    if (this.multiple && !Array.isArray(this.value)) {
+      this.value = String(this.value ?? '').split(',').map((iso) => iso.trim()).filter(Boolean);
+    } else if (!this.multiple && Array.isArray(this.value)) {
+      this.value = this.value[0] ?? '';
+    }
+  }
+
+  /** The app could change the array it assigned or read. */
+  _copyValue(value) {
+    return Array.isArray(value) ? [...value] : value;
+  }
+
+  _syncFormValue() {
+    if (!this.multiple) {
+      this.internals.setFormValue(this.value ?? '');
+      return;
+    }
+    // One entry per country, like a native <select multiple>.
+    const data = new FormData();
+    if (this.name) {
+      this.value.forEach((iso) => data.append(this.name, iso));
+    }
+    this.internals.setFormValue(data);
   }
 
   updated(changedProperties) {
-    if (changedProperties.has('value')) {
-      this.internals.setFormValue(this.value ?? '');
+    // The entries of several countries carry the name.
+    if (changedProperties.has('value') || (changedProperties.has('name') && this.multiple)) {
+      this._syncFormValue();
     }
     if (changedProperties.has('language') || changedProperties.has('priorityCountries')) {
       this.requestUpdate();
@@ -103,12 +156,12 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
   getTexts() {
     const texts = {
       es: {
-        label: 'País',
-        placeholder: 'Selecciona un país'
+        label: this.multiple ? 'Países' : 'País',
+        placeholder: this.multiple ? 'Selecciona los países' : 'Selecciona un país'
       },
       en: {
-        label: 'Country',
-        placeholder: 'Select a country'
+        label: this.multiple ? 'Countries' : 'Country',
+        placeholder: this.multiple ? 'Select the countries' : 'Select a country'
       }
     };
     return texts[this.resolvedLanguage] || texts.en;
@@ -153,14 +206,16 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
   }
 
   render() {
-    return this.searchable ? this._comboboxTemplate : this._selectTemplate;
+    return this.searchable || this.multiple ? this._comboboxTemplate : this._selectTemplate;
   }
 
   get _selectTemplate() {
     const texts = this.getTexts();
     const [priority, others] = this._getCountryGroups();
     const hasPriority = this.priorityCountries && this.priorityCountries.trim().length > 0;
-    const optionTemplate = country => html`<option value="${country.iso}">${country.name}</option>`;
+    // There is no search, so the well known aliases have to be visible.
+    const nameOf = ({ name, aliases, showAliases }) => (showAliases ? `${name} (${aliases.join(', ')})` : name);
+    const optionTemplate = country => html`<option value="${country.iso}">${nameOf(country)}</option>`;
     return html`
       <dile-select 
           value="${this.value || ''}"
@@ -186,11 +241,14 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
   get _comboboxTemplate() {
     const texts = this.getTexts();
     const [priority, others] = this._getCountryGroups();
-    const optionTemplate = country => html`<dile-menu-item value="${country.iso}">${country.name}</dile-menu-item>`;
+    const optionTemplate = country => html`<dile-menu-item value="${country.iso}" keywords="${(country.aliases ?? []).join(', ')}">${country.name}</dile-menu-item>`;
     // lang: the texts of the combobox in the language of the countries.
     return html`
       <dile-combobox
           lang="${this.resolvedLanguage}"
+          ?multiple=${this.multiple}
+          .max=${this.max}
+          .maxMessage=${this.maxMessage}
           .value=${this.value || ''}
           name="${this.name}"
           label="${this.label || texts.label}"

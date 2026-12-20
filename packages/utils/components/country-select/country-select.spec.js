@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { setDefaultLanguage } from '@dile/ui/lib/language/language.js';
 import { DileCountrySelect } from './index.js';
 import './country-select.js';
+import { getCountries } from './src/countriesData.js';
 
 describe('dile-country-select', () => {
   afterEach(() => {
@@ -56,6 +57,24 @@ describe('dile-country-select', () => {
     );
 
     expect(events).toEqual([['dile-country-changed', 'FR'], ['country-changed', 'FR']]);
+  });
+});
+
+describe('countries list', () => {
+  it.each(['es', 'en'])('has one entry per code in %s', (language) => {
+    const codes = getCountries(language).map(({ iso }) => iso);
+    expect(codes.filter((iso, index) => codes.indexOf(iso) !== index)).toEqual([]);
+    expect(codes).toEqual(expect.arrayContaining(['MF', 'SX']));
+  });
+
+  it('shows the well known aliases in the select, which has no search', async () => {
+    document.body.innerHTML = '<dile-country-select language="es"></dile-country-select>';
+    const el = document.body.querySelector('dile-country-select');
+    await el.updateComplete;
+    const textOf = (iso) => el.shadowRoot.querySelector(`option[value="${iso}"]`).textContent;
+    expect(textOf('MM')).toBe('Myanmar (Birmania)');
+    expect(textOf('ZA')).toBe('Sudáfrica');
+    document.body.innerHTML = '';
   });
 });
 

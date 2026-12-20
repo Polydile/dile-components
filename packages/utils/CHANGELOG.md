@@ -2,6 +2,14 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- **Needs `@dile/ui` 4.15.0 or later** for `dile-country-select`. Update both packages.
+- `dile-country-select`: new `multiple` property, to choose several countries in a `dile-combobox`. The `value` is an array of codes, and native forms get one entry per country. New `max` and `maxMessage` (`max-message`) properties to limit how many can be chosen.
+- `dile-country-select`, `dile-phone-prefix-select`, `dile-input-phone`: each country is only once in the list. In Spanish, Myanmar (before also Birmania), Ciudad del Vaticano, República Democrática del Congo, Yibuti (before also Djibouti), Islas Turcas y Caicos and Sudáfrica were twice. The other names still find the country where there is a search. The codes of these countries don't change.
+- `dile-country-select`, `dile-phone-prefix-select`, `dile-input-phone`: Saint Martin, the French part of the island, has its own code, `MF`, and the prefix `+590`. Before, it had the one of Sint Maarten, `SX`. **If you have saved values**, the ones with `SX` are shown as Sint Maarten now: they can't be told apart from the ones that chose Saint Martin.
+- `dile-country-select`, `dile-phone-prefix-select`, `dile-input-phone`: fixed three names in Spanish: Eslovaquia (before Eslovakia), Yemen (before Jemen) and Macedonia del Norte (before República de Macedonia, which still finds it where there is a search). Their codes don't change.
+
 ## 4.4.1 - 2026-12-20
 
 - `dile-datepicker`, `dile-datetimepicker`, `dile-date-range-picker`, `dile-input-phone`, `dile-country-select`: with `@dile/ui` 4.14.0 or later, the text of the disabled field is softer. Customize it with `--dile-input-disabled-color` and `--dile-input-disabled-placeholder-color`.

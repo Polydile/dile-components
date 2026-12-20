@@ -23,7 +23,7 @@ export const PHONE_PREFIXES = {
   KG: '+996', KH: '+855', KI: '+686', KM: '+269', KN: '+1', KP: '+850', KR: '+82', KW: '+965',
   KY: '+1', KZ: '+7', LA: '+856', LB: '+961', LC: '+1', LI: '+423', LK: '+94', LR: '+231',
   LS: '+266', LT: '+370', LU: '+352', LV: '+371', LY: '+218', MA: '+212', MC: '+377', MD: '+373',
-  ME: '+382', MG: '+261', MH: '+692', MK: '+389', ML: '+223', MM: '+95', MN: '+976', MO: '+853',
+  ME: '+382', MF: '+590', MG: '+261', MH: '+692', MK: '+389', ML: '+223', MM: '+95', MN: '+976', MO: '+853',
   MP: '+1', MQ: '+596', MR: '+222', MS: '+1', MT: '+356', MU: '+230', MV: '+960', MW: '+265',
   MX: '+52', MY: '+60', MZ: '+258', NA: '+264', NC: '+687', NE: '+227', NF: '+672', NG: '+234',
   NI: '+505', NL: '+31', NO: '+47', NP: '+977', NR: '+674', NU: '+683', NZ: '+64', OM: '+968',
@@ -84,23 +84,12 @@ export const getMainCountryForPrefix = (prefix) => {
 
 /**
  * Countries with a phone prefix, one entry per ISO code: { iso, name, prefix, aliases }.
- * The country lists may contain more than one name for the same ISO code (e.g. "Birmania"
- * and "Myanmar"): the first one is used as the name and the rest are kept as search aliases.
+ * The aliases are other names of the country, only used to search (e.g. "Birmania" for "Myanmar").
  */
 export const getPhonePrefixCountries = (language = 'en') => {
-  const byIso = new Map();
-  getCountries(language).forEach(({ iso, name }) => {
-    const prefix = PHONE_PREFIXES[iso];
-    if (!prefix) {
-      return;
-    }
-    if (byIso.has(iso)) {
-      byIso.get(iso).aliases.push(name);
-    } else {
-      byIso.set(iso, { iso, name, prefix, aliases: [] });
-    }
-  });
-  return Array.from(byIso.values());
+  return getCountries(language)
+    .filter(({ iso }) => PHONE_PREFIXES[iso])
+    .map(({ iso, name, aliases = [] }) => ({ iso, name, prefix: PHONE_PREFIXES[iso], aliases: [...aliases] }));
 };
 
 const KNOWN_PREFIXES = new Set(Object.values(PHONE_PREFIXES));
