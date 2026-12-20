@@ -38,7 +38,7 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * @cssprop [--dile-input-color=#303030] - Text color of the search field.
  * @cssprop [--dile-input-font-size=1em] - Font size of the search field.
  * @cssprop [--dile-input-line-height=1.5em] - Line height of the search field.
- * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-placeholder-color=#666] - Color of the placeholder.
  * @cssprop --dile-input-focus-border-color - Border color of the search field on focus, and outline of the clear button. Defaults to `--dile-link-color`, then `#6af`.
  * @cssprop --dile-link-color - Theme color used as fallback of `--dile-input-focus-border-color`.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
@@ -119,7 +119,7 @@ export class DileSelectSearchableBase extends DileNativeValidity(DileEmitChange(
         font-family: inherit;
       }
       input::placeholder {
-        color: var(--dile-input-placeholder-color, #ccc);
+        color: var(--dile-input-placeholder-color, #666);
       }
       dile-icon {
         margin-left: 1px;

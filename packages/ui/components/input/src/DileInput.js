@@ -23,7 +23,7 @@ import { messageStyles } from './message-styles.js';
  * @cssprop [--dile-input-background-color=#fff] - Background color of the input.
  * @cssprop [--dile-input-color=#303030] - Text color of the input.
  * @cssprop [--dile-input-text-align=left] - Text alignment of the input.
- * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-placeholder-color=#666] - Color of the placeholder.
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus outline.
  * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus outline.
  * @cssprop --dile-input-focus-border-color - Border color of the focused input. Defaults to `--dile-link-color`, then `#6af`.
@@ -202,7 +202,7 @@ export class DileInput extends DileFieldMessage(DileNativeValidity(DileEmitChang
               border-color: var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
             }
             input::placeholder {
-              color: var(--dile-input-placeholder-color, #ccc);
+              color: var(--dile-input-placeholder-color, #666);
             }
             input:disabled {
               background-color: var(--dile-input-disabled-background-color, #f5f5f5);

@@ -16,7 +16,7 @@ import { DileNativeValidity, DileEmitChange, FIELD_MESSAGE_ID } from '../../../m
  * @cssprop [--dile-textarea-color=#000] - Text color of the textarea.
  * @cssprop [--dile-textarea-font-size=1em] - Font size of the textarea.
  * @cssprop [--dile-textarea-font-family=sans-serif] - Font family of the textarea.
- * @cssprop [--dile-textarea-placeholder-color=#999] - Color of the placeholder.
+ * @cssprop [--dile-textarea-placeholder-color=#666] - Color of the placeholder.
  * @cssprop [--dile-textarea-disabled-background-color=#ebebeb] - Background color when disabled.
  * @cssprop [--dile-textarea-disabled-border-color=#ccc] - Border color when disabled.
  * @cssprop [--dile-input-error-border-color=#c00] - Border color when `errored`.
@@ -70,7 +70,7 @@ export class DileTextarea extends DileNativeValidity(DileEmitChange(LitElement))
       }
 
       textarea::placeholder {
-        color: var(--dile-textarea-placeholder-color, #999);
+        color: var(--dile-textarea-placeholder-color, #666);
       }
 
       :host([disabled]) textarea {

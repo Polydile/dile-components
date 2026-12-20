@@ -13,6 +13,14 @@ describe('dile-textarea', () => {
     return el;
   }
 
+  it('has a readable placeholder by default, and a customizable one', async () => {
+    const el = await renderTextarea('<dile-textarea placeholder="Write here"></dile-textarea>');
+    const color = () => getComputedStyle(el.shadowRoot.querySelector('textarea'), '::placeholder').color;
+    expect(color()).toBe('rgb(102, 102, 102)');
+    el.style.setProperty('--dile-textarea-placeholder-color', 'rgb(1, 2, 3)');
+    expect(color()).toBe('rgb(1, 2, 3)');
+  });
+
   it('renders a native textarea with the initial value', async () => {
     const el = await renderTextarea('<dile-textarea name="bio" value="Hello"></dile-textarea>');
     const textarea = el.shadowRoot.querySelector('textarea');

@@ -28,7 +28,7 @@ const TYPEAHEAD_RESET_DELAY = 500;
  * @cssprop [--dile-input-border-color=#888] - Border color of the trigger.
  * @cssprop [--dile-input-background-color=#fff] - Background color of the trigger.
  * @cssprop [--dile-input-color=#303030] - Text color of the trigger.
- * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the `placeholder` text in the trigger.
+ * @cssprop [--dile-input-placeholder-color=#666] - Color of the `placeholder` text in the trigger.
  * @cssprop [--dile-select-arrow-color=#303030] - Color of the arrow icon. Change it on dark backgrounds.
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring.
  * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus ring.
@@ -137,7 +137,7 @@ export class DileSelectOverlay extends DileOverlay(DileCloseDocumentClick(DileNa
         overflow: hidden;
       }
       .trigger-text.placeholder {
-        color: var(--dile-input-placeholder-color, #ccc);
+        color: var(--dile-input-placeholder-color, #666);
       }
       .trigger-label {
         overflow: hidden;

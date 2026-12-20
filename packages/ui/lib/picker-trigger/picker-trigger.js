@@ -50,7 +50,7 @@ export const pickerTriggerStyles = css`
     white-space: nowrap;
   }
   .trigger-text.placeholder {
-    color: var(--dile-input-placeholder-color, #ccc);
+    color: var(--dile-input-placeholder-color, #666);
   }
   .trigger dile-iconlib {
     flex: none;

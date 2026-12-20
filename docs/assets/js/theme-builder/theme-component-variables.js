@@ -4,6 +4,7 @@ import { isDarkPalette } from './contrast.js';
 // Their defaults are the colors of a light page, whatever the palette is, and some of their texts and
 // icons do follow the palette, so in a dark theme they would be white on white. The values are taken
 // from the palette with var(), so they follow any later change made by hand in the downloaded file.
+// The dark theme of this site uses them too: keep docs/assets/css/dark-components.css in sync.
 const BACKGROUND = 'var(--dile-background-color)';
 const TEXT = 'var(--dile-on-background-color)';
 const ERROR = 'var(--dile-alert-error-color)';

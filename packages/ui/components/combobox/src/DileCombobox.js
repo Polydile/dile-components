@@ -41,7 +41,7 @@ const sameValue = (a, b) => a === b
  * @cssprop [--dile-input-padding=5px] - Padding of the field.
  * @cssprop [--dile-input-background-color=#fff] - Background color of the field.
  * @cssprop [--dile-input-color=#303030] - Text color of the field.
- * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-placeholder-color=#666] - Color of the placeholder.
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus outline.
  * @cssprop [--dile-input-focus-ring-color=rgba(102, 170, 255, 0.5)] - Color of the focus outline.
  * @cssprop --dile-input-focus-border-color - Border color of the focused field. Defaults to `--dile-link-color`, then `#6af`.
@@ -169,7 +169,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           padding-inline-end: calc(var(--dile-combobox-icon-size, 20px) * 2 + 14px);
         }
         input::placeholder {
-          color: var(--dile-input-placeholder-color, #ccc);
+          color: var(--dile-input-placeholder-color, #666);
         }
         input:focus {
           outline: var(--dile-input-focus-ring-width, 3px) solid var(--dile-input-focus-ring-color, rgba(102, 170, 255, 0.5));

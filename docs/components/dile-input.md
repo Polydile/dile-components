@@ -236,7 +236,7 @@ Custom property | Description | Default
 --dile-input-error-background-color | Color for the background on a errored input element | --dile-input-background-color or #fff
 --dile-input-padding | Padding for the input text | 5px
 --dile-input-color | Input text color | #303030
---dile-input-placeholder-color | Placeholder color | #ccc
+--dile-input-placeholder-color | Placeholder color | #666
 --dile-input-text-align | Input text align | left
 --dile-input-message-padding-top | Space from input to message | 4px
 --dile-input-message-font-size | Message font size | 0.875rem
@@ -350,7 +350,7 @@ customElements.define('my-component', MyComponent);
 <style>
   .custom-required {
     --dile-required-indicator: "(required)";
-    --dile-required-indicator-color: #c00;
+    --dile-required-indicator-color: var(--dile-input-message-error-color, #c00);
     --dile-required-indicator-margin: 0.4em;
   }
 </style>
@@ -371,9 +371,7 @@ customElements.define('my-component', MyComponent);
 }
 html.dark-theme .styled {
   --dile-input-border-color:rgb(168, 81, 166);
-  --dile-input-background-color: #ffe;
-  --dile-input-label-color: rgb(184, 116, 183);;
-
+  --dile-input-label-color: rgb(184, 116, 183);
 }
 </style>
 <dile-input class="styled" name="name" label="Name" placeholder="Write your name" disableAutocomplete></dile-input>

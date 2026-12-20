@@ -215,7 +215,7 @@ Custom property | Description | Default
 --dile-input-line-height | Trigger line height | 1.5em
 --dile-input-color | Trigger text color (the options use `--dile-select-overlay-color`) | #303030
 --dile-input-background-color | Trigger background color | #fff
---dile-input-placeholder-color | Color of the `placeholder` text in the trigger | #ccc
+--dile-input-placeholder-color | Color of the `placeholder` text in the trigger | #666
 --dile-input-focus-border-color | Trigger border on focus | --dile-link-color or #6af
 --dile-input-focus-ring-width | Width of the focus outline | 3px
 --dile-input-focus-ring-color | Color of the focus outline | rgba(102, 170, 255, 0.5)

@@ -149,7 +149,7 @@ const quickRangesConverter = {
  * @cssprop [--dile-input-border-color=#888] - Border color of the field.
  * @cssprop [--dile-input-background-color=#fff] - Background of the field.
  * @cssprop [--dile-input-color=#303030] - Text color of the field.
- * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-placeholder-color=#666] - Color of the placeholder.
  * @cssprop [--dile-input-focus-ring-width=3px] - Width of the focus ring of the field.
  * @cssprop --dile-input-focus-ring-color - Color of the focus ring of the field. Defaults to `rgba(102, 170, 255, 0.5)`.
  * @cssprop --dile-input-focus-border-color - Border color of the focused field and outline of the focused buttons of the popup. Defaults to `--dile-link-color`, then `#6af`.

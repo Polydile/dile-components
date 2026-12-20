@@ -10,11 +10,7 @@ html {
 }
 
 html.dark-theme {
-  --dile-input-background-color:rgb(235, 255, 250);
   --dile-checkbox-label-disabled-color: #aaa;
-  --dile-input-message-error-color: #faa;
-  --dile-input-error-border-color: #faa;
-  --dile-input-error-background-color: #fee;
   --docs-code-background-color: rgba(0, 0, 0, 0.3);
   --docs-code-color: #ffc9b8;
 }

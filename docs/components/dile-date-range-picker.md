@@ -329,6 +329,8 @@ The range can't start before today, and Tuesdays can't be the start or the end o
     --dile-input-border-color: #6d3d6c;
     --dile-input-border-width: 2px;
     --dile-input-background-color: #ffc;
+    --dile-input-color: #303030;
+    --dile-input-placeholder-color: #666;
     --dile-date-range-picker-trigger-color: #6d3d6c;
     --dile-calendar-range-edge-background-color: #6d3d6c;
     --dile-calendar-range-background-color: #ecd9ec;

@@ -348,4 +348,12 @@ describe('dile-input addons', () => {
     const el = await renderInput('<dile-input addonstart="@" errored></dile-input>');
     expect(el.shadowRoot.querySelector('.addon-start').classList.contains('errored')).toBe(true);
   });
+
+  it('has a readable placeholder by default, and a customizable one', async () => {
+    const el = await renderInput('<dile-input placeholder="Write here"></dile-input>');
+    const color = () => getComputedStyle(el.shadowRoot.querySelector('input'), '::placeholder').color;
+    expect(color()).toBe('rgb(102, 102, 102)');
+    el.style.setProperty('--dile-input-placeholder-color', 'rgb(1, 2, 3)');
+    expect(color()).toBe('rgb(1, 2, 3)');
+  });
 });

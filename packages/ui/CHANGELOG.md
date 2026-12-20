@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- The placeholder of `dile-input` and the other fields that use `--dile-input-placeholder-color` (selects, `dile-combobox`, `dile-input-suggestions`, the button of the date and time pickers) is darker, so it can be read: the default is `#666` instead of `#ccc`. The same for `dile-textarea`, with `--dile-textarea-placeholder-color`: `#666` instead of `#999`. If your fields have a dark background, set these properties to a light color.
+
 ## 4.13.0 - 2026-12-20
 
 - New `dile-combobox` component: a form field to choose one option of a list that is filtered while the user types. The options are `dile-menu-item` elements, so they can have icons, descriptions, groups and dividers. It works in native forms and in `DileForm`. The chosen option is in bold, customizable with the new `--dile-menu-item-selected-*` custom properties, and `check-mark` adds a check mark to it. With `multiple` the user can choose several options, shown as chips: the value is an array, and native forms get one entry per value, like in a `<select multiple>`.

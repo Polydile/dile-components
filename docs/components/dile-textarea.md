@@ -90,7 +90,7 @@ Custom property | Description | Default
 --dile-input-message-error-color | Message text color on errored state | #c00
 --dile-textarea-background-color | Textarea background color | #ffffff
 --dile-textarea-color | Textarea text color | #000
---dile-textarea-placeholder-color | Placeholder text color | #999
+--dile-textarea-placeholder-color | Placeholder text color | #666
 --dile-textarea-disabled-background-color | Disabled background color | #ebebeb
 --dile-textarea-disabled-border-color | Disabled border color | #ccc
 

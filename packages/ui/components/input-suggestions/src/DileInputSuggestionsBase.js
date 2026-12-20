@@ -66,7 +66,7 @@ const OPTION_PARTS = ['option', 'option-highlighted', 'option-selected', 'option
  * @cssprop [--dile-input-color=#303030] - Text color of the field.
  * @cssprop [--dile-input-font-size=1em] - Font size of the field.
  * @cssprop [--dile-input-line-height=1.5em] - Line height of the field.
- * @cssprop [--dile-input-placeholder-color=#ccc] - Color of the placeholder.
+ * @cssprop [--dile-input-placeholder-color=#666] - Color of the placeholder.
  * @cssprop [--dile-input-label-font-size=1em] - Font size of the label.
  * @cssprop --dile-input-label-color - Color of the label. Defaults to `--dile-on-background-color`, then `#59e`.
  * @cssprop [--dile-input-label-font-weight=normal] - Font weight of the label.
@@ -126,7 +126,7 @@ export class DileInputSuggestionsBase extends DileNativeValidity(DileEmitChange(
           font-family: inherit;
         }
         input::placeholder {
-          color: var(--dile-input-placeholder-color, #ccc);
+          color: var(--dile-input-placeholder-color, #666);
         }
         dile-spinner-icon {
           --dile-icon-size: 16px;
