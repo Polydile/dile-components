@@ -496,6 +496,58 @@ describe('dile-combobox', () => {
       expect(el.value).toEqual(['es']);
     });
 
+    const focusedChip = (el) => el.shadowRoot.activeElement.closest('[part="chip"]')?.textContent.trim();
+
+    it.each([['ltr', 'ArrowLeft', 'ArrowRight'], ['rtl', 'ArrowRight', 'ArrowLeft']])('moves through the chips with the arrow keys in %s', async (dir, back, forward) => {
+      const el = await render(`multiple value="es,fr,ar" dir="${dir}"`);
+      el.focus();
+      await press(el, `{${forward}}`);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      await press(el, `{${back}}`);
+      expect(focusedChip(el)).toBe('Argentina');
+      await press(el, `{${back}}{${back}}{${back}}`);
+      expect(focusedChip(el)).toBe('España');
+      await press(el, `{${forward}}`);
+      expect(focusedChip(el)).toBe('France');
+      await press(el, '{Home}');
+      expect(focusedChip(el)).toBe('España');
+      await press(el, '{End}');
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      await press(el, `{${back}}{${forward}}`);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+    });
+
+    it('removes the focused chip with the keyboard, and focuses the next one', async () => {
+      const el = await render('multiple value="es,fr,ar,br"');
+      el.focus();
+      await press(el, '{ArrowLeft}{ArrowLeft}{ArrowLeft}{Delete}');
+      expect(el.value).toEqual(['es', 'ar', 'br']);
+      expect(focusedChip(el)).toBe('Argentina');
+      expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('France removed');
+      await press(el, '{ArrowRight}{Backspace}');
+      expect(el.value).toEqual(['es', 'ar']);
+      expect(focusedChip(el)).toBe('Argentina');
+      await press(el, '{Enter}');
+      expect(el.value).toEqual(['es']);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+      await press(el, '{ArrowLeft}{Delete}');
+      expect(el.value).toEqual([]);
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+    });
+
+    it('closes the panel when moving to the chips, and searches when typing there', async () => {
+      const el = await render('multiple value="es"');
+      el.focus();
+      await press(el, '{ArrowDown}{ArrowLeft}');
+      expect(el.opened).toBe(false);
+      expect(focusedChip(el)).toBe('España');
+      await press(el, 'bra');
+      expect(text(el)).toBe('bra');
+      expect(highlighted(el)).toBe('br');
+      await press(el, '{ArrowLeft}');
+      expect(el.shadowRoot.activeElement).toBe(el.el);
+    });
+
     it('discards the typed text when leaving the field, and keeps the value', async () => {
       const el = await render('multiple value="es"');
       await type(el, 'fra');

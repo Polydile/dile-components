@@ -79,7 +79,7 @@ With `multiple` the user can choose several options. They are shown as chips in 
 
 - The `value` is an array, in the order in which the options were chosen. The attribute is a comma separated list: if a value has a comma, set the property.
 - Assign a new array to change the value. Changing the current one, for example with `push()`, is not detected.
-- Choosing a chosen option removes it. So do the button of its chip and, for the last one, the Backspace key in the empty field.
+- Choosing a chosen option removes it. So do the button of its chip and, for the last one, the Backspace key in the empty field. To remove another one with the keyboard, move to its chip with the Left key: see [Accessibility](#accessibility).
 - A value that no option has, because it was removed or is not loaded yet, has a chip with the value itself. The chip shows the text of the option when it is added.
 
 ## Style of the chosen option
@@ -195,10 +195,23 @@ Enter | Chooses the highlighted option. With the panel closed, submits the form
 Escape | Closes the panel and restores the text of the current option
 Tab | Leaves the field without choosing
 Backspace | With `multiple` and an empty field, removes the last chosen option
+Left | With `multiple` and an empty field, moves to the last chip
 
-- It follows the [ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/): the focus stays in the field, and the options are announced from there. In browsers without `ariaActiveDescendantElement`, a live region announces the highlighted option.
+Keys in a chip:
+
+Key | Action
+----|-------
+Left / Right | Moves to the previous / next chip. After the last one, returns to the field
+Home / End | Moves to the first chip / returns to the field
+Delete / Backspace | Removes the option and moves to the next chip, or to the previous one if it was the last
+Enter / Space | Removes the option and returns to the field
+Any character | Returns to the field and searches
+
+In right to left languages, Left and Right are swapped.
+
+- It follows the [ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/): the focus stays in the field while the panel is opened, and the options are announced from there. In browsers without `ariaActiveDescendantElement`, a live region announces the highlighted option.
 - The message without results is announced too.
-- With `multiple`, the chosen options are the description of the field, and removing one is announced. The buttons of the chips are not tab stops: with the keyboard, use Backspace or the options of the panel.
+- With `multiple`, the chosen options are the description of the field, and removing one is announced. The buttons of the chips are not tab stops, so the field is only one: move to them with the Left key.
 - Give the field a name with `label` or `accessibleLabel`.
 - Don't put interactive elements, like buttons or links, inside an option.
 

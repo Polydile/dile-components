@@ -9,6 +9,7 @@ VoiceOver (macOS and iOS), NVDA and TalkBack:
 - The highlighted option is announced when moving with the arrows. The input is in the shadow DOM and the options in the light DOM, so it uses `ariaActiveDescendantElement`. Without browser support, a live region reads the text of the option: check that each browser uses one of them, and not both.
 - The current state of each option (`aria-selected`), and the message without results.
 - With `multiple`: the chosen options as the description of the field, and what is heard when choosing and removing one.
+- With `multiple`: moving to the chips with Left, and what is heard when Delete removes one and the focus goes to the next. In browse mode the screen reader takes the arrow keys, so check it in focus mode.
 
 ## Safari and Firefox
 

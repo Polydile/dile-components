@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { repeat } from 'lit/directives/repeat.js';
 import '@dile/iconlib/material-icons/clear.js';
 import '@dile/iconlib/material-icons/expand-more.js';
 import '../../icon/icon.js';
@@ -264,6 +265,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           margin: -4px;
           color: inherit;
         }
+        .chip button:focus-visible {
+          outline: none;
+        }
+        .chip:has(button:focus-visible) {
+          outline: 2px solid var(--dile-input-focus-border-color, var(--dile-link-color, #6af));
+        }
         .buttons {
           position: absolute;
           inset-block: 0;
@@ -452,7 +459,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     return html`
       ${this.label ? html`<label for="input" class="field-label">${this.label}</label>` : ''}
       <div id="trigger" part="field" class="${fieldClass}" @mousedown="${this._onFieldMousedown}" @click="${this._onFieldClick}">
-        ${chips.map((chip) => this._chipTemplate(chip))}
+        ${repeat(
+          chips,
+          // The focus stays in its chip when another one is removed. A repeated value uses its position.
+          (chip, index) => (chips.findIndex(({ value }) => value === chip.value) === index ? chip.value : index),
+          (chip) => this._chipTemplate(chip),
+        )}
         ${chips.length ? html`<span id="chosen" hidden>${chips.map((chip) => chip.text).join(', ')}</span>` : ''}
         <input
           id="input"
@@ -528,6 +540,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
               tabindex="-1"
               aria-label="${dileText(this, 'chip.remove')} ${text}"
               @click="${() => this._remove(value)}"
+              @keydown="${(e) => this._onChipKeydown(e, value)}"
             ><dile-icon icon="material.clear" aria-hidden="true"></dile-icon></button>`
           : ''}
       </span>
@@ -892,12 +905,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._highlight(option, { scroll: true });
   }
 
-  /** Removes one of the values of `multiple`. */
-  _remove(value) {
+  /** Removes one of the values of `multiple`, and moves the focus to the field or to another chip. */
+  _remove(value, focusTarget = this) {
     const text = this._chips.find((chip) => chip.value === value)?.text;
     this._pick(this._values.filter((item) => item !== value));
     this._removedText = dileText(this, 'combobox.removed', { name: text });
-    this.focus();
+    focusTarget.focus();
   }
 
   /** Called by the options when the user clicks them. The disabled ones don't. */
@@ -1020,6 +1033,16 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           this._remove(this._chips[this._chips.length - 1].value);
         }
         break;
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        if (!this._text && !this._hasModifier(e) && this._isBackwards(e)) {
+          const last = this._chipButtons.at(-1);
+          if (last) {
+            e.preventDefault();
+            last.focus();
+          }
+        }
+        break;
       case 'Escape':
         if (this.opened) {
           // Only the panel closes, not the modal or the overlay that contains the field.
@@ -1028,6 +1051,57 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           this._dismiss();
         }
         break;
+    }
+  }
+
+  get _chipButtons() {
+    return [...this.shadowRoot.querySelectorAll('.chip button')];
+  }
+
+  _hasModifier(e) {
+    return e.ctrlKey || e.metaKey || e.altKey || e.shiftKey;
+  }
+
+  /** Whether the arrow key goes towards the start of the field, also in right to left languages. */
+  _isBackwards(e) {
+    return e.key === (getComputedStyle(this).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
+  }
+
+  /** Keys of the focused chip. Enter and Space click its button. */
+  _onChipKeydown(e, value) {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      return;
+    }
+    const buttons = this._chipButtons;
+    const index = buttons.indexOf(e.currentTarget);
+    switch (e.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        e.preventDefault();
+        // After the last chip comes the input.
+        (this._isBackwards(e) ? buttons[Math.max(index - 1, 0)] : buttons[index + 1] ?? this).focus();
+        break;
+      case 'Home':
+        e.preventDefault();
+        buttons[0].focus();
+        break;
+      case 'End':
+        e.preventDefault();
+        this.focus();
+        break;
+      case 'Delete':
+      case 'Backspace':
+        e.preventDefault();
+        // Not while the key is held down, which would remove all of them.
+        if (!e.repeat) {
+          this._remove(value, buttons[index + 1] ?? buttons[index - 1] ?? this);
+        }
+        break;
+      default:
+        // The text goes to the input, which gets the focus before the character is written.
+        if (e.key.length === 1 && e.key !== ' ') {
+          this.focus();
+        }
     }
   }
 

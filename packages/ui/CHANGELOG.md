@@ -5,6 +5,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 ## Unreleased
 
 - `dile-combobox`: with `multiple`, a value that no option has (removed, or not loaded yet) is shown as a chip with the value itself, so the user can see it and remove it. Before, it was sent with the form but not shown. The chip shows the text of the option when it is added. The `text` of `dile-combobox-changed` includes these values too.
+- `dile-combobox`: with `multiple`, the chips can be reached with the keyboard. In the empty field, Left moves to the last chip, the arrow keys, Home and End move through them, and Delete or Backspace removes the current one.
 
 ## 4.14.0 - 2026-12-20
 

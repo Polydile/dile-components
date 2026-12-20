@@ -16,10 +16,6 @@ A `max` property that disables the options not chosen when it is reached, and sa
 
 An optional row to choose or remove all the options, or only the filtered ones.
 
-## Keyboard access to the chips
-
-The buttons of the chips are not tab stops: Backspace removes the last one, and any other has to be removed from its option in the panel. Left arrow in the empty field could move through the chips, with Delete / Backspace removing the current one.
-
 ## Announcement of the added options
 
 Removing an option from its chip or with Backspace is announced in the live region. Choosing one in the panel relies on the change of `aria-selected`. Check with screen readers whether that is enough (see `backlog/accessibility/combobox-manual-checks.md`).
