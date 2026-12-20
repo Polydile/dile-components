@@ -35,7 +35,7 @@ Use the component.
 
 ## Search
 
-Add `searchable` to find the country by typing. The field is then a [dile-combobox](/components/dile-combobox/) instead of a `dile-select`: the search ignores case and accents, and Enter chooses the first match.
+Add `searchable` to find the country by typing. The field is then a [dile-combobox](/components/dile-combobox/) instead of a `dile-select`: the search ignores case and accents, and Enter chooses the best match.
 
 ```html
 <dile-country-select name="country" searchable></dile-country-select>

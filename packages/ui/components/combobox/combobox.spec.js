@@ -151,6 +151,36 @@ describe('dile-combobox', () => {
       expect(text(el)).toBe('United Kingdom');
     });
 
+    it('highlights the best match without moving the options', async () => {
+      const el = await render('', `
+        <dile-menu-item value="ar">Argentina</dile-menu-item>
+        <dile-menu-item value="gi" keywords="Indias">Gibraltar</dile-menu-item>
+        <dile-menu-item value="io">British Indian Ocean Territory</dile-menu-item>
+        <dile-menu-item value="in">India</dile-menu-item>
+        <dile-menu-item value="id">Indonesia</dile-menu-item>
+        <dile-menu-item value="ua">Ukraine</dile-menu-item>
+        <dile-menu-item value="gb" keywords="England, UK">United Kingdom</dile-menu-item>
+        <dile-menu-item value="ne">Niger (Republic)</dile-menu-item>
+      `);
+      const best = async (keyword) => {
+        await type(el, keyword);
+        return highlighted(el);
+      };
+      expect(await best('in')).toBe('in');
+      expect(visible(el)).toEqual(['ar', 'gi', 'io', 'in', 'id', 'ua', 'gb']);
+      expect(await best('indo')).toBe('id');
+      expect(await best('uk')).toBe('gb');
+      expect(await best('ukr')).toBe('ua');
+      expect(await best('engl')).toBe('gb');
+      expect(await best('terr')).toBe('io');
+      expect(await best('rep')).toBe('ne');
+      expect(await best('n')).toBe('ne');
+      expect(await best('tin')).toBe('ar');
+      el.options[3].disabled = true;
+      await settle(el);
+      expect(await best('in')).toBe('id');
+    });
+
     it('updates the results when the keywords change', async () => {
       const el = await render();
       await type(el, 'hexagon');

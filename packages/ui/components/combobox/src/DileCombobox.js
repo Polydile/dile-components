@@ -890,7 +890,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     if (this.opened) {
       this._filter();
       if (!this._reachable.includes(this._highlighted)) {
-        this._highlight(this._typing ? this._firstMatch : null);
+        this._highlight(this._typing ? this._bestMatch : null);
       }
     }
   }
@@ -911,8 +911,39 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   }
 
   /** Option highlighted while typing, so Enter chooses it. */
-  get _firstMatch() {
-    return this._keyword ? this._navigable[0] ?? null : null;
+  get _bestMatch() {
+    const keyword = this._keyword;
+    if (!keyword) {
+      return null;
+    }
+    let best = null;
+    let bestRank = Infinity;
+    for (const option of this._navigable) {
+      const rank = this._matchRank(option, keyword);
+      // With the same rank, the first one of the list.
+      if (rank < bestRank) {
+        best = option;
+        bestRank = rank;
+      }
+    }
+    return best;
+  }
+
+  /** How well an option found matches the text, from 0, the best. */
+  _matchRank(option, keyword) {
+    const text = normalize(this._textOf(option));
+    const keywords = normalize(option.keywords).split(',').map((item) => item.trim());
+    if (text === keyword || keywords.includes(keyword)) {
+      return 0;
+    }
+    if (text.startsWith(keyword)) {
+      return 1;
+    }
+    if (keywords.some((item) => item.startsWith(keyword))) {
+      return 2;
+    }
+    const words = ` ${text} ${normalize(option.textContent)} ${keywords.join(' ')}`.replace(/[^\p{L}\p{N}]+/gu, ' ');
+    return words.includes(` ${keyword}`) ? 3 : 4;
   }
 
   /** Hides the options that don't match the typed text, and the groups and dividers left without options. */
@@ -1091,7 +1122,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this.open();
     this._typing = true;
     this._filter();
-    this._highlight(this._firstMatch, { scroll: true });
+    this._highlight(this._bestMatch, { scroll: true });
   }
 
   _onInputClick() {

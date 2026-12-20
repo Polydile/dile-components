@@ -10,6 +10,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-combobox`: new `selectAll` property (`select-all` attribute). With `multiple`, it shows a first row in the panel to choose or remove all the options, or only the ones found while searching.
 - `dile-combobox`: with `multiple`, the field no longer grows without a limit. From `8rem`, the chips scroll inside it. Change it with the new `--dile-combobox-chips-max-height` custom property, or use `none` to keep the previous behavior.
 - `dile-menu-item`: new `keywords` property, with other words that find the option in a `dile-combobox` and are not shown, like `keywords="UK, England"` for "United Kingdom".
+- `dile-combobox`: while typing, the best match is highlighted instead of the first one of the list, so Enter chooses "India" with "in" although "Argentina" is before. The options keep their order.
 
 ## 4.14.0 - 2026-12-20
 

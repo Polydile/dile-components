@@ -133,7 +133,7 @@ dile-combobox {
 ## Filter and value
 
 - The search ignores case and accents, and matches any part of the text or of the `keywords` of the option.
-- The first match is highlighted while typing, so Enter chooses it.
+- The best match is highlighted while typing, so Enter chooses it: an option or keyword that is exactly the text, then the ones that start with it, then the ones with a word that starts with it. The options keep their order.
 - The value is always the one of an option. If the user leaves the field with a text but without choosing an option, the field shows again the text of the current option.
 - Emptying the field, or the clear button, removes the value. The clear button is not shown when the field is `required`.
 - A `value` that no option has is kept, and the field is shown empty until that option is added. With `multiple`, its chip shows the value.
