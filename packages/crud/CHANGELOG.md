@@ -2,6 +2,13 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## 3.8.0 - 2026-12-20
+
+### Changed
+
+- **Needs `@dile/ui` 4.13.0 or later**, because of the new version of `@dile/utils`, which is installed with the package. Update both packages.
+- `dile-crud`: the calendar of the date filters can have its own colors, whatever the background of the menus is, for example for a dark theme, with the new `--dile-calendar-*` custom properties of `@dile/utils`. The defaults don't change it.
+
 ## 3.7.0 - 2026-12-19
 
 ### Added

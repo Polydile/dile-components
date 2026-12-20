@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.13.0 - 2026-12-20
 
 - New `dile-combobox` component: a form field to choose one option of a list that is filtered while the user types. The options are `dile-menu-item` elements, so they can have icons, descriptions, groups and dividers. It works in native forms and in `DileForm`. The chosen option is in bold, customizable with the new `--dile-menu-item-selected-*` custom properties, and `check-mark` adds a check mark to it. With `multiple` the user can choose several options, shown as chips: the value is an array, and native forms get one entry per value, like in a `<select multiple>`.
 - `dile-menu-item`: new `label` property, the text that a `dile-combobox` shows when the item is chosen. It has no effect in a `dile-menu`.

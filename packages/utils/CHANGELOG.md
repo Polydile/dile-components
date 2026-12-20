@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.4.0 - 2026-12-20
 
 - **Needs `@dile/ui` 4.13.0 or later** for `dile-country-select`. Update both packages.
 - `dile-country-select`: new `searchable` property. The field is a `dile-combobox` instead of a `dile-select`, so the user can type to find the country, ignoring case and accents. The default, `false`, doesn't change the field.
