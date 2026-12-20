@@ -135,11 +135,15 @@ blockquote p:last-child {
 }
 
 :not(pre) > code {
-    font-family: 'Courier New', Courier, monospace;
-    background-color: #f5f5f5;
-    color:rgb(75, 15, 30);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Roboto Mono', 'Liberation Mono', monospace;
+    font-size: 0.875em;
+    background-color: var(--docs-code-background-color);
+    color: var(--docs-code-color);
     padding: 2px 6px;
     border-radius: 4px;
+    overflow-wrap: break-word;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 .darkmodemobile {
   margin: 0 0 0.2rem 0.5rem;
