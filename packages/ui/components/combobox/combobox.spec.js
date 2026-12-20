@@ -605,6 +605,70 @@ describe('dile-combobox', () => {
       expect(el.value).toEqual([]);
     });
 
+    const row = (el) => el.shadowRoot.getElementById('select-all');
+
+    it('chooses and removes all the options with the row of select-all', async () => {
+      const el = await render('multiple select-all value="it,pe"');
+      const changed = vi.fn();
+      el.addEventListener('dile-combobox-changed', changed);
+      expect(row(el).getAttribute('role')).toBe('option');
+      expect(row(el).textContent).toBe('Select all (4)');
+      el.focus();
+      await press(el, '{ArrowDown}');
+      expect(highlighted(el)).toBe('es');
+      await press(el, '{ArrowUp}');
+      expect(row(el).hasAttribute('data-highlighted')).toBe(true);
+      await press(el, '{Enter}');
+      // The disabled option and the value without an option are kept.
+      expect(el.value).toEqual(['it', 'pe', 'es', 'fr', 'ar', 'br']);
+      expect(changed).toHaveBeenCalledOnce();
+      expect(el.opened).toBe(true);
+      expect(row(el).textContent).toBe('Deselect all (4)');
+      expect(status(el)).toBe('Selected options: 6');
+      await press(el, '{ArrowDown}');
+      expect(highlighted(el)).toBe('es');
+      await userEvent.click(row(el));
+      await settle(el);
+      expect(el.value).toEqual(['it', 'pe']);
+    });
+
+    it('hides the row of select-all with only one option found', async () => {
+      const el = await render('multiple select-all');
+      await type(el, 'ar');
+      expect(visible(el)).toEqual(['ar']);
+      expect(row(el).checkVisibility()).toBe(false);
+    });
+
+    it('only chooses the options found while searching, and does not leave the row highlighted', async () => {
+      const el = await render('multiple select-all');
+      await type(el, 'r');
+      expect(visible(el)).toEqual(['fr', 'ar', 'pe', 'br']);
+      expect(highlighted(el)).toBe('fr');
+      await press(el, '{ArrowUp}');
+      expect(row(el).textContent).toBe('Select all (3)');
+      await press(el, '{Enter}');
+      expect(el.value).toEqual(['fr', 'ar', 'br']);
+      expect(text(el)).toBe('');
+      expect(row(el).textContent).toBe('Select all (4)');
+      expect(row(el).hasAttribute('data-highlighted')).toBe(false);
+    });
+
+    it('hides the row of select-all when the options exceed the maximum', async () => {
+      const el = await render('multiple select-all max="3"');
+      el.focus();
+      el.open();
+      await settle(el);
+      expect(row(el).checkVisibility()).toBe(false);
+      await press(el, '{ArrowDown}');
+      expect(highlighted(el)).toBe('es');
+      el.max = 4;
+      await settle(el);
+      expect(row(el).checkVisibility()).toBe(true);
+      el.multiple = false;
+      await settle(el);
+      expect(row(el)).toBe(null);
+    });
+
     it('discards the typed text when leaving the field, and keeps the value', async () => {
       const el = await render('multiple value="es"');
       await type(el, 'fra');

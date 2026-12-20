@@ -90,6 +90,7 @@ const sameValue = (a, b) => a === b
  * @csspart clear-button - The button that removes the value.
  * @csspart toggle-button - The button with the arrow.
  * @csspart panel - The floating panel with the options.
+ * @csspart select-all - The row that chooses or removes all the options, a `dile-menu-item`.
  * @csspart max - The message of the maximum of options.
  * @csspart empty - The message shown when no option matches the typed text.
  */
@@ -114,6 +115,11 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
        * with `0`, there is no limit.
        */
       max: { type: Number },
+      /**
+       * With `multiple`, shows a first row in the panel to choose all the options, or to remove them when they are all
+       * chosen. While searching, only the ones found. Hidden when choosing them all would exceed `max`. Attribute `select-all`.
+       */
+      selectAll: { type: Boolean, attribute: 'select-all' },
       /** Name of the field, used by forms and in the events. Reflected. */
       name: { type: String, reflect: true },
       /** Label shown above the field. */
@@ -140,7 +146,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       checkMark: { type: Boolean, attribute: 'check-mark' },
       _text: { state: true },
       _chips: { state: true },
-      _removedText: { state: true },
+      _changeText: { state: true },
       _highlighted: { state: true },
       _noResults: { state: true },
       _formDisabled: { state: true },
@@ -347,6 +353,9 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         ::slotted([data-filtered-out]) {
           display: none !important;
         }
+        #select-all {
+          border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+        }
         .empty {
           padding: var(--dile-combobox-empty-padding, 0.5rem 0.75rem);
           font-size: var(--dile-menu-item-font-size, 0.875rem);
@@ -393,8 +402,9 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     // Closer to the field than the default gap of DileOverlay.
     this.moveTop = -8;
     this.multiple = false;
+    this.selectAll = false;
     this._chips = [];
-    this._removedText = '';
+    this._changeText = '';
     this._text = '';
     this._highlighted = null;
     this._noResults = false;
@@ -546,6 +556,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           ?hidden="${this._noResults}"
           @mousemove="${this._onPointerMove}"
         >
+          ${this.multiple && this.selectAll ? this._selectAllTemplate : ''}
           <slot @slotchange="${this._syncOptions}"></slot>
         </div>
         ${this._noResults ? html`<div class="empty" part="empty">${this._emptyText}</div>` : ''}
@@ -553,6 +564,14 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       </div>
       <div class="visually-hidden" role="status">${this._announcement}</div>
       ${this.messageTemplate}
+    `;
+  }
+
+  get _selectAllTemplate() {
+    const { targets, missing, available } = this._allState;
+    const text = missing.length ? 'combobox.selectAll' : 'combobox.deselectAll';
+    return html`
+      <dile-menu-item id="select-all" part="select-all" ._optionHost="${this}" ?hidden="${!available}">${dileText(this, text, { count: targets.length })}</dile-menu-item>
     `;
   }
 
@@ -741,13 +760,13 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   /** Text of the live region. The highlighted option is only there when the browser can't reference it. */
   get _announcement() {
     if (!this.opened) {
-      return this._removedText;
+      return this._changeText;
     }
     if (this._noResults) {
       return this._emptyText;
     }
     return this._highlighted && !this._supportsElementReferences ? this._textOf(this._highlighted)
-      : this._removedText || (this._full ? this._maxText : '');
+      : this._changeText || (this._full ? this._maxText : '');
   }
 
   /** Elements of the slot, also the ones that a wrapper component passes through its own slot. */
@@ -759,6 +778,30 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   /** Options that can be highlighted. */
   get _navigable() {
     return this.options.filter((option) => !option.disabled && !this._isLocked(option) && this._isVisible(option));
+  }
+
+  /** The row to choose all, or `null` when it is not shown. */
+  get _selectAllRow() {
+    return this.multiple && this.selectAll && this._allState.available
+      ? this.shadowRoot?.getElementById('select-all') ?? null
+      : null;
+  }
+
+  /** Values that the row to choose all works with, the ones not chosen yet, and whether the row can be used. */
+  get _allState() {
+    const chosen = new Set(this._values);
+    const targets = [...new Set(this.options
+      .filter((option) => option.value && !option.disabled && this._isVisible(option))
+      .map((option) => option.value))];
+    const missing = targets.filter((value) => !chosen.has(value));
+    const fits = !missing.length || !(this.max > 0) || chosen.size + missing.length <= this.max;
+    return { targets, missing, available: targets.length > 1 && fits };
+  }
+
+  /** Everything that the arrow keys and the pointer can highlight, in order. */
+  get _reachable() {
+    const row = this._selectAllRow;
+    return row ? [row, ...this._navigable] : this._navigable;
   }
 
   _isVisible(option) {
@@ -820,7 +863,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     }
     if (this.opened) {
       this._filter();
-      if (!this._navigable.includes(this._highlighted)) {
+      if (!this._reachable.includes(this._highlighted)) {
         this._highlight(this._typing ? this._firstMatch : null);
       }
     }
@@ -897,7 +940,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
 
   /** Sets the values chosen by the user: without `multiple`, one or none. */
   _pick(values) {
-    this._removedText = '';
+    this._changeText = '';
     if (this.hideErrorOnInput && this.errored) {
       this.clearError();
     }
@@ -935,6 +978,10 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       this._dismiss();
       return;
     }
+    if (option === this._selectAllRow) {
+      this._toggleAll();
+      return;
+    }
     const values = this._values;
     if (option.value === '') {
       this._pick([]);
@@ -950,11 +997,24 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._highlight(this._isLocked(option) ? null : option, { scroll: true });
   }
 
+  /** Chooses all the options shown, or removes them when they are all chosen. The other values are kept. */
+  _toggleAll() {
+    const { targets, missing } = this._allState;
+    const searching = Boolean(this._keyword);
+    const values = this._values;
+    this._pick(missing.length ? [...values, ...missing] : values.filter((value) => !targets.includes(value)));
+    this._changeText = dileText(this, 'combobox.count', { count: this._values.length });
+    this._typing = false;
+    this._syncOptions();
+    // After a search the row is for all the options, not for the ones found: a second Enter must not choose them.
+    this._highlight(searching ? null : this._selectAllRow, { scroll: true });
+  }
+
   /** Removes one of the values of `multiple`, and moves the focus to the field or to another chip. */
   _remove(value, focusTarget = this) {
     const text = this._chips.find((chip) => chip.value === value)?.text;
     this._pick(this._values.filter((item) => item !== value));
-    this._removedText = dileText(this, 'combobox.removed', { name: text });
+    this._changeText = dileText(this, 'combobox.removed', { name: text });
     focusTarget.focus();
   }
 
@@ -992,7 +1052,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   }
 
   _onInput(e) {
-    this._removedText = '';
+    this._changeText = '';
     this._text = e.target.value;
     if (this.hideErrorOnInput && this.errored) {
       this.clearError();
@@ -1041,7 +1101,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     }
     this._pointer = pointer;
     const option = e.target.closest(ITEM_SELECTOR);
-    if (option && option !== this._highlighted && this._navigable.includes(option)) {
+    if (option && option !== this._highlighted && this._reachable.includes(option)) {
       this._highlight(option);
     }
   }
@@ -1162,9 +1222,11 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       }
       return;
     }
-    const options = this._navigable;
+    const options = this._reachable;
     const index = options.indexOf(this._highlighted);
-    const next = index === -1 ? (step > 0 ? 0 : options.length - 1) : (index + step + options.length) % options.length;
+    // The first Down goes to an option, not to the row to choose all, so Down and Enter don't choose everything.
+    const first = Math.max(options.indexOf(this._navigable[0]), 0);
+    const next = index === -1 ? (step > 0 ? first : options.length - 1) : (index + step + options.length) % options.length;
     this._highlight(options[next] ?? null, { scroll: true });
   }
 

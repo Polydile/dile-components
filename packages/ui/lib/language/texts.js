@@ -18,8 +18,11 @@ export const DILE_TEXTS = {
   en: {
     'breadcrumbs.label': 'Breadcrumbs',
     'chip.remove': 'Remove',
+    'combobox.count': 'Selected options: {count}',
+    'combobox.deselectAll': 'Deselect all ({count})',
     'combobox.max': 'You have reached the maximum ({max})',
     'combobox.removed': '{name} removed',
+    'combobox.selectAll': 'Select all ({count})',
     'confirm.accept': 'Accept',
     'confirm.cancel': 'Cancel',
     'confirmText.confirmation': 'CONFIRM',
@@ -76,8 +79,11 @@ export const DILE_TEXTS = {
   es: {
     'breadcrumbs.label': 'Ruta de navegación',
     'chip.remove': 'Quitar',
+    'combobox.count': 'Opciones seleccionadas: {count}',
+    'combobox.deselectAll': 'Quitar la selección ({count})',
     'combobox.max': 'Has alcanzado el máximo ({max})',
     'combobox.removed': '{name}: quitado',
+    'combobox.selectAll': 'Seleccionar todo ({count})',
     'confirm.accept': 'Aceptar',
     'confirm.cancel': 'Cancelar',
     'confirmText.confirmation': 'CONFIRMAR',

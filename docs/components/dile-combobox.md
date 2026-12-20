@@ -82,6 +82,15 @@ With `multiple` the user can choose several options. They are shown as chips in 
 - Choosing a chosen option removes it. So do the button of its chip and, for the last one, the Backspace key in the empty field. To remove another one with the keyboard, move to its chip with the Left key: see [Accessibility](#accessibility).
 - A value that no option has, because it was removed or is not loaded yet, has a chip with the value itself. The chip shows the text of the option when it is added.
 
+### Select all
+
+Add `select-all` to show a first row in the panel that chooses all the options, or removes them when they are all chosen. While the user searches, it only works with the options found. The row shows how many they are.
+
+- The disabled options are not changed, and neither are the values without an option.
+- `dile-combobox-changed` is dispatched once, with all the values.
+- With the keyboard, the Down key starts in the first option, and the Up key goes from there to the row.
+- The row is hidden when there is only one option, or when choosing them all would exceed `max`.
+
 ### Maximum number of options
 
 Set `max` to limit how many options the user can choose. When the maximum is reached, the other options can't be chosen until one is removed, and the panel shows a message that you can change with `max-message`.
@@ -120,6 +129,7 @@ dile-combobox {
 | `value` | `String \| Array` | `undefined` | Value of the chosen option. With `multiple`, an array of values, or a comma separated list as an attribute. |
 | `multiple` | `Boolean` | `false` | Lets the user choose several options. See [Multiple selection](#multiple-selection). |
 | `max` | `Number` | `undefined` | Maximum number of options that the user can choose with `multiple`. Without it, or with `0`, there is no limit. |
+| `selectAll` | `Boolean` | `false` | With `multiple`, shows a row to choose or remove all the options. See [Select all](#select-all). Exposed via `select-all`. |
 | `name` | `String` | `undefined` | Name of the field, sent in the events and used as the form field name. |
 | `label` | `String` | `undefined` | Label shown above the field. |
 | `accessibleLabel` | `String` | `undefined` | Accessible name when there is no visible `label`. Exposed via `accessiblelabel`. |
@@ -198,7 +208,7 @@ Custom property | Description | Default
 
 The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
 
-It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `input`, `clear-button`, `toggle-button`, `panel`, `empty` (the message without results) and `max` (the message of the maximum of options).
+It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `input`, `clear-button`, `toggle-button`, `panel`, `select-all` (the row to choose all the options), `empty` (the message without results) and `max` (the message of the maximum of options).
 
 ## Accessibility
 
@@ -277,6 +287,18 @@ In right to left languages, Left and Right are swapped.
 
 ```html:preview
 <dile-combobox multiple label="Countries" placeholder="Search..." value="es,fr">
+  <dile-menu-item value="es">España</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-item value="it">Italia</dile-menu-item>
+  <dile-menu-item value="pt">Portugal</dile-menu-item>
+  <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+</dile-combobox>
+```
+
+### Multiple with select all
+
+```html:preview
+<dile-combobox multiple select-all label="Countries" placeholder="Search..." value="es">
   <dile-menu-item value="es">España</dile-menu-item>
   <dile-menu-item value="fr">France</dile-menu-item>
   <dile-menu-item value="it">Italia</dile-menu-item>
