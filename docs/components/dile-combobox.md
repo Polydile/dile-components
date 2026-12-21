@@ -98,6 +98,16 @@ dile-combobox {
 }
 ```
 
+For forms where the field has to stay in one line, set `max-chips`. While the field doesn't have the focus, it shows only that number of chips, followed by a chip with the number of the others, like "+4". With `max-chips="0"` it shows a text with the number of chosen options instead of the chips. When the user enters the field, or clicks the summary, all the chips are shown again.
+
+```html
+<dile-combobox multiple max-chips="2" name="countries" label="Countries">
+  ...
+</dile-combobox>
+```
+
+Screen readers get all the chosen options in the description of the field, also when only some are shown.
+
 ### Select all
 
 Add `select-all` to show a first row in the panel that chooses all the options, or removes them when they are all chosen. While the user searches, it only works with the options found. The row shows how many they are.
@@ -145,6 +155,7 @@ dile-combobox {
 | `value` | `String \| Array` | `undefined` | Value of the chosen option. With `multiple`, an array of values, or a comma separated list as an attribute. |
 | `multiple` | `Boolean` | `false` | Lets the user choose several options. See [Multiple selection](#multiple-selection). |
 | `max` | `Number` | `undefined` | Maximum number of options that the user can choose with `multiple`. Without it, or with `0`, there is no limit. |
+| `maxChips` | `Number` | `undefined` | With `multiple`, the number of chips shown while the field doesn't have the focus, followed by a "+4" chip. With `0`, a text with the number of chosen options. Without it, all the chips. See [Many chosen options](#many-chosen-options). Exposed via `max-chips`. |
 | `selectAll` | `Boolean` | `false` | With `multiple`, shows a row to choose or remove all the options. See [Select all](#select-all). Exposed via `select-all`. |
 | `name` | `String` | `undefined` | Name of the field, sent in the events and used as the form field name. |
 | `label` | `String` | `undefined` | Label shown above the field. |
@@ -225,7 +236,7 @@ Custom property | Description | Default
 
 The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
 
-It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `input`, `clear-button`, `toggle-button`, `panel`, `select-all` (the row to choose all the options), `empty` (the message without results) and `max` (the message of the maximum of options).
+It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `summary` (the "+4" chip, or the text with the number of chosen options, of `max-chips`), `input`, `clear-button`, `toggle-button`, `panel`, `select-all` (the row to choose all the options), `empty` (the message without results) and `max` (the message of the maximum of options).
 
 ## Accessibility
 
@@ -316,6 +327,20 @@ In right to left languages, Left and Right are swapped.
 
 ```html:preview
 <dile-combobox multiple select-all label="Countries" placeholder="Search..." value="es">
+  <dile-menu-item value="es">España</dile-menu-item>
+  <dile-menu-item value="fr">France</dile-menu-item>
+  <dile-menu-item value="it">Italia</dile-menu-item>
+  <dile-menu-item value="pt">Portugal</dile-menu-item>
+  <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+</dile-combobox>
+```
+
+### Multiple with a summary of the chosen options
+
+Leave the field to see only the first two chips.
+
+```html:preview
+<dile-combobox multiple max-chips="2" label="Countries" placeholder="Search..." value="es,fr,it,pt">
   <dile-menu-item value="es">España</dile-menu-item>
   <dile-menu-item value="fr">France</dile-menu-item>
   <dile-menu-item value="it">Italia</dile-menu-item>

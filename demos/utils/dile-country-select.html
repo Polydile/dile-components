@@ -61,13 +61,14 @@
 
     <div class="demo-section">
       <h2>Multiple</h2>
-      <p>Up to three countries</p>
+      <p>Up to three countries. Without the focus, only the first one and a chip with the number of the others.</p>
       <dile-country-select
         id="countrySelectMultiple"
         name="countries"
         language="es"
         multiple
         max="3"
+        max-chips="1"
         value="ES,MM">
       </dile-country-select>
       <div class="result" id="resultMultiple">Selected countries: ES, MM</div>

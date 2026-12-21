@@ -32,6 +32,7 @@ npm install @dile/utils
 - **multiple** (Boolean): Lets the user choose several countries: `value` is an array of codes. Defaults to false
 - **max** (Number): Maximum of countries that the user can choose with `multiple`
 - **maxMessage** (String): Message shown when the maximum is reached
+- **maxChips** (Number): With `multiple`, countries shown while the field doesn't have the focus, followed by a "+4" chip. With `0`, the number of countries chosen
 - **priorityCountries** (String): ISO codes of countries to show first, separated by `|`. Example: 'ES|US|FR'
 
 ## Events

@@ -53,6 +53,7 @@ With `multiple` the user can choose several countries, shown as chips in the fie
 
 - The `value` is an array of codes, also in the events. The attribute is a comma separated list. Assign a new array to change it: changing the current one is not detected.
 - `max` limits how many countries the user can choose, and `max-message` changes the message shown when the limit is reached.
+- `max-chips` keeps the field in one line: while it doesn't have the focus, it shows only that number of countries and a "+4" chip with the others, or with `0`, the number of countries chosen. See [dile-combobox](/components/dile-combobox/#many-chosen-options).
 - A native `<form>` gets one entry per country with the same name, like in a `<select multiple>`: read them with `formData.getAll('countries')`. In a [DileForm](/mixins/dile-form-mixin/) the data is an array.
 - As with `searchable`, phones don't show their native picker, the custom properties of `dile-select` have no effect and the initial value dispatches no event.
 
@@ -90,6 +91,7 @@ The language property controls:
 - **multiple**: Boolean, lets the user choose several countries. Defaults to false. See [Multiple selection](#multiple-selection)
 - **max**: Number, maximum of countries that the user can choose with `multiple`. Without it, there is no limit
 - **maxMessage**: Message shown when the maximum is reached. By default, a text in the current language. Exposed via `max-message`
+- **maxChips**: Number, with `multiple`, the number of countries shown while the field doesn't have the focus, followed by a "+4" chip. With `0`, the number of countries chosen. Without it, all of them. Exposed via `max-chips`
 - **priorityCountries**: ISO codes of countries to show first, separated by `|`. Example: 'ES|US|FR'
 
 ## Form integration

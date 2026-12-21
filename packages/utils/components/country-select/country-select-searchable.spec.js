@@ -154,6 +154,12 @@ describe('dile-country-select multiple', () => {
     expect(el.value).toEqual(['ES']);
   });
 
+  it('passes max-chips to the combobox', async () => {
+    const el = await render('max-chips="1" value="ES,FR"');
+    expect(chips(el)).toEqual(['Spain']);
+    expect(combobox(el).shadowRoot.querySelector('[part="summary"]').textContent).toContain('+1');
+  });
+
   it('changes the type of the value with the property', async () => {
     const el = await render('value="ES,FR"');
     el.multiple = false;

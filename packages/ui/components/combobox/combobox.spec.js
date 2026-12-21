@@ -757,6 +757,55 @@ describe('dile-combobox', () => {
       expect(field.offsetHeight).toBeGreaterThan(300);
     });
 
+    it('shows only some chips and the number of the others while it does not have the focus', async () => {
+      const el = await render('multiple max-chips="1" label="Countries" value="es,fr,ar"', OPTIONS, (field) => `<button id="before">Before</button>${field}`);
+      const summary = () => part(el, 'summary');
+      expect(chips(el)).toEqual(['España']);
+      expect(summary().textContent.replace(/\s+/g, ' ').trim()).toBe('+2 2 more');
+      // The description of the field still has all of them.
+      expect(el.shadowRoot.getElementById('chosen').textContent).toBe('España, France, Argentina');
+      document.getElementById('before').focus();
+      await userEvent.tab();
+      await settle(el);
+      expect(chips(el)).toHaveLength(3);
+      expect(summary()).toBe(null);
+      // Moving between its chips and its input keeps them all.
+      await press(el, '{ArrowLeft}');
+      expect(el.shadowRoot.activeElement).toBe(el.shadowRoot.querySelectorAll('[part="chip-button"]')[2]);
+      expect(chips(el)).toHaveLength(3);
+      await userEvent.tab({ shift: true });
+      await settle(el);
+      expect(document.activeElement.id).toBe('before');
+      expect(chips(el)).toHaveLength(1);
+      // A click in the summary works like a click in the field.
+      await userEvent.click(summary());
+      await settle(el);
+      expect(el.opened).toBe(true);
+      expect(chips(el)).toHaveLength(3);
+    });
+
+    it('shows the number of chosen options instead of the chips with max-chips="0"', async () => {
+      const el = await render('multiple max-chips="0" value="es,fr" lang="es"');
+      expect(chips(el)).toHaveLength(0);
+      expect(part(el, 'summary').textContent).toBe('Opciones seleccionadas: 2');
+      el.value = [];
+      await settle(el);
+      expect(part(el, 'summary')).toBe(null);
+      expect(el.el.placeholder).toBe('');
+      el.placeholder = 'Search';
+      await settle(el);
+      expect(el.el.placeholder).toBe('Search');
+      el.value = ['es'];
+      el.maxChips = 1;
+      await settle(el);
+      expect(chips(el)).toHaveLength(1);
+      expect(part(el, 'summary')).toBe(null);
+      el.maxChips = undefined;
+      el.value = ['es', 'fr', 'ar'];
+      await settle(el);
+      expect(chips(el)).toHaveLength(3);
+    });
+
     it('discards the typed text when leaving the field, and keeps the value', async () => {
       const el = await render('multiple value="es"');
       await type(el, 'fra');

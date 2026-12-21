@@ -45,6 +45,8 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
       max: { type: Number },
       /** Message shown in the panel when the maximum of countries (`max`) is reached. By default, the one of `dile-combobox`. Attribute `max-message`. */
       maxMessage: { type: String, attribute: 'max-message' },
+      /** With `multiple`, the number of chips shown while the field doesn't have the focus, followed by a "+4" chip. With `0`, a text with the number of countries. See `maxChips` of `dile-combobox`. Attribute `max-chips`. */
+      maxChips: { type: Number, attribute: 'max-chips' },
       /** Name of the field, used in forms and in the `element-changed` event. */
       name: { type: String },
       /** Label of the field. When empty, a default text in the current `language` is used. */
@@ -249,6 +251,7 @@ export class DileCountrySelect extends DileNativeValidity(LitElement) {
           ?multiple=${this.multiple}
           .max=${this.max}
           .maxMessage=${this.maxMessage}
+          .maxChips=${this.maxChips}
           .value=${this.value || ''}
           name="${this.name}"
           label="${this.label || texts.label}"

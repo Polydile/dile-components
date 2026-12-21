@@ -146,6 +146,22 @@
     <h2>Multiple with many chosen options</h2>
     <dile-combobox id="many" multiple select-all label="Numbers"></dile-combobox>
 
+    <h2>Multiple with a summary of the chosen options</h2>
+    <dile-combobox multiple max-chips="2" label="Countries (max-chips 2)" value="es,fr,it,pt">
+      <dile-menu-item value="es">España</dile-menu-item>
+      <dile-menu-item value="fr">France</dile-menu-item>
+      <dile-menu-item value="it">Italia</dile-menu-item>
+      <dile-menu-item value="pt">Portugal</dile-menu-item>
+      <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+    </dile-combobox>
+    <dile-combobox multiple max-chips="0" label="Countries (max-chips 0)" value="es,fr,it">
+      <dile-menu-item value="es">España</dile-menu-item>
+      <dile-menu-item value="fr">France</dile-menu-item>
+      <dile-menu-item value="it">Italia</dile-menu-item>
+      <dile-menu-item value="pt">Portugal</dile-menu-item>
+      <dile-menu-item value="uk">United Kingdom</dile-menu-item>
+    </dile-combobox>
+
     <h2>Multiple with a maximum</h2>
     <dile-combobox id="max" multiple max="2" label="Choose up to two" value="3">
       <dile-menu-item value="1">One</dile-menu-item>

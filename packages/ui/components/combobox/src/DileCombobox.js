@@ -87,6 +87,7 @@ const sameValue = (a, b) => a === b
  * @csspart field - The box that contains the text field, the chips and the buttons.
  * @csspart chip - Each chosen option, with `multiple`.
  * @csspart chip-button - The button that removes a chosen option, with `multiple`.
+ * @csspart summary - With `maxChips`, the chip "+4" with the number of options not shown, or the text with the number of chosen options when `maxChips` is `0`.
  * @csspart input - The text field.
  * @csspart clear-button - The button that removes the value.
  * @csspart toggle-button - The button with the arrow.
@@ -121,6 +122,13 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
        * chosen. While searching, only the ones found. Hidden when choosing them all would exceed `max`. Attribute `select-all`.
        */
       selectAll: { type: Boolean, attribute: 'select-all' },
+      /**
+       * With `multiple`, while the field doesn't have the focus, shows only this number of chips and a "+4" chip with the
+       * number of the others, so the field can stay in one line. With `0`, a text with the number of chosen options
+       * ("Selected options: 3"). With the focus, all the chips are shown. Without it, all the chips are always shown.
+       * Attribute `max-chips`.
+       */
+      maxChips: { type: Number, attribute: 'max-chips' },
       /** Name of the field, used by forms and in the events. Reflected. */
       name: { type: String, reflect: true },
       /** Label shown above the field. */
@@ -151,6 +159,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       _highlighted: { state: true },
       _noResults: { state: true },
       _formDisabled: { state: true },
+      _focused: { state: true },
     };
   }
 
@@ -285,6 +294,9 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         .chip span {
           overflow: hidden;
           text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .summary {
           white-space: nowrap;
         }
         .chip button {
@@ -428,6 +440,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._highlighted = null;
     this._noResults = false;
     this._formDisabled = false;
+    this._focused = false;
     /** True from the first keystroke until an option is chosen or the panel closes. */
     this._typing = false;
     this._syncPending = false;
@@ -436,6 +449,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._pointer = '';
     this._observer = new MutationObserver(() => this._syncOptions());
     this.addEventListener('click', this._onHostClick);
+    this.addEventListener('focusin', this._onFocusChange);
+    this.addEventListener('focusout', this._onFocusChange);
     /** @private */
     this.internals = this.attachInternals();
   }
@@ -509,6 +524,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     const clearable = this._editable && !this.required && !this.isEmpty();
     const ariaLabel = ifDefined(this.label || this.accessibleLabel || undefined);
     const chips = this.multiple ? this._chips : [];
+    const shownChips = this._collapsed ? chips.slice(0, this.maxChips) : chips;
+    const hiddenCount = chips.length - shownChips.length;
     const describedBy = [chips.length ? 'chosen' : '', this.message ? FIELD_MESSAGE_ID : ''].filter(Boolean).join(' ');
     const fieldClass = [
       clearable ? 'clearable' : '',
@@ -521,11 +538,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       <div id="trigger" part="field" class="${fieldClass}" @mousedown="${this._onFieldMousedown}" @click="${this._onFieldClick}">
         <div class="values">
           ${repeat(
-            chips,
+            shownChips,
             // The focus stays in its chip when another one is removed. A repeated value uses its position.
             (chip, index) => (chips.findIndex(({ value }) => value === chip.value) === index ? chip.value : index),
             (chip) => this._chipTemplate(chip),
           )}
+          ${hiddenCount ? this._summaryTemplate(hiddenCount, chips.length) : ''}
           ${chips.length ? html`<span id="chosen" hidden>${chips.map((chip) => chip.text).join(', ')}</span>` : ''}
           <input
             id="input"
@@ -598,6 +616,19 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     const text = missing.length ? 'combobox.selectAll' : 'combobox.deselectAll';
     return html`
       <dile-menu-item id="select-all" part="select-all" ._optionHost="${this}" ?hidden="${!available}">${dileText(this, text, { count: targets.length })}</dile-menu-item>
+    `;
+  }
+
+  /** The chip "+4", or the text with the number of chosen options when no chip is shown. */
+  _summaryTemplate(hiddenCount, count) {
+    if (hiddenCount === count) {
+      return html`<span class="summary" part="summary">${dileText(this, 'combobox.count', { count })}</span>`;
+    }
+    return html`
+      <span class="chip summary" part="summary">
+        <span aria-hidden="true">+${hiddenCount}</span>
+        <span class="visually-hidden">${dileText(this, 'combobox.more', { count: hiddenCount })}</span>
+      </span>
     `;
   }
 
@@ -755,6 +786,16 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       values = this.multiple ? String(values ?? '').split(',').map((value) => value.trim()) : [values];
     }
     return values.filter((value) => value !== undefined && value !== null && value !== '').map(String);
+  }
+
+  /** Whether only some chips are shown, because of `maxChips`. */
+  get _collapsed() {
+    return this.multiple && this.maxChips >= 0 && this.maxChips !== null && !this._focused && !this.opened;
+  }
+
+  /** Whether the focus is in the component. A focus that moves between its chips and its input doesn't count as a change. */
+  _onFocusChange(e) {
+    this._focused = e.type === 'focusin' || e.relatedTarget === this || this.contains(e.relatedTarget);
   }
 
   get _editable() {
@@ -1107,7 +1148,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   }
 
   _onFieldClick(e) {
-    if (this.multiple && (e.target === e.currentTarget || e.target.matches('.values')) && this._editable) {
+    if (this.multiple && (e.target === e.currentTarget || e.target.matches('.values') || e.target.closest('.summary')) && this._editable) {
       this.focus();
       this._onInputClick();
     }
