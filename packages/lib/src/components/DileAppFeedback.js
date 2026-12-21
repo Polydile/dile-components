@@ -8,6 +8,10 @@ import '@dile/ui/components/toast/toast.js';
  * Call it with your store and register the tag yourself:
  * `customElements.define('dile-app-toast', DileAppFeedback(store))`.
  *
+ * It only shows the messages dispatched while it is connected: the message already in the store
+ * when it connects (e.g. one shown by the toast of another layout) is not shown again. Each dispatch
+ * creates a new message object, so the same text dispatched twice opens two toasts.
+ *
  * @param {object} store - The Redux store of the application, with the `feedback` slice of `@dile/lib`.
  * @cssprop [--dile-app-feedback-big-toast-width=450px] - Width of the toasts on screens of 500px or wider.
  * @cssprop [--dile-app-feedback-big-toast-padding=15px 20px] - Padding of the toasts on screens of 500px or wider.
@@ -43,6 +47,12 @@ export const DileAppFeedback = (store) => class extends DileState(store)(LitElem
     this.time = 5000;
   }
 
+  connectedCallback() {
+    // The message already in the store when connecting is old news: only newer ones are shown.
+    this._shownMsg = this.getState().feedback.message;
+    super.connectedCallback();
+  }
+
   firstUpdated() {
     this.toast = this.shadowRoot.getElementById('toast');
   }
@@ -56,7 +66,8 @@ export const DileAppFeedback = (store) => class extends DileState(store)(LitElem
   }
 
   updated(changedProperties) {
-    if (changedProperties.has('incomingMsg')) {
+    if (changedProperties.has('incomingMsg') && this.incomingMsg !== this._shownMsg) {
+      this._shownMsg = this.incomingMsg;
       this.changeIncomingMsg(this.incomingMsg);
     }
   }

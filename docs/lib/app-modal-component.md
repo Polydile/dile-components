@@ -58,6 +58,8 @@ Then, use it by adding its tag — in this case `'dile-app-modal'` — to your H
 
 That’s all! The component will be active, waiting for modal feedback messages to appear.
 
+It only opens for the messages dispatched while it is connected. If the store still keeps a modal as opened (`modalOpened`) when the component is created, like when the app changes to another layout, the new component doesn't open it again.
+
 ### Close button text
 
 When the message has no `label`, the close button shows "Close" in the language of the page, like the default texts of `@dile/ui`: the closest `lang` attribute, `setDefaultLanguage()`, the `lang` of the document, then English. English and Spanish are bundled; add languages or change the text with the `modal.close` entry of `DILE_TEXTS` (`@dile/ui/lib/language/texts.js`).

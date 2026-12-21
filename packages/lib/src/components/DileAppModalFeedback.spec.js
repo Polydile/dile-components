@@ -78,6 +78,40 @@ describe('DileAppModalFeedback', () => {
     expect(icon.classList.contains('success')).toBe(true);
   });
 
+  it('does not open a modal that the store keeps as opened when it connects', async () => {
+    feedback.modalFeedback('Old message');
+    expect(store.getState().feedback.modalOpened).toBe(true);
+    const el = await renderModal();
+    await settle(el);
+    expect(el.elmodal.opened).toBe(false);
+
+    feedback.modalFeedback('New message');
+    await settle(el);
+    expect(el.elmodal.opened).toBe(true);
+    expect(el.shadowRoot.querySelector('.message').textContent.trim()).toBe('New message');
+  });
+
+  it('does not reopen the previous modal in a second instance', async () => {
+    const first = await renderModal();
+    feedback.modalFeedback('Shown in the first one');
+    await settle(first);
+    expect(first.elmodal.opened).toBe(true);
+
+    document.body.innerHTML = '';
+    const second = await renderModal();
+    await settle(second);
+    expect(second.elmodal.opened).toBe(false);
+  });
+
+  it('closes when the store closes the modal', async () => {
+    const el = await renderModal();
+    feedback.modalFeedback('Saved');
+    await settle(el);
+    feedback.closeModalFeedback();
+    await settle(el);
+    expect(el.elmodal.opened).toBe(false);
+  });
+
   it('passes iconlib names to dile-icon and renders no icon for unknown names', async () => {
     const el = await renderModal();
     feedback.modalFeedback('New', undefined, 'lucide.bell');

@@ -58,4 +58,6 @@ Then, use it by adding its tag — in this case `'dile-app-toast'` — to your H
 
 That’s all! The component will be active, waiting for feedback messages to appear.
 
+It only shows the messages dispatched while it is connected. The last message stays in the store (`state.feedback.message`), but a toast component created later, like the one of another layout, doesn't show it again. Each dispatch opens a toast, even with the same text as the previous one.
+
 > Since the component is linked with the Redux store, there’s no need for additional bindings to receive data from other components in the app. You can trigger it using the methods provided by the [Feedback Mixin](/lib/feedback-mixin/).

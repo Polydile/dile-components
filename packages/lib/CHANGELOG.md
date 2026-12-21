@@ -2,6 +2,13 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## 2.0.3 - 2026-12-21
+
+### Fixes
+
+- `DileAppFeedback`: a new toast component (e.g. the one of another layout) no longer shows again the last message of the store. It only shows the messages dispatched while it is connected, also after disconnecting and connecting again. The same text dispatched twice still opens two toasts.
+- `DileAppModalFeedback`: a new modal component no longer opens the modal that the store keeps as opened (`modalOpened`). It only opens for the `modalMessage` dispatched while it is connected.
+
 ## 2.0.2 - 2026-12-11
 
 ### Changed

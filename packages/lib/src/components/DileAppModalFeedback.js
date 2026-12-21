@@ -15,6 +15,9 @@ import { resolveFeedbackIcon } from '../lib/feedbackIcons.js';
  * Call it with your store and register the tag yourself:
  * `customElements.define('dile-app-modal', DileAppModalFeedback(store))`.
  *
+ * It only opens for the messages dispatched while it is connected: a modal that the store still
+ * keeps as opened when it connects (e.g. one opened in another layout) is not opened again.
+ *
  * @param {object} store - The Redux store of the application, with the `feedback` slice of `@dile/lib`.
  * @cssprop [--dile-alert-warning-color=#d7b740] - Color of the `warning` icon.
  * @cssprop [--dile-alert-success-color=#00900f] - Color of the `success` icon.
@@ -89,12 +92,19 @@ export const DileAppModalFeedback = (store) => class extends DileState(store)(Li
     this.modalOpened = state.feedback.modalOpened;
   }
 
+  connectedCallback() {
+    // A modal message already in the store when connecting is old news: only newer ones open the modal.
+    this._shownMsg = this.getState().feedback.modalMessage;
+    super.connectedCallback();
+  }
+
   updated(changedProperties) {
-    if (changedProperties.has('modalOpened')) {
-      if(this.modalOpened) {
-          this.elmodal.open();
-      } else if(this.elmodal.opened) {
-          this.elmodal.close();
+    if (changedProperties.has('modalOpened') || changedProperties.has('incomingMsg')) {
+      if (this.modalOpened && this.incomingMsg !== this._shownMsg) {
+        this._shownMsg = this.incomingMsg;
+        this.elmodal.open();
+      } else if (!this.modalOpened && this.elmodal.opened) {
+        this.elmodal.close();
       }
     }
   }
