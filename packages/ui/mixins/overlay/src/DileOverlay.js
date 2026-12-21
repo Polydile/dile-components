@@ -1,3 +1,9 @@
+import { placeOnAxis, VIEWPORT_MARGIN } from '../../../lib/position/placeOnAxis.js';
+import { PositionTracker, measureSiblingFixedOrigin } from '../../../lib/position/PositionTracker.js';
+
+// Distance between the trigger and an overlay below it, also when it flips.
+const GAP = 10;
+
 /**
  * Mixin to create overlay elements: it positions a layer next to a trigger and
  * opens or closes it with a CSS transition.
@@ -6,8 +12,9 @@
  * `display: none` and `position: absolute`) and one with `id="trigger"` (used for
  * positioning, it does not open the overlay by itself). Bind the private
  * `_overlayClass` state to the `class` of the overlay and style the `opened` class.
- * The overlay is positioned with `position: fixed`, kept inside the viewport and
- * repositioned on scroll, resize and when its size changes.
+ * The overlay is positioned with `position: fixed`, kept inside the viewport (flipping to the
+ * other side of the trigger when there is no room) and repositioned on scroll, resize and when
+ * its size changes. An ancestor with a `transform` doesn't misplace it.
  *
  * @fires dile-overlay-opened - When the overlay opens. Not dispatched again while it is already opened or opening, so every `dile-overlay-opened` is followed by one `dile-overlay-closed`. Bubbles and is composed. No `detail`.
  * @fires overlay-opened - Deprecated: same as `dile-overlay-opened`, dispatched too during 4.x. Removed in the next major version.
@@ -80,6 +87,14 @@ export const DileOverlay = function(superClass) {
        * @protected
        */
       this._overlayPosition = null;
+      /**
+       * Offset, in viewport pixels, of the origin of the fixed elements of the overlay, written by
+       * `updatePosition()`: `{ left, top }`. It is not `0` when an ancestor has a `transform`,
+       * `filter` or `contain`. Subtract it from viewport coordinates to position other fixed
+       * elements next to the overlay, like an arrow. Not reactive.
+       * @protected
+       */
+      this._fixedOrigin = { left: 0, top: 0 };
       this.horizontalAlign = 'under_left';
       this.verticalAlign = 'bottom';
       /**
@@ -87,27 +102,16 @@ export const DileOverlay = function(superClass) {
        * @private
        */
       this.delayId = null;
-      this._rafId = null;
-      this._onScrollResize = () => {
-        if (this._rafId) return;
-        this._rafId = requestAnimationFrame(() => {
-          this._rafId = null;
-          if (this._overlayClass === 'opened') this.updatePosition();
-        });
-      };
-      // Content rendered after open() (asynchronous templates, lazy content...) changes the size
-      // of the overlay once it was positioned, so it is positioned again when its size changes.
-      this._resizeObserver = typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            if (this._opening || this._overlayClass === 'opened') this.updatePosition();
-          })
-        : null;
+      // Positions the overlay again on scroll, resize and when its size changes: content rendered
+      // after open() (asynchronous templates, lazy content...) changes it once it was positioned.
+      this._positionTracker = new PositionTracker(() => {
+        if (this._opening || this._overlayClass === 'opened') this.updatePosition();
+      });
     }
 
     disconnectedCallback() {
       super.disconnectedCallback();
-      this._removePositionListeners();
-      this._resizeObserver?.disconnect();
+      this._positionTracker.stop();
     }
 
     firstUpdated() {
@@ -149,12 +153,12 @@ export const DileOverlay = function(superClass) {
         this.cancelDelay();
         this._opening = false;
         this._overlayClass = '';
-        this._resizeObserver?.disconnect();
+        this._positionTracker.stop();
         this.overlay.style.display = 'none';
         this._dispatchClosed();
       } else if(this._overlayClass=='opened') {
         this._overlayClass = '';
-        this._removePositionListeners();
+        this._positionTracker.stop();
         this.cancelDelay();
         this.delayId = setTimeout(() => {
           this.overlay.style.display = 'none'
@@ -202,7 +206,7 @@ export const DileOverlay = function(superClass) {
       if(!this._opening) {
         this._opening = true;
         this.updatePosition();
-        this._resizeObserver?.observe(this.overlay);
+        this._positionTracker.start(this.overlay);
         // Close the other overlays, even if they are still opening, unless this one
         // allows several overlays opened at once (allowMultiple).
         if(this.closeOthers && !this.allowMultiple) {
@@ -214,23 +218,7 @@ export const DileOverlay = function(superClass) {
           this._overlayClass = 'opened'
           this._opening = false;
           this.overlay.style.display = 'block';
-          this._addPositionListeners();
         }, 50);
-      }
-    }
-
-    _addPositionListeners() {
-      window.addEventListener('scroll', this._onScrollResize, { passive: true, capture: true });
-      window.addEventListener('resize', this._onScrollResize, { passive: true });
-    }
-
-    _removePositionListeners() {
-      window.removeEventListener('scroll', this._onScrollResize, { capture: true });
-      window.removeEventListener('resize', this._onScrollResize);
-      this._resizeObserver?.disconnect();
-      if (this._rafId) {
-        cancelAnimationFrame(this._rafId);
-        this._rafId = null;
       }
     }
 
@@ -265,7 +253,7 @@ export const DileOverlay = function(superClass) {
           this.setOverlayStyleTop(triggerRect.top - ((overlayHeight - (triggerRect.height / 2)) / 2) + moveTop, triggerRect, overlayHeight, 'center', moveTop);
           break;
         default:
-          this.setOverlayStyleTop(triggerRect.bottom + 10 + moveTop, triggerRect, overlayHeight, 'bottom', moveTop);
+          this.setOverlayStyleTop(triggerRect.bottom + GAP + moveTop, triggerRect, overlayHeight, 'bottom', moveTop);
       }
 
       switch(this.horizontalAlign) {
@@ -275,17 +263,25 @@ export const DileOverlay = function(superClass) {
         case 'under_right':
           this.setOverlayStyleLeft(triggerRect.right - overlayWidth);
           break;
+        // Without room, they flip to the other side, with moveLeft away from the trigger too.
         case 'left':
-          this.setOverlayStyleLeft(triggerRect.left - overlayWidth - gap - moveLeft);
+          this.setOverlayStyleLeft(triggerRect.left - overlayWidth - gap - moveLeft, [triggerRect.right + gap + moveLeft]);
           break;
         case 'right':
-          this.setOverlayStyleLeft(triggerRect.right + gap + moveLeft);
+          this.setOverlayStyleLeft(triggerRect.right + gap + moveLeft, [triggerRect.left - overlayWidth - gap - moveLeft]);
           break;
         default:
           this.setOverlayStyleLeft(triggerRect.left - ((overlayWidth - triggerRect.width) / 2) - moveLeft);
       }
 
       this._setPlacement(triggerRect, overlayWidth, overlayHeight);
+      // The position is in viewport pixels, but the origin of a fixed element is the ancestor
+      // with a transform, if any.
+      this._fixedOrigin = measureSiblingFixedOrigin(this.overlay);
+      if (this._fixedOrigin.left || this._fixedOrigin.top) {
+        this.overlay.style.top = `${this._overlayPosition.top - this._fixedOrigin.top}px`;
+        this.overlay.style.left = `${this._overlayPosition.left - this._fixedOrigin.left}px`;
+      }
       this.overlay.style.display = lastDisplay;
     }
 
@@ -337,36 +333,37 @@ export const DileOverlay = function(superClass) {
      * @protected
      */
     setOverlayStyleTop(topValue, triggerRect, overlayHeight, direction, moveTop = 0) {
-      const viewportHeight = document.documentElement.clientHeight;
-      const margin = 10;
-      if (direction === 'bottom' && topValue + overlayHeight > viewportHeight - margin) {
+      const candidates = [topValue];
+      if (direction === 'bottom') {
         // Keep the same moveTop-driven distance to the trigger when flipping above it as when
         // sitting below it (topValue above already folds moveTop into the unflipped position),
         // otherwise a tightened gap below reverts to the default 10px once it flips to above.
-        const flipped = triggerRect.top - overlayHeight - margin - moveTop;
-        topValue = flipped >= margin ? flipped : viewportHeight - overlayHeight - margin;
-      } else if (direction === 'top' && topValue < margin) {
-        const flipped = triggerRect.bottom + margin;
-        topValue = flipped + overlayHeight <= viewportHeight - margin ? flipped : margin;
+        candidates.push(triggerRect.top - overlayHeight - GAP - moveTop);
+      } else if (direction === 'top') {
+        candidates.push(triggerRect.bottom + GAP);
       }
-      if (topValue < margin) topValue = margin;
-      if (topValue + overlayHeight > viewportHeight - margin) topValue = viewportHeight - overlayHeight - margin;
-      this.overlay.style.top = topValue + 'px';
+      const { position } = placeOnAxis({
+        candidates,
+        size: overlayHeight,
+        viewport: document.documentElement.clientHeight,
+        margin: VIEWPORT_MARGIN,
+      });
+      this.overlay.style.top = position + 'px';
     }
 
     /**
-     * Sets the `left` of the overlay, clamped inside the page width.
+     * Sets the `left` of the overlay: `posLeft`, or the first of `alternatives` (other sides of
+     * the trigger) when `posLeft` does not fit in the viewport, clamped inside the page width.
      * @protected
      */
-    setOverlayStyleLeft(posLeft) {
-      const pageWidth = document.querySelector('html').clientWidth;
-      const overlayWidth = this.overlay.offsetWidth;
-      if (posLeft < 10) {
-        posLeft = 10;
-      } else if (posLeft + overlayWidth > pageWidth - 15) {
-        posLeft = pageWidth - overlayWidth - 15;
-      }
-      this.overlay.style.left = posLeft + 'px';
+    setOverlayStyleLeft(posLeft, alternatives = []) {
+      const { position } = placeOnAxis({
+        candidates: [posLeft, ...alternatives],
+        size: this.overlay.offsetWidth,
+        viewport: document.documentElement.clientWidth,
+        margin: VIEWPORT_MARGIN,
+      });
+      this.overlay.style.left = position + 'px';
     }
   }
 

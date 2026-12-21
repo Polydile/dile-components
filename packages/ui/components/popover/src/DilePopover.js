@@ -11,7 +11,7 @@ import { DileMenuOverlay } from '../../menu-overlay/src/DileMenuOverlay.js';
  *
  * @cssprop --dile-popover-width - Width of the panel. Defaults to `--dile-menu-overlay-width`, then `340px`.
  * @cssprop --dile-popover-max-width - Maximum width of the panel. Defaults to `--dile-menu-overlay-max-width`, then `calc(100vw - 25px)`.
- * @cssprop [--dile-popover-max-height=calc(100vh - 20px)] - Maximum height of the panel; the content scrolls beyond it.
+ * @cssprop [--dile-popover-max-height=calc(100vh - 20px)] - Maximum height of the panel; the content scrolls beyond it. Defaults to `--dile-menu-overlay-max-height`, then `calc(100vh - 20px)`.
  * @cssprop --dile-popover-padding - Padding of the panel. Defaults to `--dile-menu-overlay-padding`, then `1rem`.
  * @cssprop --dile-popover-background-color - Background color of the panel. Defaults to `--dile-menu-overlay-background-color`, then `#fff`.
  * @cssprop --dile-popover-color - Text color of the panel. Defaults to `--dile-menu-overlay-color`, then `#303030`.
@@ -38,7 +38,7 @@ export class DilePopover extends DileMenuOverlay {
           border-radius: var(--dile-popover-border-radius, var(--dile-menu-overlay-border-radius, 8px));
           width: var(--dile-popover-width, var(--dile-menu-overlay-width, 340px));
           max-width: var(--dile-popover-max-width, var(--dile-menu-overlay-max-width, calc(100vw - 25px)));
-          max-height: var(--dile-popover-max-height, calc(100vh - 20px));
+          max-height: var(--dile-popover-max-height, var(--dile-menu-overlay-max-height, calc(100vh - 20px)));
           overflow: auto;
           box-shadow: var(--dile-popover-box-shadow, var(--dile-menu-overlay-box-shadow, 0 4px 20px rgba(0, 0, 0, 0.25)));
           padding: var(--dile-popover-padding, var(--dile-menu-overlay-padding, 1rem));

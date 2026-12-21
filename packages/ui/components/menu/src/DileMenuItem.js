@@ -4,6 +4,8 @@ import '@dile/iconlib/material-icons/check.js';
 import '@dile/iconlib/material-icons/chevron-right.js';
 import '@dile/iconlib/material-icons/fiber-manual-record.js';
 import '../../icon/icon.js';
+import { placeOnAxis, VIEWPORT_MARGIN } from '../../../lib/position/placeOnAxis.js';
+import { PositionTracker, measureFixedOrigin } from '../../../lib/position/PositionTracker.js';
 
 const ROLES = {
   checkbox: 'menuitemcheckbox',
@@ -14,9 +16,6 @@ const ROLES = {
 // in diagonal, over other items.
 const HOVER_OPEN_DELAY = 150;
 const HOVER_CLOSE_DELAY = 300;
-
-// Minimum distance between the submenu and the edges of the window.
-const VIEWPORT_MARGIN = 8;
 
 /**
  * Item of a `dile-menu`: an action, an option that can be checked or one option of a radio group,
@@ -176,8 +175,8 @@ export class DileMenuItem extends LitElement {
         z-index: var(--dile-menu-submenu-z-index, 999);
         width: max-content;
         min-width: var(--dile-menu-submenu-min-width, 180px);
-        max-width: calc(100vw - 16px);
-        max-height: calc(100vh - 16px);
+        max-width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
         overflow-y: auto;
         color: var(--dile-menu-submenu-color, var(--dile-menu-overlay-color, #303030));
         background-color: var(--dile-menu-submenu-background-color, var(--dile-menu-overlay-background-color, #fff));
@@ -256,7 +255,8 @@ export class DileMenuItem extends LitElement {
     this._submenuOpened = false;
     this._focusSubmenu = false;
     this._hoverTimer = null;
-    this._repositionSubmenu = () => this._positionSubmenu();
+    // Places the submenu again on scroll, resize and when its size changes.
+    this._positionTracker = new PositionTracker(() => this._submenuOpened && this._positionSubmenu());
     this.addEventListener('click', this._onClick);
     this.addEventListener('keydown', this._onKeydown);
     this.addEventListener('focusout', this._onFocusout);
@@ -447,8 +447,7 @@ export class DileMenuItem extends LitElement {
     });
     this._focusSubmenu = focus;
     this._submenuOpened = true;
-    window.addEventListener('scroll', this._repositionSubmenu, true);
-    window.addEventListener('resize', this._repositionSubmenu);
+    this._positionTracker.start(this.shadowRoot.querySelector('.submenu'));
   }
 
   /** With `returnFocus`, the item takes the focus if it was in the submenu. */
@@ -461,8 +460,7 @@ export class DileMenuItem extends LitElement {
       this.focus();
     }
     this._submenuOpened = false;
-    window.removeEventListener('scroll', this._repositionSubmenu, true);
-    window.removeEventListener('resize', this._repositionSubmenu);
+    this._positionTracker.stop();
   }
 
   get _submenuHasFocus() {
@@ -472,24 +470,28 @@ export class DileMenuItem extends LitElement {
   /** Places the submenu after the item, or before it when there is no room, always inside the window. */
   _positionSubmenu() {
     const panel = this.shadowRoot.querySelector('.submenu');
-    // The origin of a fixed element is not the window when an ancestor has a transform.
-    panel.style.left = '0px';
-    panel.style.top = '0px';
-    const origin = panel.getBoundingClientRect();
+    const origin = measureFixedOrigin(panel);
     const item = this.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
-    const right = item.right;
-    const left = item.left - origin.width;
-    const fitsRight = right + origin.width <= clientWidth - VIEWPORT_MARGIN;
-    const fitsLeft = left >= VIEWPORT_MARGIN;
+    const after = item.right;
+    const before = item.left - origin.width;
     const rtl = getComputedStyle(this).direction === 'rtl';
-    const x = (rtl ? fitsLeft || !fitsRight : !fitsRight && fitsLeft) ? left : right;
+    const x = placeOnAxis({
+      candidates: rtl ? [before, after] : [after, before],
+      size: origin.width,
+      viewport: clientWidth,
+      margin: VIEWPORT_MARGIN,
+    }).position;
     // The first option is in front of the item.
     const firstItem = this._submenu?.querySelector('dile-menu-item');
-    const y = item.top - (firstItem ? firstItem.getBoundingClientRect().top - origin.top + panel.scrollTop : 0);
-    const clamp = (value, max) => Math.max(VIEWPORT_MARGIN, Math.min(value, max - VIEWPORT_MARGIN));
-    panel.style.left = `${clamp(x, clientWidth - origin.width) - origin.left}px`;
-    panel.style.top = `${clamp(y, clientHeight - origin.height) - origin.top}px`;
+    const y = placeOnAxis({
+      candidates: [item.top - (firstItem ? firstItem.getBoundingClientRect().top - origin.top + panel.scrollTop : 0)],
+      size: origin.height,
+      viewport: clientHeight,
+      margin: VIEWPORT_MARGIN,
+    }).position;
+    panel.style.left = `${x - origin.left}px`;
+    panel.style.top = `${y - origin.top}px`;
   }
 
   _onPointerenter(e) {

@@ -82,7 +82,7 @@ Custom property | Description | Default
 ----------------|-------------|---------
 --dile-popover-width | Panel width | --dile-menu-overlay-width or 340px
 --dile-popover-max-width | Panel max width | --dile-menu-overlay-max-width or calc(100vw - 25px)
---dile-popover-max-height | Panel max height (the content scrolls) | calc(100vh - 20px)
+--dile-popover-max-height | Panel max height (the content scrolls) | --dile-menu-overlay-max-height or calc(100vh - 20px)
 --dile-popover-padding | Panel padding | --dile-menu-overlay-padding or 1rem
 --dile-popover-background-color | Panel background color | --dile-menu-overlay-background-color or #fff
 --dile-popover-color | Panel text color | --dile-menu-overlay-color or #303030
@@ -91,6 +91,7 @@ Custom property | Description | Default
 --dile-popover-z-index | Panel z-index | --dile-menu-overlay-z-index or 999
 --dile-menu-overlay-width | Fallback of `--dile-popover-width` (popover default, not the `dile-menu-overlay` one) | 340px
 --dile-menu-overlay-max-width | Fallback of `--dile-popover-max-width` (popover default) | calc(100vw - 25px)
+--dile-menu-overlay-max-height | Fallback of `--dile-popover-max-height` | calc(100vh - 20px)
 --dile-menu-overlay-padding | Fallback of `--dile-popover-padding` (popover default) | 1rem
 --dile-menu-overlay-border-radius | Fallback of `--dile-popover-border-radius` (popover default) | 8px
 --dile-menu-overlay-box-shadow | Fallback of `--dile-popover-box-shadow` (popover default) | 0 4px 20px rgba(0, 0, 0, 0.25)

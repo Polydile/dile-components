@@ -87,6 +87,21 @@ describe('dile-menu-overlay', () => {
     expect(rect.left).toBeGreaterThanOrEqual(0);
   });
 
+  it('keeps the top of an overlay taller than the window visible', async () => {
+    const el = await renderMenuOverlay(`
+      <div style="padding-top: 200px;">
+        <dile-menu-overlay>
+          <button slot="trigger">Open</button>
+          <div slot="content" style="height: ${document.documentElement.clientHeight * 2}px;">Menu content</div>
+        </dile-menu-overlay>
+      </div>
+    `);
+    el.open();
+
+    // The style, not the box: the box moves during the opening transition.
+    await expect.poll(() => el.shadowRoot.getElementById('overlay').style.top).toBe('10px');
+  });
+
   describe('moveTop', () => {
     async function overlayTop(verticalAlign, moveTop) {
       const el = await renderMenuOverlay(`
@@ -112,6 +127,58 @@ describe('dile-menu-overlay', () => {
         expect(Math.abs(await overlayTop(verticalAlign, -20) - (base - 20))).toBeLessThan(1.5);
       });
     }
+  });
+
+  describe('position', () => {
+    // Without the transition, the rects are the final ones.
+    async function openAt(wrapperStyle, attrs = '', content = 'height: 60px;') {
+      document.body.innerHTML = `
+        <div style="position: fixed; ${wrapperStyle}">
+          <dile-menu-overlay ${attrs} style="--dile-menu-overlay-transition: none; --dile-menu-overlay-width: 150px;">
+            <button slot="trigger" style="width: 60px; height: 24px; padding: 0;">Open</button>
+            <div slot="content" style="${content}">Menu content</div>
+          </dile-menu-overlay>
+        </div>
+      `;
+      const el = document.querySelector('dile-menu-overlay');
+      await el.updateComplete;
+      el.open();
+      await wait(100);
+      return {
+        el,
+        panel: el.shadowRoot.getElementById('overlay').getBoundingClientRect(),
+        trigger: el.querySelector('button').getBoundingClientRect(),
+      };
+    }
+
+    it('is placed next to the trigger inside an ancestor with a transform', async () => {
+      const { el, panel, trigger } = await openAt('top: 100px; left: 100px; transform: translateX(20px);', 'arrow');
+      expect(panel.left).toBeCloseTo(trigger.left, 0);
+      expect(panel.top).toBeGreaterThan(trigger.bottom);
+      expect(panel.top).toBeLessThan(trigger.bottom + 30);
+      const arrow = el.shadowRoot.getElementById('arrow');
+      expect(arrow.dataset.placement).toBe('bottom');
+      const arrowRect = arrow.getBoundingClientRect();
+      expect(arrowRect.left + arrowRect.width / 2).toBeCloseTo(trigger.left + trigger.width / 2, 0);
+    });
+
+    it('flips horizontalAlign="right" to the left of the trigger without room', async () => {
+      const { panel, trigger } = await openAt('top: 100px; right: 20px;', 'horizontalAlign="right" verticalAlign="center"');
+      expect(panel.right).toBeLessThanOrEqual(trigger.left + 0.5);
+    });
+
+    it('flips horizontalAlign="left" to the right of the trigger without room', async () => {
+      const { panel, trigger } = await openAt('top: 100px; left: 20px;', 'horizontalAlign="left" verticalAlign="center"');
+      expect(panel.left).toBeGreaterThanOrEqual(trigger.right - 0.5);
+    });
+
+    it('scrolls inside the window when its content is taller', async () => {
+      const { el, panel } = await openAt('top: 100px; left: 100px;', '', `height: ${document.documentElement.clientHeight * 2}px;`);
+      const overlay = el.shadowRoot.getElementById('overlay');
+      expect(panel.top).toBeCloseTo(10, 0);
+      expect(panel.bottom).toBeLessThanOrEqual(document.documentElement.clientHeight - 10 + 0.5);
+      expect(overlay.scrollHeight).toBeGreaterThan(overlay.clientHeight);
+    });
   });
 
   describe('arrow', () => {

@@ -77,8 +77,10 @@ class NewComponent  extends DileOverlay(LitElement) {
 
 The mixin offers several properties to customize the the way it shows the overlay.
 
-- **horizontalAlign**: String property to set the horizontal position of the menu. Valid values are "under_left", "under_right", "left", "right" or "center". Default to "under_left".
-- **verticalAlign**: String property to set the vertical position of the menu. Valid values are "bottom", "center" or "top". Default to "bottom".
+- **horizontalAlign**: String property to set the horizontal position of the menu. Valid values are "under_left", "under_right", "left", "right" or "center". With "left" and "right", the overlay flips to the other side of the trigger when there is no room. Default to "under_left".
+- **verticalAlign**: String property to set the vertical position of the menu. Valid values are "bottom", "center" or "top". With "bottom" and "top", the overlay flips to the other side of the trigger when there is no room. Default to "bottom".
+
+In every case the overlay stays at least 10px from the edges of the window. When it is taller than the window, its top edge stays visible: give it a `max-height` and `overflow: auto` so the rest of its content can be reached. It is positioned again on scroll, resize and when its size changes, and an ancestor with a `transform` does not misplace it.
 - **moveTop**: Number of pixels to modify the default vertical position of the overlay. Positive values move it down and negative values up, with every `verticalAlign`. Default 0.
 - **moveLeft**: Number of pixels to modify the default horizontal position of the overlay. With `horizontalAlign` `right`, positive values move it right (away from the trigger); with `left` and `center`, positive values move it left. It is ignored with `under_left` and `under_right`. Default 0.
 

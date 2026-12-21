@@ -748,7 +748,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._filter();
     super.open();
     // The chips can change the height of the field, and then the panel has to move.
-    this._resizeObserver?.observe(this.trigger);
+    this._positionTracker.observe(this.trigger);
     // With several options, highlighting a chosen one would make Enter remove it.
     const current = this.multiple ? undefined : this.selectedOption;
     this._highlight(this._navigable.find((option) => option === current) ?? null, { scroll: true });

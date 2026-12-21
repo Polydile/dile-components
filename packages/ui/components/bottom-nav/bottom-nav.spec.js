@@ -340,7 +340,7 @@ describe('dile-bottom-nav', () => {
       expect(left).toBeGreaterThanOrEqual(10);
       expect(left + width).toBeLessThanOrEqual(document.documentElement.clientWidth - 10);
       const centered = triggerRect.left + triggerRect.width / 2 - width / 2;
-      const clamped = Math.min(Math.max(centered, 10), document.documentElement.clientWidth - width - 15);
+      const clamped = Math.min(Math.max(centered, 10), document.documentElement.clientWidth - width - 10);
       expect(Math.round(left)).toBe(Math.round(clamped));
     });
 

@@ -60,8 +60,8 @@ That's all!!
 The component offers several properties to configure the way it works.
 
 - **closeOnClickInside**: Bolean property. When is set to true, the menu interface closes when user click inside it.
-- **horizontalAlign**: String property to set the horizontal position of the menu. Valid values are "left", "right" or "center", "under_left", "under_right". Default to "under_left".
-- **verticalAlign**: String property to set the vertical position of the menu. Valid values are "bottom", "center" or "top". Default to "bottom".
+- **horizontalAlign**: String property to set the horizontal position of the menu. Valid values are "left", "right" or "center", "under_left", "under_right". With "left" and "right", the menu flips to the other side of the trigger when there is no room. Default to "under_left".
+- **verticalAlign**: String property to set the vertical position of the menu. Valid values are "bottom", "center" or "top". With "bottom" and "top", the menu flips to the other side of the trigger when there is no room. Default to "bottom".
 - **moveTop**: Number of pixels to modify the default vertical position of the overlay. Accepts positive (move down) an negative (move up) values. Default 0.
 - **moveLeft**: Number of pixels to modify the default horizontal position of the overlay. Accepts positive (move right) an negative (move left) values. Default 0.
 - **opened**: Boolean, reflected to the `opened` attribute. It is `true` while the overlay is opened (or opening) and stays in sync with `open()`, `close()`, `toggle()`, Escape and click outside. Set it to open or close the overlay; an `opened` attribute in the initial markup opens it after the first render. Default `false`. A control outside the overlay that sets `opened` is also a click outside: the click that opens the overlay doesn't close it, but setting `opened = true` on an already opened overlay changes nothing and the click closes it. Call `stopPropagation()` in that control's click handler, or use `disableCloseOnClickOutside`. Avoid a single outside button that toggles `opened` together with `closeOnFocusOut`: the focus moving to the button closes the overlay before the click, so the toggle reopens it.
@@ -100,6 +100,7 @@ Custom property | Description | Default
 --dile-menu-overlay-z-index | menu overlay layer z-index | 999
 --dile-menu-overlay-width | Menu overlay layer width | 280px
 --dile-menu-overlay-max-width | Menu overlay layer max width | 300px
+--dile-menu-overlay-max-height | Menu overlay layer max height (the content scrolls) | calc(100vh - 20px)
 --dile-menu-overlay-border-radius | Menu overlay layer border radius | 5px
 --dile-menu-overlay-box-shadow | Menu overlay box shadow | 0 0 20px rgba(102, 102, 102, 0.5)
 --dile-menu-overlay-padding | Menu layer padding | 1px

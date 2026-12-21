@@ -555,6 +555,24 @@ describe('dile-menu', () => {
       expect(item('left').getBoundingClientRect().top).toBeCloseTo(parentRect().top, 0);
     });
 
+    it('are placed again when their size changes', async () => {
+      await renderMenu(SUBMENUS);
+      await openMove();
+      // An item added later makes the submenu wider, so it does not fit after the item anymore.
+      item('left').style.width = `${document.documentElement.clientWidth}px`;
+      await expect.poll(() => panelOf('move').getBoundingClientRect().left).toBeCloseTo(10, 0);
+    });
+
+    it('scroll inside the window when they are taller than it', async () => {
+      await renderMenu(SUBMENUS);
+      item('right').style.height = `${document.documentElement.clientHeight * 2}px`;
+      await openMove();
+      const rect = panelOf('move').getBoundingClientRect();
+      expect(rect.top).toBeCloseTo(10, 0);
+      expect(rect.bottom).toBeLessThanOrEqual(document.documentElement.clientHeight - 10 + 0.5);
+      expect(panelOf('move').scrollHeight).toBeGreaterThan(panelOf('move').clientHeight);
+    });
+
     it('work inside dile-menu-overlay', async () => {
       document.body.innerHTML = `
         <dile-menu-overlay triggerAria focusOnOpen="first" closeOnClickInside closeOnFocusOut>

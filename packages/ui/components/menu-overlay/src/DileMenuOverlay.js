@@ -52,6 +52,7 @@ function findFirstFocusable(nodes) {
  * @cssprop [--dile-menu-overlay-border-radius=5px] - Border radius of the panel.
  * @cssprop [--dile-menu-overlay-width=280px] - Width of the panel.
  * @cssprop [--dile-menu-overlay-max-width=300px] - Maximum width of the panel.
+ * @cssprop [--dile-menu-overlay-max-height=calc(100vh - 20px)] - Maximum height of the panel; the content scrolls beyond it.
  * @cssprop [--dile-menu-overlay-box-shadow=0 0 20px rgba(102, 102, 102, 0.5)] - Box shadow of the panel.
  * @cssprop [--dile-menu-overlay-padding=1px] - Padding of the panel.
  * @cssprop [--dile-menu-overlay-transition=ease 0.5s] - Transition of the open / close animation.
@@ -76,6 +77,8 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
         border-radius: var(--dile-menu-overlay-border-radius, 5px);
         width: var(--dile-menu-overlay-width, 280px);
         max-width: var(--dile-menu-overlay-max-width, 300px);
+        max-height: var(--dile-menu-overlay-max-height, calc(100vh - 20px));
+        overflow-y: auto;
         box-shadow: var(--dile-menu-overlay-box-shadow, 0 0 20px rgba(102, 102, 102, 0.5));
         padding: var(--dile-menu-overlay-padding, 1px);
         display: none;
@@ -351,12 +354,14 @@ export class DileMenuOverlay extends DileOverlay(DileCloseDocumentClick(LitEleme
     const min = halfBase + radius;
     const max = edgeLength - halfBase - radius;
     const offset = min > max ? edgeLength / 2 : Math.min(Math.max(triggerOffset, min), max);
+    // In viewport pixels, minus the origin of the fixed elements (an ancestor with a transform).
+    const origin = this._fixedOrigin;
     if (vertical) {
-      arrow.style.left = `${left + offset}px`;
-      arrow.style.top = `${placement === 'bottom' ? top : top + height}px`;
+      arrow.style.left = `${left + offset - origin.left}px`;
+      arrow.style.top = `${(placement === 'bottom' ? top : top + height) - origin.top}px`;
     } else {
-      arrow.style.top = `${top + offset}px`;
-      arrow.style.left = `${placement === 'right' ? left : left + width}px`;
+      arrow.style.top = `${top + offset - origin.top}px`;
+      arrow.style.left = `${(placement === 'right' ? left : left + width) - origin.left}px`;
     }
   }
 
