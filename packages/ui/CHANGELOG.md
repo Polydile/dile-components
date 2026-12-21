@@ -13,6 +13,9 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-combobox`: while typing, the best match is highlighted instead of the first one of the list, so Enter chooses "India" with "in" although "Argentina" is before. The options keep their order.
 - `dile-combobox`: new `maxChips` property (`max-chips` attribute). With `multiple`, while the field doesn't have the focus, it shows only that number of chips and a "+4" chip with the number of the others, so the field can stay in one line. With `0`, a text with the number of chosen options. Style it with the `summary` part. New text `combobox.more` in `DILE_TEXTS`.
 - `dile-combobox`: with `multiple`, choosing or removing an option in the panel is announced to screen readers ("France added", "France removed"), like removing it from its chip. New text `combobox.added` in `DILE_TEXTS`.
+- `dile-combobox`: the search finds the options with all the typed words, in any order: "kingdom united" finds "United Kingdom". Before, the text had to be in the option as it was typed, so every option found before is still found.
+- `dile-combobox`: the words found are highlighted in the text of the options, in the browsers with the CSS Custom Highlight API. Change the style with the new `--dile-combobox-match-background-color` and `--dile-combobox-match-color` custom properties, or remove it with `--dile-combobox-match-background-color: transparent`.
+- `dile-combobox`: new `filter` property, a function `(option, text) => Boolean` that decides which options are shown instead of the default search.
 
 ## 4.14.0 - 2026-12-20
 

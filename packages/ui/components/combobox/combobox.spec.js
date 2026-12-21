@@ -143,7 +143,10 @@ describe('dile-combobox', () => {
         await type(el, keyword);
         expect(visible(el)).toEqual(['gb']);
       }
-      await type(el, 'kingdom uk');
+      // The words can be in the text and in the keywords, but a word can't join the end of one and the start of the other.
+      await type(el, 'uk kingdom');
+      expect(visible(el)).toEqual(['gb']);
+      await type(el, 'kingdomuk');
       expect(visible(el)).toEqual([]);
       await type(el, 'england');
       await press(el, '{Enter}');
@@ -188,6 +191,45 @@ describe('dile-combobox', () => {
       el.options[1].keywords = 'Hexagon';
       await settle(el);
       await vi.waitFor(() => expect(visible(el)).toEqual(['fr']));
+    });
+
+    it('finds the options with all the words, in any order', async () => {
+      const el = await render();
+      await type(el, 'aires  ARG');
+      expect(visible(el)).toEqual(['ar']);
+      expect(highlighted(el)).toBe('ar');
+      await type(el, 'buenos españa');
+      expect(visible(el)).toEqual([]);
+    });
+
+    it('uses the filter function instead of the search', async () => {
+      const el = await render();
+      const filter = vi.fn((option, typed) => option.value.startsWith(typed.toLowerCase()));
+      el.filter = filter;
+      await type(el, ' B ');
+      expect(filter).toHaveBeenCalledWith(el.options[0], 'B');
+      expect(visible(el)).toEqual(['br']);
+      el.filter = (option) => option.value === 'fr';
+      await settle(el);
+      expect(visible(el)).toEqual(['fr']);
+      el.filter = undefined;
+      await settle(el);
+      expect(visible(el)).toEqual(['ar', 'br']);
+    });
+
+    it('highlights the words found in the text of the options', async () => {
+      const matches = () => [...(CSS.highlights.get('dile-combobox-match') ?? [])].map((range) => range.toString()).sort();
+      const el = await render();
+      await type(el, 'espan');
+      expect(matches()).toEqual(['Españ']);
+      await type(el, 'bue a');
+      // Also in the description, but not in the keywords or the label.
+      expect(matches()).toEqual(['A', 'A', 'Bue', 'a']);
+      await press(el, '{Escape}');
+      expect(matches()).toEqual([]);
+      await type(el, 'fra');
+      el.remove();
+      expect(matches()).toEqual([]);
     });
 
     it('hides the groups and dividers without options', async () => {

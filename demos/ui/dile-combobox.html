@@ -9,11 +9,15 @@
   <link rel="stylesheet" href="../css/style.css">
   <script type="module">
     import "@dile/ui/components/combobox/combobox.js";
+    import { normalize } from "@dile/ui/components/input-suggestions/index.js";
     import "@dile/ui/components/button/button.js";
     import "@dile/ui/components/icon/icon.js";
     import "@dile/iconlib/lucide-icons/list.js";
     import "@dile/iconlib/lucide-icons/layout-grid.js";
     import "@dile/iconlib/lucide-icons/map.js";
+
+    document.getElementById('starts-with').filter = (option, text) =>
+      normalize(option.textContent.trim()).startsWith(normalize(text));
 
     document.getElementById('events').addEventListener('dile-combobox-changed', (e) => {
       document.getElementById('log').textContent = JSON.stringify(e.detail);
@@ -182,6 +186,22 @@
       <dile-menu-item value="fr">France</dile-menu-item>
     </dile-combobox>
     <dile-button id="load">Add the option of "it"</dile-button>
+
+    <h2>Search by words: "kingdom united" or "rep dem"</h2>
+    <dile-combobox label="Country">
+      <dile-menu-item value="cd">República Democrática del Congo</dile-menu-item>
+      <dile-menu-item value="do">República Dominicana</dile-menu-item>
+      <dile-menu-item value="gb">United Kingdom</dile-menu-item>
+      <dile-menu-item value="us">United States</dile-menu-item>
+    </dile-combobox>
+
+    <h2>Custom filter: only the options that start with the text</h2>
+    <dile-combobox id="starts-with" label="Country">
+      <dile-menu-item value="ar">Argentina</dile-menu-item>
+      <dile-menu-item value="in">India</dile-menu-item>
+      <dile-menu-item value="id">Indonesia</dile-menu-item>
+      <dile-menu-item value="it">Italia</dile-menu-item>
+    </dile-combobox>
 
     <h2>Keywords: search "UK" or "Holland"</h2>
     <dile-combobox id="keywords" label="Country">

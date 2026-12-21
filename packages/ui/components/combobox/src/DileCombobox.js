@@ -10,6 +10,7 @@ import { DileCloseDocumentClick } from '../../../mixins/close-document-click/ind
 import { labelStyles, messageStyles } from '../../input/index.js';
 import { normalize } from '../../input-suggestions/src/normalize.js';
 import { dileText } from '../../../lib/language/texts.js';
+import { setMatchRanges } from './matchHighlight.js';
 
 const ITEM_SELECTOR = 'dile-menu-item';
 const GROUP_SELECTOR = 'dile-menu-group, [role="group"]';
@@ -84,6 +85,8 @@ const sameValue = (a, b) => a === b
  * @cssprop [--dile-combobox-chip-padding=0 6px] - Padding of the chips.
  * @cssprop [--dile-combobox-chips-max-height=8rem] - With `multiple`, maximum height of the chips before they scroll inside the field. `none` removes the limit.
  * @cssprop [--dile-combobox-chip-gap=4px] - Space between the chips.
+ * @cssprop [--dile-combobox-match-background-color=rgba(102, 170, 255, 0.35)] - Background of the text of the options that matches the search. `transparent` removes it.
+ * @cssprop [--dile-combobox-match-color=inherit] - Color of the text of the options that matches the search.
  * @csspart field - The box that contains the text field, the chips and the buttons.
  * @csspart chip - Each chosen option, with `multiple`.
  * @csspart chip-button - The button that removes a chosen option, with `multiple`.
@@ -151,6 +154,14 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       maxMessage: { type: String, attribute: 'max-message' },
       /** Accessible name of the button that removes the value. Default: "Clear selection", translated to the language of the element (see `DILE_TEXTS`). Attribute `clearselectionlabel`. */
       clearSelectionLabel: { type: String },
+      /**
+       * Function that decides which options are shown while the user types, instead of the default search:
+       * `(option, text) => Boolean`, with the `dile-menu-item` and the typed text as it is, without the spaces of the
+       * ends. To ignore case and accents too, compare the texts with `normalize()` of `@dile/ui/components/input-suggestions`.
+       * Only as a property.
+       * @type {(option: HTMLElement, text: string) => boolean}
+       */
+      filter: { attribute: false },
       /** Shows a check mark before the chosen option, and the other options reserve its space. Without it, the chosen option only has its own text style. Attribute `check-mark`. */
       checkMark: { type: Boolean, attribute: 'check-mark' },
       _text: { state: true },
@@ -447,6 +458,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._ownOptions = [];
     this._ownClick = false;
     this._pointer = '';
+    this._matchRanges = [];
     this._observer = new MutationObserver(() => this._syncOptions());
     this.addEventListener('click', this._onHostClick);
     this.addEventListener('focusin', this._onFocusChange);
@@ -475,6 +487,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._dismiss();
     super.disconnectedCallback();
     this._observer.disconnect();
+    this._matchRanges = setMatchRanges(this._matchRanges, [], []);
   }
 
   willUpdate(changedProperties) {
@@ -483,7 +496,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     if (!this.hasUpdated || changedProperties.has('value') || changedProperties.has('multiple')) {
       this._typing = false;
       this._syncOptions();
-    } else if (changedProperties.has('max')) {
+    } else if (changedProperties.has('max') || changedProperties.has('filter')) {
       this._syncOptions();
     }
   }
@@ -951,7 +964,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
 
   /** Text to search, empty when all the options have to be shown. */
   get _keyword() {
-    return this._typing ? normalize(this._text).trim() : '';
+    return this._typing ? normalize(this._text).trim().replace(/\s+/g, ' ') : '';
+  }
+
+  /** Words of the text to search: an option has to contain all of them, in any order. */
+  get _words() {
+    return [...new Set(this._keyword.split(' ').filter(Boolean))];
   }
 
   /** Option highlighted while typing, so Enter chooses it. */
@@ -987,20 +1005,33 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       return 2;
     }
     const words = ` ${text} ${normalize(option.textContent)} ${keywords.join(' ')}`.replace(/[^\p{L}\p{N}]+/gu, ' ');
-    return words.includes(` ${keyword}`) ? 3 : 4;
+    return this._words.every((word) => words.includes(` ${word}`)) ? 3 : 4;
   }
 
-  /** Hides the options that don't match the typed text, and the groups and dividers left without options. */
+  /** Whether the option has all the words, in its text or in its keywords. */
+  _matches(option, words) {
+    // Apart, so a word can't match the end of the content and the start of the keywords.
+    const texts = [`${option.label} ${option.textContent}`, option.keywords]
+      .map((text) => normalize(text).replace(/\s+/g, ' '));
+    return words.every((word) => texts.some((text) => text.includes(word)));
+  }
+
+  /**
+   * Hides the options that don't match the typed text, and the groups and dividers left without options.
+   * Highlights the words in the text of the ones shown.
+   */
   _filter() {
     const keyword = this._keyword;
+    const words = this._words;
     const options = this.options;
     for (const option of options) {
-      // Apart, so a text can't match the end of the content and the start of the keywords.
-      const matches = !keyword || [`${option.label} ${option.textContent}`, option.keywords]
-        .some((text) => normalize(text).replace(/\s+/g, ' ').includes(keyword));
+      const matches = !keyword || (typeof this.filter === 'function'
+        ? Boolean(this.filter(option, this._text.trim()))
+        : this._matches(option, words));
       option.toggleAttribute(FILTERED_OUT, !matches);
     }
     const visible = options.filter((option) => this._isVisible(option));
+    this._matchRanges = setMatchRanges(this._matchRanges, visible, words);
     for (const group of this._find(GROUP_SELECTOR)) {
       group.toggleAttribute(FILTERED_OUT, Boolean(keyword) && !visible.some((option) => group.contains(option)));
     }
@@ -1044,6 +1075,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._typing = false;
     this._text = this._currentText;
     this._highlight(null);
+    this._matchRanges = setMatchRanges(this._matchRanges, [], []);
     super.close();
   }
 

@@ -142,11 +142,26 @@ dile-combobox {
 
 ## Filter and value
 
-- The search ignores case and accents, and matches any part of the text or of the `keywords` of the option.
+- The search ignores case and accents. An option is shown when it has all the typed words, in any order and in any part of its text or of its `keywords`: "kingdom united" finds "United Kingdom".
+- The words found are highlighted in the text of the options. Change the style with `--dile-combobox-match-background-color` and `--dile-combobox-match-color`. It uses the [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API): browsers without it show the options without the highlight.
 - The best match is highlighted while typing, so Enter chooses it: an option or keyword that is exactly the text, then the ones that start with it, then the ones with a word that starts with it. The options keep their order.
 - The value is always the one of an option. If the user leaves the field with a text but without choosing an option, the field shows again the text of the current option.
 - Emptying the field, or the clear button, removes the value. The clear button is not shown when the field is `required`.
 - A `value` that no option has is kept, and the field is shown empty until that option is added. With `multiple`, its chip shows the value.
+- All the options are in the page, and filtering a few thousand is fast. For longer lists, or data that is in a server, search in the server and add the options found.
+
+### Custom filter
+
+Set `filter` to a function that decides which options are shown while the user types. It receives the `dile-menu-item` and the typed text, without the spaces of the ends. To ignore case and accents too, use `normalize()`.
+
+```javascript
+import { normalize } from '@dile/ui/components/input-suggestions/index.js';
+
+// Only the options that start with the text.
+combobox.filter = (option, text) => normalize(option.textContent.trim()).startsWith(normalize(text));
+```
+
+The groups, the dividers, the message without results and the highlighted best match work the same.
 
 ## Properties
 
@@ -167,6 +182,7 @@ dile-combobox {
 | `message` | `String` | `undefined` | Help or error message shown below the field. |
 | `errored` | `Boolean` | `undefined` | Shows the error style and sets `aria-invalid`. |
 | `hideErrorOnInput` | `Boolean` | `undefined` | Clears the error and the message when the user types or chooses an option. Exposed via `hideerroroninput`. |
+| `filter` | `Function` | `undefined` | `(option, text) => Boolean`, decides which options are shown while the user types, instead of the default search. Only as a property. See [Custom filter](#custom-filter). |
 | `checkMark` | `Boolean` | `false` | Shows a check mark before the chosen option, and the other options reserve its space. Exposed via `check-mark`. |
 | `emptyMessage` | `String` | `"No results found"`, translated | Message shown when no option matches the typed text. Exposed via `emptymessage`. |
 | `maxMessage` | `String` | `"You have reached the maximum (3)"`, with `max`, translated | Message shown in the panel when the maximum is reached. Exposed via `max-message`. |
@@ -232,6 +248,8 @@ Custom property | Description | Default
 --dile-combobox-chip-font-size | Font size of the chips | 0.875em
 --dile-combobox-chip-padding | Padding of the chips | 0 6px
 --dile-combobox-chip-gap | Space between the chips | 4px
+--dile-combobox-match-background-color | Background of the text of the options that matches the search. `transparent` removes it | rgba(102, 170, 255, 0.35)
+--dile-combobox-match-color | Color of the text of the options that matches the search | inherit
 --dile-combobox-chips-max-height | Maximum height of the chips before they scroll inside the field. `none` removes the limit | 8rem
 
 The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
@@ -372,6 +390,24 @@ Search "UK", "Holland" or "Deutschland".
   <dile-menu-item value="es" keywords="España">Spain</dile-menu-item>
   <dile-menu-item value="gb" keywords="UK, England, Great Britain">United Kingdom</dile-menu-item>
 </dile-combobox>
+```
+
+### Custom filter
+
+Only the options that start with the typed text: "in" finds "India" but not "Argentina".
+
+```html:preview
+<dile-combobox id="starts-with" label="Country" placeholder="Search...">
+  <dile-menu-item value="ar">Argentina</dile-menu-item>
+  <dile-menu-item value="in">India</dile-menu-item>
+  <dile-menu-item value="id">Indonesia</dile-menu-item>
+  <dile-menu-item value="it">Italia</dile-menu-item>
+</dile-combobox>
+<script type="module">
+  import { normalize } from '@dile/ui/components/input-suggestions/index.js';
+  document.getElementById('starts-with').filter = (option, text) =>
+    normalize(option.textContent.trim()).startsWith(normalize(text));
+</script>
 ```
 
 ### Icons and descriptions
