@@ -12,6 +12,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - `dile-menu-item`: new `keywords` property, with other words that find the option in a `dile-combobox` and are not shown, like `keywords="UK, England"` for "United Kingdom".
 - `dile-combobox`: while typing, the best match is highlighted instead of the first one of the list, so Enter chooses "India" with "in" although "Argentina" is before. The options keep their order.
 - `dile-combobox`: new `maxChips` property (`max-chips` attribute). With `multiple`, while the field doesn't have the focus, it shows only that number of chips and a "+4" chip with the number of the others, so the field can stay in one line. With `0`, a text with the number of chosen options. Style it with the `summary` part. New text `combobox.more` in `DILE_TEXTS`.
+- `dile-combobox`: with `multiple`, choosing or removing an option in the panel is announced to screen readers ("France added", "France removed"), like removing it from its chip. New text `combobox.added` in `DILE_TEXTS`.
 
 ## 4.14.0 - 2026-12-20
 

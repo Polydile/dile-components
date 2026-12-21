@@ -824,16 +824,19 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     return this._full && option.value !== '' && !this._values.includes(option.value);
   }
 
-  /** Text of the live region. The highlighted option is only there when the browser can't reference it. */
+  /**
+   * Text of the live region. The highlighted option is only there when the browser can't reference it, and the
+   * option just chosen or removed is announced instead of it until the user moves to another one.
+   */
   get _announcement() {
-    if (!this.opened) {
+    if (!this.opened || this._changeText) {
       return this._changeText;
     }
     if (this._noResults) {
       return this._emptyText;
     }
     return this._highlighted && !this._supportsElementReferences ? this._textOf(this._highlighted)
-      : this._changeText || (this._full ? this._maxText : '');
+      : this._full ? this._maxText : '';
   }
 
   /** Elements of the slot, also the ones that a wrapper component passes through its own slot. */
@@ -1017,6 +1020,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._noResults = !visible.length;
   }
 
+  /** Highlights another option because the user moved to it: its text replaces the one of the last change. */
+  _moveTo(option, options) {
+    this._changeText = '';
+    this._highlight(option, options);
+  }
+
   _highlight(option, { scroll = false } = {}) {
     this._highlighted?.removeAttribute(HIGHLIGHTED);
     option?.setAttribute(HIGHLIGHTED, '');
@@ -1087,8 +1096,12 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       this._pick([]);
     } else if (values.includes(option.value)) {
       this._pick(values.filter((value) => value !== option.value));
+      this._changeText = dileText(this, 'combobox.removed', { name: this._textOf(option) });
     } else {
       this._pick([...values, option.value]);
+      // The change of aria-selected is not announced by every screen reader.
+      const added = dileText(this, 'combobox.added', { name: this._textOf(option) });
+      this._changeText = this._full ? `${added}. ${this._maxText}` : added;
     }
     // Ready to search the next one.
     this._typing = false;
@@ -1205,7 +1218,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._pointer = pointer;
     const option = e.target.closest(ITEM_SELECTOR);
     if (option && option !== this._highlighted && this._reachable.includes(option)) {
-      this._highlight(option);
+      this._moveTo(option);
     }
   }
 
@@ -1330,7 +1343,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     // The first Down goes to an option, not to the row to choose all, so Down and Enter don't choose everything.
     const first = Math.max(options.indexOf(this._navigable[0]), 0);
     const next = index === -1 ? (step > 0 ? first : options.length - 1) : (index + step + options.length) % options.length;
-    this._highlight(options[next] ?? null, { scroll: true });
+    this._moveTo(options[next] ?? null, { scroll: true });
   }
 
   /** Enter submits the form like in a native input: the browser doesn't do it for an input in a shadow root. */

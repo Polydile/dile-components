@@ -607,6 +607,24 @@ describe('dile-combobox', () => {
     const locked = (el) => el.options.filter((option) => option.getAttribute('aria-disabled') === 'true').map((option) => option.value);
     const status = (el) => el.shadowRoot.querySelector('[role="status"]').textContent;
 
+    it('announces the options chosen and removed in the panel, until the user moves to another one', async () => {
+      const el = await render('multiple value="es" lang="es"');
+      el.focus();
+      await press(el, '{ArrowDown}{ArrowDown}{Enter}');
+      expect(el.value).toEqual(['es', 'fr']);
+      expect(status(el)).toBe('France: añadido');
+      await press(el, '{Enter}');
+      expect(el.value).toEqual(['es']);
+      expect(status(el)).toBe('France: quitado');
+      await press(el, '{ArrowDown}');
+      expect(status(el)).toBe(el._supportsElementReferences ? '' : 'Argentina');
+      await press(el, '{Enter}{Escape}');
+      expect(el.opened).toBe(false);
+      expect(status(el)).toBe('Argentina: añadido');
+      await type(el, 'bra');
+      expect(status(el)).not.toContain('añadido');
+    });
+
     it('does not let the user choose more options than the maximum, and says why', async () => {
       const el = await render('multiple max="2" value="es"');
       expect(locked(el)).toEqual(['pe']);
@@ -617,12 +635,13 @@ describe('dile-combobox', () => {
       // The property belongs to the app.
       expect(el.options[2].disabled).toBe(false);
       expect(part(el, 'max').textContent).toBe('You have reached the maximum (2)');
-      expect(status(el)).toBe('You have reached the maximum (2)');
+      expect(status(el)).toBe('France added. You have reached the maximum (2)');
       el.options[2].click();
       await settle(el);
       expect(el.value).toEqual(['es', 'fr']);
       await press(el, '{ArrowDown}');
       expect(highlighted(el)).toBe('es');
+      expect(status(el)).toBe('You have reached the maximum (2)');
       await press(el, 'bra');
       expect(highlighted(el)).toBeUndefined();
       await press(el, '{Enter}');

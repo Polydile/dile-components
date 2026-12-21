@@ -264,7 +264,7 @@ In right to left languages, Left and Right are swapped.
 
 - It follows the [ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/): the focus stays in the field while the panel is opened, and the options are announced from there. In browsers without `ariaActiveDescendantElement`, a live region announces the highlighted option.
 - The message without results, and the one of the maximum of options, are announced too.
-- With `multiple`, the chosen options are the description of the field, and removing one is announced. The buttons of the chips are not tab stops, so the field is only one: move to them with the Left key.
+- With `multiple`, the chosen options are the description of the field, and choosing or removing one is announced ("France added"), because not every screen reader reads the change of `aria-selected`. The buttons of the chips are not tab stops, so the field is only one: move to them with the Left key.
 - Give the field a name with `label` or `accessibleLabel`.
 - Don't put interactive elements, like buttons or links, inside an option.
 
