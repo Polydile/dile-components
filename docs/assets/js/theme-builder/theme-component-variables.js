@@ -142,7 +142,8 @@ export const darkComponentGroups = [
       '--dile-calendar-day-text-color': TEXT,
       '--dile-calendar-day-hover-border-color': 'var(--dile-link-color)',
       '--dile-calendar-day-focus-border-color': 'var(--dile-link-color)',
-      '--dile-calendar-today-background-color': tint(22),
+      // The text color: the primary color can be as dark as the background.
+      '--dile-calendar-today-border-color': TEXT,
       '--dile-calendar-selected-background-color': 'var(--dile-primary-color)',
       '--dile-calendar-selected-text-color': 'var(--dile-on-primary-color)',
       '--dile-calendar-out-day-text-color': TEXT,

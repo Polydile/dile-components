@@ -100,7 +100,7 @@
   --dile-calendar-day-text-color: var(--dile-on-background-color);
   --dile-calendar-day-hover-border-color: var(--dile-link-color);
   --dile-calendar-day-focus-border-color: var(--dile-link-color);
-  --dile-calendar-today-background-color: color-mix(in srgb, var(--dile-on-background-color) 22%, transparent);
+  --dile-calendar-today-border-color: var(--dile-on-background-color);
   --dile-calendar-selected-background-color: var(--dile-primary-color);
   --dile-calendar-selected-text-color: var(--dile-on-primary-color);
   --dile-calendar-out-day-text-color: var(--dile-on-background-color);

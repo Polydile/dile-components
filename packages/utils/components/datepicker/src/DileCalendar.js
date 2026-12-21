@@ -60,10 +60,15 @@ const dayButtonOf = (e) => e.composedPath().find(node => node.classList?.contain
  * @cssprop [--dile-calendar-day-border-radius=2px] - Border radius of the days.
  * @cssprop --dile-calendar-day-size - Minimum size of the day squares. Defaults to `28px`, `32px` or `36px` depending on the window width.
  * @cssprop [--dile-calendar-day-hover-border-color=green] - Border color of the hovered day.
- * @cssprop [--dile-calendar-day-focus-border-color=blue] - Border color of the focused day.
- * @cssprop --dile-calendar-today-background-color - Background of today. Defaults to `rgba(90, 90, 90, 0.20)`.
- * @cssprop --dile-calendar-selected-background-color - Background of the selected day. Defaults to `#ccc`, or to the background of today when today is the selected day.
- * @cssprop --dile-calendar-selected-text-color - Text color of the selected day. Defaults to the text color of the other days: `--dile-calendar-day-text-color`, or `--dile-calendar-out-day-text-color` in the previous and next months.
+ * @cssprop [--dile-calendar-day-focus-border-color=blue] - Color of the outline of the focused day, drawn outside the day so it is not confused with the ring of today.
+ * @cssprop --dile-calendar-today-background-color - Background of today. Defaults to the background of the other days, `--dile-calendar-day-background-color`: today is marked with a ring.
+ * @cssprop --dile-calendar-today-border-color - Color of the ring of today, inside the day. Defaults to `--dile-primary-color`, then `#2563eb`.
+ * @cssprop [--dile-calendar-today-border-width=2px] - Width of the ring of today.
+ * @cssprop [--dile-calendar-today-font-weight=bold] - Font weight of the number of today.
+ * @cssprop --dile-calendar-selected-background-color - Background of the selected day. Defaults to `--dile-primary-color`, then `#2563eb`.
+ * @cssprop --dile-calendar-selected-text-color - Text color of the selected day. Defaults to `--dile-on-primary-color`, then `#fff`.
+ * @cssprop [--dile-calendar-selected-font-weight=bold] - Font weight of the number of the selected day.
+ * @cssprop --dile-calendar-selected-today-border-color - Color of the ring of today when it is also the selected day, or the start or end of the range, drawn inside the fill. Defaults to the text color of the selected day, `--dile-calendar-selected-text-color` (`--dile-calendar-range-edge-text-color` in a range).
  * @cssprop [--dile-calendar-disabled-day-background-color=#fff] - Background of the days that can't be selected.
  * @cssprop [--dile-calendar-disabled-day-text-color=#eee] - Text color of the days that can't be selected.
  * @cssprop [--dile-calendar-out-day-text-color=#777] - Text color of the days of the previous and next months.
@@ -236,37 +241,46 @@ export class DileCalendar extends LitElement {
             .calendar__day-button:hover {
                 border: 1px solid var(--dile-calendar-day-hover-border-color, green);
             }
+            /* Outside the day: the ring of today is inside, so the two are not confused. */
             .calendar__day-button:focus {
-                border: 1px solid var(--dile-calendar-day-focus-border-color, blue);
-                outline: none;
+                outline: 2px solid var(--dile-calendar-day-focus-border-color, blue);
+                outline-offset: 1px;
             }
-            .calendar__day-button[selected] {
-                background-color: var(--dile-calendar-selected-background-color, #ccc);
-                color: var(--dile-calendar-selected-text-color, var(--dile-calendar-day-text-color, #303030));
-            }
+            /* Today is a reference mark: a ring inside the day and the number in bold, without a fill. */
             .calendar__day-button[today] {
-                background-color: var(--dile-calendar-today-background-color, rgba(90, 90, 90, 0.20));
+                background-color: var(--dile-calendar-today-background-color, var(--dile-calendar-day-background-color, rgba(90, 90, 90, 0.08)));
+                box-shadow: inset 0 0 0 var(--dile-calendar-today-border-width, 2px) var(--dile-calendar-today-border-color, var(--dile-primary-color, #2563eb));
+            }
+            .calendar__day-button[today] .calendar__day-button__text {
+                font-weight: var(--dile-calendar-today-font-weight, bold);
             }
             .calendar__day-button[next-month],
             .calendar__day-button[previous-month] {
                 color: var(--dile-calendar-out-day-text-color, #777);
                 opacity: 0.6;
             }
-            /* By default, today and the days of other months keep their own look when they are selected.
-               The colors of the selected day, when they are set, win, so its text and background always match. */
-            .calendar__day-button[selected][today] {
-                background-color: var(--dile-calendar-selected-background-color, var(--dile-calendar-today-background-color, rgba(90, 90, 90, 0.20)));
+            /* The selected day is filled, also when it is today or a day of another month. */
+            .calendar__day-button[selected] {
+                background-color: var(--dile-calendar-selected-background-color, var(--dile-primary-color, #2563eb));
+                color: var(--dile-calendar-selected-text-color, var(--dile-on-primary-color, #fff));
+                opacity: 1;
             }
-            .calendar__day-button[selected][next-month],
-            .calendar__day-button[selected][previous-month] {
-                color: var(--dile-calendar-selected-text-color, var(--dile-calendar-out-day-text-color, #777));
+            .calendar__day-button[selected] .calendar__day-button__text {
+                font-weight: var(--dile-calendar-selected-font-weight, bold);
+            }
+            /* Today and selected: the fill and, inside it, the ring in a color that stands out on the fill. */
+            .calendar__day-button[selected][today] {
+                box-shadow: inset 0 0 0 var(--dile-calendar-today-border-width, 2px) var(--dile-calendar-selected-background-color, var(--dile-primary-color, #2563eb)),
+                    inset 0 0 0 calc(var(--dile-calendar-today-border-width, 2px) * 2) var(--dile-calendar-selected-today-border-color, var(--dile-calendar-selected-text-color, var(--dile-on-primary-color, #fff)));
             }
             .calendar__day-button[aria-disabled='true'],
             .calendar__day-button[selected][aria-disabled='true'] {
                 background-color: var(--dile-calendar-disabled-day-background-color, #fff);
                 color: var(--dile-calendar-disabled-day-text-color, #eee);
-                outline: none;
                 cursor: default;
+            }
+            .calendar__day-button[selected][today][aria-disabled='true'] {
+                box-shadow: inset 0 0 0 var(--dile-calendar-today-border-width, 2px) var(--dile-calendar-today-border-color, var(--dile-primary-color, #2563eb));
             }
             .calendar__day-button[in-range] {
                 background-color: var(--dile-calendar-range-background-color, color-mix(in srgb, var(--dile-primary-color, #2563eb) 18%, transparent));
@@ -290,6 +304,11 @@ export class DileCalendar extends LitElement {
             }
             .calendar__day-button[range-start][range-end] {
                 border-radius: var(--dile-calendar-range-edge-border-radius, 50%);
+            }
+            .calendar__day-button[today][range-start],
+            .calendar__day-button[today][range-end] {
+                box-shadow: inset 0 0 0 var(--dile-calendar-today-border-width, 2px) var(--dile-calendar-range-edge-background-color, var(--dile-primary-color, #2563eb)),
+                    inset 0 0 0 calc(var(--dile-calendar-today-border-width, 2px) * 2) var(--dile-calendar-selected-today-border-color, var(--dile-calendar-range-edge-text-color, var(--dile-on-primary-color, #fff)));
             }
             .calendar__day-button[range-preview] {
                 background-color: var(--dile-calendar-range-preview-background-color, color-mix(in srgb, var(--dile-primary-color, #2563eb) 10%, transparent));

@@ -15,9 +15,9 @@
   /* Days */
   --dile-calendar-day-background-color: rgba(255, 255, 255, 0.06);
   --dile-calendar-day-text-color: #f3f4f6;
-  --dile-calendar-day-hover-border-color: #93c5fd;
+  --dile-calendar-day-hover-border-color: #9ca3af;
   --dile-calendar-day-focus-border-color: #fbbf24;
-  --dile-calendar-today-background-color: rgba(255, 255, 255, 0.22);
+  --dile-calendar-today-border-color: #93c5fd;
   --dile-calendar-selected-background-color: #93c5fd;
   --dile-calendar-selected-text-color: #0b1220;
   --dile-calendar-out-day-text-color: #f3f4f6;

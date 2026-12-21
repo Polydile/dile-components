@@ -167,7 +167,7 @@ Custom property | Description | Default
 
 ### Dark mode
 
-The calendar can be shown in dark mode only with custom properties. Set the background and the text color of each kind of day together, so they always match. The panel of `dile-datepicker`, `dile-datetimepicker` and `dile-date-range-picker` takes its colors from [dile-menu-overlay](/components/dile-menu-overlay/), which can be different in each place: for example, inside the filters of [dile-crud](/crud/crud-component/) it has the ones of `--dile-crud-menu-background-color` and `--dile-crud-menu-color`. Set `--dile-calendar-panel-background-color` and `--dile-calendar-panel-text-color`, and the panel is the same everywhere.
+The calendar can be shown in dark mode only with custom properties. Set the background and the text color of each kind of day together, so they always match. Today is marked with a ring inside the day, the selected day with a fill, and the focused day with an outline outside it: give the ring, the focus and the hover border different colors, so they are not confused. The panel of `dile-datepicker`, `dile-datetimepicker` and `dile-date-range-picker` takes its colors from [dile-menu-overlay](/components/dile-menu-overlay/), which can be different in each place: for example, inside the filters of [dile-crud](/crud/crud-component/) it has the ones of `--dile-crud-menu-background-color` and `--dile-crud-menu-color`. Set `--dile-calendar-panel-background-color` and `--dile-calendar-panel-text-color`, and the panel is the same everywhere.
 
 ```css
 .dark-theme {
@@ -175,9 +175,9 @@ The calendar can be shown in dark mode only with custom properties. Set the back
   --dile-calendar-panel-text-color: #e5e7eb;
   --dile-calendar-day-background-color: rgba(255, 255, 255, 0.06);
   --dile-calendar-day-text-color: #f3f4f6;
-  --dile-calendar-day-hover-border-color: #93c5fd;
+  --dile-calendar-day-hover-border-color: #9ca3af;
   --dile-calendar-day-focus-border-color: #fbbf24;
-  --dile-calendar-today-background-color: rgba(255, 255, 255, 0.22);
+  --dile-calendar-today-border-color: #93c5fd;
   --dile-calendar-selected-background-color: #93c5fd;
   --dile-calendar-selected-text-color: #0b1220;
   --dile-calendar-out-day-text-color: #f3f4f6;
@@ -218,6 +218,23 @@ The [Theme Builder](/theme-builder/) adds these properties to your dark theme, c
 </script>
 <dile-calendar id="singleCalendar" firstDayOfWeek="1" style="max-width: 340px;"></dile-calendar>
 <p>Selected: <span id="singleCalendarResult">none</span></p>
+```
+
+### Today and the selected day
+
+Today has a ring and its number in bold; the selected day is filled. When today is also the selected day, it has both: the fill and a ring inside it.
+
+```html:preview
+<script type="module">
+  const inTwoDays = new Date();
+  inTwoDays.setDate(inTwoDays.getDate() + 2);
+  document.getElementById('todayAndSelected').selectedDate = inTwoDays;
+  document.getElementById('todaySelected').selectedDate = new Date();
+</script>
+<div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+  <dile-calendar id="todayAndSelected" firstDayOfWeek="1" style="max-width: 340px;"></dile-calendar>
+  <dile-calendar id="todaySelected" firstDayOfWeek="1" style="max-width: 340px;"></dile-calendar>
+</div>
 ```
 
 ### Range of dates
@@ -263,9 +280,9 @@ From today, with Sundays disabled.
     color: #e5e7eb;
     --dile-calendar-day-background-color: rgba(255, 255, 255, 0.06);
     --dile-calendar-day-text-color: #f3f4f6;
-    --dile-calendar-day-hover-border-color: #93c5fd;
+    --dile-calendar-day-hover-border-color: #9ca3af;
     --dile-calendar-day-focus-border-color: #fbbf24;
-    --dile-calendar-today-background-color: rgba(255, 255, 255, 0.22);
+    --dile-calendar-today-border-color: #93c5fd;
     --dile-calendar-selected-background-color: #93c5fd;
     --dile-calendar-selected-text-color: #0b1220;
     --dile-calendar-out-day-text-color: #f3f4f6;

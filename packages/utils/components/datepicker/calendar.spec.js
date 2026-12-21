@@ -805,12 +805,18 @@ describe('dile-calendar', () => {
       return [backgroundColor, color];
     }
 
-    it('keeps the default colors of the selected and disabled days', async () => {
+    it('fills the selected day with the primary color by default, also today and the days of other months', async () => {
       const day = new Date(2024, 2, 15);
-      expect(await renderSelected(day)).toEqual(['rgb(204, 204, 204)', 'rgb(48, 48, 48)']);
-      expect(await renderSelected(new Date())).toEqual(['rgba(90, 90, 90, 0.2)', 'rgb(48, 48, 48)']);
-      expect(await renderSelected(new Date(2024, 1, 29), { centralDate: day })).toEqual(['rgb(204, 204, 204)', 'rgb(119, 119, 119)']);
+      const filled = ['rgb(37, 99, 235)', 'rgb(255, 255, 255)'];
+      expect(await renderSelected(day)).toEqual(filled);
+      expect(await renderSelected(new Date())).toEqual(filled);
+      expect(await renderSelected(new Date(2024, 1, 29), { centralDate: day })).toEqual(filled);
       expect(await renderSelected(day, { disableDates: () => true })).toEqual(['rgb(255, 255, 255)', 'rgb(238, 238, 238)']);
+    });
+
+    it('takes the primary colors of the theme for the selected day', async () => {
+      const style = '--dile-primary-color: rgb(1, 2, 3); --dile-on-primary-color: rgb(4, 5, 6)';
+      expect(await renderSelected(new Date(2024, 2, 15), { style })).toEqual(['rgb(1, 2, 3)', 'rgb(4, 5, 6)']);
     });
 
     it('uses the colors of the selected day also for today and the days of other months', async () => {
@@ -828,13 +834,92 @@ describe('dile-calendar', () => {
       expect(await renderSelected(new Date(), { style, disableDates: () => true })).toEqual(colors);
     });
 
-    it('uses the border color of the focused day', async () => {
+    it('draws the focus outside the day, with its own color, so it is not confused with the ring of today', async () => {
       const el = await renderCalendar('<dile-calendar style="--dile-calendar-day-focus-border-color: rgb(1, 2, 3)"></dile-calendar>');
       const day = el.shadowRoot.querySelector('.calendar__day-button[tabindex="0"]');
+      expect(day.hasAttribute('today')).toBe(true);
       day.focus();
-      expect(getComputedStyle(day).borderTopColor).toBe('rgb(1, 2, 3)');
+      const style = getComputedStyle(day);
+      expect([style.outlineStyle, style.outlineColor, style.outlineOffset]).toEqual(['solid', 'rgb(1, 2, 3)', '1px']);
+      expect(style.boxShadow).toBe('rgb(37, 99, 235) 0px 0px 0px 2px inset');
       el.removeAttribute('style');
-      expect(getComputedStyle(day).borderTopColor).toBe('rgb(0, 0, 255)');
+      expect(getComputedStyle(day).outlineColor).toBe('rgb(0, 0, 255)');
+    });
+  });
+
+  describe('today', () => {
+    function today(el) {
+      return el.shadowRoot.querySelector('.calendar__day-button[today]');
+    }
+
+    function look(day) {
+      const style = getComputedStyle(day);
+      return {
+        background: style.backgroundColor,
+        ring: style.boxShadow,
+        weight: getComputedStyle(day.querySelector('.calendar__day-button__text')).fontWeight,
+      };
+    }
+
+    it('is marked with a ring and the number in bold, without a fill', async () => {
+      const el = await renderCalendar('<dile-calendar></dile-calendar>');
+      const other = el.shadowRoot.querySelector('.calendar__day-button[current-month]:not([today])');
+      expect(look(today(el))).toEqual({
+        background: getComputedStyle(other).backgroundColor,
+        ring: 'rgb(37, 99, 235) 0px 0px 0px 2px inset',
+        weight: '700',
+      });
+      expect(look(other)).toEqual({ background: 'rgba(90, 90, 90, 0.08)', ring: 'none', weight: '400' });
+    });
+
+    it('is different from the selected day', async () => {
+      const el = await renderCalendar('<dile-calendar></dile-calendar>');
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      el.selectedDate = tomorrow;
+      await el.updateComplete;
+      const selected = look(el.shadowRoot.querySelector('.calendar__day-button[selected]'));
+      expect(selected).toEqual({ background: 'rgb(37, 99, 235)', ring: 'none', weight: '700' });
+      expect(look(today(el)).background).not.toBe(selected.background);
+    });
+
+    it('has the fill and a ring inside it when it is also the selected day', async () => {
+      const el = await renderCalendar('<dile-calendar></dile-calendar>');
+      el.selectedDate = new Date();
+      await el.updateComplete;
+      expect(look(today(el))).toEqual({
+        background: 'rgb(37, 99, 235)',
+        ring: 'rgb(37, 99, 235) 0px 0px 0px 2px inset, rgb(255, 255, 255) 0px 0px 0px 4px inset',
+        weight: '700',
+      });
+    });
+
+    it('has a ring inside the fill when it is the start or the end of the range', async () => {
+      const el = await renderCalendar('<dile-calendar selection="range"></dile-calendar>');
+      const end = new Date();
+      end.setDate(end.getDate() + 3);
+      Object.assign(el, { rangeStart: new Date(), rangeEnd: end });
+      await el.updateComplete;
+      expect(today(el).hasAttribute('range-start')).toBe(true);
+      expect(look(today(el)).ring).toBe('rgb(37, 99, 235) 0px 0px 0px 2px inset, rgb(255, 255, 255) 0px 0px 0px 4px inset');
+    });
+
+    it('uses its custom properties', async () => {
+      const el = await renderCalendar(`<dile-calendar style="
+        --dile-calendar-today-background-color: rgb(1, 1, 1);
+        --dile-calendar-today-border-color: rgb(2, 2, 2);
+        --dile-calendar-today-border-width: 3px;
+        --dile-calendar-today-font-weight: 600;
+        --dile-calendar-selected-today-border-color: rgb(3, 3, 3);
+        --dile-calendar-selected-font-weight: 500"></dile-calendar>`);
+      expect(look(today(el))).toEqual({ background: 'rgb(1, 1, 1)', ring: 'rgb(2, 2, 2) 0px 0px 0px 3px inset', weight: '600' });
+      el.selectedDate = new Date();
+      await el.updateComplete;
+      expect(look(today(el))).toEqual({
+        background: 'rgb(37, 99, 235)',
+        ring: 'rgb(37, 99, 235) 0px 0px 0px 3px inset, rgb(3, 3, 3) 0px 0px 0px 6px inset',
+        weight: '500',
+      });
     });
   });
 });

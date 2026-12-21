@@ -259,10 +259,15 @@ Custom property | Description | Default
 --dile-calendar-day-text-color | Common days text color | #303030
 --dile-calendar-day-border-radius | Days border radius | 2px
 --dile-calendar-day-hover-border-color | Border color of the hovered day | green
---dile-calendar-day-focus-border-color | Border color of the focused day | blue
---dile-calendar-today-background-color | Color customization for today | rgba(90, 90, 90, 0.20)
---dile-calendar-selected-background-color | Background of the selected day | #ccc, or the background of today when today is the selected day
---dile-calendar-selected-text-color | Text color of the selected day | The text color of the other days: --dile-calendar-day-text-color, or --dile-calendar-out-day-text-color in the previous and next months
+--dile-calendar-day-focus-border-color | Color of the outline of the focused day, drawn outside the day so it is not confused with the ring of today | blue
+--dile-calendar-today-background-color | Background of today. Today is marked with a ring, not with a fill | --dile-calendar-day-background-color or rgba(90, 90, 90, 0.08)
+--dile-calendar-today-border-color | Color of the ring of today, inside the day | --dile-primary-color or #2563eb
+--dile-calendar-today-border-width | Width of the ring of today | 2px
+--dile-calendar-today-font-weight | Font weight of the number of today | bold
+--dile-calendar-selected-background-color | Background of the selected day | --dile-primary-color or #2563eb
+--dile-calendar-selected-text-color | Text color of the selected day | --dile-on-primary-color or #fff
+--dile-calendar-selected-font-weight | Font weight of the number of the selected day | bold
+--dile-calendar-selected-today-border-color | Ring of today when it is also the selected day (or the start or end of a range), drawn inside the fill | --dile-calendar-selected-text-color (--dile-calendar-range-edge-text-color in a range) or #fff
 --dile-calendar-disabled-day-background-color | Background of the days that can't be selected | #fff
 --dile-calendar-disabled-day-text-color | Text color of the days that can't be selected | #eee
 --dile-calendar-out-day-text-color | Color customization for days that aren't in the current month | #777
@@ -315,7 +320,7 @@ Custom property | Description | Default
     --dile-menu-overlay-color: #fff;
     --dile-datepicker-trigger-color: #6d3d6c;
     --dile-calendar-day-background-color: rgb(130, 79, 12);
-    --dile-calendar-today-background-color: rgb(233, 47, 223);
+    --dile-calendar-today-border-color: rgb(233, 47, 223);
     --dile-calendar-day-text-color: #fff;
     --dile-calendar-day-border-radius: 7px;
     --dile-calendar-nav-buttons-color: #fff;
