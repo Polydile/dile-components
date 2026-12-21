@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## 3.8.2 - 2026-12-21
+
+### Changed
+
+- **Needs `@dile/ui` 4.15.0 or later.** It uses `@dile/utils` 4.5.0, whose `dile-country-select` needs it. Update `@dile/ui` with this version.
+
 ## 3.8.1 - 2026-12-20
 
 ### Fixed
