@@ -2,6 +2,11 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- **Needs `@dile/ui` 4.16.0 or later.** Update `@dile/ui` with this version.
+- New `dile-ajax-combobox` component: a `dile-combobox` that searches its options in an API with the Axios instance of the CRUD, with one value or several as chips. It follows the request conventions of `dile-ajax-select-crud`, gets the texts of the values set from outside, and can ask for a minimum of characters (`min-chars`).
+
 ## 3.8.2 - 2026-12-21
 
 ### Changed

@@ -129,6 +129,15 @@ Set `max` to limit how many options the user can choose. When the maximum is rea
 
 It only limits the user: a longer `value` set from your app is kept and sent. To check it in the form too, use the `maxLength` rule of the [validation](/validation/declaring-rules/), which counts the items of an array.
 
+## Options from a server
+
+To search the options in a server, use [dile-ajax-combobox](/crud/ajax-combobox/) of `@dile/crud`. To do it with your own requests:
+
+- Listen to `dile-combobox-search`, dispatched when the searched text changes, also to an empty text when the user chooses an option or leaves the field. Wait a little before requesting, as it is dispatched on every keystroke.
+- Set `loading` while you wait: the panel shows "Loading..." (change it with `loading-message`) instead of the message without results, and screen readers announce it.
+- Replace the `dile-menu-item` elements with the results, and set `filter` to `() => true` so the combobox shows them all.
+- Keep, with the `hidden` attribute, the options of the chosen values that are not in the results: the field and the chips take their texts from them.
+
 ## Create options
 
 Add `creatable` to let the user add an element that is not in the list, like a new tag or category. While the typed text matches no option or keyword exactly, the panel shows a last row, `Create "text"`. Change its text with `create-message`, where `{text}` is replaced by the typed text.
@@ -206,6 +215,8 @@ The groups, the dividers, the message without results and the highlighted best m
 | `filter` | `Function` | `undefined` | `(option, text) => Boolean`, decides which options are shown while the user types, instead of the default search. Only as a property. See [Custom filter](#custom-filter). |
 | `checkMark` | `Boolean` | `false` | Shows a check mark before the chosen option, and the other options reserve its space. Exposed via `check-mark`. |
 | `emptyMessage` | `String` | `"No results found"`, translated | Message shown when no option matches the typed text. Exposed via `emptymessage`. |
+| `loading` | `Boolean` | `false` | Shows a message in the panel while the options are loaded, instead of the one without results. See [Options from a server](#options-from-a-server). |
+| `loadingMessage` | `String` | `"Loading..."`, translated | Message shown while `loading`. Exposed via `loading-message`. |
 | `creatable` | `Boolean` | `false` | Shows a row to create an option with the typed text when no option has it. See [Create options](#create-options). |
 | `createMessage` | `String` | `'Create "{text}"'`, translated | Text of the row of `creatable`. `{text}` is replaced by the typed text. Exposed via `create-message`. |
 | `maxMessage` | `String` | `"You have reached the maximum (3)"`, with `max`, translated | Message shown in the panel when the maximum is reached. Exposed via `max-message`. |
@@ -234,6 +245,7 @@ Read-only JavaScript properties: `options` (the `dile-menu-item` elements), `sel
 ## Events
 
 - **dile-combobox-changed**: Dispatched when the user chooses another option or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, `value` is the array and `text` the texts joined with commas, with the value itself when it has no option.
+- **dile-combobox-search**: Dispatched when the text that the user searches changes, also to an empty text when the typed text is discarded or an option is chosen. Bubbles and is composed. `detail`: `{ name, text }`, with the typed text without the spaces of the ends.
 - **dile-combobox-create**: With `creatable`, dispatched when the user chooses the row to create an option. The value doesn't change. Bubbles and is composed. `detail`: `{ name, text }`, with the typed text without the spaces of the ends.
 - **element-changed**: Dispatched when the value changes after the first render, also from outside. Bubbles and is composed. `detail`: `{ name, value }`.
 - **input**: Native event of the inner input, on every keystroke.
@@ -278,7 +290,7 @@ Custom property | Description | Default
 
 The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
 
-It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `summary` (the "+4" chip, or the text with the number of chosen options, of `max-chips`), `input`, `clear-button`, `toggle-button`, `panel`, `select-all` (the row to choose all the options), `create` (the row to create an option), `empty` (the message without results) and `max` (the message of the maximum of options).
+It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `summary` (the "+4" chip, or the text with the number of chosen options, of `max-chips`), `input`, `clear-button`, `toggle-button`, `panel`, `select-all` (the row to choose all the options), `create` (the row to create an option), `loading` (the message while `loading`), `empty` (the message without results) and `max` (the message of the maximum of options).
 
 ## Accessibility
 

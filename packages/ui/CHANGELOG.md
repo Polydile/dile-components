@@ -2,6 +2,11 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-combobox`: new `dile-combobox-search` event, dispatched when the text that the user searches changes, with `{ name, text }`, to look for the options in a server.
+- `dile-combobox`: new `loading` property, which shows a message in the panel instead of the one without results, announced to screen readers. Change it with `loadingMessage` (`loading-message`) and style it with the `loading` part. New texts `combobox.loading` and `combobox.minChars` in `DILE_TEXTS`.
+
 ## 4.15.0 - 2026-12-21
 
 - `dile-combobox`: with `multiple`, a value that no option has (removed, or not loaded yet) is shown as a chip with the value itself, so the user can see it and remove it. Before, it was sent with the form but not shown. The chip shows the text of the option when it is added. The `text` of `dile-combobox-changed` includes these values too.

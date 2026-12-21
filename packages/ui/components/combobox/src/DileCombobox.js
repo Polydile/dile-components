@@ -34,6 +34,7 @@ const sameValue = (a, b) => a === b
  *
  * @fires dile-combobox-changed - When the user chooses another option, or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, the array of values and the texts joined with commas, with the value itself when it has no option.
  * @fires dile-combobox-create - With `creatable`, when the user chooses the row to create an option with the typed text. The value doesn't change: add the `dile-menu-item` and set `value`. Bubbles and is composed. `detail`: `{ name, text }`, with the typed text without the spaces of the ends.
+ * @fires dile-combobox-search - When the text that the user searches changes, to look for the options somewhere else, like a server. Also with an empty text, when the typed text is discarded or an option is chosen. Bubbles and is composed. `detail`: `{ name, text }`, with the typed text without the spaces of the ends.
  * @fires input - Native `input` event of the inner input, on every keystroke. Composed, so it can be listened on the component.
  * @slot - The `dile-menu-item`, `dile-menu-group` and `dile-menu-divider` elements.
  * @cssprop [--dile-input-border-width=1px] - Border width of the field.
@@ -99,6 +100,7 @@ const sameValue = (a, b) => a === b
  * @csspart select-all - The row that chooses or removes all the options, a `dile-menu-item`.
  * @csspart create - The row to create an option with the typed text, with `creatable`, a `dile-menu-item`.
  * @csspart max - The message of the maximum of options.
+ * @csspart loading - The message shown while `loading`.
  * @csspart empty - The message shown when no option matches the typed text.
  */
 export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMessage(DileNativeValidity(DileEmitChange(LitElement))))) {
@@ -158,6 +160,13 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       readonly: { type: Boolean },
       /** Clears the error (`errored` and `message`) when the user types or chooses an option. Attribute `hideerroroninput`. */
       hideErrorOnInput: { type: Boolean },
+      /**
+       * Shows a message in the panel while the options are being loaded, for example from a server, instead of the
+       * message without results. Screen readers announce it.
+       */
+      loading: { type: Boolean },
+      /** Message shown in the panel while `loading`. Default: "Loading...", translated to the language of the element (see `DILE_TEXTS`). Attribute `loading-message`. */
+      loadingMessage: { type: String, attribute: 'loading-message' },
       /** Message shown when no option matches the typed text. Default: "No results found", translated to the language of the element (see `DILE_TEXTS`). Attribute `emptymessage`. */
       emptyMessage: { type: String },
       /** Message shown in the panel when the maximum of options (`max`) is reached. Default: "You have reached the maximum (3)", with the value of `max`, translated to the language of the element (see `DILE_TEXTS`). Attribute `max-message`. */
@@ -456,6 +465,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this.multiple = false;
     this.selectAll = false;
     this.creatable = false;
+    this.loading = false;
+    this._lastSearch = '';
     this._chips = [];
     this._changeText = '';
     this._text = '';
@@ -533,6 +544,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
       // The entries of several values carry the name.
       this._syncFormValue();
     }
+    this._dispatchSearch();
     this._initialized = true;
     if (this.opened && !this._editable) {
       this._dismiss();
@@ -628,7 +640,8 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
           <slot @slotchange="${this._syncOptions}"></slot>
           ${this.creatable ? this._createTemplate : ''}
         </div>
-        ${this._noResults ? html`<div class="empty" part="empty">${this._emptyText}</div>` : ''}
+        ${this.loading ? html`<div class="empty" part="loading">${this._loadingText}</div>` : ''}
+        ${this._noResults && !this.loading ? html`<div class="empty" part="empty">${this._emptyText}</div>` : ''}
         ${this._full ? html`<div class="max" part="max">${this._maxText}</div>` : ''}
       </div>
       <div class="visually-hidden" role="status">${this._announcement}</div>
@@ -839,6 +852,24 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     return 'ariaActiveDescendantElement' in Element.prototype;
   }
 
+  get _loadingText() {
+    return this.loadingMessage ?? dileText(this, 'combobox.loading');
+  }
+
+  /** Dispatches `dile-combobox-search` when the searched text changes. */
+  _dispatchSearch() {
+    const text = this._typing ? this._text.trim() : '';
+    if (text === this._lastSearch) {
+      return;
+    }
+    this._lastSearch = text;
+    this.dispatchEvent(new CustomEvent('dile-combobox-search', {
+      bubbles: true,
+      composed: true,
+      detail: { name: this.name, text },
+    }));
+  }
+
   get _emptyText() {
     return this.emptyMessage ?? dileText(this, 'select.empty');
   }
@@ -864,6 +895,9 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   get _announcement() {
     if (!this.opened || this._changeText) {
       return this._changeText;
+    }
+    if (this.loading) {
+      return this._loadingText;
     }
     if (this._noResults) {
       return this._emptyText;

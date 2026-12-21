@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dile-ajax-combobox component demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="axios.js"></script>
+  <script type="module">
+    import { html } from 'lit';
+    import "@dile/crud/components/ajax-combobox/ajax-combobox.js";
+
+    const single = document.getElementById('single');
+    single.addEventListener('dile-combobox-changed', (e) => {
+      document.getElementById('single-log').textContent = JSON.stringify(e.detail);
+    });
+
+    const multiple = document.getElementById('multiple');
+    multiple.addEventListener('element-changed', (e) => {
+      document.getElementById('multiple-log').textContent = `Value: ${JSON.stringify(e.detail.value)}`;
+    });
+
+    document.getElementById('rendered').optionRenderer = (item) => html`${item.name} <small style="opacity: 0.6">#${item.id}</small>`;
+
+    // Without a server to save it, the new element is only added to this field.
+    const created = document.getElementById('created');
+    created.addEventListener('dile-combobox-create', (e) => {
+      const item = { id: `new-${e.detail.text}`, name: e.detail.text };
+      created.addItems([item]);
+      created.value = [...created.value, item.id];
+    });
+  </script>
+  <style>
+    dile-ajax-combobox {
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>dile-ajax-combobox component</h1>
+    <p>A dile-combobox whose options are searched in an API with axios.</p>
+
+    <h2>One value</h2>
+    <dile-ajax-combobox
+      id="single"
+      name="country_id"
+      label="Country"
+      placeholder="Search a country..."
+      endpoint="https://timer.escuelait.com/api/countries"
+      queryStringVariable="keyword"
+      resultDataProperty="data"
+    ></dile-ajax-combobox>
+    <p id="single-log"></p>
+
+    <h2>Several values, with an initial value</h2>
+    <dile-ajax-combobox
+      id="multiple"
+      multiple
+      max="5"
+      name="countries"
+      label="Countries (up to five)"
+      endpoint="https://timer.escuelait.com/api/countries"
+      queryStringVariable="keyword"
+      resultDataProperty="data"
+      value="22,30"
+    ></dile-ajax-combobox>
+    <p id="multiple-log"></p>
+
+    <h2>From two characters, in Spanish</h2>
+    <dile-ajax-combobox
+      lang="es"
+      min-chars="2"
+      label="País"
+      endpoint="https://timer.escuelait.com/api/countries"
+      queryStringVariable="keyword"
+      resultDataProperty="data"
+    ></dile-ajax-combobox>
+
+    <h2>Custom options</h2>
+    <dile-ajax-combobox
+      id="rendered"
+      label="Country"
+      endpoint="https://timer.escuelait.com/api/countries"
+      queryStringVariable="keyword"
+      resultDataProperty="data"
+    ></dile-ajax-combobox>
+
+    <h2>Creatable</h2>
+    <dile-ajax-combobox
+      id="created"
+      multiple
+      creatable
+      label="Countries, or new ones"
+      endpoint="https://timer.escuelait.com/api/countries"
+      queryStringVariable="keyword"
+      resultDataProperty="data"
+    ></dile-ajax-combobox>
+
+    <h2>Server error</h2>
+    <dile-ajax-combobox
+      label="Country"
+      endpoint="https://timer.escuelait.com/api/not-found"
+    ></dile-ajax-combobox>
+
+    <footer><a href="./index.html">Back</a></footer>
+  </div>
+</body>
+</html>

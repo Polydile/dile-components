@@ -393,6 +393,43 @@ describe('dile-combobox', () => {
     });
   });
 
+  describe('Options from somewhere else', () => {
+    it('dispatches the searched text when it changes', async () => {
+      const el = await render('name="country"');
+      const searched = vi.fn();
+      el.addEventListener('dile-combobox-search', (e) => searched(e.detail));
+      await type(el, 'fr');
+      await press(el, ' ');
+      // Once per character, but not for the spaces of the ends.
+      expect(searched.mock.calls.map(([detail]) => detail.text)).toEqual(['f', 'fr']);
+      expect(searched.mock.calls[0][0].name).toBe('country');
+      await press(el, '{Enter}');
+      // The typed text is replaced by the one of the option.
+      expect(searched.mock.calls.map(([detail]) => detail.text)).toEqual(['f', 'fr', '']);
+    });
+
+    it('shows and announces a message while loading', async () => {
+      const el = await render('', '');
+      el.focus();
+      el.open();
+      await settle(el);
+      expect(part(el, 'empty')).not.toBe(null);
+      el.loading = true;
+      await settle(el);
+      expect(part(el, 'empty')).toBe(null);
+      expect(part(el, 'loading').textContent).toBe('Loading...');
+      expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('Loading...');
+      el.loadingMessage = 'Searching';
+      el.lang = 'es';
+      await settle(el);
+      expect(part(el, 'loading').textContent).toBe('Searching');
+      el.loading = false;
+      await settle(el);
+      expect(part(el, 'loading')).toBe(null);
+      expect(part(el, 'empty')).not.toBe(null);
+    });
+  });
+
   describe('Creatable', () => {
     const row = (el) => el.shadowRoot.getElementById('create');
     const shown = (el) => Boolean(row(el)?.checkVisibility());
