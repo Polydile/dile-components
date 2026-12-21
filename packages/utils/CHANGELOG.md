@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.5.0 - 2026-12-21
 
 - **Needs `@dile/ui` 4.15.0 or later** for `dile-country-select`. Update both packages.
 - `dile-country-select`: new `multiple` property, to choose several countries in a `dile-combobox`. The `value` is an array of codes, and native forms get one entry per country. New `max` and `maxMessage` (`max-message`) properties to limit how many can be chosen, and `maxChips` (`max-chips`) to show only some of them while the field doesn't have the focus.

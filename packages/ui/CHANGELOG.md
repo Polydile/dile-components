@@ -2,16 +2,16 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.15.0 - 2026-12-21
 
 - `dile-combobox`: with `multiple`, a value that no option has (removed, or not loaded yet) is shown as a chip with the value itself, so the user can see it and remove it. Before, it was sent with the form but not shown. The chip shows the text of the option when it is added. The `text` of `dile-combobox-changed` includes these values too.
 - `dile-combobox`: with `multiple`, the chips can be reached with the keyboard. In the empty field, Left moves to the last chip, the arrow keys, Home and End move through them, and Delete or Backspace removes the current one.
-- `dile-combobox`: new `max` property, the maximum number of options that the user can choose with `multiple`. When it is reached, the other options can't be chosen and the panel shows a message, which can be changed with `maxMessage` (`max-message`) and styled with the `max` part and `--dile-combobox-max-padding`.
-- `dile-combobox`: new `selectAll` property (`select-all` attribute). With `multiple`, it shows a first row in the panel to choose or remove all the options, or only the ones found while searching.
+- `dile-combobox`: new `max` property, the maximum number of options that the user can choose with `multiple`. When it is reached, the other options can't be chosen and the panel shows a message, which can be changed with `maxMessage` (`max-message`) and styled with the `max` part and `--dile-combobox-max-padding`. New text `combobox.max` in `DILE_TEXTS`.
+- `dile-combobox`: new `selectAll` property (`select-all` attribute). With `multiple`, it shows a first row in the panel to choose or remove all the options, or only the ones found while searching. New texts `combobox.selectAll` and `combobox.deselectAll` in `DILE_TEXTS`.
 - `dile-combobox`: with `multiple`, the field no longer grows without a limit. From `8rem`, the chips scroll inside it. Change it with the new `--dile-combobox-chips-max-height` custom property, or use `none` to keep the previous behavior.
 - `dile-menu-item`: new `keywords` property, with other words that find the option in a `dile-combobox` and are not shown, like `keywords="UK, England"` for "United Kingdom".
 - `dile-combobox`: while typing, the best match is highlighted instead of the first one of the list, so Enter chooses "India" with "in" although "Argentina" is before. The options keep their order.
-- `dile-combobox`: new `maxChips` property (`max-chips` attribute). With `multiple`, while the field doesn't have the focus, it shows only that number of chips and a "+4" chip with the number of the others, so the field can stay in one line. With `0`, a text with the number of chosen options. Style it with the `summary` part. New text `combobox.more` in `DILE_TEXTS`.
+- `dile-combobox`: new `maxChips` property (`max-chips` attribute). With `multiple`, while the field doesn't have the focus, it shows only that number of chips and a "+4" chip with the number of the others, so the field can stay in one line. With `0`, a text with the number of chosen options. Style it with the `summary` part. New texts `combobox.more` and `combobox.count` in `DILE_TEXTS`.
 - `dile-combobox`: with `multiple`, choosing or removing an option in the panel is announced to screen readers ("France added", "France removed"), like removing it from its chip. New text `combobox.added` in `DILE_TEXTS`.
 - `dile-combobox`: the search finds the options with all the typed words, in any order: "kingdom united" finds "United Kingdom". Before, the text had to be in the option as it was typed, so every option found before is still found.
 - `dile-combobox`: the words found are highlighted in the text of the options, in the browsers with the CSS Custom Highlight API. Change the style with the new `--dile-combobox-match-background-color` and `--dile-combobox-match-color` custom properties, or remove it with `--dile-combobox-match-background-color: transparent`.
