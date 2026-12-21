@@ -33,6 +33,7 @@ const sameValue = (a, b) => a === b
  * It works in native forms and inside a `DileForm`.
  *
  * @fires dile-combobox-changed - When the user chooses another option, or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, the array of values and the texts joined with commas, with the value itself when it has no option.
+ * @fires dile-combobox-create - With `creatable`, when the user chooses the row to create an option with the typed text. The value doesn't change: add the `dile-menu-item` and set `value`. Bubbles and is composed. `detail`: `{ name, text }`, with the typed text without the spaces of the ends.
  * @fires input - Native `input` event of the inner input, on every keystroke. Composed, so it can be listened on the component.
  * @slot - The `dile-menu-item`, `dile-menu-group` and `dile-menu-divider` elements.
  * @cssprop [--dile-input-border-width=1px] - Border width of the field.
@@ -96,6 +97,7 @@ const sameValue = (a, b) => a === b
  * @csspart toggle-button - The button with the arrow.
  * @csspart panel - The floating panel with the options.
  * @csspart select-all - The row that chooses or removes all the options, a `dile-menu-item`.
+ * @csspart create - The row to create an option with the typed text, with `creatable`, a `dile-menu-item`.
  * @csspart max - The message of the maximum of options.
  * @csspart empty - The message shown when no option matches the typed text.
  */
@@ -132,6 +134,14 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
        * Attribute `max-chips`.
        */
       maxChips: { type: Number, attribute: 'max-chips' },
+      /**
+       * While the user types a text that no option has, shows a last row in the panel to create it. Choosing it
+       * dispatches `dile-combobox-create` and doesn't change the value: the app adds the option and sets `value`.
+       * Enter chooses it when no option is found. Hidden when the maximum (`max`) is reached.
+       */
+      creatable: { type: Boolean },
+      /** Text of the row of `creatable`. `{text}` is replaced by the typed text. Default: 'Create "{text}"', translated to the language of the element (see `DILE_TEXTS`). Attribute `create-message`. */
+      createMessage: { type: String, attribute: 'create-message' },
       /** Name of the field, used by forms and in the events. Reflected. */
       name: { type: String, reflect: true },
       /** Label shown above the field. */
@@ -445,6 +455,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this.moveTop = -8;
     this.multiple = false;
     this.selectAll = false;
+    this.creatable = false;
     this._chips = [];
     this._changeText = '';
     this._text = '';
@@ -615,6 +626,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         >
           ${this.multiple && this.selectAll ? this._selectAllTemplate : ''}
           <slot @slotchange="${this._syncOptions}"></slot>
+          ${this.creatable ? this._createTemplate : ''}
         </div>
         ${this._noResults ? html`<div class="empty" part="empty">${this._emptyText}</div>` : ''}
         ${this._full ? html`<div class="max" part="max">${this._maxText}</div>` : ''}
@@ -642,6 +654,14 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         <span aria-hidden="true">+${hiddenCount}</span>
         <span class="visually-hidden">${dileText(this, 'combobox.more', { count: hiddenCount })}</span>
       </span>
+    `;
+  }
+
+  get _createTemplate() {
+    const text = this._typing ? this._text.trim() : '';
+    const message = this.createMessage ?? dileText(this, 'combobox.create');
+    return html`
+      <dile-menu-item id="create" part="create" ._optionHost="${this}" ?hidden="${!this._canCreate}">${message.replace('{text}', () => text)}</dile-menu-item>
     `;
   }
 
@@ -881,10 +901,27 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     return { targets, missing, available: targets.length > 1 && fits };
   }
 
+  /** Whether the row to create an option with the typed text is shown: no option has that text or keyword. */
+  get _canCreate() {
+    const keyword = this._keyword;
+    return this.creatable && Boolean(keyword) && !this._full && !this.options.some((option) => this._matchRank(option, keyword) === 0);
+  }
+
+  /** The row to create an option, or `null` when it is not shown. */
+  get _createRow() {
+    return this._canCreate ? this.shadowRoot?.getElementById('create') ?? null : null;
+  }
+
   /** Everything that the arrow keys and the pointer can highlight, in order. */
   get _reachable() {
-    const row = this._selectAllRow;
-    return row ? [row, ...this._navigable] : this._navigable;
+    const all = this._selectAllRow;
+    const create = this._createRow;
+    return [...(all ? [all] : []), ...this._navigable, ...(create ? [create] : [])];
+  }
+
+  /** Option highlighted while typing: the best match, or the row to create one when there is no other. */
+  get _typedHighlight() {
+    return this._bestMatch ?? this._createRow;
   }
 
   _isVisible(option) {
@@ -947,7 +984,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     if (this.opened) {
       this._filter();
       if (!this._reachable.includes(this._highlighted)) {
-        this._highlight(this._typing ? this._bestMatch : null);
+        this._highlight(this._typing ? this._typedHighlight : null);
       }
     }
   }
@@ -1048,7 +1085,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
         anyBefore = true;
       }
     }
-    this._noResults = !visible.length;
+    this._noResults = !visible.length && !this._canCreate;
   }
 
   /** Highlights another option because the user moved to it: its text replaces the one of the last change. */
@@ -1114,6 +1151,10 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
   }
 
   _choose(option) {
+    if (option === this._createRow) {
+      this._create();
+      return;
+    }
     if (!this.multiple) {
       this._pick(option.value === '' ? [] : [option.value]);
       this._dismiss();
@@ -1140,6 +1181,24 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this._syncOptions();
     // With more values than the maximum, the option just removed can't be chosen again.
     this._highlight(this._isLocked(option) ? null : option, { scroll: true });
+  }
+
+  /** Asks the app to create an option with the typed text. The panel stays opened with `multiple`, to search the next one. */
+  _create() {
+    const text = this._text.trim();
+    this._changeText = '';
+    this.dispatchEvent(new CustomEvent('dile-combobox-create', {
+      bubbles: true,
+      composed: true,
+      detail: { name: this.name, text },
+    }));
+    if (this.multiple) {
+      this._typing = false;
+      this._syncOptions();
+      this._highlight(null);
+    } else {
+      this._dismiss();
+    }
   }
 
   /** Chooses all the options shown, or removes them when they are all chosen. The other values are kept. */
@@ -1208,7 +1267,7 @@ export class DileCombobox extends DileOverlay(DileCloseDocumentClick(DileFieldMe
     this.open();
     this._typing = true;
     this._filter();
-    this._highlight(this._bestMatch, { scroll: true });
+    this._highlight(this._typedHighlight, { scroll: true });
   }
 
   _onInputClick() {

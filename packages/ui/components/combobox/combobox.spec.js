@@ -393,6 +393,81 @@ describe('dile-combobox', () => {
     });
   });
 
+  describe('Creatable', () => {
+    const row = (el) => el.shadowRoot.getElementById('create');
+    const shown = (el) => Boolean(row(el)?.checkVisibility());
+
+    it('shows a row to create the typed text when no option has it', async () => {
+      const el = await render('creatable name="country"');
+      const created = vi.fn();
+      el.addEventListener('dile-combobox-create', (e) => created(e.detail));
+      await type(el, 'fra');
+      expect(shown(el)).toBe(true);
+      expect(row(el).textContent.trim()).toBe('Create "fra"');
+      expect(row(el).getAttribute('role')).toBe('option');
+      expect(el.options).not.toContain(row(el));
+      // The best match is still the highlighted one.
+      expect(highlighted(el)).toBe('fr');
+      await type(el, 'FRANCE');
+      expect(shown(el)).toBe(false);
+      await type(el, ' Chile $& ');
+      expect(shown(el)).toBe(true);
+      expect(row(el).textContent.trim()).toBe('Create "Chile $&"');
+      expect(part(el, 'empty')).toBe(null);
+      // Without other results, Enter creates.
+      expect(el._highlighted).toBe(row(el));
+      await press(el, '{Enter}');
+      expect(created.mock.calls).toEqual([[{ name: 'country', text: 'Chile $&' }]]);
+      expect(el.isEmpty()).toBe(true);
+      expect(el.opened).toBe(false);
+      expect(text(el)).toBe('');
+    });
+
+    it('reaches the row with the arrow keys and the pointer, and the app adds the option', async () => {
+      const el = await render('creatable lang="es"');
+      el.addEventListener('dile-combobox-create', (e) => {
+        el.insertAdjacentHTML('beforeend', `<dile-menu-item value="new">${e.detail.text}</dile-menu-item>`);
+        el.value = 'new';
+      });
+      await type(el, 'a');
+      expect(row(el).textContent.trim()).toBe('Crear "a"');
+      expect(highlighted(el)).toBe('ar');
+      // After the last option.
+      await press(el, '{ArrowDown}{ArrowDown}');
+      expect(el._highlighted).toBe(row(el));
+      await press(el, '{ArrowDown}');
+      expect(highlighted(el)).toBe('es');
+      row(el).click();
+      await settle(el);
+      expect(el.value).toBe('new');
+      expect(text(el)).toBe('a');
+    });
+
+    it('keeps the panel opened with multiple, and hides the row at the maximum', async () => {
+      const el = await render('creatable multiple max="2" value="es"');
+      const created = vi.fn();
+      el.addEventListener('dile-combobox-create', (e) => created(e.detail.text));
+      await type(el, 'Chile');
+      await press(el, '{Enter}');
+      expect(created.mock.calls).toEqual([['Chile']]);
+      expect(el.opened).toBe(true);
+      expect(text(el)).toBe('');
+      expect(el.value).toEqual(['es']);
+      el.value = ['es', 'fr'];
+      await settle(el);
+      await type(el, 'Perú2');
+      expect(shown(el)).toBe(false);
+      expect(part(el, 'empty')).not.toBe(null);
+    });
+
+    it('is not shown without creatable', async () => {
+      const el = await render();
+      await type(el, 'Chile');
+      expect(row(el)).toBe(null);
+      expect(part(el, 'empty')).not.toBe(null);
+    });
+  });
+
   describe('Text without an option', () => {
     it('restores the text of the current option when leaving the field', async () => {
       const el = await render('value="es"');

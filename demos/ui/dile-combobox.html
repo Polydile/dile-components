@@ -16,6 +16,17 @@
     import "@dile/iconlib/lucide-icons/layout-grid.js";
     import "@dile/iconlib/lucide-icons/map.js";
 
+    for (const id of ['create-single', 'create-multiple']) {
+      const combobox = document.getElementById(id);
+      combobox.addEventListener('dile-combobox-create', (e) => {
+        const option = document.createElement('dile-menu-item');
+        option.value = e.detail.text.toLowerCase();
+        option.textContent = e.detail.text;
+        combobox.append(option);
+        combobox.value = combobox.multiple ? [...combobox.value, option.value] : option.value;
+      });
+    }
+
     document.getElementById('starts-with').filter = (option, text) =>
       normalize(option.textContent.trim()).startsWith(normalize(text));
 
@@ -193,6 +204,17 @@
       <dile-menu-item value="do">República Dominicana</dile-menu-item>
       <dile-menu-item value="gb">United Kingdom</dile-menu-item>
       <dile-menu-item value="us">United States</dile-menu-item>
+    </dile-combobox>
+
+    <h2>Create options</h2>
+    <dile-combobox id="create-single" creatable label="Category">
+      <dile-menu-item value="books">Books</dile-menu-item>
+      <dile-menu-item value="music">Music</dile-menu-item>
+    </dile-combobox>
+    <dile-combobox id="create-multiple" creatable multiple max="4" label="Colors (multiple, up to four)" value="red">
+      <dile-menu-item value="red">Red</dile-menu-item>
+      <dile-menu-item value="green">Green</dile-menu-item>
+      <dile-menu-item value="blue">Blue</dile-menu-item>
     </dile-combobox>
 
     <h2>Custom filter: only the options that start with the text</h2>

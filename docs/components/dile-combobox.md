@@ -129,6 +129,27 @@ Set `max` to limit how many options the user can choose. When the maximum is rea
 
 It only limits the user: a longer `value` set from your app is kept and sent. To check it in the form too, use the `maxLength` rule of the [validation](/validation/declaring-rules/), which counts the items of an array.
 
+## Create options
+
+Add `creatable` to let the user add an element that is not in the list, like a new tag or category. While the typed text matches no option or keyword exactly, the panel shows a last row, `Create "text"`. Change its text with `create-message`, where `{text}` is replaced by the typed text.
+
+Choosing the row dispatches `dile-combobox-create` with the text, and doesn't change the value. Your app creates the element, also in a server if it needs to, adds its `dile-menu-item` and sets `value`. So the value is always the one of an option.
+
+```javascript
+combobox.addEventListener('dile-combobox-create', (e) => {
+  const option = document.createElement('dile-menu-item');
+  option.value = e.detail.text;
+  option.textContent = e.detail.text;
+  combobox.append(option);
+  combobox.value = combobox.multiple ? [...combobox.value, option.value] : option.value;
+});
+```
+
+- The best match is still highlighted while typing. When no option is found, the row is, so Enter creates.
+- The row is reached with the arrow keys after the last option.
+- With `multiple`, the panel stays opened to search the next one, and the row is hidden when the maximum (`max`) is reached. Without it, the panel closes.
+- While a server creates the element, the field shows the previous value. Set `disabled` or show a message if it takes long.
+
 ## Style of the chosen option
 
 The chosen option is shown in bold. Change its look with the `--dile-menu-item-selected-*` custom properties, for example with another background color, or add a check mark with `check-mark`. All the options are indented then, to align their texts.
@@ -185,6 +206,8 @@ The groups, the dividers, the message without results and the highlighted best m
 | `filter` | `Function` | `undefined` | `(option, text) => Boolean`, decides which options are shown while the user types, instead of the default search. Only as a property. See [Custom filter](#custom-filter). |
 | `checkMark` | `Boolean` | `false` | Shows a check mark before the chosen option, and the other options reserve its space. Exposed via `check-mark`. |
 | `emptyMessage` | `String` | `"No results found"`, translated | Message shown when no option matches the typed text. Exposed via `emptymessage`. |
+| `creatable` | `Boolean` | `false` | Shows a row to create an option with the typed text when no option has it. See [Create options](#create-options). |
+| `createMessage` | `String` | `'Create "{text}"'`, translated | Text of the row of `creatable`. `{text}` is replaced by the typed text. Exposed via `create-message`. |
 | `maxMessage` | `String` | `"You have reached the maximum (3)"`, with `max`, translated | Message shown in the panel when the maximum is reached. Exposed via `max-message`. |
 | `clearSelectionLabel` | `String` | `"Clear selection"`, translated | Accessible name of the clear button. Exposed via `clearselectionlabel`. |
 
@@ -211,6 +234,7 @@ Read-only JavaScript properties: `options` (the `dile-menu-item` elements), `sel
 ## Events
 
 - **dile-combobox-changed**: Dispatched when the user chooses another option or removes the value, not when `value` is set from outside. Bubbles and is composed. `detail`: `{ name, value, text }`, with the text of the option. With `multiple`, `value` is the array and `text` the texts joined with commas, with the value itself when it has no option.
+- **dile-combobox-create**: With `creatable`, dispatched when the user chooses the row to create an option. The value doesn't change. Bubbles and is composed. `detail`: `{ name, text }`, with the typed text without the spaces of the ends.
 - **element-changed**: Dispatched when the value changes after the first render, also from outside. Bubbles and is composed. `detail`: `{ name, value }`.
 - **input**: Native event of the inner input, on every keystroke.
 - **dile-overlay-opened** and **dile-overlay-closed**: Dispatched when the panel opens and closes. Both bubble and are composed.
@@ -254,7 +278,7 @@ Custom property | Description | Default
 
 The field, the label and the message use the same `--dile-input-*` and `--dile-required-indicator-*` custom properties as [dile-input](/components/dile-input/), and the options the `--dile-menu-item-*`, `--dile-menu-group-*` and `--dile-menu-divider-*` ones of [dile-menu](/components/dile-menu/#css-custom-properties). The highlighted option uses the hover colors, and the chosen one the `--dile-menu-item-selected-*` properties.
 
-It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `summary` (the "+4" chip, or the text with the number of chosen options, of `max-chips`), `input`, `clear-button`, `toggle-button`, `panel`, `select-all` (the row to choose all the options), `empty` (the message without results) and `max` (the message of the maximum of options).
+It exposes the CSS parts `field` (the box with the input, the chips and the buttons), `chip`, `chip-button`, `summary` (the "+4" chip, or the text with the number of chosen options, of `max-chips`), `input`, `clear-button`, `toggle-button`, `panel`, `select-all` (the row to choose all the options), `create` (the row to create an option), `empty` (the message without results) and `max` (the message of the maximum of options).
 
 ## Accessibility
 
@@ -390,6 +414,28 @@ Search "UK", "Holland" or "Deutschland".
   <dile-menu-item value="es" keywords="España">Spain</dile-menu-item>
   <dile-menu-item value="gb" keywords="UK, England, Great Britain">United Kingdom</dile-menu-item>
 </dile-combobox>
+```
+
+### Create options
+
+Type a color that is not in the list.
+
+```html:preview
+<dile-combobox id="create-colors" creatable multiple label="Colors" placeholder="Search or create..." value="red">
+  <dile-menu-item value="red">Red</dile-menu-item>
+  <dile-menu-item value="green">Green</dile-menu-item>
+  <dile-menu-item value="blue">Blue</dile-menu-item>
+</dile-combobox>
+<script type="module">
+  const colors = document.getElementById('create-colors');
+  colors.addEventListener('dile-combobox-create', (e) => {
+    const option = document.createElement('dile-menu-item');
+    option.value = e.detail.text.toLowerCase();
+    option.textContent = e.detail.text;
+    colors.append(option);
+    colors.value = [...colors.value, option.value];
+  });
+</script>
 ```
 
 ### Custom filter
