@@ -34,6 +34,63 @@ describe('dile-tooltip', () => {
   });
 });
 
+describe('dile-tooltip position', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  async function showAt(wrapperStyle, attrs = '') {
+    document.body.innerHTML = `
+      <div style="position: fixed; ${wrapperStyle}">
+        <dile-tooltip tooltip="A tooltip with some text" ${attrs}><span style="display: inline-block; width: 40px; height: 20px;">T</span></dile-tooltip>
+      </div>
+    `;
+    const el = document.querySelector('dile-tooltip');
+    await el.updateComplete;
+    el.doMouseover();
+    await el.updateComplete;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await el.updateComplete;
+    const tooltip = el.shadowRoot.querySelector('.tooltiptext');
+    return {
+      el,
+      tooltip,
+      rect: tooltip.getBoundingClientRect(),
+      trigger: el.shadowRoot.querySelector('.tooltip').getBoundingClientRect(),
+    };
+  }
+
+  it('is placed on the side of position, centered on the trigger', async () => {
+    const { rect, trigger } = await showAt('top: 200px; left: 300px;', 'position="top"');
+    expect(rect.bottom).toBeLessThanOrEqual(trigger.top);
+    expect(rect.left + rect.width / 2).toBeCloseTo(trigger.left + trigger.width / 2, 0);
+  });
+
+  it('goes to the other side of the trigger without room, and so does the arrow', async () => {
+    const { tooltip, rect, trigger } = await showAt('top: 12px; left: 300px;', 'position="top" arrow');
+    expect(rect.top).toBeGreaterThanOrEqual(trigger.bottom);
+    expect(tooltip.classList.contains('arrow-bottom')).toBe(true);
+  });
+
+  it('goes to the other side horizontally too', async () => {
+    const { rect, trigger } = await showAt('top: 200px; right: 12px;', 'position="right"');
+    expect(rect.right).toBeLessThanOrEqual(trigger.left);
+  });
+
+  it('stays inside the window, with the arrow pointing to the trigger', async () => {
+    const { tooltip, rect, trigger } = await showAt('top: 200px; left: 2px;', 'position="top" arrow');
+    expect(rect.left).toBeCloseTo(10, 0);
+    const arrowLeft = parseFloat(tooltip.style.getPropertyValue('--_arrow-offset'));
+    expect(rect.left + arrowLeft).toBeCloseTo(trigger.left + trigger.width / 2, 0);
+  });
+
+  it('is placed next to the trigger inside an ancestor with a transform', async () => {
+    const { rect, trigger } = await showAt('top: 200px; left: 300px; transform: translateX(40px);', 'position="bottom"');
+    expect(rect.top).toBeCloseTo(trigger.bottom + 5, 0);
+    expect(rect.left + rect.width / 2).toBeCloseTo(trigger.left + trigger.width / 2, 0);
+  });
+});
+
 describe('dile-tooltip focus and description', () => {
   afterEach(() => {
     document.body.innerHTML = '';

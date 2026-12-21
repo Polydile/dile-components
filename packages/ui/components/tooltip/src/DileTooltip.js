@@ -1,6 +1,13 @@
 import { html, css, LitElement } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { getRenderedElements, isFocusable } from '../../../lib/focus/focus.js';
+import { placeOnAxis, clampToViewport, VIEWPORT_MARGIN } from '../../../lib/position/placeOnAxis.js';
+import { PositionTracker, measureSiblingFixedOrigin } from '../../../lib/position/PositionTracker.js';
+
+// Distance between the trigger and the tooltip.
+const GAP = 5;
+// The other side of each position, where the tooltip goes when it doesn't fit.
+const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 // Changes in the content that can add or remove a focusable element, or change its name.
 const CONTENT_CHANGES = {
@@ -11,7 +18,9 @@ const CONTENT_CHANGES = {
 
 /**
  * Shows a tooltip text when the slotted content is hovered or focused. `Escape` hides the tooltip.
- * It uses fixed positioning, so it is not clipped by containers with `overflow: hidden`.
+ * It uses fixed positioning, so it is not clipped by containers with `overflow: hidden`. Without room
+ * on the side of `position`, it goes to the other side of the trigger, and it always stays inside
+ * the window. An ancestor with a `transform` doesn't misplace it.
  *
  * When the content has a focusable element (a button, a link, a component with one inside...), that
  * element gets the tooltip text as its accessible description (`aria-description`). Otherwise the
@@ -70,11 +79,12 @@ export class DileTooltip extends LitElement {
         /* Posicionamiento manejado por JavaScript */
       }
 
+      /* --_arrow-offset points the arrow to the trigger when the tooltip was moved to fit in the window. */
       .arrow-top::after {
         content: "";
         position: absolute;
         top: 100%;
-        left: 50%;
+        left: var(--_arrow-offset, 50%);
         transform: translateX(-50%);
         border-width: 5px;
         border-style: solid;
@@ -84,7 +94,7 @@ export class DileTooltip extends LitElement {
       .arrow-left::after {
         content: " ";
         position: absolute;
-        top: 50%;
+        top: var(--_arrow-offset, 50%);
         left: 100%;
         transform: translateY(-50%);
         border-width: 5px;
@@ -95,7 +105,7 @@ export class DileTooltip extends LitElement {
       .arrow-right::after {
         content: "";
         position: absolute;
-        top: 50%;
+        top: var(--_arrow-offset, 50%);
         right: 100%;
         transform: translateY(-50%);
         border-width: 5px;
@@ -107,7 +117,7 @@ export class DileTooltip extends LitElement {
         content: "";
         position: absolute;
         bottom: 100%;
-        left: 50%;
+        left: var(--_arrow-offset, 50%);
         transform: translateX(-50%);
         border-width: 5px;
         border-style: solid;
@@ -158,7 +168,10 @@ export class DileTooltip extends LitElement {
       _isFocused: { type: Boolean },
 
       /** Whether the content has no focusable element, so the tooltip needs its own tab stop */
-      _needsTabStop: { state: true }
+      _needsTabStop: { state: true },
+
+      /** Side of the trigger where the tooltip is: `position`, or the other side without room */
+      _placement: { state: true }
     };
   }
 
@@ -171,21 +184,14 @@ export class DileTooltip extends LitElement {
     this._isMouseover = false;
     this._isFocused = false;
     this._needsTabStop = false;
+    this._placement = '';
     // Elements described by the tooltip, with the text set in each one.
     this._describedElements = new Map();
     this._boundCheckContent = () => this._checkContent();
     this._tooltipId = `dile-tooltip-${Math.random().toString(36).substr(2, 9)}`;
-    this._rafId = null;
-    // El evento scroll puede dispararse muchas veces por frame (y con
-    // capture:true, por cualquier contenedor con scroll interno), así que
-    // agrupamos los recálculos con rAF para hacer como mucho uno por frame.
-    this._boundUpdateTooltipPosition = () => {
-      if (this._rafId) return;
-      this._rafId = requestAnimationFrame(() => {
-        this._rafId = null;
-        this.updateTooltipPosition();
-      });
-    };
+    // A fixed tooltip doesn't follow the trigger, so it is positioned again on scroll, resize
+    // and when its size changes, while it is shown.
+    this._positionTracker = new PositionTracker(() => this.updateTooltipPosition());
   }
 
   connectedCallback() {
@@ -201,7 +207,7 @@ export class DileTooltip extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._removeReflowListeners();
+    this._positionTracker.stop();
     this._contentObserver.disconnect();
     this._resizeObserver.disconnect();
     this._describeElements([]);
@@ -279,9 +285,14 @@ export class DileTooltip extends LitElement {
     return className;
   }
 
-  /** @private Returns the CSS class of the arrow. */
+  /** @private Returns the CSS class of the arrow, for the side where the tooltip is. */
   arrowPosition(arrow, position) {
-    return arrow ? `arrow-${position}` : '';
+    return arrow ? `arrow-${this._placement || this._side(position)}` : '';
+  }
+
+  /** @private The side of `position`: unknown values are `top`. */
+  _side(position) {
+    return OPPOSITE[position] ? position : 'top';
   }
 
   /** @private Returns the CSS class of the animation. */
@@ -351,26 +362,13 @@ export class DileTooltip extends LitElement {
     if (changedProperties.has('_isMouseover') || changedProperties.has('_isFocused')) {
       if (this._isMouseover || this._isFocused) {
         this.updateTooltipPosition();
-        // position:fixed no sigue al trigger si la página hace scroll
-        // mientras el tooltip está abierto, así que hay que recalcular a mano.
-        this._addReflowListeners();
+        this._positionTracker.start(this.shadowRoot.querySelector('.tooltiptext'));
       } else {
-        this._removeReflowListeners();
+        this._positionTracker.stop();
       }
     }
-  }
-
-  _addReflowListeners() {
-    window.addEventListener('scroll', this._boundUpdateTooltipPosition, { capture: true, passive: true });
-    window.addEventListener('resize', this._boundUpdateTooltipPosition);
-  }
-
-  _removeReflowListeners() {
-    window.removeEventListener('scroll', this._boundUpdateTooltipPosition, { capture: true });
-    window.removeEventListener('resize', this._boundUpdateTooltipPosition);
-    if (this._rafId) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = null;
+    if (changedProperties.has('position')) {
+      this.updateTooltipPosition();
     }
   }
 
@@ -379,44 +377,56 @@ export class DileTooltip extends LitElement {
    * when the tooltip is shown and on scroll / resize while it is visible.
    */
   updateTooltipPosition() {
-    // Esperar a que el DOM se actualice antes de calcular posiciones
     this.updateComplete.then(() => {
       const tooltip = this.shadowRoot.querySelector('.tooltiptext');
       const trigger = this.shadowRoot.querySelector('.tooltip');
-      
       if (!tooltip || !trigger) return;
 
       const triggerRect = trigger.getBoundingClientRect();
-      const gap = 5; // Espacio entre trigger y tooltip
+      const width = tooltip.offsetWidth;
+      const height = tooltip.offsetHeight;
+      const { clientWidth, clientHeight } = document.documentElement;
+      const side = this._side(this.position);
+      const vertical = side === 'top' || side === 'bottom';
+      // Start of the tooltip on each side of the trigger.
+      const starts = {
+        top: triggerRect.top - height - GAP,
+        bottom: triggerRect.bottom + GAP,
+        left: triggerRect.left - width - GAP,
+        right: triggerRect.right + GAP,
+      };
+      const { position, candidate } = placeOnAxis({
+        candidates: [starts[side], starts[OPPOSITE[side]]],
+        size: vertical ? height : width,
+        viewport: vertical ? clientHeight : clientWidth,
+        margin: VIEWPORT_MARGIN,
+      });
+      // Centered on the trigger in the other axis, inside the window.
+      const triggerCenter = vertical
+        ? triggerRect.left + triggerRect.width / 2
+        : triggerRect.top + triggerRect.height / 2;
+      const crossSize = vertical ? width : height;
+      const crossStart = clampToViewport(
+        triggerCenter - crossSize / 2,
+        crossSize,
+        vertical ? clientWidth : clientHeight,
+        VIEWPORT_MARGIN,
+      );
+      const top = vertical ? position : crossStart;
+      const left = vertical ? crossStart : position;
 
-      let top, left;
+      // The arrow points to the trigger, inside the straight part of the edge.
+      const radius = parseFloat(getComputedStyle(tooltip).borderTopLeftRadius) || 0;
+      const min = radius + 5;
+      const max = crossSize - radius - 5;
+      const arrowOffset = min > max ? crossSize / 2 : Math.min(Math.max(triggerCenter - crossStart, min), max);
+      tooltip.style.setProperty('--_arrow-offset', `${arrowOffset}px`);
+      this._placement = candidate === 1 ? OPPOSITE[side] : side;
 
-      switch (this.position) {
-        case 'top':
-          top = triggerRect.top - tooltip.offsetHeight - gap;
-          left = triggerRect.left + triggerRect.width / 2 - tooltip.offsetWidth / 2;
-          break;
-        case 'bottom':
-          top = triggerRect.bottom + gap;
-          left = triggerRect.left + triggerRect.width / 2 - tooltip.offsetWidth / 2;
-          break;
-        case 'left':
-          top = triggerRect.top + triggerRect.height / 2 - tooltip.offsetHeight / 2;
-          left = triggerRect.left - tooltip.offsetWidth - gap;
-          break;
-        case 'right':
-          top = triggerRect.top + triggerRect.height / 2 - tooltip.offsetHeight / 2;
-          left = triggerRect.right + gap;
-          break;
-        default:
-          top = triggerRect.top - tooltip.offsetHeight - gap;
-          left = triggerRect.left + triggerRect.width / 2 - tooltip.offsetWidth / 2;
-      }
-
-      // Con position:fixed, getBoundingClientRect() ya es relativo al viewport,
-      // no hay que sumar el scroll (eso solo aplica a position:absolute).
-      tooltip.style.top = top + 'px';
-      tooltip.style.left = left + 'px';
+      // The origin of a fixed element is the ancestor with a transform, if any.
+      const origin = measureSiblingFixedOrigin(tooltip);
+      tooltip.style.top = `${top - origin.top}px`;
+      tooltip.style.left = `${left - origin.left}px`;
     });
   }
 }

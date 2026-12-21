@@ -23,6 +23,7 @@ Notable changes of the package. Older versions are only recorded in the git hist
 - Overlays (`DileOverlay` mixin): with `horizontalAlign` `left` or `right`, an overlay without room on that side flips to the other side of the trigger, like `verticalAlign` `bottom` and `top` already did. Before, it was moved inside the window and covered the trigger.
 - Overlays (`DileOverlay` mixin) and the submenus of `dile-menu-item` keep the same distance from the edges of the window: 10px. Before, the overlays kept 15px from the right edge, and the submenus 8px from every edge.
 - `dile-menu-overlay`: new `--dile-menu-overlay-max-height` custom property, `calc(100vh - 20px)` by default. A menu taller than the window scrolls, so all of its options can be reached. The panel has `overflow-y: auto` now: if your content goes out of the panel on purpose, give it room inside. `dile-popover` uses it as the fallback of `--dile-popover-max-height`.
+- `dile-tooltip`: it doesn't go out of the window. Without room on the side of `position`, it goes to the other side of the trigger, with its arrow, and it stays 10px from the edges of the window, with the arrow pointing to the trigger. It is not misplaced by an ancestor with a `transform`, and it is positioned again when its size changes, so it is centered the first time it is shown (before, it could be some pixels to one side).
 
 ## 4.14.0 - 2026-12-20
 

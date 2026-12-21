@@ -42,7 +42,7 @@ Use the component.
 The `dile-tooltip` component has the properties bellow:
 
 - **tooltip**: This property sets the text that will be displayed when the mouse hovers over the element or when the element receives keyboard focus.
-- **position**: This property sets the orientation where the tooltip text will be displayed. Possible values: top, left, right, bottom. By default is top. If you set a position that doesn't exist, the position will be top.
+- **position**: This property sets the orientation where the tooltip text will be displayed. Possible values: top, left, right, bottom. By default is top. If you set a position that doesn't exist, the position will be top. When there is no room on that side, the tooltip (and its arrow) goes to the other side of the trigger.
 - **fadeIn**: This is a boolean property and establishes if the tooltip text will be displayed with an animation. By default is false.
 - **arrow**: This is a boolean property and establishes if the tooltip will be displayed with an arrow. By default is false.
 
@@ -62,7 +62,7 @@ The `dile-tooltip` component is built with accessibility in mind and meets WCAG 
 - **The tooltip is not a name**: An icon button still needs its own accessible name (`aria-label`, or `label` in `dile-button`)
 - **Focus Visibility**: Clear visual focus indicator, customizable via CSS custom properties when the tooltip itself has the focus. A focusable element of the content shows its own one
 - **Motion Preferences**: Respects user's `prefers-reduced-motion` setting by disabling animations
-- **Viewport Management**: Uses fixed positioning to ensure tooltips remain visible even in containers with `overflow: hidden`
+- **Viewport Management**: Uses fixed positioning to ensure tooltips remain visible even in containers with `overflow: hidden`. The tooltip stays at least 10px from the edges of the window, with the arrow pointing to the trigger, and it follows the trigger on scroll and resize. An ancestor with a `transform` doesn't misplace it.
 
 ## Styling
 
