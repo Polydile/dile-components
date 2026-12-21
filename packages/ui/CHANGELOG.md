@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.16.0 - 2026-12-21
 
 - `dile-combobox`: new `dile-combobox-search` event, dispatched when the text that the user searches changes, with `{ name, text }`, to look for the options in a server.
 - `dile-combobox`: new `loading` property, which shows a message in the panel instead of the one without results, announced to screen readers. Change it with `loadingMessage` (`loading-message`) and style it with the `loading` part. New texts `combobox.loading` and `combobox.minChars` in `DILE_TEXTS`.

@@ -2,7 +2,7 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 4.6.0 - 2026-12-21
 
 - `dile-calendar`, and so `dile-datepicker` (also with `calendarOnly`), `dile-datetimepicker` and `dile-date-range-picker`: **new look of today and the selected day**, so they are not confused. Today has no fill: it has a ring inside the day, in the primary color, and its number in bold. The selected day is filled with the primary color (`--dile-primary-color`, or `#2563eb`) and its number is white (`--dile-on-primary-color`) and bold; before, it was gray (`#ccc`) and today was a darker gray. When today is also the selected day, or the start or end of a range, it has the fill and a ring inside it. New custom properties: `--dile-calendar-today-border-color`, `--dile-calendar-today-border-width`, `--dile-calendar-today-font-weight`, `--dile-calendar-selected-font-weight` and `--dile-calendar-selected-today-border-color`. To keep the old look, set `--dile-calendar-selected-background-color: #ccc`, `--dile-calendar-selected-text-color: #303030`, `--dile-calendar-today-background-color: rgba(90, 90, 90, 0.2)`, `--dile-calendar-today-border-width: 0px` and both font weights to `normal`.
 - `dile-calendar`: the focused day has an outline outside the day, in `--dile-calendar-day-focus-border-color`, instead of a border, so it is not confused with the ring of today.

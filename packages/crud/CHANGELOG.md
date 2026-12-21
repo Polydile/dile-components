@@ -2,10 +2,16 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
-## Unreleased
+## 3.9.0 - 2026-12-21
+
+### Added
+
+- New `dile-ajax-combobox` component: a `dile-combobox` that searches its options in an API with the Axios instance of the CRUD, with one value or several as chips. It follows the request conventions of `dile-ajax-select-crud`, gets the texts of the values set from outside, and can ask for a minimum of characters (`min-chars`).
+
+### Changed
 
 - **Needs `@dile/ui` 4.16.0 or later.** Update `@dile/ui` with this version.
-- New `dile-ajax-combobox` component: a `dile-combobox` that searches its options in an API with the Axios instance of the CRUD, with one value or several as chips. It follows the request conventions of `dile-ajax-select-crud`, gets the texts of the values set from outside, and can ask for a minimum of characters (`min-chars`).
+- `dile-crud`: the calendar of the date filters has the new look of today and the selected day of `@dile/utils` 4.6.0, which is installed with the package. To keep the old one, see the changelog of `@dile/utils`.
 
 ## 3.8.2 - 2026-12-21
 
