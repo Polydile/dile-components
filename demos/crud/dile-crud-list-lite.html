@@ -26,6 +26,7 @@
       <li><a href="#max-items">maxItems + moreLinkLabel (progressive reveal)</a></li>
       <li><a href="#footer-link">footerLinkLabel + footerLinkUrl</a></li>
       <li><a href="#actions">Action buttons</a></li>
+      <li><a href="#selection">checkboxSelection + selectedIds</a></li>
       <li><a href="#item-template">Custom itemTemplate</a></li>
       <li><a href="#disable-load-on-start">disableLoadOnStart</a></li>
     </ul>
@@ -125,6 +126,55 @@
       customElements.define('demo-crud-list-lite-actions', DemoCrudListLiteActions);
     </script>
     <demo-crud-list-lite-actions></demo-crud-list-lite-actions>
+
+    <h2 id="selection">checkboxSelection + selectedIds</h2>
+    <p>Each item has a checkbox. The country with id 2 is preselected with <code>selectedIds</code>. Search with the input (it sends <code>keyword</code> in <code>additionalQueryString</code> and calls <code>refresh()</code>): the selection is kept across searches. Every change logs <code>crud-list-lite-selection-changed</code> to the console.</p>
+    <script type="module">
+      import { LitElement, html, css } from 'lit';
+
+      class DemoCrudListLiteSelection extends LitElement {
+        static styles = [css`:host { display: block; }`];
+        static get properties() {
+          return { selectedIds: { type: Array } };
+        }
+        constructor() {
+          super();
+          this.selectedIds = ['2'];
+        }
+        render() {
+          return html`
+            <input type="search" placeholder="Search countries" @input=${this.search}>
+            <button @click=${this.clear}>Clear selection</button>
+            <dile-crud-list-lite
+              id="list"
+              endpoint="https://timer.escuelait.com/api/countries"
+              labelProperty="name"
+              maxItems="8"
+              moreLinkLabel="Show more"
+              checkboxSelection
+              .selectedIds=${this.selectedIds}
+              @crud-list-lite-selection-changed=${this.selectionChanged}
+            ></dile-crud-list-lite>
+            <p>Selected ids: ${this.selectedIds.join(', ') || 'none'}</p>
+          `;
+        }
+        search(e) {
+          const list = this.shadowRoot.getElementById('list');
+          list.additionalQueryString = { keyword: e.target.value };
+          list.refresh();
+        }
+        clear() {
+          this.shadowRoot.getElementById('list').clearSelection();
+          this.selectedIds = [];
+        }
+        selectionChanged(e) {
+          console.log(e.type, e.detail);
+          this.selectedIds = e.detail.selectedIds;
+        }
+      }
+      customElements.define('demo-crud-list-lite-selection', DemoCrudListLiteSelection);
+    </script>
+    <demo-crud-list-lite-selection></demo-crud-list-lite-selection>
 
     <h2 id="item-template">Custom itemTemplate</h2>
     <p>Uses <code>itemTemplate</code> to render each item with the existing <code>demo-country-item</code> component.</p>

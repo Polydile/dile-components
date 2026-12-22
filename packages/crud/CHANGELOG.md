@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Added
+
+- `dile-crud-list-lite`: checkbox selection. Set `checkboxSelection` to show a checkbox in each item. The selected ids are in `selectedIds` (set it to preselect items), which is kept when the list loads other records, and every change dispatches `crud-list-lite-selection-changed` with `{ selectedIds, itemId, item, checked }`. New `clearSelection()` method.
+
 ## 3.9.0 - 2026-12-21
 
 ### Added

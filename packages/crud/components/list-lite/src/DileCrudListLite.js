@@ -8,7 +8,10 @@ import '@dile/ui/components/spinner/spinner-horizontal.js';
  * Lightweight list of the records of an API endpoint, without pagination, filters or a resource
  * config. It renders each record as a `dile-crud-list-item` with an icon and a label (or link), or
  * with a custom `itemTemplate`, and can show optional edit / delete / restore buttons that only dispatch events.
+ * With `checkboxSelection`, each item has a checkbox and the list keeps the selected ids in `selectedIds`,
+ * also across reloads with other query string parameters.
  *
+ * @fires crud-list-lite-selection-changed - When the user checks or unchecks an item (`checkboxSelection`). Bubbles and is composed. `detail`: `{ selectedIds, itemId, item, checked }`: the new selection, the id and the record of the item and its new state.
  * @fires crud-item-edit - From the item actions, when the user clicks the edit button of an item. Bubbles and is composed. `detail`: `{ item, itemId }`.
  * @fires crud-item-delete - From the item actions, when the user clicks the delete button of an item. Bubbles and is composed. `detail`: `{ item, itemId }`.
  * @fires crud-item-restore - From the item actions, when the user clicks the restore button of a deleted item. Bubbles and is composed. `detail`: `{ item, itemId }`.
@@ -123,6 +126,14 @@ export class DileCrudListLite extends DileAxios(LitElement) {
       /** Property of each item whose truthy value marks it as deleted, so it shows the restore button instead of edit and delete. */
       deletedProperty: { type: String },
 
+      /** Shows a checkbox in each item to select it. */
+      checkboxSelection: { type: Boolean },
+      /**
+       * Ids (per `idProperty`) of the selected items. The checkboxes of the items with these ids are checked.
+       * It can be set to preselect items, and it keeps the ids of items that are not in the current data.
+       */
+      selectedIds: { type: Array },
+
       /** Message shown when the resource has no items. */
       emptyMessage: { type: String },
       /** Message shown when the request fails. */
@@ -145,6 +156,8 @@ export class DileCrudListLite extends DileAxios(LitElement) {
     this.showEditAction = false;
     this.showDeleteAction = false;
     this.showRestoreAction = false;
+    this.checkboxSelection = false;
+    this.selectedIds = [];
     this.emptyMessage = 'No data available';
     this.ajaxErrorMessage = 'Error loading data';
     this.disableLoadOnStart = false;
@@ -222,6 +235,35 @@ export class DileCrudListLite extends DileAxios(LitElement) {
     return this.data.map(item => item[this.idProperty]);
   }
 
+  /** Unchecks every item and empties `selectedIds`. It does not dispatch `crud-list-lite-selection-changed`. */
+  clearSelection() {
+    this.selectedIds = [];
+  }
+
+  /**
+   * @private Updates `selectedIds` when an item is checked or unchecked, and dispatches
+   * `crud-list-lite-selection-changed`. The event of the item does not go out of the list,
+   * so it does not change the selection of a `dile-crud` that contains it.
+   */
+  onItemCheckboxChanged(e) {
+    e.stopPropagation();
+    const { checked, itemId } = e.detail;
+    const item = this.data.find(element => String(element[this.idProperty]) === String(itemId));
+    const id = item ? item[this.idProperty] : itemId;
+    const otherIds = (this.selectedIds || []).filter(selectedId => String(selectedId) !== String(id));
+    this.selectedIds = checked ? [...otherIds, id] : otherIds;
+    this.dispatchEvent(new CustomEvent('crud-list-lite-selection-changed', {
+      bubbles: true,
+      composed: true,
+      detail: {
+        selectedIds: this.selectedIds,
+        itemId: id,
+        item,
+        checked,
+      },
+    }));
+  }
+
   /**
    * Reveals one extra batch (of `maxItems` size) of already-fetched items.
    */
@@ -252,7 +294,9 @@ export class DileCrudListLite extends DileAxios(LitElement) {
           <dile-crud-list-item
             .item=${item}
             itemId="${item[this.idProperty]}"
-            hideCheckboxSelection
+            ?hideCheckboxSelection=${!this.checkboxSelection}
+            .actionIds=${this.selectedIds || []}
+            @item-checkbox-changed=${this.onItemCheckboxChanged}
             ?disableEdit=${!this.showEditAction}
             ?disableDelete=${!this.showDeleteAction}
             ?disableRestore=${!this.showRestoreAction}

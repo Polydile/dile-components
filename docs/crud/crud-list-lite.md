@@ -3,14 +3,14 @@ title: List lite
 tags: operations
 element: dile-crud-list-lite
 package: '@dile/crud'
-summary: A simple, prop-configured list for quick listings, with no pagination, filtering, sorting or search.
+summary: A simple, prop-configured list for quick listings, with optional checkbox selection and no pagination, filtering, sorting or search.
 ---
 
 # dile-crud-list-lite
 
 The `dile-crud-list-lite` component lists elements from a REST API resource, just like [dile-crud-list](/crud/crud-list/), but without needing a big [resource configuration object](/crud/resource-config/). Everything is configured through simple props: the endpoint, which properties of each item to use as label/link/icon, and which action buttons to show.
 
-Use `dile-crud-list-lite` for quick, simple listings. If you need pagination, filtering, sorting or keyword search, use [dile-crud-list](/crud/crud-list/) instead.
+Use `dile-crud-list-lite` for quick, simple listings. It can also show a checkbox in each item to select records. If you need pagination, filtering, sorting or keyword search, use [dile-crud-list](/crud/crud-list/) instead.
 
 ## Installation
 
@@ -75,6 +75,11 @@ Each action button is hidden by default and only appears when its corresponding 
 - **showRestoreAction**: Boolean. Shows the restore button instead of edit/delete, for items considered "deleted". Defaults to `false`.
 - **deletedProperty**: String. The property whose truthy value marks an item as deleted (so it shows the restore button instead of edit/delete, when `showRestoreAction` is `true`).
 
+### Selection
+
+- **checkboxSelection**: Boolean. Shows a checkbox in each item to select it. Defaults to `false`.
+- **selectedIds**: Array. The ids (per `idProperty`) of the selected items, updated when the user checks or unchecks an item. Set it to preselect items. It is not cleared when the list loads again, so the selection keeps the ids of items that are not in the current data, for example after a `refresh()` with other `additionalQueryString` parameters. Ids are compared as strings. Defaults to `[]`.
+
 ### Messages
 
 - **emptyMessage**: String. Message shown when the resource returns no items. Defaults to `'No data available'`.
@@ -89,9 +94,12 @@ Each action button is hidden by default and only appears when its corresponding 
 - **start()**: Triggers the first load. Only needed when `disableLoadOnStart` is `true` — calling it again after the first load is a no-op.
 - **refresh()**: Makes a new request to the endpoint and re-renders the list. If the component hasn't started yet (`disableLoadOnStart` and `start()`/`refresh()` not called before), this call also acts as the first `start()`.
 - **getAllIds()**: Returns an array with the `idProperty` value of every fetched item, regardless of `maxItems`.
+- **clearSelection()**: Unchecks every item and empties `selectedIds`. It does not dispatch `crud-list-lite-selection-changed`.
 - **showMore()**: Reveals one extra batch of `maxItems` already-fetched items. Called automatically when the `moreLinkLabel` link is clicked; rarely needed to call directly.
 
 ## Events
+
+- **crud-list-lite-selection-changed**: Dispatched when the user checks or unchecks an item (with `checkboxSelection`). `detail: { selectedIds, itemId, item, checked }`: the new selection, the id and the record of the item, and its new state. It bubbles and is composed. The `item-checkbox-changed` event of the item does not go out of the list.
 
 Action buttons are rendered through [dile-crud-list-item](/crud/crud-list-item/), so the same events it dispatches bubble up from `dile-crud-list-lite`:
 
@@ -158,6 +166,66 @@ To customize the appearance of each row (separators, padding, action button colo
   customElements.define('demo-country-list-lite', DemoCountryListLite);
 </script>
 <demo-country-list-lite></demo-country-list-lite>
+```
+
+## Selecting items with checkboxes
+
+With `checkboxSelection`, each item shows a checkbox. The list keeps the selection in `selectedIds` and dispatches `crud-list-lite-selection-changed` on every change. The selection is kept when the list loads other records, so you can search with `additionalQueryString` and `refresh()` and select items from several searches:
+
+```html:preview
+<script type="module">
+  import { LitElement, html, css } from 'lit';
+  import '@dile/crud/components/list-lite/crud-list-lite.js';
+
+  class DemoCountryListLiteSelection extends LitElement {
+    static styles = [
+      css`
+        :host {
+          display: block;
+        }
+      `
+    ];
+
+    static get properties() {
+      return {
+        selectedIds: { type: Array },
+      };
+    }
+
+    constructor() {
+      super();
+      this.selectedIds = ['2'];
+    }
+
+    render() {
+      return html`
+        <input type="search" placeholder="Search countries" @input=${this.search}>
+        <dile-crud-list-lite
+          id="list"
+          endpoint="https://timer.escuelait.com/api/countries"
+          labelProperty="name"
+          maxItems="8"
+          checkboxSelection
+          .selectedIds=${this.selectedIds}
+          @crud-list-lite-selection-changed=${this.selectionChanged}
+        ></dile-crud-list-lite>
+        <p>Selected ids: ${this.selectedIds.join(', ')}</p>
+      `;
+    }
+
+    search(e) {
+      const list = this.shadowRoot.getElementById('list');
+      list.additionalQueryString = { keyword: e.target.value };
+      list.refresh();
+    }
+
+    selectionChanged(e) {
+      this.selectedIds = e.detail.selectedIds;
+    }
+  }
+  customElements.define('demo-country-list-lite-selection', DemoCountryListLiteSelection);
+</script>
+<demo-country-list-lite-selection></demo-country-list-lite-selection>
 ```
 
 ## Using a custom item template
