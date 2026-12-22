@@ -4,6 +4,7 @@ package: '@dile/ui'
 element: '&lt;dile-modal&gt;'
 status: stable
 summary: Dialog box component shown as a centred box or as a side sheet (drawer) sliding in from an edge. Supports blocking mode, close icon, and programmatic open/close control.
+keywords: dialog, popup, overlay, lightbox
 tags: feedback
 ---
 

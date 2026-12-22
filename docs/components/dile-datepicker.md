@@ -4,6 +4,7 @@ package: '@dile/utils'
 element: '&lt;dile-datepicker&gt;'
 status: stable
 summary: Localized date input with an integrated calendar, touch-friendly month and year wheels, and keyboard-accessible navigation.
+keywords: date, calendar, date input
 tags: forms
 ---
 

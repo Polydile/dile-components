@@ -30,6 +30,10 @@ module.exports = async function(eleventyConfig) {
   });
   eleventyConfig.addTransform("colorBoxTransform", colorBox)
   eleventyConfig.addTransform('html-transform', function (content) {
+    // Other outputs, like /search-index.json, are not HTML.
+    if (!(this.page.outputPath || '').endsWith('.html')) {
+      return content;
+    }
     // Parse the template and get a Document object
     const doc = new JSDOM(content, {
       // We must set a default URL so links are parsed with a hostname. Let's use a bogus TLD so we can easily

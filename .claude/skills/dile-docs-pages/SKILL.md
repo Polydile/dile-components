@@ -43,6 +43,8 @@ tags: utils
   - Mixins / lib: the class or mixin name: `DileForm`, `DileAppRouter`.
 - `status`: `stable` (default for finished components), `experimental` (new/unsettled API) or `deprecated`. Deprecated pages are excluded from catalog and nav collections; `llms.txt` marks experimental pages and lists deprecated ones apart.
 - `summary`: one sentence (~15–25 words) saying what it does and its key features. It is shown on the catalog card **and** in `llms.txt` (next to the element and package), where LLMs use it to choose a component, so make it self-explanatory.
+- `keywords` (optional): comma-separated words people may search for that are not in the title, element or summary, like synonyms or names from other libraries (`dialog, popup` for `dile-modal`). Only the site search uses them (`docs/_utilities/search-index.cjs`); they are not shown.
+- `excludeFromSearch: true` (optional): leaves the page out of the site search.
 - `tags`: decides the catalog group, the side-nav menu and the group in `llms.txt`. Must match the lists in `docs/_utilities/doc-groups.cjs` (shared by `eleventy.config.cjs` and the `llms.txt` generator):
   - components: `forms`, `feedback`, `icons`, `utils`, `menu`, `spinner`, `layout`, or `input` (input family, shown through `_includes/input-family-grid.html`). Any other tag lands in "Other components".
   - crud: `introduction`, `configuration`, `ajax`, `operations`, `main`, `'Crud extras'` (quote tags with spaces).

@@ -1,5 +1,6 @@
 import './prism.js'
 import './theme-builder/theme-builder.js';
+import './components/dile-docs-search.js';
 import '@dile/iconlib/dile-iconlib.js';
 import '@dile/iconlib/material-icons/navigate-next.js';
 import '@dile/iconlib/material-icons/label-important.js';

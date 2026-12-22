@@ -4,6 +4,7 @@ package: '@dile/ui'
 element: '&lt;dile-combobox&gt;'
 status: experimental
 summary: Form field to choose one or several options of a list filtered while typing, with options written as markup that can have icons, descriptions, groups and dividers.
+keywords: autocomplete, typeahead, select, dropdown
 tags: forms
 ---
 
