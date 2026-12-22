@@ -119,50 +119,84 @@ export class DileDocsSearch extends LitElement {
     :host {
       display: inline-flex;
       --docs-search-accent: var(--dile-primary-color, #6a3cff);
+      /* Outline, icon and text of the header button. The dark theme changes it in nav.css. */
+      --docs-search-ink: #1e2329;
+      --docs-search-field-background: #f4f4f1;
     }
 
     .trigger {
+      box-sizing: border-box;
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
       margin: 0 0.25rem;
-      padding: 0.35rem 0.75rem;
-      min-width: 11rem;
-      border: 1px solid var(--dile-primary-dark-color, #303030);
+      height: 2.25rem;
+      min-width: 14rem;
+      padding: 0 0.6rem 0 0.75rem;
+      border: 1.5px solid var(--docs-search-ink);
       border-radius: 2rem;
-      background: var(--dile-background-color, #fff);
-      color: var(--dile-on-background-color, #303030);
+      background: var(--docs-search-field-background);
+      color: var(--docs-search-ink);
       font: inherit;
       font-size: 0.875rem;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-      --dile-icon-size: 1.1rem;
-      --dile-icon-color: var(--dile-primary-dark-color, #303030);
+      --dile-icon-size: 1.15rem;
+      --dile-icon-color: var(--docs-search-ink);
     }
     .trigger:hover {
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 0 0 3px rgba(30, 35, 41, 0.12);
     }
     .trigger:focus-visible {
-      outline: 2px solid var(--dile-on-primary-color, #303030);
+      outline: 2px solid var(--docs-search-ink);
       outline-offset: 2px;
     }
     .trigger .label {
       flex: 1;
       text-align: left;
-      opacity: 0.75;
+      opacity: 0.8;
     }
     kbd {
       font: inherit;
       font-size: 0.75rem;
-      opacity: 0.8;
+      line-height: 1;
+      padding: 0.3rem 0.4rem;
+      border: 1px solid var(--docs-search-ink);
+      border-radius: 0.3rem;
+      opacity: 0.85;
     }
-    @media (max-width: 700px) {
+    @media (max-width: 799px) {
       .trigger .label, .trigger kbd {
         display: none;
       }
+      /* Round icon button: the circle is the size of the other header icons, the touch target is 44 × 44 px. */
       .trigger {
+        position: relative;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
         min-width: 0;
-        padding: 0.4rem;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        --dile-icon-size: 1.05rem;
+      }
+      .trigger::before {
+        content: '';
+        position: absolute;
+        width: 1.9rem;
+        height: 1.9rem;
+        border: 1.5px solid var(--docs-search-ink);
+        border-radius: 50%;
+        box-sizing: border-box;
+        background: var(--docs-search-field-background);
+      }
+      .trigger dile-icon {
+        position: relative;
+      }
+      .trigger:hover {
+        box-shadow: none;
       }
     }
 
@@ -341,7 +375,7 @@ export class DileDocsSearch extends LitElement {
       <button class="trigger" type="button" @click=${this.open} aria-haspopup="dialog"
         aria-keyshortcuts=${isMac ? 'Meta+K' : 'Control+K'}>
         <dile-icon icon="lucide.search"></dile-icon>
-        <span class="label">Search</span>
+        <span class="label">Search components…</span>
         <kbd>${isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       <dialog aria-label="Search the documentation" @click=${this._onDialogClick} @keydown=${this._onDialogKeydown}

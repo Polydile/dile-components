@@ -177,6 +177,17 @@ table a code, table code {
   }
 }
 
+/* The header also has the search button: below this width the light mode switch goes to the menu,
+   so the site name fits in one line. */
+@media(min-width: 600px) {
+  .darkmodedesktop {
+    display: block;
+  }
+  .darkmodemobile {
+    display: none;
+  }
+}
+
 @media(min-width: 520px) {
   body {
     --dile-nav-padding-x: 1.5rem;
@@ -188,12 +199,6 @@ table a code, table code {
     --docs-header-icon-size: 1.6rem;
   }
 
-  .darkmodedesktop {
-    display: block;
-  }
-  .darkmodemobile {
-    display: none;
-  }
   dile-nav span.site-name a {
     font-size: 1.2rem;
   }

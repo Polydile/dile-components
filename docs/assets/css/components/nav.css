@@ -125,3 +125,8 @@ html.dark-theme dile-menu-hamburger:has(.app-menu) {
   --dile-app-drawer-background-color: var(--dile-background-color);
   --dile-app-drawer-text-color: var(--dile-on-background-color);
 }
+
+html.dark-theme dile-docs-search {
+  --docs-search-ink: var(--dile-on-primary-color);
+  --docs-search-field-background: var(--dile-background-color);
+}
