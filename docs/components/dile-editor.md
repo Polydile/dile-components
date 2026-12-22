@@ -35,40 +35,39 @@ This is a markdown editor.
 </dile-editor>
 ```
 
-### Properties
+## Properties
 
-- **value**: The markdown code of the content editable. When it is not set, the initial value is the markdown written inside the tag (see [Using the slot content](#using-the-slot-content)). A native form `reset()` restores this initial value.
-- **name**: Name for this editor form field 
-- **label**: Label for this editor. It is the accessible name of the Markdown textarea and the rich editor surface (`aria-labelledby`). Without a label they get a translated default `aria-label`.
-- **required**: Boolean, the label shows the required indicator and the Markdown textarea and the rich editor surface get `aria-required="true"`. See [Required fields](/components/dile-input/#required-fields)
-- **viewSelected**: Selected view. It can be `"design"` (default) to show the rich editor or `"markdown"` to show the Markdown code in a regular textarea. It can be set as an attribute or changed from code at any time: the view tabs follow it.
-- **errored**: boolean property to show error styles. It also sets `aria-invalid="true"` on the Markdown textarea and the rich editor surface. Reflected as an attribute, so `dile-editor[errored]` works in CSS.
-- **message**: Message displayed below the editor. The textarea and the rich editor surface point to it with `aria-describedby`.
-- **hideErrorOnInput**: Boolean, clears the error state and the message when the user types in either view.
-- **disabled**: Boolean, disables the editor: the content cannot be edited or focused, the toolbar is hidden and the view tabs do not respond. A disabled ancestor `<fieldset>` or form disables it too. Disabled editors are not validated, by `DileForm` or by the native form validation.
-- **readonly**: Boolean, the content can be read, selected and copied but not edited. The toolbar is hidden, the view tabs keep working and the rich editor surface stays focusable (`aria-readonly="true"`). Readonly editors are not validated.
-- **placeholder**: String, text shown in both views while the editor is empty. The rich editor surface gets it as `aria-placeholder`.
-- **resizable**: Boolean, the user can change the height of the editing area by dragging its bottom right corner. The height is shared by both views: it starts at `--dile-editor-min-height` and goes from `--dile-editor-resize-min-height` to `--dile-editor-max-height`. Reflected.
-- **disableToolbarItems**: String, to disable some editor options. The format of the string consists of specifying the names of the options to disable, separated by the pipe character "`|`" (something like `h3|h4|italic`). Further down on this documentation page, you'll find a list of the names of each toolbar option that can be disabled. A disabled option also disables its [keyboard shortcut](#keyboard-shortcuts-of-the-rich-editor) and its [Markdown shortcut](#markdown-shortcuts) (for example `h1` disables <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> and `# `). Changes after the first render are applied to the toolbar and the shortcuts.
-- **pasteMarkdown**: Boolean, parses plain text pasted (or dropped) in the rich view as Markdown, so `**bold**` or `- item` are pasted as formatted content. Without it the plain text is pasted as it is. Text pasted inside a code block is never parsed, and rich content copied from web pages (HTML) is not affected.
-- **imageUploader**: Function `(file) => Promise<string | { src, alt }>` that uploads an image file and resolves with its URL. When it is set, the image files pasted or dropped in the rich view are uploaded and inserted, and the image dialog shows a file field. See [Image upload](#image-upload).
-- **additionalCommands**: Object, to include additional options on the editor toolbar. See configuration instructions bellow.
-- **language**: String, the interface language: "en", "es", "ca", "fr" or "de". Other languages fall back to English. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`), falling back to English. It can be set with the `language` attribute and changed at any time.
-- **draftKey**: String, enables [draft autosave](#draft-autosave). Identifier of the draft in `localStorage`. Exposed via the `draft-key` attribute.
-- **draft**: Boolean, enables draft autosave with a key generated from the page path and the editor `name` (or `id`). `draftKey` wins when both are set.
-- **draftMaxAge**: Number, minutes a draft is kept. Older drafts are discarded. Default `1440` (one day). `0` means no expiry. Exposed via the `draft-max-age` attribute.
-- **hideDraftPrompt**: Boolean, does not render the built-in recovery prompt, to build your own UI with the `dile-editor-draft-found` event. Exposed via the `hide-draft-prompt` attribute.
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `String` | `""` | Markdown code of the content. When it is not set, the initial value is the Markdown written inside the tag (see [Using the slot content](#using-the-slot-content)). |
+| `name` | `String` | `undefined` | Name of the form field. Reflected. |
+| `label` | `String` | `""` | Label shown above the editor. It is the accessible name of both views; without it they get a translated default `aria-label`. |
+| `required` | `Boolean` | `undefined` | Shows the required indicator in the label and makes an empty editor invalid. Reflected. See [Required fields](/components/dile-input/#required-fields). |
+| `viewSelected` | `String` | `"design"` | Selected view: `"design"` (rich editor) or `"markdown"` (Markdown code in a textarea). It can be changed at any time: the view tabs follow it. |
+| `errored` | `Boolean` | `undefined` | Shows the error styles and sets `aria-invalid="true"` in both views. Reflected, so `dile-editor[errored]` works in CSS. |
+| `message` | `String` | `""` | Message displayed below the editor. Both views point to it with `aria-describedby`. |
+| `hideErrorOnInput` | `Boolean` | `undefined` | Clears the error state and the message when the user types in either view. |
+| `disabled` | `Boolean` | `false` | The content cannot be edited or focused. Reflected. See [Disabled and readonly](#disabled-and-readonly). |
+| `readonly` | `Boolean` | `false` | The content can be read, selected and copied, but not edited. Reflected. See [Disabled and readonly](#disabled-and-readonly). |
+| `placeholder` | `String` | `""` | Text shown in both views while the editor is empty. |
+| `resizable` | `Boolean` | `false` | The user can change the height of the editing area by dragging its bottom right corner. Reflected. See [Height of the editor](#height-of-the-editor). |
+| `disableToolbarItems` | `String` | `""` | Names of the toolbar options to disable, separated by `\|`, like `"h3\|h4\|italic"`. See [Toolbar option names for disabling](#toolbar-option-names-for-disabling). |
+| `pasteMarkdown` | `Boolean` | `false` | Parses the plain text pasted or dropped in the rich view as Markdown. See [Pasting Markdown](#pasting-markdown). |
+| `imageUploader` | `Function` | `null` | `(file) => Promise<string \| { src, alt }>`: uploads an image file and resolves with its URL. Property only, without attribute. See [Image upload](#image-upload). |
+| `additionalCommands` | `Object` | `{}` | Additional options for the toolbar. See [Adding additional options](#adding-additional-options-to-the-editor-toolbar). |
+| `language` | `String` | `undefined` | Interface language: `"en"`, `"es"`, `"ca"`, `"fr"` or `"de"`. Other languages fall back to English. When not set, it is resolved from the page (closest `lang` attribute, `setDefaultLanguage()`, `<html lang>`). It can be changed at any time. |
+| `draftKey` | `String` | `""` | Enables [draft autosave](#draft-autosave). Identifier of the draft in `localStorage`. Exposed via `draft-key`. |
+| `draft` | `Boolean` | `false` | Enables draft autosave with a key generated from the page path and the editor `name` (or `id`). `draftKey` wins when both are set. |
+| `draftMaxAge` | `Number` | `1440` | Minutes a draft is kept (one day by default). Older drafts are discarded. `0` means no expiry. Exposed via `draft-max-age`. |
+| `hideDraftPrompt` | `Boolean` | `false` | Does not render the built-in recovery prompt. See [Custom recovery UI](#custom-recovery-ui). Exposed via `hide-draft-prompt`. |
+| `editorMarkdown` | `String` | — | Read only. Current Markdown code of the rich editor view. |
+| `initialized` | `Boolean` | — | Read only. `true` once the inner rich editor is ready. |
+| `isDisabled` | `Boolean` | — | Read only. `true` when the editor is disabled by `disabled` or by a disabled ancestor `<fieldset>` or form. |
+| `resolvedDraftKey` | `String` | — | Read only. `localStorage` key of the draft (`draftKey`, or the key generated by `draft`), or `null` when draft autosave is not enabled. |
 
-Read-only properties:
+## Methods
 
-- **editorMarkdown**: String, the current Markdown code of the rich editor view.
-- **initialized**: Boolean, `true` once the inner rich editor is ready.
-- **isDisabled**: Boolean, `true` when the editor is disabled by its own `disabled` property or by a disabled ancestor `<fieldset>` or form.
-- **resolvedDraftKey**: String, the `localStorage` key of the draft (`draftKey`, or the key generated by `draft`), or `null` when the draft autosave is not enabled.
-
-### Methods
-
-- **clearError()**: Remove errored state.
+- **clearError()**: Removes the error state and the message, only when `hideErrorOnInput` is set. The editor calls it when the user types.
 - **focus(options)**: Moves the focus to the editor of the selected view. The `options` of `HTMLElement.focus()` are passed to the Markdown textarea. Before the first render it does nothing.
 - **updateEditorContent(value)**: Loads the Markdown code `value` into both views (rich editor and textarea) without changing the `value` property. If the rich editor is not initialized yet, the content is applied as soon as it is. Setting `value` already calls it. Content loaded from code is not added to the undo history of the rich editor, while the edits made in the Markdown textarea can be undone from the rich editor.
 - **clear()**: Empties the editor. It also deletes the stored draft, except while a recovery offer is pending. [DileForm](/mixins/dile-form-mixin/) calls it from `clearData()` and from `setData()` for `null` values.
@@ -79,10 +78,10 @@ Read-only properties:
 - **findDraft()**: Looks for a stored draft and offers it, dispatching `dile-editor-draft-found`. The editor calls it on initialization and when `draftKey` or `draft` change.
 - **flushDraftSave()**: Writes right away the draft save that is waiting for its short delay. The editor calls it when the page is hidden.
 
-### Events
+## Events
 
 - **element-changed**: Dispatched when the `value` property changes, from user input or set from code. `detail` contains `{ name, value }`: the field `name` and the new Markdown `value`.
-- **dile-editor-draft-found**: Dispatched when the editor finds a stored draft on initialization. `detail` contains `{ name, draftKey, value, savedAt }` (`savedAt` is a timestamp in milliseconds).
+- **dile-editor-draft-found**: Dispatched when the editor finds a stored draft, on initialization or when the draft key changes. `detail` contains `{ name, draftKey, value, savedAt }` (`savedAt` is a timestamp in milliseconds).
 - **dile-editor-draft-restored**: Dispatched when the offered draft is loaded into the editor. Same `detail` as `dile-editor-draft-found`.
 - **dile-editor-draft-discarded**: Dispatched when the user discards the offered draft. `detail` contains `{ name, draftKey }`.
 - **dile-editor-image-upload**: Dispatched before an image file is uploaded with `imageUploader`. It is cancelable: call `preventDefault()` to skip that file (too big, wrong type...). `detail` contains `{ file }`.
@@ -90,7 +89,26 @@ Read-only properties:
 
 All the events bubble and are composed.
 
-### Form integration
+## Disabled and readonly
+
+Both hide the toolbar and leave the editor out of the validation, by [DileForm](/mixins/dile-form-mixin/) and by the native form validation.
+
+- **disabled**: the content cannot be edited or focused, and the view tabs do not respond. A disabled ancestor `<fieldset>` or form disables the editor too.
+- **readonly**: the content can be read, selected and copied but not edited. The view tabs keep working and the rich editor surface stays focusable.
+
+## Height of the editor
+
+The editing area has the same height limits in both views: `--dile-editor-min-height` and `--dile-editor-max-height`. Longer content scrolls inside the editor.
+
+With `resizable`, the user can drag the bottom right corner of the editing area. Its height starts at `--dile-editor-min-height` and goes from `--dile-editor-resize-min-height` to `--dile-editor-max-height`, and it is shared by both views.
+
+## Pasting Markdown
+
+With `pasteMarkdown`, the plain text pasted or dropped in the rich view is parsed as Markdown, so `**bold**` or `- item` are pasted as formatted content. Without it, the plain text is pasted as it is.
+
+Text pasted inside a code block is never parsed, and rich content copied from web pages (HTML) is not affected.
+
+## Form integration
 
 The editor is a form-associated element: it works with [DileForm](/mixins/dile-form-mixin/) and inside native `<form>` elements, where its `value` is sent with its `name`.
 
@@ -98,86 +116,6 @@ The editor is a form-associated element: it works with [DileForm](/mixins/dile-f
 - **Restore**: when the browser restores the form (going back to the page or restoring the tab, if the page was not kept in the back/forward cache), the editor gets back its value.
 - **Disabled fieldset**: a disabled ancestor `<fieldset>` or form disables the editor (see `isDisabled`).
 - **Validation**: with `required` and an empty value it is invalid (`valueMissing`), unless it is `disabled` or `readonly`. It exposes `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()` and `setCustomValidity()`. See [DileNativeValidity](/validation/dile-native-validity-mixin/).
-
-## CSS Custom Properties
-
-You can customize the editor using these CSS Custom Properties. The colors default to the [theme tokens](/colors/) (`--dile-background-color`, `--dile-on-background-color`, `--dile-link-color`, `--dile-gray-very-light-color`...), so the editor follows your light and dark themes. Without a theme, it uses the inherited text color and translucent lines.
-
-Custom property | Description | Default
-----------------|-------------|---------
---dile-input-section-width | Editor width | 100%
---dile-editor-font-family | Font family of the editor | inherit
---dile-editor-min-height | Minimum height of the editing area, the same in both views (in the rich view it includes the toolbar) | 300px
---dile-editor-max-height | Maximum height of the editing area. Longer content scrolls inside the editor and the toolbar stays visible | none
---dile-editor-resize-min-height | With `resizable`, the smallest height the user can drag the editing area to | 120px
---dile-editor-border | Border of the editor and of the views bar | 2px solid, text color at 25%
---dile-editor-focus-color | Border color when the editor has the focus, and focus outline of the toolbar buttons | --dile-link-color, then #6af
---dile-editor-background-color | Editor background color | --dile-background-color, then transparent
---dile-editor-text-color | Editor text color | --dile-on-background-color, then inherited
---dile-editor-placeholder-color | Color of the placeholder | Text color at 55%
---dile-editor-selection-highlight-color | Keeps the selected text visible while the link or image dialog has the focus | System `Highlight` color at 45%
---dile-editor-disabled-opacity | Opacity of the disabled editor | 0.6
---dile-input-error-border-color | Border color of the editor on errored state | #c00
---dile-input-label-font-size | Font size for the label | 1em
---dile-input-label-color | Color for the label text | --dile-on-background-color, then #59e
---dile-input-label-font-weight | Label text font weight | normal
---dile-input-label-margin-bottom | Label marging bottom | 4px
---dile-required-indicator | Content of the required indicator after the label | "*"
---dile-required-indicator-margin | Left margin of the required indicator | 0.2em
---dile-required-indicator-color | Color of the required indicator | inherit
---dile-required-indicator-font-weight | Font weight of the required indicator | inherit
---dile-editor-views-nav-background-color | Editor views selector background color | --dile-gray-very-light-color, then #f5f5f5
---dile-editor-views-nav-color | Editor views selector text color | --dile-link-color, then #106eda
---dile-editor-views-nav-selected-color | Editor views selected view text color | --dile-on-background-color, then #0f4e96
---dile-editor-views-nav-selected-line-color | Editor views selected view line color | --dile-link-color, then #0f4e96
---dile-editor-views-nav-selected-background-color | Editor views selected view background color (with a transparent line color, the selected tab looks like a pill) | transparent
---dile-editor-views-nav-tabs-margin | Margin of the view tabs inside the views bar (`0.4rem 0 0 0` joins a pill-style selected tab to the bottom border) | 0 0 0.3rem 0
---dile-editor-views-nav-tab-padding | Padding of each view tab, between its text and its edges | 8px 8px 2px 6px
---dile-editor-toolbar-background-color | Toolbar background color | transparent
---dile-editor-toolbar-border | Bottom border of the toolbar | 1px solid, text color at 20%
---dile-editor-toolbar-separator-color | Line between the format buttons and the block selector | Text color at 25%
---dile-editor-toolbar-color | Toolbar icons color (enabled buttons) | --dile-on-background-color, then the text color
---dile-editor-toolbar-disabled-color | Icons color of the buttons that do not apply to the selection | Text color at 40%
---dile-editor-toolbar-pressed-background-color | Background of the pressed toolbar buttons (bold, italic, inline code) | Text color at 15%
---dile-editor-toolbar-block-background-color | Block type selector background color | --dile-gray-very-light-color, then #eee
---dile-editor-toolbar-block-color | Block type selector text color | --dile-on-gray-very-light-color, then the text color
---dile-icon-size | Toolbar icons size | 24px
---dile-input-message-padding-top | Space from input to message | 4px
---dile-input-message-font-size | Message font size | 0.875rem
---dile-input-message-color | Message text color | #888
---dile-input-message-error-color | Message text color on errored state | #c00
---dile-editor-line-height | Editor content line-height | 1.3rem
---dile-editor-code-background-color | The background color of the code block | --dile-gray-very-light-color, then #eee
---dile-editor-code-font-family | The font family used for the code block | Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace
---dile-editor-code-font-size | The font size of the code text | 0.9em
---dile-editor-code-color | The text color of the code block | --dile-on-gray-very-light-color, then #657b83
---dile-editor-blockquote-border-color | Left border of blockquotes and color of horizontal rules | Text color at 30%
---dile-editor-cursor-color | Color of the drop cursor (where dropped content goes) and of the gap cursor (the cursor next to images and rules) | --dile-editor-focus-color, then --dile-link-color, then #6af
---dile-editor-draft-prompt-color | Text color of the draft recovery prompt | #a14f00
---dile-editor-draft-prompt-button-color | Border of the Recover / Discard buttons, Discard text and Recover background | --dile-editor-draft-prompt-color or #a14f00
---dile-editor-draft-prompt-button-background-color | Background of the Discard button | --dile-background-color, then #ffffff
---dile-editor-draft-prompt-recover-text-color | Text color of the Recover button | #ffffff
---dile-editor-draft-prompt-font-size | Font size of the draft recovery prompt | 0.8em
- 
-As this component is based on many other Dile Components, like [dile-select](/components/dile-select/) or [dile-button](/components/dile-button/), you can use their custom properties to change the diferent UI styles.
-
-## CSS Parts
-
-Part | Element
------|--------
-label | The label
-field | The box of the editor: views bar and editing area, with the border
-views-nav | The views bar, with the Editor / Markdown tabs (and the draft prompt)
-toolbar | The toolbar of the rich view
-content | The editable surface of the rich view
-textarea | The Markdown textarea
-
-```css
-dile-editor::part(content),
-dile-editor::part(textarea) {
-  font-size: 1rem;
-}
-```
 
 ## Draft autosave
 
@@ -224,60 +162,15 @@ Set `hide-draft-prompt` and listen to `dile-editor-draft-found` to show your own
 
 > **Privacy:** the draft is stored in plain text in the browser and survives closing it. On shared computers the next user could read it. Do not enable the draft autosave for sensitive content.
 
-## Keyboard and accessibility
-
-- The toolbar has `role="toolbar"` and is a single Tab stop: <kbd>Tab</kbd> enters and leaves it, <kbd>←</kbd> / <kbd>→</kbd> move between its buttons and the block type selector, <kbd>Home</kbd> / <kbd>End</kbd> go to the first and last control. <kbd>Enter</kbd> or <kbd>Space</kbd> runs the command and the focus returns to the editor.
-- Every button has a translated name and a tooltip with its shortcut. Bold, italic and inline code are toggle buttons (`aria-pressed`) pressed while the selection has that format. The quote button is a toggle button too: pressed inside a quote, where it moves the selected paragraphs out of it (the rest of the quote stays quoted). Commands that do not apply to the selection are `aria-disabled` and stay reachable with the keyboard.
-- The link and image dialogs move the focus to the URL field when they open. While they are open, the selected text of the editor stays highlighted. <kbd>Enter</kbd> accepts, <kbd>Escape</kbd> cancels and the focus returns to the editor. Accept is disabled while the URL is empty or not allowed: `javascript:`, `data:` and other unsafe URLs are rejected with an error message, because the Markdown is often rendered elsewhere.
-- The link button (also <kbd>Mod</kbd>+<kbd>K</kbd>) inserts a link at the cursor (with the text of its "Text" field, or the URL when it is empty), links the selected text, or edits the link at the cursor: then its name is "Edit link" and the dialog opens with the URL, text and title of the link. The remove link button removes the whole link at the cursor.
-- <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> indent and outdent list items. Outside a list, or when the item cannot be indented, <kbd>Tab</kbd> moves the focus out of the editor as usual.
-- The rich editor surface is a `role="textbox"` with `aria-multiline`, `aria-required`, `aria-invalid` and `aria-describedby` (the message), like the Markdown textarea. With `readonly` it gets `aria-readonly` and stays focusable, with `disabled` it gets `aria-disabled`, and the `placeholder` is its `aria-placeholder`.
-
-### Keyboard shortcuts of the rich editor
-
-<kbd>Mod</kbd> is <kbd>Ctrl</kbd>, or <kbd>⌘</kbd> on macOS.
-
-Shortcut | Action
----------|-------
-<kbd>Mod</kbd>+<kbd>B</kbd> | Bold
-<kbd>Mod</kbd>+<kbd>I</kbd> | Italic
-<kbd>Mod</kbd>+<kbd>`</kbd> | Inline code
-<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>8</kbd> | Bulleted list
-<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>9</kbd> | Numbered list
-<kbd>Mod</kbd>+<kbd>[</kbd> / <kbd>Mod</kbd>+<kbd>]</kbd> | Decrease / increase the indent of a list item
-<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Indent / outdent a list item (only inside lists)
-<kbd>Mod</kbd>+<kbd>K</kbd> | Insert or edit a link (opens the link dialog)
-<kbd>Ctrl</kbd>+<kbd>&gt;</kbd> | Quote, or move the selection out of the quote
-<kbd>Mod</kbd>+<kbd>_</kbd> | Horizontal rule
-<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>0</kbd> | Paragraph
-<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>6</kbd> | Heading 1 to 6
-<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>&#92;</kbd> | Code block
-<kbd>Shift</kbd>+<kbd>Enter</kbd> or <kbd>Mod</kbd>+<kbd>Enter</kbd> (also <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on macOS) | Line break
-<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> | Join the block with the block above / below
-<kbd>Escape</kbd> | Select the parent node of the selection
-<kbd>Mod</kbd>+<kbd>Z</kbd> | Undo
-<kbd>Shift</kbd>+<kbd>Mod</kbd>+<kbd>Z</kbd> (also <kbd>Ctrl</kbd>+<kbd>Y</kbd> outside macOS) | Redo
-
-`disableToolbarItems` turns off the shortcut of each disabled option: for example `bold` turns off <kbd>Mod</kbd>+<kbd>B</kbd>, `sink` turns off <kbd>Mod</kbd>+<kbd>]</kbd> and <kbd>Tab</kbd> in lists, and `lift` turns off <kbd>Mod</kbd>+<kbd>[</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd>. Undo and redo are the exception: their shortcuts stay available when their buttons are disabled. The shortcuts with no toolbar option (line break, joining blocks, <kbd>Escape</kbd>) are always available.
-
-### Markdown shortcuts
-
-The rich editor converts some Markdown as you type it. <kbd>Backspace</kbd> right after a conversion undoes it and keeps the typed text. They do not apply inside code blocks or inline code, and each one is disabled with its toolbar option.
-
-Type | Result | Toolbar option
------|--------|---------------
-`# ` … `###### ` at the start of a block | Heading 1 to 6 | `h1` … `h6`
-`* `, `- ` or `+ ` at the start of a block | Bulleted list | `unordered_list`
-`1. ` at the start of a block | Numbered list | `ordered_list`
-`> ` at the start of a block | Quote | `blockquote`
-```` ``` ```` at the start of a block | Code block | `code`
-`**text**` or `__text__` | Bold | `bold`
-`*text*` or `_text_` (not inside words) | Italic | `italic`
-`` `text` `` | Inline code | `code_mark`
-
 ## Toolbar option names for disabling
 
-These are the names of the options available in the toolbar, which can be used in `disableToolbarItems` to disable the corresponding formatting functionalities in the editor. Other names are ignored.
+These are the names of the options available in the toolbar, which can be used in `disableToolbarItems` to disable the corresponding formatting functionalities in the editor, separated by `|`. Other names are ignored.
+
+```html
+<dile-editor disableToolbarItems="h3|h4|italic"></dile-editor>
+```
+
+A disabled option also disables its [keyboard shortcut](#keyboard-shortcuts-of-the-rich-editor) and its [Markdown shortcut](#markdown-shortcuts): for example `h1` disables <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> and `# `. The property can be changed at any time.
 
 - bold
 - italic
@@ -432,6 +325,137 @@ const myImage = new ToolbarImage({
 ```
 
 Both have a `language` property (resolved from the page when it is not set), `open(view)`, `close()` and `accept()` methods, and dispatch `dile-editor-image-dialog-accept` / `dile-editor-link-dialog-accept`. `dile-editor` imports them, so they are registered once the editor (or the `@dile/editor` entry point) is imported.
+
+## CSS Custom Properties
+
+You can customize the editor using these CSS Custom Properties. The colors default to the [theme tokens](/colors/) (`--dile-background-color`, `--dile-on-background-color`, `--dile-link-color`, `--dile-gray-very-light-color`...), so the editor follows your light and dark themes. Without a theme, it uses the inherited text color and translucent lines.
+
+Custom property | Description | Default
+----------------|-------------|---------
+--dile-input-section-width | Editor width | 100%
+--dile-editor-font-family | Font family of the editor | inherit
+--dile-editor-min-height | Minimum height of the editing area, the same in both views (in the rich view it includes the toolbar) | 300px
+--dile-editor-max-height | Maximum height of the editing area. Longer content scrolls inside the editor and the toolbar stays visible | none
+--dile-editor-resize-min-height | With `resizable`, the smallest height the user can drag the editing area to | 120px
+--dile-editor-border | Border of the editor and of the views bar | 2px solid, text color at 25%
+--dile-editor-focus-color | Border color when the editor has the focus, and focus outline of the toolbar buttons | --dile-link-color, then #6af
+--dile-editor-background-color | Editor background color | --dile-background-color, then transparent
+--dile-editor-text-color | Editor text color | --dile-on-background-color, then inherited
+--dile-editor-placeholder-color | Color of the placeholder | Text color at 55%
+--dile-editor-selection-highlight-color | Keeps the selected text visible while the link or image dialog has the focus | System `Highlight` color at 45%
+--dile-editor-disabled-opacity | Opacity of the disabled editor | 0.6
+--dile-input-error-border-color | Border color of the editor on errored state | #c00
+--dile-input-label-font-size | Font size for the label | 1em
+--dile-input-label-color | Color for the label text | --dile-on-background-color, then #59e
+--dile-input-label-font-weight | Label text font weight | normal
+--dile-input-label-margin-bottom | Space between the label and the editor | 4px
+--dile-required-indicator | Content of the required indicator after the label | "*"
+--dile-required-indicator-margin | Left margin of the required indicator | 0.2em
+--dile-required-indicator-color | Color of the required indicator | inherit
+--dile-required-indicator-font-weight | Font weight of the required indicator | inherit
+--dile-editor-views-nav-background-color | Editor views selector background color | --dile-gray-very-light-color, then #f5f5f5
+--dile-editor-views-nav-color | Editor views selector text color | --dile-link-color, then #106eda
+--dile-editor-views-nav-selected-color | Editor views selected view text color | --dile-on-background-color, then #0f4e96
+--dile-editor-views-nav-selected-line-color | Editor views selected view line color | --dile-link-color, then #0f4e96
+--dile-editor-views-nav-selected-background-color | Editor views selected view background color (with a transparent line color, the selected tab looks like a pill) | transparent
+--dile-editor-views-nav-tabs-margin | Margin of the view tabs inside the views bar (`0.4rem 0 0 0` joins a pill-style selected tab to the bottom border) | 0 0 0.3rem 0
+--dile-editor-views-nav-tab-padding | Padding of each view tab, between its text and its edges | 8px 8px 2px 6px
+--dile-editor-toolbar-background-color | Toolbar background color | transparent
+--dile-editor-toolbar-border | Bottom border of the toolbar | 1px solid, text color at 20%
+--dile-editor-toolbar-separator-color | Lines that separate the block selector and the undo buttons from the format buttons | Text color at 25%
+--dile-editor-toolbar-color | Toolbar icons color (enabled buttons) | --dile-on-background-color, then the text color
+--dile-editor-toolbar-disabled-color | Icons color of the buttons that do not apply to the selection | Text color at 40%
+--dile-editor-toolbar-pressed-background-color | Background of the pressed toolbar buttons (bold, italic, inline code) | Text color at 15%
+--dile-editor-toolbar-block-background-color | Block type selector background color | --dile-gray-very-light-color, then #eee
+--dile-editor-toolbar-block-color | Block type selector text color | --dile-on-gray-very-light-color, then the text color
+--dile-icon-size | Toolbar icons size | 24px
+--dile-input-message-padding-top | Space between the editor and the message | 4px
+--dile-input-message-font-size | Message font size | 0.875rem
+--dile-input-message-color | Message text color | #888
+--dile-input-message-error-color | Message text color on errored state | #c00
+--dile-editor-line-height | Editor content line-height | 1.3rem
+--dile-editor-code-background-color | The background color of the code block | --dile-gray-very-light-color, then #eee
+--dile-editor-code-font-family | The font family used for the code block | Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace
+--dile-editor-code-font-size | The font size of the code text | 0.9em
+--dile-editor-code-color | The text color of the code block | --dile-on-gray-very-light-color, then #657b83
+--dile-editor-blockquote-border-color | Left border of blockquotes and color of horizontal rules | Text color at 30%
+--dile-editor-cursor-color | Color of the drop cursor (where dropped content goes) and of the gap cursor (the cursor next to images and rules) | --dile-editor-focus-color, then --dile-link-color, then #6af
+--dile-editor-draft-prompt-color | Text color of the draft recovery prompt | #a14f00
+--dile-editor-draft-prompt-button-color | Border of the Recover / Discard buttons, Discard text and Recover background | --dile-editor-draft-prompt-color or #a14f00
+--dile-editor-draft-prompt-button-background-color | Background of the Discard button | --dile-background-color, then #ffffff
+--dile-editor-draft-prompt-recover-text-color | Text color of the Recover button | #ffffff
+--dile-editor-draft-prompt-font-size | Font size of the draft recovery prompt | 0.8em
+
+As this component is based on many other Dile Components, like [dile-select](/components/dile-select/) or [dile-button](/components/dile-button/), you can use their custom properties to change the different UI styles.
+
+## CSS Parts
+
+Part | Element
+-----|--------
+label | The label
+field | The box of the editor: views bar and editing area, with the border
+views-nav | The views bar, with the Editor / Markdown tabs (and the draft prompt)
+toolbar | The toolbar of the rich view
+content | The editable surface of the rich view
+textarea | The Markdown textarea
+
+```css
+dile-editor::part(content),
+dile-editor::part(textarea) {
+  font-size: 1rem;
+}
+```
+
+## Keyboard and accessibility
+
+- The toolbar has `role="toolbar"` and is a single Tab stop: <kbd>Tab</kbd> enters and leaves it, <kbd>←</kbd> / <kbd>→</kbd> move between its buttons and the block type selector, <kbd>Home</kbd> / <kbd>End</kbd> go to the first and last control. <kbd>Enter</kbd> or <kbd>Space</kbd> runs the command and the focus returns to the editor.
+- Every button has a translated name and a tooltip with its shortcut. Bold, italic and inline code are toggle buttons (`aria-pressed`) pressed while the selection has that format. The quote button is a toggle button too: pressed inside a quote, where it moves the selected paragraphs out of it (the rest of the quote stays quoted). Commands that do not apply to the selection are `aria-disabled` and stay reachable with the keyboard.
+- The link and image dialogs move the focus to the URL field when they open. While they are open, the selected text of the editor stays highlighted. <kbd>Enter</kbd> accepts, <kbd>Escape</kbd> cancels and the focus returns to the editor. Accept is disabled while the URL is empty or not allowed: `javascript:`, `data:` and other unsafe URLs are rejected with an error message, because the Markdown is often rendered elsewhere.
+- The link button (also <kbd>Mod</kbd>+<kbd>K</kbd>) inserts a link at the cursor (with the text of its "Text" field, or the URL when it is empty), links the selected text, or edits the link at the cursor: then its name is "Edit link" and the dialog opens with the URL, text and title of the link. The remove link button removes the whole link at the cursor.
+- <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> indent and outdent list items. Outside a list, or when the item cannot be indented, <kbd>Tab</kbd> moves the focus out of the editor as usual.
+- The rich editor surface is a `role="textbox"` with `aria-multiline`, `aria-required`, `aria-invalid` and `aria-describedby` (the message), like the Markdown textarea. With `readonly` it gets `aria-readonly` and stays focusable, with `disabled` it gets `aria-disabled`, and the `placeholder` is its `aria-placeholder`.
+
+### Keyboard shortcuts of the rich editor
+
+<kbd>Mod</kbd> is <kbd>Ctrl</kbd>, or <kbd>⌘</kbd> on macOS.
+
+Shortcut | Action
+---------|-------
+<kbd>Mod</kbd>+<kbd>B</kbd> | Bold
+<kbd>Mod</kbd>+<kbd>I</kbd> | Italic
+<kbd>Mod</kbd>+<kbd>`</kbd> | Inline code
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>8</kbd> | Bulleted list
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>9</kbd> | Numbered list
+<kbd>Mod</kbd>+<kbd>[</kbd> / <kbd>Mod</kbd>+<kbd>]</kbd> | Decrease / increase the indent of a list item
+<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Indent / outdent a list item (only inside lists)
+<kbd>Mod</kbd>+<kbd>K</kbd> | Insert or edit a link (opens the link dialog)
+<kbd>Ctrl</kbd>+<kbd>&gt;</kbd> | Quote, or move the selection out of the quote
+<kbd>Mod</kbd>+<kbd>_</kbd> | Horizontal rule
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>0</kbd> | Paragraph
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>6</kbd> | Heading 1 to 6
+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>&#92;</kbd> | Code block
+<kbd>Shift</kbd>+<kbd>Enter</kbd> or <kbd>Mod</kbd>+<kbd>Enter</kbd> (also <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on macOS) | Line break
+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> | Join the block with the block above / below
+<kbd>Escape</kbd> | Select the parent node of the selection
+<kbd>Mod</kbd>+<kbd>Z</kbd> | Undo
+<kbd>Shift</kbd>+<kbd>Mod</kbd>+<kbd>Z</kbd> (also <kbd>Ctrl</kbd>+<kbd>Y</kbd> outside macOS) | Redo
+
+`disableToolbarItems` turns off the shortcut of each disabled option: for example `bold` turns off <kbd>Mod</kbd>+<kbd>B</kbd>, `sink` turns off <kbd>Mod</kbd>+<kbd>]</kbd> and <kbd>Tab</kbd> in lists, and `lift` turns off <kbd>Mod</kbd>+<kbd>[</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd>. Undo and redo are the exception: their shortcuts stay available when their buttons are disabled. The shortcuts with no toolbar option (line break, joining blocks, <kbd>Escape</kbd>) are always available.
+
+### Markdown shortcuts
+
+The rich editor converts some Markdown as you type it. <kbd>Backspace</kbd> right after a conversion undoes it and keeps the typed text. They do not apply inside code blocks or inline code, and each one is disabled with its toolbar option.
+
+Type | Result | Toolbar option
+-----|--------|---------------
+`# ` … `###### ` at the start of a block | Heading 1 to 6 | `h1` … `h6`
+`* `, `- ` or `+ ` at the start of a block | Bulleted list | `unordered_list`
+`1. ` at the start of a block | Numbered list | `ordered_list`
+`> ` at the start of a block | Quote | `blockquote`
+```` ``` ```` at the start of a block | Code block | `code`
+`**text**` or `__text__` | Bold | `bold`
+`*text*` or `_text_` (not inside words) | Italic | `italic`
+`` `text` `` | Inline code | `code_mark`
 
 ## dile-editor demos
 

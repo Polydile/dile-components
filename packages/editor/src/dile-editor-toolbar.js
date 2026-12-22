@@ -48,6 +48,7 @@ export class DileEditorToolbar extends DileI18nMixin(LitElement) {
       }
       .marks, .blocks {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
       }
       .blocks {

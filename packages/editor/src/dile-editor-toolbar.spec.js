@@ -32,6 +32,19 @@ describe('dile-editor-toolbar', () => {
     expect(el.shadowRoot.querySelectorAll('dile-editor-toolbar-item').length).toBeGreaterThan(0);
   });
 
+  it('wraps its buttons to fit in a narrow container', async () => {
+    const el = await renderToolbar();
+    const controls = [...el.shadowRoot.querySelectorAll('dile-editor-toolbar-item, dile-select')];
+    await Promise.all(controls.map(control => control.updateComplete));
+
+    for (const width of [400, 320, 280]) {
+      el.style.width = `${width}px`;
+      const right = el.getBoundingClientRect().right;
+      const overflowing = controls.filter(control => control.getBoundingClientRect().right > right);
+      expect(overflowing.length, `controls out of a ${width}px toolbar`).toBe(0);
+    }
+  });
+
   it('renders the block type select', async () => {
     const el = await renderToolbar();
     expect(el.shadowRoot.getElementById('blockselect')).toBeTruthy();

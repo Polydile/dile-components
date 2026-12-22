@@ -2,6 +2,12 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+### Fixed
+
+- `dile-editor`: the toolbar buttons wrap onto more lines when the editor is narrow, instead of overflowing it.
+
 ## 4.1.2 - 2026-12-11
 
 ### Changed
