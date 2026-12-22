@@ -328,10 +328,11 @@
   }
 }
 
-/* The tertiary color of the dark theme is too dark for texts over the page */
+/* The tertiary color of the dark theme is too dark for texts over the page: its "dark" variation
+   is the one with more contrast against the background */
 html.dark-theme .theming-spotlight__eyebrow, html.dark-theme .theming-inline-cta dile-button {
-  color: var(--dile-tertiary-light-color);
-  --dile-icon-color: var(--dile-tertiary-light-color);
-  --dile-button-text-color: var(--dile-tertiary-light-color);
-  --dile-button-border-color: var(--dile-tertiary-light-color);
+  color: var(--dile-tertiary-dark-color);
+  --dile-icon-color: var(--dile-tertiary-dark-color);
+  --dile-button-text-color: var(--dile-tertiary-dark-color);
+  --dile-button-border-color: var(--dile-tertiary-dark-color);
 }

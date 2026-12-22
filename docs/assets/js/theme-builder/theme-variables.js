@@ -99,55 +99,63 @@ const primaryBase = findMainVariable('--dile-primary-color');
 const secondaryBase = findMainVariable('--dile-secondary-color');
 const tertiaryBase = findMainVariable('--dile-tertiary-color');
 
+// The light/dark variations of the dark theme follow the same rule as the "Calculate automatically"
+// button, so the defaults and the calculation always agree (and docs/assets/css/colors.css copies them).
+function darkVariation(base, role) {
+  return role === 'light'
+    ? mixColor(base.darkDefault, lightMixTarget('dark'), LIGHTER_MIX / 2)
+    : mixColor(base.darkDefault, darkMixTarget('dark'), DARKER_MIX / 2);
+}
+
 const variationVariables = [
-  { name: '--dile-primary-light-color', label: 'Primary light', default: '#fafadf', darkDefault: '#9f9f68' },
+  { name: '--dile-primary-light-color', label: 'Primary light', default: '#fafadf', darkDefault: darkVariation(primaryBase, 'light') },
   {
     name: '--dile-primary-lighter-color',
     label: 'Primary lighter',
     default: mixColor(primaryBase.default, lightMixTarget('light'), LIGHTER_MIX),
     darkDefault: mixColor(primaryBase.darkDefault, lightMixTarget('dark'), LIGHTER_MIX),
   },
-  { name: '--dile-on-primary-light-color', label: 'On primary light', default: '#303030', darkDefault: '#000000' },
-  { name: '--dile-primary-dark-color', label: 'Primary dark', default: '#d7d353', darkDefault: '#204036' },
+  { name: '--dile-on-primary-light-color', label: 'On primary light', default: '#303030', darkDefault: '#ffffff' },
+  { name: '--dile-primary-dark-color', label: 'Primary dark', default: '#d7d353', darkDefault: darkVariation(primaryBase, 'dark') },
   {
     name: '--dile-primary-darker-color',
     label: 'Primary darker',
     default: mixColor(primaryBase.default, darkMixTarget('light'), DARKER_MIX),
     darkDefault: mixColor(primaryBase.darkDefault, darkMixTarget('dark'), DARKER_MIX),
   },
-  { name: '--dile-on-primary-dark-color', label: 'On primary dark', default: '#303030', darkDefault: '#ffffff' },
-  { name: '--dile-secondary-light-color', label: 'Secondary light', default: '#beed8e', darkDefault: '#9fecf2' },
+  { name: '--dile-on-primary-dark-color', label: 'On primary dark', default: '#303030', darkDefault: '#1e1e1e' },
+  { name: '--dile-secondary-light-color', label: 'Secondary light', default: '#beed8e', darkDefault: darkVariation(secondaryBase, 'light') },
   {
     name: '--dile-secondary-lighter-color',
     label: 'Secondary lighter',
     default: mixColor(secondaryBase.default, lightMixTarget('light'), LIGHTER_MIX),
     darkDefault: mixColor(secondaryBase.darkDefault, lightMixTarget('dark'), LIGHTER_MIX),
   },
-  { name: '--dile-on-secondary-light-color', label: 'On secondary light', default: '#303030', darkDefault: '#1e1e1e' },
-  { name: '--dile-secondary-dark-color', label: 'Secondary dark', default: '#43842e', darkDefault: '#134f62' },
+  { name: '--dile-on-secondary-light-color', label: 'On secondary light', default: '#303030', darkDefault: '#ffffff' },
+  { name: '--dile-secondary-dark-color', label: 'Secondary dark', default: '#43842e', darkDefault: darkVariation(secondaryBase, 'dark') },
   {
     name: '--dile-secondary-darker-color',
     label: 'Secondary darker',
     default: mixColor(secondaryBase.default, darkMixTarget('light'), DARKER_MIX),
     darkDefault: mixColor(secondaryBase.darkDefault, darkMixTarget('dark'), DARKER_MIX),
   },
-  { name: '--dile-on-secondary-dark-color', label: 'On secondary dark', default: '#ffffff', darkDefault: '#ffffff' },
-  { name: '--dile-tertiary-light-color', label: 'Tertiary light', default: '#85d4f0', darkDefault: '#d5a5f8' },
+  { name: '--dile-on-secondary-dark-color', label: 'On secondary dark', default: '#ffffff', darkDefault: '#1e1e1e' },
+  { name: '--dile-tertiary-light-color', label: 'Tertiary light', default: '#85d4f0', darkDefault: darkVariation(tertiaryBase, 'light') },
   {
     name: '--dile-tertiary-lighter-color',
     label: 'Tertiary lighter',
     default: mixColor(tertiaryBase.default, lightMixTarget('light'), LIGHTER_MIX),
     darkDefault: mixColor(tertiaryBase.darkDefault, lightMixTarget('dark'), LIGHTER_MIX),
   },
-  { name: '--dile-on-tertiary-light-color', label: 'On tertiary light', default: '#303030', darkDefault: '#1e1e1e' },
-  { name: '--dile-tertiary-dark-color', label: 'Tertiary dark', default: '#125462', darkDefault: '#310e49' },
+  { name: '--dile-on-tertiary-light-color', label: 'On tertiary light', default: '#303030', darkDefault: '#ffffff' },
+  { name: '--dile-tertiary-dark-color', label: 'Tertiary dark', default: '#125462', darkDefault: darkVariation(tertiaryBase, 'dark') },
   {
     name: '--dile-tertiary-darker-color',
     label: 'Tertiary darker',
     default: mixColor(tertiaryBase.default, darkMixTarget('light'), DARKER_MIX),
     darkDefault: mixColor(tertiaryBase.darkDefault, darkMixTarget('dark'), DARKER_MIX),
   },
-  { name: '--dile-on-tertiary-dark-color', label: 'On tertiary dark', default: '#ffffff', darkDefault: '#ffffff' },
+  { name: '--dile-on-tertiary-dark-color', label: 'On tertiary dark', default: '#ffffff', darkDefault: '#1e1e1e' },
   { name: '--dile-gray-dark-color', label: 'Gray dark', default: '#555555', darkDefault: '#cccccc' },
   { name: '--dile-on-gray-dark-color', label: 'On gray dark', default: '#ffffff', darkDefault: '#1e1e1e' },
 ];

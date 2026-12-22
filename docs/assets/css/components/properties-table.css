@@ -213,10 +213,6 @@ html.dark-theme table.properties-table td {
   border-right-color: rgba(255, 255, 255, 0.1);
 }
 
-html.dark-theme table.properties-table {
-  --dile-primary-dark-color:  #f1f3a6;
-}
-
 html.dark-theme table.properties-table code {
   background-color: transparent;
   color: var(--dile-on-background-color, #ffffff);

@@ -40,7 +40,11 @@ Custom property | Default | Color
 
 ## Color variations
 
-Sometimes we may use color variations on the components.
+Sometimes we may use color variations on the components. Each main color has a `light` and a `dark` variation, with their `on-*` text colors.
+
+`light` and `dark` are roles, not literal shades: `light` is the variation closer to the page background, for soft backgrounds like hovers or selected items, and `dark` is the one further from it, for accents with more contrast. That is why a dark theme inverts them: as its background is dark, its `light` variation is darker than the base color and its `dark` variation is lighter. This way the contrasts are the same in the light and in the dark theme, and a component that uses `--dile-primary-dark-color` for an accent keeps it visible in both. The [Theme Builder](/theme-builder/) calculates them this way.
+
+These are the values of the light theme:
 
 Custom property | Default | Color
 ----------------|-------------|---------
@@ -58,3 +62,22 @@ Custom property | Default | Color
 --dile-on-tertiary-dark-color | #ffffff | [[color:#ffffff]]
 --dile-gray-dark-color | #555555 | [[color:#555555]]
 --dile-on-gray-dark-color | #ffffff | [[color:#ffffff]]
+
+And these are the values of the dark theme of this site, in `:root.dark-theme`:
+
+Custom property | Dark theme | Color
+----------------|-------------|---------
+--dile-primary-light-color | #123333 | [[color:#123333]]
+--dile-on-primary-light-color | #ffffff | [[color:#ffffff]]
+--dile-primary-dark-color | #638e8d | [[color:#638e8d]]
+--dile-on-primary-dark-color | #1e1e1e | [[color:#1e1e1e]]
+--dile-secondary-light-color | #345677 | [[color:#345677]]
+--dile-on-secondary-light-color | #ffffff | [[color:#ffffff]]
+--dile-secondary-dark-color | #8fbae4 | [[color:#8fbae4]]
+--dile-on-secondary-dark-color | #1e1e1e | [[color:#1e1e1e]]
+--dile-tertiary-light-color | #532c7b | [[color:#532c7b]]
+--dile-on-tertiary-light-color | #ffffff | [[color:#ffffff]]
+--dile-tertiary-dark-color | #b685e9 | [[color:#b685e9]]
+--dile-on-tertiary-dark-color | #1e1e1e | [[color:#1e1e1e]]
+--dile-gray-dark-color | #cccccc | [[color:#cccccc]]
+--dile-on-gray-dark-color | #1e1e1e | [[color:#1e1e1e]]

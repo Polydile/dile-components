@@ -63,21 +63,24 @@
   --dile-on-danger-color: #ffffff;
   --dile-link-color: #3399ff;
 
-  /* Variaciones */
-  --dile-primary-light-color: #9f9f68;
-  --dile-on-primary-light-color: #000;
-  --dile-primary-dark-color: #204036;
-  --dile-on-primary-dark-color: #ffffff;
+  /* Color variations. In the dark theme they are inverted, so they keep the same role and contrast
+     as in the light theme: "light" is closer to the background (darker than the base color) and
+     "dark" is further from it (lighter than the base color). The Theme Builder calculates them the
+     same way (assets/js/theme-builder/theme-variables.js): change both. */
+  --dile-primary-light-color: #123333;
+  --dile-on-primary-light-color: #ffffff;
+  --dile-primary-dark-color: #638e8d;
+  --dile-on-primary-dark-color: #1e1e1e;
 
-  --dile-secondary-light-color: #9fecf2;
-  --dile-on-secondary-light-color: #1e1e1e;
-  --dile-secondary-dark-color: #134f62;
-  --dile-on-secondary-dark-color: #ffffff;
+  --dile-secondary-light-color: #345677;
+  --dile-on-secondary-light-color: #ffffff;
+  --dile-secondary-dark-color: #8fbae4;
+  --dile-on-secondary-dark-color: #1e1e1e;
 
-  --dile-tertiary-light-color: #d5a5f8;
-  --dile-on-tertiary-light-color: #1e1e1e;
-  --dile-tertiary-dark-color: #310e49;
-  --dile-on-tertiary-dark-color: #ffffff;
+  --dile-tertiary-light-color: #532c7b;
+  --dile-on-tertiary-light-color: #ffffff;
+  --dile-tertiary-dark-color: #b685e9;
+  --dile-on-tertiary-dark-color: #1e1e1e;
 
   --dile-gray-dark-color: #cccccc;
   --dile-on-gray-dark-color: #1e1e1e;

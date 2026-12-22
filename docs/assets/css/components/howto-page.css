@@ -389,8 +389,9 @@
   }
 }
 
-/* The tertiary color of the dark theme is too dark for texts over the page */
+/* The tertiary color of the dark theme is too dark for texts over the page: its "dark" variation
+   is the one with more contrast against the background */
 html.dark-theme .howto-cli__eyebrow {
-  color: var(--dile-tertiary-light-color);
-  --dile-icon-color: var(--dile-tertiary-light-color);
+  color: var(--dile-tertiary-dark-color);
+  --dile-icon-color: var(--dile-tertiary-dark-color);
 }

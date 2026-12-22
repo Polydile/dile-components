@@ -56,7 +56,7 @@ html.dark-theme .general_link a, html.dark-theme .linkcolection a  {
 }
 
 html.dark-theme .app-menu .nav-box {
-  background-color: var(--dile-primary-dark-color);
+  background-color: var(--dile-primary-light-color);
 }
 
 

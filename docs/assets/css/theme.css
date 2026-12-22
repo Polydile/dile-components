@@ -31,11 +31,11 @@ html.dark-theme blockquote {
 }
 
 html.dark-theme tr:nth-child(even) {
-  background: var(--dile-primary-dark-color);
+  background: var(--dile-primary-light-color);
 }
 
 html.dark-theme footer {
-  background-color: var(--dile-secondary-dark-color);
+  background-color: var(--dile-secondary-light-color);
 }
 
 html.dark-theme table a code, html.dark-theme h2 code, html.dark-theme h3 code, html.dark-theme h4 code {
