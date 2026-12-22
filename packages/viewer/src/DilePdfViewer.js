@@ -161,6 +161,11 @@ export class DilePdfViewer extends DileViewerBase {
      */
     this._fittedScale = null;
     /**
+     * Whether the last `scale` set by the fit has to keep the center of the view in place, as a zoom of the user.
+     * @private
+     */
+    this._fitKeepsCenter = true;
+    /**
      * Number of the last call to `renderPage()`, to drop older calls.
      * @private
      */
@@ -199,7 +204,7 @@ export class DilePdfViewer extends DileViewerBase {
   updated(changedProperties) {
     super.updated(changedProperties);
     if (changedProperties.has('_fullscreen') && this._fitting) {
-      this._applyFit();
+      this._applyFit({ keepCenter: this._isScrolled() });
     }
   }
 
@@ -309,7 +314,8 @@ export class DilePdfViewer extends DileViewerBase {
 
   /** @protected */
   _isZoomChange(changedProperties) {
-    return super._isZoomChange(changedProperties) && !changedProperties.has('page');
+    const automaticFit = this._fitting && !this._fitKeepsCenter && this.scale === this._fittedScale;
+    return super._isZoomChange(changedProperties) && !changedProperties.has('page') && !automaticFit;
   }
 
   /** @protected */
@@ -406,7 +412,7 @@ export class DilePdfViewer extends DileViewerBase {
 
   /** @protected */
   _onResize() {
-    const refitted = this._fitting && this._applyFit();
+    const refitted = this._fitting && this._applyFit({ keepCenter: this._isScrolled() });
     if (!refitted && this._isLoaded() && this._renderedRatio && currentPixelRatio() !== this._renderedRatio) {
       // The page moved to a screen with another pixel density (or the browser zoom changed).
       this.renderPage();
@@ -470,7 +476,8 @@ export class DilePdfViewer extends DileViewerBase {
     }
     const pageSize = pdfPage.getViewport({ scale: 1 });
     this._pageSize = { width: pageSize.width, height: pageSize.height };
-    if (this._fitting && this._applyFit()) {
+    // Fitting a new page is not a zoom: the center of the view belongs to the page drawn before.
+    if (this._fitting && this._applyFit({ keepCenter: false })) {
       // The new scale renders the page again (from `updated()`): wait for that render.
       await this.updateComplete;
       return this._renderPromise;
@@ -523,16 +530,27 @@ export class DilePdfViewer extends DileViewerBase {
   }
 
   /**
-   * Sets `scale` to the fit of the current page. Returns `true` when `scale` changed.
+   * Whether the canvas area is scrolled down. When it is not, an automatic fit keeps it at the top of the page.
    * @private
    * @returns {boolean}
    */
-  _applyFit() {
+  _isScrolled() {
+    return (this._wrapper?.scrollTop || 0) > 0;
+  }
+
+  /**
+   * Sets `scale` to the fit of the current page. Returns `true` when `scale` changed.
+   * @private
+   * @param {{ keepCenter?: boolean }} [options] `keepCenter`: whether the center of the view stays in place, as in a zoom.
+   * @returns {boolean}
+   */
+  _applyFit({ keepCenter = true } = {}) {
     const scale = this._computeFitScale();
     if (!scale || Math.abs(scale - this.scale) < 0.0001) {
       return false;
     }
     this._fittedScale = scale;
+    this._fitKeepsCenter = keepCenter;
     this.scale = scale;
     return true;
   }

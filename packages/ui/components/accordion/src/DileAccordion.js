@@ -5,7 +5,7 @@ import { LitElement, html, css } from 'lit';
  * when an item opens, the accordion closes the others.
  *
  * @slot - Default slot: the `dile-accordion-item` elements.
- * @cssprop [--dile-accordion-gap=.5rem] - Separation between the items.
+ * @cssprop --dile-accordion-gap - Extra space between the items, added to their margins. Not set by default: only the margins of the items separate them.
  */
 export class DileAccordion extends LitElement {
 
@@ -14,7 +14,15 @@ export class DileAccordion extends LitElement {
       :host {
         display: flex;
         flex-direction: column;
-        gap: var(--dile-accordion-gap, .5rem);
+      }
+      /* Only when the property is set: a flex layout does not collapse the margins of the items,
+         so using it always would change the separation of the accordions that do not set it. */
+      @container style(--dile-accordion-gap) {
+        .region {
+          display: flex;
+          flex-direction: column;
+          gap: var(--dile-accordion-gap);
+        }
       }
     `
   ];
@@ -61,7 +69,7 @@ export class DileAccordion extends LitElement {
 
   render() {
     return html`
-      <div role="region" aria-label="Accordion">
+      <div class="region" role="region" aria-label="Accordion">
         <slot></slot>
       </div>
     `;

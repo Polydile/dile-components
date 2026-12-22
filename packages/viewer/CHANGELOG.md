@@ -2,6 +2,11 @@
 
 Notable changes of the package (named `@dile/pdf-viewer` up to version 0.3.0). Older versions are only recorded in the git history.
 
+## 1.0.2 - 2026-12-22
+
+- `dile-pdf-viewer`: a document always opens at the top. Before, with `fit` and a maximum height smaller than the page (`--dile-viewer-canvas-max-height`), it opened already scrolled down, with the top of the page hidden, and a new `src` could keep the scroll of the previous document.
+- `dile-pdf-viewer`: with `fit`, the view no longer moves when the page changes to one of another size, and it stays at the top when the viewer changes size or enters or leaves full screen while it is not scrolled. The zoom of the user still keeps the center of the view in place.
+
 ## 1.0.1 - 2026-12-20
 
 - All the viewers: the buttons of the toolbar that don't fit in a narrow viewer, as on a phone, go to a second row. Before, they overflowed the viewer and could make the page wider than the screen. In `dile-web-viewer`, a long host is still cut with an ellipsis first.

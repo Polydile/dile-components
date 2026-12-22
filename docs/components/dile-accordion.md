@@ -210,7 +210,7 @@ Custom property | Description | Default
 
 Custom property | Description | Default
 ----------------|-------------|---------
---dile-accordion-gap | Separation between each item | .5rem
+--dile-accordion-gap | Extra space between the items, added to `--dile-accordion-item-margin-bottom`. Needs a browser with container style queries; in the others it has no effect | Not set (no extra space)
 
 ## Examples
 

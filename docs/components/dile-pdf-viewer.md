@@ -121,6 +121,7 @@ When the page does not fit in the canvas area, for example after zooming in, you
 - It only works with the mouse (left button). On touch screens the canvas area scrolls with the finger as usual.
 - The scrollbars keep working as usual.
 - Zooming in or out keeps the point at the center of the visible area in place, so you can zoom into the part you are looking at.
+- Each document opens at the top of the page. With `fit`, the view stays at the top when the viewer changes size, unless the page was scrolled: then the center is kept.
 - The canvas area grows with the page by default, so the page only overflows horizontally. Set `--dile-pdf-viewer-canvas-max-height` to limit its height and move the page vertically too.
 - Set the `disable-pan` attribute to turn the drag off.
 

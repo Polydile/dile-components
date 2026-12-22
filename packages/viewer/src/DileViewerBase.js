@@ -113,6 +113,12 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
      */
     this._zoomAnchor = null;
     /**
+     * Whether the file of the last load has been shown. Until then there is no view to keep in place:
+     * the content still has the size of the previous file, or none.
+     * @private
+     */
+    this._viewShown = false;
+    /**
      * Calls `_onResize()` when the size of the canvas area changes.
      * @private
      */
@@ -230,6 +236,8 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
      */
     this._loadFailed = false;
     this.errorMessage = '';
+    this._viewShown = false;
+    this._zoomAnchor = null;
     this._resetShare();
     if (!this.src) {
       // Without `src` nothing is shown.
@@ -830,10 +838,21 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   // ----- Zoom anchor and pan -----
 
   /**
-   * Scrolls to keep the zoom center in place, if there is a pending one.
+   * Scrolls to keep the zoom center in place, if there is a pending one. The first time after each load,
+   * it scrolls to the start of the content instead. Call it when the content has its new size.
    * @protected
    */
   _applyZoomAnchor() {
+    if (!this._viewShown) {
+      // While loading, this is a render of the previous file.
+      const wrapper = this._wrapper;
+      if (wrapper && !this.loading) {
+        wrapper.scrollTop = 0;
+        wrapper.scrollLeft = 0;
+        this._viewShown = true;
+      }
+      return;
+    }
     if (this._zoomAnchor) {
       this._scrollToViewCenter(this._zoomAnchor);
       this._zoomAnchor = null;
@@ -841,14 +860,15 @@ export class DileViewerBase extends DileI18nMixin(LitElement) {
   }
 
   /**
-   * Point of the content at the center of the visible area, as fractions (0 to 1) of the content size.
+   * Point of the content at the center of the visible area, as fractions (0 to 1) of the content size,
+   * or `null` when no content has been shown since the last load.
    * @private
    * @returns {{ x: number, y: number } | null}
    */
   _getViewCenter() {
     const wrapper = this._wrapper;
     const content = this._contentElement;
-    if (!wrapper || !content || content.hidden) {
+    if (!this._viewShown || !wrapper || !content || content.hidden) {
       return null;
     }
     const contentRect = content.getBoundingClientRect();

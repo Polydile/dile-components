@@ -936,6 +936,147 @@ describe('dile-pdf-viewer', () => {
     });
   });
 
+  describe('scroll position', () => {
+    // Page of 200 x 300 points: at 400px wide, the fit to width makes it 549px high.
+    const STYLE = 'style="width: 400px; --dile-pdf-viewer-canvas-max-height: 200px;"';
+
+    function wrapper(el) { return el.shadowRoot.querySelector('.Canvas-wrapper'); }
+    function canvas(el) { return el.shadowRoot.querySelector('canvas'); }
+    function cssWidth(el) { return canvas(el).getBoundingClientRect().width; }
+
+    /** Waits for the renders and the resize observers triggered by the last change. */
+    async function settle(el) {
+      for (let i = 0; i < 4; i++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        await el.updateComplete;
+      }
+    }
+
+    /** Point of the page (fraction of its height) at the center of the visible area. */
+    function centerY(el) {
+      const w = wrapper(el).getBoundingClientRect();
+      const rect = canvas(el).getBoundingClientRect();
+      return (w.top + w.height / 2 - rect.top) / rect.height;
+    }
+
+    function mockPageSizes(...sizes) {
+      const fakeDoc = mockSuccessfulLoad({ numPages: sizes.length });
+      fakeDoc.getPage.mockImplementation(async (number) => ({
+        getViewport: ({ scale }) => ({ width: sizes[number - 1][0] * scale, height: sizes[number - 1][1] * scale }),
+        render: () => ({ promise: Promise.resolve() }),
+      }));
+    }
+
+    ['fit="width"', 'fit="page"', 'scale="3"', 'fit="width" scale="3"', ''].forEach((attrs) => {
+      it(`opens the document at the top with ${attrs || 'the default scale'}`, async () => {
+        const el = await renderViewer(`src="fake.pdf" ${attrs} ${STYLE}`);
+        expect(wrapper(el).scrollTop).toBe(0);
+        await settle(el);
+        expect(wrapper(el).scrollTop).toBe(0);
+        if (attrs !== 'fit="page"') {
+          expect(wrapper(el).scrollHeight).toBeGreaterThan(wrapper(el).clientHeight);
+        }
+      });
+    });
+
+    it('opens the document at the top when scale changes while loading', async () => {
+      const deferred = createDeferred();
+      mockGetDocument.mockReturnValue({ promise: deferred.promise });
+      document.body.innerHTML = `<dile-pdf-viewer src="fake.pdf" ${STYLE}></dile-pdf-viewer>`;
+      const el = document.body.querySelector('dile-pdf-viewer');
+      await settle(el);
+      el.scale = 2;
+      await el.updateComplete;
+
+      const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+      deferred.resolve(createFakePdfDocument());
+      await opened;
+      await settle(el);
+      expect(wrapper(el).scrollTop).toBe(0);
+    });
+
+    ['fit="width"', 'scale="2"'].forEach((attrs) => {
+      it(`shows a new src from the top with ${attrs}, when the previous document was scrolled`, async () => {
+        const el = await renderViewer(`src="fake.pdf" ${attrs} ${STYLE}`);
+        await settle(el);
+        wrapper(el).scrollTop = 150;
+        await settle(el);
+
+        mockPageSizes([400, 900]);
+        const opened = waitForEvent(el, 'dile-pdf-viewer-opened');
+        el.src = 'other.pdf';
+        await opened;
+        await settle(el);
+
+        expect(wrapper(el).scrollHeight).toBeGreaterThan(wrapper(el).clientHeight);
+        expect(wrapper(el).scrollTop).toBe(0);
+      });
+    });
+
+    [0, 100].forEach((scrollTop) => {
+      it(`does not move the view (scrollTop ${scrollTop}) when fitting a page of another size`, async () => {
+        mockPageSizes([200, 300], [400, 900]);
+        const el = await renderViewer(`src="fake.pdf" fit="width" ${STYLE}`);
+        await settle(el);
+        const scale = el.scale;
+        wrapper(el).scrollTop = scrollTop;
+
+        el.nextPage();
+        await settle(el);
+
+        expect(el.scale).toBeCloseTo(scale / 2, 2);
+        expect(wrapper(el).scrollTop).toBe(scrollTop);
+      });
+    });
+
+    it('stays at the top when the viewer changes width with fit', async () => {
+      const el = await renderViewer(`src="fake.pdf" fit="width" ${STYLE}`);
+      await settle(el);
+      wrapper(el).scrollTop = 0;
+
+      for (const width of [300, 500]) {
+        const before = cssWidth(el);
+        el.style.width = `${width}px`;
+        await settle(el);
+        expect(cssWidth(el)).not.toBe(before);
+        expect(wrapper(el).scrollTop).toBe(0);
+      }
+    });
+
+    it('keeps the center of the view when the viewer changes width with fit and it is scrolled', async () => {
+      const el = await renderViewer(`src="fake.pdf" fit="width" ${STYLE}`);
+      await settle(el);
+      wrapper(el).scrollTop = 200;
+      const before = centerY(el);
+
+      el.style.width = '500px';
+      await settle(el);
+
+      expect(wrapper(el).scrollTop).toBeGreaterThan(200);
+      expect(centerY(el)).toBeCloseTo(before, 1);
+    });
+
+    it('keeps the center of the view when the user zooms with fit, also from the top', async () => {
+      const el = await renderViewer(`src="fake.pdf" fit="width" ${STYLE}`);
+      await settle(el);
+
+      for (const scrollTop of [0, 200]) {
+        wrapper(el).scrollTop = scrollTop;
+        const before = centerY(el);
+        zoomInButton(el).click();
+        await settle(el);
+        expect(wrapper(el).scrollTop).toBeGreaterThan(scrollTop);
+        expect(centerY(el)).toBeCloseTo(before, 2);
+      }
+
+      wrapper(el).scrollTop = 200;
+      const before = centerY(el);
+      el.scale = 2.8;
+      await settle(el);
+      expect(centerY(el)).toBeCloseTo(before, 2);
+    });
+  });
+
   describe('changes of src', () => {
     it('loads the new document when src changes, from the first page', async () => {
       mockSuccessfulLoad({ numPages: 5 });

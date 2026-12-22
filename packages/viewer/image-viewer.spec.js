@@ -504,4 +504,20 @@ describe('dile-image-viewer', () => {
       style.remove();
     }
   });
+
+  it('shows a new src from the start, when the previous image was scrolled', async () => {
+    const { el } = await renderViewer('scale="3" style="width: 300px; --dile-image-viewer-canvas-max-height: 200px;"');
+    wrapper(el).scrollTop = 80;
+    wrapper(el).scrollLeft = 120;
+    expect(wrapper(el).scrollTop).toBe(80);
+
+    const opened = waitForEvent(el, 'dile-image-viewer-opened');
+    el.src = imageDataUrl(500, 300);
+    await opened;
+    await el.updateComplete;
+
+    expect(wrapper(el).scrollHeight).toBeGreaterThan(wrapper(el).clientHeight);
+    expect(wrapper(el).scrollTop).toBe(0);
+    expect(wrapper(el).scrollLeft).toBe(0);
+  });
 });

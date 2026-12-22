@@ -342,3 +342,57 @@ describe('dile-accordion-item icon', () => {
     expect(iconColor(icon)).toBe('red');
   });
 });
+
+describe('DileAccordion - Layout', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('separates the items with --dile-accordion-gap, also when the page resets their margins', async () => {
+    document.body.innerHTML = `
+      <style>
+        dile-accordion { --dile-accordion-gap: 12px; }
+        dile-accordion-item { margin: 0; }
+      </style>
+      <dile-accordion>
+        <dile-accordion-item heading="Item 1"></dile-accordion-item>
+        <dile-accordion-item heading="Item 2"></dile-accordion-item>
+      </dile-accordion>
+    `;
+    const accordion = document.querySelector('dile-accordion');
+    const [first, second] = accordion.querySelectorAll('dile-accordion-item');
+    await accordion.updateComplete;
+    await first.updateComplete;
+    await second.updateComplete;
+
+    const separation = second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
+
+    expect(separation).toBe(12);
+  });
+
+  async function separation(css) {
+    document.body.innerHTML = `
+      <style>${css}</style>
+      <dile-accordion>
+        <dile-accordion-item heading="Item 1"></dile-accordion-item>
+        <dile-accordion-item heading="Item 2"></dile-accordion-item>
+      </dile-accordion>
+    `;
+    const [first, second] = document.querySelectorAll('dile-accordion-item');
+    await document.querySelector('dile-accordion').updateComplete;
+    await first.updateComplete;
+    await second.updateComplete;
+    return second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
+  }
+
+  it('adds no space to the margins of the items when --dile-accordion-gap is not set', async () => {
+    expect(await separation('')).toBe(16);
+    expect(await separation('dile-accordion-item { margin: 0; }')).toBe(0);
+    // The vertical margins set by the page still collapse.
+    expect(await separation('dile-accordion-item { margin: 20px 0; }')).toBe(20);
+  });
+
+  it('adds --dile-accordion-gap to the margins of the items', async () => {
+    expect(await separation('dile-accordion { --dile-accordion-gap: 12px; }')).toBe(28);
+  });
+});

@@ -2,6 +2,10 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## 4.16.1 - 2026-12-22
+
+- `dile-accordion`: fixed `--dile-accordion-gap`, which had no effect. When it is set, it adds that space between the items, on top of their margins, also in pages that reset the margins of every element (like the preflight of Tailwind). It has no default value any more (it was documented as `.5rem`), so the accordions that don't set it look the same. If you already set it, the items are now further apart: remove it to keep the previous separation. It needs a browser with container style queries; in the others it still has no effect.
+
 ## 4.16.0 - 2026-12-21
 
 - `dile-combobox`: new `dile-combobox-search` event, dispatched when the text that the user searches changes, with `{ name, text }`, to look for the options in a server.
