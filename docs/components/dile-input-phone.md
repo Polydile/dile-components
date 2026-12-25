@@ -9,13 +9,13 @@ tags: input
 
 # dile-input-phone
 
-This component extends from [dile-input](/components/dile-input).
-
 Phone number input made of a searchable selector of international prefixes ([dile-phone-prefix-select](/components/dile-phone-prefix-select/)) and a field for the number. The prefix selector is optional: use `noPrefix` when you only need the number.
 
 To leave room for the number on small screens, the prefix selector is narrow and shows only the prefix once selected (`+34`), while its list of countries opens wider (`+34 Spain`). Screen readers get the country too: the accessible name of the selected prefix is the full text (`+34 Spain`).
 
 It shows the numeric keyboard on mobile devices, lets the browser autocomplete the phone and only accepts the characters used to write phone numbers (digits, spaces, `+`, `-`, `(`, `)` and `.`).
+
+It extends [dile-input](/components/dile-input/), so it has all its properties, methods, events and styles.
 
 ## Installation
 
@@ -36,6 +36,21 @@ Use the component.
 ```html
 <dile-input-phone name="phone" label="Phone" country="ES"></dile-input-phone>
 ```
+
+## Properties
+
+The same as [dile-input](/components/dile-input/#properties), and:
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `noPrefix` | `Boolean` | `false` | Hides the prefix selector. The value is then the plain number. Exposed via `noprefix`. |
+| `country` | `String` | `undefined` | ISO code of the country of the prefix, like `"ES"`. Set it to preselect a default prefix. It changes when the user picks another prefix. |
+| `language` | `String` | Page language | Language of the prefix selector and of the validation message: `"es"` or `"en"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. |
+| `invalidMessage` | `String` | `undefined` | Message returned by `getValidationError()` for an invalid number. Overrides the default one. Exposed via `invalidmessage`. |
+| `priorityCountries` | `String` | `""` | ISO codes of the countries listed first in the prefix selector, separated by `\|`. Exposed via `priority-countries`. |
+| `prefixPlaceholder` | `String` | `"Prefix"` / `"Prefijo"` | Placeholder of the prefix selector. Exposed via `prefixplaceholder`. |
+| `prefix` | `String` | — | Read only. Prefix of the selected country, like `"+34"`. |
+| `number` | `String` | — | Read only. Digits of the number, without the prefix. |
 
 ## The value
 
@@ -62,31 +77,21 @@ When your backend stores the prefix and the number in separate fields, use two f
 <dile-input-phone noPrefix name="phone_number" label="Phone"></dile-input-phone>
 ```
 
-## Properties
-
-Besides the [dile-input properties](/components/dile-input/#properties) (`label`, `accessibleLabel`, `name`, `value`, `placeholder`, `disabled`, `required`, `errored`, `message`, `hideErrorOnInput`...):
-
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `noPrefix` | `Boolean` | `false` | Hides the prefix selector. The value is then the plain number. |
-| `country` | `String` | `undefined` | ISO code of the country of the prefix, like `"ES"`. Set it to preselect a default prefix. It changes when the user picks another prefix. |
-| `language` | `String` | page language | Language of the prefix selector and of the validation message: `"es"` or `"en"`. When not set, it is resolved from the page: the closest `lang` attribute, `setDefaultLanguage()` of `@dile/ui`, the `lang` of the document, then English. |
-| `invalidMessage` | `String` | `undefined` | Message returned by `getValidationError()` for an invalid number. Overrides the default one. |
-| `priorityCountries` | `String` | `""` | ISO codes of the countries listed first in the prefix selector, separated by `\|`. Exposed via `priority-countries`. |
-| `prefixPlaceholder` | `String` | `"Prefix"` / `"Prefijo"` | Placeholder of the prefix selector. |
-| `prefix` | `String` | `undefined` | Read only. Prefix of the selected country, like `"+34"`. |
-| `number` | `String` | `""` | Read only. Digits of the number, without the prefix. |
-
 ## Methods
 
-- **getValidationError()**: Returns `''` when `isValid()` is `true`, or the error message (`invalidMessage`, or a default one in English or Spanish depending on `language`). Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
-- **isValid()**: Basic check of the value. Returns `true` for an empty value (implement your own "required" rule). With prefix, the value must be an international number with at least 4 digits after the prefix and up to 15 digits in total. With `noPrefix`, it must have between 4 and 15 digits. It doesn't check the numbering rules of each country.
-- **clear()**: Empties the number and restores the initial `country`.
-- **focus()**: Moves the focus to the number field.
+Method | Parameters | Description
+-------|------------|------------
+`getValidationError()` | *none* | Returns `''` when `isValid()` is `true`, or the error message (`invalidMessage`, or a default one in English or Spanish depending on `language`). Used by [DileForm validation](/mixins/dile-form-mixin/#validation).
+`isValid()` | *none* | Basic check of the value. Returns `true` for an empty value: use `required` for that. With prefix, the value must be an international number with at least 4 digits after the prefix and up to 15 digits in total. With `noPrefix`, it must have between 4 and 15 digits. It doesn't check the numbering rules of each country.
+`clear()` | *none* | Empties the number and restores the initial `country`.
+`focus()` | *none* | Moves the focus to the number field.
 
 ## Events
 
-- **element-changed**: Fired when the value changes. `detail` contains `{ name, value }`. The events of the internal prefix selector don't leave the component.
+Event | Detail | Description
+------|--------|------------
+`element-changed` | `{ name, value }` | Dispatched when the value changes. The events of the internal prefix selector don't leave the component. Bubbles.
+`dile-enter-pressed` | *none* | Dispatched when the user presses Enter in the number field. Does not bubble.
 
 ```javascript
 document.querySelector('dile-input-phone').addEventListener('element-changed', (e) => {
@@ -103,7 +108,7 @@ Custom property | Description | Default
 --dile-input-phone-list-width | Minimum width of the list of countries, which can be wider than the prefix selector | 16rem
 --dile-input-phone-gap | Space between the prefix selector and the number field | 0.5rem
 
-The number field uses the [dile-input custom properties](/components/dile-input/#styling) and the prefix selector the ones of [dile-select-search](/components/dile-select-search/#css-custom-properties).
+The number field uses the [dile-input custom properties](/components/dile-input/#css-custom-properties) and the prefix selector the ones of [dile-select-search](/components/dile-select-search/#css-custom-properties).
 
 ## dile-input-phone demos
 

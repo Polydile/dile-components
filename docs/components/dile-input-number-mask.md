@@ -11,31 +11,25 @@ tags: input
 
 A web component that creates a customized numeric input field with automatic formatting applied via a mask pattern. The component separates the user-editable value (clean numbers) from the displayed value (formatted with mask characters).
 
-```html
-<dile-input-number-mask 
-  label="Phone" 
-  placeholder="Type your telephone" 
-  mask="00 000-00-00"
-></dile-input-number-mask>
-```
-
 > **Deprecated in version 4.** Use [dile-input-mask](/components/dile-input-mask/#migrating-from-dile-input-number-mask), which accepts the same masks. `dile-input-number-mask` still works during 4.x and will be removed in the next major version.
 
-## Install
+It extends [dile-input](/components/dile-input/), so it has all its properties, methods, events and styles.
+
+## Installation
 
 ```bash
-npm install @dile/ui @dile/iconlib
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage
 
-Import the component:
+Import the component.
 
 ```javascript
 import '@dile/ui/components/input/input-number-mask.js';
 ```
 
-Use it in your HTML:
+Use the component.
 
 ```html
 <dile-input-number-mask
@@ -48,60 +42,17 @@ Use it in your HTML:
 
 ## Properties
 
-- **mask** (String): Defines the input format. Use `0` to represent positions where users can enter digits. Other characters define the fixed mask pattern.
-  - Example: `"00 000-00-00"` requires 10 digits total
-  - Example: `"0000 0000 0000 0000"` for card numbers (16 digits)
-  - Example: `"000-00-0000"` for SSN format
+The same as [dile-input](/components/dile-input/#properties), and:
 
-- **value** (String): The actual numeric data **without mask formatting**. This is what gets sent to your backend or form submission. Updates automatically as the user types.
-  - Example: User types `121234567` → `value = "121234567"`
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `mask` | `String` | `""` | Format of the field. Each `0` is a position for a digit, and any other character is fixed text: `"00 000-00-00"` takes 9 digits and `"0000 0000 0000 0000"`, 16. |
+| `value` | `String` | `""` | The digits, **without the mask**. This is what a form sends. With the mask `"00 000-00-00"`, typing `121234567` gives `"121234567"`. |
+| `maskedValue` | `String` | `""` | Read only. The value **with the mask**, as shown in the field: `"12 123-45-67"` in the same example. Exposed via `maskedvalue`. |
 
-- **maskedValue** (String, read-only): The value **with mask formatting applied**. This is the visual representation shown in the input field.
-  - Example: User types `121234567` with mask `"00 000-00-00"` → `maskedValue = "12 123-45-67"`
+## Behavior
 
-- **label** (String): Text displayed above the input field
-- **placeholder** (String): Hint text shown inside the empty input
-- **disabled** (Boolean): Disables the input field
-- **readonly** (Boolean): Makes the input read-only
-- **errored** (Boolean): Applies error styling to the input
-- **message** (String): Error or informational message displayed below the input
-- **hideErrorOnInput** (Boolean): Automatically clears the error state when the user starts typing
-
-## Inherited Properties
-
-This component extends `dile-input`, so it inherits many useful properties:
-
-- **name** (String): The form field name attribute
-- **accessibleLabel** (String): Accessible name applied as `aria-label` to the input only when there is no visible `label`
-- **focusOnStart** (Boolean): Automatically focus the input when the component initializes
-- **selectOnFocus** (Boolean): Automatically select all text when the input receives focus
-- **disableAutocomplete** (Boolean): Disable browser autocomplete
-- **labelRight** (String): Text displayed to the right of the input
-- All CSS custom properties from `dile-input` (see [dile-input component](/components/dile-input))
-
-## Events
-
-- **dile-enter-pressed**: Fired when the user presses the Enter key. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
-- **input**: Standard HTML input event (fires as the user types)
-- **element-changed**: Fired when `value` changes (inherited from dile-input). Detail: `{ name, value }`, where `value` has no mask separators
-
-```javascript
-const input = document.querySelector('dile-input-number-mask');
-
-input.addEventListener('dile-enter-pressed', () => {
-  console.log('User pressed Enter');
-  console.log('Value (without mask):', input.value);
-});
-
-input.addEventListener('input', (e) => {
-  console.log('Current masked display:', input.maskedValue);
-  console.log('Current raw value:', input.value);
-});
-```
-
-## Behavior & Features
-
-### Smart Cursor Positioning
+### Cursor position
 
 The component automatically maintains intuitive cursor positioning:
 - Cursor stays aligned with digit positions when formatting is applied
@@ -109,72 +60,23 @@ The component automatically maintains intuitive cursor positioning:
 - Text selection and replacement work naturally
 - Copy/paste operations are supported (non-numeric characters are automatically filtered)
 
-### Input Validation
+### Accepted characters
 
 Only numeric characters (0-9) are allowed:
 - Non-numeric keypresses are prevented
 - Paste operations containing non-numeric characters are cleaned automatically
 - The component respects the maximum number of digits defined by the mask
 
-### Mask Examples
+### Mask examples
 
 | Mask | Input | maskedValue | value | Use Case |
 |------|-------|-------------|-------|----------|
-| `00 000-00-00` | 121234567 | 12 123-45-67 | 121234567 | Phone (10 digits) |
+| `00 000-00-00` | 121234567 | 12 123-45-67 | 121234567 | Phone (9 digits) |
 | `0000 0000 0000 0000` | 1111222233334444 | 1111 2222 3333 4444 | 1111222233334444 | Credit card |
-| `000-00-0000` | 1234567890 | 123-45-6789 | 1234567890 | US SSN format |
+| `000-00-0000` | 123456789 | 123-45-6789 | 123456789 | US SSN format |
 | `+00 (000) 000-00-00` | 121234567890 | +12 (123) 456-78-90 | 121234567890 | International phone |
 
-## Common Use Cases
-
-### Basic Phone Input with Validation
-
-```html:preview
-<script type="module">
-import '@dile/ui/components/input/input-number-mask.js';
-</script>
-<dile-input-number-mask 
-  name="phone"
-  label="Phone Number" 
-  placeholder="Enter your 10-digit phone number" 
-  mask="00 000-00-00"
-></dile-input-number-mask>
-```
-
-### Credit Card with Error Handling
-
-```html:preview
-<dile-input-number-mask 
-  name="card"
-  label="Credit Card Number"
-  placeholder="16-digit card number"
-  mask="0000 0000 0000 0000"
-  message="Enter a valid 16-digit card number"
-></dile-input-number-mask>
-```
-
-### Pre-filled Value
-
-```html:preview
-<dile-input-number-mask 
-  label="Account Number" 
-  value="1234567890"
-  mask="00 000-00-00"
-></dile-input-number-mask>
-```
-
-### Disabled State
-
-```html:preview
-<dile-input-number-mask 
-  label="Read-only Account" 
-  value="121234567"
-  mask="00 000-00-00"
-  disabled
-></dile-input-number-mask>
-```
-
-### With Form Submission
+## Reading the value on submit
 
 ```javascript
 const form = document.querySelector('form');
@@ -192,9 +94,31 @@ form.addEventListener('submit', (e) => {
 });
 ```
 
-## CSS Customization
+## Methods
 
-Inherit all CSS custom properties from `dile-input`:
+The same as [dile-input](/components/dile-input/#methods), like `focus()` and `clearError()`.
+
+## Events
+
+The same as [dile-input](/components/dile-input/#events), like `element-changed`, `input` and `dile-enter-pressed`. The `value` in the detail of `element-changed` has no mask separators.
+
+```javascript
+const input = document.querySelector('dile-input-number-mask');
+
+input.addEventListener('dile-enter-pressed', () => {
+  console.log('User pressed Enter');
+  console.log('Value (without mask):', input.value);
+});
+
+input.addEventListener('input', (e) => {
+  console.log('Current masked display:', input.maskedValue);
+  console.log('Current raw value:', input.value);
+});
+```
+
+## CSS Custom Properties
+
+It uses the [dile-input custom properties](/components/dile-input/#css-custom-properties):
 
 ```css
 dile-input-number-mask {
@@ -208,20 +132,51 @@ dile-input-number-mask {
 }
 ```
 
-## Methods
+## dile-input-number-mask demos
 
-- **focus()**: Programmatically focus the input field
-- **clearError()**: Clear any error state and message
+### Phone number
 
-```javascript
-const input = document.querySelector('dile-input-number-mask');
+```html:preview
+<script type="module">
+import '@dile/ui/components/input/input-number-mask.js';
+</script>
+<dile-input-number-mask 
+  name="phone"
+  label="Phone Number" 
+  placeholder="Enter your 9-digit phone number" 
+  mask="00 000-00-00"
+></dile-input-number-mask>
+```
 
-// Focus the input
-input.focus();
+### Card number with a message
 
-// Clear error after validation
-input.errored = false;
-input.message = '';
-// Or use the helper method
-input.clearError();
+```html:preview
+<dile-input-number-mask 
+  name="card"
+  label="Credit Card Number"
+  placeholder="16-digit card number"
+  mask="0000 0000 0000 0000"
+  message="Enter a valid 16-digit card number"
+></dile-input-number-mask>
+```
+
+### Pre-filled value
+
+```html:preview
+<dile-input-number-mask 
+  label="Account Number" 
+  value="123456789"
+  mask="00 000-00-00"
+></dile-input-number-mask>
+```
+
+### Disabled
+
+```html:preview
+<dile-input-number-mask 
+  label="Disabled account" 
+  value="121234567"
+  mask="00 000-00-00"
+  disabled
+></dile-input-number-mask>
 ```

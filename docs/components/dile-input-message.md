@@ -11,16 +11,16 @@ tags: input
 
 Component to display a feedback or validation message, with the same look as the messages of `<dile-input>` and the other form elements.
 
-This component doesn't include any input interface and it doesn't emit `element-changed` events. It is intended for displaying messages and error messages and it is integrated with [DileForm](/mixins/dile-form-mixin) to show validation error messages: give it a `name` and the form's `showError()` / `clearErrors()` methods will target it.
+This component doesn't include any input interface and it doesn't emit `element-changed` events. It is intended for displaying messages and error messages and it is integrated with [DileForm](/mixins/dile-form-mixin/) to show validation error messages: give it a `name` and the form's `showError()` / `clearErrors()` methods will target it.
 
-It is built with the [DileFieldMessage](/mixins/dile-field-message-mixin) mixin.
+It is built with the [DileFieldMessage](/mixins/dile-field-message-mixin/) mixin.
 
-> Usually, you won't need this component, unless you are developing a custom form element that you plan to work in conjunction with our [DileForm](/mixins/dile-form-mixin) mixin.
+> Usually, you won't need this component, unless you are developing a custom form element that you plan to work in conjunction with our [DileForm](/mixins/dile-form-mixin/) mixin.
 
-## Install
+## Installation
 
 ```bash
-npm install @dile/ui @dile/iconlib
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage
@@ -31,7 +31,7 @@ Import the component.
 import '@dile/ui/components/input/input-message.js';
 ```
 
-Use the component
+Use the component.
 
 ```html
 <dile-input-message message="I am only showing a message"></dile-input-message>
@@ -39,15 +39,19 @@ Use the component
 
 ## Properties
 
-- **message**: String. Message to display.
-- **errored**: Boolean. Displays the message with the error style.
-- **name**: String (reflected). Used by `DileForm` to locate this element when showing errors.
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `message` | `String` | `undefined` | Message to display. Without it, nothing is shown. |
+| `errored` | `Boolean` | `undefined` | Displays the message with the error style. |
+| `name` | `String` | `undefined` | Name used by `DileForm` to locate this element when showing errors. It is reflected in the attribute. |
 
 ## Methods
 
-- **clearError()**: clear the message and the error state.
+Method | Parameters | Description
+-------|------------|------------
+`clearError()` | *none* | Clears the message and the error state.
 
-## CSS custom properties
+## CSS Custom Properties
 
 Custom property | Description | Default
 ----------------|-------------|---------
@@ -57,6 +61,8 @@ Custom property | Description | Default
 --dile-input-message-error-color | Message text color on errored state | #c00
 
 ## dile-input-message demos
+
+### Informative and error messages
 
 ```html:preview
 <script type="module">

@@ -3,20 +3,20 @@ title: Input Money
 package: '@dile/ui'
 element: '&lt;dile-input-money&gt;'
 status: stable
-summary: Currency input component extending dile-input. Validates and formats monetary values with customizable decimal separator support.
+summary: Text field for amounts of money. Formats the value with a configurable number of decimals and decimal separator, and reports invalid amounts as validation errors.
 tags: input
 ---
 
 # dile-input-money
 
-This component extends from [dile-input](/components/dile-input).
+Text field for amounts of money, with a configurable number of decimals. When the user leaves the field, an amount is formatted; a text that is not an amount is left as it is and reported as a validation error.
 
-This component is customized to introduce money values, with cents. When the user leaves the field, an amount is formatted; a text that is not an amount is left as it is and reported as a validation error.
+It extends [dile-input](/components/dile-input/), so it has all its properties, methods, events and styles.
 
-## Install
+## Installation
 
 ```bash
-npm install @dile/ui @dile/iconlib
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage
@@ -27,7 +27,7 @@ Import the component.
 import '@dile/ui/components/input/input-money.js';
 ```
 
-Use the component
+Use the component.
 
 ```html
 <dile-input-money
@@ -40,13 +40,15 @@ Use the component
 
 ## Properties
 
-The same as [dile-input](/components/dile-input) and:
+The same as [dile-input](/components/dile-input/#properties), and:
 
-- **decimalSeparator**: introduces the decimal separator character. Default ".". The field accepts `.` too.
-- **decimals**: number of decimals of the amount. Default `2`.
-- **roundDecimals**: rounds the amount to `decimals` on blur. Default `true`. Set `roundDecimals="false"` (or the property to `false`) to keep the decimals as typed: an amount with more than `decimals` decimals is then a validation error.
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `decimalSeparator` | `String` | `"."` | Decimal separator shown in the field. The field accepts `.` too. Exposed via `decimalseparator`. |
+| `decimals` | `Number` | `2` | Number of decimals of the amount. An invalid number falls back to `2`. |
+| `roundDecimals` | `Boolean` | `true` | Rounds the amount to `decimals` on blur. Set `roundDecimals="false"` (or the property to `false`) to keep the decimals as typed: an amount with more than `decimals` decimals is then a validation error. Exposed via `rounddecimals`. |
 
-## Value and events
+## Value
 
 The `value` property is always a normalized string using `.` as decimal separator, while the field shows `decimalSeparator`:
 
@@ -69,25 +71,36 @@ The message is in Spanish when the language of the field is `es`, and in English
 
 ## Methods
 
-- **doFormat()**: formats the current value with `decimals` decimals. Text that is not an amount and empty values are not changed.
-- **set(value)**: sets the value and formats it.
-- **getValidationError()**: returns the error message of the current value, or `''`. It does not change the field state.
+Method | Parameters | Description
+-------|------------|------------
+`doFormat()` | *none* | Formats the current value with `decimals` decimals. Text that is not an amount and empty values are not changed.
+`set(value)` | `value: string \| number` | Sets the value and formats it.
+`getValidationError()` | *none* | Returns the error message of the current value, or `''` when it is valid. It does not change the field state.
 
-## Custom style
+It also has the [dile-input methods](/components/dile-input/#methods), like `focus()` and `clearError()`.
 
-By default, this input component aligns the input text to the right. if you want to align to the left you may use ```--dile-input-text-align``` CSS custom property.
+## Events
 
-The component reads ```--dile-input-money-text-align``` first, so you can align only this component without changing the other inputs.
+The same as [dile-input](/components/dile-input/#events), like `element-changed`, `input` and `dile-enter-pressed`.
+
+## CSS Custom Properties
+
+By default, the text of the input is aligned to the right. Use `--dile-input-money-text-align` to align only this component, or `--dile-input-text-align` to align all the inputs.
 
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-input-money-text-align | Text alignment of the input | --dile-input-text-align or right
+
+It uses the [dile-input custom properties](/components/dile-input/#css-custom-properties) too.
 
 ## dile-input-money demos
 
 ### Regular input
 
 ```html:preview
+<script type="module">
+  import '@dile/ui/components/input/input-money.js';
+</script>
 <dile-input-money name="price" label="Price" placeholder="Price"></dile-input-money>
 ```
 

@@ -3,20 +3,20 @@ title: Input Integer
 package: '@dile/ui'
 element: '&lt;dile-input-integer&gt;'
 status: stable
-summary: Integer-only input component extending dile-input. Validates and formats values to ensure only whole numbers are accepted.
+summary: Text field for whole numbers. Normalizes the value when leaving the field and reports any other text as a validation error.
 tags: input
 ---
 
 # dile-input-integer
 
-This component extends from [dile-input](/components/dile-input).
+Text field for whole numbers. When the user leaves the field, an integer is normalized (`+007` becomes `7`); any other text, including a number with decimals, is left as it is and reported as a validation error.
 
-The main difference is that `dile-input-integer` is meant for integer values. When the user leaves the field, an integer is normalized (`+007` becomes `7`); any other text, including a number with decimals, is left as it is and reported as a validation error.
+It extends [dile-input](/components/dile-input/), so it has all its properties, methods, events and styles.
 
-## Install
+## Installation
 
 ```bash
-npm install @dile/ui @dile/iconlib
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage
@@ -27,7 +27,7 @@ Import the component.
 import '@dile/ui/components/input/input-integer.js';
 ```
 
-Use the component
+Use the component.
 
 ```html
 <dile-input-integer
@@ -38,7 +38,11 @@ Use the component
 
 > **Note:** like every `dile-input` derivative, it supports `accessibleLabel` to give the input an accessible name when there is no visible `label`. See [Labels in table-like forms](/components/dile-input/#labels-in-table-like-forms).
 
-## Value and events
+## Properties
+
+The same as [dile-input](/components/dile-input/#properties).
+
+## Value
 
 The `value` property is always a normalized string. While typing, it is the integer (`+05` gives `"5"`) when the text is an integer, or the raw text otherwise; the typed text is not rewritten, so the cursor does not move. On blur, the integer is shown normalized. A text that is not an integer (`abc`, `12.7`) is left as it is, and an empty field stays empty.
 
@@ -54,28 +58,35 @@ The message is in Spanish when the language of the field is `es`, and in English
 
 ## Methods
 
-- **doFormat()**: normalizes the current value. Text that is not an integer and empty values are not changed.
-- **getValidationError()**: returns the error message of the current value, or `''`. It does not change the field state.
+Method | Parameters | Description
+-------|------------|------------
+`doFormat()` | *none* | Normalizes the current value. Text that is not an integer and empty values are not changed.
+`getValidationError()` | *none* | Returns the error message of the current value, or `''` when it is valid. It does not change the field state.
 
-## Custom style
+It also has the [dile-input methods](/components/dile-input/#methods), like `focus()` and `clearError()`.
 
-By default, this input component aligns the input text to the right. if you want to align to the left you may use ```--dile-input-text-align``` CSS custom property.
+## Events
 
-The component reads ```--dile-input-integer-text-align``` first, so you can align only this component without changing the other inputs.
+The same as [dile-input](/components/dile-input/#events), like `element-changed`, `input` and `dile-enter-pressed`.
+
+## CSS Custom Properties
+
+By default, the text of the input is aligned to the right. Use `--dile-input-integer-text-align` to align only this component, or `--dile-input-text-align` to align all the inputs.
 
 Custom property | Description | Default
 ----------------|-------------|---------
 --dile-input-integer-text-align | Text alignment of the input | --dile-input-text-align or right
 
-## Further informations
+It uses the [dile-input custom properties](/components/dile-input/#css-custom-properties) too.
 
-All the properties, events, methods, custom properties, are the same. Please check [dile-input](/components/dile-input) for more information.
-
-## dile-input-integer demo
+## dile-input-integer demos
 
 ### Regular integer input
 
 ```html:preview
+<script type="module">
+  import '@dile/ui/components/input/input-integer.js';
+</script>
 <dile-input-integer name="quantity" label="Quantity" placeholder="Quantity"></dile-input-integer>
 ```
 

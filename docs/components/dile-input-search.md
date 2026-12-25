@@ -9,7 +9,7 @@ tags: forms
 
 # dile-input-search
 
-Web Component to create a **customized search input** with the tipical search icon and a clear search functionality. Also it provides a "delay" property to wait when a keystroke occurs and when a search is emitted.
+Web Component to create a **customized search input** with the typical search icon and a clear search functionality. Also it provides a "delay" property to wait when a keystroke occurs and when a search is emitted.
 
 This component **does not search anything by itself**. It's only a search user interface you may use to create a search functionality as you need. Instead of making a search **the component emits events** with a keyword to tell others that the user want to perform a search action.
 
@@ -35,45 +35,48 @@ Use the component.
 
 ## Properties
 
-- **delay**: Miliseconds the component waits between when a keystroke occurs and when a search keyword is emitted.
-- **placeholder**: Placeholder text
-- **value**: The text typed into the input search component (the search keyword). Setting it does not dispatch events: use `set()` for that
-- **disabled**: The component is disabled
-- **readOnly**: The input is read only (attribute `readonly`)
-- **required**: The input gets `aria-required="true"`. This component has no label, so no indicator is shown
-- **name**: Name for this input search field
-- **errored**: Shows the field in the error state. The content of the `error` slot, if any, is displayed below it.
-- **accessibleLabel**: Accessible name of the input, read by screen readers (`aria-label`). When not set, `name` is used, or `searchButtonLabel` if there is no `name`.
-- **accessibleDescription**: Accessible description of the input (`aria-description`). Useful when the error or help message is rendered outside this component, as `dile-select-ajax` does. When `errored` is set, the input also gets `aria-invalid="true"`.
-- **searchButtonLabel**: Accessible name of the button while the field is empty. Defaults to `"Search"`, translated to the language of the component.
-- **clearButtonLabel**: Accessible name of the button that clears the field. Defaults to `"Clear search"`, translated to the language of the component.
-
-> **Note:** these accessible texts used to be fixed in Spanish ("Buscar", "Limpiar búsqueda", "Búsqueda"). Now they default to English: set `searchButtonLabel` and `clearButtonLabel` to translate them.
-
-- **iconPosition**: Place of the search icon (attribute `icon-position`). With `"right"`, the default, the clear button replaces it when there is a keyword. With `"left"` it is always visible, and the clear button appears on the right when there is a keyword.
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `delay` | `Number` | `300` | Milliseconds to wait after the last keystroke before dispatching `dile-input-search`. |
+| `value` | `String` | `""` | Text typed in the field (the search keyword). Setting it does not dispatch events: use `set()` for that. |
+| `placeholder` | `String` | `undefined` | Text displayed when the field is empty. |
+| `name` | `String` | `undefined` | Name of the field. It is also its accessible name when there is no `accessibleLabel`. |
+| `disabled` | `Boolean` | `undefined` | Disables the field and its button. |
+| `readOnly` | `Boolean` | `false` | Makes the field read only. Exposed via `readonly`. |
+| `required` | `Boolean` | `undefined` | Sets `aria-required="true"` on the input. This component has no label, so no indicator is shown. |
+| `errored` | `Boolean` | `false` | Shows the field in the error state, with the content of the `error` slot, if any, below it. |
+| `iconPosition` | `String` | `"right"` | Place of the search icon. With `"right"`, the clear button replaces it when there is a keyword. With `"left"` it is always visible, and the clear button appears on the right when there is a keyword. Exposed via `icon-position`. |
+| `accessibleLabel` | `String` | `undefined` | Accessible name of the input, read by screen readers (`aria-label`). When not set, `name` is used, or `searchButtonLabel` if there is no `name`. Exposed via `accessiblelabel`. |
+| `accessibleDescription` | `String` | `undefined` | Accessible description of the input (`aria-description`). Useful when the error or help message is rendered outside this component, as `dile-select-ajax` does. Exposed via `accessibledescription`. |
+| `searchButtonLabel` | `String` | `"Search"` | Accessible name of the button while the field is empty. The default text is translated to the language of the component. Exposed via `searchbuttonlabel`. |
+| `clearButtonLabel` | `String` | `"Clear search"` | Accessible name of the button that clears the field. The default text is translated to the language of the component. Exposed via `clearbuttonlabel`. |
 
 ## Methods
 
-- **set(value)**: Set the search value and emit a dile-input-search event with the new value.
-- **focus()**: Set the focus on the input element
-- **clear()**: Clear the input element and emit a dile-input-search with the empty value. Also emit a dile-input-search-cleared event
+Method | Parameters | Description
+-------|------------|------------
+`set(value)` | `value: string` | Sets the keyword and dispatches `dile-input-search` with it.
+`clear()` | *none* | Empties the field and dispatches `dile-input-search`, with an empty keyword, and `dile-input-search-cleared`. Does nothing when the field is already empty.
+`focus()` | *none* | Moves the focus to the input.
 
-## Custom events
+## Events
 
-- **dile-input-search**: A search is performed with a new keyword. The event detail is an object like this:
+Event | Detail | Description
+------|--------|------------
+`dile-input-search` | `{ keyword }` | Dispatched when there is a new keyword to search: `delay` milliseconds after the user stops typing, and when `set()` or `clear()` are called. Bubbles.
+`dile-input-search-cleared` | *none* | Dispatched when the field is cleared with the clear button or the `clear()` method. Bubbles.
 
 ```javascript
-{
-  keyword: "the text searched"
-}
+document.querySelector('dile-input-search').addEventListener('dile-input-search', (e) => {
+  console.log('Search:', e.detail.keyword);
+});
 ```
 
-- **dile-input-search-cleared**: The search element is cleared because the user has clicked on the clear icon or `clear()` method has called. 
-- **dile-input-search**: The user changes the input content. In the event detail will emit the input element content as the ```keyword``` property.
+> **Note:** it is not a form field. It doesn't dispatch `element-changed` nor send its value with a form.
 
 ## Slots
 
-- **error**: error message displayed below the field, only in the `errored` state. When the slot has no content, nothing is shown.
+- **error slot**: error message displayed below the field, only in the `errored` state. When the slot has no content, nothing is shown.
 
 ## CSS Custom Properties
 
@@ -98,21 +101,22 @@ Custom property | Description | Default
 --dile-input-hover-background | Background color of the search / clear button on hover | rgba(0,0,0,0.05)
 --dile-input-error-border-color | Border color in the `errored` state, and color of the error message | #c00
 
+## Accessibility
+
+- The input has no visible label. Set `accessibleLabel` to describe what is searched, like "Search products".
+- When `errored` is set, the input gets `aria-invalid="true"`, and it is linked to the content of the `error` slot with `aria-describedby`.
+- The search and clear button is a real button, reachable with the keyboard. Its name changes with its function: `searchButtonLabel` or `clearButtonLabel`.
+
 ## dile-input-search demos
 
 ### Default search input
 
 ```html:preview
 <script type="module">
-import { LitElement, html, css } from 'lit';
+import { LitElement, html } from 'lit';
+import '@dile/ui/components/input/input-search.js';
 
-class MyComponent extends LitElement {
-  static get styles() {
-    return css`
-      
-    `
-  }
-
+class InputSearchDemo extends LitElement {
   render() {
     return html`
       <dile-input-search id="search1" @dile-input-search=${this.searchSelected}></dile-input-search>
@@ -131,9 +135,9 @@ class MyComponent extends LitElement {
     this.shadowRoot.getElementById('search1').clear();
   }
 }
-customElements.define('my-component', MyComponent);
+customElements.define('input-search-demo', InputSearchDemo);
 </script>
-<my-component></my-component>
+<input-search-demo></input-search-demo>
 ```
 
 ### Styled search interface

@@ -3,22 +3,22 @@ title: Input Number
 package: '@dile/ui'
 element: '&lt;dile-input-number&gt;'
 status: stable
-summary: Numeric input component with decimal separator normalization. Supports min, max, step, and decimal positioning configuration.
+summary: Text field for decimal numbers. Normalizes the decimal separator and applies min, max, step and number of decimals when leaving the field.
 tags: input
 ---
 
 # dile-input-number
 
-This component extends from [dile-input](/components/dile-input).
+Text field for decimal numbers. You choose the decimal separator, and if the user types the other one (`.` or `,`) the component replaces it automatically. It can also apply a minimum, a maximum, a step and a number of decimals.
 
-This component is customized to introduce numeric values while normalizing decimal separators. You can choose which separator you want to use and if the user types the alternative one, the component transforms it automatically.
+`value` is always stored in canonical format, with `.` as decimal separator. The `decimalSeparator` property only affects what users see in the field.
 
-`value` is always stored in canonical format using `.` as decimal separator. The `decimalSeparator` property only affects what users see in the input field.
+It extends [dile-input](/components/dile-input/), so it has all its properties, methods, events and styles.
 
-## Install
+## Installation
 
 ```bash
-npm install @dile/ui @dile/iconlib
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage
@@ -29,7 +29,7 @@ Import the component.
 import '@dile/ui/components/input/input-number.js';
 ```
 
-Use the component
+Use the component.
 
 ```html
 <dile-input-number
@@ -38,17 +38,21 @@ Use the component
 ></dile-input-number>
 ```
 
+> **Note:** like every `dile-input` derivative, it supports `accessibleLabel` to give the input an accessible name when there is no visible `label`. See [Labels in table-like forms](/components/dile-input/#labels-in-table-like-forms).
+
 ## Properties
 
-The same as [dile-input](/components/dile-input) (including `accessibleLabel`) and:
+The same as [dile-input](/components/dile-input/#properties), and:
 
-- **decimalSeparator**: introduces the decimal separator character to display and keep in the input value. Default ".".
-- **allowNegative**: when true allows the minus sign at the beginning of the value. Default true.
-- **min**: optional minimum value. A lower number is replaced by `min` on blur, silently.
-- **max**: optional maximum value. A higher number is replaced by `max` on blur, silently.
-- **step**: optional jump size to round values on blur. Default "any".
-- **decimals**: optional number of decimal positions to keep on blur. Extra decimals are rounded silently.
-- **normalizeOn**: accepted values are "input" and "blur". "input" normalizes decimal separators while typing, and "blur" normalizes only when the input loses focus. Default "input". Any other value automatically falls back to "input".
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `decimalSeparator` | `String` | `"."` | Decimal separator shown in the field: `.` or `,`. Any other value is treated as `.`. Exposed via `decimalseparator`. |
+| `allowNegative` | `Boolean` | `true` | Allows the minus sign at the beginning of the value. As it is `true` by default, set the property to `false` from JavaScript (`.allowNegative=${false}` in Lit) to forbid it. Exposed via `allownegative`. |
+| `min` | `Number` | `null` | Minimum value. A lower number is replaced by `min` on blur, silently. |
+| `max` | `Number` | `null` | Maximum value. A higher number is replaced by `max` on blur, silently. |
+| `step` | `String` | `"any"` | Jump size to round the value on blur, counting from `min` (or `0`). `"any"` disables it. |
+| `decimals` | `Number` | `null` | Number of decimal positions kept on blur. Extra decimals are rounded silently. |
+| `normalizeOn` | `String` | `"input"` | When the decimal separator is normalized: `"input"` (while typing) or `"blur"` (when the field loses the focus). Any other value falls back to `"input"`. Exposed via `normalizeon`. |
 
 ## Value and validation
 
@@ -64,17 +68,34 @@ The message is in Spanish when the language of the field is `es`, and in English
 
 ## Methods
 
-- **getValidationError()**: returns the error message of the current value, or `''`. It does not change the field state.
+Method | Parameters | Description
+-------|------------|------------
+`getValidationError()` | *none* | Returns the error message of the current value, or `''` when it is valid. It does not change the field state.
 
-## Custom style
+It also has the [dile-input methods](/components/dile-input/#methods), like `focus()` and `clearError()`.
 
-By default, this input component aligns the input text to the right. If you want to align to the left you may use `--dile-input-number-text-align` CSS custom property.
+## Events
+
+The same as [dile-input](/components/dile-input/#events), like `element-changed`, `input` and `dile-enter-pressed`.
+
+## CSS Custom Properties
+
+By default, the text of the input is aligned to the right. Use `--dile-input-number-text-align` to align only this component, or `--dile-input-text-align` to align all the inputs.
+
+Custom property | Description | Default
+----------------|-------------|---------
+--dile-input-number-text-align | Text alignment of the input | --dile-input-text-align or right
+
+It uses the [dile-input custom properties](/components/dile-input/#css-custom-properties) too.
 
 ## dile-input-number demos
 
 ### Regular number input
 
 ```html:preview
+<script type="module">
+  import '@dile/ui/components/input/input-number.js';
+</script>
 <dile-input-number name="amount" label="Amount" placeholder="12.75"></dile-input-number>
 ```
 

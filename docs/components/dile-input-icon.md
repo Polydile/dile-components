@@ -11,17 +11,15 @@ tags: input
 
 Input form field with a configurable icon button. The icon can be customized using any icon from the `dile-iconlib` library, and the icon button action can be controlled via a callback function or by listening to custom events.
 
-This component inherits all properties, events, and styles from the [dile-input](/components/dile-input) component.
+This component inherits all properties, events, and styles from the [dile-input](/components/dile-input/) component.
 
-## Install
+## Installation
 
 ```bash
-npm install @dile/ui @dile/iconlib
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage
-
-### Basic usage
 
 Import the component.
 
@@ -48,17 +46,19 @@ Use the component.
 
 ## Properties
 
-All properties from [dile-input](/components/dile-input) are available (including `accessibleLabel`, applied as `aria-label` to the input when there is no `label`), plus:
+The same as [dile-input](/components/dile-input/#properties), and:
 
-- **icon** (String): Icon to display in the button, using `"family.name"` format (e.g., `"lucide.trash-2"`, `"material.delete"`, `"fontawesome.trash"`). If not set, no icon button is rendered. For a complete list of available icons and their exact names, refer to the [dile-iconlib documentation](/icons/dile-iconlib/).
-- **onIconClick** (Function): Optional callback function that receives the component instance when the icon button is clicked. This allows you to access and modify component properties like `value`.
-- **iconLabel** (String): Accessible name of the icon button, read by screen readers (e.g. `"Clear field"`). Defaults to the `tooltip` text, or to a generic "Icon action button" when there is no tooltip. Always set it (or `tooltip`) so the button purpose is announced.
-- **tooltip** (String): Optional tooltip text to display on icon hover. If not set, no tooltip is shown.
-- **tooltipPosition** (String): Tooltip position relative to the icon button. Options: `"top"` (default), `"bottom"`, `"left"`, `"right"`.
-- **tooltipFadeIn** (Boolean): Enable fade-in animation for the tooltip. Defaults to `false`.
-- **tooltipArrow** (Boolean): Show an arrow pointing from the tooltip to the icon button. Defaults to `false`.
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `icon` | `String` | `""` | Icon of the button, in `"family.name"` format (e.g. `"lucide.trash-2"`). When empty, no button is rendered. See [Icon families](#icon-families). |
+| `onIconClick` | `Function` | `null` | Callback that receives the component instance when the icon button is clicked. See [Using callbacks](#using-callbacks). Set it as a property. |
+| `iconLabel` | `String` | `""` | Accessible name of the icon button, read by screen readers (e.g. `"Clear field"`). Without it, the button uses the `tooltip` text, or a generic "Icon action button". Always set it (or `tooltip`) so the purpose of the button is announced. Exposed via `iconlabel`. |
+| `tooltip` | `String` | `""` | Text of the tooltip shown on the icon button. When empty, there is no tooltip. |
+| `tooltipPosition` | `String` | `"top"` | Position of the tooltip: `"top"`, `"bottom"`, `"left"` or `"right"`. Exposed via `tooltipposition`. |
+| `tooltipFadeIn` | `Boolean` | `false` | Shows the tooltip with a fade-in animation. Exposed via `tooltipfadein`. |
+| `tooltipArrow` | `Boolean` | `false` | Shows an arrow in the tooltip, pointing to the icon button. Exposed via `tooltiparrow`. |
 
-## Icon Families
+## Icon families
 
 The icon format follows the `dile-iconlib` standard as documented in [dile-iconlib](/icons/dile-iconlib/): `"family.name"`
 
@@ -70,8 +70,9 @@ Supported icon families:
 - `tabler` — Tabler Icons
 - `remixicon` — Remix Icon
 
+For example, `"lucide.trash-2"`, `"material.delete"` or `"fontawesome.trash"`. Import the module of each icon you use.
 
-## Using with Callbacks
+## Using callbacks
 
 You can define a callback function to handle icon button clicks. The callback receives the component instance, giving you access to all its properties and methods.
 
@@ -86,7 +87,7 @@ input.onIconClick = (component) => {
 };
 ```
 
-### Example: Toggle password visibility
+### Toggle password visibility
 
 ```javascript
 import '@dile/ui/components/input/input-icon.js';
@@ -106,7 +107,7 @@ input.type = 'password';
 input.icon = 'lucide.eye';
 ```
 
-### Example: Clear input value
+### Clear input value
 
 ```javascript
 const input = document.querySelector('dile-input-icon');
@@ -117,19 +118,15 @@ input.onIconClick = (component) => {
 };
 ```
 
-## Custom Events
+## Methods
 
-- **dile-input-icon-clicked**: Dispatched when the icon button is clicked. 
+The same as [dile-input](/components/dile-input/#methods).
 
-The event detail contains:
-```javascript
-{
-  icon: "lucide.trash-2",  // The icon that was clicked
-  value: "current input value"
-}
-```
+## Events
 
-### Example: Listening to events
+Event | Detail | Description
+------|--------|------------
+`dile-input-icon-clicked` | `{ icon, value }` | Dispatched when the icon button is clicked, before calling `onIconClick`. `icon` is the icon of the button and `value` the current value of the input. Bubbles.
 
 ```javascript
 const input = document.querySelector('dile-input-icon');
@@ -141,27 +138,27 @@ input.addEventListener('dile-input-icon-clicked', (e) => {
 });
 ```
 
+It also dispatches the [dile-input events](/components/dile-input/#events), like `element-changed`.
+
 ## CSS Custom Properties
 
-The icon button can be customized using CSS custom properties:
+The icon button can be customized with these properties, besides the [dile-input custom properties](/components/dile-input/#css-custom-properties).
 
-| Property | Description | Default |
-|----------|-------------|---------|
-| `--dile-input-icon-padding` | Button padding | Inherits from `--dile-input-padding` |
-| `--dile-input-icon-margin` | Button margin | 0 5px |
-| `--dile-input-icon-color` | Icon color | `--dile-on-background-color` or #303030 |
-| `--dile-input-icon-background-color` | Button background color | transparent |
-| `--dile-input-icon-width` | Button width | auto (min 32px) |
-| `--dile-input-icon-height` | Button height | auto (min 32px) |
-| `--dile-input-icon-border-radius` | Button border radius | Inherits from `--dile-input-border-radius` |
-| `--dile-input-icon-transition` | Button transition | background-color 0.2s |
-| `--dile-input-icon-hover-background-color` | Hover background color | rgba(0, 0, 0, 0.05) |
-| `--dile-input-icon-active-background-color` | Active background color | rgba(0, 0, 0, 0.1) |
-| `--dile-input-icon-size` | Icon size | 20px |
+Custom property | Description | Default
+----------------|-------------|---------
+--dile-input-icon-padding | Button padding | --dile-input-padding or 5px
+--dile-input-icon-margin | Button margin | 0 5px
+--dile-input-icon-color | Icon color | --dile-on-background-color or #303030
+--dile-input-icon-background-color | Button background color | transparent
+--dile-input-icon-width | Button width | auto (min 32px)
+--dile-input-icon-height | Button height | auto (min 32px)
+--dile-input-icon-border-radius | Button border radius | --dile-input-border-radius or 5px
+--dile-input-icon-transition | Button transition | background-color 0.2s
+--dile-input-icon-hover-background-color | Button background color on hover | rgba(0, 0, 0, 0.05)
+--dile-input-icon-active-background-color | Background color of the pressed button | rgba(0, 0, 0, 0.1)
+--dile-input-icon-size | Icon size | 20px
 
-Plus all CSS custom properties from [dile-input](/components/dile-input).
-
-## Examples
+## dile-input-icon demos
 
 ### Clear on icon click
 
@@ -211,7 +208,6 @@ customElements.define('clear-example', ClearExample);
 
 ```html:preview
 <script type="module">
-import '@dile/ui/components/input/input-icon.js';
 import '@dile/iconlib/lucide-icons/plus.js';
 </script>
 <style>
@@ -235,7 +231,6 @@ import '@dile/iconlib/lucide-icons/plus.js';
 
 ```html:preview
 <script type="module">
-import '@dile/ui/components/input/input-icon.js';
 import '@dile/iconlib/lucide-icons/heart.js';
 import '@dile/iconlib/material-icons/favorite.js';
 import '@dile/iconlib/fontawesome-icons/heart.js';
@@ -271,11 +266,6 @@ import '@dile/iconlib/fontawesome-icons/heart.js';
 ### Icon with tooltip
 
 ```html:preview
-<script type="module">
-import '@dile/ui/components/input/input-icon.js';
-import '@dile/iconlib/lucide-icons/trash-2.js';
-</script>
-
 <dile-input-icon 
   name="with-tooltip" 
   label="Clear input" 
@@ -291,7 +281,6 @@ import '@dile/iconlib/lucide-icons/trash-2.js';
 
 ```html:preview
 <script type="module">
-import '@dile/ui/components/input/input-icon.js';
 import '@dile/iconlib/lucide-icons/info.js';
 </script>
 
@@ -349,11 +338,6 @@ import '@dile/iconlib/lucide-icons/info.js';
 ### Tooltip without arrow
 
 ```html:preview
-<script type="module">
-import '@dile/ui/components/input/input-icon.js';
-import '@dile/iconlib/lucide-icons/info.js';
-</script>
-
 <dile-input-icon 
   name="tooltip-no-arrow" 
   label="No arrow" 
@@ -368,9 +352,6 @@ import '@dile/iconlib/lucide-icons/info.js';
 
 ```html:preview
 <script type="module">
-import '@dile/ui/components/input/input-icon.js';
-import '@dile/iconlib/lucide-icons/info.js';
-
 setTimeout(() => {
   const input = document.getElementById('tooltip-callback-input');
   let clickCount = 0;

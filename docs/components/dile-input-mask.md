@@ -9,42 +9,50 @@ tags: input
 
 # dile-input-mask
 
-A generic web component for creating customizable input fields with mask patterns that support both letters and numbers. The component automatically formats user input according to the mask pattern while keeping the raw value clean (without formatting characters) for backend submission.
+Text field that formats what the user types with a mask of letters, digits and fixed text, like an IBAN, a phone or a product code. The value stays clean, without the formatting characters, ready to be sent to the backend.
 
-```html
-<dile-input-mask 
-  label="IBAN" 
-  placeholder="ES9121 2345 6789 0123 4567" 
-  mask="AA00 0000 0000 0000 0000"
-></dile-input-mask>
-```
+It extends [dile-input](/components/dile-input/), so it has all its properties, methods, events and styles.
 
-## Install
+## Installation
 
 ```bash
-npm install @dile/ui @dile/iconlib
+npm i @dile/ui @dile/iconlib
 ```
 
 ## Usage
 
-Import the component:
+Import the component.
 
 ```javascript
 import '@dile/ui/components/input/input-mask.js';
 ```
 
-Use it in your HTML:
+Use the component.
 
 ```html
 <dile-input-mask
   name="iban"
   label="IBAN"
   placeholder="Enter your IBAN"
-  mask="AA00 0000 0000 0000 0000"
+  mask="AA00 0000 0000 0000 0000 0000"
 ></dile-input-mask>
 ```
 
-## Mask Syntax
+## Properties
+
+The same as [dile-input](/components/dile-input/#properties), and:
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `mask` | `String` | `""` | Pattern that defines the format, like `"AA00 0000 0000 0000 0000 0000"`. It needs at least one position to fill (`A`, `a`, `X`, `x` or `0`). See [Mask syntax](#mask-syntax). |
+| `value` | `String` | `""` | The value **without the formatting characters**. This is what a form sends. Typing `ES9121` with the mask above gives `"ES9121"`. |
+| `maskedValue` | `String` | `""` | Read only. The value **with the mask applied**, as shown in the field: `"ES91 21"` in the same example. Exposed via `maskedvalue`. |
+| `minChars` | `Number` | `undefined` | Minimum number of characters (letters and digits, without separators) of a complete value. By default, all the positions of the mask. Use it for values of variable length, like an IBAN: `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`. Exposed via `minchars`. |
+| `lazySeparators` | `Boolean` | `false` | Shows each separator only when the next block starts filling, instead of as soon as the previous one is complete. See [Lazy separators](#lazy-separators). Exposed via `lazyseparators`. |
+| `language` | `String` | `""` | Language of the error messages: `"en"`, `"es"`, `"fr"`, `"de"` or `"ca"`. Without it, they follow the language of the form, the default language set with `setDefaultLanguage()` or the `lang` attribute of the document. See [Language of the messages](/validation/messages/#language-of-the-messages). |
+| `validationMessages` | `Object` | `{}` | Messages of the validation of the field, by reason: `invalid` (a character breaks the mask) and `incomplete` (fewer characters than the mask or `minChars`). They win over the messages of the form. Exposed via `validationmessages`. |
+
+## Mask syntax
 
 The mask pattern defines which characters are expected at each position:
 
@@ -66,7 +74,7 @@ A pasted text can come with the prefix or without it. The prefix is removed when
 
 When all the positions of the mask are digits (`0`), like a phone or a card number, letters can't be typed and are removed from the pasted text. In masks that also have letters, a character of the wrong kind is accepted while typing and the error is shown on blur.
 
-### Lazy Separator Behavior
+### Lazy separators
 
 With `lazySeparators`, separators (like `-`, `/`, or spaces) are only added when the user begins typing the next block, not immediately. This is especially useful for **variable-length formats** like IBANs:
 
@@ -81,32 +89,31 @@ Typing behavior:
 - User types `ESWSWQ` → Displays: `ES-WSWQ`
 - User types `ESWSWQ0` → Displays: `ES-WSWQ-0` (second separator added)
 
-This prevents confusing separators when the user is done entering data, since they control the length.
+By default, without `lazySeparators`, each separator appears as soon as the previous block is complete (`ES-` when typing just `ES`). In both modes, deleting a separator with Backspace also deletes the character before it.
 
-### Case Transformation Examples
+### Case transformation
 
 ```html
 <!-- Uppercase letters only -->
 <dile-input-mask mask="AA00 0000"></dile-input-mask>
-<!-- User types: ab12cd56 → Display: AB12 CD56, Value: AB12CD56 -->
+<!-- User types: ab123456 → Display: AB12 3456, Value: AB123456 -->
 
 <!-- Lowercase letters only -->
 <dile-input-mask mask="aa00 aa"></dile-input-mask>
 <!-- User types: AB12CD → Display: ab12 cd, Value: ab12cd -->
 
-<!-- Flexible alphanumeric with lazy separators -->
+<!-- Letters or digits -->
 <dile-input-mask mask="AA-XXXX-0000"></dile-input-mask>
-<!-- User types: ES1234AB5678 → Display: ES-1234-AB78, Value: ES1234AB5678 -->
-<!-- User types: ESWSWQ0000 → Display: ES-WSWQ-0000, Value: ESWSWQ0000 -->
+<!-- User types: es12ab5678 → Display: ES-12AB-5678, Value: ES12AB5678 -->
 ```
 
-### Mask Examples
+### Mask examples
 
 | Mask | Format | Use Case | Max Input |
 |------|--------|----------|-----------|
 | `AA00 0000 0000 0000 0000 0000` | ES91 2100 0418 4502 0005 1332 | IBAN (Spain) | 24 chars |
 | `AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX` with `minChars="15"` | DE89 3704 0044 0532 0130 00 | IBAN (any SEPA country) | 15 to 31 chars |
-| `AA-XXXX-0000-0000` | ES-AB12-0000-0000 | IBAN (Variable) with lazy separators | 14 chars |
+| `AA-XXXX-0000-0000` | ES-AB12-0000-0000 | Code with several blocks | 14 chars |
 | `AA0 0AA` | SW1 1AA | UK Postcode | 6 chars |
 | `(000) 000-0000` | (555) 123-4567 | US Phone | 10 chars |
 | `+34 000 000 000` | +34 612 345 678 | Phone with a fixed prefix | 9 chars |
@@ -114,120 +121,145 @@ This prevents confusing separators when the user is done entering data, since th
 | `Xx-0000-Xx` | Ab-1234-Xy | Product Code (flexible alphanumeric) | 8 chars |
 | `0000-AA-AA` | 2024-EX-PI | License Plate | 8 chars |
 
-## Properties
+## Validation
 
-### Core Properties
+While the user types, the component never shows an error, so there are no premature messages. The value is checked at two moments:
 
-- **mask** (String, required): The mask pattern defining the format
-  - Example: `"AA00 0000 0000 0000 0000"` for IBAN
-  - Must contain at least one `A` (letter) or `0` (digit)
+- **On blur**, it shows an error only when a character breaks the mask, like a digit in the position of a letter (`9ES...` in an IBAN). The message says which position is wrong. An incomplete value (`ES91`) shows no error.
+- **When a form validates**, an incomplete value is an error too: it must fill every position of the mask, or at least `minChars` characters. The message describes the expected format in the language of the field, e.g. "Invalid format. Expected: 2 letters, 2 digits and 27 letters or digits (from 15 to 31 characters)." It applies to [DileForm](/mixins/dile-form-mixin/#validation) and to native forms (see [DileNativeValidity](/validation/dile-native-validity-mixin/)).
 
-- **value** (String): The raw input value **without formatting characters**. This is what gets sent to your backend.
-  - Example: User types `ES9121` with mask `"AA00 0000..."` → `value = "ES9121"`
+Use `getValidationError()` to check the value yourself without showing the error:
 
-- **maskedValue** (String, read-only): The formatted value **with mask characters applied**. This is the visual display.
-  - Example: User types `ES9121` → `maskedValue = "ES91 21..."`
+```javascript
+const input = document.querySelector('dile-input-mask');
 
-- **language** (String): Sets the language for error messages
-  - Supported languages: `"en"` (English), `"es"` (Spanish), `"fr"` (French), `"de"` (German), `"ca"` (Catalan, `"cat"` also works)
-  - Without it, the messages follow the language of the form, the default language set with `setDefaultLanguage()` or the `lang` attribute of the document, like the rest of the fields. See [Language of the messages](/validation/messages/#language-of-the-messages)
+input.addEventListener('element-changed', () => {
+  const error = input.getValidationError();
+  console.log(error || `Valid value: ${input.value}`);
+});
+```
 
-- **minChars** (Number): Minimum number of characters (letters and digits, without separators) of a complete value. By default, all the positions of the mask
-  - For values of variable length: an IBAN takes from 15 to 31 characters in the SEPA area, so `mask="AA00 XXXX XXXX XXXX XXXX XXXX XXXX XXX" minChars="15"`
-  - A value with fewer characters is incomplete for the form validation (see `getValidationError()`)
+## Language of the messages
 
-- **validationMessages** (Object): Messages of the field's own validation, by reason: `invalid` (a character breaks the mask) and `incomplete` (fewer characters than the mask or `minChars`). They win over the messages of the form
+The component supports multiple languages for validation error messages:
 
-- **lazySeparators** (Boolean, default `false`): Controls when separators are displayed
-  - When `false` (default): Separators appear immediately as the mask structure fills
-    - Example: Type `ES` with mask `"AA-XXXX-0000"` → displays `"ES-"`
-  - When `true`: Separators only appear when the next input block starts filling
-    - Example: Type `ES` with mask `"AA-XXXX-0000"` → displays `"ES"` (no separator yet)
-    - Type `ESW` → displays `"ES-W"` (separator added when next block starts)
-  - Useful for variable-length input formats where trailing separators can be confusing
+| Language | Code | Example Error Message |
+|----------|------|----------------------|
+| English (default) | `en` | Position 1: expected a letter but got "9" |
+| Spanish | `es` | Posición 1: se esperaba una letra pero recibió "9" |
+| French | `fr` | Position 1 : lettre attendue mais reçu "9" |
+| German | `de` | Position 1: Buchstabe erwartet, aber "9" erhalten |
+| Catalan | `ca` (or `cat`) | Posició 1: s'esperava una lletra però va rebre "9" |
 
-### Standard Input Properties
+The language can be changed at any time:
 
-- **label** (String): Text displayed above the input field
-- **accessibleLabel** (String): Accessible name applied as `aria-label` to the input only when there is no visible `label`
-- **placeholder** (String): Hint text shown inside the empty input
-- **disabled** (Boolean): Disables the input field
-- **readonly** (Boolean): Makes the input read-only
-- **name** (String): The form field name attribute
-- **errored** (Boolean): Applies error styling
-- **message** (String): Error or informational message displayed below the input
-- **hideErrorOnInput** (Boolean): Automatically clears error state when user starts typing
-- **labelRight** (String): Text displayed to the right of the input
-- **focusOnStart** (Boolean): Automatically focus on initialization
-- **selectOnFocus** (Boolean): Select all text when focused
-- **disableAutocomplete** (Boolean): Disable browser autocomplete
+```javascript
+const input = document.querySelector('dile-input-mask');
 
-All standard `dile-input` properties are inherited. See [dile-input](/components/dile-input) for more details and CSS customization options.
+// Change language dynamically
+input.language = 'es'; // Switch to Spanish error messages
+input.language = 'fr'; // Switch to French error messages
+```
+
+The language only affects the messages of the validation. Other texts, like `label`, `placeholder` or `message`, are managed by your application.
+
+## Reading the value on submit
+
+```html
+<form id="myForm">
+  <dile-input-mask 
+    name="iban"
+    label="IBAN"
+    mask="AA00 0000 0000 0000 0000 0000"
+  ></dile-input-mask>
+  <button type="submit">Submit</button>
+</form>
+
+<script>
+document.getElementById('myForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  
+  const ibanInput = document.querySelector('dile-input-mask');
+  
+  // Get clean value for backend (no formatting characters)
+  const cleanIBAN = ibanInput.value;
+  console.log('Sending to backend:', cleanIBAN);
+  // Output: "ES9121000418450200051332" (no spaces)
+  
+  // Get formatted version for display
+  console.log('User sees:', ibanInput.maskedValue);
+  // Output: "ES91 2100 0418 4502 0005 1332" (with spaces)
+  
+  // Submit the clean value
+  fetch('/api/account', {
+    method: 'POST',
+    body: JSON.stringify({ iban: cleanIBAN })
+  });
+});
+</script>
+```
+
+## Methods
+
+Method | Parameters | Description
+-------|------------|------------
+`getValidationError({ messages })` | `messages: Object` (optional) | Returns the error message when the value breaks the mask (reason `invalid`) or is incomplete (reason `incomplete`), or `''` when it is valid. An empty value is valid. It doesn't change the state of the field. [DileForm](/mixins/dile-form-mixin/#validation) uses it, passing in `messages` the messages of the form for the field by reason (`'iban.incomplete'` in its `validationMessages`). The `validationMessages` property of the field still wins.
+
+It also has the [dile-input methods](/components/dile-input/#methods), like `focus()` and `clearError()`.
 
 ## Events
 
-- **dile-enter-pressed**: Fired when user presses Enter. Up to version 3 it was `enter-pressed`: the old name is still dispatched during 4.x (deprecated) and will be removed in the next major version.
-- **input**: Standard HTML input event (fires as user types)
-- **element-changed**: Fired when `value` changes (inherited from dile-input). Detail: `{ name, value }`, where `value` has no fixed text of the mask
-- **blur**: Fired when input loses focus (validation occurs here)
+The same as [dile-input](/components/dile-input/#events), like `element-changed`, `input` and `dile-enter-pressed`. The `value` in the detail of `element-changed` has no fixed text of the mask.
+
+The value is checked on the native `blur` event, so you can read the result there:
 
 ```javascript
 const input = document.querySelector('dile-input-mask');
 
-input.addEventListener('dile-enter-pressed', () => {
-  console.log('User pressed Enter');
-});
-
 input.addEventListener('blur', () => {
-  // Validation happens on blur - check errored state
   if (input.errored) {
     console.log('Invalid format:', input.message);
-  } else {
-    console.log('Valid input:', input.value);
   }
 });
 ```
 
-## Validation Behavior
+## CSS Custom Properties
 
-The component uses intelligent validation that only alerts when something is definitively wrong:
+It uses the [dile-input custom properties](/components/dile-input/#css-custom-properties):
 
-### ✅ No Error Shown While Typing
-- User starts with correct format (e.g., `ES`) - no error
-- User types `ES91` - no error (incomplete but valid so far)
-- No premature error messages while the user is still typing
-
-### Complete values and form validation
-
-On blur, the component only shows an error when a character breaks the mask. When a [DileForm](/mixins/dile-form-mixin/#validation) validates, an incomplete value is an error too: it must fill every position of the mask, or at least `minChars` characters. The message describes the expected format in the language of the field, e.g. "Invalid format. Expected: 2 letters, 2 digits and 27 letters or digits (from 15 to 31 characters)."
-
-### ❌ Error Shown When Invalid
-- User types `9ES...` - error immediately (starts with digit instead of letter for IBAN)
-- User types `ES9X...` - error on blur (X is not a valid digit)
-- Error message indicates what went wrong and what format is expected
-
-```javascript
-const input = document.querySelector('dile-input-mask');
-
-input.addEventListener('input', (e) => {
-  // Check validity as user types
-  const validation = input.maskController.validate(input.value);
-  if (!validation.valid && input.maskController.isComplete(input.value)) {
-    console.log('Format error:', validation.error);
-  }
-});
-
-input.addEventListener('blur', () => {
-  // Final validation on blur
-  if (input.errored) {
-    console.log('Please correct the format');
-  }
-});
+```css
+dile-input-mask {
+  --dile-input-label-color: #333;
+  --dile-input-border-color: #ccc;
+  --dile-input-border-width: 2px;
+  --dile-input-focus-ring-color: rgba(102, 170, 255, 0.5);
+  --dile-input-error-border-color: #c00;
+  --dile-input-padding: 8px;
+  --dile-input-font-size: 1.1em;
+}
 ```
 
-## Common Use Cases
+## Migrating from dile-input-number-mask
 
-### IBAN Input
+`dile-input-number-mask` is deprecated and will be removed in the next major version. Replace it with `dile-input-mask`, with the same `mask`:
+
+```html
+<!-- Before -->
+<dile-input-number-mask name="phone" label="Phone" mask="00 000-00-00"></dile-input-number-mask>
+
+<!-- Now -->
+<dile-input-mask name="phone" label="Phone" mask="00 000-00-00" lazySeparators minChars="1"></dile-input-mask>
+```
+
+- Import `@dile/ui/components/input/input-mask.js` instead of `input-number-mask.js`.
+- `lazySeparators` shows each separator when the next digit is typed, like `dile-input-number-mask`. Without it, separators appear as soon as the previous block is complete.
+- `minChars="1"` accepts incomplete values. Remove it to let the form validation ask for all the digits of the mask, which `dile-input-number-mask` never did.
+- The letters `A`, `a`, `X` and `x` are positions of the mask. Write a backslash before them to use them as fixed text: `Ext 000` is now `E\xt 000`.
+- `value`, `maskedValue`, the events, the methods and the CSS custom properties are the same.
+
+## dile-input-mask demos
+
+### IBAN
 
 IBANs have a different length in each country (24 characters in Spain, 22 in Germany, up to 31 in the SEPA area). Use a mask with the longest length and `minChars` with the shortest one:
 
@@ -248,7 +280,7 @@ import '@dile/ui/components/input/input-mask.js';
 
 The mask only checks the format of each position. To check the check digits or the country, add the `iban` rule of [@dile/validation](/validation/rules-reference/#spanish-and-banking-rules).
 
-### IBAN with Spanish Error Messages
+### IBAN with error messages in Spanish
 
 ```html:preview
 <dile-input-mask 
@@ -267,12 +299,12 @@ The mask only checks the format of each position. To check the check digits or t
 <dile-input-mask 
   name="postcode"
   label="UK Postcode"
-  placeholder="e.g., SW1A 1AA"
+  placeholder="e.g., SW1 1AA"
   mask="AA0 0AA"
 ></dile-input-mask>
 ```
 
-### Product Code with Validation
+### Product code
 
 ```html:preview
 <dile-input-mask 
@@ -284,7 +316,7 @@ The mask only checks the format of each position. To check the check digits or t
 ></dile-input-mask>
 ```
 
-### Phone or Card Number
+### Phone or card number
 
 ```html:preview
 <dile-input-mask
@@ -303,7 +335,7 @@ The mask only checks the format of each position. To check the check digits or t
 ></dile-input-mask>
 ```
 
-### Phone with a Fixed Prefix
+### Phone with a fixed prefix
 
 With `lazySeparators`, the prefix appears when the user types the first digit, so the placeholder is visible in the empty field. Without it, the prefix is always visible.
 
@@ -317,7 +349,7 @@ With `lazySeparators`, the prefix appears when the user types the first digit, s
 ></dile-input-mask>
 ```
 
-### License Plate
+### License plate
 
 ```html:preview
 <dile-input-mask 
@@ -328,7 +360,7 @@ With `lazySeparators`, the prefix appears when the user types the first digit, s
 ></dile-input-mask>
 ```
 
-### Variable-Length Input with Lazy Separators
+### Variable length with lazy separators
 
 For inputs where users may enter variable amounts of data, use `lazySeparators` to avoid showing trailing separators:
 
@@ -343,126 +375,4 @@ For inputs where users may enter variable amounts of data, use `lazySeparators` 
 ></dile-input-mask>
 ```
 
-With `lazySeparators`, the separators only appear when the next block starts:
-- Type `ES` → displays `ES`
-- Type `ESW` → displays `ES-W` (separator appears)
-- Type `ESWSWQ0000` → displays `ES-WSWQ-0000`
-
-Compare this to the default behavior where separators appear immediately (`ES-` when typing just `ES`).
-
-In both modes, deleting a separator with Backspace also deletes the character before it.
-
-## Form Submission Example
-
-```html
-<form id="myForm">
-  <dile-input-mask 
-    name="iban"
-    label="IBAN"
-    mask="AA00 0000 0000 0000 0000"
-  ></dile-input-mask>
-  <button type="submit">Submit</button>
-</form>
-
-<script>
-document.getElementById('myForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  
-  const ibanInput = document.querySelector('dile-input-mask');
-  
-  // Get clean value for backend (no formatting characters)
-  const cleanIBAN = ibanInput.value;
-  console.log('Sending to backend:', cleanIBAN);
-  // Output: "ES9121234567890123456" (no spaces)
-  
-  // Get formatted version for display
-  console.log('User sees:', ibanInput.maskedValue);
-  // Output: "ES91 2123 4567 8901 2345 6" (with spaces)
-  
-  // Submit the clean value
-  fetch('/api/account', {
-    method: 'POST',
-    body: JSON.stringify({ iban: cleanIBAN })
-  });
-});
-</script>
-```
-
-## Internationalization
-
-The component supports multiple languages for validation error messages:
-
-| Language | Code | Example Error Message |
-|----------|------|----------------------|
-| English (default) | `en` | Position 1: expected a letter but got "9" |
-| Spanish | `es` | Posición 1: se esperaba una letra pero recibió "9" |
-| French | `fr` | Position 1 : lettre attendue mais reçu "9" |
-| German | `de` | Position 1: Buchstabe erwartet, aber "9" erhalten |
-| Catalan | `ca` (or `cat`) | Posició 1: s'esperava una lletra però va rebre "9" |
-
-### Language Switching Example
-
-```javascript
-const input = document.querySelector('dile-input-mask');
-
-// Change language dynamically
-input.language = 'es'; // Switch to Spanish error messages
-input.language = 'fr'; // Switch to French error messages
-```
-
-The language property affects:
-- Format validation error messages
-- Position-specific error descriptions (e.g., "expected a letter" vs. "se esperaba una letra")
-- Generic format descriptions displayed when validation fails
-
-All other text (label, placeholder, message) should be managed by your application, as they're HTML attributes.
-
-## CSS Customization
-
-Inherit all CSS custom properties from `dile-input`:
-
-```css
-dile-input-mask {
-  --dile-input-label-color: #333;
-  --dile-input-border-color: #ccc;
-  --dile-input-border-width: 2px;
-  --dile-input-focus-ring-color: rgba(102, 170, 255, 0.5);
-  --dile-input-error-border-color: #c00;
-  --dile-input-padding: 8px;
-  --dile-input-font-size: 1.1em;
-}
-```
-
-## Methods
-
-- **focus()**: Programmatically focus the input
-- **clearError()**: Clear error state and message
-- **getValidationError({ messages })**: Returns the error message when the value breaks the mask (reason `invalid`) or has fewer characters than the mask or `minChars` (reason `incomplete`), or `''` when it is valid (an empty value is valid). It doesn't change the component state. Used by [DileForm validation](/mixins/dile-form-mixin/#validation), which passes the messages of the form for the field by reason (`'iban.incomplete'` in `validationMessages`). The `validationMessages` property of the field still wins
-
-```javascript
-const input = document.querySelector('dile-input-mask');
-
-// Focus the input
-input.focus();
-
-// Clear error
-input.clearError();
-```
-
-## Migrating from dile-input-number-mask
-
-`dile-input-number-mask` is deprecated and will be removed in the next major version. Replace it with `dile-input-mask`, with the same `mask`:
-
-```html
-<!-- Before -->
-<dile-input-number-mask name="phone" label="Phone" mask="00 000-00-00"></dile-input-number-mask>
-
-<!-- Now -->
-<dile-input-mask name="phone" label="Phone" mask="00 000-00-00" lazySeparators minChars="1"></dile-input-mask>
-```
-
-- Import `@dile/ui/components/input/input-mask.js` instead of `input-number-mask.js`.
-- `lazySeparators` shows each separator when the next digit is typed, like `dile-input-number-mask`. Without it, separators appear as soon as the previous block is complete.
-- `minChars="1"` accepts incomplete values. Remove it to let the form validation ask for all the digits of the mask, which `dile-input-number-mask` never did.
-- The letters `A`, `a`, `X` and `x` are positions of the mask. Write a backslash before them to use them as fixed text: `Ext 000` is now `E\xt 000`.
-- `value`, `maskedValue`, the events, the methods and the CSS custom properties are the same.
+See how they work in [Lazy separators](#lazy-separators).
