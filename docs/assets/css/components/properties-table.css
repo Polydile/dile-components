@@ -75,10 +75,8 @@
     display: none;
   }
 
-  /* Type, Default, Description in a 2-column layout */
-  table.properties-table td:nth-child(2),
-  table.properties-table td:nth-child(3),
-  table.properties-table td:nth-child(4) {
+  /* Every value below the property name */
+  table.properties-table td:not(:first-child) {
     font-size: 0.85rem;
   }
 

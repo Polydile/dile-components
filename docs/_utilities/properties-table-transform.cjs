@@ -1,12 +1,11 @@
 /**
  * Transform for Eleventy: Add .properties-table class to API property tables
  * 
- * Detects tables with 4 columns (typically Property | Type | Default | Description)
+ * Detects tables with 4 or 5 columns (Property | Type | Default | Description,
+ * optionally with an Attribute column)
  * and adds class="properties-table" to enable responsive styling.
  * Also adds data-label attributes to table cells for mobile view.
  */
-
-const COLUMN_LABELS = ['Property', 'Type', 'Default', 'Description'];
 
 function propertiesTableTransform(doc) {
   const tables = doc.querySelectorAll('table');
@@ -14,8 +13,8 @@ function propertiesTableTransform(doc) {
   tables.forEach((table, tableIndex) => {
     const headerCells = table.querySelectorAll('thead th, thead td');
     
-    // Only process if table has exactly 4 columns
-    if (headerCells.length === 4) {
+    // Only process property tables: 4 or 5 columns
+    if (headerCells.length === 4 || headerCells.length === 5) {
       const headerTexts = Array.from(headerCells)
         .map(cell => cell.textContent.toLowerCase().trim());
 
@@ -39,13 +38,14 @@ function propertiesTableTransform(doc) {
           wrapper.appendChild(table);
         }
 
-        // Add data-label attributes to all body cells
+        // Add data-label attributes to all body cells, taken from the column headers
+        const labels = Array.from(headerCells).map(cell => cell.textContent.trim());
         const bodyRows = table.querySelectorAll('tbody tr');
         bodyRows.forEach((row, rowIndex) => {
           const cells = row.querySelectorAll('td');
           cells.forEach((cell, cellIndex) => {
-            if (cellIndex < COLUMN_LABELS.length) {
-              cell.setAttribute('data-label', COLUMN_LABELS[cellIndex]);
+            if (cellIndex < labels.length) {
+              cell.setAttribute('data-label', labels[cellIndex]);
             }
           });
         });

@@ -1,6 +1,6 @@
 ---
 name: dile-docs-pages
-description: Use when creating or updating a Markdown documentation page of the Dile Components Eleventy site under docs/ — especially component pages in docs/components/*.md, but also docs/crud, docs/mixins, docs/lib and docs/icons. Covers front matter, section order, properties/events/methods/slots/CSS custom properties formats and live html:preview demos.
+description: Use when creating or updating a Markdown documentation page of the Dile Components Eleventy site under docs/ — including modernizing pages in an old format, and especially component pages in docs/components/*.md, but also docs/crud, docs/mixins, docs/lib and docs/icons. Covers front matter, section order, properties/methods/events/slots/CSS custom properties formats and live html:preview demos.
 ---
 
 # Dile Components documentation pages
@@ -113,7 +113,7 @@ Notes:
 
 ### Properties
 
-Prefer the 4-column table for new pages. Tables whose header has 4 columns including "Property" plus Type/Default/Description get the `properties-table` class and a responsive mobile layout (`docs/_utilities/properties-table-transform.cjs`), so keep exactly these columns:
+Use a table. Tables with 4 or 5 columns whose headers include "Property" and Type/Default/Description get the `properties-table` class and turn into cards on mobile (`docs/_utilities/properties-table-transform.cjs`), with the column headers as card labels. The standard columns are these four:
 
 ```markdown
 | Property | Type | Default | Description |
@@ -123,33 +123,52 @@ Prefer the 4-column table for new pages. Tables whose header has 4 columns inclu
 ```
 
 - Use the JS property name; when the attribute differs (camelCase → kebab-case), say "Exposed via `kebab-name`" or "(attribute `kebab-name`)".
-- Older pages use a bullet list (`- **disabled**: Boolean, mark button as disabled.`). Keep that format when making small edits to such pages; don't mix both formats in one page.
+- A fifth `Attribute` column is also valid (`Property | Attribute | Type | Default | Description`, see `dile-list.md`). Then don't repeat the attribute name in the description.
+- A 3-column table is not turned into cards.
+- Don't leave empty cells, the card would show a label with nothing under it: write `undefined` when the property has no default value, and `—` for read-only properties.
+- Escape pipes inside a cell, as in `` `String \| Array` ``.
+- Older pages use a bullet list (`- **disabled**: Boolean, mark button as disabled.`). Keep that format when making small edits to such pages; don't mix both formats in one page. Convert it when asked to modernize the page (see [Modernizing an existing page](#modernizing-an-existing-page)).
 
-### Methods, Events, Slots
+### Methods
 
-Bullet lists with the name in bold:
+Pipe table with these three columns (no leading pipes), as in `dile-list.md`:
 
 ```markdown
-## Methods
+Method | Parameters | Description
+-------|------------|------------
+`open()` | *none* | Opens the modal box.
+`select(value)` | `value: string` | Selects an item by its value.
+```
 
-- **open()**: Opens the modal box.
-- **close()**: Closes the modal box.
+Public methods only. Write `*none*` when there are no parameters, and say what the method returns in the description. Older pages use a bullet list (`- **open()**: ...`): keep it for small edits and convert it when modernizing the page.
 
-## Events
+### Events
 
-- **dile-modal-closed**: Dispatched when the modal box is closed for any reason. `detail` contains ...
+Pipe table with these three columns (no leading pipes), as in `dile-list.md`:
 
+```markdown
+Event | Detail | Description
+------|--------|------------
+`dile-modal-closed` | *none* | Dispatched when the modal box is closed for any reason.
+`dile-list-change` | `{ value, selectedItem }` | Dispatched when the user changes the selection.
+```
+
+Always document the `detail` shape, or `*none*` when the event carries no data. Escape pipes inside a cell (`\|`). A short `addEventListener` snippet in a `javascript` block is welcome for non-trivial events. Older pages use a bullet list: keep it for small edits and convert it when modernizing the page.
+
+### Slots
+
+Bullet list with the name in bold:
+
+```markdown
 ## Slots
 
 - **main slot** (unnamed slot): the card main content.
 - **footer slot**: card footer.
 ```
 
-Always document the event `detail` shape. A short `addEventListener` snippet in a `javascript` block is welcome for non-trivial events.
-
 ### CSS Custom Properties
 
-Pipe table with exactly these three columns (no leading pipes, as in existing pages):
+Pipe table with exactly these three columns (no leading pipes, as in existing pages). The first header is `Custom property`, never `Property`:
 
 ```markdown
 Custom property | Description | Default
@@ -159,6 +178,18 @@ Custom property | Description | Default
 ```
 
 When a value falls back to generic theme variables, write the chain in Default (`--dile-primary-color or #7BB93D`). If the component reuses another component's properties, say so and link it. If it only has plain Shadow DOM styles, a "CSS Encapsulation"/"Styling" section with the `:host` CSS block is fine.
+
+## Modernizing an existing page
+
+When asked to update a page to the current format:
+
+1. Read the component source, including the mixins and classes it extends. It wins over the old text for property names, attributes, types and default values.
+2. Replace the property bullet lists (or 3-column property tables) with the [properties table](#properties). Keep the information of the old descriptions (examples, accepted values, caveats); move what doesn't fit in a cell to its own section below the table.
+3. Fix CSS custom property tables that don't follow [the format](#css-custom-properties).
+4. Replace the method and event bullet lists with the [methods table](#methods) and the [events table](#events). Slots stay as bullet lists; don't convert existing slot tables back to lists.
+5. Reorder sections as in [Page structure](#page-structure-component-pages), without removing content or demos.
+6. Check the page at mobile width (375px): properties show as cards with the right labels, and the page has no horizontal scroll. If something else overflows (e.g. a demo), report it.
+7. Tell the user the differences you found between the old docs and the source. If the source looks wrong, report it instead of changing the component.
 
 ## Live demos (`html:preview`)
 
@@ -234,7 +265,7 @@ The dile-countdown-time web component is no longer maintained in this version of
 1. File in the right folder with the right name.
 2. Front matter complete: `title`, `package`, `element`, `status`, `summary`, `tags` (valid tag).
 3. Sections in order: H1 → intro → Installation → Usage → Properties → Methods → Events → Slots → CSS Custom Properties → (Accessibility) → `## dile-name demos`.
-4. Properties table with Property | Type | Default | Description; attribute names mentioned when they differ.
+4. Properties table with Property | Type | Default | Description (plus optional Attribute), without empty cells; attribute names mentioned when they differ.
 5. Component imported once in the first `html:preview`; every demo renders.
 6. Preview the site with `npm start` (Eleventy dev server) and check the page, its catalog card (`/components/`) and the nav entry.
 7. Run `npm run build`: after Eleventy, `llm/generate-llms_txt.js` creates `_site/llms.txt` and the Markdown copies in `_site/md/`, and fails on broken internal links or Liquid tags it can't resolve. Use site paths for internal links (`/components/dile-chip/`, `/crud/resource-config/#validation`), never relative paths or absolute `https://dile-components.com/...` URLs.

@@ -109,6 +109,15 @@ table {
   border-collapse: collapse;
   margin-bottom: 1.5rem;
 }
+/* On narrow screens, a table that doesn't fit scrolls inside itself instead of widening the page.
+   Property tables turn into cards instead (see components/properties-table.css). */
+@media (max-width: 639px) {
+  .maincontent > table:not(.properties-table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
 th {
   border-bottom: 1px solid #ddd;
   background-color: var(--dile-primary-color);

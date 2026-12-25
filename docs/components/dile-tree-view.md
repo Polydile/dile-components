@@ -62,12 +62,12 @@ Or compose the nodes with `<dile-tree-node>` child elements:
 | :--- | :--- | :--- | :--- |
 | `value` | `String` | index path | Unique identifier of the node. Used by `value`, `expanded`, events and methods. Without it, a position path like `"0.2"` is used. |
 | `label` | `String` | `value` | Text of the node. |
-| `icon` | `String` | | Icon in the [dile-iconlib](/icons/dile-iconlib/) `"family.name"` format. Import the icon file you use (e.g. `@dile/iconlib/lucide-icons/folder.js`). |
-| `expandedIcon` | `String` | | Icon shown while the branch is expanded (attribute `expanded-icon`). |
-| `badge` | `String` | | Short status text shown after the label. |
+| `icon` | `String` | `undefined` | Icon in the [dile-iconlib](/icons/dile-iconlib/) `"family.name"` format. Import the icon file you use (e.g. `@dile/iconlib/lucide-icons/folder.js`). |
+| `expandedIcon` | `String` | `undefined` | Icon shown while the branch is expanded (attribute `expanded-icon`). |
+| `badge` | `String` | `undefined` | Short status text shown after the label. |
 | `disabled` | `Boolean` | `false` | The node can be focused but not selected, expanded or collapsed. |
 | `expanded` | `Boolean` | `false` | Initial state: the branch is expanded the first time the node appears. |
-| `children` | `Array` | | Child nodes. A node with `children` (even `[]`) is a branch; without it, a leaf. With markup, add the `branch` attribute to declare an empty branch. |
+| `children` | `Array` | `undefined` | Child nodes. A node with `children` (even `[]`) is a branch; without it, a leaf. With markup, add the `branch` attribute to declare an empty branch. |
 | `lazy` | `Boolean` | `false` | Branch whose children are loaded on demand when it is expanded the first time. |
 
 ## Lazy branches
@@ -223,8 +223,8 @@ It also works inside a [DileForm](/mixins/dile-form-mixin/) like the other Dile 
 | `canMove` | `Function` | `undefined` | `(node, parentNode) => boolean`. Return `false` to keep a node in place in a sortable tree. |
 | `canDrop` | `Function` | `undefined` | `(node, parentNode, index) => boolean`, for `sortable-mode="tree"`. Return `false` to forbid dropping `node` in `parentNode` (`null` for the root level) at `index`. |
 | `reorderMessage` | `Function` | English text | `({ node, label, position, size, parentNode, parentLabel }) => string`: text announced to screen readers after a move. |
-| `selectedNodes` | `Array` | | Read only. Node objects of the selected nodes. |
-| `isDisabled` | `Boolean` | | Read only. `true` when the tree is disabled by `disabled` or by a disabled ancestor fieldset or form. |
+| `selectedNodes` | `Array` | — | Read only. Node objects of the selected nodes. |
+| `isDisabled` | `Boolean` | — | Read only. `true` when the tree is disabled by `disabled` or by a disabled ancestor fieldset or form. |
 
 Setting `value`, `expanded` or `items` from outside does not dispatch events. When the data changes, the selection is kept as it is, and if the focused node disappears the focus goes back to the first node.
 

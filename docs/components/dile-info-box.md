@@ -33,32 +33,42 @@ Use the component.
 
 ## Properties
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `heading` | `String` | `""` | Configure a title for the info box. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip. |
-| `showCloseButton` | `Boolean` | `false` | When true the box will display a close icon. It is a button named "Close" for screen readers, translated to the language of the component. |
-| `isError` | `Boolean` | `false` | When true the box icon will be a warning icon. |
-| `icon` | `String` or template | `null` | Custom icon to display instead of the default info or warning icon: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template set as a property (`.icon=${myIcon}`). |
+| Property | Attribute | Type | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `heading` | `heading` | `String` | `undefined` | Title shown above the content. Up to version 3 it was `title`: renamed because `title` is also the native attribute of the tooltip. |
+| `showCloseButton` | `showclosebutton` | `Boolean` | `undefined` | Shows a close button that hides the box. It is a button named "Close" for screen readers, translated to the language of the component. |
+| `isError` | `iserror` | `Boolean` | `undefined` | Uses the warning icon instead of the info icon, when no custom `icon` is set. |
+| `icon` | `icon` | `String` or template | `undefined` | Custom icon replacing the info or warning icon: a `"family.name"` string of [dile-iconlib](/icons/dile-iconlib/) (import its module) or a Lit template set as a property (`.icon=${myIcon}`). |
+
+## Methods
+
+Method | Parameters | Description
+-------|------------|------------
+`close()` | *none* | Hides the box with a slide up animation.
+
+## Slots
+
+- **main slot** (unnamed slot): content of the message.
 
 ## CSS Custom Properties
 
 You can customize it using CSS Custom Properties.
 
-| Property | Description | Default |
-| :--- | :--- | :--- |
-| `--dile-info-box-background-color` | Background color | `#ddd` |
-| `--dile-info-box-border-radius` | Box border radius | `0px` |
-| `--dile-info-box-padding` | Box padding | `1rem` |
-| `--dile-info-box-text-color` | Text color | `#303030` |
-| `--dile-icon-color` | Info icon color | `#888` |
-| `--dile-info-box-icon-size` | Icon size | `36px` |
-| `--dile-info-box-close-icon-color` | Close icon color | `#f33` |
-| `--dile-info-box-title-margin-bottom` | Title margin bottom | `0.5rem` |
-| `--dile-info-box-title-font-size` | Title font size | `1.3rem` |
-| `--dile-info-box-title-font-weight` | Title font weight | `bold` |
-| `--dile-info-box-title-text-color` | Title text color | `inherit` |
+Custom property | Description | Default
+----------------|-------------|---------
+`--dile-info-box-background-color` | Background color | `#ddd`
+`--dile-info-box-border-radius` | Box border radius | `0px`
+`--dile-info-box-padding` | Box padding | `1rem`
+`--dile-info-box-text-color` | Text color | `#303030`
+`--dile-icon-color` | Info icon color | `#888`
+`--dile-info-box-icon-size` | Icon size | `36px`
+`--dile-info-box-close-icon-color` | Close icon color | `#f33`
+`--dile-info-box-title-margin-bottom` | Title margin bottom | `0.5rem`
+`--dile-info-box-title-font-size` | Title font size | `1.3rem`
+`--dile-info-box-title-font-weight` | Title font weight | `bold`
+`--dile-info-box-title-text-color` | Title text color | `inherit`
 
-# dile-info-box demos
+## dile-info-box demos
 
 ### Default box
 
