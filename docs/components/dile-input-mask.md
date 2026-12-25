@@ -125,8 +125,10 @@ By default, without `lazySeparators`, each separator appears as soon as the prev
 
 While the user types, the component never shows an error, so there are no premature messages. The value is checked at two moments:
 
-- **On blur**, it shows an error only when a character breaks the mask, like a digit in the position of a letter (`9ES...` in an IBAN). The message says which position is wrong. An incomplete value (`ES91`) shows no error.
+- **On blur**, it shows an error only when a character breaks the mask, like a digit in the position of a letter (`9ES...` in an IBAN). The message says which position is wrong. An incomplete value (`ES91`) shows no error. When the value is valid, the error of the mask is cleared; other errors, like the ones of the server, are kept.
 - **When a form validates**, an incomplete value is an error too: it must fill every position of the mask, or at least `minChars` characters. The message describes the expected format in the language of the field, e.g. "Invalid format. Expected: 2 letters, 2 digits and 27 letters or digits (from 15 to 31 characters)." It applies to [DileForm](/mixins/dile-form-mixin/#validation) and to native forms (see [DileNativeValidity](/validation/dile-native-validity-mixin/)).
+
+When an error is cleared, the help text that the field had in `message` is shown again.
 
 Use `getValidationError()` to check the value yourself without showing the error:
 

@@ -2,6 +2,11 @@
 
 Notable changes of the package. Older versions are only recorded in the git history.
 
+## Unreleased
+
+- `dile-input-mask`: fixed the help text of `message`, which disappeared when leaving the field with a valid value. It is kept, and it is shown again after an error.
+- `dile-input-mask`: leaving the field with a valid value no longer clears the errors that don't come from the mask, like the ones of the server or of other rules. If you relied on it, use `hideErrorOnInput`, `clearError()` or the live validation of `DileForm`.
+
 ## 4.16.1 - 2026-12-22
 
 - `dile-accordion`: fixed `--dile-accordion-gap`, which had no effect. When it is set, it adds that space between the items, on top of their margins, also in pages that reset the margins of every element (like the preflight of Tailwind). It has no default value any more (it was documented as `.5rem`), so the accordions that don't set it look the same. If you already set it, the items are now further apart: remove it to keep the previous separation. It needs a browser with container style queries; in the others it still has no effect.

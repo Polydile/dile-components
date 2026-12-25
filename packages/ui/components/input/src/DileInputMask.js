@@ -46,6 +46,23 @@ export class DileInputMask extends DileInput {
     this.lazySeparators = false;
     this.minChars = undefined;
     this.validationMessages = {};
+    /**
+     * Messages returned by the validation of the mask, to tell its errors from the ones set from outside.
+     * @private
+     */
+    this._maskMessages = new Set();
+    /**
+     * `message` of the field without error (its help text), restored by `clearError()`.
+     * @private
+     */
+    this._helpMessage = '';
+  }
+
+  willUpdate(changedProperties) {
+    super.willUpdate?.(changedProperties);
+    if (!this.errored) {
+      this._helpMessage = this.message ?? '';
+    }
   }
 
   /** Language of the messages: `language`, the language of the form, the default language of Dile, the document or English */
@@ -220,6 +237,7 @@ export class DileInputMask extends DileInput {
 
   /**
    * On blur, shows the error when a character breaks the mask, or clears it when the value is valid.
+   * Errors set from outside (server errors, other rules of the form...) are kept.
    * @param {FocusEvent} e - The `blur` event.
    * @protected
    */
@@ -231,9 +249,16 @@ export class DileInputMask extends DileInput {
     if (result.reason === 'invalid') {
       this.errored = true;
       this.message = this.getValidationMessage(result);
-    } else if (result.valid && this.content) {
+    } else if (result.valid && this.content && this.errored && this._maskMessages.has(this.message)) {
       this.clearError();
     }
+  }
+
+  /** Clears the error state. A help text that the field had in `message` before the error is shown again. */
+  clearError() {
+    const helpMessage = this.errored ? this._helpMessage : '';
+    super.clearError();
+    this.message = helpMessage;
   }
 
   /**
@@ -277,10 +302,11 @@ export class DileInputMask extends DileInput {
    */
   getValidationMessage(result, formMessages) {
     const custom = { ...formMessages, ...this.validationMessages };
-    if (custom[result.reason]) {
-      return custom[result.reason];
-    }
-    return (result.reason === 'invalid' && result.error) || this.getInvalidFormatMessage();
+    const message = custom[result.reason]
+      || (result.reason === 'invalid' && result.error)
+      || this.getInvalidFormatMessage();
+    this._maskMessages.add(message);
+    return message;
   }
 
   /**

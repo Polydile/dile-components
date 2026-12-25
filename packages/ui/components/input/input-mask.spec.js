@@ -632,9 +632,12 @@ describe('dile-input-mask minChars', () => {
   });
 
   it('clears the error on blur when the value reaches minChars', async () => {
-    const el = await renderIban('minChars="15"', 'ES9121000418450200051332');
+    const el = await renderIban('minChars="15"', 'ES9121');
+    // The error of an incomplete value is shown by the form
     el.errored = true;
-    el.message = 'Some error';
+    el.message = el.getValidationError();
+    el.value = 'ES9121000418450200051332';
+    await el.updateComplete;
     el.shadowRoot.querySelector('input').dispatchEvent(new Event('blur', { bubbles: true }));
     await el.updateComplete;
     expect(el.errored).toBeFalsy();
@@ -644,6 +647,70 @@ describe('dile-input-mask minChars', () => {
 describe('dile-input-mask messages', () => {
   afterEach(() => {
     document.body.innerHTML = '';
+  });
+
+  async function renderCode(attributes = '') {
+    document.body.innerHTML = `<dile-input-mask name="code" mask="AA00" language="en" ${attributes}></dile-input-mask>`;
+    const el = document.body.querySelector('dile-input-mask');
+    await el.updateComplete;
+    return el;
+  }
+
+  async function type(el, text) {
+    const input = el.shadowRoot.querySelector('input');
+    input.value = text;
+    input.setSelectionRange(text.length, text.length);
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+    await el.updateComplete;
+  }
+
+  async function blur(el) {
+    el.shadowRoot.querySelector('input').dispatchEvent(new Event('blur'));
+    await el.updateComplete;
+  }
+
+  it('keeps the help text on blur with a valid value', async () => {
+    const el = await renderCode('message="2 letters and 2 digits"');
+    await type(el, 'AB12');
+    await blur(el);
+    expect(el.errored).toBeFalsy();
+    expect(el.message).toBe('2 letters and 2 digits');
+  });
+
+  it('shows the help text again when the mask error is fixed', async () => {
+    const el = await renderCode('message="2 letters and 2 digits"');
+    await type(el, '9B12');
+    await blur(el);
+    expect(el.errored).toBe(true);
+    expect(el.message).toContain('expected a letter');
+
+    await type(el, 'AB12');
+    await blur(el);
+    expect(el.errored).toBe(false);
+    expect(el.message).toBe('2 letters and 2 digits');
+  });
+
+  it('shows the help text again when hideErrorOnInput clears the error', async () => {
+    const el = await renderCode('hideErrorOnInput message="2 letters and 2 digits"');
+    await type(el, '9B12');
+    await blur(el);
+    await type(el, '9B1');
+    expect(el.errored).toBe(false);
+    expect(el.message).toBe('2 letters and 2 digits');
+  });
+
+  it('keeps on blur an error set from outside', async () => {
+    const el = await renderCode('value="AB12"');
+    el.errored = true;
+    el.message = 'This code already exists';
+    await el.updateComplete;
+    await blur(el);
+    expect(el.errored).toBe(true);
+    expect(el.message).toBe('This code already exists');
+
+    el.clearError();
+    expect(el.errored).toBe(false);
+    expect(el.message).toBe('');
   });
 
   it('uses the messages of the form and validationMessages by reason', async () => {
